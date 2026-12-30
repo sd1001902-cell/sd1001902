@@ -47,7 +47,11 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .kbLink{width:100%;min-height:37px;gap:6px;border-bottom:1px solid #473a29;text-align:left;touch-action:pan-y}
 .kbLink svg,.kbLink canvas{width:25px!important;height:25px!important;flex:none}
 .kbLink small{color:#e5c58a;font-size:11px}
-.kbBody [data-supply]:enabled{color:#ffe8b3;background:linear-gradient(#884128,#50271b);border-color:#be8d50}
+.kbPlan{margin-top:4px;color:#f3d692}
+.kbPlan.ok{color:#92e1a0}
+.kbBody [data-supply]:enabled,.kbBody [data-learn-plan]:enabled{color:#ffe8b3;background:linear-gradient(#884128,#50271b);border-color:#be8d50}
+.kbJobs:has([data-bjob=plans]){gap:2px}
+.kbJobs:has([data-bjob=plans]) button{padding:1px}
 .kbBlank{grid-column:1/-1;text-align:center;color:#c6b69d;font-size:13px;padding:18px 8px}
 .kbBlank b{display:block;font:600 16px var(--serif);margin-bottom:8px;color:#f0cf8a}
 @container khMenu (max-width:690px){

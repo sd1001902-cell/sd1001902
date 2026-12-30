@@ -1,5 +1,11 @@
   const skills={mine:'矿石',herb:'草药',skin:'皮料',wood:'木材',fish:'鱼获'};
-  const category=item=>item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
+  const category=item=>isPlan(item)?(skills[item.job]||item.job)+' · 图纸':
+    item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
+  const unit=item=>isPlan(item)?'张':'件';
+  function suggested(item,n){
+    const price=item.price*n;
+    return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.ceil(price*1.25)];
+  }
   function icon(id){
     if(goods[id].job)return '<span class="mkIcon">'+goods[id].icon()+'</span>';
     const body=khEco.get('art')?.icon?'<canvas width="68" height="68" style="width:34px;height:34px" data-mat="'+id+'"></canvas>':goods[id].name[0];
@@ -10,10 +16,11 @@
     return (date?(d.getMonth()+1)+'月'+d.getDate()+'日 ':'')+pad(d.getHours())+':'+pad(d.getMinutes());
   }
   function ledger(log){
-    const kinds={out:'被超价',sold:'售出',buy:'一口价购入',won:'拍得',cancel:'已撤回',expire:'流拍退回'};
+    const kinds={out:'被超价',sold:'售出',buy:'一口价购入',won:'拍得',cancel:'已撤回',expire:'流拍退回',relist:'流拍后重新上架'};
     return '<div class="scroll mkLedger">'+(log.map(r=>{
       let money='商品已退回';
-      if(r.kind==='sold')money='实收 '+num(r.amount-fee(r.amount))+' 金 · 手续费 '+num(fee(r.amount))+' 金';
+      if(r.kind==='relist')money='原物转新单';
+      else if(r.kind==='sold')money='实收 '+num(r.amount-fee(r.amount))+' 金 · 手续费 '+num(fee(r.amount))+' 金';
       else if(r.kind==='out')money='已退 '+num(r.refund)+' 金';
       else if(r.amount)money='支出 '+num(r.amount)+' 金'+(r.refund?' · 退差价 '+num(r.refund)+' 金':'');
       return '<div class="mkLine">'+icon(r.mat)+'<span class="mkWide"><b>'+goods[r.mat].name+' × '+r.qty+'</b>　'+kinds[r.kind]+
@@ -40,14 +47,14 @@
     }
     function filters(){
       if(target)return '<div class="mkFilters mkLine"><b>'+target.name+'</b>'+button('clear','全部商品')+'</div>';
-      return '<div class="mkFilters mkLine">'+filter('skill','商品类别',skill,{'':'全部商品',raw:'采集原料',part:'半成品',made:'成品',...skills})+
+      return '<div class="mkFilters mkLine">'+filter('skill','商品类别',skill,{'':'全部商品',raw:'采集原料',...(plans.length?{plan:'图纸'}:{}),part:'半成品',made:'成品',...skills})+
         filter('tier','品阶',tier,{'':'全部品阶',1:'初级',2:'中级',3:'高级',4:'特级'})+
         (tab==='browse'?filter('sort','排序',sort,{'':'即将结束',unit:'一口单价低',bid:'竞价总价低'}):'')+'</div>';
     }
-    const due=(o,t)=>o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
+    const due=(o,t)=>canRelist(o,t)?'流拍 · 可重新上架':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
     function lot(o,t){
       if(tab==='sell')return '<span class="mkWide"><b>'+goods[o.mat].name+'</b><small>'+category(goods[o.mat])+' · '+goods[o.mat].tier+' 阶</small></span>'+
-        '<span class="mkEnd">持有 '+num(o.qty)+'<small>参考 '+goods[o.mat].price+' 金 / 件</small></span>';
+        '<span class="mkEnd">持有 '+num(o.qty)+'<small>参考 '+goods[o.mat].price+' 金 / '+unit(goods[o.mat])+'</small></span>';
       const q=quote(o,t);
       return '<span class="mkWide"><b>'+goods[o.mat].name+' × '+o.qty+'</b><small>'+
         (o.hold?'你领先':o.seller?esc(o.seller):q.by?'有人竞价':'我的寄售')+' · '+due(o,t)+'</small></span>'+
@@ -56,15 +63,25 @@
     function detail(o,t){
       const item=goods[o.mat];
       let h='<div class="mkLine">'+icon(o.mat)+'<span class="mkWide"><b>'+item.name+(tab==='sell'?'':' × '+o.qty)+'</b><small>'+
-        category(item)+' · '+item.tier+' 阶 · 参考 '+item.price+' 金 / 件'+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
-      if(tab==='sell'){
-        return h+field('qty','数量（持有 '+num(o.qty)+'）',1)+field('start','整组起拍价',item.price)+
-          field('buy','整组一口价',Math.ceil(item.price*1.25))+'<p id="mkEstimate"></p>'+
-          '<div class="mkActions">'+button('sell','确认上架 · 30 分钟',true)+'</div>'+
-          '<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>';
+        category(item)+' · '+item.tier+' 阶 · 参考 '+item.price+' 金 / '+unit(item)+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
+      if(isPlan(item)){
+        const p=khEco.get('plans'),reserved=p?.pending?.(ch,item.id)||0;
+        if(tab==='browse')h+='<p>持有 '+num(quantity(khEco.read(ch),item.id))+' 张 · '+
+          (p?.inspect?.(ch,item.id)?.learnedPlan?'已学会，可转卖多余图纸':'购入后需另行学习')+'</p>';
+        if(reserved)h+='<p class="gold">另有 '+reserved+' 张待领取，已预留空间。</p>';
+      }
+      const again=canRelist(o,t);
+      if(tab==='sell'||again){
+        const [start,buy]=suggested(item,again?o.qty:1);
+        h+=again?'<p>流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
+          field('qty','数量（持有 '+num(o.qty)+' '+unit(item)+'）',1);
+        return h+field('start','整组起拍价',start)+
+          field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
+          '<div class="mkActions">'+button(again?'relist':'sell',again?'重新上架 · 30 分钟':'确认上架 · 30 分钟',true)+'</div>'+
+          (again?'<p>沿用原卖位，不再扣货。仅成交收取 5% 手续费。</p>':'<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>');
       }
       const q=quote(o,t),min=minimum(q);
-      if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' 件空间后刷新即可入包。</p>';
+      if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
       h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+stamp(o.from+LIFE)+' 截拍</p>'+
         '<div class="mkLine">整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'<span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
         '<p>'+(q.by===null?'暂无出价':'领先者　'+(o.hold?'你':esc(q.by)))+'　·　一口单价 '+(o.buy/o.qty).toFixed(2)+' 金</p>';
@@ -89,11 +106,11 @@
         if(a&&result.rejected)ready=trade(ch).ok;
       }else{
         const events=result.events;
-        notice={sell:'已上架，商品已冻结',bid:events.at(-1)==='return'?'对方先出价且上限不低于你，金币已退回':'竞价成功，最高出价已冻结',
+        notice={sell:'已上架，商品已冻结',relist:'已按原数量重新上架，未再扣货',bid:events.at(-1)==='return'?'对方先出价且上限不低于你，金币已退回':'竞价成功，最高出价已冻结',
           cancel:'已撤单，商品已退回',buy:'已买下，商品已入包'}[a?.kind]||
           (events.length?'结算了 '+events.length+' 笔交易，详情见记录':'');
-        if(a?.kind==='sell'||a?.kind==='bid'&&events.at(-1)==='bid'){
-          target=null;tab='mine';selected=a.kind==='sell'?-khEco.read(ch).market.seq:a.id;
+        if(a?.kind==='sell'||a?.kind==='relist'||a?.kind==='bid'&&events.at(-1)==='bid'){
+          target=null;tab='mine';selected=a.kind==='bid'?a.id:-khEco.read(ch).market.seq;
         }
       }
       draw();
@@ -110,13 +127,14 @@
         sort==='unit'?a.buy/a.qty-b.buy/b.qty:sort==='bid'?price(quote(a,t))-price(quote(b,t)):a.from-b.from);
       if(tab!=='mine')rows=rows.filter(o=>{
         const item=goods[o.mat];
-        const match=skill==='raw'?!item.job:skill==='part'?item.part:skill==='made'?item.job&&!item.part:!skill||item.skill===skill;
+        const match=skill==='raw'?!item.job:skill==='part'?item.part:
+          skill==='made'?item.job&&!item.part&&!isPlan(item):!skill||item.skill===skill;
         return match&&(!tier||item.tier===+tier)&&(!target||o.mat===target.id)
       });
       const o=rows.find(x=>x.id===selected)||rows[0];
       selected=o?.id;
       const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+mine.length,log:'记录'};
-      const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的原料或制品。':'暂无在售商品，稍后再来看看。';
+      const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。';
       let html='<header><h3>拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
         (held?'　冻结 '+money(held):'')+'</span>'+button('back','返回')+'</header><nav>'+
         Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'">'+v+'</button>').join('')+
@@ -125,7 +143,7 @@
       else if(tab==='log')html+=ledger(m.log);
       else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows">'+
         (rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" aria-pressed="'+(o===r)+'">'+icon(r.mat)+lot(r,t)+'</button>').join('')||
-          '<div class="mkEmpty">'+((skill||tier)&&tab!=='mine'?'暂无符合条件的商品':empty)+'</div>')+
+          '<div class="mkEmpty">'+(skill==='plan'&&tab==='browse'?'暂时没有这类图纸，稍后再来看看。':(skill||tier)&&tab!=='mine'?'暂无符合条件的商品':empty)+'</div>')+
         '</div></div><aside class="scroll">'+(o?detail(o,t):'<p class="mkEmpty">每 15 分钟到货一批<br>离线期间也会成交</p>')+'</aside></section>';
       const tips={browse:'整组计价 · 每 15 分钟补货 · 刷新查看最新报价，离线也可成交',sell:'每组 1–99 件 · 成交收 5% 手续费，向上取整，卖家至少得 1 金',
         mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'保留最近 48 笔成交、退回与撤单记录'};
@@ -135,17 +153,19 @@
       for(const cv of root.querySelectorAll('canvas[data-mat]'))art?.icon?.(cv.getContext('2d'),cv.dataset.mat,34,34,60);
       const list=root.querySelector('#mkRows'),row=list?.querySelector('[aria-pressed=true]');
       if(row&&row.offsetTop+row.offsetHeight>list.offsetTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop;
-      if(ready&&o&&tab==='sell'){
+      const again=canRelist(o,t);
+      if(ready&&o&&(tab==='sell'||again)){
         const estimate=()=>{
-          const lo=read('start'),hi=read('buy'),n=read('qty'),ok=int(n,1,Math.min(o.qty,MAX_QTY))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
+          const lo=read('start'),hi=read('buy'),n=again?o.qty:read('qty'),ok=int(n,1,Math.min(o.qty,MAX_QTY))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
           root.querySelector('#mkEstimate').textContent=ok?'成交实收 '+num(lo-fee(lo))+' – '+num(hi-fee(hi))+' 金':'请核对数量，一口价须高于起拍价';
-          root.querySelector('[data-act=sell]').disabled=!ok;
+          root.querySelector(again?'[data-act=relist]':'[data-act=sell]').disabled=!ok;
         };
-        input('qty').oninput=()=>{
+        if(!again)input('qty').oninput=()=>{
           const n=read('qty');
           if(n&&n<=MAX_QTY){
-            input('start').value=n*goods[o.mat].price;
-            input('buy').value=Math.ceil(n*goods[o.mat].price*1.25);
+            const [start,buy]=suggested(goods[o.mat],n);
+            input('start').value=start;
+            input('buy').value=buy;
           }
           estimate();
         };
@@ -172,6 +192,7 @@
           return;
         }
         if(!ready||!o)return;
+        if(act==='relist'&&again)return update({kind:act,seq:m.seq,id:o.id,mat:o.mat,qty:o.qty,start:read('start'),buy:read('buy')});
         if(act==='sell')return update({kind:act,seq:m.seq,mat:o.mat,qty:read('qty'),start:read('start'),buy:read('buy')});
         // 确认只跟随本行。成交后即使连点，下一件也必须重新核价。
         if(act==='buy'&&!b.dataset.confirm){

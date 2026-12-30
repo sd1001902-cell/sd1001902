@@ -41,7 +41,8 @@ async function route(mode,patrol){
    if(skilled){
      const advanced={mine:60,wood:66,herb:72,fish:42,skin:48};
      d.gather.xp=Object.fromEntries(skills.map(k=>[k,advanced[k]]));
-     const xp=skin?{leather:9}:mode==='high'?{cook:14}:mode==='cloud'?{joinery:10}:{};
+     const recipe=khEco.get('craft').recipes[({skin:'patch2',high:'ration3',cloud:'grip3'})[mode]];
+     const xp=recipe?{[recipe.job]:recipe.need}:{};
      if(Object.keys(xp).length)d.gather.work={xp,stock:{},buffs:{},orders:{},bag:0,seq:0,at:0}
    }
    return true
@@ -135,6 +136,20 @@ async function route(mode,patrol){
  function make(id){
    const craft=khEco.get('craft'),recipe=craft.recipes[id];
    for(const [mat,count] of recipe.input)assert((ch.khEco.mats[mat]||0)>=count,id+' '+mat);
+   const plans=khEco.get('plans');
+   if(plans&&recipe.t>1){
+     // 熟练度达标仍不能直接制作。只在路线夹具给一张图纸，原料仍须实地采收。
+     const key='plan-'+id,qty=()=>plans.count(khEco.read(ch),key),before=JSON.stringify(ch.khEco);
+     assert(!craft.act(ch,{kind:'make',id,count:1,seq:ch.khEco.gather.work.seq}));
+     assert.equal(JSON.stringify(ch.khEco),before);
+     const n=qty();
+     assert(khEco.tx(ch,d=>plans.change(d,key,1)));
+     assert.equal(qty(),n+1);
+     assert(plans.learn(ch,key),key);
+     assert.equal(qty(),n);
+     assert(!plans.learn(ch,key));
+     assert.equal(qty(),n);
+   }
    assert(craft.act(ch,{kind:'make',id,count:1,seq:ch.khEco.gather.work?.seq||0}),id);
    assert.equal(ch.khEco.gather.work.stock[id],1);console.log('成品',id)
  }

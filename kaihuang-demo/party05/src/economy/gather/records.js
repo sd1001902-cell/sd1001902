@@ -7,13 +7,14 @@
   const delay=tier=>(60+30*tier)*1000;
   const now=book=>Math.max(khEco.now(),book.at||0);
   function valid(b){
-    if(!record(b)||!Object.keys(b).every(k=>['skills','xp','at','ready','skins','work','legacy','trades','changed'].includes(k)))return false;
+    if(!record(b)||!Object.keys(b).every(k=>['skills','xp','at','ready','skins','work','legacy','trades','changed','plans'].includes(k)))return false;
     if('trades' in b&&(!Array.isArray(b.trades)||b.trades.length>2||new Set(b.trades).size!==b.trades.length||
       ![...b.trades].every(k=>typeof k==='string'&&Object.hasOwn(craft.jobs,k))))return false;
     if('changed' in b&&!whole(b.changed,0,timeMax-86400000))return false;
     if('legacy' in b&&(!record(b.legacy)||!Object.entries(b.legacy).every(([k,v])=>
       skills.includes(k)&&whole(v,2,4)&&xpOf(b,k)>=prior[k][v-1])))return false;
     if('work' in b&&!craft.valid(b.work))return false;
+    if('plans' in b&&!khEco.get('plans').valid(b.plans,b.work))return false;
     if('skills' in b&&(!Array.isArray(b.skills)||b.skills.length>2||new Set(b.skills).size!==b.skills.length||
       ![...b.skills].every(key=>skills.includes(key))))return false;
     if('xp' in b&&(!record(b.xp)||!Object.entries(b.xp).every(([k,x])=>skills.includes(k)&&whole(x,1,b.legacy?maxXP:50))))return false;

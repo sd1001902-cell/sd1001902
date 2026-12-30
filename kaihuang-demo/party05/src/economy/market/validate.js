@@ -6,13 +6,17 @@
   const orderFields=['id','from','mat','qty','start','buy','seller','bids','limit','placed','hold'];
   const logFields=['id','mat','qty','kind','at','by','amount','refund'];
 
+  function batchOf(item,id){
+    if(isPlan(item))return Math.floor((id-PLAN_OFFSET-1)/PLAN_BATCH);
+    return item.job?Math.floor((id-OFFSET-1)/CRAFT_BATCH):Math.floor((id-1)/BATCH);
+  }
+
   function validOrder(o,t){
     const end=o.from+LIFE;
     if(!int(o.from,0,t)||!int(o.start,1,MAX_PRICE-1)||!int(o.buy,o.start+1,MAX_PRICE)||
        !list(o.bids,3)||!int(o.hold,0,o.buy-1))return false;
     if(o.id>0){
-      const made=!!goods[o.mat].job;
-      const slot=made?Math.floor((o.id-OFFSET-1)/CRAFT_BATCH):Math.floor((o.id-1)/BATCH);
+      const slot=batchOf(goods[o.mat],o.id);
       if(!name(o.seller)||o.from!==slot*STEP)return false;
     }else if(o.seller!==''||o.limit!==0)return false;
     let last=o.from;
@@ -37,12 +41,15 @@
     if(!recordLike(m))return false;
     if(!Object.keys(m).length)return true;
     if(!keys(m,['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
-       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH)*2+SLOTS*2)||!list(m.log,HISTORY))return false;
+       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH+(plans.length?PLAN_BATCH:0))*2+SLOTS*2)||!list(m.log,HISTORY))return false;
     const ids=new Set();
-    const base=row=>good(row.mat)&&int(row.qty,1,MAX_QTY)&&row.id!==0&&
-      (row.id<0?int(row.id,-m.seq,-1):goods[row.mat].job?
-        int(row.id,OFFSET+1,OFFSET+(Math.floor(m.at/STEP)+1)*CRAFT_BATCH):
-        int(row.id,1,(Math.floor(m.at/STEP)+1)*BATCH));
+    function base(row){
+      if(!good(row.mat)||!int(row.qty,1,MAX_QTY)||!Number.isSafeInteger(row.id))return false;
+      if(row.id<0)return row.id>=-m.seq;
+      const item=goods[row.mat];
+      if(isPlan(item)&&row.qty!==1)return false;
+      return int(batchOf(item,row.id),0,Math.floor(m.at/STEP));
+    }
     let selling=0,held=0;
     for(const o of m.orders){
       if(!keys(o,orderFields)||!base(o)||ids.has(o.id)||!validOrder(o,m.at))return false;
@@ -54,9 +61,10 @@
       if(!keys(row,logFields)||!base(row)||!int(row.at,0,last)||
          !int(row.amount,0,MAX_PRICE)||!int(row.refund,0,MAX_PRICE-row.amount))return false;
       const {id,kind,by,amount,refund}=row;
-      if(!['out','buy','won','sold','cancel','expire'].includes(kind))return false;
-      if((id<0)!==['sold','cancel','expire'].includes(kind))return false;
-      if(kind==='cancel'||kind==='expire'){
+      const returned=kind==='cancel'||kind==='expire'||kind==='relist';
+      if(!returned&&!['out','buy','won','sold'].includes(kind))return false;
+      if((id<0)!==(kind==='sold'||returned))return false;
+      if(returned){
         if(by!==''||amount||refund)return false;
       }else if(!name(by)||(kind==='out'?amount||!refund:!amount||kind!=='won'&&refund))return false;
       if(kind!=='out'){

@@ -40,6 +40,8 @@ function khQueueLoot(boss,last) {
         CH.khKunScales=have+q.kunGain;
       }
     }
+    const plan=khEco.get('loot')?.bossDrop?.(G,q);
+    if(plan)q.plan=plan;
     (CH.khLoot || (CH.khLoot=[])).push(q);
     // 会话内只认本次击杀生成的对象，重进后继续手动处理未分完的旧奖励。
     if(G.five)G.five.loot=q;
@@ -148,6 +150,10 @@ function khLootStyle() {
   .khl .khl-change{background:#12100e}
   .khl-loss{color:#ef9783}
   .khl-hint{margin-top:6px;font-size:11.5px;color:#d9c598}
+  .khl-plan{font-size:12px;background:#201a15;border-bottom:1px solid #5e4b32;padding:1px 6px;color:#ddc89e}
+  .khl-plan summary{display:flex;align-items:center;cursor:pointer;gap:5px;min-height:32px;font-weight:600}
+  .khl-plan summary small{font-size:12px;color:#e6c589}
+  .khl-plan svg{width:25px;height:25px}
   .khl-line{display:flex;align-items:center;gap:6px;color:#bdb29f;margin:5px 0}
   .khl-roster{padding-left:11px;border-left:1px solid #493f33}
   .khl-roster h3{font:600 14px var(--serif);color:#d6c69e;margin:0 0 7px}
@@ -217,7 +223,8 @@ function khLootHeader(q) {
     (CH.khKunScales>=KH_KUN_COST?' · 回城后可在坐骑页兑换':'')+'</div>':'';
   return '<div class="khl-top">'+cvs('data-ui="dice"',23)+'<strong>'+esc(q.title)+'</strong>'+(q.xp?'<span class="ok">经验 +'+q.xp+'</span>':'')+(reward||line||(q.first?'<span class="gold">首次击杀</span>':''))+
     '<span class="gold">'+(q.index<q.rolls.length?'战利品　'+(q.index+1)+' / '+q.rolls.length:'分配完毕')+'</span></div>'+scales+
-    (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'');
+    (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'')+
+    (q.plan?khEco.get('loot').bossPlan(q):'');
 }
 function khRollPanel(q,view) {
   const index=view ?? q.index, r=q.rolls[index], it=khGearView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
@@ -267,11 +274,13 @@ function khFiveReceipts(five,q){
     return {id:r.id,choice:me.choice,points:me.v,who:winner.n,winChoice:winner.choice,winPoints:winner.v,claim:r.claim};
   });
   const mount=q.rolls[0]?.mount;
-  log.push({title:q.title,rows,mount});
+  const plan=q.plan&&khEco.get('plans').catalog[q.plan].name;
+  log.push({title:q.title,rows,mount,plan});
   if(!q.last){
     const held=rows.filter(r=>r.claim==='hold').length;
     feed('自动掷点 · 入包 '+rows.filter(r=>r.claim==='bag').length+' 件'+(held?' · 待领取 '+held+' 件':''),'#ffda97');
     if(mount)feed('获得坐骑 · '+KH_MOUNTS[mount].n,'#ffda97');
+    if(plan)feed('获得图纸 · '+plan,'#ffda97');
   }
 }
 function khFiveLootSummary(five){
@@ -286,6 +295,7 @@ function khFiveLootSummary(five){
       return '<div>'+itName(r.id)+'　'+KH_CHOICE[r.choice]+' '+r.points+' 点　'+out+'</div>';
     });
     if(q.mount)lines.push('<div class="gold">坐骑入藏 · '+esc(KH_MOUNTS[q.mount].n)+'</div>');
+    if(q.plan)lines.push('<div class="ok">已收取 · '+esc(q.plan)+' ×1</div>');
     return '<b class="gold">'+esc(q.title)+'</b>'+lines.join('');
   });
   return '<details class="note" style="line-height:1.6"><summary style="cursor:pointer;padding:5px 0">自动掷点 · 入包 '+bag+' 件'+
@@ -343,10 +353,12 @@ function khRunLoot(done,boss) {
   }
   function finish() {
     const wing=q.rolls[0]?.teamMount;
-    if (q.index<q.rolls.length || wing&&!wing.decided) return;
+    if (CH.khLoot?.[0]!==q||q.index<q.rolls.length || wing&&!wing.decided) return;
     const queue=CH.khLoot;
     queue.shift();if(!queue.length)delete CH.khLoot;
-    if(!saveGame()){
+    // 在原箱出队时一并交付个人图纸。交易失败时草稿作废，队列复原且不重新生成。
+    const ok=q.plan?khEco.tx(CH,d=>khEco.get('loot').validBossPlan(q)&&khEco.get('plans').change(d,q.plan,1)):saveGame();
+    if(!ok){
       queue.unshift(q);CH.khLoot=queue;
       retry(finish);return;
     }

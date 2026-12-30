@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ce0b376ffe69">
+<meta name="kh-ver" content="9759fdf45869">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -81342,12 +81342,14 @@ if(q.kunGain!==undefined)need(int(q.kunGain,1,2)&&KH_KUN_BOSSES.includes(q.boss)
 if(q.kunEcho!==undefined)need(q.kunEcho===1&&q.boss==='tq_kunpeng','北冥回响记录异常');
 if(q.looks!==undefined)need(list(q.looks,10)&&q.looks.every(u=>obj(u)&&own(CLS,u.cls)&&own(RACE,u.race)&&obj(u.eq)),'掷点队伍资料异常');
 if(q.heroic!==undefined)need(q.heroic===true&&own(DROP_N,q.boss),'战利品难度异常');
+if(q.plan!==undefined)need(khEco.get('loot')?.validBossPlan(q),'首领图纸来源或难度异常');
 for(const r of q.rolls){
 roll(r);
 need(!!ITEM[r.id].heroic===!!q.heroic||!!ITEM[r.id].khOrange&&r.personal===true,'装备与副本难度不符');
 }
 }
 }
+if(ch.khCorpses?.rows?.length||ch.khLoot?.length)need(khEco.get('loot')?.validPlanTotals?.(ch)!==false,'持有与待领图纸超出上限');
 for(const k of ['crewMem','meetStone','khShared','khBook','khEliteKills','khTrail','arena','bg'])if(ch[k]!==undefined)need(obj(ch[k]),'角色记录损坏');
 if(ch.khReview!==undefined)need(obj(ch.khReview)&&list(ch.khReview.ready)&&list(ch.khReview.ids)&&list(ch.khReview.keys),'团本复盘记录损坏');
 if(ch.khHeroBook!==undefined)need(obj(ch.khHeroBook)&&Object.keys(ch.khHeroBook).every(id=>own(DROP_N,id)),'英雄开荒记录异常');
@@ -84529,6 +84531,8 @@ function khQueueLoot(boss,last) {
         CH.khKunScales=have+q.kunGain;
       }
     }
+    const plan=khEco.get('loot')?.bossDrop?.(G,q);
+    if(plan)q.plan=plan;
     (CH.khLoot || (CH.khLoot=[])).push(q);
     // 会话内只认本次击杀生成的对象，重进后继续手动处理未分完的旧奖励。
     if(G.five)G.five.loot=q;
@@ -84637,6 +84641,10 @@ function khLootStyle() {
   .khl .khl-change{background:#12100e}
   .khl-loss{color:#ef9783}
   .khl-hint{margin-top:6px;font-size:11.5px;color:#d9c598}
+  .khl-plan{font-size:12px;background:#201a15;border-bottom:1px solid #5e4b32;padding:1px 6px;color:#ddc89e}
+  .khl-plan summary{display:flex;align-items:center;cursor:pointer;gap:5px;min-height:32px;font-weight:600}
+  .khl-plan summary small{font-size:12px;color:#e6c589}
+  .khl-plan svg{width:25px;height:25px}
   .khl-line{display:flex;align-items:center;gap:6px;color:#bdb29f;margin:5px 0}
   .khl-roster{padding-left:11px;border-left:1px solid #493f33}
   .khl-roster h3{font:600 14px var(--serif);color:#d6c69e;margin:0 0 7px}
@@ -84706,7 +84714,8 @@ function khLootHeader(q) {
     (CH.khKunScales>=KH_KUN_COST?' · 回城后可在坐骑页兑换':'')+'</div>':'';
   return '<div class="khl-top">'+cvs('data-ui="dice"',23)+'<strong>'+esc(q.title)+'</strong>'+(q.xp?'<span class="ok">经验 +'+q.xp+'</span>':'')+(reward||line||(q.first?'<span class="gold">首次击杀</span>':''))+
     '<span class="gold">'+(q.index<q.rolls.length?'战利品　'+(q.index+1)+' / '+q.rolls.length:'分配完毕')+'</span></div>'+scales+
-    (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'');
+    (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'')+
+    (q.plan?khEco.get('loot').bossPlan(q):'');
 }
 function khRollPanel(q,view) {
   const index=view ?? q.index, r=q.rolls[index], it=khGearView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
@@ -84756,11 +84765,13 @@ function khFiveReceipts(five,q){
     return {id:r.id,choice:me.choice,points:me.v,who:winner.n,winChoice:winner.choice,winPoints:winner.v,claim:r.claim};
   });
   const mount=q.rolls[0]?.mount;
-  log.push({title:q.title,rows,mount});
+  const plan=q.plan&&khEco.get('plans').catalog[q.plan].name;
+  log.push({title:q.title,rows,mount,plan});
   if(!q.last){
     const held=rows.filter(r=>r.claim==='hold').length;
     feed('自动掷点 · 入包 '+rows.filter(r=>r.claim==='bag').length+' 件'+(held?' · 待领取 '+held+' 件':''),'#ffda97');
     if(mount)feed('获得坐骑 · '+KH_MOUNTS[mount].n,'#ffda97');
+    if(plan)feed('获得图纸 · '+plan,'#ffda97');
   }
 }
 function khFiveLootSummary(five){
@@ -84775,6 +84786,7 @@ function khFiveLootSummary(five){
       return '<div>'+itName(r.id)+'　'+KH_CHOICE[r.choice]+' '+r.points+' 点　'+out+'</div>';
     });
     if(q.mount)lines.push('<div class="gold">坐骑入藏 · '+esc(KH_MOUNTS[q.mount].n)+'</div>');
+    if(q.plan)lines.push('<div class="ok">已收取 · '+esc(q.plan)+' ×1</div>');
     return '<b class="gold">'+esc(q.title)+'</b>'+lines.join('');
   });
   return '<details class="note" style="line-height:1.6"><summary style="cursor:pointer;padding:5px 0">自动掷点 · 入包 '+bag+' 件'+
@@ -84832,10 +84844,12 @@ function khRunLoot(done,boss) {
   }
   function finish() {
     const wing=q.rolls[0]?.teamMount;
-    if (q.index<q.rolls.length || wing&&!wing.decided) return;
+    if (CH.khLoot?.[0]!==q||q.index<q.rolls.length || wing&&!wing.decided) return;
     const queue=CH.khLoot;
     queue.shift();if(!queue.length)delete CH.khLoot;
-    if(!saveGame()){
+    // 在原箱出队时一并交付个人图纸。交易失败时草稿作废，队列复原且不重新生成。
+    const ok=q.plan?khEco.tx(CH,d=>khEco.get('loot').validBossPlan(q)&&khEco.get('plans').change(d,q.plan,1)):saveGame();
+    if(!ok){
       queue.unshift(q);CH.khLoot=queue;
       retry(finish);return;
     }
@@ -87445,16 +87459,21 @@ const count=id=>Object.hasOwn(craft.recipes,id)?w?.stock[id]||0:data.mats[id]||0
 const now=Math.max(khEco.now(),w?.at||0,data.gather.at||0,data.market.at||0);
 const raw=Object.keys(khEco.catalog).filter(id=>count(id)>0);
 const goods=all.filter(r=>count(r.id)>0).sort((a,b)=>b.t-a.t);
-return {ch,craft,data,w,all,count,now,raw,goods}
+const plans=khEco.get('plans');
+const stock=r=>plans?.count(data,'plan-'+r.id)||0;
+const sheets=plans?all.reduce((n,r)=>n+stock(r),0):0;
+return {ch,craft,data,w,all,count,now,raw,goods,plans,stock,sheets}
 }
 function status(v,r){
 const {w,craft,count,ch}=v;
 const q=craft.inspect?.(ch,r.id),level=q?.xp??w?.xp[r.job]??0;
 const missing=q?q.input.some(k=>k.missing):r.input.some(([id,n])=>count(id)<n);
+const locked=q?.planId&&!q.learnedPlan;
 const why=q&&!q.learned?'未学'+craft.jobs[r.job].name:level<r.need?'需熟练度 '+r.need:
+locked?(q.canLearn?'可学习':q.planCount?'未学习':'缺图纸'):
 missing?'缺料':(q?!q.max:count(r.id)>=9999)?'存放已满':'';
 const make=q?q.canMake:!why&&!khTownBusy(G);
-return {level,why:why||(!make?'回城制作':''),make,ready:!why}
+return {q,locked,level,why:why||(!make?'回城制作':''),make,ready:!why}
 }
 function useState(v,r){
 const {ch,w,now}=v,bag=r.key==='pack';
@@ -87507,7 +87526,7 @@ return '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path
 }
 function nav(v,tab){
 const {ch,all,raw,goods}=v,stash=ch.khStash?.length||0;
-const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.length,book:all.length};
+const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.length,book:v.plans?v.sheets+'张':all.length};
 const labels=Object.entries(tabs).map(([key,title])=>
 '<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+title+' <b>'+counts[key]+'</b></button>').join('');
 return '<nav class="kbTabs">'+labels+'<i></i>'+
@@ -87541,9 +87560,12 @@ return '<button class="kbLink" data-recipe="'+r.id+'">'+icon(r)+'<span>'+label+r
 function detail(v,tab,id){
 const {craft:c,count,all}=v,m=khEco.catalog[id],r=c.recipes[id],book=tab==='book';
 const name=m?m.name:recipeName(c,r),tier=m?m.tier:r.t;
-const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?'制作配方':r.usedBy?'半成品 · '+r.slot:r.slot);
-let html='<div class="scroll kbDetail"><div class="kbHero">'+(m?rawIcon(id):icon(r))+
-'<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+(book?'成品 ':'持有 ')+count(id)+'</strong></div>';
+const state=book?status(v,r):null,q=state?.q,plan=v.plans?.catalog[q?.planId];
+const kind=plan?(q.learnedPlan?'已学会':'未学习'):v.plans?'导师亲授':'制作配方';
+const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?kind:r.usedBy?'半成品 · '+r.slot:r.slot);
+const amount=plan?'图纸 '+q.planCount+' 张':(book?'成品 ':'持有 ')+count(id);
+let html='<div class="scroll kbDetail"><div class="kbHero">'+(m?rawIcon(id):plan?plan.icon():icon(r))+
+'<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+amount+'</strong></div>';
 let foot='';
 if(m){
 const skill=khEco.get('gather')?.progress?.(v.ch,m.skill);
@@ -87551,18 +87573,26 @@ const source=skill?(skill.learned?skill.grade+skill.name+' · 熟练度 '+skill.
 html+='<div class="kbHint">'+source+'可在主城拍卖行交易。</div><div class="kbSection">相关配方</div>'+
 all.filter(row=>row.input.some(([k])=>k===id)).map(row=>link(v,row,'')).join('');
 }else{
-html+='<p>'+describe(r)+'</p>';
+if(plan){
+html+='<div class="kbHint">来源 · '+esc(q.source)+'</div>'+
+'<div class="kbPlan '+(q.canLearn?'ok':'')+'">'+(q.learnedPlan?
+(q.planCount?'多余图纸可在主城拍卖行交易。':'已掌握配方，无需再次学习。'):
+q.canLearn?'学习消耗 1 张，学会后可反复制作。':esc(q.learnReason))+'</div>'
+}
+html+='<p>'+(plan?'成品 · ':'')+describe(r)+'</p>';
 if(book){
-const state=status(v,r),town=!khTownBusy(G);
+const town=!khTownBusy(G);
 html+='<div class="kbHint">'+c.jobs[r.job].name+'熟练度 '+state.level+(r.need?' · 需要 '+r.need:'')+
-'　<span class="'+(state.ready?'ok':'bad')+'">'+(state.why||'可制作')+'</span></div>';
+'　<span class="'+(state.ready||q?.canLearn?'ok':'bad')+'">'+(state.why||'可制作')+'</span></div>';
 for(const [k,n] of r.input){
 const part=c.recipes[k],q=count(k),tag=part?'button':'div';
 html+='<'+tag+' class="kbLink"'+(part?' data-recipe="'+k+'"':'')+'>'+(part?icon(part):rawIcon(k))+
 '<span>'+(part?recipeName(c,part)+' ›':khEco.catalog[k].name)+'</span><strong class="'+(q<n?'bad':'ok')+'">'+q+' / '+n+'</strong></'+tag+'>'
 }
-html+='<div class="kbInfo">配方目录 · 暂无实体图纸'+(c.inspect?'':'<br>当前工坊按熟练度开放配方')+'</div>';
-foot='<button class="btn sm" data-supply="make" data-stock-id="'+id+'"'+(!town||!state.make?' disabled':'')+'>'+
+if(!v.plans)html+='<div class="kbInfo">配方目录 · 暂无实体图纸'+(c.inspect?'':'<br>当前工坊按熟练度开放配方')+'</div>';
+if(state.locked)foot='<button class="btn sm" data-learn-plan="'+plan.id+'"'+(q.canLearn?'':' disabled')+'>'+
+(q.canLearn?'学习图纸 · 消耗 1 张':state.why)+'</button>';
+else foot='<button class="btn sm" data-supply="make" data-stock-id="'+id+'"'+(!town||!state.make?' disabled':'')+'>'+
 (!town?'回主城制作':state.why||'制作 1 件')+'</button>';
 }else{
 const {why,replace}=useState(v,r);
@@ -87577,9 +87607,9 @@ function life(v,{tab,id,filter}){
 const {craft:c,count,all}=v,book=tab==='book',raw=tab==='raw';
 let rows,tools;
 if(book){
-const jobs={all:'全部',ready:'可制',...Object.fromEntries(Object.entries(c.jobs).map(([k,o])=>[k,o.name]))};
+const jobs={...(v.plans?{plans:'持有'}:{}),all:'全部',ready:'可制',...Object.fromEntries(Object.entries(c.jobs).map(([k,o])=>[k,o.name]))};
 filter=Object.hasOwn(jobs,filter)?filter:'all';
-rows=all.filter(r=>filter==='all'||(filter==='ready'?status(v,r).ready:r.job===filter)).sort((a,b)=>a.t-b.t);
+rows=all.filter(r=>filter==='all'||(filter==='plans'?v.stock(r)>0:filter==='ready'?status(v,r).ready:r.job===filter)).sort((a,b)=>a.t-b.t);
 tools='<div class="kbTools kbJobs">'+Object.entries(jobs).map(([k,title])=>'<button data-bjob="'+k+'" aria-pressed="'+(k===filter)+'">'+title+'</button>').join('')+'</div>';
 }else{
 rows=raw?v.raw.map(k=>khEco.catalog[k]):v.goods;
@@ -87587,15 +87617,18 @@ const total=rows.reduce((n,r)=>n+count(r.id),0);
 tools='<div class="kbTools kbSummary">'+(raw?'原料':'制品')+' '+rows.length+' 种 · 共 '+total+' 件<i></i>'+(raw?'不占装备格':'含半成品与消耗品')+'</div>'
 }
 id=rows.some(r=>r.id===id)?id:rows[0]?.id;
-const empty=book?'暂时没有可制作的配方':raw?'暂无原材料':'暂无生活制品';
+const held=book&&filter==='plans';
+const empty=held?'暂无图纸':book?'暂时没有可制作的配方':raw?'暂无原材料':'暂无生活制品';
 const tiles=rows.map(row=>{
 const k=row.id,t=raw?row.tier:row.t;
-const text=raw?'':book?(status(v,row).why||'可制作'):useState(v,row).why?'受限':'可用';
+const state=book?status(v,row):null,n=book?v.stock(row):count(k);
+const text=raw?'':book?(held&&state.q.learnedPlan?'已学会':state.why||'可制作'):useState(v,row).why?'受限':'可用';
+const art=raw?rawIcon(k):held?v.plans.catalog[state.q.planId].icon():icon(row);
 return '<button data-bitem="'+k+'" class="kbTile" aria-pressed="'+(k===id)+'" style="--tone:'+colors[t-1]+'">'+
-(raw?rawIcon(k):icon(row))+'<small>'+c.grades[t-1]+'</small>'+(book?'':'<strong>'+count(k)+'</strong>')+
-'<span>'+row.name+'</span>'+(text?'<em class="'+(text==='可制作'||text==='可用'?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
+art+'<small>'+c.grades[t-1]+'</small>'+(n?'<strong>'+n+(book?'张':'')+'</strong>':'')+
+'<span>'+row.name+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
 }).join('');
-const hint=book?'这里只列制作配方，暂无实体图纸。':raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
+const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
 const blank='<div class="kbBlank"><b>'+empty+'</b></div>';
 const desc=id?detail(v,tab,id):'<div class="kbBlank"><b>'+tabs[tab]+'</b>'+hint+'</div>';
 return body(tools,tiles||blank,desc,tab)
@@ -87630,6 +87663,22 @@ sfx('click');fn(b)
 function actions(box){
 const snap=view(owner),seq=snap.w?.seq||0;
 wire(box,'[data-recipe]',b=>redraw(selection('book',b.dataset.recipe)));
+wire(box,'[data-learn-plan]',b=>{
+const p=snap.plans,id=b.dataset.learnPlan,item=p.catalog[id],value=ITEM_SEL;
+if(!item||!snap.craft.inspect(owner,item.recipe)?.canLearn)return redraw(value,true);
+let once=true;
+function finish(yes){
+if(!once||!same()||MENU_TAB!=='bag'||ITEM_SEL!==value)return;
+once=false;
+const ok=yes&&p.learn(owner,id);
+const showRecipe=ok&&selected().filter==='plans'&&!p.count(khEco.read(owner),id);
+redraw(showRecipe?selection('book',item.recipe):value,!showRecipe);uiShow('menu');
+if(yes)toast(ok?'已学会 '+recipeName(snap.craft,snap.craft.recipes[item.recipe]):'学习未完成，请检查库存和存储空间。')
+}
+popup('学习图纸？','<div class="note">消耗 1 张「'+esc(item.name)+'」学会制作。<br>已消耗的图纸无法再交易。</div>',[
+{t:'取消',fn:()=>finish(false)},{t:'确认学习',big:true,fn:()=>finish(true)}
+])
+});
 wire(box,'[data-supply]',b=>{
 const {supply:kind,stockId:id}=b.dataset;
 const {craft:c}=snap,r=c.recipes[id],value=ITEM_SEL;
@@ -87656,7 +87705,10 @@ popup('替换'+r.slot+'效果？','<div class="note">'+recipeName(c,replace)+'�
 })
 }
 paint(root);
-wire(root,'[data-bin]',b=>redraw(selection(b.dataset.bin)));
+wire(root,'[data-bin]',b=>{
+const tab=b.dataset.bin;
+redraw(selection(tab,'',tab==='book'&&view(owner).sheets?'plans':''))
+});
 wire(root,'[data-sort-bag]',()=>{if(sorted.has(owner))sorted.delete(owner);else sorted.add(owner);redraw(ITEM_SEL)});
 wire(root,'[data-bjob]',b=>redraw(selection('book','',b.dataset.bjob)));
 wire(root,'[data-bitem]',b=>{
@@ -87721,7 +87773,11 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .kbLink{width:100%;min-height:37px;gap:6px;border-bottom:1px solid #473a29;text-align:left;touch-action:pan-y}
 .kbLink svg,.kbLink canvas{width:25px!important;height:25px!important;flex:none}
 .kbLink small{color:#e5c58a;font-size:11px}
-.kbBody [data-supply]:enabled{color:#ffe8b3;background:linear-gradient(#884128,#50271b);border-color:#be8d50}
+.kbPlan{margin-top:4px;color:#f3d692}
+.kbPlan.ok{color:#92e1a0}
+.kbBody [data-supply]:enabled,.kbBody [data-learn-plan]:enabled{color:#ffe8b3;background:linear-gradient(#884128,#50271b);border-color:#be8d50}
+.kbJobs:has([data-bjob=plans]){gap:2px}
+.kbJobs:has([data-bjob=plans]) button{padding:1px}
 .kbBlank{grid-column:1/-1;text-align:center;color:#c6b69d;font-size:13px;padding:18px 8px}
 .kbBlank b{display:block;font:600 16px var(--serif);margin-bottom:8px;color:#f0cf8a}
 @container khMenu (max-width:690px){
@@ -105020,17 +105076,39 @@ return api[key]?.nodes?.(g)||[];
 return {catalog,add,get,valid,read,change,tx,now,clockHint,nodes}
 })();
 khEco.add('market',(()=>{
-const goods=Object.assign(Object.create(null),khEco.catalog),materials=Object.values(goods),items=materials.slice();
-const OFFSET=200000000000,CRAFT_BATCH=30;
+const goods=Object.assign(Object.create(null),khEco.catalog),materials=Object.values(goods);
+const products=[],plans=[],isPlan=item=>item.skill==='plan';
+let items=materials.slice();
+const OFFSET=200000000000,CRAFT_BATCH=30,PLAN_OFFSET=500000000000,PLAN_BATCH=4;
 function addCraft(rows){
 for(const row of rows){
 if(good(row.id))throw Error('重复商品 '+row.id);
-items.push(goods[row.id]=Object.freeze(row));
+products.push(goods[row.id]=Object.freeze(row));
 skills[row.skill]=row.job
 }
+items=materials.concat(products,plans);
 }
-const quantity=(d,id)=>goods[id].job?d.gather.work?.stock[id]||0:d.mats[id]||0;
-const change=(d,id,n)=>goods[id].job?khEco.get('craft').changeStock(d,id,n):khEco.change(d,id,n);
+function addPlans(rows){
+const p=khEco.get('plans');
+if(!p?.count||!p.change||!Array.isArray(rows)||!rows.length)return false;
+const seen=new Set();
+for(const r of rows){
+if(!r||!isPlan(r)||r.id!=='plan-'+r.recipe||!p.catalog?.[r.id]||good(r.id)||seen.has(r.id)||
+!int(r.tier,2,4)||!int(r.price,2,MAX_PRICE)||typeof r.icon!=='function')return false;
+seen.add(r.id);
+}
+for(const row of rows)plans.push(goods[row.id]=Object.freeze({...row}));
+items=materials.concat(products,plans);
+return true;
+}
+function quantity(d,id){
+if(isPlan(goods[id]))return khEco.get('plans')?.count(d,id)||0;
+return goods[id].job?d.gather.work?.stock[id]||0:d.mats[id]||0;
+}
+function change(d,id,n){
+if(isPlan(goods[id]))return khEco.get('plans')?.change(d,id,n)===true;
+return goods[id].job?khEco.get('craft').changeStock(d,id,n):khEco.change(d,id,n);
+}
 const STEP=15*60000, LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
 const MAX_TIME=8640000000000000, MAX_PRICE=999999, MAX_QTY=99;
 const fee=n=>Math.min(n-1,Math.ceil(n/20));
@@ -105045,13 +105123,16 @@ const list=(a,n)=>Array.isArray(a)&&a.length<=n;
 const bidFields=['at','by','cap'];
 const orderFields=['id','from','mat','qty','start','buy','seller','bids','limit','placed','hold'];
 const logFields=['id','mat','qty','kind','at','by','amount','refund'];
+function batchOf(item,id){
+if(isPlan(item))return Math.floor((id-PLAN_OFFSET-1)/PLAN_BATCH);
+return item.job?Math.floor((id-OFFSET-1)/CRAFT_BATCH):Math.floor((id-1)/BATCH);
+}
 function validOrder(o,t){
 const end=o.from+LIFE;
 if(!int(o.from,0,t)||!int(o.start,1,MAX_PRICE-1)||!int(o.buy,o.start+1,MAX_PRICE)||
 !list(o.bids,3)||!int(o.hold,0,o.buy-1))return false;
 if(o.id>0){
-const made=!!goods[o.mat].job;
-const slot=made?Math.floor((o.id-OFFSET-1)/CRAFT_BATCH):Math.floor((o.id-1)/BATCH);
+const slot=batchOf(goods[o.mat],o.id);
 if(!name(o.seller)||o.from!==slot*STEP)return false;
 }else if(o.seller!==''||o.limit!==0)return false;
 let last=o.from;
@@ -105075,12 +105156,15 @@ function valid(m){
 if(!recordLike(m))return false;
 if(!Object.keys(m).length)return true;
 if(!keys(m,['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
-!int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH)*2+SLOTS*2)||!list(m.log,HISTORY))return false;
+!int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH+(plans.length?PLAN_BATCH:0))*2+SLOTS*2)||!list(m.log,HISTORY))return false;
 const ids=new Set();
-const base=row=>good(row.mat)&&int(row.qty,1,MAX_QTY)&&row.id!==0&&
-(row.id<0?int(row.id,-m.seq,-1):goods[row.mat].job?
-int(row.id,OFFSET+1,OFFSET+(Math.floor(m.at/STEP)+1)*CRAFT_BATCH):
-int(row.id,1,(Math.floor(m.at/STEP)+1)*BATCH));
+function base(row){
+if(!good(row.mat)||!int(row.qty,1,MAX_QTY)||!Number.isSafeInteger(row.id))return false;
+if(row.id<0)return row.id>=-m.seq;
+const item=goods[row.mat];
+if(isPlan(item)&&row.qty!==1)return false;
+return int(batchOf(item,row.id),0,Math.floor(m.at/STEP));
+}
 let selling=0,held=0;
 for(const o of m.orders){
 if(!keys(o,orderFields)||!base(o)||ids.has(o.id)||!validOrder(o,m.at))return false;
@@ -105092,9 +105176,10 @@ for(const row of m.log){
 if(!keys(row,logFields)||!base(row)||!int(row.at,0,last)||
 !int(row.amount,0,MAX_PRICE)||!int(row.refund,0,MAX_PRICE-row.amount))return false;
 const {id,kind,by,amount,refund}=row;
-if(!['out','buy','won','sold','cancel','expire'].includes(kind))return false;
-if((id<0)!==['sold','cancel','expire'].includes(kind))return false;
-if(kind==='cancel'||kind==='expire'){
+const returned=kind==='cancel'||kind==='expire'||kind==='relist';
+if(!returned&&!['out','buy','won','sold'].includes(kind))return false;
+if((id<0)!==(kind==='sold'||returned))return false;
+if(returned){
 if(by!==''||amount||refund)return false;
 }else if(!name(by)||(kind==='out'?amount||!refund:!amount||kind!=='won'&&refund))return false;
 if(kind!=='out'){
@@ -105130,7 +105215,8 @@ if(!p||p.n===seller||bids.some(b=>b.by===p.n))continue;
 const likes=SOC_PERS[p.p].k==='trade'||(p.i+index)%5===0;
 const demand=Math.min(.78,.28+people.length/200)+(likes ? .12 : 0);
 if(R()>demand/(1+stock*.18+qty*.006))continue;
-const cap=Math.max(1,Math.round(base*(.72+R()*.42+(likes ? .09 : 0))/(1+.05*stock)));
+let cap=Math.max(1,Math.round(base*(.72+R()*.42+(likes ? .09 : 0))/(1+.05*stock)));
+if(isPlan(item)&&item.tier===2)cap=Math.min(cap,base);
 if(cap<start)continue;
 bids.push({at,by:p.n,cap:Math.min(buy,cap)});
 if(cap>=buy)break;
@@ -105151,13 +105237,29 @@ const start=Math.max(1,Math.floor(base*(.84+R()*.16)));
 const buy=Math.ceil(base*(1.17+R()*.29));
 m.orders.push(listing(world,pool,slot*BATCH+i+1,from,item.id,qty,start,buy,p.n,0));
 }
-const products=items.slice(materials.length);
 for(let i=0;i<CRAFT_BATCH&&products.length;i++){
 const ix=slot*CRAFT_BATCH+i,item=products[(ix+world.seed%products.length)%products.length];
 const seller=people[(slot+i*7)%people.length];
 const start=Math.max(1,Math.floor(item.price*(.84+R()*.16)));
 const buy=Math.ceil(item.price*(1.17+R()*.29));
 m.orders.push(listing(world,pool,OFFSET+ix+1,from,item.id,1,start,buy,seller.n,0))
+}
+if(plans.length)supplyPlans(m,world,pool,slot,people);
+}
+function supplyPlans(m,world,pool,slot,people){
+const R=socR(world.seed,slot,417),from=slot*STEP;
+const tiers=[2,2,R()<.7?3:0,R()<.2?4:0],picked=new Set();
+for(let i=0;i<Math.min(people.length,PLAN_BATCH);i++){
+const tier=tiers[i];
+if(!tier)continue;
+const poolItems=plans.filter(it=>it.tier===tier&&!picked.has(it.id));
+if(!poolItems.length)continue;
+const item=poolItems[Math.floor(R()*poolItems.length)];
+picked.add(item.id);
+const start=Math.max(1,Math.floor(item.price*(tier===2 ? .68+R()*.15 : .84+R()*.16)));
+const buy=Math.ceil(item.price*(tier===2 ? .86+R()*.14 : 1.17+R()*.29));
+const seller=people[(slot+i)%people.length];
+m.orders.push(listing(world,pool,PLAN_OFFSET+slot*PLAN_BATCH+i+1,from,item.id,1,start,buy,seller.n,0));
 }
 }
 function record(m,o,kind,at,by='',amount=0,refund=0){
@@ -105202,17 +105304,28 @@ events.push('return');
 return false;
 });
 }
+const canRelist=(o,t)=>o?.id<0&&!o.seller&&!o.bids.length&&!o.hold&&o.from+LIFE<=t;
 function operate(d,w,a,world,pool,events){
 const m=d.market,now=m.at;
 if(a.kind==='refresh')return '';
-if(a.kind==='sell'){
-if(a.seq!==m.seq)return '挂单已更新，请核对后再上架';
-if(!good(a.mat)||!int(a.qty,1,MAX_QTY))return '请选择商品，每组最多 99 件';
+if(a.kind==='sell'||a.kind==='relist'){
+const again=a.kind==='relist',old=again&&m.orders.find(o=>o.id===a.id);
+if(again&&(!canRelist(old,now)||a.mat!==undefined&&a.mat!==old.mat||a.qty!==undefined&&a.qty!==old.qty))
+return '只能按原数量重新上架尚未退回的流拍商品';
+if((!again||a.seq!==undefined)&&a.seq!==m.seq)return '挂单已更新，请核对后再上架';
+const {mat,qty}=old||a;
+if(!good(mat)||!int(qty,1,MAX_QTY))return '请选择商品，每组最多 99 件';
 if(!int(a.start,1,MAX_PRICE)||!int(a.buy,a.start+1,MAX_PRICE))return '请填整组总价，一口价须高于起拍价';
-if(m.orders.filter(o=>!o.seller).length>=SLOTS)return '卖单已满，请先等挂单结清';
-if(!change(d,a.mat,-a.qty))return '持有数量不足';
-const stock=m.orders.filter(o=>o.mat===a.mat&&o.from+LIFE>now).length;
-m.orders.push(listing(world,pool,-(++m.seq),now,a.mat,a.qty,a.start,a.buy,'',stock));
+if(again){
+m.orders.splice(m.orders.indexOf(old),1);
+record(m,old,'relist',now);
+}else{
+if(m.orders.filter(o=>!o.seller).length>=SLOTS)return m.orders.some(o=>canRelist(o,now))?
+'卖单已满，可在我的挂单中重新上架流拍商品':'卖单已满，请先等挂单结清';
+if(!change(d,mat,-qty))return '持有数量不足';
+}
+const stock=m.orders.filter(o=>o.mat===mat&&o.from+LIFE>now).length;
+m.orders.push(listing(world,pool,-(++m.seq),now,mat,qty,a.start,a.buy,'',stock));
 events.push('bid');
 return '';
 }
@@ -105332,7 +105445,13 @@ return {ok:true,events};
   }
   `;
 const skills={mine:'矿石',herb:'草药',skin:'皮料',wood:'木材',fish:'鱼获'};
-const category=item=>item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
+const category=item=>isPlan(item)?(skills[item.job]||item.job)+' · 图纸':
+item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
+const unit=item=>isPlan(item)?'张':'件';
+function suggested(item,n){
+const price=item.price*n;
+return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.ceil(price*1.25)];
+}
 function icon(id){
 if(goods[id].job)return '<span class="mkIcon">'+goods[id].icon()+'</span>';
 const body=khEco.get('art')?.icon?'<canvas width="68" height="68" style="width:34px;height:34px" data-mat="'+id+'"></canvas>':goods[id].name[0];
@@ -105343,10 +105462,11 @@ const d=new Date(t),pad=x=>String(x).padStart(2,'0');
 return (date?(d.getMonth()+1)+'月'+d.getDate()+'日 ':'')+pad(d.getHours())+':'+pad(d.getMinutes());
 }
 function ledger(log){
-const kinds={out:'被超价',sold:'售出',buy:'一口价购入',won:'拍得',cancel:'已撤回',expire:'流拍退回'};
+const kinds={out:'被超价',sold:'售出',buy:'一口价购入',won:'拍得',cancel:'已撤回',expire:'流拍退回',relist:'流拍后重新上架'};
 return '<div class="scroll mkLedger">'+(log.map(r=>{
 let money='商品已退回';
-if(r.kind==='sold')money='实收 '+num(r.amount-fee(r.amount))+' 金 · 手续费 '+num(fee(r.amount))+' 金';
+if(r.kind==='relist')money='原物转新单';
+else if(r.kind==='sold')money='实收 '+num(r.amount-fee(r.amount))+' 金 · 手续费 '+num(fee(r.amount))+' 金';
 else if(r.kind==='out')money='已退 '+num(r.refund)+' 金';
 else if(r.amount)money='支出 '+num(r.amount)+' 金'+(r.refund?' · 退差价 '+num(r.refund)+' 金':'');
 return '<div class="mkLine">'+icon(r.mat)+'<span class="mkWide"><b>'+goods[r.mat].name+' × '+r.qty+'</b>　'+kinds[r.kind]+
@@ -105373,14 +105493,14 @@ return '<select aria-label="'+label+'" data-filter="'+key+'">'+Object.entries(op
 }
 function filters(){
 if(target)return '<div class="mkFilters mkLine"><b>'+target.name+'</b>'+button('clear','全部商品')+'</div>';
-return '<div class="mkFilters mkLine">'+filter('skill','商品类别',skill,{'':'全部商品',raw:'采集原料',part:'半成品',made:'成品',...skills})+
+return '<div class="mkFilters mkLine">'+filter('skill','商品类别',skill,{'':'全部商品',raw:'采集原料',...(plans.length?{plan:'图纸'}:{}),part:'半成品',made:'成品',...skills})+
 filter('tier','品阶',tier,{'':'全部品阶',1:'初级',2:'中级',3:'高级',4:'特级'})+
 (tab==='browse'?filter('sort','排序',sort,{'':'即将结束',unit:'一口单价低',bid:'竞价总价低'}):'')+'</div>';
 }
-const due=(o,t)=>o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
+const due=(o,t)=>canRelist(o,t)?'流拍 · 可重新上架':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
 function lot(o,t){
 if(tab==='sell')return '<span class="mkWide"><b>'+goods[o.mat].name+'</b><small>'+category(goods[o.mat])+' · '+goods[o.mat].tier+' 阶</small></span>'+
-'<span class="mkEnd">持有 '+num(o.qty)+'<small>参考 '+goods[o.mat].price+' 金 / 件</small></span>';
+'<span class="mkEnd">持有 '+num(o.qty)+'<small>参考 '+goods[o.mat].price+' 金 / '+unit(goods[o.mat])+'</small></span>';
 const q=quote(o,t);
 return '<span class="mkWide"><b>'+goods[o.mat].name+' × '+o.qty+'</b><small>'+
 (o.hold?'你领先':o.seller?esc(o.seller):q.by?'有人竞价':'我的寄售')+' · '+due(o,t)+'</small></span>'+
@@ -105389,15 +105509,25 @@ return '<span class="mkWide"><b>'+goods[o.mat].name+' × '+o.qty+'</b><small>'+
 function detail(o,t){
 const item=goods[o.mat];
 let h='<div class="mkLine">'+icon(o.mat)+'<span class="mkWide"><b>'+item.name+(tab==='sell'?'':' × '+o.qty)+'</b><small>'+
-category(item)+' · '+item.tier+' 阶 · 参考 '+item.price+' 金 / 件'+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
-if(tab==='sell'){
-return h+field('qty','数量（持有 '+num(o.qty)+'）',1)+field('start','整组起拍价',item.price)+
-field('buy','整组一口价',Math.ceil(item.price*1.25))+'<p id="mkEstimate"></p>'+
-'<div class="mkActions">'+button('sell','确认上架 · 30 分钟',true)+'</div>'+
-'<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>';
+category(item)+' · '+item.tier+' 阶 · 参考 '+item.price+' 金 / '+unit(item)+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
+if(isPlan(item)){
+const p=khEco.get('plans'),reserved=p?.pending?.(ch,item.id)||0;
+if(tab==='browse')h+='<p>持有 '+num(quantity(khEco.read(ch),item.id))+' 张 · '+
+(p?.inspect?.(ch,item.id)?.learnedPlan?'已学会，可转卖多余图纸':'购入后需另行学习')+'</p>';
+if(reserved)h+='<p class="gold">另有 '+reserved+' 张待领取，已预留空间。</p>';
+}
+const again=canRelist(o,t);
+if(tab==='sell'||again){
+const [start,buy]=suggested(item,again?o.qty:1);
+h+=again?'<p>流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
+field('qty','数量（持有 '+num(o.qty)+' '+unit(item)+'）',1);
+return h+field('start','整组起拍价',start)+
+field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
+'<div class="mkActions">'+button(again?'relist':'sell',again?'重新上架 · 30 分钟':'确认上架 · 30 分钟',true)+'</div>'+
+(again?'<p>沿用原卖位，不再扣货。仅成交收取 5% 手续费。</p>':'<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>');
 }
 const q=quote(o,t),min=minimum(q);
-if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' 件空间后刷新即可入包。</p>';
+if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
 h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+stamp(o.from+LIFE)+' 截拍</p>'+
 '<div class="mkLine">整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'<span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
 '<p>'+(q.by===null?'暂无出价':'领先者　'+(o.hold?'你':esc(q.by)))+'　·　一口单价 '+(o.buy/o.qty).toFixed(2)+' 金</p>';
@@ -105420,11 +105550,11 @@ notice=result.error;
 if(a&&result.rejected)ready=trade(ch).ok;
 }else{
 const events=result.events;
-notice={sell:'已上架，商品已冻结',bid:events.at(-1)==='return'?'对方先出价且上限不低于你，金币已退回':'竞价成功，最高出价已冻结',
+notice={sell:'已上架，商品已冻结',relist:'已按原数量重新上架，未再扣货',bid:events.at(-1)==='return'?'对方先出价且上限不低于你，金币已退回':'竞价成功，最高出价已冻结',
 cancel:'已撤单，商品已退回',buy:'已买下，商品已入包'}[a?.kind]||
 (events.length?'结算了 '+events.length+' 笔交易，详情见记录':'');
-if(a?.kind==='sell'||a?.kind==='bid'&&events.at(-1)==='bid'){
-target=null;tab='mine';selected=a.kind==='sell'?-khEco.read(ch).market.seq:a.id;
+if(a?.kind==='sell'||a?.kind==='relist'||a?.kind==='bid'&&events.at(-1)==='bid'){
+target=null;tab='mine';selected=a.kind==='bid'?a.id:-khEco.read(ch).market.seq;
 }
 }
 draw();
@@ -105440,13 +105570,14 @@ if(tab==='browse')rows=orders.filter(o=>o.seller&&o.from+LIFE>t).sort((a,b)=>
 sort==='unit'?a.buy/a.qty-b.buy/b.qty:sort==='bid'?price(quote(a,t))-price(quote(b,t)):a.from-b.from);
 if(tab!=='mine')rows=rows.filter(o=>{
 const item=goods[o.mat];
-const match=skill==='raw'?!item.job:skill==='part'?item.part:skill==='made'?item.job&&!item.part:!skill||item.skill===skill;
+const match=skill==='raw'?!item.job:skill==='part'?item.part:
+skill==='made'?item.job&&!item.part&&!isPlan(item):!skill||item.skill===skill;
 return match&&(!tier||item.tier===+tier)&&(!target||o.mat===target.id)
 });
 const o=rows.find(x=>x.id===selected)||rows[0];
 selected=o?.id;
 const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+mine.length,log:'记录'};
-const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的原料或制品。':'暂无在售商品，稍后再来看看。';
+const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。';
 let html='<header><h3>拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
 (held?'　冻结 '+money(held):'')+'</span>'+button('back','返回')+'</header><nav>'+
 Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'">'+v+'</button>').join('')+
@@ -105455,7 +105586,7 @@ if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试
 else if(tab==='log')html+=ledger(m.log);
 else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows">'+
 (rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" aria-pressed="'+(o===r)+'">'+icon(r.mat)+lot(r,t)+'</button>').join('')||
-'<div class="mkEmpty">'+((skill||tier)&&tab!=='mine'?'暂无符合条件的商品':empty)+'</div>')+
+'<div class="mkEmpty">'+(skill==='plan'&&tab==='browse'?'暂时没有这类图纸，稍后再来看看。':(skill||tier)&&tab!=='mine'?'暂无符合条件的商品':empty)+'</div>')+
 '</div></div><aside class="scroll">'+(o?detail(o,t):'<p class="mkEmpty">每 15 分钟到货一批<br>离线期间也会成交</p>')+'</aside></section>';
 const tips={browse:'整组计价 · 每 15 分钟补货 · 刷新查看最新报价，离线也可成交',sell:'每组 1–99 件 · 成交收 5% 手续费，向上取整，卖家至少得 1 金',
 mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'保留最近 48 笔成交、退回与撤单记录'};
@@ -105465,17 +105596,19 @@ const art=khEco.get('art');
 for(const cv of root.querySelectorAll('canvas[data-mat]'))art?.icon?.(cv.getContext('2d'),cv.dataset.mat,34,34,60);
 const list=root.querySelector('#mkRows'),row=list?.querySelector('[aria-pressed=true]');
 if(row&&row.offsetTop+row.offsetHeight>list.offsetTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop;
-if(ready&&o&&tab==='sell'){
+const again=canRelist(o,t);
+if(ready&&o&&(tab==='sell'||again)){
 const estimate=()=>{
-const lo=read('start'),hi=read('buy'),n=read('qty'),ok=int(n,1,Math.min(o.qty,MAX_QTY))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
+const lo=read('start'),hi=read('buy'),n=again?o.qty:read('qty'),ok=int(n,1,Math.min(o.qty,MAX_QTY))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
 root.querySelector('#mkEstimate').textContent=ok?'成交实收 '+num(lo-fee(lo))+' – '+num(hi-fee(hi))+' 金':'请核对数量，一口价须高于起拍价';
-root.querySelector('[data-act=sell]').disabled=!ok;
+root.querySelector(again?'[data-act=relist]':'[data-act=sell]').disabled=!ok;
 };
-input('qty').oninput=()=>{
+if(!again)input('qty').oninput=()=>{
 const n=read('qty');
 if(n&&n<=MAX_QTY){
-input('start').value=n*goods[o.mat].price;
-input('buy').value=Math.ceil(n*goods[o.mat].price*1.25);
+const [start,buy]=suggested(goods[o.mat],n);
+input('start').value=start;
+input('buy').value=buy;
 }
 estimate();
 };
@@ -105502,6 +105635,7 @@ selected=rows[+lot].id;notice='';draw();root.querySelector('#mkRows').scrollTop=
 return;
 }
 if(!ready||!o)return;
+if(act==='relist'&&again)return update({kind:act,seq:m.seq,id:o.id,mat:o.mat,qty:o.qty,start:read('start'),buy:read('buy')});
 if(act==='sell')return update({kind:act,seq:m.seq,mat:o.mat,qty:read('qty'),start:read('start'),buy:read('buy')});
 if(act==='buy'&&!b.dataset.confirm){
 b.dataset.confirm='1';
@@ -105513,19 +105647,19 @@ update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0});
 }
 update();
 }
-return {valid,open,trade,addCraft};
+return {valid,open,trade,addCraft,addPlans};
 })());
 function khCraftBonus(g,u,k){
 return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
 }
 khEco.add('craft',(()=>{
-const grades=['初级','中级','高级','特级'],limit=50;
+const grades=['初级','中级','高级','特级'],limit=200;
 const jobs={
-forge:{name:'锻造',raw:['mine','wood'],need:[0,4,11,22],buyer:'守关军士'},
-alchemy:{name:'炼金',raw:['herb','fish'],need:[0,5,12,21],buyer:'行医药师'},
-leather:{name:'制皮',raw:['skin','herb'],need:[0,3,9,18],buyer:'驿站马倌'},
-joinery:{name:'木工',raw:['wood','mine'],need:[0,4,10,20],buyer:'营造匠人'},
-cook:{name:'烹饪',raw:['fish','herb'],need:[0,6,14,24],buyer:'随军伙夫'}
+forge:{name:'锻造',raw:['mine','wood'],need:[0,25,75,150],buyer:'守关军士'},
+alchemy:{name:'炼金',raw:['herb','fish'],need:[0,30,80,160],buyer:'行医药师'},
+leather:{name:'制皮',raw:['skin','herb'],need:[0,20,60,120],buyer:'驿站马倌'},
+joinery:{name:'木工',raw:['wood','mine'],need:[0,25,70,140],buyer:'营造匠人'},
+cook:{name:'烹饪',raw:['fish','herb'],need:[0,35,90,175],buyer:'随军伙夫'}
 };
 const jobsList=Object.keys(jobs),recipes=Object.create(null);
 function product(job,key,name,a,b,part,slot,minutes,stats){
@@ -105594,9 +105728,11 @@ if(sum)book.stock[id]=sum;else delete book.stock[id];
 book.seq++;
 return true
 }
+const qualified=(d,r)=>trained(d,r.job)&&xp(d.gather.work,r.job)>=r.need&&
+(r.t===1||!!d.gather.plans?.known['plan-'+r.id]);
 function available(d,r){
 const w=d.gather.work;
-if(!trained(d,r.job)||xp(w,r.job)<r.need)return 0;
+if(!qualified(d,r))return 0;
 let n=stockLimit-stock(w,r.id);
 for(const [k,c] of r.input)n=Math.min(n,Math.floor((recipes[k]?stock(w,k):d.mats[k]||0)/c));
 return n
@@ -105759,36 +105895,41 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
       const d=khEco.read(ch),w=d.gather.work,seq=w?.seq||0,at=clock(ch,w),skill=jobs[job],p=xp(w,job);
       const rank=tier(job,p),next=skill.need[rank]||limit,r=recipes[key+t],max=available(d,r);
       const inTown=!khTownBusy(scene),learned=trained(d,job),teacher=khEco.get('profession').find(job);
-      const total=d.gather.trades?.length||0;
+      const total=d.gather.trades?.length||0,plans=khEco.get('plans');
       let content='',actions='',hint='';
       if(tab==='make'){
         const nav=jobsList.map(j=>btn('job-'+j,jobs[j].name+(trained(d,j)?' ✓':''),j===job)).join('');
         const tabs=grades.map((s,i)=>btn('tier-'+(i+1),s+(i>=rank?' · '+skill.need[i]:''),i+1===t)).join('');
         const list=skill.items.map(k=>{
           const row=recipes[k+t],n=available(d,row);
-          return btn('item-'+k,icon(row)+'<span>'+row.name+'<small>持有 '+stock(w,row.id)+' · 可做 '+Math.min(99,n)+'</small></span>',k===key)
+          const book=t>1&&!d.gather.plans?.known['plan-'+row.id];
+          const info=book?'未学 · 图纸 '+plans.count(d,'plan-'+row.id)+' 张':'持有 '+stock(w,row.id)+' · 可做 '+Math.min(99,n);
+          return btn('item-'+k,icon(row)+'<span>'+row.name+'<small>'+info+'</small></span>',k===key)
         }).join('');
         const needs=r.input.map(([k,n])=>{
           const have=recipes[k]?stock(w,k):d.mats[k]||0,required=n*batch;
           const body=ico(k)+title(k)+(recipes[k]?' ›':'')+`<strong class="${have<required?'bad':'ok'}">${have} / ${required}</strong>`;
           return recipes[k]?`<button class="btn kcPart" data-k="part-${k}">${body}</button>`:`<div class="kcPart">${body}</div>`
         }).join('');
-        const cost=`<div class="kcBar"><span>生产 ${total}/2　${learned?grades[rank-1]:'未学'}${skill.name}　熟练度 ${p} / ${limit}</span><i><u style="width:${p*100/next}%"></u></i>${rank<4?'距'+grades[rank]+'还差 '+(next-p):'特级已解锁'}</div>`;
+        const cost=`<div class="kcBar"><span>生产 ${total}/2　${learned?grades[rank-1]:'未学'}${skill.name}　熟练度 ${p} / ${limit}</span><i><u style="width:${p*100/next}%"></u></i>${rank<4?'距'+grades[rank]+'还差 '+(next-p):'特级熟练度达标'}</div>`;
         content=`<div class="kcFlex">${nav}</div>${cost}<div class="kcFlex">${tabs}</div>
           <div class="kcSheet"><div class="kcList">${list}</div>
           <div class="kcDetail"><p><span class="kcCount">持有 / 所需</span><b style="color:${hue[t-1]}">${label(r)}</b>　${r.slot} · ${period(r)}<br>${describe(r)}</p><div>${needs}</div></div></div>`;
-        const lock=!learned||p<r.need,part=r.input.find(([k])=>recipes[k]&&stock(w,k)<batch);
+        const sheet=t>1?plans.inspect(ch,'plan-'+r.id):null;
+        const lock=!qualified(d,r),part=r.input.find(([k])=>recipes[k]&&stock(w,k)<batch);
         const missing=part||r.input.find(([k,n])=>!recipes[k]&&(d.mats[k]||0)<n*batch);
         const external=part&&!trained(d,recipes[part[0]].job);
         hint=!learned?(teacher?teacher.area+' · '+teacher.who+' 可传授'+skill.name:'回主城拜师后可制作'):
+          sheet&&!sheet.learnedPlan?(sheet.canLearn?'图纸已持有，学习后才能制作。':sheet.learnReason+' · '+sheet.source):
           external?'缺少'+title(part[0])+'，可向其他工匠购买。':lock?'需'+skill.name+'熟练度 '+r.need:part?'还缺 '+(batch-stock(w,part[0]))+' 件，点选「'+title(part[0])+'」制作。':
           max<batch?(stock(w,r.id)+batch>stockLimit?'成品已达存放上限。':'原料不足，可在拍卖行补齐。'):
           (p<limit?'每件熟练度 +'+Math.min(limit-p,r.xp)+'。':'熟练度已满。')+(r.usedBy?'还可用于制作'+title(r.usedBy)+'。':'制品收入成品包。');
         const shop=khEco.get('market')?.open;
         actions=(previous?btn('previous','返回原配方'):'')+
-          (teacher?btn('tutor',learned?'导师':'前往拜师'):'')+
+          (sheet?btn('plan',sheet.learnedPlan?'已学图纸':sheet.canLearn?'学习图纸':'查看图纸',false,false,sheet.canLearn):
+            teacher?btn('tutor',learned?'导师':'前往拜师'):'')+
           (shop?(!learned?btn('buy-'+r.id,'购买制品'):missing?btn('buy-'+missing[0],'买'+title(missing[0]).split(' · ').pop()):btn('market','拍卖行')):'')+
-          (learned?btn('batch',batch+' 件 ▾',false,max<2)+btn('make','制作 × '+batch,false,lock||max<batch,true):'')
+          (learned&&(!sheet||sheet.learnedPlan)?btn('batch',batch+' 件 ▾',false,max<2)+btn('make','制作 × '+batch,false,lock||max<batch,true):'')
       }else if(tab==='stock'){
         const rows=all.filter(row=>stock(w,row.id)).sort((a,b)=>b.t-a.t);
         content='<div class="kcScroll scroll">'+(rows.map(row=>{
@@ -105845,6 +105986,13 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
         }
         if(!portable&&inTown){
           if(op==='tutor')return khEco.get('profession').visit(job);
+          if(op==='plan'){
+            batch=1;version++;
+            return plans.open(ch,'plan-'+r.id,id=>{
+              if(CH!==ch||G!==scene)return;
+              key=recipes[plans.catalog[id].recipe].key;draw()
+            })
+          }
           if(['market','buy','sell'].includes(op)){
             batch=1;version++;
             const top=list?.scrollTop||0;
@@ -105894,12 +106042,208 @@ return {id:k,need,have,missing:Math.max(0,need-have)}
 });
 const count=stock(w,id),at=clock(ch,w),current=w?.buffs[r.slot],max=Math.min(99,available(d,r));
 const canUse=count>0&&usable(ch)&&(r.key==='pack'?w.bag<r.t:at<=khEco.now()+60000);
-return {id,name:label(r),job:r.job,learned,xp:skill,need:r.need,unlocked:learned&&skill>=r.need,
+const plan=r.t===1?{planId:null,planCount:0,learnedPlan:learned,canLearn:false,
+learnReason:learned?'已由导师传授':'拜师后由导师传授',source:'导师亲授'}:khEco.get('plans').inspect(ch,'plan-'+id);
+return {id,name:label(r),job:r.job,learned,xp:skill,need:r.need,unlocked:qualified(d,r),...plan,
 input,count,max,canMake:!!(max&&ch===CH&&!khTownBusy(G)),canUse,seq:w?.seq||0,
 replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
 }
-return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,inspect}
+return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,inspect,limit}
 })());
+khEco.add('plans',(()=>{
+const craft=khEco.get('craft'),catalog=Object.create(null),byTier=[[],[],[],[],[]];
+const sources=['','导师亲授','导师出售或职业任务','野外精英、普通副本首领','英雄团本、普通团本或伏雷原雷兕'];
+const names={forge:'军营备战',alchemy:'药师的嘱托',leather:'修补行装',joinery:'备齐木器',cook:'远行干粮'};
+const chances={elite:.04,normal:.18,heroic:.30,raid:.22,world:.35};
+const kind={elite:3,normal:3,heroic:4,raid:4,world:4};
+const validId=id=>typeof id==='string'&&Object.hasOwn(catalog,id);
+function scroll(t){
+const ink=['','','#96da7a','#78b8ff','#de9eff'][t];
+return '<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><g stroke="#603b1a" stroke-width="1.6" stroke-linejoin="round">'+
+'<path fill="#ecc990" d="M7 4H29Q34 4 32 11H27L25 29Q25 32 21 32H6L10 9Z"/>'+
+'<path fill="#be8743" d="M9 4Q4 4 5 10H9M29 4Q26 4 27 11H32M6 32Q2 32 3 26H20Q19 31 23 32Z"/>'+
+'<path fill="none" d="M13 10H23M12 14H21M11 18H16"/><path fill="'+ink+'" d="M24 17L31 23 24 30 17 23Z"/>'+
+'<path fill="none" stroke="#fff0bc" d="M20 23L24 20 28 23"/></g></svg>'
+}
+for(const r of Object.values(craft.recipes)){
+if(r.t===1)continue;
+const job=craft.jobs[r.job],id='plan-'+r.id,index=job.items.indexOf(r.key);
+const item={id,recipe:r.id,job:r.job,tier:r.t,name:craft.grades[r.t-1]+r.name+'图纸',
+skill:'plan',price:[0,0,100,500,1500][r.t],source:sources[r.t],
+detail:job.name+'熟练度 '+r.need+' · 学习消耗 1 张',icon:()=>scroll(r.t)};
+if(r.t===2)item.quest=Object.freeze({name:names[r.job],item:r.key+'1',qty:[4,3,1][index]});
+catalog[id]=Object.freeze(item);byTier[r.t].push(id)
+}
+Object.freeze(catalog);
+function roll(t,v,source=t===3?'elite':'heroic'){
+if(!Object.hasOwn(chances,source)||kind[source]!==t||!Number.isFinite(v)||v<0||v>=chances[source])return '';
+const list=byTier[t];
+return list[Math.min(list.length-1,Math.floor(v/chances[source]*list.length))]
+}
+const stockMax=9999;
+const empty=()=>({stock:{},known:{},bought:{},done:{}});
+const dict=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&
+(!Object.getPrototypeOf(v)||Object.getPrototypeOf(Object.getPrototypeOf(v))===null);
+const table=(v,test)=>dict(v)&&Object.entries(v).every(([id,n])=>validId(id)&&test(catalog[id],n));
+const flag=(item,n)=>item.tier===2&&n===1;
+function valid(p,w){
+return dict(p)&&Object.keys(p).length===4&&
+table(p.stock,(_,n)=>Number.isSafeInteger(n)&&n>0&&n<=stockMax)&&
+table(p.known,(item,n)=>n===1&&(w?.xp?.[item.job]||0)>=craft.recipes[item.recipe].need)&&
+table(p.bought,flag)&&table(p.done,flag)
+}
+function count(d,id){
+return validId(id)?d?.gather?.plans?.stock?.[id]||0:0
+}
+function pending(ch,id){
+if(!validId(id))return 0;
+let due=0;
+for(const queue of [ch?.khCorpses?.rows,ch?.khLoot]){
+if(Array.isArray(queue))for(const row of queue)if(row?.plan===id)due++
+}
+return due
+}
+function change(d,id,n){
+if(!validId(id)||!Number.isSafeInteger(n)||!n||!d?.gather)return false;
+const sum=count(d,id)+n;
+if(sum<0||sum>stockMax||n>0&&sum+pending(CH,id)>stockMax)return false;
+const p=d.gather.plans??=empty();
+if(sum)p.stock[id]=sum;
+else delete p.stock[id];
+return true
+}
+function reason(ch,d,item){
+const b=d.gather,job=craft.jobs[item.job],r=craft.recipes[item.recipe];
+if(b.plans?.known[item.id])return '已学会此配方';
+if(!b.trades?.includes(item.job))return '需先拜师学习'+job.name;
+if((b.work?.xp?.[item.job]||0)<r.need)return '需'+job.name+'熟练度 '+r.need;
+if(!count(d,item.id))return '还缺 1 张图纸';
+if(ch!==CH||!ch)return '请切回当前角色';
+if(G&&!khTownField(G)){
+if(!['field','dungeon'].includes(G.kind)||G.state!=='play'||!G.player?.alive||G.player.combat||
+G.pine?.voyage||G.pine?.loadingHollow||(G.pine?G.pine.fight?.battle?.():khGearLocked(ch)))return '脱战后再学习'
+}else if(khTownBusy(G))return '脱战后再学习';
+return ''
+}
+function inspect(ch,id){
+if(!ch||!validId(id))return null;
+const d=khEco.read(ch),p=d.gather.plans,item=catalog[id],learnReason=reason(ch,d,item);
+return {planId:id,planCount:count(d,id),learnedPlan:!!p?.known[id],canLearn:!learnReason,learnReason,
+source:item.source,bought:!!p?.bought[id],done:!!p?.done[id]}
+}
+function learn(ch,id){
+if(!validId(id))return false;
+return khEco.tx(ch,d=>{
+if(reason(ch,d,catalog[id])||!change(d,id,-1))return false;
+d.gather.plans.known[id]=1;
+d.gather.work.seq++;
+return true
+})
+}
+function obtain(ch,id,kind){
+const item=validId(id)&&catalog[id];
+if(!item?.quest||!['buy','quest'].includes(kind))return false;
+const mentors=khEco.get('profession'),n=mentors.find(item.job);
+if(!mentors.nearby(n,G))return false;
+return khEco.tx(ch,(d,wallet)=>{
+const b=d.gather,field=kind==='buy'?'bought':'done',q=item.quest;
+if(!b.trades?.includes(item.job)||b.plans?.[field][id])return false;
+if(kind==='buy'){
+if(wallet.gold<item.price)return false;
+wallet.gold-=item.price
+}else if(!craft.changeStock(d,q.item,-q.qty))return false;
+if(!change(d,id,1))return false;
+b.plans[field][id]=1;
+return true
+})
+}
+  const style=`<style>
+    #s-pop .pop:has(.khPlans){width:100%;max-width:720px;padding:10px 14px}
+    .khPlans{font:14px/1.4 "Microsoft YaHei",sans-serif;text-align:left;color:#e7d6b5}
+    .khPlans header,.khPlans footer,.khPlans button,.khPlans .kpRow{display:flex;align-items:center;gap:7px}
+    .khPlans h3{font:700 18px var(--serif);color:#f2dcaa;margin:0 auto 0 0}
+    .khPlans header,.khPlans .kpRow{border-bottom:1px solid #514331;padding-bottom:6px}
+    .khPlans footer{border-top:1px solid #514331;padding-top:7px}
+    .khPlans button{min-height:34px;padding:4px 8px;font-size:13px;border-radius:3px;letter-spacing:0;white-space:nowrap}
+    .khPlans button:disabled{opacity:.52}
+    .khPlans .kpGrid{display:grid;grid-template-columns:29% 1fr;gap:10px;margin:9px 0}
+    .khPlans .kpList{display:grid;gap:5px}
+    .khPlans .kpList button{min-height:56px;text-align:left}
+    .khPlans button.on{border-color:#ca9d57;background:#4b321d}
+    .khPlans .kpBox{background:#17130f9c;border:1px solid #52432f;padding:9px 11px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+    .khPlans b{font:600 16px var(--serif);color:#efd598}
+    .khPlans .kpRow span{margin-left:auto}
+    .khPlans small{display:block;color:#c9b995;font-size:12px}
+    .khPlans footer small{flex:1;min-width:90px}
+    .khPlans .kpTask{display:flex;align-items:center;gap:8px}
+    .khPlans .kpTask div{flex:1}
+  </style>`;
+  function open(ch,id,back){
+    if(ch!==CH||!validId(id)||typeof back!=='function'||khTownBusy(G))return;
+    const g=G,m=khEco.get('market'),mentor=khEco.get('profession');
+    let rev=0;
+    const btn=(k,text,disabled=false,cls='')=>'<button class="btn '+cls+'" data-k="'+k+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
+    function draw(note='',fail=false){
+      const v=++rev,active=()=>rev===v&&G===g&&CH===ch&&SCREEN==='pop'&&!khTownBusy(g);
+      const d=khEco.read(ch),item=catalog[id],r=craft.recipes[item.recipe],job=craft.jobs[r.job];
+      const q=inspect(ch,id),jobXP=d.gather.work?.xp?.[r.job]||0,tutor=mentor.find(r.job);
+      const near=mentor.nearby(tutor,g),taught=d.gather.trades?.includes(item.job);
+      const list=job.items.map(k=>{
+        const key='plan-'+k+r.t,a=catalog[key],s=inspect(ch,key);
+        const title=craft.recipes[a.recipe].name;
+        return btn(key,a.icon()+'<span>'+title+'<small>'+(s.learnedPlan?'已学':'未学')+' · '+s.planCount+' 张</small></span>',false,key===id?'on':'')
+      }).join('');
+      const task=item.quest;
+      const offer=(kind,desc,button,disabled)=>'<div class="kpTask"><div>'+desc+'</div>'+btn(kind,button,disabled)+'</div>';
+      const place=tutor?tutor.area+' · '+tutor.who:'本职业导师';
+      let body='';
+      if(task){
+        const basic=craft.recipes[task.item],have=d.gather.work?.stock[task.item]||0;
+        body=offer('buy','导师售图 · '+item.price+' 金<small>'+place+'　每张限购一次</small>',q.bought?'已购买':'购买一张',!near||!taught||q.bought||ch.gold<item.price)+
+          offer('quest','职业任务 · '+task.name+'<small>交付初级'+basic.name+' '+have+' / '+task.qty+'，奖励本图纸 1 张</small>',q.done?'已完成':'交付成品',!near||!taught||q.done||have<task.qty)
+      }else{
+        body='<div>掉落来源<small>'+item.source+'</small></div><div>使用后学会制作'+craft.grades[r.t-1]+r.name+'<small>'+craft.inspect(ch,r.id).description+'</small></div>'
+      }
+      const canTrade=!!m?.open&&!!m?.addPlans;
+      const hint=note||(task&&!near?'前往'+place+'处购买或交任务。':q.learnedPlan?'配方已掌握，多余的图纸可出售。':q.canLearn?'学习将消耗 1 张图纸，永久掌握。':q.learnReason);
+      const actions=(tutor&&(!taught||task&&!near)?btn('tutor','前往导师'):'')+
+        (canTrade?(q.planCount?btn('sell','上架图纸'):btn('market','查拍卖行')):'')+
+        btn('learn',q.learnedPlan?'已学会':'学习图纸',!q.canLearn,'big');
+      popup('',style+'<section class="khPlans"><header><h3>'+job.name+' · '+craft.grades[r.t-1]+'图纸</h3>'+
+        '<small>熟练度 '+jobXP+' / '+r.need+'　持有 '+num(ch.gold)+' 金</small>'+btn('back','返回')+'</header>'+
+        '<div class="kpGrid"><div class="kpList">'+list+'</div><div class="kpBox"><div class="kpRow"><b>'+item.name+
+        '</b><span>持有 '+q.planCount+' 张</span></div>'+body+'</div></div><footer><small role="status" class="'+(fail?'bad':note?'ok':'')+'">'+hint+'</small>'+actions+'</footer></section>',[]);
+      for(const b of $('#pbody').querySelectorAll('.btn'))b.onclick=()=>{
+        if(!active()||b.disabled||!b.isConnected)return;
+        const k=b.dataset.k;
+        if(k==='back'){rev++;return back(id)}
+        if(validId(k)){id=k;return draw()}
+        if(k==='tutor'){rev++;return mentor.visit(r.job)}
+        if(k==='market'||k==='sell'){
+          rev++;
+          return m.open(()=>{if(G===g&&ch===CH)draw()},{mat:id,sell:k==='sell'})
+        }
+        if(!['buy','quest','learn'].includes(k))return;
+        const msg=k==='learn'?'消耗 1 张'+item.name+'，永久掌握本配方。':
+          k==='buy'?'花费 '+item.price+' 金购买 1 张'+item.name+'？':
+          '交付初级'+craft.recipes[task.item].name+' × '+task.qty+'，领取 1 张'+item.name+'？';
+        let confirm=true;
+        popup(k==='learn'?'学习配方':k==='buy'?'购买图纸':'完成职业任务','<div class="note">'+msg+'</div>',[
+          {t:'取消',fn:()=>{if(confirm&&active()){confirm=false;draw()}}},
+          {t:k==='learn'?'确认学习':k==='buy'?'确认购买':'确认交付',big:true,fn:()=>{
+            if(!confirm||!active())return;
+            confirm=false;
+            const ok=k==='learn'?learn(ch,id):obtain(ch,id,k);
+            draw(ok?(k==='learn'?'已学会'+craft.grades[r.t-1]+r.name:'获得'+item.name+' × 1'):'操作未完成，请核对资格、库存和存档。',!ok)
+          }}
+        ])
+      }
+    }
+    draw()
+  }
+return {catalog,stockMax,count,pending,change,valid,roll,chances:Object.freeze(chances),learn,inspect,open,obtain}
+})());
+khEco.get('market')?.addPlans?.(Object.values(khEco.get('plans').catalog));
 khEco.add('profession',(()=>{
 const data={
 mine:['采矿','stone','stone','warrior','dwarf','kuafu','铁肩','石岳',1133,510,1426,375,'循着岩层找矿。锻造和木工都离不开矿石。'],
@@ -105971,7 +106315,8 @@ const version=++revision,b=khEco.read(ch).gather,learned=b[group]||[],have=learn
 const locked=production&&remaining(b),full=learned.length===2;
 const choice=(name,fn,big=false)=>({t:name,big,fn:()=>{if(active()&&revision===version)fn()}});
 const buttons=[choice('告辞',()=>{revision++;resume()})];
-const submit=leave=>show(study(ch,n,leave)?(leave?'已放弃':'已学会')+title:'未能保存，请检查后重试');
+const submit=leave=>show(study(ch,n,leave)?(leave?'已放弃':'已学会')+title+
+(production&&!leave?'，导师已传授三种初级配方。':''):'未能保存，请检查后重试');
 const remark=production?'转行后 24 小时内不能再次放弃生产职业。':'重新学习时保留采集进度。';
 const giveUp=()=>{
 popup('放弃'+title+'？','<div class="note">放弃后腾出一门名额，熟练度和物品保留。<br>'+remark+'</div>',[
@@ -105982,6 +106327,11 @@ const note=message||(have?(locked?'还需 '+Math.ceil(locked/60000)+' 分钟才�
 full?'已学满两门。转行请先到原导师处放弃一门。':production?'生产和采集各有两个名额，制品可用于拍卖。':'升级并沿路采集，可逐步掌握更高阶的材料。');
 if(have&&!locked)buttons.push(choice('放弃'+title,giveUp));
 if(!have&&!full)buttons.push(choice('学习'+title,()=>submit(false),true));
+if(production&&have)buttons.push(choice('图纸与任务',()=>{
+revision++;
+const craft=khEco.get('craft');
+khEco.get('plans').open(ch,'plan-'+craft.jobs[key].items[0]+'2',()=>show())
+}));
 buttons.push(choice(production?'查看配方':'材料包',()=>{
 if(production)khEco.get('craft').open(()=>show(),{job:key});
 else khEco.get('gather').open(()=>show(),key)
@@ -105993,7 +106343,7 @@ popup(n.who+' · '+n.name,'<div style="max-width:450px;text-align:left;padding:8
 }
 show()
 }
-return {tutors,visit,find}
+return {tutors,visit,find,nearby}
 })());
 khEco.add('gather',(()=>{
 const names={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
@@ -106016,13 +106366,14 @@ const nodeID=s=>identifier(s)&&/^field(?:14|23)./.test(s);
 const delay=tier=>(60+30*tier)*1000;
 const now=book=>Math.max(khEco.now(),book.at||0);
 function valid(b){
-if(!record(b)||!Object.keys(b).every(k=>['skills','xp','at','ready','skins','work','legacy','trades','changed'].includes(k)))return false;
+if(!record(b)||!Object.keys(b).every(k=>['skills','xp','at','ready','skins','work','legacy','trades','changed','plans'].includes(k)))return false;
 if('trades' in b&&(!Array.isArray(b.trades)||b.trades.length>2||new Set(b.trades).size!==b.trades.length||
 ![...b.trades].every(k=>typeof k==='string'&&Object.hasOwn(craft.jobs,k))))return false;
 if('changed' in b&&!whole(b.changed,0,timeMax-86400000))return false;
 if('legacy' in b&&(!record(b.legacy)||!Object.entries(b.legacy).every(([k,v])=>
 skills.includes(k)&&whole(v,2,4)&&xpOf(b,k)>=prior[k][v-1])))return false;
 if('work' in b&&!craft.valid(b.work))return false;
+if('plans' in b&&!khEco.get('plans').valid(b.plans,b.work))return false;
 if('skills' in b&&(!Array.isArray(b.skills)||b.skills.length>2||new Set(b.skills).size!==b.skills.length||
 ![...b.skills].every(key=>skills.includes(key))))return false;
 if('xp' in b&&(!record(b.xp)||!Object.entries(b.xp).every(([k,x])=>skills.includes(k)&&whole(x,1,b.legacy?maxXP:50))))return false;
@@ -106324,7 +106675,65 @@ khEco.add('loot',(()=>{
   const coord=e=>Number.isFinite(e?.x)&&Number.isFinite(e?.y);
   const current=ch=>ch&&ch===CH&&SAVE.chars.includes(ch);
   const title=mob=>khFieldNames[mob]||MOB[mob]?.n?.split(' · ').pop()||'猎物';
-  const props=['n','mob','gold','items','kills','ride'];
+  const props=['n','mob','gold','items','kills','ride','plan'];
+  // 图纸独立取样。野外凭据与首领分装箱各保存一个编号，读档、查看和重试不再抽取。
+  const randomPlan=mkRng(Date.now());
+  function planItem(id){
+    const catalog=khEco.get('plans')?.catalog;
+    return typeof id==='string'&&catalog&&Object.hasOwn(catalog,id)?catalog[id]:null
+  }
+  function planTotal(ch,id){
+    const p=khEco.get('plans');
+    return p.count(khEco.read(ch),id)+p.pending(ch,id)
+  }
+  // 先校验两种队列各自的结构和来源，再按被导入者的库存核对同种图纸总量。
+  function validPlanTotals(ch){
+    const ids=new Set();
+    for(const list of [ch.khCorpses?.rows,ch.khLoot])if(list)for(const row of list)if(row.plan)ids.add(row.plan);
+    for(const id of ids)if(planTotal(ch,id)>khEco.get('plans').stockMax)return false;
+    return true
+  }
+  function rollPlan(ch,source){
+    const p=khEco.get('plans');
+    if(!p?.roll)return '';
+    const tier=source==='normal'||source==='elite'?3:4;
+    const id=p.roll(tier,randomPlan(),source),item=planItem(id);
+    if(item?.tier!==tier)return '';
+    if(planTotal(ch,id)>=p.stockMax){
+      toast(item.name+'已达持有上限');
+      return ''
+    }
+    return id
+  }
+  // 雷兕会在 onKill 中映射成旧装备表的 e_mafu，在映射前核对本场死亡单位。
+  function worldKill(g,e){
+    const u=g.ridge&&g.byId?.[e.ridgeVictim];
+    if(!u||u.mob!=='leisi'||u.zoneId!=='g17'||u.team!==1||u.alive!==false||u.hp!==0||
+       u.journeyActor||u.retreating||u.sumBy||seen.has(u))return false;
+    seen.add(u);
+    return true
+  }
+  // 只允许生成新箱时调用。重新关联首领尸体、查看旧箱不发放图纸。
+  function bossDrop(g,q){
+    if(!g||g!==G||g.ks||g.rideDemo||!current(CH)||seen.has(q))return '';
+    seen.add(q);
+    return rollPlan(CH,q.heroic?'heroic':g.raid?'raid':'normal')
+  }
+  function validBossPlan(q){
+    return !!KH_LOOT_RULE[q.boss]&&!!DROP[q.boss]?.length&&planItem(q.plan)?.tier===(DROP_N[q.boss]?4:3)
+  }
+  function planInfo(ch,item){
+    const q=khEco.get('craft').inspect(ch,item.recipe);
+    return '<div class="khFHeading"><b class="q'+(item.tier-1)+'">'+esc(item.name)+'</b></div>'+
+      '<div class="khFMain">'+esc(item.detail)+'</div><div class="khFSource">图纸持有 '+q.planCount+
+      ' 张 · '+(q.learnedPlan?'已学会':'未学习')+'</div><div class="khFLore">背包 → 图纸·配方，学习或在拍卖行交易。</div>'
+  }
+  function bossPlan(q){
+    if(!validBossPlan(q))return '';
+    const item=planItem(q.plan);
+    return '<details class="khl-plan"><summary class="q'+(item.tier-1)+'">'+item.icon()+
+      esc(item.name)+' ×1　<small>个人掉落 · '+(q.index===q.rolls.length?'点「继续」领取':'随分配领取')+' ›</small></summary>'+planInfo(CH,item)+'</details>'
+  }
   function valid(data){
     if(data===undefined)return true;
     if(!plain(data))return false;
@@ -106341,6 +106750,10 @@ khEco.add('loot',(()=>{
       prev=r.n;
       const elite=!!MOB[r.mob].elite;
       if(r.kills&&!elite)return false;
+      if(r.plan!==undefined){
+        const tier=planItem(r.plan)?.tier;
+        if(!r.kills||!(tier===3||tier===4&&r.mob===khFieldSource.leisi))return false
+      }
       if(r.ride!==undefined){
         if(mount||!r.kills||r.ride!=='wolf'||khMountDrop(r.mob)!==r.ride)return false;
         mount=true
@@ -106385,11 +106798,21 @@ khEco.add('loot',(()=>{
        ['bell','sun','hollow'].includes(g.pine?.zone))return;
     if(seen.has(e))return false;
     seen.add(e);
+    if(g.kind==='field'&&e.mob==='leisi'&&!worldKill(g,e))return false;
     if(e.boss||MOB[e.mob].boss||g.ks){
       trace(g,e);
       return
     }
-    return {mob:e.mob,items:[],kills:0}
+    const row={mob:e.mob,items:[],kills:0};
+    // 极端情况下整队凭据都是待领取图纸，先尝试安全腾位，写盘失败仍保留全部已签发的凭据。
+    const data=ch.khCorpses;
+    if(data?.seq===Number.MAX_SAFE_INTEGER||
+       data?.rows?.length>=LIMIT&&data.rows.every(r=>r.plan)&&!collect(ch,[data.rows[0]]))return row;
+    if(g.kind==='field'&&e.elite&&MOB[e.mob].elite){
+      const plan=rollPlan(ch,e.mob==='leisi'?'world':'elite');
+      if(plan)row.plan=plan
+    }
+    return row
   }
   // 掉落表只读一次。即使满包，也不把普通装备静默折价。
   function deliver(ch,row){
@@ -106412,23 +106835,32 @@ khEco.add('loot',(()=>{
     if(g.kind==='field'&&beasts.has(e.mob)){
       b.skin={id:'loot-'+ch.id.slice(0,24)+'-'+row.n,tier:g.ridge?(g.zone?.id==='youshan'?3:4):g.ql?2:1,x:b.x,y:b.y}
     }
-    if(automatic(ch,g)){
+    if(automatic(ch,g)&&!row.plan){
       deliver(ch,row);
       if(b.skin&&khEco.get('gather')?.skin)b.end=s.t+LIFE;
       report([row],true);
       return
     }
     // 同拍大批击杀也不会超过持久化上限。被挤出的凭据和当批击杀一起保存。
-    if(data.rows.length>=LIMIT)deliver(ch,data.rows.shift());
-    data.rows.push(row);b.row=row;b.end=s.t+LIFE;out.pending=true
+    if(data.rows.length>=LIMIT){
+      const i=data.rows.findIndex(r=>!r.plan);
+      if(i<0){deliver(ch,row);return}
+      deliver(ch,data.rows.splice(i,1)[0])
+    }
+    data.rows.push(row);b.row=row;b.end=s.t+LIFE;out.pending=true;
+    if(automatic(ch,g)){
+      if(collect(ch,[row])){
+        spent(s,b);out.pending=false;report([row],true)
+      }else s.retry=s.t+3
+    }
   }
   function report(rows,auto){
     if(SCREEN!=='play')return;
-    const ids=rows.flatMap(r=>r.items),rare=rows.some(r=>r.ride)||ids.some(id=>ITEM[id].q>=3);
+    const ids=rows.flatMap(r=>r.items),rare=rows.some(r=>r.ride||r.plan)||ids.some(id=>ITEM[id].q>=3);
     if(!auto||ids.length||rare){
-      khEco.get('sound')?.play?.(rare?'rare':'loot');
+      khEco.get('sound')?.play?.(rare?'rare':'loot',auto);
       const held=ids.filter(id=>CH.khStash?.some(x=>x.id===id)).length;
-      const names=ids.map(id=>ITEM[id].n);
+      const names=rows.filter(r=>r.plan).map(r=>planItem(r.plan).name).concat(ids.map(id=>ITEM[id].n));
       for(const r of rows)if(r.ride)names.push(KH_MOUNTS[r.ride].n);
       toast((auto?'自动拾取':'拾取')+' · '+rows.reduce((n,r)=>n+r.gold,0)+' 金币'+
         (names.length?' · '+names.slice(0,2).join('、')+(names.length>2?'等 '+names.length+' 件':''):'')+
@@ -106457,7 +106889,9 @@ khEco.add('loot',(()=>{
         }
       }
       for(const row of rows)deliver(ch,row);
-      ok=!!saveGame()
+      // 外层负责装备、坐骑与凭据回滚，生活交易负责图纸草稿。只写盘一次。
+      const plans=rows.filter(r=>r.plan);
+      ok=plans.length?khEco.tx(ch,d=>plans.every(r=>khEco.get('plans').change(d,r.plan,1))):!!saveGame()
     }catch{ok=false}
     finally{
       if(!ok)fields.forEach((k,i)=>{if(before[i]===undefined)delete ch[k];else ch[k]=before[i]})
@@ -106517,7 +106951,7 @@ khEco.add('loot',(()=>{
       if(s)for(const v of s.bodies)if(v.row&&rows.includes(v.row))spent(s,v);
       report(rows,true)
     }
-    if(!rows?.some(r=>r.items.length||r.ride))toast(auto?'自动拾取已开启':'自动拾取已关闭 · 点尸体拾取');
+    if(!rows?.some(r=>r.items.length||r.ride||r.plan))toast(auto?'自动拾取已开启':'自动拾取已关闭 · 点尸体拾取');
     return true
   }
   function tick(g,dt){
@@ -106621,6 +107055,9 @@ khEco.add('loot',(()=>{
     .khPick .kpLine canvas{box-sizing:content-box;flex:none;border:1px solid currentColor;border-radius:3px;
       background:radial-gradient(ellipse at bottom,#4b4233,#0f0e0d);box-shadow:0 0 0 1px #060504}
     .khPick .kpLine span{font-weight:600;line-height:1.2}
+    .khPick .kpLine svg{flex:none;width:28px;height:28px}
+    .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+    .khPick .kpRows button{touch-action:pan-y}
     .khPick small{margin-left:auto;color:#c2b397;white-space:nowrap;font-size:11px}
     .khPick footer{margin-top:6px;gap:4px}
     .khPick footer button{flex:1 0 auto;min-height:31px;font:600 13px var(--serif);color:#fce7b3;
@@ -106654,7 +107091,7 @@ khEco.add('loot',(()=>{
     const ch=CH,row=b.row,nearby=neighbors(g,s,b),node=document.createElement('section');
     node.className='khPick';
     node.setAttribute('aria-label','战利品');
-    const compact=position(node,g)&&(row.items.length||row.ride);
+    const compact=position(node,g)&&(row.items.length||row.ride||row.plan);
     // 详情只在点选时读取，装备与背包共用说明，不触发入包、分配或掷点。
     const choices=new Map();
     function entry(key,cls,html,describe){
@@ -106667,14 +107104,17 @@ khEco.add('loot',(()=>{
     }).join('');
     const ride=row.ride?entry('ride','kpLine gold',cvs('data-kp-ride',28)+'<span>'+esc(KH_MOUNTS[row.ride].n)+'</span><small>坐骑</small>',()=>rideInfo(row.ride)):'';
     const hold=ch.bag.length+row.items.length>khBagCap(ch);
-    const hint=failed?'保存失败，腾出空间后重试':hold?'满包物品将转入待领取':'';
+    const item=planItem(row.plan);
+    const plan=item?entry('plan','kpLine q'+(item.tier-1),item.icon()+'<span>'+esc(item.name)+'</span><small>×1</small>',()=>planInfo(ch,item)):'';
+    const hint=failed?'保存失败，请检查库存和存储空间':hold?'满包物品将转入待领取':'';
+    node.style.setProperty('--kp-height',Math.max(78,LH-parseFloat(node.style.top)-SAFE.b-(hint?132:96))+'px');
     const gold=entry('gold',compact?'kpCoin':'kpLine gold',compact?row.gold+cvs('data-ui="gold" aria-label="金币"',17):
       cvs('data-ui="gold"',28)+'<span>'+row.gold+' 金币</span>',()=>
       '<div class="khFHeading"><b>'+row.gold+' 金币</b><small>货币</small></div>'+
       '<div>拾取后直接入账，不占背包格子。</div><div class="khFSource">已有　'+ch.gold+' 金币</div>');
     node.innerHTML=panelStyle+'<header>'+(compact?'':cvs('data-ui="bag"',21))+'<b>战利品</b><span>'+esc(title(row.mob))+'</span>'+(compact?gold:'')+
       '<button type="button" class="kpClose" aria-label="关闭战利品">×</button></header>'+
-      (compact?'':gold)+lines+ride+
+      '<div class="kpRows">'+(compact?'':gold)+plan+lines+ride+'</div>'+
       (hint?'<div class="kpNote" role="status">'+hint+'</div>':'')+'<footer></footer>'+
       '<aside class="kpInfo" id="kpInfo" aria-live="polite" hidden></aside>';
     const active=()=>panel?.node===node&&b.row===row&&accessible(g,s,b);
@@ -106774,7 +107214,7 @@ khEco.add('loot',(()=>{
       c.restore()
     }
   }
-  return {valid,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap}
+  return {valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap}
 })());
 (()=>{
 const atlas={

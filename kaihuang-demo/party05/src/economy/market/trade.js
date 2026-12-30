@@ -27,7 +27,9 @@
       const likes=SOC_PERS[p.p].k==='trade'||(p.i+index)%5===0;
       const demand=Math.min(.78,.28+people.length/200)+(likes ? .12 : 0);
       if(R()>demand/(1+stock*.18+qty*.006))continue;
-      const cap=Math.max(1,Math.round(base*(.72+R()*.42+(likes ? .09 : 0))/(1+.05*stock)));
+      let cap=Math.max(1,Math.round(base*(.72+R()*.42+(likes ? .09 : 0))/(1+.05*stock)));
+      // 中级图纸可直接找导师购买，模拟买家不为同一张图纸支付更高的价钱。
+      if(isPlan(item)&&item.tier===2)cap=Math.min(cap,base);
       if(cap<start)continue;
       bids.push({at,by:p.n,cap:Math.min(buy,cap)});
       if(cap>=buy)break;
@@ -51,13 +53,30 @@
       m.orders.push(listing(world,pool,slot*BATCH+i+1,from,item.id,qty,start,buy,p.n,0));
     }
     // 每轮补一半制品，单件上架，便于只缺一件半成品的买家。两轮交替覆盖四档。
-    const products=items.slice(materials.length);
     for(let i=0;i<CRAFT_BATCH&&products.length;i++){
       const ix=slot*CRAFT_BATCH+i,item=products[(ix+world.seed%products.length)%products.length];
       const seller=people[(slot+i*7)%people.length];
       const start=Math.max(1,Math.floor(item.price*(.84+R()*.16)));
       const buy=Math.ceil(item.price*(1.17+R()*.29));
       m.orders.push(listing(world,pool,OFFSET+ix+1,from,item.id,1,start,buy,seller.n,0))
+    }
+    if(plans.length)supplyPlans(m,world,pool,slot,people);
+  }
+  function supplyPlans(m,world,pool,slot,people){
+    // 两个中级摊位，高级和特级分别有机会出现。只按时段抽一次，不因刷新、售罄或读档补货。
+    const R=socR(world.seed,slot,417),from=slot*STEP;
+    const tiers=[2,2,R()<.7?3:0,R()<.2?4:0],picked=new Set();
+    for(let i=0;i<Math.min(people.length,PLAN_BATCH);i++){
+      const tier=tiers[i];
+      if(!tier)continue;
+      const poolItems=plans.filter(it=>it.tier===tier&&!picked.has(it.id));
+      if(!poolItems.length)continue;
+      const item=poolItems[Math.floor(R()*poolItems.length)];
+      picked.add(item.id);
+      const start=Math.max(1,Math.floor(item.price*(tier===2 ? .68+R()*.15 : .84+R()*.16)));
+      const buy=Math.ceil(item.price*(tier===2 ? .86+R()*.14 : 1.17+R()*.29));
+      const seller=people[(slot+i)%people.length];
+      m.orders.push(listing(world,pool,PLAN_OFFSET+slot*PLAN_BATCH+i+1,from,item.id,1,start,buy,seller.n,0));
     }
   }
   function record(m,o,kind,at,by='',amount=0,refund=0){
@@ -105,17 +124,29 @@
     });
   }
 
+  // advance 已先尝试退回。此时仍在账上的无人出价自有过期单，实物仍由原单保管。
+  const canRelist=(o,t)=>o?.id<0&&!o.seller&&!o.bids.length&&!o.hold&&o.from+LIFE<=t;
   function operate(d,w,a,world,pool,events){
     const m=d.market,now=m.at;
     if(a.kind==='refresh')return '';
-    if(a.kind==='sell'){
-      if(a.seq!==m.seq)return '挂单已更新，请核对后再上架';
-      if(!good(a.mat)||!int(a.qty,1,MAX_QTY))return '请选择商品，每组最多 99 件';
+    if(a.kind==='sell'||a.kind==='relist'){
+      const again=a.kind==='relist',old=again&&m.orders.find(o=>o.id===a.id);
+      if(again&&(!canRelist(old,now)||a.mat!==undefined&&a.mat!==old.mat||a.qty!==undefined&&a.qty!==old.qty))
+        return '只能按原数量重新上架尚未退回的流拍商品';
+      if((!again||a.seq!==undefined)&&a.seq!==m.seq)return '挂单已更新，请核对后再上架';
+      const {mat,qty}=old||a;
+      if(!good(mat)||!int(qty,1,MAX_QTY))return '请选择商品，每组最多 99 件';
       if(!int(a.start,1,MAX_PRICE)||!int(a.buy,a.start+1,MAX_PRICE))return '请填整组总价，一口价须高于起拍价';
-      if(m.orders.filter(o=>!o.seller).length>=SLOTS)return '卖单已满，请先等挂单结清';
-      if(!change(d,a.mat,-a.qty))return '持有数量不足';
-      const stock=m.orders.filter(o=>o.mat===a.mat&&o.from+LIFE>now).length;
-      m.orders.push(listing(world,pool,-(++m.seq),now,a.mat,a.qty,a.start,a.buy,'',stock));
+      if(again){
+        m.orders.splice(m.orders.indexOf(old),1);
+        record(m,old,'relist',now);
+      }else{
+        if(m.orders.filter(o=>!o.seller).length>=SLOTS)return m.orders.some(o=>canRelist(o,now))?
+          '卖单已满，可在我的挂单中重新上架流拍商品':'卖单已满，请先等挂单结清';
+        if(!change(d,mat,-qty))return '持有数量不足';
+      }
+      const stock=m.orders.filter(o=>o.mat===mat&&o.from+LIFE>now).length;
+      m.orders.push(listing(world,pool,-(++m.seq),now,mat,qty,a.start,a.buy,'',stock));
       events.push('bid');
       return '';
     }

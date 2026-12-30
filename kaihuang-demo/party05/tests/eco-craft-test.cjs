@@ -76,8 +76,18 @@ async function suite(){
     specialize(j);
     const id=job.items[0]+'1';
     const need=job.need[3]-(w().xp[j]||0);
-    assert(make(id,need-1));reject(()=>make(job.items[0]+'4'));
-    assert(make(id));assert.equal(w().xp[j],job.need[3])
+    for(let left=need-1;left>0;left-=99)assert(make(id,Math.min(left,99)));
+    reject(()=>make(job.items[0]+'4'));
+    assert(make(id));assert.equal(w().xp[j],job.need[3]);
+    reject(()=>make(job.items[0]+'4'));
+    const plans=khEco.get('plans');
+    for(const r of all.filter(r=>r.job===j&&r.t>1)){
+      const page='plan-'+r.id;
+      assert(khEco.tx(ch,d=>plans.change(d,page,1)));
+      reject(()=>make(r.id));
+      assert(plans.learn(ch,page));
+      assert.equal(plans.count(ch.khEco,page),0)
+    }
   }
   const qty=k=>recipes[k]?stock(k):raw(k);
   for(const r of all){
@@ -90,7 +100,7 @@ async function suite(){
     input.forEach(([k,n],i)=>assert.equal(qty(k),before[i]-n*count,k));
     if(t>1)assert(input[0][1]>recipes[r.key+(t-1)].input[0][1])
   }
-  assert.deepEqual(Object.values(w().xp),[50,50,50,50,50]);
+  assert.deepEqual(Object.values(w().xp),[200,200,200,200,200]);
   assert.equal(ch.gold,oldGold);assert.equal(ch.pot,oldPot);
   assert.equal(ch.khEco.gather.skills.join(','),'herb,skin');
   assert.equal(JSON.stringify(ch.khEco.gather.xp),'{"herb":15,"skin":30}');
@@ -107,7 +117,7 @@ async function suite(){
   assert(khUtility(ch,'bag',80));assert.equal(khBagCap(ch),104);
   assert(!khUtility(ch,'bag',104));assert.equal(ch.gold,0);
   assert(saveGame());reload();
-  for(const bad of [{extra:4},{at:0},{stock:{stone1:10000}},{stock:{stone5:1}},{xp:{forge:51}},
+  for(const bad of [{extra:4},{at:0},{stock:{stone1:10000}},{stock:{stone5:1}},{xp:{forge:201}},
     {xp:{fish:3}},{orders:{forge:1e8}},{seq:-1},{bag:5},{buffs:{'兵刃':{id:'tool1',start:time}}}]){
     const data=JSON.parse(khSerialize(SAVE));Object.assign(data.chars[0].khEco.gather.work,bad);
     assert.throws(()=>khCheckImport(data))

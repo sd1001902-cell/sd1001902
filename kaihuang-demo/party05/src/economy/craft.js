@@ -3,13 +3,13 @@ function khCraftBonus(g,u,k){
   return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
 }
 khEco.add('craft',(()=>{
-  const grades=['初级','中级','高级','特级'],limit=50;
+  const grades=['初级','中级','高级','特级'],limit=200;
   const jobs={
-    forge:{name:'锻造',raw:['mine','wood'],need:[0,4,11,22],buyer:'守关军士'},
-    alchemy:{name:'炼金',raw:['herb','fish'],need:[0,5,12,21],buyer:'行医药师'},
-    leather:{name:'制皮',raw:['skin','herb'],need:[0,3,9,18],buyer:'驿站马倌'},
-    joinery:{name:'木工',raw:['wood','mine'],need:[0,4,10,20],buyer:'营造匠人'},
-    cook:{name:'烹饪',raw:['fish','herb'],need:[0,6,14,24],buyer:'随军伙夫'}
+    forge:{name:'锻造',raw:['mine','wood'],need:[0,25,75,150],buyer:'守关军士'},
+    alchemy:{name:'炼金',raw:['herb','fish'],need:[0,30,80,160],buyer:'行医药师'},
+    leather:{name:'制皮',raw:['skin','herb'],need:[0,20,60,120],buyer:'驿站马倌'},
+    joinery:{name:'木工',raw:['wood','mine'],need:[0,25,70,140],buyer:'营造匠人'},
+    cook:{name:'烹饪',raw:['fish','herb'],need:[0,35,90,175],buyer:'随军伙夫'}
   };
   const jobsList=Object.keys(jobs),recipes=Object.create(null);
   // 主料、副料均取当前品阶。零件是其他工种的独立成品，无循环依赖。
@@ -65,9 +65,12 @@ khEco.add('craft',(()=>{
     });
     const count=stock(w,id),at=clock(ch,w),current=w?.buffs[r.slot],max=Math.min(99,available(d,r));
     const canUse=count>0&&usable(ch)&&(r.key==='pack'?w.bag<r.t:at<=khEco.now()+60000);
-    return {id,name:label(r),job:r.job,learned,xp:skill,need:r.need,unlocked:learned&&skill>=r.need,
+    const plan=r.t===1?{planId:null,planCount:0,learnedPlan:learned,canLearn:false,
+      learnReason:learned?'已由导师传授':'拜师后由导师传授',source:'导师亲授'}:khEco.get('plans').inspect(ch,'plan-'+id);
+    return {id,name:label(r),job:r.job,learned,xp:skill,need:r.need,unlocked:qualified(d,r),...plan,
       input,count,max,canMake:!!(max&&ch===CH&&!khTownBusy(G)),canUse,seq:w?.seq||0,
       replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
   }
-  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,inspect}
+  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,inspect,limit}
 })());
+/* @include economy/plans.js */

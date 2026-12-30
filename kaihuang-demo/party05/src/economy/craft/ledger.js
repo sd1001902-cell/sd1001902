@@ -33,9 +33,11 @@
     book.seq++;
     return true
   }
+  const qualified=(d,r)=>trained(d,r.job)&&xp(d.gather.work,r.job)>=r.need&&
+    (r.t===1||!!d.gather.plans?.known['plan-'+r.id]);
   function available(d,r){
     const w=d.gather.work;
-    if(!trained(d,r.job)||xp(w,r.job)<r.need)return 0;
+    if(!qualified(d,r))return 0;
     let n=stockLimit-stock(w,r.id);
     for(const [k,c] of r.input)n=Math.min(n,Math.floor((recipes[k]?stock(w,k):d.mats[k]||0)/c));
     return n

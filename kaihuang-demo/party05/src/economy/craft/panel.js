@@ -54,36 +54,41 @@
       const d=khEco.read(ch),w=d.gather.work,seq=w?.seq||0,at=clock(ch,w),skill=jobs[job],p=xp(w,job);
       const rank=tier(job,p),next=skill.need[rank]||limit,r=recipes[key+t],max=available(d,r);
       const inTown=!khTownBusy(scene),learned=trained(d,job),teacher=khEco.get('profession').find(job);
-      const total=d.gather.trades?.length||0;
+      const total=d.gather.trades?.length||0,plans=khEco.get('plans');
       let content='',actions='',hint='';
       if(tab==='make'){
         const nav=jobsList.map(j=>btn('job-'+j,jobs[j].name+(trained(d,j)?' ✓':''),j===job)).join('');
         const tabs=grades.map((s,i)=>btn('tier-'+(i+1),s+(i>=rank?' · '+skill.need[i]:''),i+1===t)).join('');
         const list=skill.items.map(k=>{
           const row=recipes[k+t],n=available(d,row);
-          return btn('item-'+k,icon(row)+'<span>'+row.name+'<small>持有 '+stock(w,row.id)+' · 可做 '+Math.min(99,n)+'</small></span>',k===key)
+          const book=t>1&&!d.gather.plans?.known['plan-'+row.id];
+          const info=book?'未学 · 图纸 '+plans.count(d,'plan-'+row.id)+' 张':'持有 '+stock(w,row.id)+' · 可做 '+Math.min(99,n);
+          return btn('item-'+k,icon(row)+'<span>'+row.name+'<small>'+info+'</small></span>',k===key)
         }).join('');
         const needs=r.input.map(([k,n])=>{
           const have=recipes[k]?stock(w,k):d.mats[k]||0,required=n*batch;
           const body=ico(k)+title(k)+(recipes[k]?' ›':'')+`<strong class="${have<required?'bad':'ok'}">${have} / ${required}</strong>`;
           return recipes[k]?`<button class="btn kcPart" data-k="part-${k}">${body}</button>`:`<div class="kcPart">${body}</div>`
         }).join('');
-        const cost=`<div class="kcBar"><span>生产 ${total}/2　${learned?grades[rank-1]:'未学'}${skill.name}　熟练度 ${p} / ${limit}</span><i><u style="width:${p*100/next}%"></u></i>${rank<4?'距'+grades[rank]+'还差 '+(next-p):'特级已解锁'}</div>`;
+        const cost=`<div class="kcBar"><span>生产 ${total}/2　${learned?grades[rank-1]:'未学'}${skill.name}　熟练度 ${p} / ${limit}</span><i><u style="width:${p*100/next}%"></u></i>${rank<4?'距'+grades[rank]+'还差 '+(next-p):'特级熟练度达标'}</div>`;
         content=`<div class="kcFlex">${nav}</div>${cost}<div class="kcFlex">${tabs}</div>
           <div class="kcSheet"><div class="kcList">${list}</div>
           <div class="kcDetail"><p><span class="kcCount">持有 / 所需</span><b style="color:${hue[t-1]}">${label(r)}</b>　${r.slot} · ${period(r)}<br>${describe(r)}</p><div>${needs}</div></div></div>`;
-        const lock=!learned||p<r.need,part=r.input.find(([k])=>recipes[k]&&stock(w,k)<batch);
+        const sheet=t>1?plans.inspect(ch,'plan-'+r.id):null;
+        const lock=!qualified(d,r),part=r.input.find(([k])=>recipes[k]&&stock(w,k)<batch);
         const missing=part||r.input.find(([k,n])=>!recipes[k]&&(d.mats[k]||0)<n*batch);
         const external=part&&!trained(d,recipes[part[0]].job);
         hint=!learned?(teacher?teacher.area+' · '+teacher.who+' 可传授'+skill.name:'回主城拜师后可制作'):
+          sheet&&!sheet.learnedPlan?(sheet.canLearn?'图纸已持有，学习后才能制作。':sheet.learnReason+' · '+sheet.source):
           external?'缺少'+title(part[0])+'，可向其他工匠购买。':lock?'需'+skill.name+'熟练度 '+r.need:part?'还缺 '+(batch-stock(w,part[0]))+' 件，点选「'+title(part[0])+'」制作。':
           max<batch?(stock(w,r.id)+batch>stockLimit?'成品已达存放上限。':'原料不足，可在拍卖行补齐。'):
           (p<limit?'每件熟练度 +'+Math.min(limit-p,r.xp)+'。':'熟练度已满。')+(r.usedBy?'还可用于制作'+title(r.usedBy)+'。':'制品收入成品包。');
         const shop=khEco.get('market')?.open;
         actions=(previous?btn('previous','返回原配方'):'')+
-          (teacher?btn('tutor',learned?'导师':'前往拜师'):'')+
+          (sheet?btn('plan',sheet.learnedPlan?'已学图纸':sheet.canLearn?'学习图纸':'查看图纸',false,false,sheet.canLearn):
+            teacher?btn('tutor',learned?'导师':'前往拜师'):'')+
           (shop?(!learned?btn('buy-'+r.id,'购买制品'):missing?btn('buy-'+missing[0],'买'+title(missing[0]).split(' · ').pop()):btn('market','拍卖行')):'')+
-          (learned?btn('batch',batch+' 件 ▾',false,max<2)+btn('make','制作 × '+batch,false,lock||max<batch,true):'')
+          (learned&&(!sheet||sheet.learnedPlan)?btn('batch',batch+' 件 ▾',false,max<2)+btn('make','制作 × '+batch,false,lock||max<batch,true):'')
       }else if(tab==='stock'){
         const rows=all.filter(row=>stock(w,row.id)).sort((a,b)=>b.t-a.t);
         content='<div class="kcScroll scroll">'+(rows.map(row=>{
@@ -140,6 +145,13 @@
         }
         if(!portable&&inTown){
           if(op==='tutor')return khEco.get('profession').visit(job);
+          if(op==='plan'){
+            batch=1;version++;
+            return plans.open(ch,'plan-'+r.id,id=>{
+              if(CH!==ch||G!==scene)return;
+              key=recipes[plans.catalog[id].recipe].key;draw()
+            })
+          }
           if(['market','buy','sell'].includes(op)){
             batch=1;version++;
             const top=list?.scrollTop||0;

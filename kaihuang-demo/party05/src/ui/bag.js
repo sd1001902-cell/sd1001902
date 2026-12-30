@@ -17,17 +17,22 @@ const khBag=(()=>{
     const now=Math.max(khEco.now(),w?.at||0,data.gather.at||0,data.market.at||0);
     const raw=Object.keys(khEco.catalog).filter(id=>count(id)>0);
     const goods=all.filter(r=>count(r.id)>0).sort((a,b)=>b.t-a.t);
-    return {ch,craft,data,w,all,count,now,raw,goods}
+    const plans=khEco.get('plans');
+    const stock=r=>plans?.count(data,'plan-'+r.id)||0;
+    const sheets=plans?all.reduce((n,r)=>n+stock(r),0):0;
+    return {ch,craft,data,w,all,count,now,raw,goods,plans,stock,sheets}
   }
   // 新工坊统一提供职业、熟练度和配料的只读查询。旧工坊没有拜师限制。
   function status(v,r){
     const {w,craft,count,ch}=v;
     const q=craft.inspect?.(ch,r.id),level=q?.xp??w?.xp[r.job]??0;
     const missing=q?q.input.some(k=>k.missing):r.input.some(([id,n])=>count(id)<n);
+    const locked=q?.planId&&!q.learnedPlan;
     const why=q&&!q.learned?'未学'+craft.jobs[r.job].name:level<r.need?'需熟练度 '+r.need:
+      locked?(q.canLearn?'可学习':q.planCount?'未学习':'缺图纸'):
       missing?'缺料':(q?!q.max:count(r.id)>=9999)?'存放已满':'';
     const make=q?q.canMake:!why&&!khTownBusy(G);
-    return {level,why:why||(!make?'回城制作':''),make,ready:!why}
+    return {q,locked,level,why:why||(!make?'回城制作':''),make,ready:!why}
   }
   function useState(v,r){
     const {ch,w,now}=v,bag=r.key==='pack';
@@ -57,7 +62,7 @@ const khBag=(()=>{
 /* @include ui/bag/icons.js */
   function nav(v,tab){
     const {ch,all,raw,goods}=v,stash=ch.khStash?.length||0;
-    const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.length,book:all.length};
+    const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.length,book:v.plans?v.sheets+'张':all.length};
     const labels=Object.entries(tabs).map(([key,title])=>
       '<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+title+' <b>'+counts[key]+'</b></button>').join('');
     return '<nav class="kbTabs">'+labels+'<i></i>'+
@@ -91,9 +96,12 @@ const khBag=(()=>{
   function detail(v,tab,id){
     const {craft:c,count,all}=v,m=khEco.catalog[id],r=c.recipes[id],book=tab==='book';
     const name=m?m.name:recipeName(c,r),tier=m?m.tier:r.t;
-    const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?'制作配方':r.usedBy?'半成品 · '+r.slot:r.slot);
-    let html='<div class="scroll kbDetail"><div class="kbHero">'+(m?rawIcon(id):icon(r))+
-      '<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+(book?'成品 ':'持有 ')+count(id)+'</strong></div>';
+    const state=book?status(v,r):null,q=state?.q,plan=v.plans?.catalog[q?.planId];
+    const kind=plan?(q.learnedPlan?'已学会':'未学习'):v.plans?'导师亲授':'制作配方';
+    const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?kind:r.usedBy?'半成品 · '+r.slot:r.slot);
+    const amount=plan?'图纸 '+q.planCount+' 张':(book?'成品 ':'持有 ')+count(id);
+    let html='<div class="scroll kbDetail"><div class="kbHero">'+(m?rawIcon(id):plan?plan.icon():icon(r))+
+      '<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+amount+'</strong></div>';
     let foot='';
     if(m){
       const skill=khEco.get('gather')?.progress?.(v.ch,m.skill);
@@ -101,18 +109,26 @@ const khBag=(()=>{
       html+='<div class="kbHint">'+source+'可在主城拍卖行交易。</div><div class="kbSection">相关配方</div>'+
         all.filter(row=>row.input.some(([k])=>k===id)).map(row=>link(v,row,'')).join('');
     }else{
-      html+='<p>'+describe(r)+'</p>';
+      if(plan){
+        html+='<div class="kbHint">来源 · '+esc(q.source)+'</div>'+
+          '<div class="kbPlan '+(q.canLearn?'ok':'')+'">'+(q.learnedPlan?
+            (q.planCount?'多余图纸可在主城拍卖行交易。':'已掌握配方，无需再次学习。'):
+            q.canLearn?'学习消耗 1 张，学会后可反复制作。':esc(q.learnReason))+'</div>'
+      }
+      html+='<p>'+(plan?'成品 · ':'')+describe(r)+'</p>';
       if(book){
-        const state=status(v,r),town=!khTownBusy(G);
+        const town=!khTownBusy(G);
         html+='<div class="kbHint">'+c.jobs[r.job].name+'熟练度 '+state.level+(r.need?' · 需要 '+r.need:'')+
-          '　<span class="'+(state.ready?'ok':'bad')+'">'+(state.why||'可制作')+'</span></div>';
+          '　<span class="'+(state.ready||q?.canLearn?'ok':'bad')+'">'+(state.why||'可制作')+'</span></div>';
         for(const [k,n] of r.input){
           const part=c.recipes[k],q=count(k),tag=part?'button':'div';
           html+='<'+tag+' class="kbLink"'+(part?' data-recipe="'+k+'"':'')+'>'+(part?icon(part):rawIcon(k))+
             '<span>'+(part?recipeName(c,part)+' ›':khEco.catalog[k].name)+'</span><strong class="'+(q<n?'bad':'ok')+'">'+q+' / '+n+'</strong></'+tag+'>'
         }
-        html+='<div class="kbInfo">配方目录 · 暂无实体图纸'+(c.inspect?'':'<br>当前工坊按熟练度开放配方')+'</div>';
-        foot='<button class="btn sm" data-supply="make" data-stock-id="'+id+'"'+(!town||!state.make?' disabled':'')+'>'+
+        if(!v.plans)html+='<div class="kbInfo">配方目录 · 暂无实体图纸'+(c.inspect?'':'<br>当前工坊按熟练度开放配方')+'</div>';
+        if(state.locked)foot='<button class="btn sm" data-learn-plan="'+plan.id+'"'+(q.canLearn?'':' disabled')+'>'+
+          (q.canLearn?'学习图纸 · 消耗 1 张':state.why)+'</button>';
+        else foot='<button class="btn sm" data-supply="make" data-stock-id="'+id+'"'+(!town||!state.make?' disabled':'')+'>'+
           (!town?'回主城制作':state.why||'制作 1 件')+'</button>';
       }else{
         const {why,replace}=useState(v,r);
@@ -127,9 +143,9 @@ const khBag=(()=>{
     const {craft:c,count,all}=v,book=tab==='book',raw=tab==='raw';
     let rows,tools;
     if(book){
-      const jobs={all:'全部',ready:'可制',...Object.fromEntries(Object.entries(c.jobs).map(([k,o])=>[k,o.name]))};
+      const jobs={...(v.plans?{plans:'持有'}:{}),all:'全部',ready:'可制',...Object.fromEntries(Object.entries(c.jobs).map(([k,o])=>[k,o.name]))};
       filter=Object.hasOwn(jobs,filter)?filter:'all';
-      rows=all.filter(r=>filter==='all'||(filter==='ready'?status(v,r).ready:r.job===filter)).sort((a,b)=>a.t-b.t);
+      rows=all.filter(r=>filter==='all'||(filter==='plans'?v.stock(r)>0:filter==='ready'?status(v,r).ready:r.job===filter)).sort((a,b)=>a.t-b.t);
       tools='<div class="kbTools kbJobs">'+Object.entries(jobs).map(([k,title])=>'<button data-bjob="'+k+'" aria-pressed="'+(k===filter)+'">'+title+'</button>').join('')+'</div>';
     }else{
       rows=raw?v.raw.map(k=>khEco.catalog[k]):v.goods;
@@ -137,15 +153,18 @@ const khBag=(()=>{
       tools='<div class="kbTools kbSummary">'+(raw?'原料':'制品')+' '+rows.length+' 种 · 共 '+total+' 件<i></i>'+(raw?'不占装备格':'含半成品与消耗品')+'</div>'
     }
     id=rows.some(r=>r.id===id)?id:rows[0]?.id;
-    const empty=book?'暂时没有可制作的配方':raw?'暂无原材料':'暂无生活制品';
+    const held=book&&filter==='plans';
+    const empty=held?'暂无图纸':book?'暂时没有可制作的配方':raw?'暂无原材料':'暂无生活制品';
     const tiles=rows.map(row=>{
       const k=row.id,t=raw?row.tier:row.t;
-      const text=raw?'':book?(status(v,row).why||'可制作'):useState(v,row).why?'受限':'可用';
+      const state=book?status(v,row):null,n=book?v.stock(row):count(k);
+      const text=raw?'':book?(held&&state.q.learnedPlan?'已学会':state.why||'可制作'):useState(v,row).why?'受限':'可用';
+      const art=raw?rawIcon(k):held?v.plans.catalog[state.q.planId].icon():icon(row);
       return '<button data-bitem="'+k+'" class="kbTile" aria-pressed="'+(k===id)+'" style="--tone:'+colors[t-1]+'">'+
-        (raw?rawIcon(k):icon(row))+'<small>'+c.grades[t-1]+'</small>'+(book?'':'<strong>'+count(k)+'</strong>')+
-        '<span>'+row.name+'</span>'+(text?'<em class="'+(text==='可制作'||text==='可用'?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
+        art+'<small>'+c.grades[t-1]+'</small>'+(n?'<strong>'+n+(book?'张':'')+'</strong>':'')+
+        '<span>'+row.name+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
     }).join('');
-    const hint=book?'这里只列制作配方，暂无实体图纸。':raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
+    const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
     const blank='<div class="kbBlank"><b>'+empty+'</b></div>';
     const desc=id?detail(v,tab,id):'<div class="kbBlank"><b>'+tabs[tab]+'</b>'+hint+'</div>';
     return body(tools,tiles||blank,desc,tab)
@@ -180,6 +199,22 @@ const khBag=(()=>{
     function actions(box){
       const snap=view(owner),seq=snap.w?.seq||0;
       wire(box,'[data-recipe]',b=>redraw(selection('book',b.dataset.recipe)));
+      wire(box,'[data-learn-plan]',b=>{
+        const p=snap.plans,id=b.dataset.learnPlan,item=p.catalog[id],value=ITEM_SEL;
+        if(!item||!snap.craft.inspect(owner,item.recipe)?.canLearn)return redraw(value,true);
+        let once=true;
+        function finish(yes){
+          if(!once||!same()||MENU_TAB!=='bag'||ITEM_SEL!==value)return;
+          once=false;
+          const ok=yes&&p.learn(owner,id);
+          const showRecipe=ok&&selected().filter==='plans'&&!p.count(khEco.read(owner),id);
+          redraw(showRecipe?selection('book',item.recipe):value,!showRecipe);uiShow('menu');
+          if(yes)toast(ok?'已学会 '+recipeName(snap.craft,snap.craft.recipes[item.recipe]):'学习未完成，请检查库存和存储空间。')
+        }
+        popup('学习图纸？','<div class="note">消耗 1 张「'+esc(item.name)+'」学会制作。<br>已消耗的图纸无法再交易。</div>',[
+          {t:'取消',fn:()=>finish(false)},{t:'确认学习',big:true,fn:()=>finish(true)}
+        ])
+      });
       wire(box,'[data-supply]',b=>{
         const {supply:kind,stockId:id}=b.dataset;
         const {craft:c}=snap,r=c.recipes[id],value=ITEM_SEL;
@@ -207,7 +242,10 @@ const khBag=(()=>{
       })
     }
     paint(root);
-    wire(root,'[data-bin]',b=>redraw(selection(b.dataset.bin)));
+    wire(root,'[data-bin]',b=>{
+      const tab=b.dataset.bin;
+      redraw(selection(tab,'',tab==='book'&&view(owner).sheets?'plans':''))
+    });
     wire(root,'[data-sort-bag]',()=>{if(sorted.has(owner))sorted.delete(owner);else sorted.add(owner);redraw(ITEM_SEL)});
     wire(root,'[data-bjob]',b=>redraw(selection('book','',b.dataset.bjob)));
     wire(root,'[data-bitem]',b=>{

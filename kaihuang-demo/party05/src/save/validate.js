@@ -418,12 +418,14 @@ function khCheckImport(save,repair=false){
         if(q.kunEcho!==undefined)need(q.kunEcho===1&&q.boss==='tq_kunpeng','北冥回响记录异常');
         if(q.looks!==undefined)need(list(q.looks,10)&&q.looks.every(u=>obj(u)&&own(CLS,u.cls)&&own(RACE,u.race)&&obj(u.eq)),'掷点队伍资料异常');
         if(q.heroic!==undefined)need(q.heroic===true&&own(DROP_N,q.boss),'战利品难度异常');
+        if(q.plan!==undefined)need(khEco.get('loot')?.validBossPlan(q),'首领图纸来源或难度异常');
         for(const r of q.rolls){
           roll(r);
           need(!!ITEM[r.id].heroic===!!q.heroic||!!ITEM[r.id].khOrange&&r.personal===true,'装备与副本难度不符');      // 橙装没有英雄版，英雄团本里也掉同一件
         }
       }
     }
+    if(ch.khCorpses?.rows?.length||ch.khLoot?.length)need(khEco.get('loot')?.validPlanTotals?.(ch)!==false,'持有与待领图纸超出上限');
     for(const k of ['crewMem','meetStone','khShared','khBook','khEliteKills','khTrail','arena','bg'])if(ch[k]!==undefined)need(obj(ch[k]),'角色记录损坏');
     if(ch.khReview!==undefined)need(obj(ch.khReview)&&list(ch.khReview.ready)&&list(ch.khReview.ids)&&list(ch.khReview.keys),'团本复盘记录损坏');
     if(ch.khHeroBook!==undefined)need(obj(ch.khHeroBook)&&Object.keys(ch.khHeroBook).every(id=>own(DROP_N,id)),'英雄开荒记录异常');

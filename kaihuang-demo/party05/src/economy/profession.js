@@ -71,7 +71,8 @@ khEco.add('profession',(()=>{
       const locked=production&&remaining(b),full=learned.length===2;
       const choice=(name,fn,big=false)=>({t:name,big,fn:()=>{if(active()&&revision===version)fn()}});
       const buttons=[choice('告辞',()=>{revision++;resume()})];
-      const submit=leave=>show(study(ch,n,leave)?(leave?'已放弃':'已学会')+title:'未能保存，请检查后重试');
+      const submit=leave=>show(study(ch,n,leave)?(leave?'已放弃':'已学会')+title+
+        (production&&!leave?'，导师已传授三种初级配方。':''):'未能保存，请检查后重试');
       const remark=production?'转行后 24 小时内不能再次放弃生产职业。':'重新学习时保留采集进度。';
       const giveUp=()=>{
         popup('放弃'+title+'？','<div class="note">放弃后腾出一门名额，熟练度和物品保留。<br>'+remark+'</div>',[
@@ -82,6 +83,11 @@ khEco.add('profession',(()=>{
         full?'已学满两门。转行请先到原导师处放弃一门。':production?'生产和采集各有两个名额，制品可用于拍卖。':'升级并沿路采集，可逐步掌握更高阶的材料。');
       if(have&&!locked)buttons.push(choice('放弃'+title,giveUp));
       if(!have&&!full)buttons.push(choice('学习'+title,()=>submit(false),true));
+      if(production&&have)buttons.push(choice('图纸与任务',()=>{
+        revision++;
+        const craft=khEco.get('craft');
+        khEco.get('plans').open(ch,'plan-'+craft.jobs[key].items[0]+'2',()=>show())
+      }));
       buttons.push(choice(production?'查看配方':'材料包',()=>{
         if(production)khEco.get('craft').open(()=>show(),{job:key});
         else khEco.get('gather').open(()=>show(),key)
@@ -93,5 +99,5 @@ khEco.add('profession',(()=>{
     }
     show()
   }
-  return {tutors,visit,find}
+  return {tutors,visit,find,nearby}
 })());

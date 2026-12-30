@@ -5,6 +5,32 @@ const fs=require('node:fs'),path=require('node:path'),{Script}=require('node:vm'
 const file=path.resolve(process.argv[2]||'index.html'),html=fs.readFileSync(file,'utf8'),marker='/* party05-end */';
 const js=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check(js);
+// 单组版没有图纸模块时，仅在测试内补足接口。合入副职业版后直接使用正式目录、库存与校验。
+function marketPlansFixture(){
+  if(khEco.get('plans'))return '正式图纸';
+  const craft=khEco.get('craft'),catalog=Object.create(null);
+  for(const r of Object.values(craft.recipes)){
+    if(r.t<2)continue;
+    const id='plan-'+r.id;
+    catalog[id]={id,recipe:r.id,job:r.job,tier:r.t,name:craft.grades[r.t-1]+r.name+'图纸',
+      price:[0,0,100,500,1500][r.t],skill:'plan',detail:'学习后可制作'+r.name,
+      icon:()=>'<svg viewBox="0 0 32 32" width="32" height="32"><path d="M7 5H26L23 27H4Z" fill="#dbbb85"/><path d="M10 10H21M9 14H20M8 18H17" stroke="#725637" stroke-width="2"/></svg>'};
+  }
+  const gather=khEco.get('gather'),valid=gather.valid;
+  gather.valid=({plans,...rest})=>valid(rest)&&(plans===undefined||Object.entries(plans).every(([k,n])=>
+    catalog[k]&&Number.isInteger(n)&&n>0&&n<=9999));
+  const count=(d,id)=>d.gather.plans?.[id]||0;
+  function change(d,id,delta){
+    const n=count(d,id)+delta;
+    if(!catalog[id]||!Number.isInteger(n)||n<0||n>9999)return false;
+    const b=d.gather.plans??={};
+    if(n)b[id]=n;else delete b[id];
+    return true;
+  }
+  khEco.add('plans',{catalog,count,change});
+  khEco.get('market').addPlans(Object.values(catalog));
+  return '图纸接口替身';
+}
 function trial(){
   const base=new Date(2026,11,29,21,0,0).getTime(),min=60000;
   let now=base;
@@ -188,12 +214,134 @@ function trial(){
   check.equal(CH.pot,0);check.equal(CH.bag.length,0);
   if(snd.length)for(const key of ['buy','bid','sold','return'])check(snd.includes(key));
   console.log('通过 · 正式入口拍卖行，模拟供需、竞价担保、一口价、撤单、手续费、满包、回滚、变造、跨日回拨、双角色及十年离线');
+
+  const legacy=snapshot(),source=marketPlansFixture(),p=khEco.get('plans'),catalog=p.catalog;
+  const ids=Object.keys(catalog),sheets=()=>m().orders.filter(o=>o.seller&&catalog[o.mat]);
+  const count=id=>p.count(khEco.read(CH),id),add=(id,n)=>check(khEco.tx(CH,d=>p.change(d,id,n)));
+  const listPlan=(mat,qty=1,start=99,buy=140)=>({...sell(qty,start,buy),mat});
+  check.equal(ids.length,45);
+  check.equal(new Set(ids).size,45);
+  restart();run();check.equal(snapshot(),legacy); // 不补写已经开过的旧批次
+  reject(listPlan('plan-grip1'));reject(listPlan('plan-mine2'));
+  const priorMats=clone(CH.khEco.mats),priorWork=JSON.stringify(CH.khEco.gather.work);
+  for(const id of ids){
+    const r=catalog[id];
+    check.equal(id,'plan-'+r.recipe);check.equal(r.tier,khEco.get('craft').recipes[r.recipe].t);
+    check.equal(count(id),0);
+    add(id,2);const a=listPlan(id,2);run(a);
+    check.equal(count(id),0);reject(a);reject(listPlan(id));
+    check(!khEco.tx(CH,d=>p.change(d,id,-1)));
+    const cancel={kind:'cancel',id:mine().id};
+    run(cancel);check.equal(count(id),2);reject(cancel);
+    add(id,-2);
+  }
+  check.deepEqual(CH.khEco.mats,priorMats);check.equal(JSON.stringify(CH.khEco.gather.work),priorWork);
+
+  // 每一批只抽有限的图纸，不能把图纸混进每两批轮完的 60 种制品。
+  let special=0,batches=0;
+  for(let i=0;i<96;i++){
+    now+=15*min;run();
+    const lots=sheets().filter(o=>o.from===now);
+    if(!lots.length)continue;
+    batches++;
+    check(lots.length<=4&&sheets().length<=8);
+    check.equal(new Set(lots.map(o=>o.mat)).size,lots.length);
+    check(madeOffers(m().orders).length<=60&&rawOffers(m().orders).length<=24);
+    for(const o of lots){
+      const item=catalog[o.mat];check.equal(o.qty,1);
+      if(item.tier===2)check(o.buy<=item.price);
+      if(item.tier===4)special++;
+    }
+  }
+  check(batches>50&&special>0&&special<batches);
+  const lotPlan=sheets().find(o=>o.from===now),id=lotPlan.mat,key=lotPlan.id;
+  const damaged=fn=>{const b=clone(m());fn(b.orders.find(o=>o.id===key));check(!api.valid(b))};
+  damaged(o=>o.mat='mine1');damaged(o=>o.mat='grip2');damaged(o=>o.qty=2);damaged(o=>o.id+=4);
+  const askPlan={kind:'buy',id:key},cash=CH.gold;
+  khWriteDisk=()=>false;try{reject(askPlan)}finally{khWriteDisk=write}
+  run(askPlan);check.equal(count(id),1);check.equal(CH.gold,cash-lotPlan.buy);
+  reject(askPlan);restart();run();check.equal(count(id),1);
+  check(!m().orders.some(o=>o.id===key));
+  khWriteDisk=()=>false;try{reject(listPlan(id))}finally{khWriteDisk=write}
+  run(listPlan(id,1,101,150));const sellerId=mine().id;plan(sellerId,[[3,130]]);
+  add(id,1);run(listPlan(id,1,9000,9999));const back=mine().id;plan(back,[]);
+  const won=sheets().find(o=>o.from===now),wonId=won.id;
+  won.bids=[];won.start=10;won.buy=90;plan(wonId,[[3,14]]);
+  const paid=CH.gold;run(offer(wonId,50));
+  const draft=clone(CH.khEco),frozen=CH.gold,t=now;
+  now=t+4*min;run();reject({kind:'cancel',id:sellerId});
+  now=t+30*min;run();now=t+90*min;run();const split=snapshot();
+  CH.khEco=draft;CH.gold=frozen;
+  khWriteDisk=()=>false;try{reject()}finally{khWriteDisk=write}
+  run();check.equal(snapshot(),split);restart();run();check.equal(snapshot(),split);
+  check.equal(CH.gold,paid+101-6-15);check.equal(count(id),1);check.equal(count(won.mat),1);
+  for(const [key,kind] of [[sellerId,'sold'],[back,'expire'],[wonId,'won']]){
+    check.deepEqual(m().log.filter(x=>x.id===key).map(x=>x.kind),[kind]);
+  }
+  const more=sheets().find(o=>o.from===now);
+  const max=more.mat;add(max,9999-count(max));
+  reject({kind:'buy',id:more.id});run(listPlan(max,1,9000,9999));add(max,1);
+  const pending=mine().id;reject({kind:'cancel',id:pending});
+  now+=30*min;run();restart();check(m().orders.some(o=>o.id===pending));check.equal(count(max),9999);
+  add(max,-1);run();run();check.equal(count(max),9999);check(!m().orders.some(o=>o.id===pending));
+  check.equal(m().log.filter(x=>x.id===pending).length,1);
+  check.deepEqual(CH.khEco.mats,priorMats);check.equal(JSON.stringify(CH.khEco.gather.work),priorWork);
+
+  // 8 个卖位都被满仓流拍占住时，同一笔实物可手工改价重挂。已经学过的高级图纸也必须能处理。
+  const target='plan-stone3',other='plan-plate3',item=catalog[target],r=khEco.get('craft').recipes[item.recipe];
+  const fill=(mat,n)=>{const delta=n-count(mat);if(delta)add(mat,delta)};
+  fill(target,1);
+  if(p.learn){
+    check(khEco.tx(CH,d=>{
+      d.gather.trades=[r.job];
+      d.gather.work={xp:{[r.job]:r.need},stock:{},orders:{},buffs:{},bag:0,seq:0,at:0};
+      return true;
+    }));
+    check(p.inspect(CH,target).canLearn);
+    run(listPlan(target));check(!p.learn(CH,target));
+    run({kind:'cancel',id:mine().id});check(p.learn(CH,target));check.equal(count(target),0);
+    reject(listPlan(target));add(target,1);run(listPlan(target));check.equal(count(target),0);
+    restart();run({kind:'cancel',id:mine().id});check.equal(count(target),1);
+    check(p.inspect(CH,target).learnedPlan);check(!p.learn(CH,target));check.equal(count(target),1);
+  }
+  const ownLots=()=>m().orders.filter(o=>!o.seller);
+  const relist=id=>({kind:'relist',id,start:20,buy:40,mat:target,qty:1,seq:m().seq});
+  const money=CH.gold;
+  fill(target,9999);fill(other,1);
+  for(let i=0;i<8;i++)run(listPlan(target,1,900000,950000));
+  const oldLot=ownLots()[0].id;
+  reject(relist(oldLot));check.equal(count(target),9991);
+  add(target,8);now+=31*min;run();restart();now+=86400000;run();restart();
+  check.equal(ownLots().length,8);check.equal(count(target),9999);
+  check(ownLots().every(o=>!o.bids.length&&o.from+30*min<=now));
+  reject(listPlan(other));reject({kind:'cancel',id:oldLot});
+  const next=relist(oldLot);
+  for(const edit of [{id:sheets()[0].id},{qty:2},{mat:other},{start:0},{buy:20},{seq:m().seq-1}])reject({...next,...edit});
+  khWriteDisk=()=>false;try{reject(next)}finally{khWriteDisk=write}
+  run(next);reject(next);reject(relist(oldLot));reject(listPlan(other));
+  const newId=mine().id;
+  check(newId!==oldLot);check.equal(mine().mat,target);check.equal(mine().qty,1);check.equal(mine().from,now);
+  check.equal(ownLots().length,8);check.equal(count(target),9999);check.equal(CH.gold,money);
+  check.deepEqual(m().log.filter(o=>o.id===oldLot).map(o=>o.kind),['relist']);
+  plan(newId,[[3,40]]);check(saveGame());restart();reject(relist(newId));
+  now+=4*min;run();run();restart();
+  check.equal(ownLots().length,7);check.equal(count(target),9999);check.equal(CH.gold,money+38);
+  check.equal(m().log.filter(x=>x.id===newId&&x.kind==='sold').length,1);
+  run(listPlan(other));check.equal(ownLots().length,8);check.equal(count(other),0);
+  run({kind:'cancel',id:mine().id});check.equal(count(other),1);
+  // 若在点重挂前已经腾出空间，原单走正常退回，不能又从背包拿一张。
+  const freed=ownLots()[0].id;add(target,-1);reject(relist(freed));run();
+  check(!m().orders.some(o=>o.id===freed));check.equal(count(target),9999);
+  check.equal(ownLots().length,6);check.equal(CH.gold,money+38);
+  check.equal(m().log.filter(x=>x.id===freed&&x.kind==='expire').length,1);
+  console.log('通过 · 满仓 8 单跨日重挂，防换货、重复、重读、写盘失败、成交收费和腾位回退');
+  console.log('通过 · '+source+' 45 种上架和退回，96 批售卖、买断、竞得、手续费、离线等价、满包、回滚和存档校验');
 }
 const disk=new Map();
 const context={check,console,TextEncoder,btoa,atob,setInterval(){},window:{addEventListener(){}},
   document:{head:{insertAdjacentHTML(){}},querySelectorAll:()=>[]},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
-new Script(js.replace(marker,()=>';('+trial.toString()+')();'),{filename:'party05-market'}).runInNewContext(context,{timeout:30000});
+new Script(js.replace(marker,()=>';'+marketPlansFixture.toString()+';('+trial.toString()+')();'),{filename:'party05-market'}).runInNewContext(context,{timeout:30000});
 
 // 可选实浏览器检查。地址只用于 Playwright 路由，所有请求都在本进程响应或拦截。
 function fixture(){
@@ -216,10 +364,37 @@ function fixture(){
     },
     here:()=>[G.pine.zone,G.pine.p.x,G.pine.p.y],
     ready:()=>Capital.active()&&SCREEN==='play',
+    canTap:()=>performance.now()-UI_T>=150,
     state:()=>({gold:CH.gold,eco:CH.khEco,screen:SCREEN,paused:PAUSED,error:KH_FAULT.open}),
+    sheet(){
+      const p=khEco.get('plans'),m=CH.khEco.market;
+      if(!p)return null;
+      const lot=m.orders.find(o=>o.seller&&o.from===m.at&&p.catalog[o.mat]?.tier===2);
+      return {id:lot.mat,name:p.catalog[lot.mat].name,buy:lot.buy,price:p.catalog[lot.mat].price}
+    },
+    plansPanel(id){khEco.get('plans').open(CH,id,()=>uiShow(''))},
+    quantity(id){return khEco.get('plans').count(khEco.read(CH),id)},
+    expired(){
+      const p=khEco.get('plans'),market=khEco.get('market'),mat='plan-stone3';
+      const fill=()=>khEco.tx(CH,d=>p.change(d,mat,p.stockMax-p.count(d,mat)));
+      if(!fill())throw Error('图纸加至上限失败');
+      for(let i=0;i<8;i++){
+        const result=market.trade(CH,{kind:'sell',seq:CH.khEco.market.seq,mat,qty:1,start:900000,buy:950000});
+        if(!result.ok)throw Error(result.error);
+      }
+      if(!fill())throw Error('图纸补满失败');
+      const t=khEco.now()+31*60000;
+      khEco.now=()=>t;
+      return mat;
+    },
+    settleSale(id){
+      const o=CH.khEco.market.orders.find(r=>r.id===id);
+      o.bids=[{by:'试客',at:o.from+180000,cap:o.buy}];
+      khEco.now=()=>o.from+240000;
+    },
     inject(){
       const m=CH.khEco.market;
-      const o=m.orders.find(x=>x.from+30*60000>m.at&&!x.bids.length&&x.buy>x.start+1)||m.orders.at(-1);
+      const o=m.orders.find(x=>khEco.catalog[x.mat]&&x.from===m.at);
       o.seller='<b id="unsafe">商旅</b>';
       o.bids=[];o.start=3;o.buy=20;
       return {name:o.seller,mat:o.mat,id:o.id};
@@ -263,6 +438,18 @@ async function browserCheck(dir){
         Array.from(root.querySelectorAll('.mkBody,aside,.mkList,.mkFilters,.mkActions,header,nav,.mkLot,.mkLedger'))
           .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className||el.tagName));
       check.deepEqual(await overflows(),[]);
+      const sheet=await page.evaluate(()=>testMarket.sheet());
+      if(sheet){
+        await page.selectOption('[data-filter=skill]','made');
+        check(!(await page.locator('#mkRows').textContent()).includes('图纸'));
+        await page.selectOption('[data-filter=skill]','plan');
+        check((await page.locator('.mkLot').allTextContents()).every(s=>s.includes('图纸')));
+        await shot('plans');check.deepEqual(await overflows(),[]);
+        await page.selectOption('[data-filter=tier]','2');
+        check((await page.locator('#mkRows').textContent()).includes(sheet.name));
+        check((await page.locator('.mkLot').allTextContents()).every(s=>s.includes('中级')));
+        await page.selectOption('[data-filter=tier]','');
+      }
       await page.selectOption('[data-filter=skill]','mine');
       check((await page.locator('#mkRows').textContent()).includes('矿')||!(await page.locator('.mkLot').count()));
       await tap('[data-tab=sell]');await page.fill('[data-field=qty]','3');
@@ -289,11 +476,142 @@ async function browserCheck(dir){
       await page.waitForTimeout(200);await tap('#nclose');
       await page.waitForFunction(()=>testMarket.ready());
       check.deepEqual(await page.evaluate(()=>testMarket.here()),pos);
+      if(sheet){
+        const quantity=()=>page.evaluate(id=>testMarket.quantity(id),sheet.id);
+        const fromPanel=k=>tap('.khPlans [data-k="'+k+'"]');
+        await page.evaluate(id=>testMarket.plansPanel(id),sheet.id);
+        await page.waitForFunction(()=>testMarket.canTap()); // 正式入口切屏后 140 毫秒内拦截穿透点击
+        await fromPanel('market');
+        const names=await page.locator('.mkLot').allTextContents();
+        check(names.length&&names.every(s=>s.includes(sheet.name)));
+        await page.locator('.mkLot').last().tap();
+        await act('buy');check.equal(await quantity(),0);
+        await act('buy');check.equal(await quantity(),1);
+        check.equal((await state()).gold,480-sheet.buy);
+        await act('back');await fromPanel('sell');
+        check((await page.locator('#khMarket aside').textContent()).includes(sheet.name));
+        check.equal(await page.inputValue('[data-field=start]'),String(Math.floor(sheet.price*.8)));
+        check.equal(await page.inputValue('[data-field=buy]'),String(sheet.price));
+        await shot('plans-sell');check.deepEqual(await overflows(),[]);
+        await act('sell');check.equal(await quantity(),0);
+        await act('cancel');check.equal(await quantity(),1);
+        await tap('[data-tab=sell]');await page.selectOption('[data-filter=skill]','plan');
+        check.equal(await page.locator('.mkLot').count(),1);
+        await tap('[data-tab=log]');check((await page.locator('.mkLedger').textContent()).includes(sheet.name));
+        await act('back');await fromPanel('back');
+        await page.waitForFunction(()=>testMarket.ready());
+        check.deepEqual(await page.evaluate(()=>testMarket.here()),pos);
+        const mat=await page.evaluate(()=>testMarket.expired());
+        check.deepEqual(await page.evaluate(()=>testMarket.counter()),[zone,title,'npc']);
+        await page.waitForFunction(()=>testMarket.canTap());await tap('[data-kheco="market"]');
+        await page.waitForFunction(()=>testMarket.canTap());await tap('[data-tab=mine]');
+        const old=await state();
+        check.equal(await page.locator('.mkLot').count(),8);
+        check.equal(await page.locator('[data-field=qty]').count(),0);
+        await shot('relist');check.deepEqual(await overflows(),[]);
+        await page.fill('[data-field=start]','20');await page.fill('[data-field=buy]','40');await act('relist');
+        const after=await state(),newId=-after.eco.market.seq;
+        check.equal(after.eco.market.seq,old.eco.market.seq+1);
+        check.equal(after.gold,old.gold);
+        check.equal(await page.evaluate(id=>testMarket.quantity(id),mat),9999);
+        check.equal(await page.locator('.mkLot').count(),8);
+        await page.evaluate(id=>testMarket.settleSale(id),newId);await act('refresh');
+        check.equal((await state()).gold,old.gold+38);
+        check.equal(await page.locator('.mkLot').count(),7);
+        await tap('[data-tab=log]');check((await page.locator('.mkLedger').textContent()).includes('流拍后重新上架'));
+        await act('back');await page.waitForFunction(()=>testMarket.canTap());await tap('#nclose');
+        await page.waitForFunction(()=>testMarket.ready());
+        check.deepEqual(await page.evaluate(()=>testMarket.here()),pos);
+        console.log('通过 · '+zone+' 图纸与制品区分、阶级筛选、从图纸查拍卖、确认买入、上架、撤回、回原面板');
+      }
       check(!(await state()).error);check.deepEqual(errors,[]);
       await ctx.close();
       console.log('通过 · '+zone+' '+width+'×'+height+' 主城接待、触控、材料筛选、出售、撤回、竞价、一口价、名字转义及原地返回');
     }
   }finally{await browser.close()}
 }
-const qa=process.argv.find(s=>s.startsWith('--browser='));
-if(qa)browserCheck(path.resolve(qa.slice(10))).catch(e=>{console.error(e);process.exitCode=1});
+// 在含图纸模块的组合版中，使用真实首领箱和待领校验。没有战利品扩展时只补全箱上的测试图纸号。
+async function checkReservation(){
+  const p=khEco.get('plans'),market=khEco.get('market'),loot=khEco.get('loot');
+  if(!p?.pending)return;
+  let time=Date.UTC(2026,11,29,21);
+  Date.now=()=>time;Math.random=MRND=mkRng(703);
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  const ch=newChar('seal','human','hunter','试卷');ch.lv=40;ch.gold=30000;
+  assert(addChar(ch));socWorld();
+  const d=()=>khEco.read(CH),b=()=>d().market,trade=a=>market.trade(CH,a);
+  const run=a=>{const r=trade(a);assert(r.ok,r.error);assert(market.valid(b()))};
+  const saved=()=>{const data=JSON.parse(khReadDisk());assert(khCheckImport(data));return data.chars[data.cur]};
+  const snapshot=()=>JSON.stringify([CH.gold,d(),CH.khLoot,CH.bag,CH.eq,khReadDisk()]);
+  const reject=a=>{const before=snapshot();assert(!trade(a).ok);assert.equal(snapshot(),before)};
+  let lot;
+  for(let n=0;n<32&&!lot;n++){
+    time+=900000;run();
+    lot=b().orders.find(o=>o.seller&&o.from===time&&p.catalog[o.mat]?.tier===3);
+  }
+  assert(lot);
+  const id=lot.mat,other=b().orders.find(o=>o.seller&&o.from===time&&p.catalog[o.mat]?.tier===2);
+  const number=()=>p.count(d(),id),move=n=>assert(khEco.tx(CH,draft=>p.change(draft,id,n)));
+  move(9999);run({kind:'sell',mat:id,qty:1,start:900000,buy:950000,seq:b().seq});
+  const own=b().orders.find(o=>!o.seller).id,order=k=>b().orders.find(o=>o.id===k);
+  const ticket=order(lot.id);
+  ticket.start=10;ticket.buy=80;ticket.bids=[{at:time+180000,by:'试客',cap:20}];
+  assert.equal(number(),9998);
+  G=newDungeon(charStats(CH),'ruins',991,{auto:false,done:[]});
+  G.bar=CH.bar;SCREEN='play';PAUSED=false;PEND=null;hudLayout();
+  G.stageI=G.dg.stages.findIndex(s=>s.boss==='badger');G.stage=G.dg.stages[G.stageI];G.cleared=true;
+  if(G.five)G.five.done=G.stageI+1;
+  const roll=p.roll;
+  p.roll=t=>{assert.equal(t,3);return id};
+  try{khQueueLoot('badger',false)}finally{p.roll=roll}
+  const q=CH.khLoot[0];assert(q.rolls.length&&q.boss==='badger');
+  if(!loot.validBossPlan)q.plan=id;
+  else assert(loot.validBossPlan(q));
+  assert.equal(q.plan,id);G=null;assert(saveGame());assert.equal(p.pending(saved(),id),1);
+  loadGame();
+  const gear=()=>JSON.stringify([CH.bag,CH.eq,CH.khLoot[0].rolls]),before=gear();
+  const buy={kind:'buy',id:lot.id},cancel={kind:'cancel',id:own};
+  reject(buy);reject(cancel);
+  assert.equal(number(),9998);assert.equal(p.pending(CH,id),1);
+  const cost=CH.gold;run({kind:'buy',id:other.id});
+  assert.equal(p.count(d(),other.mat),1);assert.equal(CH.gold,cost-other.buy);
+  const wallet=CH.gold;run({kind:'bid',id:lot.id,limit:60});
+  reject(buy);time+=31*60000;run();time+=86400000;run();saved();loadGame();run();
+  const retained=()=>{
+    assert.equal(order(own).qty,1);assert.equal(order(own).mat,id);
+    assert.equal(order(lot.id).hold,60);assert.equal(CH.gold,wallet-60);
+    assert(!b().log.some(r=>r.id===lot.id||r.id===own));
+  };
+  retained();assert.equal(gear(),before);assert.equal(number(),9998);assert.equal(p.pending(saved(),id),1);
+  reject({kind:'relist',id:lot.id,start:5,buy:20});
+  if(loot.validBossPlan){
+    let buttons=[],done=0;
+    popup=(_,h,actions)=>{buttons=actions};
+    const press=t=>{const a=buttons.find(x=>x.t===t);assert(a,t);a.fn()};
+    khRunLoot(()=>done++);
+    for(let i=0;i<10&&buttons.some(a=>a.t==='放弃');i++)press('放弃');
+    const write=khWriteDisk;khWriteDisk=()=>false;
+    try{press('继续')}finally{khWriteDisk=write}
+    assert.equal(p.pending(CH,id),1);assert.equal(number(),9998);
+    press('重试保存');assert.equal(done,1);
+  }else{
+    delete CH.khLoot[0].plan;move(1);
+  }
+  assert.equal(number(),9999);assert.equal(p.pending(saved(),id),0);run();retained();
+  move(-1);
+  const write=khWriteDisk;khWriteDisk=()=>false;
+  try{reject()}finally{khWriteDisk=write}
+  retained();assert.equal(number(),9998);
+  run();run();assert.equal(number(),9999);assert.equal([own,lot.id].filter(order).length,1);
+  move(-1);run();saved();loadGame();run();
+  assert.equal(number(),9999);assert.equal(CH.gold,wallet-21);assert(!order(own)&&!order(lot.id));
+  assert.equal(b().log.filter(r=>r.id===own&&r.kind==='expire').length,1);
+  assert.equal(b().log.filter(r=>r.id===lot.id&&r.kind==='won'&&r.amount===21&&r.refund===39).length,1);
+  console.log('通过 · 9998 张与待领一张，保留卖单与竞拍担保，其他图纸可买、装备不变，腾位退差只结算一次 · '+(loot.validBossPlan?'真实首领箱与领取':'图纸模块待领校验'));
+}
+async function main(){
+  await require('./world-sandbox.cjs')(checkReservation,{},file);
+  const qa=process.argv.find(s=>s.startsWith('--browser='));
+  if(qa)await browserCheck(path.resolve(qa.slice(10)));
+}
+main().catch(e=>{console.error(e);process.exitCode=1});
