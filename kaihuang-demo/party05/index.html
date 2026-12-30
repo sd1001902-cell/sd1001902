@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="91ca7844e02b">
+<meta name="kh-ver" content="4508bb1e5a90">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -119761,7 +119761,8 @@ KhPosts.define('youshan',(()=>{
 
 ;
 /* 第四章：30–40 级。涿鹿之野四处据点，绕草原一圈，最后到断戟门打两座副本。
-   坐标写 [地点号, x, y]，底图像素，点都挑在离路、离人、离树石远的空地上。写法见 README.md。 */
+   坐标写 [地点号, x, y]，底图像素，点都挑在离路、离人、离树石远的空地上。写法见 README.md。
+   前三处最后一轮各用一种化身：hp 是血的厚薄，hurt 是出手轻重，mood 是怪的样子（row 排开等撞，flee 见人就跑，swarm 一拥而上，见 chapters/ridge/beast.js）。 */
 KhPosts.define('zhuolu',(()=>{
   // 一窝怪都在同一个地点号里，写短一点
   const at=(id,...list)=>list.map(p=>[id,...p]);
@@ -119788,7 +119789,12 @@ KhPosts.define('zhuolu',(()=>{
         {id:'zhushui5',k:'kill',mobs:['silou'],n:12,t:'猎杀四角土蝼',at:['g02',1180,470],lv:32,x:14,
          packs:at('g02',[1176,474],[1288,414],[1032,462],[1288,534],[1112,558],[1208,330],[1016,366],[1432,438],[1112,654])},
         {id:'zhushui6',k:'boss',mob:'huier',name:'灰耳',t:'击败灰耳',at:['g02',1450,342],lv:32,x:22}],
-       gift:{gold:100,gear:'weapon',pot:2}}]},
+       gift:{gold:100,gear:'weapon',pot:2}},
+      {say:'北边坡上豪彘排成一大片，挨个打太慢。点「化身巨犀」，朝它们冲过去，撞翻二十只。',done:'一冲一排，真痛快！这面旧战旗披在身上，归你了。',wait:'点「化身巨犀」变了身再撞，不变身打倒的不算。',
+       jobs:[
+        {id:'zhushui7',k:'kill',trip:'rhino',mood:'row',mobs:['cihao'],n:20,t:'撞翻刺鬃豪彘',at:['g02',694,-421],lv:32,hp:.45,hurt:.8,x:18,
+         packs:at('g02',[497,-457],[554,-457],[610,-457],[666,-457],[722,-457],[778,-457],[834,-457],[890,-457],[520,-421],[576,-421],[632,-421],[688,-421],[744,-421],[800,-421],[856,-421],[912,-421],[497,-386],[554,-386],[610,-386],[666,-386],[722,-386],[778,-386],[834,-386],[890,-386])}],
+       gift:{gold:200,gear:'rare6_e_shukui',pot:3}}]},
     {id:'yinma',name:'饮马滩',zone:'zhuolu',lv:[32.5,34.5],npc:{name:'阿骆',title:'马倌',cls:'hunter',race:'human',at:['g05',560,190]},bg:'camp',
      next:'滩上稳了。顺着东边大路一直往北，到猿栖涧找青藤。',
      waves:[
@@ -119812,7 +119818,13 @@ KhPosts.define('zhuolu',(()=>{
         {id:'yinma6',k:'kill',mobs:['mingdi'],n:14,t:'猎杀鸣镝鸣蛇',at:['g05',1050,760],lv:34,x:14,
          packs:at('g05',[1050,762],[1194,774],[1034,666],[1050,858],[874,666],[1258,690],[1226,870],[778,762],[938,918])},
         {id:'yinma7',k:'boss',mob:'e_heyu',name:'洪彘',t:'击败洪彘',at:['g05',768,964],lv:34,x:22}],
-       gift:{gold:110,gear:'head',pot:2}}]},
+       gift:{gold:110,gear:'head',pot:2}},
+      {say:'猲狙见人就跑，两条腿追不上。点「化身猛虎」扑它们十二只，再扑倒领头的诸犍王。',done:'跑得再快也没你扑得快！这件宝贝里有雷声，你带着。',wait:'点「化身猛虎」变了身再扑，不变身打倒的不算。',
+       jobs:[
+        {id:'yinma8',k:'kill',trip:'tiger',mood:'flee',mobs:['wolf'],n:12,t:'扑倒猲狙',at:['g05',1726,432],lv:34,hurt:.8,x:16,
+         packs:at('g05',[1772,432],[1734,377],[1790,484],[1610,420],[1836,389],[1657,349],[1877,467],[1570,472],[1802,333],[1782,543],[1559,372],[1923,406],[1896,521],[1498,438])},
+        {id:'yinma9',k:'boss',trip:'tiger',mob:'haozhu',name:'诸犍王',t:'扑倒诸犍王',at:['g05',2015,432],lv:34,hp:1.8,x:20}],
+       gift:{gold:220,gear:'rare6_kui',pot:3}}]},
     {id:'yuanqi',name:'猿栖涧',zone:'zhuolu',lv:[34.5,36.5],npc:{name:'青藤',title:'采药人',cls:'priest',race:'elf',at:['g14',392,214]},bg:'camp',
      next:'涧里太平了。顺着大路往西走，到归牧谷找老柯。',
      waves:[
@@ -119836,7 +119848,13 @@ KhPosts.define('zhuolu',(()=>{
         {id:'yuanqi6',k:'kill',mobs:['silou','wolf'],n:15,t:'猎杀土蝼、猲狙',at:['g14',1080,430],lv:36,x:14,
          packs:at('g14',[1086,434],[942,422],[1054,338],[1230,446],[1118,530],[974,518],[910,326],[1294,362],[1262,542])},
         {id:'yuanqi7',k:'boss',mob:'e_mafu',name:'啼虎',t:'击败啼虎',at:['g14',962,804],lv:36,x:22}],
-       gift:{gold:120,gear:'shoulder',pot:2}}]},
+       gift:{gold:120,gear:'shoulder',pot:2}},
+      {say:'西边狌狌一来就是一群。点「化身巨猿」，等它们围上来就跳起来砸，再砸倒狌狌王。',done:'地都让你砸裂了！这枚赤玉戒指归你。',wait:'点「化身巨猿」变了身再砸，不变身打倒的不算。',
+       jobs:[
+        {id:'yuanqi8',k:'kill',trip:'ape',mood:'swarm',mobs:['jiaxing'],n:20,t:'砸倒披甲狌狌',at:['g14',-196,-24],lv:36,hp:.5,hurt:.6,x:16,
+         packs:at('g14',[-107,-24],[-141,19],[-216,30],[-277,0],[-277,-48],[-216,-78],[-141,-67],[-35,-1],[-81,49],[-163,77],[-256,72],[-330,36],[-362,-18],[-341,-75],[-274,-115],[-182,-127],[-95,-106],[-40,-59],[-158,-46],[-234,-46],[-158,-4],[-234,-4])},
+        {id:'yuanqi9',k:'boss',trip:'ape',mob:'jiaxing',name:'狌狌王',t:'砸倒狌狌王',at:['g14',-52,131],lv:36,hp:2,x:20}],
+       gift:{gold:250,gear:'rare6_e_heyu',pot:3}}]},
     {id:'guimu',name:'归牧谷',zone:'zhuolu',lv:[36.5,38.5],npc:{name:'老柯',title:'牧长',cls:'warrior',race:'dwarf',at:['g18',175,212]},bg:'camp',
      next:'谷里没事了。顺着大路往西走到断戟门，石磬在门口等人组队。',
      waves:[
@@ -132664,7 +132682,9 @@ const Beast = (() => {
     tiger:{name:'猛虎',move:'扑击',sheet:'heroTiger',height:[76,73,71,73,74,73,79,73,78],stride:[0,4,1,3,2,0],r:37,icon:'r_exec', length:220,sec:.32,leap:40,radius:78, dmg:400,stun:.35,cd:2.6},
     ape:  {name:'巨猿',move:'跳砸',sheet:'heroZhuyan',height:[73,73,72,70,71,73,73,89,70],stride:[0,1,2,4,3,2],r:36,icon:'w_quake',length:145,sec:.49,leap:54,radius:143,dmg:300,stun:1.2,cd:3.1}
   };
-  let form='', game=null, action=null, nextBasic=0, nextSkill=0, hitTime=-10, landed=-10, clouds=[];
+  // 化身的伤害只看等级和装备强度，不吃各职业自己的天赋，七个职业变了都一样猛，不输给他们拿手的打法。
+  const MIGHT=5.6;
+  let form='', game=null, action=null, nextBasic=0, nextSkill=0, hitTime=-10, landed=-10, clouds=[], hired='', hinted='', scold=-99;
   const legal = g=>g && g.ridge && g.ridge.id?.[0]==='g' && g.player?.alive && g.state==='play';
   const valid = e=>e?.team===1 && e.alive && !e.reset && !e.fly && !(e.down>0) && !(e.swal>0);
   const gap = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -132672,7 +132692,7 @@ const Beast = (() => {
   const scale = ()=>Math.min(1.13,VIEW.z/.85);
   function bind(g) {
     if(game===g)return;
-    game=g;form='';action=null;nextBasic=nextSkill=0;hitTime=landed=-10;clouds=[];
+    game=g;form=hired='';action=null;nextBasic=nextSkill=0;hitTime=landed=-10;clouds=[];
   }
   const live=()=>game===G && game?.ridge && game.player.alive ? form : '';
   function enter(f){
@@ -132709,7 +132729,7 @@ const Beast = (() => {
     if(!valid(e))return;
     const p=g.player;
     p.target=e.id;
-    dealDmg(g,p,e,amt,{phys:1,melee:1,khFrom:'auto'});
+    dealDmg(g,p,e,amt*MIGHT*p.pow,{raw:1,khEcho:1,phys:1,melee:1});
     if(stun)stunMob(e,stun);
     burst(e.x,e.y,18,6,'gold',85,3,.25,40);
   }
@@ -132723,9 +132743,11 @@ const Beast = (() => {
       if(!valid(e)||!e.combat)e=null;
       if(!e)for(const u of g.units)if(valid(u)&&u.combat&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
-    if(!e&&g.ridge.road){leave();return false}
+    // 去做化身任务的路上不变回来，近处两窝之间直接跑过去。
+    if(!e&&g.ridge.road){if(form!==want())leave();return false}
     if(!e&&o&&!o.hold&&o.r>0&&p.hp>=p.hpMax*.85){
-      for(const u of g.units)if(valid(u)&&!u.elite&&(u.lv<=p.lv+2||KhPosts.hunt()?.includes(u.mob))&&!(u.fieldBlocked>g.t)&&
+      const prey=Posts.hunt();
+      for(const u of g.units)if(valid(u)&&!u.elite&&(prey?prey.includes(u.mob):u.lv<=p.lv+2)&&!(u.fieldBlocked>g.t)&&
         Math.hypot(u.x-o.ax,u.y-o.ay)<=o.r&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
     if(!e)return true;
@@ -132760,7 +132782,7 @@ const Beast = (() => {
     const f=forms[form],input=g.input||{};
     const directed=Math.hypot(input.mx||0,input.my||0)>.15;
     // Stick direction wins. Otherwise pounce toward a selected nearby enemy.
-    const target=directed?null:nearest(g,f.length+f.radius*.65);
+    const target=directed?null:crowd(g,f)||nearest(g,f.length+f.radius*.65);
     let a=p.face||0, length=f.length;
     if(directed)a=Math.atan2(input.my,input.mx);
     else if(target){
@@ -132775,6 +132797,33 @@ const Beast = (() => {
     burst(p.x,p.y,3,9,'gold',86,4,.29,42);
     return true;
   }
+  // 做化身任务时不拨摇杆，就朝能撞到最多怪的那边去。盯着精英的时候只扑精英。
+  function crowd(g,f){
+    const p=g.player,prey=form===want()&&Posts.hunt(),a=g.byId[p.target];
+    if(!prey?.length||valid(a)&&a.elite)return null;
+    const reach=f.length+f.radius*.65,near=g.units.filter(e=>valid(e)&&!e.elite&&(e.combat||prey.includes(e.mob))&&gap(p,e)<=f.length+f.radius+e.r);
+    let best=null,most=0;
+    for(const e of near){
+      const d=gap(p,e);
+      if(d>reach+e.r||!QGeo.clear(p.x,p.y,e.x,e.y))continue;
+      const far=form==='rhino'?f.length:Math.min(f.length,Math.max(0,d-e.r-54)),ux=(e.x-p.x)/(d||1),uy=(e.y-p.y)/(d||1);
+      let n=0;
+      for(const o of near){
+        const k=form==='rhino'?Math.min(far,Math.max(0,(o.x-p.x)*ux+(o.y-p.y)*uy)):far;
+        if(Math.hypot(o.x-p.x-ux*k,o.y-p.y-uy*k)<=f.radius+o.r)n++
+      }
+      if(n>most||n===most&&best&&d<gap(p,best)){most=n;best=e}
+    }
+    return best
+  }
+  // 小怪挨了撞往两边倒，巨猿落地往外掀。
+  function shove(e,a){
+    if(e.elite||e.kind!=='mob')return;
+    const p=game.player,out=form==='rhino'?((e.x-p.x)*-a.uy+(e.y-p.y)*a.ux<0?-1:1):0;
+    let ux=out?a.ux*.6-a.uy*out:e.x-p.x,uy=out?a.uy*.6+a.ux*out:e.y-p.y;
+    const d=Math.hypot(ux,uy)||1,q=QGeo.move(e.x,e.y,ux/d*30,uy/d*30);
+    e.x=q.x;e.y=q.y
+  }
   function impact(g,a,x0,y0){
     const p=g.player,rx=p.x-x0,ry=p.y-y0,dd=rx*rx+ry*ry,f=a.f;
     for(const e of g.units){
@@ -132782,6 +132831,7 @@ const Beast = (() => {
       const k=dd?clamp01(((e.x-x0)*rx+(e.y-y0)*ry)/dd):0;
       if(Math.hypot(e.x-x0-rx*k,e.y-y0-ry*k)>f.radius+e.r)continue;
       a.hits.add(e.id);
+      if(form!=='tiger')shove(e,a);
       attack(g,e,f.dmg,f.stun);
     }
   }
@@ -132796,6 +132846,8 @@ const Beast = (() => {
     if(t<1)return;
     if(form!=='rhino')impact(g,a,p.x,p.y);
     const kind=form;
+    // 打中了缓一口气，脆皮职业冲进怪堆也站得住。
+    if(a.hits.size)healU(g,p,p,p.hpMax*(.04+.012*Math.min(5,a.hits.size)),1);
     action=null;landed=g.t;hitTime=-10;
     if(kind==='tiger'){
       clouds.push({x:p.x+32*a.ux,y:p.y+32*a.uy,type:'claw',t:0,dir:a.ux<0?-1:1,big:true});
@@ -132897,6 +132949,65 @@ const Beast = (() => {
         fxRocks(c,q.x,q.y,t,{n:slam?16:6,sd:12,sp:slam?156:92,vz:185});
       }
     }
+  }
+
+  /* —— 据点任务 —— 名册里写了 trip:'rhino' 'tiger' 'ape' 的，变成那种兽打倒的才算。 */
+  // 眼下这一项要变成什么，不用变就是空的。
+  function want(){
+    if(G?.ridge?.id?.[0]!=='g')return '';
+    const v=Posts.view();
+    return v.phase==='work'&&forms[v.at?.trip]?v.at.trip:''
+  }
+  const asks=()=>{const f=want();return f&&form!==f?f:''};
+  // 屏幕上的大按键：点一下就变，变完接着去找怪。
+  function answer(){
+    const f=want();
+    if(!f||!enter(f))return;
+    QL.state.lastForm=f;QL.status();Posts.go()
+  }
+  const remind=f=>{if(G.t-scold<6)return;scold=G.t;toast('先点「化身'+forms[f].name+'」，变身打倒的才算')};
+  // 全自动走近了自己变。这一项打完、身边没怪了就变回来，好骑马回去交差。
+  function serve(g){
+    const f=want(),p=g.player;
+    if(!f){
+      if(hired&&form===hired&&!action&&!g.units.some(u=>valid(u)&&u.combat)){leave();QL.status()}
+      if(!form||form!==hired)hired='';
+      return
+    }
+    if(form===f){hired=f;return}
+    hired='';
+    if(action||g.tick%5)return;
+    const j=Posts.view().at,e=Posts.targets(j).find(e=>gap(e,p)<430&&QGeo.clear(p.x,p.y,e.x,e.y));
+    if(!e)return;
+    if(!g.auto){if(hinted!==j.id){hinted=j.id;scold=-99;remind(f)}return}
+    if(Posts.run&&enter(f)){hired=f;QL.cancel();QL.status()}
+  }
+  // 怪的样子：row 排开站着等撞，flee 见人就跑，swarm 见了化身一拥而上。别的照旧巡游。
+  function mind(g,e){
+    const o=e.wildPoint,m=o?.mood,p=g.player;
+    if(!m||e.combat||e.reset||e.dash||e.stun>0)return false;
+    const d=gap(p,e);
+    if(d>870)return false;
+    if(m==='swarm'){
+      if(form&&form===want()&&d<380&&QGeo.clear(e.x,e.y,p.x,p.y))engage(g,e,p);
+      return e.combat
+    }
+    e.mx=e.my=0;
+    if(m==='row'){
+      const q={x:o.home.x+Math.sin(g.t*.8+o.seq)*15,y:o.home.y+Math.cos(g.t*.6+o.seq*2)*10};
+      if(gap(e,q)>5)QWild.steer(g,e,q,.2);
+      return true
+    }
+    if(!p.alive||d>300)return false;
+    if(!e.flee||g.t>e.flee.till||gap(e,e.flee)<10){
+      const a=Math.atan2(e.y-p.y,e.x-p.x);e.flee=null;
+      for(const k of [0,.6,-.6,1.2,-1.2,1.9,-1.9]){
+        const q={x:e.x+Math.cos(a+k)*95,y:e.y+Math.sin(a+k)*95,till:g.t+.5};
+        if(gap(q,o.home)<300&&QGeo.clear(e.x,e.y,q.x,q.y)){e.flee=q;break}
+      }
+    }
+    if(e.flee)QWild.steer(g,e,e.flee,.9);
+    return true
   }
 
   // Wildlife is scenery, never copied into g.units, so target lock and AoE
@@ -133047,7 +133158,7 @@ const Beast = (() => {
     c.restore();
   }
   return {
-    forms,enter,leave,press,tick,floor,body,button,lift,preview,drive,
+    forms,enter,leave,press,want,asks,answer,remind,serve,mind,tick,floor,body,button,lift,preview,drive,
     // 动物和巨树按各自脚点排序，树下的母鹿和羊圈外的鹿群不会被树根切断。
     animals(g,out,vis){
       const h=habitatFor(g);
@@ -133343,10 +133454,12 @@ const Posts=(()=>{
     if(!p)spots.set(key,p={id:a[0],...QL.smooth(...a)});
     return p
   }
+  // 眼下算在哪种特色地方：化身算一种。名册里写了 trip 的，对上了才算数。
+  const trip=()=>Beast.form;
   let seen={};
   // 每帧要问很多次，进度没变就用上次的。
   function view(){
-    const k=chap(),s=KhPosts.state(k,CH),mark=[CH.id,k,s.i,s.w,s.on,s.at,CH.lv,Object.values(s.n)].join();
+    const k=chap(),s=KhPosts.state(k,CH),mark=[CH.id,k,s.i,s.w,s.on,s.at,CH.lv,trip(),Object.values(s.n)].join();
     if(seen.mark!==mark||seen.ch!==CH)seen={mark,ch:CH,v:KhPosts.view(k,CH)};
     return seen.v
   }
@@ -133402,7 +133515,7 @@ const Posts=(()=>{
         const a=(i*5+t)*2.399963,q={x:home.x+Math.cos(a)*62,y:home.y+Math.sin(a)*62};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>gap(o,q)>40))route.push(q)
       }
-      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,job:j.id}
+      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
     }))
   }
   // 眼前这一轮的怪窝全在。别处据点各留一窝，路过也不空。
@@ -133427,8 +133540,8 @@ const Posts=(()=>{
       const home=at(j.at),e0=g.units.find(e=>e.postJob===j.id&&e.alive);
       const calm=todo(view()).some(o=>o.k==='kill'&&brood(o).some(b=>gap(b.home,home)<700));
       if(e0){e0.wildPoint.passive=calm;continue}
-      if(gap(home,p)>1500)continue;
-      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:calm,lv:j.lv,hurt:j.hurt,boss:j});
+      if(gap(home,p)>1500||g.ridge.late?.[j.id]>g.t)continue;
+      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:calm,lv:j.lv,hurt:j.hurt,hp:j.hp,boss:j});
       e.postJob=j.id
     }
   }
@@ -133440,7 +133553,12 @@ const Posts=(()=>{
     if(r.full)sfx('quest');
     QL.status();QL.save()
   }
-  function kill(u){if(u.postJob)tell(KhPosts.hit(chap(),CH,u.postJob));else tell(KhPosts.kill(chap(),CH,u.mob),u.name)}
+  function kill(u){
+    const now=trip(),j=todo(view()).find(j=>j.trip&&j.trip!==now&&(u.postJob?j.id===u.postJob:j.k==='kill'&&j.mobs.includes(u.mob)));
+    // 没变身打倒的不算。精英过半分钟再来。
+    if(j){Beast.remind(j.trip);if(u.postJob)(G.ridge.late??={})[j.id]=G.t+30;return}
+    if(u.postJob)tell(KhPosts.hit(chap(),CH,u.postJob));else tell(KhPosts.kill(chap(),CH,u.mob,now),u.name)
+  }
   // 自动战斗该挑的怪。空表是先别动手，null 是照旧。
   function hunt(){
     const v=view();
@@ -133558,7 +133676,7 @@ const Posts=(()=>{
   function tick(g,dt){
     if(Math.hypot(g.input.mx,g.input.my)>.05)run=false;
     for(const j of todo(view()))if(j.k==='look'&&gap(at(j.at),g.player)<LOOK)tell(KhPosts.hit(chap(),CH,j.id));
-    gather(g,dt);
+    gather(g,dt);Beast.serve(g);
     if(g.tick%6===0)drive(g)
   }
   // 倒下后回到当前据点的人身边，那里没有怪。本章做完了就近找一处三百步内没有怪的落脚点。
@@ -133604,7 +133722,7 @@ const Posts=(()=>{
   }
   const HOST={};
   for(const k in CHAP)KhPosts.attach(CHAP[k],HOST[k]={
-    on:()=>on()&&land()===k,go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
+    on:()=>on()&&land()===k,trip:j=>j.trip===trip(),go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
   });
   return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,rank,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
     get run(){return run},leave(){run=false;mine=0;seen={}}}
@@ -133766,14 +133884,14 @@ const QL=(()=>{
    }
  }
 
- // post：{lv 等级, boss 精英任务, hurt 名册里给这一窝的出手轻重，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
+ // post：{lv 等级, boss 精英任务, hurt、hp 名册里给这一窝的出手轻重和血的厚薄，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
  function enemy(id,mtype,pt,post={}){
    if(!MOB[mtype]){console.warn('No wild entry',mtype);mtype='wolf'}
    const j=post.boss,up=j&&!MOB[mtype].elite;
    // 任务里的怪按名册。沿途的按地点等级，最多比玩家高一级，不低于本章起始等级。
    const lv=post.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1));
    // 野外独立刷新。死亡清理会改变单位数，按长度分组会误拉其他据点的精英。
-   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)*(post.hurt||1)});
+   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:(up?3:1)*(post.hp||1),dmgK:FIELD_DMG*(up?1.2:1)*(post.hurt||1)});
    e.zoneId=id;e.mtype=mtype;if(j){e.elite=1;e.name=j.name||e.name}
    e.face=pt.x>QPts[id].x?PI:0;e.aggro=Math.min(e.aggro,88);return e
  }
@@ -133842,7 +133960,7 @@ const QL=(()=>{
    if(u.dash&&(Math.hypot(u.x-p.x,u.y-p.y)>3||sweep&&!QGeo.clear(x,y,u.x,u.y)))u.dash=null;
    u.x=p.x;u.y=p.y
  }
- function idle(g,e){if(QWild.idle(g,e))return true;
+ function idle(g,e){if(Beast.mind(g,e)||QWild.idle(g,e))return true;
    
    const d=near(e,g.player);
    if(!e.combat&&!e.reset){
@@ -133991,6 +134109,7 @@ const QL=(()=>{
   HUD.xp={fr:CH.lv>=40?1:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
   HUD.mark=a?[a.x,a.y]:null;
   HUD.track=KhPosts.lines(Posts.chap(),CH,q.road&&q.then?'赶路':'');
+  const f=Beast.asks();if(f)HUD.track.push({txt:'化身'+Beast.forms[f].name+'打倒的才算',id:'shape',dim:1});
  }
  function status(){
    if(!current())return;
@@ -133998,6 +134117,7 @@ const QL=(()=>{
    hud();HUD.ctxOn=null;if(Flight.active||!G.player.alive)return;
    const p=G.player,q=current(),v=Posts.view();
    const ctx=(s,fn)=>{HUD.ctxOn={s,fn:()=>{Posts.halt();fn()}}};
+   const f=Beast.asks();if(f)return ctx('化身'+Beast.forms[f].name,Beast.answer);
    const talk=Posts.near(),gate=QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked();
    if(talk&&!locked()&&!(gate&&v.phase==='work'))return ctx('和'+v.post.npc.name+'说话',Posts.talk);
    if(gate)return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter);
@@ -136195,7 +136315,7 @@ const QL=(()=>{
    }
  }
 
- // post：{lv 等级, boss 精英任务, hurt 名册里给这一窝的出手轻重，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
+ // post：{lv 等级, boss 精英任务, hurt、hp 名册里给这一窝的出手轻重和血的厚薄，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
 
  function follow(g,u){
    const p=g.player,d=near(p,u);

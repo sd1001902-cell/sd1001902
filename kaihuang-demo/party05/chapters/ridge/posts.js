@@ -11,10 +11,12 @@ const Posts=(()=>{
     if(!p)spots.set(key,p={id:a[0],...QL.smooth(...a)});
     return p
   }
+  // 眼下算在哪种特色地方：化身算一种。名册里写了 trip 的，对上了才算数。
+  const trip=()=>Beast.form;
   let seen={};
   // 每帧要问很多次，进度没变就用上次的。
   function view(){
-    const k=chap(),s=KhPosts.state(k,CH),mark=[CH.id,k,s.i,s.w,s.on,s.at,CH.lv,Object.values(s.n)].join();
+    const k=chap(),s=KhPosts.state(k,CH),mark=[CH.id,k,s.i,s.w,s.on,s.at,CH.lv,trip(),Object.values(s.n)].join();
     if(seen.mark!==mark||seen.ch!==CH)seen={mark,ch:CH,v:KhPosts.view(k,CH)};
     return seen.v
   }
@@ -70,7 +72,7 @@ const Posts=(()=>{
         const a=(i*5+t)*2.399963,q={x:home.x+Math.cos(a)*62,y:home.y+Math.sin(a)*62};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>gap(o,q)>40))route.push(q)
       }
-      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,job:j.id}
+      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
     }))
   }
   // 眼前这一轮的怪窝全在。别处据点各留一窝，路过也不空。
@@ -95,8 +97,8 @@ const Posts=(()=>{
       const home=at(j.at),e0=g.units.find(e=>e.postJob===j.id&&e.alive);
       const calm=todo(view()).some(o=>o.k==='kill'&&brood(o).some(b=>gap(b.home,home)<700));
       if(e0){e0.wildPoint.passive=calm;continue}
-      if(gap(home,p)>1500)continue;
-      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:calm,lv:j.lv,hurt:j.hurt,boss:j});
+      if(gap(home,p)>1500||g.ridge.late?.[j.id]>g.t)continue;
+      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:calm,lv:j.lv,hurt:j.hurt,hp:j.hp,boss:j});
       e.postJob=j.id
     }
   }
@@ -108,7 +110,12 @@ const Posts=(()=>{
     if(r.full)sfx('quest');
     QL.status();QL.save()
   }
-  function kill(u){if(u.postJob)tell(KhPosts.hit(chap(),CH,u.postJob));else tell(KhPosts.kill(chap(),CH,u.mob),u.name)}
+  function kill(u){
+    const now=trip(),j=todo(view()).find(j=>j.trip&&j.trip!==now&&(u.postJob?j.id===u.postJob:j.k==='kill'&&j.mobs.includes(u.mob)));
+    // 没变身打倒的不算。精英过半分钟再来。
+    if(j){Beast.remind(j.trip);if(u.postJob)(G.ridge.late??={})[j.id]=G.t+30;return}
+    if(u.postJob)tell(KhPosts.hit(chap(),CH,u.postJob));else tell(KhPosts.kill(chap(),CH,u.mob,now),u.name)
+  }
   // 自动战斗该挑的怪。空表是先别动手，null 是照旧。
   function hunt(){
     const v=view();
@@ -226,7 +233,7 @@ const Posts=(()=>{
   function tick(g,dt){
     if(Math.hypot(g.input.mx,g.input.my)>.05)run=false;
     for(const j of todo(view()))if(j.k==='look'&&gap(at(j.at),g.player)<LOOK)tell(KhPosts.hit(chap(),CH,j.id));
-    gather(g,dt);
+    gather(g,dt);Beast.serve(g);
     if(g.tick%6===0)drive(g)
   }
   // 倒下后回到当前据点的人身边，那里没有怪。本章做完了就近找一处三百步内没有怪的落脚点。
@@ -272,7 +279,7 @@ const Posts=(()=>{
   }
   const HOST={};
   for(const k in CHAP)KhPosts.attach(CHAP[k],HOST[k]={
-    on:()=>on()&&land()===k,go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
+    on:()=>on()&&land()===k,trip:j=>j.trip===trip(),go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
   });
   return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,rank,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
     get run(){return run},leave(){run=false;mine=0;seen={}}}
