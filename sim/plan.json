@@ -1,5 +1,5 @@
 {
-"title": "全面测试 text-c2,asset-v1",
+"title": "全面测试 ui1-t2,dungeon-4a,field2-7a,gear-ui2a",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,187 +8,269 @@
 },
 "tasks": [
 {
-"name": "text-c2__guild",
+"name": "ui1-t2__city",
 "kind": "py",
-"file": "text-c2/tx.py",
+"file": "ui1-t2/tour2.py",
 "args": [
-"guild",
 "844",
 "390",
-"2"
+"city"
 ],
-"sec": 200,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c2"
+"KH_JOB": "ui1-t2"
 }
 },
 {
-"name": "text-c2__friends",
+"name": "ui1-t2__five",
 "kind": "py",
-"file": "text-c2/tx.py",
+"file": "ui1-t2/tour2.py",
 "args": [
-"friends,saga,chat",
 "844",
 "390",
-"2"
+"five"
 ],
-"sec": 200,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c2"
+"KH_JOB": "ui1-t2"
 }
 },
 {
-"name": "text-c2__book",
+"name": "ui1-t2__world",
 "kind": "py",
-"file": "text-c2/tx.py",
+"file": "ui1-t2/tour2.py",
 "args": [
-"book,honor",
 "844",
 "390",
-"2"
+"world"
 ],
-"sec": 200,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c2"
+"KH_JOB": "ui1-t2"
 }
 },
 {
-"name": "text-c2__new1",
+"name": "ui1-t2__npc",
 "kind": "py",
-"file": "text-c2/tx.py",
+"file": "ui1-t2/tour2.py",
 "args": [
-"city,char,bag,skill,tal,quest,set,mount,market",
 "844",
 "390",
-"1",
-"new",
-"1",
-"warrior",
-"star"
+"npc"
 ],
-"sec": 200,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c2"
+"KH_JOB": "ui1-t2"
 }
 },
 {
-"name": "asset-v1__sh0",
+"name": "ui1-t2__sheets",
 "kind": "py",
-"file": "asset-v1/sharp.py",
+"file": "ui1-t2/tour2.py",
 "args": [
-"0",
-"ph"
+"844",
+"390",
+"sheets"
 ],
-"sec": 130,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "ui1-t2"
 }
 },
 {
-"name": "asset-v1__sh1",
+"name": "ui1-t2__legend",
 "kind": "py",
-"file": "asset-v1/sharp.py",
+"file": "ui1-t2/tour2.py",
 "args": [
-"1",
-"ph"
+"844",
+"390",
+"legend"
 ],
-"sec": 130,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "ui1-t2"
 }
 },
 {
-"name": "asset-v1__sh2",
+"name": "dungeon-4a__units-ruins",
 "kind": "py",
-"file": "asset-v1/sharp.py",
+"file": "dungeon-4a/scene.py",
 "args": [
-"2",
-"ph"
+"units",
+"ruins"
 ],
-"sec": 70,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "dungeon-4a"
 }
 },
 {
-"name": "asset-v1__sh3pad",
+"name": "dungeon-4a__units-xiong",
 "kind": "py",
-"file": "asset-v1/sharp.py",
+"file": "dungeon-4a/scene.py",
 "args": [
-"2",
-"pad"
+"units",
+"xiong"
 ],
-"sec": 80,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "dungeon-4a"
 }
 },
 {
-"name": "asset-v1__lat-night1",
+"name": "dungeon-4a__units-xuangong",
 "kind": "py",
-"file": "asset-v1/lat.py",
+"file": "dungeon-4a/scene.py",
 "args": [
-"night",
-"1",
-"0"
+"units",
+"xuangong"
 ],
-"sec": 80,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "dungeon-4a"
 }
 },
 {
-"name": "asset-v1__lat-night4",
+"name": "dungeon-4a__units-liubo",
 "kind": "py",
-"file": "asset-v1/lat.py",
+"file": "dungeon-4a/scene.py",
 "args": [
-"night",
-"4",
-"0"
+"units",
+"liubo"
 ],
-"sec": 140,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "dungeon-4a"
 }
 },
 {
-"name": "asset-v1__lat-youdu1",
+"name": "dungeon-4a__units-tiangui",
 "kind": "py",
-"file": "asset-v1/lat.py",
+"file": "dungeon-4a/scene.py",
 "args": [
-"youdu",
-"1",
-"0"
+"units",
+"tiangui"
 ],
-"sec": 70,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "dungeon-4a"
 }
 },
 {
-"name": "asset-v1__lat-tianqing-slow",
+"name": "dungeon-4a__arena-seal",
 "kind": "py",
-"file": "asset-v1/lat.py",
+"file": "dungeon-4a/scene.py",
 "args": [
-"tianqing",
-"1",
-"300"
+"pvp",
+"arena-seal"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-4a"
+}
+},
+{
+"name": "dungeon-4a__arena-star",
+"kind": "py",
+"file": "dungeon-4a/scene.py",
+"args": [
+"pvp",
+"arena-star"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-4a"
+}
+},
+{
+"name": "dungeon-4a__bg-seal",
+"kind": "py",
+"file": "dungeon-4a/scene.py",
+"args": [
+"pvp",
+"bg-seal"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-4a"
+}
+},
+{
+"name": "dungeon-4a__bg-star",
+"kind": "py",
+"file": "dungeon-4a/scene.py",
+"args": [
+"pvp",
+"bg-star"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-4a"
+}
+},
+{
+"name": "field2-7a__t1",
+"kind": "py",
+"file": "field2-7a/t1.py",
+"args": [],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-7a"
+}
+},
+{
+"name": "gear-ui2a__south",
+"kind": "py",
+"file": "gear-ui2a/ui_d.py",
+"args": [
+"south"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "gear-ui2a"
+}
+},
+{
+"name": "gear-ui2a__marsh",
+"kind": "py",
+"file": "gear-ui2a/ui_d.py",
+"args": [
+"marsh"
 ],
 "sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-v1"
+"KH_JOB": "gear-ui2a"
+}
+},
+{
+"name": "gear-ui2a__youshan",
+"kind": "py",
+"file": "gear-ui2a/ui_d.py",
+"args": [
+"youshan"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "gear-ui2a"
 }
 }
 ]
