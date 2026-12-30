@@ -1,20 +1,50 @@
 {
-"title": "全面测试 post-tests-6",
-"shards": 2,
+"title": "全面测试 post-wl-7",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-tests-6_me": {
-"ref": "33f958dfcc0bad94ba8d969125f87987a5cf57c8"
+"post-wl-7_me": {
+"ref": "45688e3dd916be2b3c3fd659350d7be935fa4d84"
 }
 },
 "tasks": [
 {
-"name": "post-tests-6__all",
-"kind": "test",
-"ver": "post-tests-6_me",
-"sec": 11000
+"name": "post-wl-7__warlock1_ruins_normal5",
+"kind": "py",
+"ver": "post-wl-7_me",
+"file": "post-wl-7/spd.py",
+"args": [
+"warlock",
+"1",
+"ruins",
+"0",
+"normal5",
+"70"
+],
+"sec": 180,
+"env": {
+"KH_JOB": "post-wl-7"
+}
+},
+{
+"name": "post-wl-7__mage0_ruins_normal5",
+"kind": "py",
+"ver": "post-wl-7_me",
+"file": "post-wl-7/spd.py",
+"args": [
+"mage",
+"0",
+"ruins",
+"0",
+"normal5",
+"70"
+],
+"sec": 180,
+"env": {
+"KH_JOB": "post-wl-7"
+}
 }
 ]
 }
