@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ff18cc2d277d">
+<meta name="kh-ver" content="8fb2e4ce1ac5">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1845,7 +1845,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .kmRow button[data-km=join]{color:#ffe9b8;border-color:#d9a45a;background:var(--kt-lacquer)}
 .kmRow button[data-km=fold]{flex:0 0 66px}
 /* 据点任务窗口。底子是 plate.css 的一页纸：左边人站在据点里，右边旧纸写事，这里只管纸上的几行字和那幅画。 */
-#s-pop .pop:has(.kpPage){--pic:178px;width:min(640px,calc(100% - 20px))}
+#s-pop .pop:has(.ktPage.kpPage:not(.pineDialog)){--pic:178px;width:min(644px,calc(100% - 20px))}
 #s-pop:has(.kpPage) .ktPic{background-size:cover;background-position:50% 40%}
 #s-pop:has(.kpPage) .plHero{padding:0 0 15px;background:linear-gradient(transparent 58%,#140c0759 82%,#140c07b3)}
 #s-pop:has(.kpPage) .plHero canvas{width:118%;height:76%;margin:0 -9%;object-position:50% 100%;filter:drop-shadow(0 0 1px #120a05) drop-shadow(0 5px 7px #000b)}
@@ -1875,6 +1875,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .kpGain small{font:600 12px/1 var(--serif);color:var(--kt-soft)}
 .kpGain b{font:700 17px/1 var(--num);color:#8a4a08}
 .kpItem+.kpGain{padding-left:12px;border-left:1px solid #a87c4877}
+.kpItem+.kpGain:has(li:nth-child(3)){flex:none;flex-wrap:nowrap}
 .kpItem+.kpGain:has(li:nth-child(3)) small{display:none}      /* 三样都有时只留图标和数，名字才排得开 */
 .kpItem span{min-width:4.6em}
 /* 交任务：事情收成矮行，奖励撑开 */
