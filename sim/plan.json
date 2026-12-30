@@ -1,25 +1,20 @@
 {
-"title": "全面测试 post-qing-9",
-"shards": 1,
+"title": "全面测试 post-suite4",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-qing-9_me": {
-"ref": "9553c183f842caa365321d78e0dcbc4a29767edd"
+"post-suite4_me": {
+"ref": "526775e8bdb0887dd8a44c21ee734a1d115af75f"
 }
 },
 "tasks": [
 {
-"name": "post-qing-9__fall",
-"kind": "py",
-"ver": "post-qing-9_me",
-"file": "post-qing-9/qfall.py",
-"args": [],
-"sec": 90,
-"env": {
-"KH_JOB": "post-qing-9"
-}
+"name": "post-suite4__all",
+"kind": "test",
+"ver": "post-suite4_me",
+"sec": 11000
 }
 ]
 }
