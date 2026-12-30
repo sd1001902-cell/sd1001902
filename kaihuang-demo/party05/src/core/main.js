@@ -211,6 +211,7 @@ function onDown(e) {
   const left = khJoyZone(p); let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,touchX-X,touchY-Y) : Math.hypot(touchX-X,touchY-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
   best=khSmallPick(G,touchX,touchY)||best;
+  if(!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
   if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
@@ -569,6 +570,7 @@ function khFrame(now) {
   if(KH_FAULT.open)return;
   const on = live();
   if (on) {
+    khEcoScene.tick(G,dt);
     ACC += dt; let n = 0;
     while (ACC >= TICK && n++ < 6) { ACC -= TICK;      // 先扣时间：抛错以后不会原地重来
       keyInput();

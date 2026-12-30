@@ -302,6 +302,8 @@ function khCheckImport(save,repair=false){
     need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
     need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+    need(khEco.valid(ch.khEco),'市集或生活记录异常');
+    if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
     if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
     if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
     if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');

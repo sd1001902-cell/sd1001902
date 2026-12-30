@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="4aba3735dc9c">
+<meta name="kh-ver" content="da3c1458b93c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -58038,6 +58038,7 @@ if(slope){
 c.save();c.translate(LW/2,LH/2);c.rotate(slope);c.translate(-LW/2,-LH/2);
 drawGround(c,hw+hh*Math.abs(dsin(slope)),hh+hw*Math.abs(dsin(slope)));
 }else drawGround(c, hw, hh);
+khEcoScene.draw(c,G);
 if(G.crown){crownBridgeDraw(c,G);crownWyrm(c,G)}
 if(G.rideQuest){
 rqWorldFX(c,G);
@@ -77923,6 +77924,7 @@ function buildNpc(msg) {
 const n = NPC_ON, vend = n.id === 'vendor', D = NPC[CH.fac].find(x => x.id === (vend ? 'shop' : n.id));
 let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '|n:' + D.id + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
 if (msg) h += '<div class="nq ok">' + msg + '</div>';
+if(vend)h+='<div class="khLifeShop">'+[['market','拍卖行'],['gather','生活副职']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
 
 if (n.id === 'shop' || D.shop || vend) {
 const junk = CH.bag.filter(x => isJunk(CH,x)), jg = junk.reduce((a, x) => a + ITEM[x].price, 0), room = POT_MAX - CH.pot;
@@ -77930,6 +77932,7 @@ h += '<div class="nq">' + cvs('data-ui="pot"', 66) + '<div><h4>治疗药水<span
 }
 
 const B = $('#nbody'); B.innerHTML = h + '</div>'; paintIcons(B);
+for(const b of B.querySelectorAll('[data-kheco]'))b.onclick=()=>khEco.get(b.dataset.kheco)?.open?.(()=>{buildNpc('');uiShow('npc')});
 
 
 for (const b of B.querySelectorAll('[data-buy]')) b.onclick = () => { if (buyPot(CH, +b.dataset.buy)) sfx('coin'); buildNpc('') };
@@ -81165,6 +81168,8 @@ need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids
 need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
 need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
 need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+need(khEco.valid(ch.khEco),'市集或生活记录异常');
+if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
 if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
 if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
 if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
@@ -104546,6 +104551,106 @@ return base.status?.(g,b,n)||n.title
 }
 }
 })();
+const khEco=(()=>{
+const api=Object.create(null),catalog=Object.create(null);
+const sizes=[2,5,11,23];
+for(const [skill,labels] of Object.entries({
+mine:'铜矿石 青铁矿 寒晶矿 赤金矿',herb:'止血草 泽兰 雪参 丹心花',
+skin:'粗皮 韧皮 霜兽皮 赤鳞皮',wood:'松木 泽柳木 云杉木 扶桑木',fish:'银鳞鱼 青鲈 冰鳟 赤尾鲤'
+}))labels.split(' ').forEach((name,i)=>{
+const id=skill+(i+1);
+catalog[id]=Object.freeze({id,name,skill,tier:i+1,price:sizes[i]})
+});
+Object.freeze(catalog);
+const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const empty=()=>({v:1,mats:{},market:{},gather:{}});
+const read=ch=>ch?.khEco??empty();
+const add=(key,mod)=>{
+if(api[key]||!record(mod))throw Error('生活模块重复或格式有误 '+key);
+api[key]=mod;
+};
+const get=key=>api[key];
+function valid(data){
+if(data===undefined)return true;
+if(!record(data)||data.v!==1||Object.keys(data).some(k=>!['v','mats','market','gather'].includes(k))||
+!record(data.mats)||!Object.entries(data.mats).every(([id,v])=>catalog[id]&&Number.isSafeInteger(v)&&v>=1&&v<=999999))return false;
+for(const k of ['market','gather']){
+if(!record(data[k]))return false;
+if(api[k]?.valid?!api[k].valid(data[k]):Object.keys(data[k]).length>0)return false;
+}
+return true;
+}
+function change(data,id,n){
+if(typeof id!=='string'||!catalog[id]||!Number.isSafeInteger(n)||!record(data?.mats))return false;
+const count=(data.mats[id]??0)+n;
+if(!Number.isSafeInteger(count)||count<0||count>999999)return false;
+if(count)data.mats[id]=count;else delete data.mats[id];
+return true
+}
+let busy=false;
+function tx(ch,mutate){
+if(!ch||CH!==ch||busy||!SAVE?.chars?.includes(ch)||typeof mutate!=='function')return false;
+const before=ch.khEco,gold=ch.gold,pot=ch.pot;
+busy=true;
+let written=false,ok=false;
+try{
+if(!valid(before))return false;
+const draft=before===undefined?empty():JSON.parse(JSON.stringify(before)),wallet={gold,pot};
+if(mutate(draft,wallet)!==true||ch!==CH||!valid(draft)||
+!Number.isSafeInteger(wallet.gold)||wallet.gold<0||
+!Number.isSafeInteger(wallet.pot)||wallet.pot<0||wallet.pot>POT_MAX)return false;
+written=true;
+ch.khEco=draft;ch.gold=wallet.gold;ch.pot=wallet.pot;
+ok=!!saveGame();
+if(ok&&G?.player&&pot!==wallet.pot)G.player.pot=wallet.pot;
+return ok
+}catch(err){return false}
+finally{
+if(written&&!ok){
+if(before===undefined)delete ch.khEco;else ch.khEco=before;
+ch.gold=gold;ch.pot=pot;
+}
+busy=false;
+}
+}
+const now=()=>Date.now();
+const nodes=g=>{
+if(!g||g.ks||g.kind==='dungeon'||g.kind==='arena'||g.kind==='bg'||['bell','sun'].includes(g.pine?.zone))return [];
+const key=g.ql&&!g.ridge||g.ridge&&g.zone?.id==='youshan'?'field23':'field14';
+return api[key]?.nodes?.(g)||[];
+};
+return {catalog,add,get,valid,read,change,tx,now,nodes}
+})();
+
+
+
+
+
+
+
+
+
+
+
+const khEcoScene=(()=>{
+const layers=['field14','field23','sea','north','places','raidmap','gather','loot'];
+function draw(c,g){
+for(const key of layers){
+const m=khEco.get(key);
+if(!m?.draw)continue;
+c.save();
+try{m.draw(c,g)}finally{c.restore()}
+}
+}
+function tap(g,x,y){
+return !!(khEco.get('loot')?.tap?.(g,x,y)||khEco.get('gather')?.tap?.(g,x,y))
+}
+function tick(g,dt){
+khEco.get('loot')?.tick?.(g,dt);
+khEco.get('gather')?.tick?.(g,dt);
+}
+return {draw,tap,tick}
+})();
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 const khSamplePerf={mode:'',step:0,stress:0,easy:0,hold:0,borrowed:false,over:0};
@@ -104769,6 +104874,7 @@ if(G.ql&&best)QL.cancel();
       else if(!left)return PineField.tap(G,p,true);
     }
 
+if(!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
 if(!best&&G.ridge&&G.zone.id==="youshan"){Ridge.QL.point(e,p);return}
   if(!best&&khAtlas(G)?.ground(e,p,left))return;
 if (best) { khAtlas(G)?.target(best); I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
@@ -105174,6 +105280,7 @@ if(G&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
 if(KH_FAULT.open||khAtlasWait(G))return;
 const on = live();
 if (on) {
+khEcoScene.tick(G,dt);
 ACC += dt; let n = 0;
 while (ACC >= TICK && n++ < 6) { ACC -= TICK;
 keyInput();
