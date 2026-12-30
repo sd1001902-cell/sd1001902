@@ -1,20 +1,819 @@
 {
-"title": "全面测试 post-tests-2",
-"shards": 9,
+"title": "全面测试 post-num-fails3,post-num-3",
+"shards": 7,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-tests-2_me": {
-"ref": "86a88aabd2165c3db17b57329f85139f8eef5905"
+"post-num-fails3_me": {
+"ref": "ce94fd5d1a21a84c7d925fc36b5878e425303321"
+},
+"post-num-3_me": {
+"ref": "ce94fd5d1a21a84c7d925fc36b5878e425303321"
 }
 },
 "tasks": [
 {
-"name": "post-tests-2__all",
-"kind": "test",
-"ver": "post-tests-2_me",
-"sec": 11000
+"name": "post-num-fails3__arrival-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "arrival-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__burst-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "burst-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__city-view-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "city-view-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__city32-art-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "city32-art-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__city32-bar-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "city32-bar-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__city32-hub-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "city32-hub-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__city32-resources-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "city32-resources-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__court-elite-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "court-elite-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__court-pressure-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "court-pressure-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__court-progress-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "court-progress-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__court-separation-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "court-separation-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__crown-breach-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "crown-breach-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__crown-runs-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "crown-runs-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__crown-siege-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "crown-siege-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__crown-throne-ground-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "crown-throne-ground-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-combat23-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-combat23-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-field14-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-field14-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-field23-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-field23-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-gather-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-gather-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-loot-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-loot-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-plandrop-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-plandrop-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-profession-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-profession-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-song-touch-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-song-touch-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-trail14-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-trail14-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__eco-trail23-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "eco-trail23-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__field-view-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "field-view-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__flow-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "flow-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__hollow-fight-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "hollow-fight-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__hollow-journey-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "hollow-journey-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__keystone-social-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "keystone-social-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__land-counter-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "land-counter-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__land-fair-mechanics-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "land-fair-mechanics-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__land-forces-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "land-forces-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__land-progress-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "land-progress-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__landscape-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "landscape-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__live-youdu-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "live-youdu-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__market33-touch-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "market33-touch-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__mate-card-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "mate-card-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__night-atlas-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "night-atlas-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__quick-night-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "quick-night-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__raid-order-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "raid-order-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__raid-patrol-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "raid-patrol-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__raid-pull-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "raid-pull-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__ret-bar-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "ret-bar-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__river-ambush-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "river-ambush-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__river-guide-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "river-guide-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__river-road-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "river-road-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__sky-relay-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "sky-relay-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__suit-gift-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "suit-gift-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__tactic-touch-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "tactic-touch-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__town-cloud-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "town-cloud-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__trial-meeting-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "trial-meeting-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__ui34-touch-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "ui34-touch-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__world-automation-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "world-automation-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__world-controls-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "world-controls-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__world-south-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "world-south-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__wyrm-relay-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "wyrm-relay-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__youdu-front-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "youdu-front-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__youdu-learning-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "youdu-learning-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__youdu-led-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "youdu-led-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__youdu-relay-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "youdu-relay-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-fails3__zhuolu-escort-test",
+"kind": "cmd",
+"ver": "post-num-fails3_me",
+"file": "zhuolu-escort-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-num-3__hunter_seal_5019",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"hunter",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__mage_star_5019",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"mage",
+"5019",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__warrior_seal_5019",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warrior",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__rogue_star_5019",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"rogue",
+"5019",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__priest_seal_5019",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"priest",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__paladin_star_5019",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"paladin",
+"5019",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__warlock_seal_5019",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__hunter_star_8123",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"hunter",
+"8123",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__mage_seal_8123",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"mage",
+"8123",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__warrior_star_8123",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warrior",
+"8123",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__rogue_seal_8123",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"rogue",
+"8123",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__priest_star_8123",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"priest",
+"8123",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__paladin_seal_8123",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"paladin",
+"8123",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-3__warlock_star_8123",
+"kind": "cmd",
+"ver": "post-num-3_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"8123",
+"star"
+],
+"sec": 300
 }
 ]
 }
