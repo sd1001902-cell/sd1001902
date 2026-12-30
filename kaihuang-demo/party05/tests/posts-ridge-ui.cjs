@@ -98,7 +98,7 @@ run(async()=>{
     for(let i=0;i<list.length;i++)for(let w=0;w<list[i].waves.length;w++){
       const n=P.at(list[i].npc.at);
       for(const j of list[i].waves[w].jobs)if(j.k==='kill'&&j.trip!=='cloud')for(const o of P.brood(j))assert(gap(o.home,n)>300,list[i].id+' 的人离怪窝太近 '+j.id);
-      const boss=list[i].waves[w].jobs.find(j=>j.k==='boss');if(!boss)continue;
+      const boss=list[i].waves[w].jobs.find(j=>j.k==='boss'&&j.trip!=='cloud');if(!boss)continue;
       CH.lv=list[i].lv[0]|0;syncHero();CH.posts[zone]={i,w,on:1,n:Object.fromEntries(list[i].waves[w].jobs.filter(j=>j!==boss).map(j=>[j.id,j.n||1]))};
       P.host().after();khSetMode(2);const at=P.at(boss.at);stand(Ridge.QGeo.snap(at.x+20,at.y));tick(20);assert(G.units.some(e=>e.postJob===boss.id));
       dealDmg(G,G.units.find(e=>e.postJob===boss.id),G.player,1e9,{raw:1});tick(1);assert(!G.player.alive);

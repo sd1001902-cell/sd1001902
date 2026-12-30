@@ -40,7 +40,8 @@
   function go(){
     const j=job(),p=G.player,id=current().id;
     if(!j)return descend(busy()?'home':'');
-    if(current().passing)return;
+    // 对话框开着时外面还在走，等玩家点掉再办下一件。
+    if(current().passing||SCREEN==='ql')return;
     Posts.run=true;
     if(locked())return;
     if(low(id)){launch();if(!Flight.active)nav(QPts.s04,QPts.s04.n,34,again);return}
