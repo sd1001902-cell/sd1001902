@@ -184,7 +184,7 @@ const Posts=(()=>{
     go()
   }
   function near(){const n=on()&&guide();return !!n&&gap(n,G.player)<96}
-  const on=()=>!!CH&&!!G?.ridge;
+  const on=()=>!!CH&&!!G?.ridge&&!G.ridge.cloud;
   const talk=()=>{const h=host();return h?KhPosts.talk(h):false};
   function halt(){run=false;QL.cancel()}
   function tick(g,dt){

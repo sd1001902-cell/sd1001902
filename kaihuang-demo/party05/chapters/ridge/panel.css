@@ -37,3 +37,11 @@
 #s-ql.ridgeUI .rg-crew small{font-size:13px}
 #ui #s-ql.ridgeUI .rg-crew .chosen:disabled{opacity:1}
 #s-ql.ridgeUI .rg-crew .chosen{border-color:#ffd27c;box-shadow:0 0 0 1px #ffd27c,0 0 12px #e0a04a66;background:radial-gradient(ellipse at 50% 36%,#7a5830,#22180f 80%)}
+
+/* 云上山街的任务页 */
+.ridgeTasks{display:grid;align-content:start;gap:12px;height:100%;padding:12px;box-sizing:border-box}
+.ridgeTasks small{font-weight:600;font-size:13px}
+.ridgeTasks h3{margin:7px 0 5px;font-size:18px}
+.ridgeTasks p{margin:0;font-size:15px;line-height:1.6}
+.ridgeTasks>section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ridgeTasks .btn{min-height:40px;margin:0}
