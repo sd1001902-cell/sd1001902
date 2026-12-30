@@ -1,6 +1,7 @@
 'use strict';
 // node tests/posts-budget.cjs [index.html] [south|qing|youshan|zhuolu]
 // 只算账，不打怪：按名册把要打的怪和任务奖励加起来，看每个据点做完大概几级。目标是全部据点做完约到本章八成经验。
+// 野外击杀按游戏里的 fieldKillXp 算：khFieldRate 打折（9 级前三成，9 级四成，10–20 级七成，20 级后四成上下），精英四倍，人的等级随累计经验走。
 // 路上顺手打的、被围上来的怪没算，实际会比这里再高一点。顺带检查名册有没有写错。
 const {run}=require('./posts-lib.cjs')(process.argv[2]);
 const only=process.argv[3];
@@ -25,8 +26,11 @@ const bad=run((only)=>{
             if(!j.t||j.t.length>12)errs.push(j.id+' 任务名要在 12 字以内：'+j.t);
             for(const m of j.k==='kill'?j.mobs:j.k==='boss'?[j.mob]:[])if(!MOB[m])errs.push(j.id+' 没有这种怪 '+m);
             const n=j.k==='kill'?j.n:j.k==='boss'?1:0;kills+=n;
-            // 精英自己不另给经验，算在任务奖励里
-            if(j.k==='kill')kx+=n*mobXp(j.lv||p.lv[0],lvOf(sum+kx)|0);
+            // 一只一只加，边打边升级
+            for(let i=0;i<n;i++)kx+=fieldKillXp({lv:j.lv||p.lv[0],elite:j.k==='boss'},lvOf(sum+kx+qx)|0);
+          }
+          // 任务经验一轮交一次
+          for(const j of w.jobs){
             qx+=KhPosts.worth(chap,j,p)
           }
           if(w.gift?.gear){const it=greenFor('warrior',w.gift.gear,w.gift.t??tierOf(p.lv[1]));if(!ITEM[w.gift.gear]&&w.gift.gear!=='weapon'&&!ITEM[it])errs.push(p.id+' 奖励装备不认识 '+w.gift.gear)}

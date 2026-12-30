@@ -37,7 +37,7 @@ async function check(){
   loadGame();
   const ch=CH=newChar('seal','human','mage','行路');
   ch.lv=8;assert.ok(!qAccept(ch,'q11'));G=fieldSample(charStats(ch),ch.fac,676);G.calm=6;assert(!Journey.canWarp('waste'));assert(Journey.canWarp('marsh'));
-  assert(dgWhy('ruins'));ch.qd.q11=1;assert.equal(dgWhy('ruins'),'');ch.lv=7;assert(dgWhy('ruins'));
+  assert.equal(dgWhy('ruins'),'');ch.lv=7;assert.equal(dgWhy('ruins'),'8 级开放');
   ch.lv=17;assert(dgWhy('xiong'));ch.lv=18;assert.equal(dgWhy('xiong'),'');
   ch.lv=LV_CAP;
   SAVE.chars=[ch];SAVE.cur=0;
@@ -81,7 +81,7 @@ async function check(){
   assert.equal(G.five.walk,false);slowTick();
   assert.equal(HUD.ctxOn.s,'自动寻路');HUD.ctxOn.fn();assert.equal(G.five.walk,true);
   G.pull=true;assert.equal(khCanResumeWalk(G),false);
-  console.log('通过 · 8 级点亮遗迹路标、18 级进入凶水泽、青岚泽各区全物种、五人本门口打断后恢复寻路');
+  console.log('通过 · 8 级进入星陨遗迹、18 级进入凶水泽、青岚泽各区全物种、五人本门口打断后恢复寻路');
   const notices=[];toast=x=>notices.push(x);
   // 副本、野外停在弹窗或商人页锁屏 8 小时，仅积攒休息经验。弹窗正等着玩家选，只提示一句，不能盖掉它。
   {

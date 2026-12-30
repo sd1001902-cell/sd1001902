@@ -189,7 +189,7 @@ function khLetterAct(m,key,back){
   if(!quick&&key!=='cancel'){
     if(G)return say('回到主城再约队。');
     if(khRel().mail.some(a=>a!==m&&khLetterPact(a)&&a.until>=now))return say('先赴之前的约，或在私信里取消约定。');
-    if(!dgOpen())return say('先完成「遗迹的门」。');
+    if(!dgOpen())return say('副本 8 级开放。');
     const target=m.dg||khLetterTarget(p,now);
     if(!target)return say('暂无双方都能进入且有空位的队伍。');
     if(!khLetterAllowed(target,now))return say('暂时进不了这个副本，请核对等级和本周进度。');
