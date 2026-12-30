@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level1-s2,gear-ui2b",
+"title": "全面测试 field3-story,gear-or3",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,102 +8,478 @@
 },
 "tasks": [
 {
+"name": "field3-story__sm00",
 "kind": "py",
-"file": "level1-s2/p2.py",
-"name": "level1-s2__waste2_star",
+"file": "field3-story/story.py",
 "args": [
-"star",
+"s",
+"main",
+0,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__gm00",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"g",
+"main",
+20,
+25
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__sm05",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"s",
+"main",
+5,
+10
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__gm05",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"g",
+"main",
+25,
+30
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__sm10",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"s",
+"main",
+10,
+15
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__gm10",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"g",
+"main",
+30,
+35
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__sm15",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"s",
+"main",
+15,
+20
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__gm15",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"g",
+"main",
+35,
+40
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__sside0",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"s",
+"side",
+0,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__sside5",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"s",
+"side",
+5,
+10
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__gside0",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"g",
+"side",
+0,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__gside5",
+"kind": "py",
+"file": "field3-story/story.py",
+"args": [
+"g",
+"side",
+5,
+10
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__pg0",
+"kind": "py",
+"file": "field3-story/props.py",
+"args": [
+"g",
+0,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__pg1",
+"kind": "py",
+"file": "field3-story/props.py",
+"args": [
+"g",
+1,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__pg2",
+"kind": "py",
+"file": "field3-story/props.py",
+"args": [
+"g",
+2,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__pg3",
+"kind": "py",
+"file": "field3-story/props.py",
+"args": [
+"g",
+3,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__pg4",
+"kind": "py",
+"file": "field3-story/props.py",
+"args": [
+"g",
+4,
+5
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "field3-story__ps0",
+"kind": "py",
+"file": "field3-story/props.py",
+"args": [
+"s",
+0,
+1
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-story"
+}
+},
+{
+"name": "gear-or3__o0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_gear-or3_ladder.js"
+],
+"arg": {
+"specs": [
+[
+"warrior",
+1
+],
+[
+"warrior",
+2
+]
+],
+"s": 14,
+"stages": [
+"H3橙1",
+"H3橙2",
+"H3橙3"
+]
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "gear-or3__o2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_gear-or3_ladder.js"
+],
+"arg": {
+"specs": [
+[
+"paladin",
+2
+],
+[
+"hunter",
+0
+]
+],
+"s": 14,
+"stages": [
+"H3橙1",
+"H3橙2",
+"H3橙3"
+]
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "gear-or3__o4",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_gear-or3_ladder.js"
+],
+"arg": {
+"specs": [
+[
+"hunter",
+1
+],
+[
+"hunter",
+2
+]
+],
+"s": 14,
+"stages": [
+"H3橙1",
+"H3橙2",
+"H3橙3"
+]
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "gear-or3__o6",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_gear-or3_ladder.js"
+],
+"arg": {
+"specs": [
+[
+"rogue",
+0
+],
+[
+"rogue",
+1
+]
+],
+"s": 14,
+"stages": [
+"H3橙1",
+"H3橙2",
+"H3橙3"
+]
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "gear-or3__o8",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_gear-or3_ladder.js"
+],
+"arg": {
+"specs": [
+[
+"rogue",
+2
+],
+[
+"priest",
+2
+]
+],
+"s": 14,
+"stages": [
+"H3橙1",
+"H3橙2",
+"H3橙3"
+]
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "gear-or3__o10",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_gear-or3_ladder.js"
+],
+"arg": {
+"specs": [
+[
 "mage",
-"0",
-"A",
-"waste2",
-"1"
+0
 ],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-s2"
-}
+[
+"mage",
+1
+]
+],
+"s": 14,
+"stages": [
+"H3橙1",
+"H3橙2",
+"H3橙3"
+]
+},
+"sec": 40,
+"ver": "n"
 },
 {
-"kind": "py",
-"file": "level1-s2/p2.py",
-"name": "level1-s2__river_seal",
-"args": [
-"seal",
-"hunter",
-"0",
-"B",
-"river",
-"1"
+"name": "gear-or3__o12",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_gear-or3_ladder.js"
 ],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-s2"
-}
+"arg": {
+"specs": [
+[
+"mage",
+2
+]
+],
+"s": 14,
+"stages": [
+"H3橙1",
+"H3橙2",
+"H3橙3"
+]
 },
-{
-"kind": "py",
-"file": "level1-s2/p2.py",
-"name": "level1-s2__find_seal",
-"args": [
-"seal",
-"hunter",
-"0",
-"B",
-"find",
-"1"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-s2"
-}
-},
-{
-"kind": "py",
-"file": "level1-s2/p2.py",
-"name": "level1-s2__wind_seal",
-"args": [
-"seal",
-"hunter",
-"0",
-"A",
-"wind",
-"1"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-s2"
-}
-},
-{
-"name": "gear-ui2b__zhuolu",
-"kind": "py",
-"file": "gear-ui2b/ui_d.py",
-"args": [
-"zhuolu"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "gear-ui2b"
-}
-},
-{
-"name": "gear-ui2b__trail",
-"kind": "py",
-"file": "gear-ui2b/ui_d.py",
-"args": [
-"trail"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "gear-ui2b"
-}
+"sec": 40,
+"ver": "n"
 }
 ]
 }
