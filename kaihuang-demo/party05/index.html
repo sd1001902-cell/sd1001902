@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="0363fd9a8ba4">
+<meta name="kh-ver" content="5cd7f215d442">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -129292,7 +129292,7 @@ const QL=(()=>{
    }
  }
  // 竹林往北和黑水关一带的怪下手轻一点：远程职业一个人全自动也打得下来。按地点算，任务怪、路边怪、补出来的和精英都一样，只动攻击，不动血量。
- const EASE={bamboo:.7,snake:.7,east:.7,pass:.7,bay:.7,pool:.7,altar:.7,fog:.7};
+ const EASE={bamboo:.6,snake:.6,east:.6,pass:.6,bay:.6,pool:.6,altar:.6,fog:.6};
  function ease(e){const k=EASE[QNear(e.hx,e.hy).id];if(k)e.pow*=k}
  function spawnField(g){
    g.spawns=[];g.npcs=[];if(g.ql.sub){QTide.spawn(g);return}
