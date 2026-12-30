@@ -59,6 +59,7 @@ hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'&&!khRollWindow()){LAST=n
 once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
 once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ridge?86:16);');
 once('if (o && o.face !== undefined) e.face = o.face; return e;',`if (o && o.face !== undefined) e.face = o.face;
+if(G.ql&&!G.ql.sub&&!e.sumBy)QL.ease(e);
 if(G.ql&&e.abil[0]){
  if(id==='geyu')e.abil[0].t=.95;
  if(id==='shuima')e.abil[0].t=1.4;
