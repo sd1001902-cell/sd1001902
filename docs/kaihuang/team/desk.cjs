@@ -40,6 +40,14 @@ function conflicts(tasks,scope,skip) {
   return tasks.filter(t=>open(t)&&t!==skip&&scope.some(a=>t.scope.some(b=>overlap(a,b))))
 }
 function listing(db) {
+  // 信箱只存放在绑定的本机登记处旁边，不从其他项目收信。
+  if(fs.existsSync(path.join(__dirname,'relay.cjs'))&&fs.existsSync(path.resolve(home,'../kh-channel/routes.json'))){
+    try{
+      const relay=require('./relay.cjs'),box=relay.mailbox(relay.home()),pending=box.list()
+      console.log('项目通信 · 直联中断时使用共享登记处 relay.cjs，见 CHANNEL.md。待签收',pending.length)
+      for(const mail of pending)console.log('  ',mail.to,'待收',mail.id,'来自',mail.from,mail.state,mail.overdue?'超过十分钟，请核对':'')
+    }catch{console.warn('备用信箱未能读取，请核对共享登记绑定和 CHANNEL.md。')}
+  }
   console.log('登记基线',db.snapshot,'· 主线进度请另核 Git。待整合仍保留范围。')
   for(const t of db.tasks) console.log(t.id, t.owner, t.status, t.ref, t.title, '\n ', t.branch, t.scope.join(','), '\n ', t.tests||'', t.note)
   let n=0
