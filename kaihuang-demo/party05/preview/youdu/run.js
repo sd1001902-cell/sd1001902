@@ -4,7 +4,7 @@ const QPts=Object.fromEntries([
  ['s10','冰镜湖',0,42],['s04','寒松岭',-1010,186],['s13','接篮台',-3180,-430],
  ['street','接信街',-2036,1086],['forge','风炉镇',28,1045],['wharf','晒衣坡 · 回信埠',1261,1070]
 ].map(([id,n,u,v])=>[id,{id,n,...project(u,v)}]));
-const Beast={form:null,busy:()=>false,floor(){},leave(){}};
+const Beast={form:null,busy:()=>false,mind:()=>false,floor(){},leave(){}};
 // 0 留在老五手中，1 随身，2 交分信人，3 母亲已照纸样缝好。报平安与收信互不设门槛。
 const CloudRun={visits:0,letter:0,reported:false,inTown:false,metMother:false,seenMittens:false,
  herbs:0,sentAt:0,oiled:false,

@@ -4,7 +4,8 @@ const SouthPlaces={
   pine:{npcHome:[478,690],zhuru:[1244,322]},
   peach:{npcHome:[1097,725],chiwei:[178,403]},
   waste:{npcCamp:[1098,1378],npcRiver:[1190,935],npcArch:[1432,650],npcRuins:[1150,452],
-    wolves:[417,1047],pit:[463,829],cult:[923,639],north:[1602,201],ruins:[1197,433]}
+    wolves:[417,1047],pit:[463,829],cult:[923,639],north:[1602,201],ruins:[1197,433]},
+  hollow:{fox:[222,585],shell:[1367,427],guard:[823,137]}
 };
 /* 旧剧情里攒着没领的，进南境时一次发清：荒原旧任务 q1–q11、凑够数没交的巡猎、没领的首胜礼。只发一次。 */
 function southSettle(ch){
@@ -65,8 +66,15 @@ const SouthPosts=d=>{
   const zoneOf=(v,j)=>j.zone||v.post.zone;
   const mobs=()=>(d.nativeGame?.units||[]).filter(u=>u.alive&&u.pineActor?.mob&&!u.pineActor.gone);
   const nearest=(list,at=x=>x)=>list.reduce((b,a)=>!b||dist(p,at(a))<dist(p,at(b))?a:b,null);
-  /* 当前该去哪。寻路、地图箭头和自动战斗都用它。 */
+  // 手头这一轮是不是要下井去做。做完了还没回来交，也算。
+  const below=(v=now())=>!!v.post&&['work','turnin'].includes(v.phase)&&v.jobs.some(j=>j.trip==='well');
+  /* 当前该去哪。寻路、地图箭头和自动战斗都用它。目标隔着井口时，先指到井沿或井梯。 */
   function target(v=now()){
+    const t=aim(v),under=d.zone==='hollow';
+    if((t.zone==='hollow')===under)return t;
+    return under?{kind:'ascend',id:t.id,zone:'hollow',at:spot('hollow','well')}:{kind:'descend',id:t.id,zone:'waste',at:Hollow.rim()}
+  }
+  function aim(v){
     if(v.phase==='end')return {kind:'end',zone:'waste',at:spot('waste','toMarsh')};
     if(v.phase!=='work'){
       const z=v.post.zone,npc=spot(z,v.post.npc.at);
@@ -96,11 +104,13 @@ const SouthPosts=d=>{
   function go(id){
     if(d.voyage||d.loadingHollow||!d.nativeGame?.player.alive)return false;
     refresh();stroll=null;
+    d.aside=false;
     if(id)KhPosts.focus(CHAP,ch,id);
     const t=target();
     if(t.kind==='end'){d.walk(d.zone==='waste'&&ch.lv>=10?'marsh':'waste','toMarsh');return true}
     if(t.zone===d.zone){
       if(t.kind==='npc'&&npcNear())return talk();
+      if((t.kind==='descend'||t.kind==='ascend')&&dist(p,t.at)<=20&&DT.clear(d.zone,p,t.at)){d.stop();pass(t.kind);return true}
       if(t.foe){
         const reach=CLS[ch.cls].auto?.melee?17:32;
         if(dist(p,t.at)<=reach+9&&DT.clear(d.zone,p,t.at)){d.stop();d.nativeGame.input.target=t.foe.id;return true}
@@ -128,9 +138,20 @@ const SouthPosts=d=>{
   function arrive(goal){
     if(goal.zone!==d.zone)return;
     if(goal.kind==='npc')talk();
+    if(goal.kind==='descend'||goal.kind==='ascend')return pass(goal.kind);
     if(goal.kind==='pick')chain=goal.id
     // 路上那只被别人先打走了，就换下一只接着走。
     if(goal.foe){const t=target();if(t.id===goal.id&&dist(p,t.at)>70)go()}
+  }
+  // 走到井沿或井梯，等这一拍算完再换图，到了那边接着走。
+  function pass(kind){
+    const z=d.zone;
+    Promise.resolve().then(()=>{if(d.zone===z&&!d.trip&&(d.headless||G?.pine===d))Hollow[kind](d,true)})
+  }
+  // 井下的怪不抢先动手。走到跟前点「开打」，点它或出招也行。
+  function strike(){
+    const v=now(),f=d.zone==='hollow'&&below(v)&&v.phase==='work'&&!d.trip&&!battle()&&nearest(mobs().map(u=>u.pineActor).filter(a=>v.jobs.some(j=>j.id===a.job&&!j.ok)));
+    return f&&dist(p,f)<80&&DT.clear(d.zone,p,f)?{id:'strike',label:'开打 · '+f.name,act(){const g=d.nativeGame;d.stop();g.input.target=f.id;engage(g,f.u,g.player)}}:null
   }
   /* 计数。飘字用四章共用的 KhPosts.tick，整轮做完它会自己提示回去找谁。 */
   function count(r,name){
@@ -139,13 +160,14 @@ const SouthPosts=d=>{
     if(r.full)sfx('quest',.7);
     refresh();d.save()
   }
-  const kill=a=>count(a.job?KhPosts.hit(CHAP,ch,a.job):a.story||a.sum?null:KhPosts.kill(CHAP,ch,a.mob),a.job?a.name:MOB[a.mob].n);
+  const kill=a=>count(a.job?KhPosts.hit(CHAP,ch,a.job):a.story||a.sum?null:KhPosts.kill(CHAP,ch,a.mob,d.zone==='hollow'?'well':''),a.job?a.name:MOB[a.mob].n);
   /* 自动战斗：只打正在找的怪。都做完了、在说话、在采东西就停手。 */
   const prey=()=>KhPosts.prey(CHAP,ch);
   function holding(){
     const v=now();
-    return v.phase==='turnin'||!!song||v.phase==='offer'&&npcNear()||v.phase==='work'&&['pick','look'].includes(v.at.k)&&zoneOf(v,v.at)===d.zone
+    return v.phase==='turnin'||!!song||below(v)&&zoneOf(v,v.at)!==d.zone||v.phase==='offer'&&npcNear()||v.phase==='work'&&['pick','look'].includes(v.at.k)&&zoneOf(v,v.at)===d.zone
   }
+  const hunting=mob=>{const v=now();return v.phase==='work'&&v.jobs.some(j=>j.k==='boss'&&!j.ok&&j.mob===mob&&zoneOf(v,j)===d.zone)};
   const quarry=()=>{const v=now();return v.phase==='work'&&v.at.k==='boss'?v.at.id:''};
   function bosses(v){
     if(v.phase!=='work')return;
@@ -175,7 +197,9 @@ const SouthPosts=d=>{
     if(battle()||u.cast||song||khEco.get('gather')?.motion?.(g)){rest=0;return}
     // 倒下复活后接着去做手头的事，不等回满血。都做完了就去找人交。
     if(back){if((rest+=dt)>=1){back=false;rest=0;go()}return}
-    if(v.phase!=='work'||v.at.k==='dungeon'||zoneOf(v,v.at)!==d.zone||g.autoOpt?.hold||u.hp<u.hpMax*.85){rest=0;return}
+    // 要下井的事一路包到底：走到井口下去，打完上来，回去找人交。
+    const same=v.phase==='work'&&zoneOf(v,v.at)===d.zone;
+    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
     if((rest+=dt)<1.4)return;
     rest=0;
     const t=target(v);
@@ -196,6 +220,12 @@ const SouthPosts=d=>{
     if(first&&v.phase==='offer'&&v.post.zone===d.zone&&!npcNear())return '拖动左侧摇杆，靠近'+v.post.npc.name;
     if(first&&v.phase==='work'&&!s.tips.walk&&!d.trip)return '点右上角任务可带路';
     if(!s.tips.cast&&v.phase==='work'&&v.at.k==='kill'&&!d.trip&&!battle()){const t=target(v);if(d.fight.info().target)return '点亮起的第一招';if(t.foe&&dist(p,t.at)<70)return '点一下它，开打'}
+    if(below(v)&&!d.trip&&!battle()&&!d.nativeGame.auto){
+      const t=target(v),far=t.zone!==d.zone||dist(p,t.at)>(t.foe?80:26);
+      if(t.kind==='descend')return far?'点右上角任务，带你去井口':'点「沿井壁下去」';
+      if(t.kind==='ascend')return far?'做完了，点右上角任务回井口':'点「沿井梯上去」';
+      if(d.zone==='hollow')return far?'点右上角任务，带你过去':t.foe?'准备好了就点「开打」':''
+    }
     if(idle<14||v.phase==='end'||battle())return '';
     const t=target(v);return t.zone!==d.zone||dist(p,t.at)>70?'点右上角任务，可自动带路':''
   }
@@ -213,13 +243,14 @@ const SouthPosts=d=>{
     feed('任务完成　'+notes.join('　'),'#ffd766')
   }
   function enter(){
-    s.visits[d.zone]=1;cur=null;song=null;chain='';lock=0;idle=0;back=false;taken.clear();folk.enter();bosses(now())
+    s.visits[d.zone]=1;cur=null;song=null;chain='';lock=0;idle=0;back=false;taken.clear();if(d.zone!=='hollow')folk.enter();bosses(now())
   }
   function tick(dt){
     const v=now();
     idle=p.moving||d.trip?0:idle+dt;
     if(d.handPressed||battle())chain='';
-    folk.tick(dt);gather(dt,v);roam(dt,v);
+    if(d.zone!=='hollow')folk.tick(dt);
+    gather(dt,v);roam(dt,v);
     if((pulse-=dt)>0)return;
     pulse=.15;bosses(v);
     // 第一次接了打怪的活，告诉一声可以不用自己动手。
@@ -231,7 +262,7 @@ const SouthPosts=d=>{
   }
   function info(){
     const v=now(),t=target(v);
-    return {id:t.id,title:v.phase==='end'?v.end.t:t.kind==='npc'?'找'+v.post.npc.name:v.at.t,zone:t.zone,at:t.at,hint:hint(v)}
+    return {id:t.id,title:v.phase==='end'?v.end.t:v.phase==='work'?v.at.t:'找'+v.post.npc.name,zone:t.zone,at:t.at,hint:hint(v)}
   }
   // 路边小事这会儿该不该出声：打着、赶着路、采着东西、手上还有怪要打时都不出，免得抢眼误点。玩家自己点名要去玩的除外。
   function busy(){
@@ -289,7 +320,7 @@ const SouthPosts=d=>{
   // 地图上标出本图各据点的人。
   const sites=()=>(refuges[d.zone]||[]).map(n=>({...n,id:'post-'+n.post,n:n.name,mark:now().post?.id===n.post?KhPosts.mark(now()):''}));
   const friend=()=>s.friend;
-  return {enter,tick,draw:folk.draw,ground,marks,info,go,talk,arrive,near:npcNear,target,lines:walking=>KhPosts.lines(CHAP,ch,walking),actions,tap,kill,prey,holding,quarry,
+  return {enter,tick,draw:folk.draw,ground,marks,info,go,talk,arrive,near:npcNear,target,lines:walking=>KhPosts.lines(CHAP,ch,walking),actions,tap,kill,prey,holding,quarry,hunting,below,strike,
     packs,passed,refuge,refresh,award,leveled,sites,guide,guided:()=>!s.muted,casted:()=>{s.tips.cast=1},revived:()=>{back=true;rest=0},companion:friend,busy,feed:()=>busy()?null:folk.feed(),stroll:at=>{stroll=at},
     residents:folk.residents,residentsAt:folk.residentsAt,animals:folk.animals}
 };

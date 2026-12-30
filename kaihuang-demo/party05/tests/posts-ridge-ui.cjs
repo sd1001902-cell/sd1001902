@@ -46,14 +46,15 @@ run(async()=>{
         P.halt();continue
       }
       const j=v.at;P.halt();
+      if(j.trip in B.forms&&B.form!==j.trip){B.leave();assert(B.enter(j.trip));tick(2)}
       if(j.k==='kill'){
-        const nest=P.brood(j);assert(nest.length>=6&&nest.length<=9,j.id+' 怪窝 '+nest.length);
+        const nest=P.brood(j);assert(nest.length>=6&&nest.length<=(j.trip?24:9),j.id+' 怪窝 '+nest.length);
         const at=nest[0].home;stand(Ridge.QGeo.snap(at.x+30,at.y));tick(30);
         const live=P.targets(j).filter(e=>gap(e,at)<1100);assert(live.length>=Math.min(6,nest.length-2),j.id+' 只有 '+live.length+' 只');
         for(const e of live)assert(e.lv===j.lv||e.wildPoint.job!==j.id);
         assert(P.hunt().length&&P.hunt().every(m=>j.mobs.includes(m)),'挑怪不对');
         if(j.have===0)for(let i=0;i<6;i++){G.player.hp=G.player.hpMax;tick()}
-        const e=P.targets(j)[0];assert(e);kill(e);assert.equal(view().jobs.find(a=>a.id===j.id).have,j.have+1);
+        const e=P.targets(j)[0];assert(e);const was=view().jobs.find(a=>a.id===j.id).have;kill(e);assert(view().jobs.find(a=>a.id===j.id).have>was);
         KhPosts.hit(zone,CH,j.id,99);tick(2)
       }else if(j.k==='boss'){
         const at=P.at(j.at);stand(Ridge.QGeo.snap(at.x+260,at.y));tick(30);

@@ -1,5 +1,5 @@
 'use strict';
-// node tests/posts-south.cjs [index.html] [map|old|revive|quiet|walk|well|seal|star|all] [职业，walk 时是点数]
+// node tests/posts-south.cjs [index.html] [map|old|revive|quiet|walk|well|deep|seal|star|all] [职业，walk 时是点数]
 // 第一章据点任务，不开画面跑完全程：建角色 → 接 → 打 → 采 → 交 → 换据点 → 到遗迹门前。再测旧档进图对号入座。
 // 真战斗时钟、真寻路、真掉落。窗口一律点大按钮，相当于玩家只点任务栏。
 const {run}=require('./posts-lib.cjs')(process.argv[2]);
@@ -37,6 +37,10 @@ function map(){
           rows.push([P.name,j.t,j.packs.length+' 只','间距 '+Math.round(gap),'离人 '+Math.round(near)])
         }
         if(j.k==='pick'){assert(j.spots.length>j.n,j.id+' 采集点不够');for(const q of j.spots)ok(at(q),j.id,2)}
+        if(j.zone==='hollow'){      // 井下的点：站得住、从井梯走得到
+          const H=DT.maps.hollow.points,q=SouthPlaces.hollow[j.at]?{x:SouthPlaces.hollow[j.at][0],y:SouthPlaces.hollow[j.at][1]}:H[j.at];
+          assert(j.trip==='well'&&DT.free('hollow',q.x,q.y)&&DT.path('hollow',H.well,q).length,j.id+' 井下走不到');continue
+        }
         if(j.k==='boss'||j.k==='look')ok(at(j.at),j.id,4)
       }
     }
@@ -184,7 +188,7 @@ function revive(){
   const step=sec=>{for(let i=0;i<sec/TICK;i++){const g=G;NOW+=TICK;tickG(g);metaEvents();g.ev.length=0;if(!(g.tick%6))slowTick();if(g.pine?.pendingExit)PineField.finishRoute(g.pine)}};
   let n=0;
   for(const fac of ['seal','star'])KhPosts.chain('south',newChar(fac,FAC[fac].races[0],'warrior','甲')).forEach((P,i)=>P.waves.forEach((w,k)=>[...w.jobs,null].forEach(j=>{
-    if(j?.k==='dungeon'||fac==='star'&&P.zone==='waste')return;
+    if(j?.k==='dungeon'||w.jobs.some(q=>q.trip)||fac==='star'&&P.zone==='waste')return;
     for(const mode of j===w.jobs[0]?[2,1,0]:[2]){
       Math.random=MRND=mkRng(31+n);SAVE.chars.length=0;
       const ch=newChar(fac,FAC[fac].races[0],'warrior','复活');ch.lv=[2,4,6,8,9][i];equipBest(ch);eachSkillBar(ch,lvLearn);assert(addChar(ch));CH=ch;KhPosts.state('south',ch);
@@ -221,6 +225,59 @@ function quiet(){
   assert.equal(seen,1,'换全自动的提示应只出一次，出了 '+seen);
   return '路边小事不抢眼、换全自动提示一次通过'
 }
+/* 下井的主线。全自动一次都不点，从接任务到回来开口全自己走；手动和基础自动只点任务栏和大按键。以前全打过的角色怪照样在。
+   中途倒一次，要在井下起来，接着打。 */
+async function deep(cls,seed){
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;localStorage.setItem('kh_party05_tut_field','1');
+  const out=[],chain=KhPosts.chain('south',newChar('seal','human','warrior','甲')),I=chain.findIndex(p=>p.id==='arch'),W=chain[I].waves.map((w,k)=>w.jobs.some(j=>j.trip==='well')?k:-1).filter(k=>k>=0);
+  assert.equal(W.length,2);assert.equal(W[1],chain[I].waves.length-1);
+  for(const mode of [2,1,0])for(const w of W){
+    Math.random=MRND=mkRng(seed+w);SAVE.chars.length=0;let talked='',b=null;
+    popup=(t,body,btns)=>{talked=t;(b=btns.find(q=>q.big)||btns[0]).fn()};
+    const ch=newChar('seal','human',cls,'下井');ch.lv=8;ch.pot=5;assert(addChar(ch));CH=ch;
+    for(const slot of SLOTS){const id=greenFor(cls,slot,2);if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[slot]=id}
+    for(const j of botTrees(cls,cls==='warrior'?1:0))for(const t of TREE[cls][j].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+    eachSkillBar(ch,lvLearn);KhPosts.state('south',ch);ch.posts.south={i:I,w,on:0,n:{}};
+    const first=KhPosts.book('south').posts.seal[I].npc;
+    South.enter('waste',{x:1432,y:668});ch.southV1.hollow={seen:1,hunts:3,boss:1,mirror:1,bridge:1};
+    khSetMode(mode);const fx=[],labels=new Set();
+    KhPosts.here().go();      // 站在阿岳跟前接下
+    assert.equal(KhPosts.view('south',ch).phase,'work');assert(talked.includes(first.name));
+    let fell=0,back=0,went=0,idle=0,k=0,deepest=0,gold=ch.gold,start=null;
+    for(;k<600/TICK;k++){
+      const g=G,d=g.pine;NOW+=TICK;tickG(g);metaEvents();drainEvents(g);g.ev.length=0;
+      if(!(g.tick%6))slowTick();if(g.pine?.pendingExit)PineField.finishRoute(g.pine);
+      if(k%5===0)await Promise.resolve();
+      const v=KhPosts.view('south',ch),e=G.pine,p=G.player;
+      if(e.zone==='hollow'){went=1;deepest=Math.max(deepest,dDist(e.p,DT.maps.hollow.points.well));
+        const row=e.quest.lines('');assert(row[0].txt.includes('断拱'),'井下任务栏被别的占了 '+JSON.stringify(row))}
+      // 打到一半倒一次：要还在井下，起来离倒下的地方不能比回井口还远
+      if(!fell&&e.zone==='hollow'&&e.fight.battle()&&w===W[1]){fell=1;start={x:e.p.x,y:e.p.y};p.hp=0;kill(G,p,null)}
+      if(fell&&!back&&p.alive){back=1;assert.equal(e.zone,'hollow','倒下被送出井了');assert(dDist(e.p,start)<=dDist(DT.maps.hollow.points.well,start),'没有就近起来')}
+      if(mode===2)assert(khMode(G)===2||!p.alive||(khSetMode(2),true));
+      else if(k%15===0&&p.alive&&!e.loadingHollow){
+        const act=e.controls(),tip=e.quest.info().hint;if(act[0])labels.add(act[0].label);
+        if(e.fight.battle()){const m=G.byId[p.target];if(!m?.alive){const f=G.units.find(u=>u.team===1&&u.alive&&u.combat);if(f)G.input.target=f.id}
+          if(mode===0||p.hp<p.hpMax*.6)for(let s=0;s<p.sk.length;s++)G.input.press.push(s);if(p.hp<p.hpMax*.4)G.input.pot=1}
+        else if(!e.trip){
+          idle++;const main=act.find(a=>['strike','descend','ascend'].includes(a.id));
+          if(act.some(a=>a.id==='strike')&&p.hp<p.hpMax*.8){}      // 等血回上来再开打
+          else if(main&&(main.id!=='ascend'||v.phase==='turnin')&&(main.id!=='descend'||v.phase==='work'))await main.act();
+          else{assert(tip,'站着没有提示 '+e.zone+' '+[e.p.x|0,e.p.y|0]+' '+v.phase);KhPosts.here().go()}
+        }
+      }
+      const at=KhPosts.state('south',ch);if(at.i!==I||at.w!==w)break;
+    }
+    const v=KhPosts.view('south',ch);
+    assert(w===W[0]?KhPosts.state('south',ch).w===W[1]:v.post?.id==='ruins','十分钟没做完 '+JSON.stringify([mode,w,G.pine.zone,G.pine.p.x|0,G.pine.p.y|0,v.phase,v.jobs.map(j=>j.have)]));
+    assert(went&&deepest>400&&ch.gold>gold);if(w===W[1])assert(fell&&back,'没测到倒下');
+    assert.equal(G.pine.zone,'waste');
+    if(mode!==2)assert([...labels].some(t=>t.startsWith('开打')),'没有开打按键 '+[...labels]);
+    khCheckImport(JSON.parse(khSerialize(SAVE)));
+    out.push(['手动','基础','全自动'][mode]+' 第'+(W.indexOf(w)+1)+'轮 '+Math.round(k*TICK)+'秒');South.leave();G=null
+  }
+  return cls+' 下井主线通过：'+out.join('，')
+}
 /* 带路：每张图随机抽可站的点，轮流去据点的人、怪窝、采集点、精英和探路点，真走一趟，要走到跟前。 */
 function walk(count){
   boot();SND_ON=false;FDT=TICK;const out=[];
@@ -229,7 +286,7 @@ function walk(count){
     let talked=0;popup=(t,b,btns)=>{talked++;(btns.find(q=>q.t==='稍后'||q.t==='关闭')||btns[0]).fn()};
     const ch=newChar(fac,FAC[fac].races[0],'warrior','带路');ch.lv=8;assert(addChar(ch));CH=ch;KhPosts.state('south',ch);South.enter(z);khSetMode(1);
     const d=G.pine,M=DT.maps[z],goals=[];
-    KhPosts.chain('south',ch).forEach((P,i)=>{if(P.zone===z)P.waves.forEach((w,k)=>{if(!k)goals.push({i,w:0,on:0,n:{},kind:'npc'});for(const j of w.jobs)if(j.k!=='dungeon')goals.push({i,w:k,on:1,n:{},at:j.id,kind:j.k})})});
+    KhPosts.chain('south',ch).forEach((P,i)=>{if(P.zone===z)P.waves.forEach((w,k)=>{if(!k)goals.push({i,w:0,on:0,n:{},kind:'npc'});for(const j of w.jobs)if(j.k!=='dungeon'&&!j.trip)goals.push({i,w:k,on:1,n:{},at:j.id,kind:j.k})})});
     let far=0,secs=0;
     for(let q=0;q<count;q++){
       let x,y;do{x=rnd()*M.w;y=rnd()*M.h}while(!DT.free(z,x,y));
@@ -257,6 +314,7 @@ function walk(count){
   if(what==='all'||what==='revive')console.log(run(revive));
   if(what==='all'||what==='quiet')console.log(run(quiet));
   if(what==='all'||what==='walk')console.log(run(walk,what==='walk'?+(process.argv[4]||500):40));
+  if(what==='all'||what==='deep')console.log(await run(deep,what==='deep'&&process.argv[4]||'warrior',+(process.argv[5]||11)));
   if(what==='all'||what==='well')console.log(await run(well));
   for(const fac of ['seal','star'])if(what==='all'||what===fac){
     const r=await run(chapter,{fac,cls,seed:+(process.argv[5]||5019)});
