@@ -38,9 +38,9 @@ module.exports=function(src,boot){
  for(const [a,b] of hooks)hook(a,b);
  once('fieldTick(G,dt);if(G.ql)QL.tick(G)','fieldTick(G,dt);if(G.ridge)Ridge.QL.tick(G);else if(G.ql)QL.tick(G)');
  // 点到人和采集物就走过去。雪山上点空地也走，拖动仍交还摇杆。
- once('if (best) { I.target','if(!best&&G.ridge&&Ridge.QL.point(e,p))return;\n  if (best) { I.target');
+ once('if (best) { I.target','if(!best&&G.ridge&&(Ridge.QL.point(e,p)||G.ridge.cloud))return;\n  if (best) { I.target');
  // 左边只剩一个小按键，刚捡到的那几行跟着上移。
- const shift='(G.ridge?86:';if(!src.includes(shift))throw Error('雪山草原挂接点 '+shift);src=src.replace(shift,'(G.ridge?62:');
+ const shift='(G.ridge?86:';if(!src.includes(shift))throw Error('雪山草原挂接点 '+shift);src=src.replace(shift,'(G.ridge?.cloud?100:G.ridge?62:');
  once('if(G.ql&&u===G.player)QL.down(G);','if(G.ridge&&u===G.player)Ridge.QL.down(G);else if(G.ql&&u===G.player)QL.down(G);');
  once('else QL.clip(G,p)}','else QL.clip(G,p)}else if(G.ridge){const pet=u.pet;if(Math.hypot(pet.x-u.x,pet.y-u.y)>390){pet.x=pet.px=u.x;pet.y=pet.py=u.y}else Ridge.QL.clip(G,pet)}');
  once("const slain={ k: 'kill', mob: u.mob,", "const slain={ k: 'kill', ridgeVictim:G.ridge?u.id:0,mob: u.mob,");

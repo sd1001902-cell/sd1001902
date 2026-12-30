@@ -92,7 +92,7 @@ module.exports = function retire(src) {
   change(/const q = G\.dgId === 'ruins' && CH\.q\.q12 && CH\.q\.q12\.n >= 1; /);
   change(/ \+ \(q \? '<div class="note ok">任务「看守者」[^']+' : ''\)/);
   change(/\['mark', '任务', '找头上有「！」的人', '[^']+'\]/,
-    "['mark','任务','点任务文字带路','头顶有「！」的人发任务。点右上角的任务自动带路，靠近后点下方的按键。']");
+    "['mark','任务','找头顶有「！」的人','找头顶「！」的人接任务。点右上角的任务自动带路，头顶变「？」就回去交。']");
   change(/^const quests=QUEST\.filter\([^\n]+/m,
     "const quests=[];if(id.startsWith('b_q5_'))quests.push('落星驿任务');");
   // 不再引导到旧营地。保留地图等级表和副本入口数据供挑战、职业和掉落系统使用。

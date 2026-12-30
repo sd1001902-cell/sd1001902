@@ -23,6 +23,7 @@ const QL=(()=>{
      const spot=p.alive?p:q.safe;
      state.last[zone()]={id:q.id,x:spot.x,y:spot.y};
      state.id=q.id;state.mode=khMode(G);
+     if(state.cloud&&typeof state.cloud==='object')state.cloud.active=false;
    }
    CH.ridgeV1=state;
  }
@@ -52,7 +53,6 @@ const QL=(()=>{
      if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
    }
    s.fac=ch.fac;s.cls=ch.cls;s.main=clamp(s.main|0,0,40);
-   if(s.cloud&&typeof s.cloud==='object')s.cloud.active=false;
    if(![0,1,2].includes(s.mode))s.mode=SAVE.set.khBasic===0?0:1;
    if(!Number.isFinite(s.clock))s.clock=0;
    if(typeof s.track!=='string')s.track='';
@@ -146,8 +146,10 @@ const QL=(()=>{
  function enemy(id,mtype,pt,post={}){
    if(!MOB[mtype]){console.warn('No wild entry',mtype);mtype='wolf'}
    const j=post.boss,up=j&&!MOB[mtype].elite;
+   // 任务里的怪按名册。沿途的按地点等级，最多比玩家高一级，不低于本章起始等级。
+   const lv=post.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1));
    // 野外独立刷新。死亡清理会改变单位数，按长度分组会误拉其他据点的精英。
-   const e=mkMob(G,mtype,post.lv||QPts[id].lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)});
+   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)});
    e.zoneId=id;e.mtype=mtype;if(j){e.elite=1;e.name=j.name||e.name}
    e.face=pt.x>QPts[id].x?PI:0;e.aggro=Math.min(e.aggro,88);return e
  }
@@ -490,13 +492,13 @@ const QL=(()=>{
  }
  // 菜单里的「任务」：上面是据点，底下留几个可去可不去的小入口。
  function questHTML(){
-   const links=[zone()==='s'?['fly','滑翔']:['forms','化身'],['hero','同伴'],['map','区域地图']];
+   const links=[...(zone()==='s'?[['fly','滑翔'],['cloud','云上山街']]:[['forms','化身']]),['hero','同伴'],['map','区域地图']];
    return KhPosts.pageHTML(Posts.chap(),CH)+
      '<div class="pineLinks">'+links.map(([k,n])=>'<button class="btn" data-ridge-tab="'+k+'">'+n+'</button>').join('')+'</div>'
  }
  function bindQuest(el){
    KhPosts.bindPage(el,Posts.host(),closeMenu);
-   for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();const k=b.dataset.ridgeTab;if(k==='fly')launch(current().id);else panel(k)}
+   for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();const k=b.dataset.ridgeTab;if(k==='fly')launch(current().id);else if(k==='cloud')Ridge.cross();else panel(k)}
  }
  function region(g){
    const q=g.ridge,k=zone(),f=Flight.data,t=Flight.active?f.aim:active(),goal=t?.id?.[0]===k?t:null;

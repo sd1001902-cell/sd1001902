@@ -1,6 +1,6 @@
 'use strict';
 // node tests/live-youdu-test.cjs [index.html]
-// 正式入口和真实存档读写逻辑。旧档在第五人救援前，赛段起点用 setup，到云上以后全程寻路、御风、交互。
+// 正式入口和真实存档读写逻辑。云上山街不要任何旧主线进度，到云上以后全程寻路、御风、交互，回到雪山仍是据点任务。
 const fs=require('node:fs'),path=require('node:path');
 const fixture=fs.readFileSync(path.join(__dirname,'world-journey.cjs'),'utf8').split('async function run(){')[0]
  .replace('canvas:o,globalAlpha:1','canvas:o,getTransform:()=>({a:1,d:1}),globalAlpha:1');
@@ -60,9 +60,10 @@ async function run(){
  $('#answer').after=()=>{};
  const ch=newChar('star','zhong','hunter','云霜');
  ch.lv=27;ch.xp=54;ch.gold=900;ch.khWayBack={id:'youshan'};ch.zone='youshan';lvLearn(ch);
- ch.ridgeV1={main:11,last:{s:{id:'s10'}},mode:0,mates:true,mateClass:'warrior',visits:{s10:true},rewards:{m10:1},sides:{s00:1},hunts:{m11:13}};
+ ch.ridgeV1={main:11,last:{s:{id:'s10'}},mode:0,mates:true,mateClass:'warrior',visits:{s10:true},rewards:Object.fromEntries([...Array(11).keys()].map(i=>['m'+String(i).padStart(2,'0'),1]).concat([['s00',1]])),sides:{s00:1},hunts:{m11:13}};
  assert(addChar(ch));assert(saveGame());toTitle();loadGame();enterCity();await flush();
- assert(await Journey.warp('resume'));assert.equal(Ridge.QL.active().key,'m11');assert(!await Ridge.cross());
+ assert(await Journey.warp('resume'));const post=()=>{const v=KhPosts.view('youshan',CH);return v.post.id+v.phase};
+ assert.equal(KhPosts.here().chap,'youshan');const at=post();assert.equal(at,'xueyioffer');
  assert(!CH.ridgeV1.cloud);assert.equal(Ridge.QFerry.gates.s09,'xuangong');
  assert(Ridge.QL.region(G).sites.every(s=>s.seen||!s.fast),'未探索的分区不应开放传送');
  paint();
@@ -70,20 +71,16 @@ async function run(){
  const kills=CH.kills;
  assert(enemy);dealDmg(G,G.player,enemy,1e7,{phys:1,melee:1,khFrom:'auto'});
  metaEvents();drainEvents(G);G.ev.length=0;
- assert.equal(disk().ridgeV1.hunts.m11,14);assert.equal(CH.kills,kills+1);
- // 手动击杀已计入任务。落地的金币还未入钱包，切区时只能补领一次。
+ assert.equal(disk().ridgeV1.hunts.m11,13);assert.equal(CH.kills,kills+1);
+ // 落地的金币还未入钱包，切区时只能补领一次。
  const drop=disk().khCorpses.rows;
  assert.equal(drop.length,1);assert(drop[0].gold>0);
  assert.equal(CH.gold,900);
- const xp=CH.xp,gold=CH.gold+drop[0].gold;
- for(let n=0;n<2;n++){
-   const target=Ridge.QL.active();Ridge.QL.setup(target.id,target);Ridge.QL.status();HUD.ctxOn.fn();
-   assert.equal(SCREEN,'ql');$('#answer').onclick()
- }
- assert(CH.xp>xp);assert.equal(CH.gold,gold+52);assert(disk().ridgeV1.rewards.m11);
- assert.equal(disk().khCorpses.rows.length,0);
- khEcoScene.tick(G,76);assert.equal(CH.gold,gold+52,'切区后不能再次发放战利品');
- assert.equal(CH.ridgeV1.main,12);assert(CH.ridgeV1.sides.s00);assert(CH.ridgeV1.rewards.m10);
+ const gold=CH.gold+drop[0].gold;
+ for(let n=0;n<2;n++){Ridge.QL.setup('s10');Ridge.QL.status()}
+ assert.equal(CH.gold,gold);assert.equal(disk().khCorpses.rows.length,0);
+ khEcoScene.tick(G,76);assert.equal(CH.gold,gold,'切区后不能再次发放战利品');
+ assert.equal(CH.ridgeV1.main,11);assert(CH.ridgeV1.sides.s00);assert(CH.ridgeV1.rewards.m10);
  const refs=snap(CH),ground=G;
  const img=Image;
  const el=$('#qloading');el.replaceChildren=(...args)=>{el.children.splice(0,el.children.length,...args)};
@@ -92,7 +89,7 @@ async function run(){
  assert(!await pending);Image=img;
  assert.equal(G,ground);assert(!PAUSED);assert(!CH.ridgeV1.cloud);
  assert(await Ridge.cross());assert(G.ridge.cloud);assert.equal(CH.id,ch.id);assert.equal(G.player.cls,'hunter');
- assert.equal(G.ridge.ally.cls,'warrior');assert.equal(CH.ridgeV1.main,12);paint();
+ assert.equal(KhPosts.here(),null,'云上不归据点任务管');assert.equal(G.ridge.ally.cls,'warrior');assert.equal(CH.ridgeV1.main,11);paint();
  await arrive('five');assert.equal(disk().ridgeV1.cloud.letter,1);
  assert(await Ridge.cross());assert.equal(G,ground);assert.equal(snap(CH),refs);assert(!disk().ridgeV1.cloud.active);
  assert(await Ridge.cross());assert.equal(status().letter,1);
@@ -103,13 +100,13 @@ async function run(){
  await arrive('gateForge','forge');await arrive('five');await reload();
  assert(status().mittens&&status().oiled);assert(disk().ridgeV1.cloud.seenMittens);
  assert.equal(disk().ridgeV1.cloud.herbs,2);assert.equal(snap(CH),refs);
- assert(await Ridge.cross());assert.equal(G.ridge.id,'s10');assert.equal(CH.ridgeV1.main,12);
- Ridge.QL.done({key:'m11'});assert.equal(snap(CH),refs);assert(!disk().ridgeV1.cloud.active);paint();
+ assert(await Ridge.cross());assert.equal(G.ridge.id,'s10');assert.equal(CH.ridgeV1.main,11);
+ assert.equal(post(),at);assert(HUD.track[0].id==='head','回到雪山任务栏还是据点任务');assert(!disk().ridgeV1.cloud.active);paint();
  assert(await Ridge.cross());assert(status().mittens);assert.equal(G.ridge.id,'forge');
  assert(Journey.canWarp('zhuolu'));
  gainXp(CH,xpNeed(27)+xpNeed(28)+xpNeed(29));onLevelUp();
  assert(await Journey.warp('zhuolu'));assert.equal(G.zone.id,'zhuolu');assert(!G.ridge.cloud);
- assert(await Journey.warp('youshan'));assert.equal(G.ridge.id,'s10');assert.equal(CH.ridgeV1.main,12);
+ assert(await Journey.warp('youshan'));assert.equal(G.ridge.id,'s10');assert.equal(CH.ridgeV1.main,11);
  assert.equal(Ridge.QFerry.gates.s09,'xuangong');assert.equal(CH.ridgeV1.cloud.letter,3);
  assert(Journey.home());await flush();assert(Capital.active());
  const other=newChar('seal','human','mage','松岚');
@@ -117,7 +114,7 @@ async function run(){
  assert(addChar(other));assert(await Journey.warp('youshan'));assert(await Ridge.cross());
  assert(!status().letter&&!status().herbs&&!status().visits&&!status().oiled);
  assert.equal(disk().id,other.id);assert.equal(G.player.cls,'mage');
- console.log('通过 · 正式幽都山旧档救下老五、经验金币与一次奖励、断网取消、猎人与同伴、云上取信和双向御风、风轮接信街药花回访、三次回城读档、涿鹿黑水门衔接和法师存档隔离')
+ console.log('通过 · 正式幽都山旧档直接上云、据点任务不受影响、战利品只发一次、断网取消、猎人与同伴、云上取信和双向御风、风轮接信街药花回访、三次回城读档、涿鹿黑水门衔接和法师存档隔离')
 }
 const marker='/* party05-end */';
 vm.runInNewContext(src.replace(marker,()=>';globalThis.done=('+run.toString()+')();'+marker),env,{timeout:90000,filename:'party05'});
