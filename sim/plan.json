@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ks-u5,field3-edges",
+"title": "全面测试 ui2-q1,save-x1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,120 +8,157 @@
 },
 "tasks": [
 {
-"name": "ks-u5__high-ruins",
+"name": "ui2-q1__ks",
 "kind": "py",
-"file": "ks-u5/u2.py",
+"file": "ui2-q1/flow2.py",
 "args": [
-"high",
-"ruins",
-"16"
+"ks"
 ],
 "sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u5"
+"KH_JOB": "ui2-q1"
 }
 },
 {
-"name": "ks-u5__high-xiong",
+"name": "ui2-q1__ksjoin",
 "kind": "py",
-"file": "ks-u5/u2.py",
+"file": "ui2-q1/flow2.py",
 "args": [
-"high",
-"xiong",
-"16"
+"ksjoin"
 ],
-"sec": 170,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u5"
+"KH_JOB": "ui2-q1"
 }
 },
 {
-"name": "ks-u5__high-xuangong",
+"name": "ui2-q1__arena",
 "kind": "py",
-"file": "ks-u5/u2.py",
+"file": "ui2-q1/flow2.py",
 "args": [
-"high",
-"xuangong",
-"16"
+"arena"
 ],
-"sec": 170,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u5"
+"KH_JOB": "ui2-q1"
 }
 },
 {
-"name": "ks-u5__high-liubo",
+"name": "ui2-q1__bg",
 "kind": "py",
-"file": "ks-u5/u2.py",
+"file": "ui2-q1/flow2.py",
 "args": [
-"high",
-"liubo",
-"16"
+"bg"
 ],
-"sec": 170,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u5"
+"KH_JOB": "ui2-q1"
 }
 },
 {
-"name": "ks-u5__high-tiangui",
+"name": "ui2-q1__guild0",
 "kind": "py",
-"file": "ks-u5/u2.py",
+"file": "ui2-q1/extra.py",
 "args": [
-"high",
-"tiangui",
-"16"
+"guild0"
 ],
-"sec": 170,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u5"
+"KH_JOB": "ui2-q1"
 }
 },
 {
-"name": "field3-edges__e0",
+"name": "ui2-q1__pals",
 "kind": "py",
-"file": "field3-edges/edges.py",
+"file": "ui2-q1/extra.py",
 "args": [
-0,
-3
+"pals"
 ],
-"sec": 35,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-edges"
+"KH_JOB": "ui2-q1"
 }
 },
 {
-"name": "field3-edges__e1",
+"name": "ui2-q1__hit",
 "kind": "py",
-"file": "field3-edges/edges.py",
+"file": "ui2-q1/extra.py",
 "args": [
-1,
-3
+"hit"
 ],
-"sec": 35,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-edges"
+"KH_JOB": "ui2-q1"
 }
 },
 {
-"name": "field3-edges__e2",
+"name": "ui2-q1__maps3",
 "kind": "py",
-"file": "field3-edges/edges.py",
+"file": "ui2-q1/extra.py",
 "args": [
-2,
-3
+"maps3"
 ],
-"sec": 35,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-edges"
+"KH_JOB": "ui2-q1"
+}
+},
+{
+"name": "ui2-q1__low",
+"kind": "py",
+"file": "ui2-q1/extra.py",
+"args": [
+"low"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q1"
+}
+},
+{
+"name": "ui2-q1__long",
+"kind": "py",
+"file": "ui2-q1/extra.py",
+"args": [
+"long"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q1"
+}
+},
+{
+"name": "ui2-q1__coll",
+"kind": "py",
+"file": "ui2-q1/extra.py",
+"args": [
+"coll"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q1"
+}
+},
+{
+"name": "save-x1__taint",
+"kind": "py",
+"file": "save-x1/taint.py",
+"args": [],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "save-x1"
 }
 }
 ]
