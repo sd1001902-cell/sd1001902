@@ -44,16 +44,20 @@ async function run(){
   for(let i=0;i<20;i++)await Promise.resolve();
   const d=G.pine,p=G.player,pack=G.units.filter(u=>u.team===1&&u.pineActor&&!u.pineActor.story&&!u.elite);
   assert(d&&pack.length>=3);
-  const [a,b]=pack;
+  // 接下第一轮据点任务，挑一只任务要的怪来打，核对归属和计数是同一次。
+  KhPosts.accept('south',ch);const prey=KhPosts.prey('south',ch);assert(prey?.length);
+  pack.sort((x,y)=>prey.includes(y.mob)-prey.includes(x.mob));
+  const [a,b]=pack;assert(prey.includes(a.mob)&&prey.includes(b.mob));
+  const credit=()=>Object.values(KhPosts.state('south',ch).n).reduce((n,v)=>n+v,0);
   p.x=a.x-70;p.y=a.y;
   view();
   for(const u of pack.slice(1))u.x+=4000;
   G.ev.length=0;kill(G,b,p);d.fight.field(TICK);metaEvents();G.ev.length=0;
   assert.equal(rows().length,0);
-  const base=ch.kills,credit=d.state.story.kills?.[a.mob]||0;
+  const base=ch.kills,had=credit();
   G.ev.push({k:'dmg',s:p.id,t:a.id,v:a.hp});
   kill(G,a,p);d.fight.field(TICK);metaEvents();G.ev.length=0;
-  assert.equal(ch.kills,base+1);assert.equal(d.state.story.kills[a.mob],credit+1);assert.equal(rows().length,1);
+  assert.equal(ch.kills,base+1);assert.equal(credit(),had+1);assert.equal(rows().length,1);
   assert.equal(saved().khCorpses.rows.length,1);
   const [body]=draw(),[sx,sy]=W2S(a.x,a.y);
   assert(body.glow&&body.kind==='normal');assert.equal(body.x,sx);assert.equal(body.y,sy);

@@ -72,7 +72,7 @@ function trial(){
     start('night',true,/装等/);
     CH.eq=eq;
     CH.lv=39;
-    check.match(MEET.locked('ruins'),/遗迹/);
+    check.equal(MEET.locked('ruins'),'');
     start('youdu',true,/40 级开放/);
     CH.lv=40;
     check.ok(saveGame());loadGame();
@@ -80,15 +80,12 @@ function trial(){
     check.match(MEET.locked('youdu'),/本周打完/);
     check.equal(MEET.locked('youdu',true),'');
   }
-  // 同存档有多个领取标记，普通满级角色仍须交任务。
+  // 副本只看等级：没做过任何任务的普通角色，到级就能进。
   pickChar(0);socWorld();
   check.equal(CH.id,host.id);
-  start('ruins',false,/遗迹/);
-  start('youdu',true,/遗迹/);
-  CH.khRogueTrial=1;
-  check.match(MEET.locked('ruins'),/遗迹/);
-  delete CH.khRogueTrial;
-  CH.qd.q11=1;CH.lv=7;
+  check.equal(CH.qd.q11,undefined);
+  start('ruins');
+  CH.lv=7;
   start('ruins',false,/级开放/);
   CH.lv=8;
   check.equal(MEET.locked('ruins'),'');

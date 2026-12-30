@@ -63,7 +63,7 @@ async function suite({fac}){
   const n=G.npcs.find(a=>a.recruit),name=n.n.split(' · ')[0];
   const go=()=>{const m=G.npcs.find(a=>a.id===n.id),q=QGeo.snap(m.x-50,m.y+30);G.player.x=G.player.px=q.x;G.player.y=G.player.py=q.y;CAM.x=q.x;CAM.y=q.y;return m};
   let m=go(),[x,y]=W2S(m.x,m.y);
-  assert(QStory.meet({x,y:y-30}));assert.equal(MateCard.who.name,name);fresh();for(let i=0;i<4;i++){MateCard.act('talk');assert(!/undefined/.test(MateCard.said))}
+  assert(QMates.meet({x,y:y-30}));assert.equal(MateCard.who.name,name);fresh();for(let i=0;i<4;i++){MateCard.act('talk');assert(!/undefined/.test(MateCard.said))}
   MateCard.frame(1e9);assert(MateCard.who,'青岚泽逐帧不能出错');
   assert(!MateCard.who.lv&&!MateCard.who.gear,'没有的数据不写');
   MateCard.act('join');assert(QL.state.mates&&QL.state.mateClass===m.recruit&&G.ql.ally);assert.equal(MateCard.who?.name,name,'换同伴后头像框接着用');assert(MateCard.who.mate());
