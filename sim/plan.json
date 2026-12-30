@@ -1,20 +1,119 @@
 {
-"title": "全面测试 post-tests-base",
-"shards": 10,
+"title": "全面测试 post-ui-3",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-tests-base_me": {
-"ref": "9e9f6442036d7254aadc110dd604ebfd9d8d0b42"
+"post-ui-3_me": {
+"ref": "1fad1f8fb23ee1daef962e99fbda61b0b8283822"
 }
 },
 "tasks": [
 {
-"name": "post-tests-base__all",
-"kind": "test",
-"ver": "post-tests-base_me",
-"sec": 11000
+"name": "post-ui-3__win_0_seal",
+"kind": "py",
+"ver": "post-ui-3_me",
+"file": "post-ui-3/shots.py",
+"args": [
+"0",
+"seal",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-3"
+}
+},
+{
+"name": "post-ui-3__win_0_star",
+"kind": "py",
+"ver": "post-ui-3_me",
+"file": "post-ui-3/shots.py",
+"args": [
+"0",
+"star",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-3"
+}
+},
+{
+"name": "post-ui-3__win_1_seal",
+"kind": "py",
+"ver": "post-ui-3_me",
+"file": "post-ui-3/shots.py",
+"args": [
+"1",
+"seal",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-3"
+}
+},
+{
+"name": "post-ui-3__win_1_star",
+"kind": "py",
+"ver": "post-ui-3_me",
+"file": "post-ui-3/shots.py",
+"args": [
+"1",
+"star",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-3"
+}
+},
+{
+"name": "post-ui-3__win_2_seal",
+"kind": "py",
+"ver": "post-ui-3_me",
+"file": "post-ui-3/shots.py",
+"args": [
+"2",
+"seal",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-3"
+}
+},
+{
+"name": "post-ui-3__win_2_star",
+"kind": "py",
+"ver": "post-ui-3_me",
+"file": "post-ui-3/shots.py",
+"args": [
+"2",
+"star",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-3"
+}
+},
+{
+"name": "post-ui-3__hud_0_seal",
+"kind": "py",
+"ver": "post-ui-3_me",
+"file": "post-ui-3/shots.py",
+"args": [
+"0",
+"seal",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-3"
+}
 }
 ]
 }
