@@ -145,14 +145,14 @@ const QL=(()=>{
    }
  }
 
- // post：{lv 等级, boss 精英任务}。普通怪当精英用时，血厚三倍、手重两成。
+ // post：{lv 等级, boss 精英任务, hurt 名册里给这一窝的出手轻重，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
  function enemy(id,mtype,pt,post={}){
    if(!MOB[mtype]){console.warn('No wild entry',mtype);mtype='wolf'}
    const j=post.boss,up=j&&!MOB[mtype].elite;
    // 任务里的怪按名册。沿途的按地点等级，最多比玩家高一级，不低于本章起始等级。
    const lv=post.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1));
    // 野外独立刷新。死亡清理会改变单位数，按长度分组会误拉其他据点的精英。
-   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)});
+   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)*(post.hurt||1)});
    e.zoneId=id;e.mtype=mtype;if(j){e.elite=1;e.name=j.name||e.name}
    e.face=pt.x>QPts[id].x?PI:0;e.aggro=Math.min(e.aggro,88);return e
  }
