@@ -1,196 +1,20 @@
 {
-"title": "全面测试 post-lvl4",
-"shards": 2,
+"title": "全面测试 post-suite6",
+"shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-lvl4_me": {
-"ref": "cb28e51a73272cc75f14978cb638a932cf67537d"
+"post-suite6_me": {
+"ref": "b5908921db5116aa5b2e60cb33f311f2623da158"
 }
 },
 "tasks": [
 {
-"name": "post-lvl4__warrior_seal",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warrior",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__warrior_star",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warrior",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__hunter_seal",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"hunter",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__hunter_star",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"hunter",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__mage_seal",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"mage",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__mage_star",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"mage",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__paladin_seal",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"paladin",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__paladin_star",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"paladin",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__rogue_seal",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"rogue",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__rogue_star",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"rogue",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__priest_seal",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"priest",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__priest_star",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"priest",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__warlock_seal",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warlock",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl4__warlock_star",
-"kind": "cmd",
-"ver": "post-lvl4_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warlock",
-"5019",
-"star"
-],
-"sec": 900
+"name": "post-suite6__all",
+"kind": "test",
+"ver": "post-suite6_me",
+"sec": 11000
 }
 ]
 }
