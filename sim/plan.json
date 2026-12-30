@@ -1,5 +1,5 @@
 {
-"title": "全面测试 veteran-1a,feel-x1a",
+"title": "全面测试 veteran-1b,perf-w4",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,95 +8,99 @@
 },
 "tasks": [
 {
-"name": "veteran-1a__ks10",
+"name": "veteran-1b__yd1",
 "kind": "py",
-"file": "veteran-1a/ks.py",
+"file": "veteran-1b/yd.py",
 "args": [
 "mage",
 "1",
 "T1",
-"10",
-"xiong",
+"youdu",
+"0",
 "frost",
-"0.5"
+"2",
+"play",
+"hand"
 ],
 "sec": 420,
 "env": {
-"LIM": "600",
-"KH_JOB": "veteran-1a"
+"LIM": "480",
+"KH_JOB": "veteran-1b"
 },
 "ver": "n"
 },
 {
-"name": "veteran-1a__arena",
+"name": "veteran-1b__wipe1",
 "kind": "py",
-"file": "veteran-1a/pvp.py",
+"file": "veteran-1b/yd.py",
+"args": [
+"mage",
+"1",
+"T1",
+"youdu",
+"1",
+"frost",
+"1",
+"wipe",
+"hand"
+],
+"sec": 300,
+"env": {
+"LIM": "360",
+"KH_JOB": "veteran-1b"
+},
+"ver": "n"
+},
+{
+"name": "veteran-1b__bg",
+"kind": "py",
+"file": "veteran-1b/pvp.py",
 "args": [
 "mage",
 "1",
 "T1",
 "frost",
-"arena",
-"2"
+"bg",
+"1"
 ],
-"sec": 180,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "veteran-1a"
+"KH_JOB": "veteran-1b"
 }
 },
 {
-"name": "feel-x1a__x_yd0",
+"name": "perf-w4__w_06",
 "kind": "py",
-"file": "feel-x1a/tac.py",
+"file": "perf-w4/draw.py",
 "args": [
-"1",
-"100",
-"t_fei",
-"t_tuo",
-"t_lei",
-"t_yong"
+"night4,night8",
+"s",
+"webkit",
+"1"
 ],
-"sec": 150,
+"sec": 100,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-x1a"
+"KH_JOB": "perf-w4"
 }
 },
 {
-"name": "feel-x1a__x_yd1",
+"name": "perf-w4__w_07",
 "kind": "py",
-"file": "feel-x1a/tac.py",
+"file": "perf-w4/draw.py",
 "args": [
-"1",
-"100",
-"t_taowu",
-"t_qiongqi",
-"t_hundun",
-"t_taotie"
+"arena,bg",
+"s",
+"webkit",
+"1"
 ],
-"sec": 150,
+"sec": 90,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-x1a"
-}
-},
-{
-"name": "feel-x1a__x_tq0",
-"kind": "py",
-"file": "feel-x1a/tac.py",
-"args": [
-"1",
-"100",
-"tq_xiqu",
-"tq_xiangliu",
-"tq_zhurong",
-"tq_chiyou"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-x1a"
+"KH_JOB": "perf-w4"
 }
 }
 ]
