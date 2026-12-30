@@ -78,9 +78,10 @@
   // 采集方只在读条成功的同一份草稿中加产、扣工具次数；不取战斗随机数。
   const toolSlots={mine:['采矿'],wood:['伐木','护腕'],fish:['钓具','钓钩','鱼竿'],herb:['采药','护腕']};
   function toolBonus(slot){
-    const w=read(CH);
-    if(!w||!w.buffs[slot]||paused(clock(CH,w)))return '';
-    return w.buffs[slot].id
+    const w=read(CH),f=w?.buffs[slot];
+    if(!f)return '';
+    const at=clock(CH,w);
+    return !paused(at)&&left(f,at)?f.id:''
   }
   function harvestExtra(d,n,t){
     const w=d.gather.work,slots=toolSlots[n.skill],notes=[];

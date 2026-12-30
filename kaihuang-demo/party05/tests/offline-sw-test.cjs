@@ -73,7 +73,21 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   const plates=JSON.parse(src.match(/PLATES = new Set\((\[.*?\])\.map/)[1]);
   const chapter=plates.filter(k=>k.startsWith('preview/')||k.startsWith('art/')&&!k.startsWith('art/ridge/'));
   const live=chapter.filter(k=>k.startsWith('art/atlas/'));
-  assert.equal(live.length,592);
+  // 地表立件可随地图重排，逐图核对真实资源、立件清单和离线清单。
+  const livePaths=live.map(k=>k.split('?')[0]);
+  assert.equal(new Set(livePaths).size,live.length,'同一地图资源不得重复缓存');
+  const expected=[];
+  for(const zone of ['liubo','ruins','tiangui','xiong','xuangong']){
+    const folder=path.join(__dirname,'../art/atlas',zone);
+    const files=require('node:fs').readdirSync(folder).filter(name=>name.endsWith('.webp'));
+    if(zone==='ruins'||zone==='tiangui'){
+      const stands=Object.values(JSON.parse(readFileSync(path.join(folder,'stands.json'),'utf8')));
+      assert.deepEqual(files.filter(name=>name.startsWith('stand-')).sort(),
+        stands.map(row=>row[3]+'.webp').sort(),zone+' 立件清单与资源不一致')
+    }
+    expected.push(...files.map(name=>'art/atlas/'+zone+'/'+name))
+  }
+  assert.deepEqual(livePaths.sort(),expected.sort(),'五座秘境的高清资源须全部进入离线缓存');
   assert.equal(chapter.filter(k=>k.startsWith('preview/youdu/art/')).length,12);
   const sample=['xiong','tiangui','xuangong','liubo','ruins'].map(id=>live.find(k=>k.startsWith('art/atlas/'+id+'/0.webp?')));
   assert(sample.every(Boolean));

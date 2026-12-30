@@ -33,9 +33,9 @@ const khBag=(()=>{
     const locked=q?.planId&&!q.learnedPlan;
     const why=q&&!q.learned?'未学'+craft.jobs[r.job].name:level<r.need?'需熟练度 '+r.need:
       locked?(q.canLearn?'可学习':q.planCount?'未学习':'缺图纸'):
-      r.legacy&&q?.learnedPlan===false?'未传承':missing?'缺料':(q?!q.max:count(r.id)>=9999)?'存放已满':'';
+      r.legacy&&q?.learnedPlan===false?'未传承':missing?'缺料':count(r.id)+(r.out||1)>9999?'存放已满':'';
     const make=q?q.canMake:!why&&!khTownBusy(G);
-    return {q,locked,level,why:why||(!make?'回城制作':''),make,ready:!why}
+    return {q,locked,level,why:why||(!make?'回城制作':''),make,ready:make}
   }
   function useState(v,r){
     const {ch,w,now}=v,bag=r.key==='pack';

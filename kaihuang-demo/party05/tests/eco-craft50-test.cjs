@@ -107,6 +107,15 @@ async function suite(){
   assert(use('bolt4'));failure(()=>c.consume(G,u,'bolt4'));assert(c.consume(G,u,'bolt4'));reject(()=>c.consume(G,u,'bolt4'));
   assert(use('guard4'));assert(c.consume(G,u,'guard4'));reject(()=>c.consume(G,u,'guard4'));
   for(const id of ['pick3','glove1','pole4','hook3','torch1','light3','compass4','wrap3','pouch3','wheel3'])assert(use(id),id);
+  // 不触发新事务，验证每种限时指引在到期毫秒即失效，次数型工具不受影响。
+  const start=now;
+  for(const [slot,id,minutes] of [['探矿','torch1',10],['寻草','light3',15],['探林','compass4',20]]){
+    now=start+minutes*60000-1;
+    assert.equal(c.toolBonus(slot),id);
+    now++;
+    assert.equal(c.toolBonus(slot),'');
+    assert.equal(info(id).until,0)
+  }
   assert.equal(c.toolBonus('采矿'),'pick3');
   const harvest=(skill,n=1)=>tx(d=>{
     for(let i=0;i<n;i++)if(!c.harvestExtra(d,{skill,tier:1},now))return false;

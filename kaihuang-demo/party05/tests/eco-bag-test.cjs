@@ -101,6 +101,18 @@ async function suite(){
     }));
     assert.equal((page('book').match(/data-bitem=/g)||[]).length,50);
     assert.doesNotMatch(html(),/data-bjob="old"|data-bitem="stone1"/);
+    // 配方所需原料齐全时，地点限制与整批容量须分别判断。
+    const prev=G;
+    G=newField(charStats(hero),hero.fac,205,{zone:'wastes'});G.bar=hero.bar;
+    assert.match(page('book','rivet1'),/disabled>回主城制作/);
+    assert.doesNotMatch(html(),/存放已满/);
+    assert.match(html(),/回城制作/);
+    G=prev;
+    assert(khEco.tx(hero,d=>craft.changeStock(d,'rivet1',9997)));
+    assert.match(page('book','rivet1'),/disabled>存放已满/);
+    assert(khEco.tx(hero,d=>craft.changeStock(d,'rivet1',-1)));
+    assert.match(page('book','rivet1'),/制作 1 批 · 3 件/);
+    assert(khEco.tx(hero,d=>craft.changeStock(d,'rivet1',-9996)));
     assert.match(page('book','rivet1'),/制作 1 批 · 3 件/);
     const makeBatch=act('make','rivet1');makeBatch();makeBatch();
     assert.equal(craft.inspect(hero,'rivet1').count,3);

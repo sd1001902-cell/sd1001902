@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="1a8ec603abbf">
+<meta name="kh-ver" content="6606d6a061db">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -87780,9 +87780,9 @@ const missing=q?q.input.some(k=>k.missing):r.input.some(([id,n])=>count(id)<n);
 const locked=q?.planId&&!q.learnedPlan;
 const why=q&&!q.learned?'未学'+craft.jobs[r.job].name:level<r.need?'需熟练度 '+r.need:
 locked?(q.canLearn?'可学习':q.planCount?'未学习':'缺图纸'):
-r.legacy&&q?.learnedPlan===false?'未传承':missing?'缺料':(q?!q.max:count(r.id)>=9999)?'存放已满':'';
+r.legacy&&q?.learnedPlan===false?'未传承':missing?'缺料':count(r.id)+(r.out||1)>9999?'存放已满':'';
 const make=q?q.canMake:!why&&!khTownBusy(G);
-return {q,locked,level,why:why||(!make?'回城制作':''),make,ready:!why}
+return {q,locked,level,why:why||(!make?'回城制作':''),make,ready:make}
 }
 function useState(v,r){
 const {ch,w,now}=v,bag=r.key==='pack';
@@ -106578,9 +106578,10 @@ if(id)autoUse(CH,id,at)
 }
 const toolSlots={mine:['采矿'],wood:['伐木','护腕'],fish:['钓具','钓钩','鱼竿'],herb:['采药','护腕']};
 function toolBonus(slot){
-const w=read(CH);
-if(!w||!w.buffs[slot]||paused(clock(CH,w)))return '';
-return w.buffs[slot].id
+const w=read(CH),f=w?.buffs[slot];
+if(!f)return '';
+const at=clock(CH,w);
+return !paused(at)&&left(f,at)?f.id:''
 }
 function harvestExtra(d,n,t){
 const w=d.gather.work,slots=toolSlots[n.skill],notes=[];
