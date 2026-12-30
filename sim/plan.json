@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ui1-k1,asset-w3,raid-cq18",
+"title": "全面测试 level3-mb,feel-w2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,239 +8,132 @@
 },
 "tasks": [
 {
-"name": "ui1-k1__c_city",
+"name": "level3-mb__m-seal-hunter1",
 "kind": "py",
-"file": "ui1-k1/crawl.py",
+"file": "level3-mb/n.py",
 "args": [
-"city",
-"old",
-"844",
-"390",
-"1"
+"{\"cls\": \"hunter\", \"fac\": \"seal\", \"tree\": 1, \"seed\": 6149, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 90,
+"sec": 200,
+"ver": "n",
 "env": {
-"KH_LIM": "200",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
+"KH_JOB": "level3-mb"
+}
 },
 {
-"name": "ui1-k1__c_home",
+"name": "level3-mb__m-star-rogue2",
 "kind": "py",
-"file": "ui1-k1/crawl.py",
+"file": "level3-mb/n.py",
 "args": [
-"home",
-"old",
-"844",
-"390",
-"1"
+"{\"cls\": \"rogue\", \"fac\": \"star\", \"tree\": 2, \"seed\": 6408, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 40,
+"sec": 200,
+"ver": "n",
 "env": {
-"KH_LIM": "120",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
+"KH_JOB": "level3-mb"
+}
 },
 {
-"name": "ui1-k1__c_title",
+"name": "level3-mb__m-star-warrior2",
 "kind": "py",
-"file": "ui1-k1/crawl.py",
+"file": "level3-mb/n.py",
 "args": [
-"title",
-"old",
-"844",
-"390",
-"1",
-"2"
+"{\"cls\": \"warrior\", \"fac\": \"star\", \"tree\": 2, \"seed\": 6223, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 80,
+"sec": 200,
+"ver": "n",
 "env": {
-"KH_LIM": "200",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
+"KH_JOB": "level3-mb"
+}
 },
 {
-"name": "ui1-k1__c_create",
+"name": "level3-mb__m-seal-mage0",
 "kind": "py",
-"file": "ui1-k1/crawl.py",
+"file": "level3-mb/n.py",
 "args": [
-"create",
-"old",
-"844",
-"390",
-"1",
-"2"
+"{\"cls\": \"mage\", \"fac\": \"seal\", \"tree\": 0, \"seed\": 6112, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 60,
+"sec": 200,
+"ver": "n",
 "env": {
-"KH_LIM": "150",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
+"KH_JOB": "level3-mb"
+}
 },
 {
-"name": "ui1-k1__c_transfer",
+"name": "feel-w2__w_mage",
 "kind": "py",
-"file": "ui1-k1/crawl.py",
+"file": "feel-w2/wheel.py",
 "args": [
-"transfer",
-"old",
-"844",
-"390",
-"1"
+"mage"
 ],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-w2"
+}
+},
+{
+"name": "feel-w2__w_war",
+"kind": "py",
+"file": "feel-w2/wheel.py",
+"args": [
+"war"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-w2"
+}
+},
+{
+"name": "feel-w2__w_rog",
+"kind": "py",
+"file": "feel-w2/wheel.py",
+"args": [
+"rog"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-w2"
+}
+},
+{
+"name": "feel-w2__w_low",
+"kind": "py",
+"file": "feel-w2/wheel.py",
+"args": [
+"low"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-w2"
+}
+},
+{
+"name": "feel-w2__w_low2",
+"kind": "py",
+"file": "feel-w2/wheel.py",
+"args": [
+"low2"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-w2"
+}
+},
+{
+"name": "feel-w2__kb",
+"kind": "py",
+"file": "feel-w2/kb.py",
+"args": [],
 "sec": 70,
-"env": {
-"KH_LIM": "150",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
-},
-{
-"name": "ui1-k1__c_world",
-"kind": "py",
-"file": "ui1-k1/crawl.py",
-"args": [
-"world",
-"old",
-"844",
-"390",
-"1"
-],
-"sec": 60,
-"env": {
-"KH_LIM": "150",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
-},
-{
-"name": "ui1-k1__c_region",
-"kind": "py",
-"file": "ui1-k1/crawl.py",
-"args": [
-"region",
-"old",
-"844",
-"390",
-"1",
-"2"
-],
-"sec": 60,
-"env": {
-"KH_LIM": "150",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
-},
-{
-"name": "ui1-k1__c_skill",
-"kind": "py",
-"file": "ui1-k1/crawl.py",
-"args": [
-"skill",
-"old",
-"844",
-"390",
-"1",
-"2"
-],
-"sec": 150,
-"env": {
-"KH_LIM": "280",
-"KH_JOB": "ui1-k1"
-},
-"ver": "n"
-},
-{
-"name": "asset-w3__ruins",
-"kind": "py",
-"file": "asset-w3/five2.py",
-"args": [
-"ruins"
-],
-"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w3"
+"KH_JOB": "feel-w2"
 }
-},
-{
-"name": "asset-w3__xiong",
-"kind": "py",
-"file": "asset-w3/five2.py",
-"args": [
-"xiong"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-w3"
-}
-},
-{
-"name": "asset-w3__xuangong",
-"kind": "py",
-"file": "asset-w3/five2.py",
-"args": [
-"xuangong"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-w3"
-}
-},
-{
-"name": "asset-w3__liubo",
-"kind": "py",
-"file": "asset-w3/five2.py",
-"args": [
-"liubo"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-w3"
-}
-},
-{
-"name": "asset-w3__tiangui",
-"kind": "py",
-"file": "asset-w3/five2.py",
-"args": [
-"tiangui"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-w3"
-}
-},
-{
-"name": "raid-cq18__night_H_H3O_7",
-"kind": "raw",
-"js": [
-"q_raid-cq18_rdz.js"
-],
-"arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 0,
-"gear": "H3O",
-"xp": 0,
-"heroic": true,
-"pace": "standard",
-"order": "east",
-"i": 7,
-"route": "clear",
-"cup": 1
-},
-"sec": 118,
-"ver": "n"
 }
 ]
 }
