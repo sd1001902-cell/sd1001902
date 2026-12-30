@@ -381,20 +381,27 @@ function khPilotButton(c,x,y,r,ready,art,label,lock,sk,side=0){
 }
 /* @include ui/quick-use.js */
 /* @include ui/battle-read.js */
-/* 小地图下面的任务栏。HUD.track 每行 {txt, id, head 据点名, done 做完, on 正在做, dim 淡一点}。
+/* 小地图下面的任务栏。HUD.track 每行 {txt, id, head 据点名, done 做完, on 正在做, dim 淡一点, mark '!' 或 '?'}。
+   带编号的行（据点任务）由 KhPosts.track 画，别的提示照旧是两三行小字。
    画的时候记下每行的位置，点按用 khTrackHit(p) 认出是哪一行，没点中返回 null。 */
 function khTrackDraw(c,R){
-  let y=HUD.map.y+HUD.map.h+18;const box=HUD.trackBox=[];
-  for(const q of HUD.track){
-    const size=q.head?12.5:q.id?12.5:11,step=q.id?18:15;
-    txt(c,q.txt,R-8,y,(q.head||q.on?'700 ':'600 ')+size+'px '+FONT,q.done?'#7fe08a':q.head?'#ffd97a':q.dim?'#b9b19a':'#f6ecce','right',3);
-    box.push({y0:y-step/2,y1:y+step/2,row:q});y+=step
+  const top=HUD.map.y+HUD.map.h,posts=typeof KhPosts==='undefined'?null:KhPosts;
+  if(posts&&HUD.track[0]?.id)HUD.trackBox=posts.track(c,R,HUD.track,top);
+  else{
+    let y=top+18;const box=HUD.trackBox=[];
+    for(const q of HUD.track){
+      txt(c,q.txt,R-8,y,'600 11px '+FONT,q.done?'#7fe08a':'#f6ecce','right',3);
+      box.push({y0:y-13,y1:y+7,x:R-184,row:q});y+=15
+    }
   }
+  posts?.tickDraw(c)
 }
 function khTrackHit(p){
-  const r=LW-SAFE.r,box=HUD.trackBox;
-  if(!box?.length||p.x<r-184||p.x>r||p.y<box[0].y0-6||p.y>box.at(-1).y1+8)return null;
-  return (box.find(b=>p.y<b.y1)||box.at(-1)).row
+  const r=LW-SAFE.r,box=HUD.trackBox,b=HUD.buff;
+  if(!box?.length||p.x>r||p.y<HUD.map.y+HUD.map.h||p.y<box[0].y0||p.y>box.at(-1).y1)return null;
+  if(b&&!khTownField(G)&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+6)return null;
+  const mid=q=>Math.abs(p.y-(q.y0+q.y1)/2),hit=box.reduce((a,q)=>mid(q)<mid(a)?q:a);
+  return p.x<hit.x?null:hit.row
 }
 function drawHud(c, G) {
   HUD.skyBottom=0;
