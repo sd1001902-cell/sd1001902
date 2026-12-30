@@ -34,15 +34,16 @@ const QTide=(()=>{
      e.aggro=62;
    }));
  }
- function start(g,key){
+ // job 是据点任务里的那一项，写了等级、血量和出手倍数就按它来，不写就是平时那只。
+ function start(g,key,job){
    if(!g?.ql?.sub||!g.player.alive||!Object.hasOwn(defs,key))return null;
    if(of(g))return target(g,key);
-   const [i,lv]=defs[key],p=g.player,o=QDeep.point(i);
+   const [i,base]=defs[key],lv=job?.lv||base,soft=job?.pow||1,p=g.player,o=QDeep.point(i);
    if(QDeep.at(p.x,p.y)!==i||dist(o,p)>615){toast('游至目标附近再迎战');return null}
    QL.cancel();
    const home=key==='pearl'?QDeep.point(i,-80,98):QDeep.point(i,key==='eel'?36:120,key==='eel'?-58:0);
-   const e=mkMob(g,'ql_'+key,lv,home.x,home.y,{dmgK:FIELD_DMG});
-   const s=g.ql.tide={key,e,o,i,next:g.t+.8,cast:null,round:0,phase:1,arms:[],fish:[],pulse:[],marks:[],progress:0,notice:'',until:0};
+   const e=mkMob(g,'ql_'+key,lv,home.x,home.y,{dmgK:FIELD_DMG*soft,hpK:job?.hp||1});
+   const s=g.ql.tide={key,e,o,i,soft,next:g.t+.8,cast:null,round:0,phase:1,arms:[],fish:[],pulse:[],marks:[],progress:0,notice:'',until:0};
    e.qt='main';e.face=Math.atan2(p.y-e.y,p.x-e.x);e.autoT=1.3;
    if(key==='eel'||key==='bell'){
      s.marks=[point(s,-212,60),point(s,205,60),point(s,-30,114)];
@@ -76,7 +77,7 @@ const QTide=(()=>{
  function say(s,g,msg,time=1.6){s.notice=msg;s.until=g.t+time}
  function ripple(s,g,p,color){s.pulse.push({x:p.x,y:p.y,t:g.t,color})}
  function hit(g,s,u,ratio,label){
-   if(u.alive&&s.e.alive)dealDmg(g,s.e,u,ratio*u.hpMax,{raw:1,av:1,khN:label});
+   if(u.alive&&s.e.alive)dealDmg(g,s.e,u,ratio*s.soft*u.hpMax,{raw:1,av:1,khN:label});
  }
  function vulnerable(g,s,amt,msg){
    const e=s.e;if(!e.alive)return;
@@ -250,7 +251,7 @@ const QTide=(()=>{
    const s=of(g);
    if(s&&!s.e.alive&&g.player.alive){
      stop(g);
-     QDive.won(s.key)
+     QDive.won(s.key);QPosts.slain(s.key)
    }
  }
  // Dangers are drawn on the ground; the frame-top hint never covers the character.

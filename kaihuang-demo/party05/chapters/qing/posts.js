@@ -1,8 +1,14 @@
 // 青岚泽的据点：摆人、摆怪、放采集物、带路。要做什么写在 chapters/posts/book-qing.js，进度和窗口归 chapters/posts/core.js。
 const QPosts=(()=>{
  const CHAP='qing',book=KhPosts.book(CHAP),posts=book.posts,DOOR=18;
- const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),view=()=>KhPosts.view(CHAP,CH),at=a=>QL.smooth(...a);
- const all=posts.flatMap((post,i)=>post.waves.flatMap(w=>w.jobs.map(job=>({job,post,i}))));
+ const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),at=a=>QL.smooth(...a);
+ // 满 20 级以后，水下那轮没接就不催了，任务栏直接指去幽都山。想做还能找祭司接。
+ const view=()=>{
+  const v=KhPosts.view(CHAP,CH);
+  return v.phase==='offer'&&CH.lv>=book.to&&v.jobs.every(j=>j.trip)?{...v,phase:'end',post:null,jobs:[],rest:v.post}:v
+ };
+ // 只列岸上的活。水下的没有岸上位置，另外算。
+ const all=posts.flatMap((post,i)=>post.waves.flatMap(w=>w.jobs.filter(j=>!j.trip).map(job=>({job,post,i}))));
  const lead0=p=>(p.npc.title?p.npc.title+' ':'')+p.npc.name;
  const wild=all.filter(a=>a.job.k==='boss'&&MOB[a.job.mob].elite);
 
@@ -46,7 +52,11 @@ const QPosts=(()=>{
  const who=post=>G.npcs.find(n=>n.post===post.id)||{...at(post.npc.at)};
 
  /* —— 目标 —— */
- const live=(v,k)=>v.phase==='work'?v.jobs.filter(j=>!j.ok&&(!k||j.k===k)):[];
+ // 岸上、水下分开算。水下的活要人在水里才做得了，在岸上就是去潜口。
+ const wet=j=>j?.trip==='deep',relic=j=>QDive.has('find'+j.room);
+ const live=(v,k)=>v.phase==='work'?v.jobs.filter(j=>!j.ok&&!wet(j)&&(!k||j.k===k)):[];
+ const dips=v=>v.phase==='work'?v.jobs.filter(j=>!j.ok&&wet(j)):[];
+ const foeOf=j=>QDive.foe(j.key),mark=j=>j.k==='boss'?foeOf(j).pt():QDive.relicAt(j.room);
  function quarry(j){
   const p=G.player,out=G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.kpJob===j.id:!e.kpJob&&!e.sumBy&&j.mobs.includes(e.mob)&&!(e.fieldBlocked>G.t)));
   const far=e=>near(e,p)+(j.k==='kill'&&G.spawns[e.spawnI]?.camp!==j.id?900:0);
@@ -59,6 +69,7 @@ const QPosts=(()=>{
  function place(v=view()){
   if(v.phase==='offer'||v.phase==='turnin')return who(v.post);
   const j=v.at;if(!j)return null;
+  if(wet(j))return G.ql.sub?mark(j):QDive.door(j.room);
   return j.k==='kill'||j.k==='boss'?quarry(j)||at(j.at):j.k==='pick'?nextSpot(j)||at(j.at):j.k==='dungeon'?CH.lv<DOOR?at(lastDen().at):doorAt():at(j.at)
  }
  const lastDen=()=>all.filter(a=>a.job.k==='kill').at(-1).job;
@@ -68,20 +79,23 @@ const QPosts=(()=>{
   if(v.phase==='end')return [];
   const out=[{id:'post',n:lead0(v.post),icon:v.phase==='turnin'?'？':'！',...pos(who(v.post)),go:()=>go('npc')}];
   for(const j of live(v))if(j.k!=='dungeon')out.push({id:'job-'+j.id,n:j.t,icon:'◇',...pos(at(j.at)),go:()=>go(j.id)});
+  // 同一片水域只标一个潜口
+  const w=dips(v)[0];if(w)out.push({id:'job-'+w.id,n:'潜入'+QDeep.names[w.room],icon:'◇',...pos(QDive.door(w.room)),go:()=>go(w.id)});
   return out
  }
  const pos=p=>({x:p.x,y:p.y});
  function aimAt(){
-  if(G.ql.sub)return null;
-  const v=view(),p=v.phase==='end'?CH.lv<20?doorAt():null:place(v);
-  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.phase==='work'?v.at.t:'找'+v.post.npc.name}:null
+  const v=view();
+  if(G.ql.sub)return v.phase==='work'&&wet(v.at)?{pt:pos(mark(v.at)),label:v.at.t}:null;
+  const p=v.phase==='end'?CH.lv<20?doorAt():null:place(v);
+  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.phase==='work'?wet(v.at)?'潜入'+QDeep.names[v.at.room]:v.at.t:'找'+v.post.npc.name}:null
  }
 
  /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，再点一下任务就放手。
     q.next 为真表示这一程还没走到。路上打了一架、放了技能、被卡住，路线断了都由 follow 接着走，不用再点。q.ask 是点名要去找人。 */
  function walk(to,label,stop,after){
   const then=()=>{if(G?.ql){G.ql.next=false;G.ql.shake=0}after?.()};
-  if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y))){then();return true}
+  if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y,G.ql.sub))){then();return true}
   const ok=QL.nav(to,label,stop,then);
   G.ql.leadAt=G.t+(ok?.4:1.6);
   if(!ok)shake();
@@ -93,7 +107,7 @@ const QPosts=(()=>{
   G.ql.leadAt=G.t+1;
   for(let i=0;i<8;i++){
    const a=(i+r)*Math.PI/4,d=34+r%4*16,x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;
-   if(QGeo.free(x,y)&&QGeo.clear(p.x,p.y,x,y))return QL.nav({x,y},'绕开障碍',4,null)
+   if(QGeo.free(x,y,G.ql.sub)&&QGeo.clear(p.x,p.y,x,y,G.ql.sub))return QL.nav({x,y},'绕开障碍',4,null)
   }
  }
  // 带路替他锁的目标记在 q.mine，和玩家亲手点的分开。
@@ -114,10 +128,41 @@ const QPosts=(()=>{
   if(G.auto)pin(e);
   else if(!G.ql.told){G.ql.told=1;toast('点技能开打，切到全自动会自己打')}
  }
+ // 换了水陆，G.ql 是新的一份。接着带路。
+ const resume=ok=>{if(ok&&G?.ql){G.ql.chase=G.ql.next=true;lead(view());if(G?.ql)QL.status()}return ok};
+ // 要做的在岸上：先浮上去。
+ function up(){
+  G.ql.leadAt=G.t+3;
+  return Promise.resolve(QDive.rise()).then(resume)
+ }
+ function plunge(j){
+  G.ql.leadAt=G.t+3;
+  return Promise.resolve(QDive.dive(j.room)).then(resume)
+ }
+ const fight=j=>QTide.start(G,j.key,j);
+ // 水下首领一开打就走不掉，血够了再上
+ const fit=()=>G.player.hp>=G.player.hpMax*(G.auto?.9:.6);
+ function swim(j){
+  const q=G.ql,p=G.player;
+  if(!q.sub){
+   const d=QDive.door(j.room);
+   if(near(p,d)<92){q.next=false;return plunge(j)}
+   return walk(d,'潜口',40,()=>{if(G.auto)plunge(j);else toast('点下面的「潜入」下水')})
+  }
+  if(j.k==='look')return walk(mark(j),j.t,14);
+  // 全自动自己开打，另外两档走到跟前等他点「开打」
+  return walk(mark(j),j.t,46,()=>{if(G.auto&&fit())fight(j)})
+ }
  function lead(v){
+  const q=G.ql,p=G.player,j=v.phase==='work'&&!q.ask?v.at:null;
+  if(wet(j))return swim(j);
+  if(q.sub)return up();
   if(v.phase==='end')return door();
-  if(v.phase!=='work'||G.ql.ask)return walk(who(v.post),v.post.npc.name,58,talk);
-  const j=v.at;
+  if(!j){
+   // 从雾隐岛回听雨村有船，不用绕湖游回去
+   if(v.post.zone==='village'&&near(p,QL.spawn('fog'))<105){q.leadAt=G.t+3;return QL.jump('village').then(resume)}
+   return walk(who(v.post),v.post.npc.name,58,talk)
+  }
   if(j.k==='kill'||j.k==='boss'){
    const e=quarry(j),stop=G.auto?210:150;
    if(e)return walk(e,j.t,stop,()=>lock(quarry(j)));
@@ -145,10 +190,9 @@ const QPosts=(()=>{
    if(q.sub)return toast('先解决身边的敌人');
    q.chase=q.next=true;q.hand=null;q.ask=id==='npc';QL.status();return toast('打完就带你过去')
   }
-  if(q.sub){const ch=CH;if(!await QDive.rise()||CH!==ch||!G?.ql||G.ql.sub)return}
-  G.ql.chase=G.ql.next=true;G.ql.hand=null;G.ql.ask=id==='npc';
-  lead(v);
-  QL.status()
+  q.chase=q.next=true;q.hand=null;q.ask=id==='npc';
+  await lead(v);
+  if(G?.ql)QL.status()
  }
  // 凶水泽的门。没到 18 级先去龙眠潭那边打怪。
  function door(){
@@ -161,7 +205,8 @@ const QPosts=(()=>{
   return true
  }
  const talk=()=>KhPosts.talk(host);
- const host={on:()=>!!G?.ql,go,talk,near:()=>{const v=G?.ql&&!G.ql.sub&&view();return !!v&&v.phase!=='end'&&near(G.player,who(v.post))<78},
+ // 满级后不催，但走到祭司跟前照样能接
+ const host={on:()=>!!G?.ql,go,talk,trip:j=>wet(j)&&!!G?.ql?.sub,near:()=>{const v=G?.ql&&!G.ql.sub&&view(),post=v&&(v.post||v.rest);return !!post&&near(G.player,who(post))<78},
   stop(){QL.cancel();if(G?.ql)G.ql.chase=G.ql.next=G.ql.ask=false},after(){if(G?.ql)QL.status()},
   // 奖励的药水只加在存档上，身上的数会把它盖回去，存之前先补到身上。
   save(){if(G?.player&&CH.pot>G.player.pot)G.player.pot=CH.pot;QL.save()}};
@@ -169,7 +214,8 @@ const QPosts=(()=>{
  // 点了发任务的人。当前据点的走过去开口，别处的只是路过。
  function visit(n){
   const v=view();
-  if(v.phase==='end'||v.post.id!==n.post)return true;
+  if((v.post||v.rest)?.id!==n.post)return true;
+  if(v.rest){walk(n,n.n,58,talk);return true}
   go('npc');return true
  }
 
@@ -178,16 +224,23 @@ const QPosts=(()=>{
   if(!r)return;
   KhPosts.tick(r);
   if(r.full){sfx('quest');if(g.ql.chase)g.ql.next=true}else KhPosts.focus(CHAP,CH,r.job.id);
-  if(r.all)g.ql.chase=g.ql.next=false;
+  // 岸上的做完就停手。水下的做完了，全自动自己浮上来回去交；另外两档等他点「浮出」。
+  if(r.all)g.ql.chase=g.ql.next=!!(g.ql.sub&&g.auto);
   QL.status();if(r.full)QL.save()
  }
  function events(g){
   for(const e of g.ev){
-   if(e.k!=='kill'||e.sum||g.ql.sub)continue;
+   if(e.k!=='kill'||e.sum)continue;
+   if(g.ql.sub){if(!/^ql_/.test(e.mob))count(KhPosts.kill(CHAP,CH,e.mob,'deep'),g);continue}
    const b=g.units.find(u=>u.kpJob&&!u.alive&&!u.kpPaid&&u.mob===e.mob&&Math.abs(u.x-e.x)+Math.abs(u.y-e.y)<2);
    if(b){b.kpPaid=1;count(KhPosts.hit(CHAP,CH,b.kpJob),g)}
    else count(KhPosts.kill(CHAP,CH,e.mob),g)
   }
+ }
+ // 水下首领倒了。自己找它打的也算。
+ function slain(key){
+  const j=dips(view()).find(j=>j.key===key);
+  if(j)count(KhPosts.hit(CHAP,CH,j.id),G)
  }
  // 接了任务，精英才出来。离开再回来也还在。
  function bosses(g,v){
@@ -221,7 +274,7 @@ const QPosts=(()=>{
  // 摇杆推开一小段还接着带路，走远了就算玩家自己要逛。
  function follow(g,v){
   const q=g.ql,p=g.player,I=g.input,stick=Math.hypot(I.mx,I.my)>.05;
-  if(g.auto&&!q.wasAuto&&v.phase==='work'&&v.at?.k!=='dungeon'){
+  if(g.auto&&!q.wasAuto&&v.phase==='work'&&v.at?.k!=='dungeon'&&(!q.sub||wet(v.at))){
    q.chase=true;
    const c=live(v,'kill').filter(j=>near(at(j.at),p)<900).sort((a,b)=>near(at(a.at),p)-near(at(b.at),p))[0];
    if(c)KhPosts.focus(CHAP,CH,c.id)
@@ -236,6 +289,7 @@ const QPosts=(()=>{
   if(v.phase!=='work'||q.ask){if(q.next)lead(v);else q.chase=false;return}
   const j=v.at,on=g.auto||q.next;
   if(!on||j.k==='dungeon'&&!q.next)return;
+  if(wet(j)){if(!q.sub||j.k==='look'||fit())lead(v);return}
   if(p.hp<p.hpMax*.6&&(j.k==='kill'||j.k==='boss'))return;      // 先喘口气
   if(g.auto&&j.k==='kill'){
    const e=quarry(j);
@@ -247,8 +301,10 @@ const QPosts=(()=>{
  }
  // 全自动只碰任务要的怪。做完了就停手，没接任务时照旧随便打。
  function skip(e){
-  if(G.ql.sub)return false;
-  const q=G.ql,v=q.view;if(!v)return true;
+  const q=G.ql,v=q.view;
+  // 水里：打首领时只管首领那边，跟着任务游的时候不去招惹路过的鱼
+  if(q.sub)return QTide.active(G)?!e.qt&&!e.sumBy:q.chase&&!!v&&(v.phase==='turnin'||wet(v.at));
+  if(!v)return true;
   if(q.pick||v.phase==='turnin'||q.chase&&q.next&&(q.ask||v.phase!=='work'||v.at?.k==='dungeon'))return true;      // 赶路时不主动惹事
   if(v.phase!=='work'||v.at?.k==='dungeon')return false;
   if(e.kpJob)return e.kpJob!==v.at?.id;
@@ -257,10 +313,16 @@ const QPosts=(()=>{
   return !!mobs&&!mobs.includes(e.mob)
  }
  function tick(g){
-  const q=g.ql;if(q.sub)return;
+  const q=g.ql;
   if(!q.view||g.tick%6===0)q.view=view();
   const v=q.view;
   if(!g.player.alive)return;
+  // 旧物以前捡过的，接了就算；没捡过的游到跟前就捡
+  if(g.tick%6===0)for(const j of dips(v))if(j.k==='look'){
+   if(!relic(j)&&q.sub&&!QTide.active(g)&&near(QDive.relicAt(j.room),g.player)<40)QDive.find(j.room);
+   if(relic(j)){if(q.sub&&q.chase)QL.cancel();if(q.chase)q.next=true;count(KhPosts.hit(CHAP,CH,j.id),g);q.view=null;return}
+  }
+  if(q.sub){if(g.tick%6===0&&!QTide.active(g))follow(g,v);return}
   unpin(g);
   if(v.phase==='work'){
    if(live(v,'pick').length)gather(g,v);else q.pick=null;
@@ -275,10 +337,30 @@ const QPosts=(()=>{
  }
 
  /* —— 画面 —— */
+ // 人在水里，任务栏只写水里的事。这一轮在岸上做，就提醒他浮上去。
+ function deepLines(){
+  const q=G.ql,v=view(),head={txt:(q.road||q.chase&&q.next?'赶路 · ':'')+QDeep.names[QDive.room()],id:'head',head:1};
+  if(q.road&&!q.chase&&!q.led)return [{txt:'前往 · '+q.routeLabel,id:'stop',head:1},{txt:'推摇杆停下',id:'stop',dim:1}];
+  if(v.phase==='turnin')return [head,{txt:'？浮上去找'+v.post.npc.name+'交任务',id:'npc',mark:'?',done:true}];
+  if(v.phase==='work'&&v.jobs.some(wet))return [head,...v.jobs.map(j=>({txt:j.t+(j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))];
+  return [head,{txt:v.phase==='end'?'点这里浮出水面':'浮出水面，接着做任务',id:'npc',dim:1}]
+ }
+ // 水里站到哪给什么大按键
+ function deepKey(p){
+  const v=view(),i=QDive.room();
+  if(v.phase==='turnin')return v.jobs.some(wet)?['浮出 · 回去交任务',up]:null;
+  const j=v.phase==='work'&&wet(v.at)?v.at:null;
+  if(!j)return null;
+  if(j.k==='boss'&&j.room===i&&near(p,mark(j))<95)return ['开打 · '+j.name,()=>fight(j)];
+  if(near(p,mark(j))<80)return null;
+  return G.ql.road?null:['带我去 · '+(j.k==='boss'?j.name:QDive.relics[j.room]),()=>go(j.id)]
+ }
  function lines(){
   const q=G.ql,foe=QTide.active(G);
   if(foe)return [{txt:QTide.target(G,foe)?.name||'首领',id:'tide',head:1},{txt:'点这里锁定它',id:'tide'}];
+  if(q.sub)return deepLines();
   if(q.road&&!q.chase&&!q.led)return [{txt:'前往 · '+q.routeLabel,id:'stop',head:1},{txt:'推摇杆停下',id:'stop',dim:1}];
+  if(view().rest)return [{txt:book.end.t,id:'end'},{txt:'点一下带你过去',id:'end',dim:1}];
   if(view().phase==='end'&&CH.lv<book.to)return [{txt:'凶水泽 · 再打一趟',id:'end',head:1},{txt:'升到 20 级去幽都山',id:'end',dim:1}];
   return KhPosts.lines(CHAP,CH,q.road||q.chase&&q.next?'1':'')
  }
@@ -288,13 +370,17 @@ const QPosts=(()=>{
   HUD.mark=a?[a.x,a.y]:null;HUD.track=lines()
  }
  function status(){
-  const p=G.player,q=G.ql,prev=HUD.ctxOn,v=q.sub?null:view();
-  if(!q.sub){q.view=v;for(const n of G.npcs)if(n.post)n.kpMark=v.post?.id===n.post?KhPosts.mark(v):''}
+  const p=G.player,q=G.ql,prev=HUD.ctxOn,v=view();
+  q.view=v;
+  if(!q.sub){for(const n of G.npcs)if(n.post)n.kpMark=v.rest?.id===n.post?'!':v.post?.id===n.post?KhPosts.mark(v):''}
   hud();HUD.ctxOn=null;
   if(!p.alive||QTide.active(G)||QL.locked())return;
   const on=b=>{if(b)HUD.ctxOn={s:b[0],fn:()=>{QL.cancel();b[1]()}};return !!b};
   if(q.sub)return void on(QDive.button(p));
-  if(host.near())return void on(['和'+v.post.npc.name+'说话',talk]);
+  if(host.near())return void on(['和'+(v.post||v.rest).npc.name+'说话',talk]);
+  // 这一轮要从这里下水，潜口的键排在副本门前面
+  const dip=v.phase==='work'&&wet(v.at)?v.at:null;
+  if(dip&&near(p,QDive.door(dip.room))<95)return void on(['潜入 · '+QDeep.names[dip.room],()=>plunge(dip)]);
   if(q.road)return;
   if(q.id==='altar'&&CH.lv>=DOOR&&near(p,doorAt())<150)return void on(['进入 凶水泽',door]);
   if(on(QDive.button(p)))return;
@@ -341,5 +427,5 @@ const QPosts=(()=>{
   }
   return false
  }
- return {camps,crowded,people,pins,aimAt,go,refuge,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
+ return {camps,crowded,people,pins,aimAt,go,refuge,visit,shake,slain,deepKey,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
 })();
