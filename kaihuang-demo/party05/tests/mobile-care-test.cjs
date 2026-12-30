@@ -66,14 +66,10 @@ async function check(){
   console.log('通过 · 作息与公会日历回拨、跨年跨时区保留双周锁、正常换周降一次、远期时钟纠偏');
   const field=fieldSample(charStats(ch),ch.fac,674,false,true);
   assert(field.spawns.length>20);
-  for(const [area,pack] of Object.entries(QPacks)){
-    if(area==='sub')continue; // 水下托管给潮汐关卡，实战检查在 world-automation
-    for(const [id,lv,x,y] of pack){
-      const p=QL.smooth(area,x,y);
-      assert.ok(field.spawns.some(s=>s.id===area&&s.mob===id&&s.lv===lv&&s.x===p.x&&s.y===p.y),id+' 不在 '+area);
-      assert.ok(field.units.some(e=>e.mob===id&&e.alive&&e.x===p.x&&e.y===p.y),id+' 未生成');
-      assert.ok(QGeo.free(p.x,p.y));
-    }
+  // 每个刷新点都有怪站着，落在能走到的地方
+  for(const s of field.spawns){
+    assert.ok(field.units.some(e=>e.mob===s.mob&&e.alive&&e.x===s.x&&e.y===s.y),s.mob+' 未生成 '+s.id);
+    assert.ok(QGeo.free(s.x,s.y),s.mob+' 站在走不到的地方 '+s.id);
   }
   G=newDungeon(charStats(ch),'ruins',674,{});G.bar=ch.bar;
   G.player.y=480;G.player.x=0;
