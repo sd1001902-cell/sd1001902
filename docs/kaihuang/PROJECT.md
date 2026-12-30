@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`4de87a72`](https://github.com/sd1001902-cell/sd1001902/commit/4de87a7291b624ae27cf3d284ddf16f0a215131f)。05 入口最近改动 [`4de87a72`](https://github.com/sd1001902-cell/sd1001902/commit/4de87a7291b624ae27cf3d284ddf16f0a215131f)，文件哈希 `cc78a6aab58522c9301bbf1e5e7aa065caf2517b`。
+最近游戏提交 2026-12-30 · [`6a573e27`](https://github.com/sd1001902-cell/sd1001902/commit/6a573e2777d070f131d040f575241da21e6b166e)。05 入口最近改动 [`6a573e27`](https://github.com/sd1001902-cell/sd1001902/commit/6a573e2777d070f131d040f575241da21e6b166e)，文件哈希 `f5f7bec2eecabeb28487979fb62520a5dd28b8e2`。
 
-05 源码共 688 个文件（含图片），按目录列出数量。
+05 源码共 693 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 44](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 45](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 49](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 45](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 品质与选中区分，物品随右栏换选，设置常用项分组，拍卖显示与原交易统一。
+本次设计记录 · 指引按有效期查询，背包以单批产量核对容量，保留次数工具和随行工台。
 <!-- /kh:auto -->
 
 ## 山海百工与旧货共存
@@ -21,6 +21,8 @@
 [三境水岸](team/eco/sea-sweep.md)区分共用海床与满潮专用图。[星陨与天柜](team/eco/north-groves.md)清理石板与窄路沿上的树，地表、遮挡和实体脚点一致。[青岚泽和幽都山](team/eco/trail23.md)调整万蛇谷矿图与门楼、树根、云台脚座。
 
 指引道具按使用时间生效。松脂火把 10 分钟、荧光药膏 15 分钟、探林罗盘 20 分钟，到期时立即停用。次数型工具保持原规则。图纸详情按整批产量判断库存能否容纳，另查当前位置和随行工台。
+
+[下一阶段](team/DECISIONS.md)单独接续涿鹿 44 点、慢钓交互与工具耐用次数，保留旧冷却和角色库存。此版仍为涿鹿 32 点及原钓鱼机制。经济模拟不得凭空发放救济金币。
 
 ## 市集与生产 · 后续决定
 
