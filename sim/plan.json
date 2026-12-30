@@ -1,240 +1,374 @@
 {
-"title": "全面测试 post-rev1-3",
-"shards": 2,
+"title": "全面测试 post-rev2-1",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-rev1-3_me": {
+"post-rev2-1_new": {
 "ref": "d38b830cd3e6de4ba887ae120b450836fb07164a"
+},
+"post-rev2-1_old": {
+"ref": "9e9f6442036d7254aadc110dd604ebfd9d8d0b42"
 }
 },
 "tasks": [
 {
-"name": "post-rev1-3__mfight",
+"name": "post-rev2-1__pine_new",
 "kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
 "args": [
-"fight",
-"844",
-"390"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mwalk",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"walk",
-"844",
-"390"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mcity",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"city",
-"844",
-"390"
-],
-"sec": 260,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__melite",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"elite",
-"844",
-"390"
+"pine",
+"1"
 ],
 "sec": 150,
 "env": {
-"KH_JOB": "post-rev1-3"
+"KH_JOB": "post-rev2-1"
 }
 },
 {
-"name": "post-rev1-3__mbag",
+"name": "post-rev2-1__waste1_new",
 "kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
 "args": [
-"bag",
-"844",
-"390"
-],
-"sec": 60,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mswap",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"swap",
-"844",
-"390"
-],
-"sec": 100,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mback10",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"back10",
-"844",
-"390"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__msteal",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"steal",
-"844",
-"390"
-],
-"sec": 100,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mmaps",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"maps",
-"844",
-"390"
-],
-"sec": 100,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mmaps2",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"maps2",
-"844",
-"390"
+"waste1",
+"1"
 ],
 "sec": 150,
 "env": {
-"KH_JOB": "post-rev1-3"
+"KH_JOB": "post-rev2-1"
 }
 },
 {
-"name": "post-rev1-3__mui",
+"name": "post-rev2-1__waste2_new",
 "kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
 "args": [
-"ui",
-"844",
-"390"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mui568",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"ui",
-"568",
-"320"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mui1180",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"ui",
-"1180",
-"820"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__muiwebkit",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"ui",
-"844",
-"390",
-"webkit"
-],
-"sec": 120,
-"webkit": true,
-"env": {
-"KH_JOB": "post-rev1-3"
-}
-},
-{
-"name": "post-rev1-3__mmaps2568",
-"kind": "py",
-"ver": "post-rev1-3_me",
-"file": "post-rev1-3/mess.py",
-"args": [
-"maps2",
-"568",
-"320"
+"waste2",
+"1"
 ],
 "sec": 150,
 "env": {
-"KH_JOB": "post-rev1-3"
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__waste3_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"waste3",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__marsh1_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"marsh1",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__marsh2_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"marsh2",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__marsh3_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"marsh3",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__you1_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"you1",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__you2_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"you2",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__zhu1_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"zhu1",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__zhu2_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"zhu2",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__town_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/perf.py",
+"args": [
+"town",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__leak_new",
+"kind": "py",
+"ver": "post-rev2-1_new",
+"file": "post-rev2-1/leak.py",
+"args": [],
+"sec": 420,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__pine_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"pine",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__waste1_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"waste1",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__waste2_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"waste2",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__waste3_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"waste3",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__marsh1_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"marsh1",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__marsh2_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"marsh2",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__marsh3_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"marsh3",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__you1_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"you1",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__you2_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"you2",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__zhu1_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"zhu1",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__zhu2_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"zhu2",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__town_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/perf.py",
+"args": [
+"town",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-rev2-1"
+}
+},
+{
+"name": "post-rev2-1__leak_old",
+"kind": "py",
+"ver": "post-rev2-1_old",
+"file": "post-rev2-1/leak.py",
+"args": [],
+"sec": 420,
+"env": {
+"KH_JOB": "post-rev2-1"
 }
 }
 ]
