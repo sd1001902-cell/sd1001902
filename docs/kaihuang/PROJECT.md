@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`7ee55454`](https://github.com/sd1001902-cell/sd1001902/commit/7ee55454843c3fc1d870c20f8189a7c9d67b29f1)。05 入口最近改动 [`7ee55454`](https://github.com/sd1001902-cell/sd1001902/commit/7ee55454843c3fc1d870c20f8189a7c9d67b29f1)，文件哈希 `d2999c4b87da3f9b5a72cd99712c3ee2d29fabe3`。
+最近游戏提交 2026-12-30 · [`4164670e`](https://github.com/sd1001902-cell/sd1001902/commit/4164670e08a16c0770f9f15364cce99babe6f338)。05 入口最近改动 [`4164670e`](https://github.com/sd1001902-cell/sd1001902/commit/4164670e08a16c0770f9f15364cce99babe6f338)，文件哈希 `b386f96ee0a29b186a3d6776c5383473be267577`。
 
 05 源码共 700 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 51](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 46](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 章节优先复核同一采集键，松木文字无预警时延后绘制，北境在圆键区域内复核点选与取景余量。无存档变更。
+本次设计记录 · 只在北境两图小怪镜头附近补落指余量。长桥与雪山等沿用有效采集动作，保留原章节和上行信篮优先。
 <!-- /kh:auto -->
 
 ## 野外采集动作与松风村文字显示
@@ -20,7 +20,7 @@
 
 ## 北境小怪取景和桃夭作钓
 
-星陨、天柜小怪近景先避开原按键及触控扩边，再在原避让位置周围约 14 个逻辑像素内为手指落点留余量，按键响应半径不变。保留原相机平滑跟随与首领取景。
+星陨、天柜小怪近景先避开原按键及触控扩边，再在原避让位置周围约 14 个逻辑像素内为手指落点留余量，按键响应半径不变。保留原相机平滑跟随与首领取景。src/core/main.js 的 khNorthMobCenter 仅在这两张正式镇石图、没有激活首领且指尖在可见按键外时识别近身落点。小怪中心容差为碰撞半径加 5 乘画面缩放，最多 16 逻辑像素。可见圆内始终归按键，空地保留触控扩边，普通副本、首领和其他地图维持原规则。
 
 星陨遗迹和北极天柜的秘境小怪阶段用 khNorthPackView 预估技能键附近的可见区域，仅调整取景中心，不改技能和点选范围。桃夭照月作钓使用 peachFish，保留其专属衣袖和握竿动作，鱼线读取实际落漂位置。其他外观和钓鱼时序不变。
 

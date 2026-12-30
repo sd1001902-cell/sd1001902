@@ -179,6 +179,31 @@ run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),functi
      const s={id,uid,clientX,clientY,selected:g.input.target,pot:g.input.pot,press:[...g.input.press]};
      if(g.input.target!==uid||g.input.pot||g.input.cycle||g.input.press.length)errors.push(s)
    }
+   // 同一怪物靠近药、朱雀、霜环的三处偏点，以及再往按键内部落指的对照。
+   const pairs=id==='ruins'?[[8,-2,9,-7,HUD.pot,-1]]:
+     [[-2,-8,-4,-12,HUD.btn[5],5],[10,0,14,0,HUD.btn[2],2]];
+   for(const [ox,oy,ix,iy,b,key] of pairs)for(const rotate of [false,true]){
+     ROT=rotate;window.innerWidth=rotate?320:568;
+     const gap=(a,bias)=>Math.hypot((cx+a)/.8-b.x,(cy+bias)/.8-b.y)-b.r;
+     assert.ok(gap(ox,oy)>0&&gap(ox,oy)<(key<0?6:5)&&gap(ix,iy)<=0);
+     function tap(a,bias,monster){
+       const clientX=rotate?320-cy-bias:cx+a,clientY=rotate?cx+a:cy+bias;
+       const ev={pointerId:11,button:0,preventDefault(){},clientX,clientY};
+       g.input.pot=g.input.cycle=g.input.target=HUD.lastPick=g.input.press.length=0;
+       onDown(ev);onUp({...ev,type:'pointerup'});
+       assert.equal(g.input.target,monster?uid:0,id+' 偏点 '+clientX+','+clientY);
+       assert.equal(g.input.pot,!monster&&key<0?1:0);
+       assert.deepEqual(g.input.press,!monster&&key>=0?[key]:[]);
+       assert.equal(g.input.cycle,0);
+     }
+     tap(ox,oy,true);tap(ix,iy,false);
+     // 空地、首领阶段、普通副本和其他地图必须保留原来的触控扩边。
+     u.reset=true;tap(ox,oy,false);u.reset=false;
+     g.tw.activeBoss=0;tap(ox,oy,false);g.tw.activeBoss=null;
+     const ks=g.ks;g.ks=null;tap(ox,oy,false);g.ks=ks;
+     g.dgId='xiong';tap(ox,oy,false);g.dgId=id;
+     ROT=false;window.innerWidth=568;
+   }
  }
  assert.equal(errors.length,0,'落指误触 '+JSON.stringify(errors));
  console.log("北境法师近景，两图中心与邻近落指通过")
