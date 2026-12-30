@@ -51,7 +51,7 @@ KhPosts.define('zhuolu',(()=>{
          packs:at('g05',[1050,762],[1194,774],[1034,666],[1050,858],[874,666],[1258,690],[1226,870],[778,762],[938,918])},
         {id:'yinma7',k:'boss',mob:'e_heyu',name:'洪彘',t:'击败洪彘',at:['g05',768,964],lv:34,x:22}],
        gift:{gold:110,gear:'head',pot:2}}]},
-    {id:'yuanqi',name:'猿栖涧',zone:'zhuolu',lv:[34.5,36.5],npc:{name:'青藤',title:'采药人',cls:'priest',race:'elf',at:['g14',470,196]},bg:'camp',
+    {id:'yuanqi',name:'猿栖涧',zone:'zhuolu',lv:[34.5,36.5],npc:{name:'青藤',title:'采药人',cls:'priest',race:'elf',at:['g14',392,214]},bg:'camp',
      next:'涧里太平了。顺着大路往西走，到归牧谷找老柯。',
      waves:[
       {say:'投石举父占了南边林子，披甲狌狌占了西边路口，采药的都不敢出门。各打十五只。',done:'路能走了。换双新鞋，前面石头多。',
