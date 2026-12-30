@@ -1,5 +1,5 @@
 'use strict';
-// 雪山与山街的六职业共用吊架。板甲握横杆，皮甲、布甲从翼梁挂双肩背带，落地即恢复手持装备。
+// 雪山的六职业共用吊架。板甲握横杆，皮甲、布甲从翼梁挂双肩背带，落地即恢复手持装备。
 module.exports = function pilot(html){
   function index(text,key){
     const i=text.indexOf(key);
@@ -38,8 +38,8 @@ module.exports = function pilot(html){
   html=html.replace(/const scale=\.87\+\.06\*z,wing=soft\(z\*3\)[\s\S]*?(?=c\.restore\(\);snow\(c,t,z\))/g,()=>{
     count++;return 'drawMailPilot(IMAGES,soft,c,p,a,x,y,t,z,dir);\n'
   });
-  if(count!==2)throw Error('复核雪山及云上展翼绘制顺序');
-  return html.replace('let Ridge;',()=> 'let Ridge;function drawMailPilot(IMAGES,soft,...args){return ('+paintPilot.toString()+')(...args)}');
+  if(count!==1)throw Error('复核雪山展翼绘制顺序');
+  return html.replace('const Ridge=((World)=>{',()=> 'function drawMailPilot(IMAGES,soft,...args){return ('+paintPilot.toString()+')(...args)}\nconst Ridge=((World)=>{');
 };
 
 function paintPilot(c,p,a,x,y,t,z,dir){

@@ -112,9 +112,6 @@ module.exports = function retire(src) {
   change(/^function paintZoneCard\(cv, id\) \{[\s\S]*?^function showZonePick\(\) \{[\s\S]*?^\}/m,
     'function showZonePick(){if(CH)return WorldAtlas.open()}');
   change(/\['\{quest\}这个任务在哪做啊', 'quest'\], /);
-  src=src.replaceAll('先完成「遗迹的门」','先点亮陨星荒原的遗迹路标')
-    .replaceAll('做任务做到「遗迹的门」就能进','到陨星荒原点亮遗迹路标')
-    .replaceAll('先完成寻找遗迹入口的任务','先点亮陨星荒原的遗迹路标');
   if(/QUEST\.push\(|QBY\[|CH\.q\[|qRewardItem\(/.test(src))throw Error('仍有旧任务引用');
   return src;
 };

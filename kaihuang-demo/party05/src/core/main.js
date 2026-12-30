@@ -523,11 +523,13 @@ function metaEvents() {
     case 'clear':
       if(G.rideDemo && !G.crown && e.boss==='nt_rider')break;
       dirty = true;
+      if (e.last && !G.ks) khPostClear(G);
       // 秘境只保留逐王核心橙装和整趟结算，不能从尸体再开一箱。
       if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break }
       if (e.boss) khQueueLoot(e.boss, !!e.last);
       if (e.boss && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
       break;
+    case 'ksDone': dirty = true; khPostClear(G); break;      // 秘境以整趟打通为准，进度没满时打倒尾王不算
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;
@@ -803,7 +805,7 @@ function boot() {
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
   $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, khBodyRace(NEW.fac), NEW.cls, nm); ch.sex=NEW.sex; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
   $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };      // 能去的图不止一张就先选（75_zone2.js）
-  $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
+  $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = '8 级开放，建议 10 级' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };
   $('#mx').onclick = () => { sfx('click'); closeMenu() }; $('#nclose').onclick = () => { sfx('click'); closeNpc() };
   // 标题页没有正在游玩的角色，关闭它不应写档。跨页更新后由玩家选择在哪一页继续。

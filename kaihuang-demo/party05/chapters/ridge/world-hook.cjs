@@ -10,7 +10,7 @@ module.exports=function(raw){
  patch('if (P.alive&&!rqQuiet(G)) { const [X, Y] = W2S(pxw, pyw), rr','if (!air&&P.alive&&!rqQuiet(G)) { const [X, Y] = W2S(pxw, pyw), rr');
  patch('if (u.pet && u.alive && vis(u.pet.x,u.pet.y,110))','if (!air&&u.pet && u.alive && vis(u.pet.x,u.pet.y,110))');
  patch('if(G.crownTransfer)crownTransitDraw(c,G,al);','if(G.crownTransfer)crownTransitDraw(c,G,al);if(air)Ridge.Flight.draw(c,G,al);');
- patch('function drawHud(c, G) {',"function drawHud(c, G) {if(G.ridge&&Ridge.Flight.active){Ridge.Flight.overlay(c,G);return}");
+ patch('function drawHud(c, G) {',"function drawHud(c, G) {if(G.ridge&&Ridge.Flight.active){Ridge.Flight.overlay(c,G);return}if(G.ridge)Ridge.QL.over(c);");
  patch("else if (e.pk?.land && G.map.cragWays) { cragFollow(G,e,e.hx,e.hy,8);","else if(G.ridge&&e.wildPoint){Ridge.QWild.steer(G,e,e.wildPoint.home,1.7)}\nelse if (e.pk?.land && G.map.cragWays) { cragFollow(G,e,e.hx,e.hy,8);");
  patch("const rg = D.ranged || 0, reach = rg ? d - tg.r <= rg : d - tg.r <= e.r + (D.boss ? 38 : 22);",`const rg = D.ranged || 0, reach = rg ? d - tg.r <= rg : d - tg.r <= e.r + (D.boss ? 38 : 22);
 if(G.ridge&&(e.wildPoint||Ridge.Zhuolu?.zones.has(e.zoneId))&&(!Ridge.QGeo.clear(e.x,e.y,tg.x,tg.y)||(!reach&&e.detour?.path?.length>1&&e.detour.until>G.t))){

@@ -1,0 +1,234 @@
+// 幽都山、涿鹿之野的据点任务。进度、奖励和窗口在 chapters/posts/core.js，这里管摆人、摆怪、带路、采集和自动战斗挑怪。
+// 名册里的坐标是 [地点号, x, y]（底图像素），两章同一套写法。
+const Posts=(()=>{
+  const CHAP={s:'youshan',g:'zhuolu'};
+  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const land=()=>G?.ridge?.id[0],chap=()=>CHAP[land()],host=()=>HOST[land()];
+  const spots=new Map();
+  // 名册坐标换成能站人的世界坐标。
+  function at(a){
+    const key=a.join();let p=spots.get(key);
+    if(!p)spots.set(key,p={id:a[0],...QL.smooth(...a)});
+    return p
+  }
+  let seen={};
+  // 每帧要问很多次，进度没变就用上次的。
+  function view(){
+    const k=chap(),s=KhPosts.state(k,CH),mark=[CH.id,k,s.i,s.w,s.on,s.at,CH.lv,Object.values(s.n)].join();
+    if(seen.mark!==mark||seen.ch!==CH)seen={mark,ch:CH,v:KhPosts.view(k,CH)};
+    return seen.v
+  }
+  const todo=v=>v.phase==='work'?v.jobs.filter(j=>!j.ok):[];
+  const list=k=>KhPosts.chain(CHAP[k],CH);
+  /* —— 摆人 —— */
+  const people=()=>list(land()).map(p=>({...p.npc,post:p.id}));
+  const guide=()=>{const v=view();return v.post&&G.npcs.find(n=>n.post===v.post.id)};
+  // 沿途点缀的怪让开据点人物、怪窝、精英和采集点。
+  function keep(k){
+    const out=[];
+    for(const p of list(k)){
+      out.push({...at(p.npc.at),r:300});
+      for(const j of p.waves.flatMap(w=>w.jobs)){
+        if(j.k==='kill')for(const q of nest(j))out.push({...q,r:135});
+        else if(j.k==='boss')out.push({...at(j.at),r:230});
+        else if(j.k==='pick')for(const q of plants(j))out.push({...q,r:80})
+      }
+    }
+    return out
+  }
+  /* —— 怪窝 —— 名册没写出生点时，在 at 四周的空地上撒开 */
+  function around(a,n,step){
+    const c=at(a),out=[];
+    for(let i=0;i<260&&out.length<n;i++){
+      const r=step*.62*Math.sqrt(i+.6),t=i*2.399963,q={x:c.x+Math.cos(t)*r,y:c.y+Math.sin(t)*r*.86};
+      if(QGeo.free(q.x,q.y,false,8)&&out.every(o=>gap(o,q)>step)&&QGeo.path(c.x,c.y,q.x,q.y).length)out.push({id:a[0],...q})
+    }
+    return out
+  }
+  const nest=j=>j.packs?.length?j.packs.map(at):around(j.at,7,125);
+  const plants=j=>j.spots?.length?j.spots.map(at):around(j.at,j.n+2,95);
+  function brood(j){
+    const all=G.ridge.nests||(G.ridge.nests={});
+    return all[j.id]||(all[j.id]=nest(j).map((home,i)=>{
+      const route=[home];
+      for(let t=0;t<14&&route.length<3;t++){
+        const a=(i*5+t)*2.399963,q={x:home.x+Math.cos(a)*62,y:home.y+Math.sin(a)*62};
+        if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>gap(o,q)>40))route.push(q)
+      }
+      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,job:j.id}
+    }))
+  }
+  // 眼前这一轮的怪窝全在。别处据点各留一窝，路过也不空。
+  function packs(){
+    const q=G.ridge,s=KhPosts.state(chap(),CH),all=list(land()),key=s.i+'/'+s.w;
+    if(q.packKey===key)return q.packs;
+    const out=(all[s.i]?.waves[s.w].jobs||[]).filter(j=>j.k==='kill').flatMap(brood);
+    all.forEach((p,i)=>{
+      if(i===s.i)return;
+      const j=p.waves.flatMap(w=>w.jobs).find(j=>j.k==='kill');
+      if(j)for(const o of brood(j))if(out.every(b=>gap(b.home,o.home)>115))out.push(o)
+    });
+    q.packKey=key;return q.packs=out
+  }
+  // 精英接了任务才来，做完就走。倒下或走远了，回来还在。
+  function elite(g){
+    const jobs=todo(view()).filter(j=>j.k==='boss'),p=g.player;
+    for(const e of g.units.filter(e=>e.postJob&&e.alive&&!e.combat))
+      if(!jobs.some(j=>j.id===e.postJob)||gap(e,p)>2100)QWild.drop(g,e);
+    for(const j of jobs){
+      if(g.units.some(e=>e.postJob===j.id&&e.alive))continue;
+      const home=at(j.at);
+      if(gap(home,p)>1500)continue;
+      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:false,lv:j.lv,boss:j});
+      e.postJob=j.id
+    }
+  }
+  /* —— 计数 —— */
+  function tell(r){
+    if(!r)return;
+    falls=0;
+    const who=view().post?.npc.name;
+    feed(r.job.t+(r.need>1?'　'+r.have+' / '+r.need:'　已完成'),r.full?'#ffd766':'#f0e2b8');
+    if(r.full)sfx('quest');
+    if(r.all)toast('都做完了，回去找'+who);
+    QL.status();QL.save()
+  }
+  function kill(u){tell(u.postJob?KhPosts.hit(chap(),CH,u.postJob):KhPosts.kill(chap(),CH,u.mob))}
+  // 自动战斗该挑的怪。空表是先别动手，null 是照旧。
+  function hunt(){
+    const v=view();
+    if(v.phase==='turnin')return [];
+    if(v.phase!=='work')return null;
+    if(!seen.prey)seen.prey=[KhPosts.prey(chap(),CH)||(v.jobs.some(j=>j.k==='dungeon')?null:[])];
+    const want=seen.prey[0];
+    return want&&!want.length&&!run?null:want
+  }
+  /* —— 采集和探路 —— */
+  function nodes(j){
+    const q=G.ridge,all=q.plants||(q.plants={});
+    return all[j.id]||(all[j.id]=plants(j).map(p=>({...p,job:j,till:0})))
+  }
+  const ripe=()=>todo(view()).filter(j=>j.k==='pick').flatMap(nodes).filter(n=>n.till<=G.t);
+  const REACH=46,LOOK=66;
+  function gather(g,dt){
+    const p=g.player,q=g.ridge,still=!q.road&&!p.dash&&Math.hypot(g.input.mx,g.input.my)<.06&&!(p.stun>0)&&!QL.locked();
+    const n=still&&(q.pick&&q.pick.n.till<=g.t&&gap(q.pick.n,p)<REACH?q.pick.n:ripe().filter(n=>gap(n,p)<REACH).sort((a,b)=>gap(a,p)-gap(b,p))[0]);
+    if(!n){q.pick=null;return}
+    if(q.pick?.n!==n){q.pick={n,t:0};p.face=Math.atan2(n.y-p.y,n.x-p.x)}
+    if((q.pick.t+=dt)<1)return;
+    n.till=g.t+30;q.pick=null;sfx('click');
+    tell(KhPosts.hit(chap(),CH,n.job.id))
+  }
+  /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务后开始，推摇杆就停。 */
+  let run=false,wait=0,falls=0;
+  const walk=(...a)=>{if(!QL.nav(...a))run=false};
+  const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
+  const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&e.lv<=CH.lv+2&&j.mobs.includes(e.mob)));
+  const gate=j=>{const id=Object.keys(QFerry.gates).find(id=>QFerry.gates[id]===j.dg);return {id,...QL.spawn(id)}};
+  // 当前目标的位置，给指向、地图和滑翔用。
+  function aim(){
+    const v=view(),p=G.player;
+    if(v.phase==='end')return null;
+    if(v.phase!=='work')return {...at(v.post.npc.at),title:'找'+v.post.npc.name};
+    const j=v.at;let to;
+    if(j.k==='dungeon')to=gate(j);
+    else if(j.k==='pick')to=nearest(ripe().filter(n=>n.job.id===j.id),p)||at(j.at);
+    else if(j.k==='kill'||j.k==='boss'){
+      const e=nearest(targets(j).filter(e=>gap(e,p)<1300),p);
+      to=e||(j.k==='boss'?at(j.at):nearest(brood(j).map(b=>b.home),p));
+      if(e)return {id:e.zoneId,x:e.x,y:e.y,title:j.t,foe:e}
+    }else to=at(j.at);
+    return {id:to.id,x:to.x,y:to.y,title:j.t}
+  }
+  // 走到怪跟前：点上它，基础自动会接着上前。
+  function meet(e){
+    if(!e?.alive||e.reset)return;
+    const p=G.player;p.target=e.id;HUD.lastPick=e.id;
+    if(G.khBasic&&!G.auto&&!e.combat)G.input.target=e.id
+  }
+  function go(id){
+    if(!host()||!G.player.alive)return;
+    if(Flight.active)return toast('先降落');
+    if(id)KhPosts.focus(chap(),CH,id);
+    const v=view();
+    if(v.phase==='end')return WorldAtlas.open();
+    run=true;wait=G.t+.8;
+    if(v.phase!=='work'){
+      if(near())return talk();
+      return walk(at(v.post.npc.at),v.post.npc.name,44,talk)
+    }
+    const j=v.at,to=aim(),d=gap(to,G.player);
+    if(j.k==='kill'||j.k==='boss'){
+      if(to.foe&&d<150&&QGeo.clear(G.player.x,G.player.y,to.x,to.y))return meet(to.foe);
+      if(!to.foe&&d<130)return QL.status();      // 站在怪窝里等它们回来
+      return walk(to,j.t,to.foe?115:60,()=>{const e=nearest(targets(j).filter(e=>gap(e,G.player)<330),G.player);meet(e);if(!G.auto)run=false})
+    }
+    if(j.k==='dungeon'){
+      if(d<120)return toast('点「进入'+DUNGEON[j.dg].n+'」');
+      return walk(to,j.t,60,()=>{run=false;QL.status()})
+    }
+    if(d<(j.k==='pick'?REACH-14:LOOK-14))return;
+    walk(to,j.t,j.k==='pick'?22:30,()=>{})
+  }
+  // 照任务走的时候接着办下一件。全自动连打怪、回去交差也接着走；别的模式只连着采集和探路。
+  function drive(g){
+    if(!run||g.t<wait||g.ridge.road||g.ridge.pick||QL.locked()||g.pdead>0)return;
+    wait=g.t+.5;
+    const v=view(),p=g.player;
+    if(v.phase==='turnin')return g.auto?(wait=g.t+1.2,go()):void(run=false);
+    if(v.phase!=='work')return void(run=false);
+    const j=v.at;
+    if(j.k==='kill'||j.k==='boss'){
+      if(!g.auto)return void(run=false);
+      if(p.hp<p.hpMax*.85)return;
+      const e=nearest(targets(j),p);
+      if(j.k==='boss'&&e&&gap(e,p)<430){p.pick=e.id;return}
+      if(e&&gap(e,p)<560)return;
+    }else if(j.k==='dungeon')return void(run=false);
+    go()
+  }
+  function near(){const n=on()&&guide();return !!n&&gap(n,G.player)<84}
+  const on=()=>!!CH&&!!G?.ridge;
+  const talk=()=>{const h=host();return h?KhPosts.talk(h):false};
+  function halt(){run=false;QL.cancel()}
+  function tick(g,dt){
+    if(Math.hypot(g.input.mx,g.input.my)>.05)run=false;
+    for(const j of todo(view()))if(j.k==='look'&&gap(at(j.at),g.player)<LOOK)tell(KhPosts.hit(chap(),CH,j.id));
+    gather(g,dt);
+    if(g.tick%6===0)drive(g)
+  }
+  // 倒下后先别接着冲。连倒两次就停下，让玩家自己来。
+  function down(){if(++falls>=2){run=false;falls=0}wait=G.t+9}
+  /* —— 画 —— */
+  const shown=(x,y)=>x>-60&&x<LW+60&&y>-40&&y<LH+90;
+  function floor(c){
+    for(const n of ripe()){
+      const [x,y]=W2S(n.x,n.y);if(shown(x,y))KhPosts.thing(c,x,y,n.job.icon,NOW,VIEW.z*1.25)
+    }
+  }
+  function over(c){
+    const n=guide(),k=KhPosts.mark(view());
+    if(n&&k){const [x,y]=W2S(n.x,n.y);if(shown(x,y))KhPosts.sign(c,x,y-88*VIEW.z,k,NOW,Math.max(.8,VIEW.z))}
+    const q=G.ridge.pick;
+    if(q){const [x,y]=W2S(G.player.x,G.player.y);KhPosts.ring(c,x,y-96*VIEW.z,Math.min(1,q.t),VIEW.z)}
+  }
+  // 手指点中的据点人物或采集物。
+  function touch(p){
+    const n=guide();
+    if(n){const [x,y]=W2S(n.x,n.y);if(Math.abs(p.x-x)<30&&p.y>y-104*VIEW.z&&p.y<y+14)return {npc:n}}
+    let hit=null,best=30;
+    for(const a of ripe()){const [x,y]=W2S(a.x,a.y),d=Math.hypot(p.x-x,p.y-y+6);if(d<best){best=d;hit={node:a}}}
+    return hit
+  }
+  function reach(t){
+    if(t.npc){run=true;return near()?talk():walk(t.npc,view().post.npc.name,44,talk)}
+    KhPosts.focus(chap(),CH,t.node.job.id);
+    if(gap(t.node,G.player)>REACH-14)walk(t.node,t.node.job.thing||t.node.job.t,22,()=>{})
+  }
+  const HOST={};
+  for(const k in CHAP)KhPosts.attach(CHAP[k],HOST[k]={
+    on:()=>on()&&land()===k,go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
+  });
+  return {view,people,keep,packs,elite,kill,hunt,aim,go,halt,near,talk,guide,tick,down,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
+    get run(){return run},leave(){run=false;seen={}}}
+})();

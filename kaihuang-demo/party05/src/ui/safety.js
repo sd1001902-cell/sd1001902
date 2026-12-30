@@ -183,7 +183,7 @@ async function khRestoreButton(){
             if(khOtherSave()||khDiskRaw!==raw||KC.leaving||!fits()||SAVE.chars.some(c=>c.id===ch.id))throw Error();
             const draft=JSON.parse(JSON.stringify(SAVE));draft.chars.push(ch);
             const repaired=khRepair(draft)||draft;khCheckImport(repaired);
-            SEL=SAVE.chars.length;SAVE.chars.push(repaired.chars[SEL]);
+            SEL=SAVE.chars.length;khMigrateXp(repaired.chars[SEL]);SAVE.chars.push(repaired.chars[SEL]);
             if(!saveGame()){SAVE.chars.pop();throw Error()}
             khBackToSlots();toast('角色已找回');await khArchiveRemove(row.k).catch(()=>{});
           }catch{khBackToSlots();toast('当前存档无法合并，角色备份已保留')}
