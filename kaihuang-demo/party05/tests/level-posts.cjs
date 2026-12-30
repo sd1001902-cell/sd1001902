@@ -142,15 +142,10 @@ async function play(data,opt){
       await dungeon(last?.dg||{south:'ruins',qing:'xiong',youshan:'xuangong',zhuolu:'liubo'}[chap],true);continue
     }
     if(cur?.id!==v.post.id){shut();open(v.post.id,v.post.name);say('据点 '+v.post.name)}
-<<<<<<< HEAD
     // 门没到级：同一轮有别的本能进就先打那座，没有就跟着带路在门外刷怪，经验在涨就算有进展
     const shutDoor=v.phase==='work'&&v.at.k==='dungeon'&&dgWhy(v.at.dg),other=shutDoor&&v.post.waves.flatMap(w=>w.jobs).find(j=>j.k==='dungeon'&&!dgWhy(j.dg));
     if(v.phase==='work'&&v.at.k==='dungeon'&&(!shutDoor||other)){before||=lvl();await dungeon(shutDoor?other.dg:v.at.dg,!!shutDoor);await arrive();since=frames;continue}
     const now=[v.post.id,v.phase,KhPosts.state(chap,CH).w,...v.jobs.map(j=>j.have),shutDoor?CH.lv+'.'+Math.floor(CH.xp/1000):''].join();
-=======
-    if(v.phase==='work'&&v.at.k==='dungeon'){before||=lvl();await dungeon(v.at.dg);await arrive();since=frames;continue}
-    const now=[v.post.id,v.phase,KhPosts.state(chap,CH).w,...v.jobs.map(j=>j.have)].join();
->>>>>>> origin/main
     if(now!==seen){seen=now;since=frames;say('进度 '+now)}
     if((frames-since)*TICK>300)throw Error('五分钟没有进展 '+mark()+'\n最近的提示：'+hints.join(' ｜ '));
     if(sec()>5*3600)throw Error('五小时还没做完 '+mark());

@@ -67,11 +67,7 @@ const Beast = (() => {
     }
     if(!e&&g.ridge.road){leave();return false}
     if(!e&&o&&!o.hold&&o.r>0&&p.hp>=p.hpMax*.85){
-<<<<<<< HEAD
       for(const u of g.units)if(valid(u)&&!u.elite&&(u.lv<=p.lv+2||KhPosts.hunt()?.includes(u.mob))&&!(u.fieldBlocked>g.t)&&
-=======
-      for(const u of g.units)if(valid(u)&&!u.elite&&u.lv<=p.lv+2&&!(u.fieldBlocked>g.t)&&
->>>>>>> origin/main
         Math.hypot(u.x-o.ax,u.y-o.ay)<=o.r&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
     if(!e)return true;

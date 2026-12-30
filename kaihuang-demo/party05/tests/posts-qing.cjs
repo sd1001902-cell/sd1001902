@@ -60,12 +60,8 @@ async function play(setupSrc,cls,half){
   if(G.tick%30===0&&v.phase==='work'&&v.at?.k==='kill'){
    const n=G.units.filter(e=>e.alive&&G.spawns[e.spawnI]?.camp===v.at.id).length;crowd=crowd?Math.min(crowd,n):n
   }
-<<<<<<< HEAD
   // 副本门没到级时只能打怪升级，经验在涨也算有进展
   const key=s.i+'.'+s.w+'.'+s.on+'.'+JSON.stringify(s.n)+(v.at?.k==='dungeon'?'.'+ch.lv+'.'+Math.floor(ch.xp/1000):'');
-=======
-  const key=s.i+'.'+s.w+'.'+s.on+'.'+JSON.stringify(s.n);
->>>>>>> origin/main
   if(key!==lastKey){lastKey=key;worst=Math.max(worst,env.clock()-(play.t||0));play.t=env.clock()}
   if(env.clock()-play.t>240)throw Error('四分钟没有进展 '+where());
   if(env.clock()>9000)throw Error('超时 '+where());
@@ -175,11 +171,7 @@ async function rides(setupSrc){
  khMountToggle(G);assert.equal(khRider(G,G.player),'');khMountToggle(G);assert.equal(khRider(G,G.player),'horse');
  const shoal=QL.smooth('shoal',470,215);assert.equal(QGeo.water(shoal.x,shoal.y),1);put(shoal.x,shoal.y);run(20);assert.equal(khRider(G,G.player),'horse');out.push('浅滩能骑');
  let flips=0,was=khRider(G,G.player);run(180,i=>{const p=i%6<3?deep:land;put(p.x,p.y);const now=khRider(G,G.player);if(now!==was){flips++;was=now}});assert(flips<=1,'岸边来回闪 '+flips);out.push('岸边不闪');
-<<<<<<< HEAD
  put(land.x,land.y);run(30);G.calm=0;assert.equal(khRideSpeed(G,G.player),1.6,'怪盯上就减速了');G.khRideHit=G.t+3;assert.equal(khRideSpeed(G,G.player),1);G.khRideHit=0;G.calm=9;out.push('交手才回原速');
-=======
- put(land.x,land.y);run(30);G.calm=0;assert.equal(khRideSpeed(G,G.player),1);G.calm=9;out.push('战斗原速');
->>>>>>> origin/main
  await QL.jump('sub',QDeep.point(0,-210,62));await flush();run(3);assert(G.ql.sub&&khRider(G,G.player)==='');said.length=0;khMountToggle(G);assert(/水里/.test(said[0])&&ch.khMounted===1);
  await QL.jump('village');await flush();bare();run(3);assert.equal(khRider(G,G.player),'horse');out.push('水下收、浮出骑');
  // 同伴：骑着跑一长段，一直跟在身边，不靠瞬移

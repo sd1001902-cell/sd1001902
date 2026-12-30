@@ -10,11 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<<<<<<< HEAD
 <meta name="kh-ver" content="a217ab48865e">
-=======
-<meta name="kh-ver" content="e9726624d559">
->>>>>>> origin/main
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -5998,11 +5994,7 @@ if (O && O.hold) return; let bs = 1e9;
 const hunt = O && u === G.player && typeof KhPosts === 'object' ? KhPosts.hunt() : null;
 for (const e of G.units) { if (e.team !== 1 || !e.alive || e.reset) continue;
 if(G.ql&&QPosts.skip(e))continue;
-<<<<<<< HEAD
 if (O) { if (e.fieldBlocked>G.t || e.elite || e.lv > u.lv + 2 && !hunt?.includes(e.mob) || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
-=======
-if (O) { if (e.fieldBlocked>G.t || e.elite || e.lv > u.lv + 2 || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
->>>>>>> origin/main
 const penalty = !O ? 0 : e.lv <= u.lv - 5 ? 700 : e.lv <= u.lv - 3 ? 220 : 0;
 const sc = dist(u, e) + penalty - (O && O.mobs && O.mobs.indexOf(e.mob) >= 0 ? 2800 : 0); if (sc < bs) { bs = sc; tg = e } }
 }
@@ -118957,11 +118949,8 @@ const KhPosts=(()=>{
   const worth=(chap,j,post)=>{const L=j.lv||post.lv[0];return Math.round(mobXp(L,L)*(j.x??DEFAULT_X[j.k])*(BOOK[chap].k||1))};
   /* 现在走到哪。phase：
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
-<<<<<<< HEAD
   // 副本还没到进门等级。同一轮有别的能做就先指别的。
   const gated=(ch,j)=>j.k==='dungeon'&&ch.lv<DUNGEON[j.dg].min?DUNGEON[j.dg].min:0;
-=======
->>>>>>> origin/main
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
     // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
@@ -118981,11 +118970,7 @@ const KhPosts=(()=>{
       return {...j,have,need:all,ok:s.on===1&&(have>=all||j.k==='dungeon'&&have>0&&past),worth:worth(chap,j,post)}
     });
     const phase=!s.on?'offer':jobs.every(j=>j.ok)?'turnin':'work';
-<<<<<<< HEAD
     return {chap,phase,post,wave,jobs,n:B.n,at:jobs.find(j=>j.id===s.at&&!j.ok)||jobs.find(j=>!j.ok&&!gated(ch,j))||jobs.find(j=>!j.ok)||null}
-=======
-    return {chap,phase,post,wave,jobs,n:B.n,at:jobs.find(j=>j.id===s.at&&!j.ok)||jobs.find(j=>!j.ok)||null}
->>>>>>> origin/main
   }
   // 该往哪走：{who:NPC} 或 {job}
   function goal(v){return v.phase==='offer'||v.phase==='turnin'?{post:v.post,npc:v.post.npc,zone:v.post.zone,at:v.post.npc.at}:v.phase==='work'?{post:v.post,job:v.at,zone:v.at.zone||v.post.zone,at:v.at.at}:null}
@@ -119048,11 +119033,7 @@ const KhPosts=(()=>{
     const head={txt:(walking?'赶路 · ':'')+P.name,id:'head',head:1};
     if(v.phase==='offer')return [head,{txt:'！找'+P.npc.name+(state(chap,ch).w?'接任务':'，接任务'),id:'npc',mark:'!'}];
     if(v.phase==='turnin')return [head,{txt:'？回去找'+P.npc.name+'交任务',id:'npc',mark:'?',done:true}];
-<<<<<<< HEAD
     return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
-=======
-    return [head,...v.jobs.map(j=>({txt:j.t+(j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
->>>>>>> origin/main
   }
   function focus(chap,ch,id){const v=view(chap,ch),j=v.jobs.find(j=>j.id===id&&!j.ok);if(!j)return false;state(chap,ch).at=id;return true}
   /* —— 窗口 —— host 由各章给：
@@ -119158,11 +119139,8 @@ const KhPosts=(()=>{
   };
   const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
   // 小地图上目标是人的时候画 ！ 或 ？，是别的就返回空，照旧画圈。
-<<<<<<< HEAD
   // 自动战斗问：眼下任务要打哪几种怪。没有打怪任务就是 null。
   const hunt=()=>{const h=CH&&here();return h?prey(h.chap,CH):null};
-=======
->>>>>>> origin/main
   const badge=()=>{const h=CH&&here(),k=h?mark(view(h.chap,CH)):'';return k==='…'?'':k};
   // 存档校验用
   function check(p){
@@ -119171,11 +119149,7 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-<<<<<<< HEAD
   return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth}
-=======
-  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
->>>>>>> origin/main
 })();
 
 ;
@@ -124249,11 +124223,7 @@ function PineFight(d,g,K) {
       // 等着说话、采东西、任务都做完了，都不另找野怪。
       if(a.event||a.story||waiting||boss)return false;
       const n=dDist(player,a);
-<<<<<<< HEAD
       if(a.rare||a.sum||e.elite||(prey?!prey.includes(a.mob):a.lv>u.lv+2)||waste&&safe(a))return false;
-=======
-      if(a.rare||a.sum||e.elite||a.lv>u.lv+2||prey&&!prey.includes(a.mob)||waste&&safe(a))return false;
->>>>>>> origin/main
       if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
       // 以打开全自动的位置为中心找下一只。
       if(n<best&&(prey||a.lv>=u.lv-4)&&(!o||prey||len2(e.x-o.ax,e.y-o.ay)<=o.r)){far=a;best=n}
@@ -127840,11 +127810,7 @@ const QPosts=(()=>{
  /* —— 目标 —— */
  const live=(v,k)=>v.phase==='work'?v.jobs.filter(j=>!j.ok&&(!k||j.k===k)):[];
  function quarry(j){
-<<<<<<< HEAD
   const p=G.player,out=G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.kpJob===j.id:!e.kpJob&&!e.sumBy&&j.mobs.includes(e.mob)&&!(e.fieldBlocked>G.t)));
-=======
-  const p=G.player,out=G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.kpJob===j.id:!e.kpJob&&!e.sumBy&&j.mobs.includes(e.mob)&&e.lv<=p.lv+3&&!(e.fieldBlocked>G.t)));
->>>>>>> origin/main
   const far=e=>near(e,p)+(j.k==='kill'&&G.spawns[e.spawnI]?.camp!==j.id?900:0);
   return out.sort((a,b)=>far(a)-far(b))[0]||null
  }
@@ -127948,11 +127914,7 @@ const QPosts=(()=>{
  }
  // 凶水泽的门。没到 18 级先去龙眠潭那边打怪。
  function door(){
-<<<<<<< HEAD
   if(CH.lv<DOOR){G.ql.doorWait=true;toast('凶水泽 18 级开放，先打怪升一升');const d=lastDen();return walk(at(d.at),d.t,60)}
-=======
-  if(CH.lv<DOOR){toast('凶水泽 18 级开放，先打怪升一升');const d=lastDen();return walk(at(d.at),d.t,60)}
->>>>>>> origin/main
   if(QL.locked())return toast('先脱离战斗');
   if(!G.auto&&QL.state.visits.altar&&near(doorAt(),G.player)>3200)return QL.jump('altar').then(ok=>{if(ok)go()});
   if(near(doorAt(),G.player)>150)return walk(doorAt(),'凶水泽',90,door);
@@ -128069,11 +128031,8 @@ const QPosts=(()=>{
     bosses(g,v);refill(g,v)
    }
   }
-<<<<<<< HEAD
   // 在门外刷怪刷到级了，接着带他回门口
   if(q.doorWait&&CH.lv>=DOOR){q.doorWait=false;if(v.phase==='work'&&v.at?.k==='dungeon'){if(g.auto)q.chase=q.next=true;toast(DOOR+' 级了，凶水泽可以进了')}}
-=======
->>>>>>> origin/main
   if(g.tick%6===0)follow(g,q.view||view())
  }
 
@@ -132763,11 +132722,7 @@ const Beast = (() => {
     }
     if(!e&&g.ridge.road){leave();return false}
     if(!e&&o&&!o.hold&&o.r>0&&p.hp>=p.hpMax*.85){
-<<<<<<< HEAD
       for(const u of g.units)if(valid(u)&&!u.elite&&(u.lv<=p.lv+2||KhPosts.hunt()?.includes(u.mob))&&!(u.fieldBlocked>g.t)&&
-=======
-      for(const u of g.units)if(valid(u)&&!u.elite&&u.lv<=p.lv+2&&!(u.fieldBlocked>g.t)&&
->>>>>>> origin/main
         Math.hypot(u.x-o.ax,u.y-o.ay)<=o.r&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
     if(!e)return true;

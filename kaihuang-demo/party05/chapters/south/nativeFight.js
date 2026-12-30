@@ -479,11 +479,7 @@ function PineFight(d,g,K) {
       // 等着说话、采东西、任务都做完了，都不另找野怪。
       if(a.event||a.story||waiting||boss)return false;
       const n=dDist(player,a);
-<<<<<<< HEAD
       if(a.rare||a.sum||e.elite||(prey?!prey.includes(a.mob):a.lv>u.lv+2)||waste&&safe(a))return false;
-=======
-      if(a.rare||a.sum||e.elite||a.lv>u.lv+2||prey&&!prey.includes(a.mob)||waste&&safe(a))return false;
->>>>>>> origin/main
       if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
       // 以打开全自动的位置为中心找下一只。
       if(n<best&&(prey||a.lv>=u.lv-4)&&(!o||prey||len2(e.x-o.ax,e.y-o.ay)<=o.r)){far=a;best=n}
