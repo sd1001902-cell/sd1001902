@@ -59,7 +59,7 @@ function palaceRetryTick(g){
 }
 // 原秘境弹窗会写「放弃掉层」，独立试玩只重开本地角色。
 ksWipe=function(){
- const g=G,q=g.tw,k=g.ks;
+ const g=G,q=g.tw,k=g.tk;
  PAUSED=true;sfx('lose');
  const text=q.autoRetries>=2&&g.auto?'本趟已自动重整两次。':'';
  const wins=Object.values(q.bossGroups).filter(i=>q.beaten[i]).length;

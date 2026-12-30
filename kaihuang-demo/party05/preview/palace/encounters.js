@@ -11,7 +11,7 @@ function xiongCanPull(g,e){
 
 // 队伍全灭与整组击杀可能发生在同一拍。重整前也要登记该组，不能重刷或重复给分。
 function palaceCheckClears(g){
- const q=g.tw,k=g.ks;
+ const q=g.tw,k=g.tk;
  for(const i of q.loaded){
    const pack=q.packs[i];
    if(pack.some(m=>m.alive))continue;
@@ -42,7 +42,7 @@ function palaceCheckClears(g){
    q.where=q.retryRoom??q.where??0;q.retryRoom=null;q.autoRetryAt=0;q.track=q.defer=q.approachId=null;
    q.loaded=new Set();q.packs=groups.map(()=>[]);q.anchors=[];q.reached=q.where;
    q.bossGroups={};q.front=rooms.length-1;q.selectedRoom=null;twDropChain(g);palaceSleep(g);
-   g.stage.n=rooms[q.where].name;g.ks.wvT=g.stageT;
+   g.stage.n=rooms[q.where].name;g.tk.wvT=g.stageT;
    twPlaceParty(g,q.where);
    for(const [i,s] of groups.entries()){
      const zone=rooms[s[0]].zone;
@@ -139,7 +139,7 @@ function palaceCheckClears(g){
    g.pull=false
  }
  twTick=function(g,dt){
-   const q=g.tw,k=g.ks;
+   const q=g.tw,k=g.tk;
    if(g.state!=='play'||k.done)return;
    const where=twRoom(g.player);
    if(where!==q.where){
@@ -170,7 +170,7 @@ function palaceCheckClears(g){
    if(q.beaten[q.next])q.next=Math.max(0,q.beaten.indexOf(false));
    // 即便尾王已倒，仍可折返补怪。三王、满分、脱战全满足时才停表与支付。
    const b=q.bossGroups;
-   if(k.sup>=KS_NEED&&q.beaten[b[7]]&&q.beaten[b[12]]&&q.beaten[b[15]]){
+   if(twCleared(g)&&q.beaten[b[7]]&&q.beaten[b[12]]&&q.beaten[b[15]]){
      g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g)
    }
  }

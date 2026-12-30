@@ -337,7 +337,7 @@ khEco.add('raidmap',(()=>{
     }
   }
   function draw(c,g){
-    if(g?.kind!=='dungeon'||g.ks||!themes[g.dgId]||(!g.tw&&!g.big))return;
+    if(g?.kind!=='dungeon'||g.tk||g.ks||!themes[g.dgId]||(!g.tw&&!g.big))return;
     let plan=cache.get(g);
     if(!plan||plan.route!==(g.tw?footprints:g.map)){
       plan=layout(g);cache.set(g,plan)

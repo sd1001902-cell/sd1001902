@@ -472,6 +472,8 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
+  // 五人本不弹说明页，只在顶上走一句话（live/engine.js 的 khLevelHint）
+  if(G.tk?.lite){let old=true;try{old=!!localStorage.getItem('kh_party05_tut_dg');if(!old)localStorage.setItem('kh_party05_tut_dg','1')}catch(e){}G.tk.teach=!old;return}
   let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?(done===NT_HERO_GUIDE||(!G.heroic&&done===NT_GUIDE)):guide==='raid'?done==='3':!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */

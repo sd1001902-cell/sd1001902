@@ -103,7 +103,7 @@ twHint=function(c,g){
     msg=g.tank===g.player&&!g.auto?'站在并封与裂墙之间　·　红线锁定后横移':'引并封撞开裂墙'
   }else if(q.destination||q.aim||g.auto)return;
   else if(tgBossCount(q)===3){
-    msg=tgPercent(g.ks)<100?'三王已败　·　点地图「就近补怪」补满镇压':'镇压已满　·　脱战后通关'
+    msg=tgPercent(g.tk)<100?'三王已败　·　点地图「就近补怪」补满镇压':'镇压已满　·　脱战后通关'
   }else if(zone===15||zone===14){
     msg=tgSummitOpen(q)?'踩住发光水晶两秒　·　跑在光束前':'击败朱厌和诸怀后可战碎星巨像'
   }else if(zone===11){
@@ -116,7 +116,7 @@ twHint=function(c,g){
     msg='桥上有巡逻　·　可在桥头稍候'
   }else if(tgBossCount(q)===1){
     msg=q.beaten[q.bossGroups[7]]?'朱厌已败　·　东行挑战诸怀':'诸怀已败　·　西行挑战朱厌'
-  }else if(!g.ks.go&&g.t<25){
+  }else if(!g.tk.go&&g.t<25){
     msg=g.t<10?'西崖战朱厌　·　东坡战诸怀':g.t<18?'先清一条外城支路　·　削弱暗河驻防':'点小地图选路　·　按 G 切换模式'
   }
   if(!msg)return;
@@ -277,14 +277,14 @@ twMini=function(c,g,big){
   head(lx,146,'外城支路',g.auto?'优先清理':'点击前往');
   for(const [i,[z,name,effect]] of tgBranchLabels.entries()){
     const info=tgBranch(g,z),selected=g.auto&&q.branch===z,linked=q.relay===z;
-    const note=q.relay==null||linked?effect:!info.reachable?'驻守已清':g.ks.sup>=KS_NEED?'驻守未清':'仅增加镇压';
+    const note=q.relay==null||linked?effect:!info.reachable?'驻守已清':g.tk.sup>=KS_NEED?'驻守未清':'仅增加镇压';
     const status=linked?'已联动':info.progress+' / '+info.total;
     button('branch',lx,y+(154+i*54)*u,side,48*u,(selected?'◆ ':'')+name,z,status,
       linked||selected?'green':info.reachable?null:'dim',note)
   }
   line(lx,331,q.relay==null?'首清改变暗河驻防':q.relay?'暗河驻防已削弱':'暗河保留原驻防',q.relay?'#9fe8c7':'#f3d7ad');
 
-  const ready=tgSummitOpen(q),n=tgBossCount(q),sup=tgPercent(g.ks);
+  const ready=tgSummitOpen(q),n=tgBossCount(q),sup=tgPercent(g.tk);
   head(rx,16,'首领  '+n+' / 3',n===3?'三王已败':ready?'巨像可战':'东西任选');
   tgBosses.forEach((z,i)=>{
     const j=q.bossGroups[z],done=q.beaten[j],active=q.activeBoss===j;
@@ -299,7 +299,7 @@ twMini=function(c,g,big){
   rr(c,rx+2,y+199*u,side-4,5,2);c.fillStyle='#3b4259';c.fill();
   if(sup>0){c.fillStyle='#75cebb';c.fillRect(rx+2,y+199*u,(side-4)*sup/100,5)}
   button(sup<100?'near':null,rx,y+214*u,side,35*u,sup<100?'就近补怪  ›':'镇压已满',null,null,sup===100?'green':null);
-  line(rx,270,'用时 '+ksMMSS(ksTime(g)));tag(rx,270,'倒地 '+g.ks.deaths+' 次');
+  line(rx,270,'用时 '+ksMMSS(ksTime(g)));tag(rx,270,'倒地 '+g.tk.deaths+' 次');
   c.fillStyle='#414555';c.fillRect(rx+2,y+283*u,side-4,1);
   line(rx,307,'●  你','#8eeae5');tag(rx,307,'●  并封','#dbbcff');
   line(rx,330,'●  驻守','#ff8b80');tag(rx,330,'●  巡逻','#ffbd71');

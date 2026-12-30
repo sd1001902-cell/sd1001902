@@ -86,7 +86,7 @@ function unitUpdate(G, u, dt) {
     if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
     let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
     // 普通本的六段过渡区域没有守卫。清场后只加快队伍自动赶路，进场或摇杆接管即恢复。
-    if(G.tw&&!G.ks&&G.cleared&&!G.pull&&u.team===0&&(G.five.walk||G.auto&&!G.manual))sp*=2;
+    sp*=twLevelPace(G,u);
     // 幽都长廊脱战快行，坐骑、后排追赶按较快者计算。
     if(G.ydRaid&&G.landForces&&G.heroic&&G.landPace==='bold'&&u.team===0&&!G.seal&&G.calm>4&&!raidFighting(G))
       sp=Math.max(sp,u.spd*1.55);
@@ -326,13 +326,14 @@ function newDungeon(ps, id, seed, opts) {
     return g
   }      /* 十人团本（首领的机制（三）一段） */
   const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id); // 五人本全队同等承伤，不加载十人战的队友修正。
+  if (!opts?.ks&&twRealmDefs[id]) twLevelInit(G,id);      /* 普通五人本：和秘境同一张图，另记一份进度（trails/leveling.js） */
   if (opts?.ks) ksInit(G, id, opts.ks);      /* 山海秘境：满级的本，按层数缩放（raid/keystone.js） */
   const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls), bs = c => botSheet(c, L, ps.fac);
   const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
   let si = 0;
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
   G.five = khFiveMap(DG);
-  if(G.ks?DG.trail:twRealmDefs[id])twBind(G,opts?.ks?.trail);
+  if(G.tk)twBind(G,opts?.ks?.trail);
   // 五人本和秘境使用同样的面板。换人只替换成员资料，席位保留副本类型与借装资格。
   for(const u of G.party)if(u.kind==='bot'){
     u.khFive=true;
@@ -354,7 +355,7 @@ function setupStage(G, index, travel) {
     }
   }
   if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); if(typeof khSuReset==='function')khSuReset(G);
-  G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
+  G.stageI = index; const S = G.tk?.lite ? G.tk.stage : G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   if(G.ks){
     G.ks.feast.length=0;G.ks.feastUntil=0;
     G.ks.pools.length=0;G.ks.fire=null;
@@ -377,7 +378,7 @@ function setupStage(G, index, travel) {
     const sy = S.fork ? 480 : S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
     G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.start === 0 ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   }
-  if (G.tw && !G.ks) twLevelSpawn(G,S,travel);
+  if (G.tk?.lite) twGenerate(G);
   else if (!G.cleared && G.five?.idle) {
     for (const e of G.five.idle) { G.units.push(e); G.byId[e.id] = e; if (e.kind === 'boss') G.boss = e }
     G.five.idle = null;
@@ -390,12 +391,11 @@ function setupStage(G, index, travel) {
   mech6Stage(G);      /* 第五个小副本 */
   if (!travel) ev(G, { k: 'stage', i: G.stageI });
 }
-function retryStage(G) { if(G.bp)bpEnd(G,false); if(G.tw&&G.ks)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
+function retryStage(G) { if(G.bp)bpEnd(G,false); if(G.tw&&G.tk)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
 function dungeonTick(G, dt) {
   if(G.tw){
     twClampUnits(G);
-    if(G.ks)return twTick(G,dt);
-    twLevelTravel(G);
+    if(G.tk)return twTick(G,dt);
   }
   if (G.big) return raidMapTick(G, dt);      /* 团本大地图 */
   if (G.ks) { ksTick(G, dt); if(G.state!=='play')return }      /* 山海秘境：毒池、点燃、狂怒、小鲲、九婴啼 */
@@ -404,7 +404,6 @@ function dungeonTick(G, dt) {
   G.cleared = true; G.zones.length = 0; const last = G.stageI >= G.dg.stages.length - 1;
   for (const u of G.party) if (!u.alive) { u.alive = true; u.hp = Math.round(u.hpMax * .5); u.act = ''; u.buffs.length = 0 }
   if (G.five) khFiveClear(G);
-  if (G.tw) twLevelRoad(G);
   ev(G, { k: 'clear', i: G.stageI, boss: G.stage.boss || '', last: last ? 1 : 0 });
   if (last) { G.result = 'win'; G.state = 'ending'; G.endIn = 2.8; if (G.ks) ksFinish(G) }
 }

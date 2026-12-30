@@ -97,7 +97,7 @@ function tgNearest(g,zones,extras=true){
  return goal
 }
 function tgNearbyPack(g){
- return g.ks.sup>=KS_NEED?null:tgNearest(g)
+ return g.tk.sup>=KS_NEED?null:tgNearest(g)
 }
 function tgChooseBranch(g,zone){
  if(g.state!=='play'||!g.player.alive||![3,4,5].includes(zone))return false;
@@ -108,7 +108,7 @@ function tgChooseBranch(g,zone){
  return true
 }
 function tgPlan(g){
- const p=g.player,q=g.tw,w=q.wall,b=q.bossGroups,k=g.ks;
+ const p=g.player,q=g.tw,w=q.wall,b=q.bossGroups,k=g.tk;
  const zone=rooms[twRoom(p)].zone,west=q.beaten[b[7]],east=q.beaten[b[12]];
  if(q.branch!=null){
    const chosen=tgNearest(g,[q.branch]);

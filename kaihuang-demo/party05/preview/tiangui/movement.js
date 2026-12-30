@@ -65,7 +65,7 @@ function tgPathDistance(a,b){
 }
 // 尾王后补组、地图主动选怪共用。直线距离只作下界，已找到更近通路时不再搜索远端。
 function tgNearbyPack(g){
- if(g.ks.sup>=KS_NEED)return null;
+ if(g.tk.sup>=KS_NEED)return null;
  const from=plane(g.player),queue=[];
  for(const i of g.tw.loaded){
    if(!groups[i][3])continue;
@@ -90,10 +90,10 @@ function tgPlan(g){
    const d=tgPathDistance(from,plane(e));
    if(d<best){best=d;boss=e}
  }
- if(!boss||best<340||g.ks.sup>=KS_NEED)return boss;
+ if(!boss||best<340||g.tk.sup>=KS_NEED)return boss;
  const b=q.bossGroups,defeated=Number(q.beaten[b[7]])+Number(q.beaten[b[12]]);
  // 把规划中的顺路镇压作为绕行偏好，到达首领后仍可立即开战。
- const useful=g.ks.sup<[3400,7000,KS_NEED][defeated];
+ const useful=g.tk.sup<[3400,7000,KS_NEED][defeated];
  let score=Infinity,goal=boss;
  const to=plane(boss);
  // 每组仅计算视野内最近一只。绕行后的剩余路程必须更短，不能离开主路回头凑镇压。

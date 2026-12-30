@@ -1289,7 +1289,7 @@ function khRaidLens(g){
   if(g.kind==='field')return g.zone?'world':'';
   if(g.kind==='arena'||g.kind==='bg')return g.kind;
   if(g.kind!=='dungeon')return '';
-  if(g.five&&!g.raid)return g.ks?'ks':'five';
+  if(g.five&&!g.raid)return g.tk?'ks':'five';
   if(!g.raid||g.ks||g.dgId!=='youdu'&&g.dgId!=='tianqing'&&g.dgId!=='night')return '';
   return khSampleMode(g)||'raid';
 }

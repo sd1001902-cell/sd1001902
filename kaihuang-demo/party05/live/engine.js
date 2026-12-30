@@ -1,5 +1,5 @@
 // 05 始终只有一张活动战场。退回主城、切换角色、重复进本前恢复本局覆写的战斗函数。
-// 保持正常副本、团队本、野外、城镇的关卡、经验与掉落逻辑不变。
+// 普通五人本和秘境用同一张图；团队本、野外、城镇的关卡、经验与掉落逻辑不变。
 let khActiveAtlas=null;
 function khAtlas(g){return g&&khActiveAtlas?.game===g?khActiveAtlas:null}
 function khLeaveAtlas(){
@@ -16,18 +16,90 @@ function khEnterAtlas(g){
     a.game=g;a.restore=restore;
     khActiveAtlas=a;
     twBind(g);
+    if(g.tk.lite){
+      // 普通五人本只换三处界面：小地图下面的牌子、顶上一句话、场上的「自动寻路」。
+      twLevelPick(g);
+      const context=twContext;
+      ksHud=khLevelHud;twHint=khLevelHint;
+      twContext=g=>{context(g);khLevelContext(g)}
+    }
   }catch(e){khActiveAtlas=null;restore();throw e}
+}
+// —— 普通五人本的界面 ——
+const khLevelName=(g,b)=>twBossName(g.dgId,b.zone);
+// 下一个该打的首领：前两个不限先后，离得近的在前，都打掉了才是尾王。
+function khLevelNext(g){
+  const [a,b,last]=twLevelBosses(g),left=[a,b].filter(x=>!x.done);
+  if(!left.length)return last.done?null:last;
+  const d=x=>{const [X,Y]=plane(g.player),s=groups[x.i];return Math.hypot(s[1]-X,(s[2]-Y)/KY)};
+  return left.sort((x,y)=>d(x)-d(y))[0]
+}
+function khLevelHud(c,g,m){
+  const k=g.tk;
+  if(!k||!g.tw)return;
+  const x=m.x,y=m.y+m.h+6,w=Math.min(132,LW-SAFE.r-6-x),h=38,all=twLevelBosses(g),n=all.filter(b=>b.done).length;
+  c.save();
+  rr(c,x,y,w,h,5);c.fillStyle='rgba(14,13,12,.84)';c.fill();c.strokeStyle='#4f6f6a';c.lineWidth=1;c.stroke();
+  txt(c,'首领 '+n+'/3',x+7,y+15,'700 12.5px '+FONTS,n===3?'#9de5d0':'#f4d7a1','left',2);
+  all.forEach((b,i)=>{
+    const X=x+w-13-(2-i)*13,Y=y+11;
+    c.beginPath();c.moveTo(X,Y-5);c.lineTo(X+5,Y);c.lineTo(X,Y+5);c.lineTo(X-5,Y);c.closePath();
+    c.fillStyle=b.done?'#2f6b58':'#6b2f26';c.fill();c.strokeStyle=b.done?'#9de5d0':'#ffce75';c.lineWidth=1.1;c.stroke()
+  });
+  const next=khLevelNext(g),fight=g.tw.activeBoss!=null&&all.find(b=>b.i===g.tw.activeBoss);
+  const s=!next?'打通了':(fight?'正在打 ':'下一个 ')+khLevelName(g,fight||next);
+  c.font='600 10.5px '+FONT;
+  txt(c,s,x+7,y+30,c.font,'#cfe3dc','left',2);
+  if(next&&!fight){
+    // 小箭头指着下一个首领的方向，跟小地图同向。
+    const [X,Y]=plane(g.player),q=groups[next.i],a=Math.atan2(q[2]-Y,q[1]-X);
+    c.translate(x+w-13,y+26);c.rotate(a);c.beginPath();c.moveTo(6,0);c.lineTo(-4,4.5);c.lineTo(-1.5,0);c.lineTo(-4,-4.5);c.closePath();c.fillStyle='#ffd98a';c.fill()
+  }
+  c.restore()
+}
+// 第一次进本只走三句话，每句几秒，不挡操作。以后只在该换地方的时候提醒一句。
+const khLevelTeach=['点小地图或地面，小队就走过去','点「自动寻路」去下一处，点怪就开打','切到「全自动」会自己走、自己打'];
+function khLevelHint(c,g){
+  const k=g.tk,q=g.tw;
+  if(HUD.mapBig||FX.banner||g.state!=='play'||!g.player.alive||g.pull)return;
+  let s='';
+  const all=twLevelBosses(g),n=all.filter(b=>b.done).length,here=rooms[q.where]?.zone;
+  if(k.teach&&g.t<18)s=khLevelTeach[Math.min(2,Math.floor(g.t/6))];
+  else if(here===15&&n<2)s='先打掉 '+all.slice(0,2).filter(b=>!b.done).map(b=>khLevelName(g,b)).join(' 和 ')+'，这里才能开打';
+  else if(g.auto&&!g.manual||q.destination||q.aim)return;
+  else if(!k.go&&g.t<12)s='先打 '+khLevelName(g,all[0])+' 和 '+khLevelName(g,all[1])+'，顺序随意';
+  else if(n===2&&here!==15)s='两个首领都打掉了，去打 '+khLevelName(g,all[2]);
+  if(!s)return;
+  c.save();let size=12.5;c.font='600 '+size+'px '+FONTS;
+  // 窄屏上字缩小一号，不压到左边队伍和右边小地图
+  while(size>9.5&&c.measureText(s).width+24>LW-316)c.font='600 '+(size-=.5)+'px '+FONTS;
+  const w=c.measureText(s).width+24,y=40;
+  rr(c,(LW-w)/2,y,w,25,8);c.fillStyle='rgba(16,24,30,.88)';c.fill();
+  txt(c,s,LW/2,y+17,c.font,'#ffedc6','center',2);c.restore()
+}
+function khLevelContext(g){
+  const q=g.tw,a=khAtlas(g),p=g.player;
+  if(!a||g.pull||g.auto&&!g.manual||g.state!=='play'||!p.alive||PEND||HUD.mapBig||q.destination||q.aim)return;
+  HUD.ctxOn={s:'自动寻路',fn(){
+    HUD.ctxOn=null;
+    if(khAtlas(G)!==a||g.pull||g.state!=='play')return;
+    const e=a.plan(g);
+    if(e)a.target(e);else toast('附近没有能打的，点小地图选个地方')
+  }}
 }
 function khAtlasGuide(){
   const g=G,a=khAtlas(g);
   if(!a)return;
   HUD.mapBig=false;khReleaseControls(true);PAUSED=true;
-  const bosses=[7,12,15].map(z=>twBossName(g.dgId,z));
-  const sea=g.dgId==='liubo'&&g.ks.lv>=10?'。金环巡队各给 19% 镇压。打断怒号，头领易伤 5 秒，同组小怪暂缓出招，已亮的预警仍要躲':'';
+  const bosses=[7,12,15].map(z=>twBossName(g.dgId,z)),lite=g.tk.lite;
+  const sea=g.dgId==='liubo'&&g.tk.lv>=10?'。金环巡队各给 19% 镇压。打断怒号，头领易伤 5 秒，同组小怪暂缓出招，已亮的预警仍要躲':'';
   const heads=[7,12,15].map(z=>DUNGEON[g.dgId].stages[TW_BOSS_STAGE[z]].boss),face=i=>'<span>'+cvs('data-mob="'+heads[i]+'"',62,50)+'<b>'+bosses[i]+'</b></span>';
-  KhPlate.page(ksDgN(g.dgId)+' · 秘境路线',{bg:'dg-'+g.dgId,mob:heads[2],cap:g.ks.lv+' 层',seal:'路线'},'<div class="pbWay"><div>'+face(0)+face(1)+'<small>先打，顺序不限</small></div><i>›</i><div>'+face(2)+'<small>最后打</small></div><i>›</i><div><span>'+cvs('data-ui="zone"',44)+'<b>镇压 100%</b></span><small>满了通关</small></div></div>'+
-    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',
-    [{t:'继续探索',big:1,fn(){if(khAtlas(G)!==a)return;uiShow('');PAUSED=false;ACC=0;LAST=performance.now()}}]);
+  const way='<div class="pbWay"><div>'+face(0)+face(1)+'<small>先打，顺序不限</small></div><i>›</i><div>'+face(2)+'<small>最后打</small></div>';
+  const go=[{t:'继续探索',big:1,fn(){if(khAtlas(G)!==a)return;uiShow('');PAUSED=false;ACC=0;LAST=performance.now()}}];
+  if(lite)return KhPlate.page(g.dg.n+' · 怎么走',{bg:'dg-'+g.dgId,mob:heads[2],cap:'五人本',seal:'路线'},way+'</div>'+
+    '<div class="note">点小地图或地面就走过去，点怪就开打。点「自动寻路」去下一处。<br>切到「全自动」会自己走、自己打，推摇杆随时接手。路上的小怪可以绕开。</div>',go);
+  KhPlate.page(ksDgN(g.dgId)+' · 秘境路线',{bg:'dg-'+g.dgId,mob:heads[2],cap:g.ks.lv+' 层',seal:'路线'},way+'<i>›</i><div><span>'+cvs('data-ui="zone"',44)+'<b>镇压 100%</b></span><small>满了通关</small></div></div>'+
+    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',go);
 }
 window.addEventListener('keydown',e=>{
   if(!khSuspended&&!document.hidden&&e.target?.tagName!=='INPUT')khAtlas(G)?.key(e)
@@ -74,6 +146,8 @@ function khAtlasWarm(g){
     a.loading=false;ACC=0;LAST=performance.now()
   },function cancel(){
     if(khAtlas(G)!==a||khOtherSave())return;
+    // 普通本没有镇石，地图没展开就原路退回去。
+    if(g.tk.lite){enterCity();toast('地图暂时无法加载，请检查网络后重新进入');return}
     // 还没有发生战斗，不消耗断线补偿名额。仅恢复这一把预扣的本人镇石。
     const k=g.ks,stone=CH.keystone;
     if(k.pre&&k.own&&!k.go&&stone?.dg===g.dgId&&stone.lv===k.lv-1){

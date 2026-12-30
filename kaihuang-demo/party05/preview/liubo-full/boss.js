@@ -18,7 +18,7 @@ function seaSleep(g){
    mech5Reset(g,e);
    delete e.m5t;
    e.tideN=e.boneN=e.foamN=e.ksKunN=e.ksKunFirst=0;
-   g.ks.kunT=0;
+   g.tk.kunT=0;
    if(e.twHigh)e.twHigh.cast=null;
    for(const p of g.party)rmBuff(p,'slow',e.id)
  }
@@ -91,7 +91,7 @@ function seaRetryTick(g){
  khRegroup()
 }
 ksWipe=function(){
- const g=G,q=g.tw,k=g.ks;
+ const g=G,q=g.tw,k=g.tk;
  PAUSED=true;sfx('lose');
  const text=q.autoRetries>=2&&g.auto?'本趟已自动重整两次。':'';
  const wins=Object.values(q.bossGroups).filter(i=>q.beaten[i]).length;

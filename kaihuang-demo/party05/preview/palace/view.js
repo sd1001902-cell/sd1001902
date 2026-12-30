@@ -28,10 +28,10 @@ twHint=function(c,g){
  if(g.pull||HUD.mapBig||FX.banner||g.state!=='play')return;
  const q=g.tw,z=rooms[q.where].zone,awake=palaceReady(q);
  let msg;
- if(palaceDown(q,15)&&g.ks.sup<KS_NEED)msg='猰貐已伏  ·  还差 '+(100-g.ks.sup/100)+'% 镇压';
+ if(palaceDown(q,15)&&g.tk.sup<KS_NEED)msg='猰貐已伏  ·  还差 '+(100-g.tk.sup/100)+'% 镇压';
  else if(z===15)msg=awake?'点猰貐唤醒  ·  镇压可稍后补齐':'猰貐沉睡中  ·  可自由穿过药坛';
  else if(awake&&!q.aim&&!q.destination)msg='两王已伏  ·  可前往宫心唤醒猰貐';
- else if(g.t<15&&!g.ks.go)msg='蛊雕、九尾狐任选先后  ·  M 查看全宫';
+ else if(g.t<15&&!g.tk.go)msg='蛊雕、九尾狐任选先后  ·  M 查看全宫';
  if(!msg)return;
  const w=Math.min(276,LW-330),y=50;if(w<225)return;
  c.save();rr(c,(LW-w)/2,y-16,w,24,9);c.fillStyle='#102122da';c.fill();
@@ -124,9 +124,9 @@ twMini=function(c,g,big){
  palaceAtlas(c,g,x,y,w,h,true);
  const line=(s,Y,col='#d0dbd3',size=12)=>txt(c,s,rx+4,y+Y,'600 '+size+'px '+FONTS,col,'left',1);
  const small=h<281,dy=small?29:34,top=small?44:54;
- line('镇压  '+g.ks.sup/100+'%',18,'#92ebca',15);
+ line('镇压  '+g.tk.sup/100+'%',18,'#92ebca',15);
  txt(c,'已清 '+palaceCount(q)+' 组',rx+side-5,y+17,'12px '+FONTS,'#c8d7cf','right',1);
- c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.ks.sup/KS_NEED,4);
+ c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.tk.sup/KS_NEED,4);
  for(const [j,z] of palaceBossZones.entries()){
    const down=palaceDown(q,z),lock=z===15&&!palaceReady(q),Y=y+top+j*dy;
    rr(c,rx+1,Y-6,side-4,dy-4,5);c.fillStyle=down?'#1a3932':lock?'#233435':'#39372e';c.fill();
@@ -136,7 +136,7 @@ twMini=function(c,g,big){
  palaceMap.top=y+top-6;palaceMap.dy=dy;
  const b=top+dy*3;
  line('●  驻守',b+12,'#ff958d');txt(c,'●  巡逻',rx+88,y+b+12,'600 12px '+FONTS,'#ffb980','left',1);
- if(h>b+98)line('用时 '+ksMMSS(ksTime(g))+'   倒地 '+g.ks.deaths+' 次',b+37);
+ if(h>b+98)line('用时 '+ksMMSS(ksTime(g))+'   倒地 '+g.tk.deaths+' 次',b+37);
  if(h>b+58)line(palaceDown(q,15)?'清理附近怪群补足镇压':palaceReady(q)?'主动出手唤醒猰貐':'先胜蛊雕、九尾狐',h-27,'#fae9c3');
  line('点地寻路  ·  点怪出手',h-6,'#b0cbc1');c.restore()
 };

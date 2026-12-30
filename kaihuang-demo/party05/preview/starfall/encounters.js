@@ -13,7 +13,7 @@ function tgCanPull(g,e){
 }
 
 ;(()=>{
-  const wild=g=>g?.dgId==='ruins'&&g.ks&&g.tw;
+  const wild=g=>g?.dgId==='ruins'&&g.tk&&g.tw;
   const spawnField=twRealmSpawn,setup=twEncounterSpawn,inside=twIn,kite=twKiteApe,breach=twBreakWall;
   const generate=twGenerate,mob=twMob,tick=twTick,slain=ksKill;
   const pull=engage,damage=dealDmg,blocked=ydPullBlocked,taunt=t2taunt;
@@ -121,10 +121,12 @@ function tgCanPull(g,e){
     q.reached=q.where;q.front=rooms.length-1;q.selectedRoom=null;
     twDropChain(g);twRealmClear(g);leaveBoss(g);
     q.crossing??=9;q.relay??=null;q.branch??=null;
-    q.wall??={...tgWallGeometry(),open:false,fuse:0};
+    // 普通本 8 级就能进，裂墙一开始就是通的，不用先学引怪撞墙。
+    q.wall??={...tgWallGeometry(),open:!!g.tk.lite,broke:-9,fuse:0};
+    if(g.tk.lite)tgWallChanged(g);
     q.wall.pack=groups.findIndex((s,i)=>zoneOf(i)===9&&s.pack===1);
     q.wall.id=0;
-    g.stage.n=rooms[q.where].name;g.ks.wvT=g.stageT;
+    g.stage.n=rooms[q.where].name;g.tk.wvT=g.stageT;
     twPlaceParty(g,q.where);
     for(const [i,s] of groups.entries()){
       const zone=zoneOf(i);
@@ -196,7 +198,7 @@ function tgCanPull(g,e){
     }
   }
   function complete(g,i,regroup=false){
-    const q=g.tw,k=g.ks,zone=zoneOf(i),slot=TW_BOSS_STAGE[zone];
+    const q=g.tw,k=g.tk,zone=zoneOf(i),slot=TW_BOSS_STAGE[zone];
     q.beaten[i]=true;q.skipped[i]=false;q.loaded.delete(i);
     if(zone>=3&&zone<=5&&groups.every((s,j)=>zoneOf(j)!==zone||q.beaten[j])){
       if(q.branch===zone)q.branch=null;
@@ -230,7 +232,7 @@ function tgCanPull(g,e){
   }
   twTick=function(g,dt){
     if(!wild(g))return tick(g,dt);
-    const q=g.tw,k=g.ks;
+    const q=g.tw,k=g.tk;
     if(g.state!=='play'||k.done)return;
     // 首帧先恢复橙装判定，再检查整趟结算。重复重整不会覆盖未消费的击杀。
     if(q.pendingClears){
@@ -256,7 +258,7 @@ function tgCanPull(g,e){
     if(g.units.some(m=>m.team===1&&m.alive&&m.combat))return;
     rest(g);
     // 先打巨像时允许折返补怪。清完最后一组也要等场上其余敌人脱战。
-    if(tgSummitOpen(q)&&q.beaten[q.bossGroups[15]]&&k.sup>=KS_NEED){
+    if(tgSummitOpen(q)&&q.beaten[q.bossGroups[15]]&&twCleared(g)){
       g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g)
     }
   }

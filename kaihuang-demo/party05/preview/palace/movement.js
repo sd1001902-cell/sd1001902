@@ -49,7 +49,7 @@
  jadeBestTarget=function(g,limit=Infinity){
    // 空格点选仍按近处可出手的对象，满镇压也能主动拉怪。
    if(Number.isFinite(limit))return manualTarget(g,limit);
-   const q=g.tw,p=g.player,from=plane(p),reach=jadePullRange(p),need=g.ks.sup<KS_NEED;
+   const q=g.tw,p=g.player,from=plane(p),reach=jadePullRange(p),need=g.tk.sup<KS_NEED;
    const bosses=[],mobs=[];
    for(const pack of q.packs)for(const e of pack){
      if(e.combat||!xiongCanPull(g,e)||q.defer&&q.defer.group===e.twIdx&&q.defer.until>g.t)continue;

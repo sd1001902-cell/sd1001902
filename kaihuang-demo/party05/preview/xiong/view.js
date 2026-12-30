@@ -55,9 +55,9 @@ twHint=function(c,g){
  if(g.pull||HUD.mapBig||FX.banner||g.state!=='play')return;
  const q=g.tw,b=q.bossGroups;
  let msg='';
- if(q.beaten[b[15]]&&g.ks.sup<KS_NEED)msg='九婴已倒  ·  再补 '+Math.ceil((KS_NEED-g.ks.sup)/100)+'% 镇压即可结算';
+ if(q.beaten[b[15]]&&g.tk.sup<KS_NEED)msg='九婴已倒  ·  再补 '+Math.ceil((KS_NEED-g.tk.sup)/100)+'% 镇压即可结算';
  else if(q.beaten[b[12]]&&q.beaten[b[7]])msg='封印已解  ·  九婴可以接战';
- else if(g.t<14&&!g.ks.go)msg=g.auto?'全自动寻怪  ·  点地或摇杆接手':'点地或点怪  ·  切全自动可寻怪';
+ else if(g.t<14&&!g.tk.go)msg=g.auto?'全自动寻怪  ·  点地或摇杆接手':'点地或点怪  ·  切全自动可寻怪';
  if(!msg)return;
  const w=Math.min(310,LW-330),y=53;
  if(w<180)return;
@@ -131,8 +131,8 @@ twMini=function(c,g,big){
  txt(c,'关闭  ×',rx+side-4,y-13,'bold 14px '+FONTS,'#f4e5c2','right',1);
  xiongAtlas(c,g,x,y,w,h,true);
  const line=(s,Y,col='#d0dbd3',size=12)=>txt(c,s,rx+4,y+Y,'600 '+size+'px '+FONTS,col,'left',1);
- line('镇压度   '+Math.floor(g.ks.sup/100)+'%',18,'#92ebca',15);
- c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.ks.sup/KS_NEED,4);
+ line('镇压度   '+Math.floor(g.tk.sup/100)+'%',18,'#92ebca',15);
+ c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.tk.sup/KS_NEED,4);
  const b=q.bossGroups;
  [7,12,15].forEach((z,i)=>{
    const done=q.beaten[b[z]],locked=z===15&&!(q.beaten[b[7]]&&q.beaten[b[12]]);
@@ -143,7 +143,7 @@ twMini=function(c,g,big){
  line('●  你的位置',141,'#9bebe8');
  line('●  驻守怪群',163,'#ff958d');
  line('●  巡逻怪群',185,'#ffb980');
- if(h>277){line('倒地 '+g.ks.deaths+' 次',215);line('用时 '+ksMMSS(ksTime(g)),236)}
+ if(h>277){line('倒地 '+g.tk.deaths+' 次',215);line('用时 '+ksMMSS(ksTime(g)),236)}
  line('轻点地图前往任意地点',h-25,'#fae9c3');
  line('摇杆或方向键随时接手',h-5,'#a6bab7');
  c.restore()

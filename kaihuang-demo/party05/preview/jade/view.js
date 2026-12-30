@@ -18,7 +18,7 @@ twGround=function(c,g){
  c.restore()
 };
 twHint=function(c,g){
- if(g.pull||HUD.mapBig||FX.banner||g.state!=='play'||g.t>16||g.ks.go)return;
+ if(g.pull||HUD.mapBig||FX.banner||g.state!=='play'||g.t>16||g.tk.go)return;
  const msg='点怪出手  ·  退到墙后引怪  ·  M 查看全庭';
  const w=Math.min(286,LW-330),y=52;if(w<235)return;
  c.save();rr(c,(LW-w)/2,y-16,w,24,9);c.fillStyle='#102122cb';c.fill();
@@ -90,14 +90,14 @@ twMini=function(c,g,big){
  txt(c,'关闭  ×',rx+side-4,y-13,'bold 14px '+FONTS,'#f4e5c2','right',1);
  jadeAtlas(c,g,x,y,w,h,true);
  const line=(s,Y,col='#d0dbd3',size=12)=>txt(c,s,rx+4,y+Y,'600 '+size+'px '+FONTS,col,'left',1);
- line('镇压度   '+Math.floor(g.ks.sup/100)+'%',18,'#92ebca',15);
- c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.ks.sup/KS_NEED,4);
+ line('镇压度   '+Math.floor(g.tk.sup/100)+'%',18,'#92ebca',15);
+ c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.tk.sup/KS_NEED,4);
 
  line('清理怪群    '+q.beaten.filter(Boolean).length+' / '+groups.length,57,'#ffe1aa',14);
  line('●  你的位置',83,'#9bebe8');
  line('●  驻守怪群',105,'#ff958d');
  line('●  巡逻怪群',127,'#ffb980');
- if(h>216){line('倒地 '+g.ks.deaths+' 次',151);line('用时 '+ksMMSS(ksTime(g)),172)}
+ if(h>216){line('倒地 '+g.tk.deaths+' 次',151);line('用时 '+ksMMSS(ksTime(g)),172)}
  if(h>262)line('退回墙后可引远程绕行',201,'#e8dba8');
  line('轻点地图前往任意地点',h-25,'#fae9c3');
  line('摇杆或方向键随时接手',h-5,'#a6bab7');
