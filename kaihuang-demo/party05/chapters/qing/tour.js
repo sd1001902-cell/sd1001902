@@ -121,7 +121,8 @@ const QL=(()=>{
    g.pull=true;g.bar=CH.bar;
    g.camp=[g.ql.safe.x,g.ql.safe.y-70];
    mkHero(g,charStats(CH),p.x,p.y,true);g.player.face=0;
-   party(g);spawnField(g);if(!depth)QMates.spawn(g);khMountSync(g,CH);g.ev.length=0;
+   party(g);for(const u of g.party)soak(g,u);
+   spawnField(g);if(!depth)QMates.spawn(g);khMountSync(g,CH);g.ev.length=0;
    SCENE.kind='room';SCENE.key='qinglan';SCENE.props=[];SCENE.g={};SCENE.tint=null;
    SCENE.lim=depth?QDeep.lim:{x0:-QW/2,x1:QW/2,y0:-QH/2,y1:QH/2};
    CAM.x=p.x;CAM.y=p.y-16;VIEW.z=.85;HUD.joyTip=0;HUD.mapBig=false;
@@ -168,6 +169,16 @@ const QL=(()=>{
    const s=restore(CH);
    return jump(s.id,Number.isFinite(s.x)&&Number.isFinite(s.y)?{x:s.x,y:s.y}:null,true)
  }
+ // 深水和水下骑不了。入水、上岸各留一点缓冲，沿着岸边走不会一闪一闪。
+ function soak(g,u){
+   const deep=g.ql.sub||QGeo.water(u.x,u.y)===2;
+   if(u.qfloat===undefined||g.ql.sub){u.qfloat=deep;u.qsoak=0;return}
+   if(deep===u.qfloat){u.qsoak=0;return}
+   u.qsoak=(u.qsoak||0)+TICK;
+   if(u.qsoak>=(deep?.12:.4)){u.qfloat=deep;u.qsoak=0}
+ }
+ // 同伴跟着主角上马、一样快，这样跟得上。
+ const mateRide=(g,u)=>!!g.khRide&&!u.qfloat&&!g.player.qfloat;
  function clip(g,u){
    if(!Number.isFinite(u.px)||!Number.isFinite(u.py))return;
    if(!Number.isFinite(u.x)||!Number.isFinite(u.y)){u.x=u.px;u.y=u.py;return}
@@ -249,10 +260,11 @@ const QL=(()=>{
     q.old={x:p.x,y:p.y};q.lastCheck=g.t
    }
    if(!q.road?.length){cancel();return}
-   const aim=q.road[0],dd=near(p,aim);
+   // 骑着一步能迈八九个单位，快到时收一收步子，不会越过拐点来回找
+   const aim=q.road[0],dd=near(p,aim),pace=Math.min(1,dd/Math.max(1,p.spd*khRideSpeed(g,p)*TICK));
    if(!dd){q.road.shift();return}
    if(q.road.length===1&&q.stepOff&&dd<q.stepOff&&QGeo.clear(p.x,p.y,aim.x,aim.y,q.sub)){p.mx=p.my=0;return arrive()}
-   p.mx=(aim.x-p.x)/dd;p.my=(aim.y-p.y)/dd;p.chase=null
+   p.mx=(aim.x-p.x)/dd*pace;p.my=(aim.y-p.y)/dd*pace;p.chase=null
  }
  // 走到了。带着后话的接着做，自己点的地方报一声。
  function arrive(){
@@ -275,6 +287,7 @@ const QL=(()=>{
  }
  function tick(g){
    state.clock+=TICK;
+   for(const u of g.party)soak(g,u);
    if(g.ql.sub)QTide.tick(g);
    QPosts.tick(g);
    const p=g.player,q=g.ql;
@@ -392,5 +405,5 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateName:k=>heroNames[k]}
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateRide,mateName:k=>heroNames[k]}
 })();
