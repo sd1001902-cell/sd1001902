@@ -68,15 +68,6 @@ module.exports = function retire(src) {
   change(/if\(QBY\[id\]\.obj\.k==='relic'\)/,'if(khPastNeeds[id]<0)');
   change(/for\(const \[id,q\] of Object\.entries\(ch\.q\)\)\{/,s=>
     "if(ch.khPastDue!==undefined)need(obj(ch.khPastDue)&&Object.entries(ch.khPastDue).every(([id,v])=>own(khPastNeeds,id)&&v===1),'已达标记录损坏');\n"+s);
-  // 仅当玩家在新版南境亲自完成对应情节后，兑现原有的待领资格。
-  // 已付款标记优先，旧奖与本次阶段奖不会同时发。首通仍在遗迹入口领。
-  change(/      else if\(ch\.q\[id\]&&qState\(ch,QBY\[id\]\)==='ready'\)\{[\s\S]*?      delete ch\.q\[id\];ch\.qd\[id\]=1/,
-   "      else if(ch.khPastDue?.[id]===1){\n"+
-   "        const r=khPastGifts[id],item=r.q5?'b_q5_'+CLS[ch.cls].wt:r.trk|| (r.slot?greenFor(ch.cls,r.slot,r.t):'');\n"+
-   "        paid=true;book.main+=r.xp||0;award(r.xp||0,r.gold||0,item,r.pot||0,'南境补给');\n"+
-   "      }\n      if(ch.khPastDue)delete ch.khPastDue[id];ch.qd[id]=1;");
-  change(/s\.firstBoss\|\|ch\.dg\?\.golem/g,"s.firstBoss||ch.dg?.golem||ch.khPastDue?.q12===1",1);
-  change(/delete ch\.q\.q12;ch\.qd\.q12=1;/,'if(ch.khPastDue)delete ch.khPastDue.q12;ch.qd.q12=1;');
   // 不再提供旧图的 HUD、目标、采集点、自动战斗筛选与交接按钮。
   change(/^HUD\.track = qTrack\(CH, ZONE\.id\);[\s\S]*?^const rq = act\.find[^\n]+/m,
     "HUD.track=[];HUD.mark=null;G.relics=null;");
@@ -90,7 +81,7 @@ module.exports = function retire(src) {
   change(/out\.q = qOnKill\(ch, e\.mob\);/,'out.q = [];');
   change(/^function qPic\(Q, w, h\)[\s\S]*?(?=^function buildMenu\(\))/m);
   change(/^const act = Object\.keys\(CH\.q\)[\s\S]*?(?=^\} else \{)/m,
-    "h='<div class=\"qcs scroll\"><p>回到野外后，打开行记查看当前地区的任务。</p></div>';\n");
+    "h='<div class=\"qcs scroll\"><p>回到野外后，打开任务页查看要做的事。</p></div>';\n");
   change(/Q_SEL = '', /);
   change(/^for \(const b of B\.querySelectorAll\('\.qc'\)\) b\.onclick[^\n]+/m);
   change(/qs = vend \? \[\] : qAt\(CH, n\.id\), seal = CH\.fac === 'seal', /);
@@ -101,9 +92,9 @@ module.exports = function retire(src) {
   change(/const q = G\.dgId === 'ruins' && CH\.q\.q12 && CH\.q\.q12\.n >= 1; /);
   change(/ \+ \(q \? '<div class="note ok">任务「看守者」[^']+' : ''\)/);
   change(/\['mark', '任务', '找头上有「！」的人', '[^']+'\]/,
-    "['mark','行记','点任务文字寻路','前往目标附近，点下方的交互按钮。可在行记中查看进度和支线。']");
+    "['mark','任务','点任务文字带路','头顶有「！」的人发任务。点右上角的任务自动带路，靠近后点下方的按键。']");
   change(/^const quests=QUEST\.filter\([^\n]+/m,
-    "const quests=[];if(id.startsWith('b_q5_'))quests.push('南境主线');");
+    "const quests=[];if(id.startsWith('b_q5_'))quests.push('落星驿任务');");
   // 不再引导到旧营地。保留地图等级表和副本入口数据供挑战、职业和掉落系统使用。
   change(/^function zoneNote\(ch\) \{[\s\S]*?^return null;\n\}/m,
     "function zoneNote(ch){const area={10:'青岚泽',20:'幽都山',30:'涿鹿之野'}[ch.lv];return area?['世界地图已开放「'+area+'」','#7fe08a']:ch.lv>=LV_CAP?['已达满级，可回城挑战副本。','#ffd766']:null}");

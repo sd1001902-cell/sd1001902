@@ -8,7 +8,7 @@ module.exports=function chapters(html){
  function hook(k,v){once(k,k+'\n'+v+'\n')}
  const after=hook,before=(k,v)=>once(k,v+'\n'+k);
  const boot="if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);";
-const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','skirmish','basin8','guard8','wind8','riverRoad','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','city-art','nativeRender','nativeUI'];
+const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','folk','posts','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','city-art','nativeRender','nativeUI'];
 const modules=names.map(n=>read('south/'+n+'.js')).join('\n');
 const preview=Object.fromEntries(['bell','sun','pine','peach','waste'].map(z=>[z,'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'preview',z+'.webp')).toString('base64')]));
 const posts=['core','art','book-south','book-qing','book-youshan','book-zhuolu'].map(n=>read('posts/'+n+'.js')).join('\n;\n');

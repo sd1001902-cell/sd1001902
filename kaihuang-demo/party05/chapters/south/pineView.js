@@ -96,16 +96,8 @@ const PineView=(()=>{
     cache.delete(a.key);tileCache.delete(a.key)
    }
  }
- const wheelState=new WeakMap();
  function wheel(c,d){
-    const t=d.t, stage=d.state.story.i;
-    let run=wheelState.get(d);
-    if(!run){run={stage,release:stage>2?t-3:null};wheelState.set(d,run)}
-    if(run.stage<=2&&stage>2)run.release=t;
-    run.stage=stage;
-    const progress=Math.min(1,Math.max(0,(t-(run.release??t))/2.6));
-    const angle=stage<=2?.018*Math.sin(4*t):stage<20?Math.PI*progress*(2-progress):t*.57;
-    const active=stage>=20||(stage>2&&progress<1);
+    const t=d.t,angle=t*.57;
     // 水车面朝右前方，沿斜轴旋转。叶片分别经过水线，飞溅朝下游。
     c.save();c.translate(683.6,460.6);c.scale(.68,1);
     const ring=(r,a,w)=>{c.beginPath();c.arc(0,0,r,0,PI2);c.strokeStyle=a;c.lineWidth=w;c.stroke()};
@@ -122,13 +114,7 @@ const PineView=(()=>{
     }
     ring(26,'#bd753d',2.3);ring(28,'#623324',.85);ring(27,'#fdcb79',.65);
     dot(0,0,8,'#986036');ring(7.5,'#edb85e',1.1);dot(0,0,4.8,'#322423');dot(-1,-1,2.7,'#c99b55');c.restore();
-    if(stage<=2&&d.ch.fac==='seal'){
-      c.save();c.translate(683.6,460.6);
-      pulse(c,0,0,11+Math.sin(t*3)*2,'#43e5ffeb');
-      c.beginPath();c.moveTo(0,-5.1);c.lineTo(3.1,0);c.lineTo(0,4.6);c.lineTo(-3.1,0);c.closePath();
-      c.fillStyle='#57deef';c.fill();c.strokeStyle='#e4ffff';c.lineWidth=.9;c.stroke();c.restore()
-    }
-    for(let k=0;k<(active?15:3);k++){
+    for(let k=0;k<15;k++){
       let r=(t*1.25+k*.178)%1;
       c.fillStyle='rgba(219,255,255,'+(1-r)*.95+')';c.beginPath();c.arc(695+Math.sin(k*13)*4+r*(6+k),495-10*Math.sin(Math.PI*r)+r*8,.8+.42*Math.cos(k),0,PI2);c.fill()
     }
@@ -171,7 +157,7 @@ const PineView=(()=>{
     if(zone!=='pine'){
       if(zone==='waste'){MeteorSurface.draw(c,d,x,y,w,h,pic);ash(c,d,x,y,w,h)}
       c.save();c.lineCap='round';c.strokeStyle=zone==='waste'?'#cbdae1':regional?'#d3ebeb':'#d3fffa';
-      for(const {ax,pts,ford}of P.waters)if(!ford||zone!=='waste'||d.state.story.i>=20)for(let i=1;i<pts.length;i++){
+      for(const {ax,pts}of P.waters)for(let i=1;i<pts.length;i++){
         const [l,a,r,gap]=pts[i-1],[u,b,s]=pts[i];
         if(gap||(ax?x>u+5||x+w<l-5:y>u+5||y+h<l-5))continue;
         const n=Math.ceil((u-l)/(d.weak?7:3));
@@ -303,7 +289,7 @@ const PineView=(()=>{
     }
  }
  function wade(c,d,a){
-    if(zone==='waste'&&d.state.story.i<20||!P.shallow(a.x,a.y)||a===d.p&&d.ride)return;
+    if(!P.shallow(a.x,a.y)||a===d.p&&d.ride)return;
     const t=d.t,s=a.moving,amp=s?1:.45;
     c.save();c.translate(a.x,a.y);c.lineCap='round';
     c.fillStyle=zone==='waste'?'#a2b7bf55':'#76ddd858';c.beginPath();c.ellipse(0,-.5,8.5,2.4,0,0,PI2);c.fill();

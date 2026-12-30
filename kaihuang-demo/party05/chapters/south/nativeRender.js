@@ -43,7 +43,7 @@ const PineRender=(()=>{
       PineView.land(c,x,y,w,h);PineView.runWater(c,d,x,y,w,h);
       PineView.objects(c,d,f,x,y,w,h,a.props)
     }
-    const q=d.q||d.story.info();
+    const q=d.q||d.quest.info();
     const aim=dGoal(d,q?.zone,q?.at);
     if(!d.weak&&!waste&&!hollow){
       for(let i=0;i<34;i++){
@@ -59,17 +59,16 @@ const PineRender=(()=>{
     }
     if(aim&&!f.battle)DArt.oval(c,aim.x,aim.y,9+Math.sin(d.t*4),4.5,'#fbce5a38','#fff39f',1);
     if(d.events){c.save();d.events.draw(c);c.restore()}
-    d.story.draw(c);
+    d.quest.draw(c);
     if(waste)HollowScene.well(c,d);
-    if(d.gate8&&q.gate8&&d.zone==='waste'){c.save();d.gate8.draw(c);c.restore()}
-    if(d.wind){c.save();d.wind.draw(c);c.restore()}
-    c.restore()
+    c.restore();
+    if(!hollow)d.quest.ground(c)
   }
-  function resident(d,n,show,lead){
+  function resident(d,n,show){
     const side=n.station||n.moving?n.face:d.p.x>n.x?1:-1;
     d.nativeArt.people.push({
       x:n.x*d.K,y:n.y*d.KY,face:side<0?PI:0,ph:n.x*.02,
-      station:n.station?n.name:'',post:n.station?n:null,n:show&&!n.station?n.name:'',mark:show&&lead?'!':'',
+      station:n.station?n.name:'',post:n.station?n:null,n:show&&!n.station?n.name:'',mark:'',
       L:mkLook(n.cls,n.race,FAC.star.races.includes(n.race)?'star':'seal',0),pineWalk:!!n.moving
     })
   }
@@ -165,6 +164,7 @@ const PineRender=(()=>{
     const pct=PineView.percent();
     if(pct<100)txt(c,(navigator.onLine===false?'离线简图':'场景载入 '+pct+'%'),LW/2,SAFE.t+16,'600 12px '+FONT,'#ffedb8','center',3);
     const t=d.t;
+    if(d.zone!=='hollow')d.quest.marks(c);
     // 同一侧按脚底弧线对齐姓名。与地图、触摸都使用同一组接待坐标。
     if(!a.battle)for(const n of a.people){
       if(!n.station)continue;

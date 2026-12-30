@@ -1,0 +1,148 @@
+'use strict';
+// node tests/posts-south.cjs [index.html] [seal|star|old|map|all] [职业]
+// 第一章据点任务，不开画面跑完全程：建角色 → 接 → 打 → 采 → 交 → 换据点 → 到遗迹门前。再测旧档进图对号入座。
+// 真战斗时钟、真寻路、真掉落。窗口一律点大按钮，相当于玩家只点任务栏。
+const {run}=require('./posts-lib.cjs')(process.argv[2]);
+const what=process.argv[3]||'all',cls=process.argv[4]||'warrior';
+/* 坐标核对：人、怪窝、采集点、精英都要走得到、看得见、不挤在一起。 */
+function map(){
+  const seen=new Set(),rows=[];
+  for(const fac of ['seal','star']){
+    const ch=newChar(fac,FAC[fac].races[0],'warrior','甲');
+    for(const P of KhPosts.chain('south',ch)){
+      if(seen.has(P.id))continue;seen.add(P.id);
+      const z=P.zone,T=SouthLayouts.get(z,DT.maps[z].points),at=a=>Array.isArray(a)?{x:a[0],y:a[1]}:at(SouthPlaces[z][a]);
+      const npc=at(P.npc.at);
+      const ok=(p,why,pad)=>{
+        assert(DT.free(z,p.x,p.y),why+' 站不住 '+p.x+','+p.y);
+        assert(!T.wet(p.x,p.y,4),why+' 在水里 '+p.x+','+p.y);
+        assert(!T.objects.some(o=>Math.abs(o.x-p.x)<o.w*.5+pad&&p.y<o.y+6&&p.y>o.y-o.h-2),why+' 被景物挡住 '+p.x+','+p.y);
+        assert(DT.path(z,npc,p).length,why+' 走不到 '+p.x+','+p.y)
+      };
+      ok(npc,P.name+' '+P.npc.name,0);ok({x:npc.x,y:npc.y+15},P.name+' 说话的位置',0);
+      for(const j of P.waves.flatMap(w=>w.jobs)){
+        if(j.k==='kill'){
+          assert(j.packs.length>=6&&j.packs.length<=9,j.id+' 怪窝要 6–9 只');
+          assert(j.lv<=P.lv[1]+2,j.id+' 等级太高');
+          for(const q of j.packs)ok(at(q),j.id,4);
+          const gap=Math.min(...j.packs.flatMap((a,i)=>j.packs.slice(i+1).map(b=>Math.hypot(a[0]-b[0],a[1]-b[1]))));
+          const near=Math.min(...j.packs.map(q=>dDist(at(q),npc)));
+          assert(gap>=25&&near>=95,j.id+' 太挤或离人太近 '+gap+' '+near);
+          rows.push([P.name,j.t,j.packs.length+' 只','间距 '+Math.round(gap),'离人 '+Math.round(near)])
+        }
+        if(j.k==='pick'){assert(j.spots.length>j.n,j.id+' 采集点不够');for(const q of j.spots)ok(at(q),j.id,2)}
+        if(j.k==='boss'||j.k==='look')ok(at(j.at),j.id,4)
+      }
+    }
+  }
+  return rows
+}
+/* 全程。mode 2 全自动，走到怪跟前自己打。 */
+async function chapter({fac,cls,seed}){
+  let frame=0;const clock=()=>Math.round(frame*TICK);
+  Date.now=()=>1798500000000+Math.round(frame*TICK*1000);Math.random=MRND=mkRng(seed);
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  localStorage.setItem('kh_party05_tut_field','1');
+  const ch=newChar(fac,FAC[fac].races[0],cls,'初行');
+  assert(addChar(ch));
+  South.enter(fac==='seal'?'pine':'peach');khSetMode(2);
+  const H=()=>KhPosts.here(),log=[],feet=[],talks=[];
+  popup=(title,body,btns)=>{
+    const text=String(body).replace(/<[^>]+>/g,' ');
+    assert(btns.some(b=>b.big),'没有大按钮 '+title);
+    assert(!/undefined|NaN/.test(text),'窗口里有坏字 '+text);
+    talks.push(title+'｜'+btns.map(b=>b.t).join('/'));
+    (btns.find(b=>b.big)||btns[0]).fn()
+  };
+  const first=G.pine,npc=first.quest.sites()[0];
+  assert(dDist(first.p,npc)<110,'出生点离 '+npc.n+' 太远 '+dDist(first.p,npc));
+  assert.equal(KhPosts.view('south',ch).phase,'offer');
+  assert.equal(first.quest.info().hint,'拖动左侧摇杆，靠近'+npc.n);
+  const improve=()=>{
+    for(const j of botTrees(ch.cls,ch.cls==='warrior'?1:0))for(const t of TREE[ch.cls][j].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+    if(ch.lv>=6&&!khSpec(ch))khMainSet(ch,ch.cls==='warrior'?1:0);
+    equipBest(ch);if(ch.bag.length>10)sellJunk(ch);
+    eachSkillBar(ch,lvLearn);G.pine.fight.stats()
+  };
+  let key='',since=0,stand=0,downs=0,done=false,at='',from={};
+  for(;frame<3*3600/TICK&&!done;frame++){
+    const d=G.pine,v=KhPosts.view('south',ch);
+    if(v.post&&v.post.id!==at){
+      if(at)log.push({据点:from.n,秒:clock()-from.s,进:from.lv,出:ch.lv+'+'+Math.round(ch.xp/xpNeed(ch.lv)*100)+'%',打怪:ch.kills-from.k,倒下:downs-from.d});
+      at=v.post.id;from={n:v.post.name,s:clock(),lv:ch.lv+'+'+Math.round(ch.xp/xpNeed(ch.lv)*100)+'%',k:ch.kills,d:downs}
+    }
+    if(frame%15===0){
+      const now=[at,v.phase,v.jobs.map(j=>j.have).join(',')].join('/');
+      if(now!==key){key=now;since=clock()}
+      const busy=d.fight.battle?.()??d.fight.info().battle;
+      if(!busy&&frame%90===0&&G.player.alive)improve();
+      stand=d.trip||busy||d.p.moving||!G.player.alive?0:stand+15*TICK;
+      if(G.player.alive&&!d.trip&&!busy){
+        if(v.phase==='offer'||v.phase==='turnin'||v.at?.k==='dungeon'||stand>6){H().go();stand=0}
+      }
+      if(v.phase==='work'&&v.at.k==='dungeon'&&d.controls().some(a=>a.id==='ruins'))done=true;
+      if(clock()-since>150)throw Error('卡住 '+JSON.stringify([key,d.zone,Math.round(d.p.x),Math.round(d.p.y),d.quest.target()?.at,ch.lv,G.player.hp,d.trip?.zone,busy,G.auto,SCREEN,d.quest.lines()]));
+      if(!G.auto)khSetMode(2);
+      const n=HUD.track;if(!n.length||n.some(r=>/undefined|NaN/.test(r.txt)))throw Error('任务栏坏了 '+JSON.stringify(n))
+    }
+    const g=G;NOW+=TICK;tickG(g);
+    for(const e of g.ev)if(e.k==='die'&&e.u===g.player.id){downs++;feet.push(at+' '+ch.lv+' 级被'+(g.pine?.fight.killer()?.name||'')+'打倒')}
+    metaEvents();drainEvents(g);g.ev.length=0;
+    if(!(g.tick%6))slowTick();
+    if(g.pine?.pendingExit)PineField.finishRoute(g.pine);
+    if(frame%120===0){for(let j=0;j<6;j++)await Promise.resolve();assert(!KH_FAULT.open)}
+  }
+  assert(done,'没走到遗迹门前');
+  assert(KhPosts.check(ch.posts));
+  assert.equal(khCheckImport(JSON.parse(khSerialize(SAVE)))&&1,1);
+  return {rows:log,秒:clock(),等级:ch.lv+'+'+Math.round(ch.xp/xpNeed(ch.lv)*100)+'%',杀怪:ch.kills,倒下:feet,窗口:talks.length}
+}
+/* 旧档：按等级对到据点，等级金币装备不动，没领的旧奖励补一次，再进不重发。 */
+function old(){
+  boot();SND_ON=false;
+  const out=[];
+  popup=()=>{};
+  for(const [i,lv,zone,want,due,story] of [
+    [3,2,'pine','pine',{},{}],
+    [9,5,'waste','river',{q5:1},{kills:{wolf:5,juru:3,boar:1}}],
+    [15,8,'waste','arch',{q10:1,q11:1},{steps:{millHunt:1},kills:{wolf:9,robber:9}}],
+    [21,10,'waste','',{q12:1},{firstBoss:1}],
+    [12,6,'waste','river',{},{track:'tools',steps:{tools:2}}]
+  ]){
+    const ch=newChar('seal','human','warrior','旧'+i);
+    Object.assign(ch,{lv,xp:Math.round(xpNeed(lv)*.3),gold:500,pot:3});ch.khPastDue={...due};
+    const y=zone==='pine'?[600,560]:[1000,1300],p=DT.snap(zone,...y);
+    ch.southV1={story:{i,part:0,book8:{main:9,side:0,wild:0,events:0,fieldKills:0},visits:{pine:1},tips:{},...story},mode:1,seconds:900,visits:{},pins:{},notes:[],zone,x:p.x,y:p.y,hp:50,mapVersion:7};
+    if(i>=12)ch.southV1.hollow={seen:1,basket:1,hunts:1};
+    const eq=JSON.stringify(ch.eq);
+    assert(addChar(ch));CH=ch;South.enter();
+    const d=G.pine;
+    assert.equal(d.zone,zone);assert(dDist(d.p,p)<1,'站的位置变了');
+    assert.equal(JSON.stringify(ch.eq),eq,'装备被动了');
+    assert(ch.lv>=lv&&ch.gold>=500);
+    for(const id of Object.keys(due))assert.equal(ch.qd[id],1,id+' 没补发');
+    assert(!ch.khPastDue);
+    const v=KhPosts.view('south',ch);
+    assert.equal(v.post?.id||'',ch.lv===lv?want:v.post?.id||'','对错据点 '+i);
+    const gold=ch.gold,xp=ch.xp,bag=ch.bag.length+(ch.khStash?.length||0),note=ch.khReturnNote;
+    if(Object.keys(due).length)assert(gold>500&&note,'没有补发 '+i);else if(i!==9)assert.equal(gold,500);
+    if(due.q12)assert(bag>=1&&gold>=800,'首胜礼没补');
+    if(i>=12)assert.equal(ch.southV1.hollow.basket,1);
+    South.leave();G=null;South.enter();
+    assert.deepEqual([ch.gold,ch.xp,ch.bag.length+(ch.khStash?.length||0)],[gold,xp,bag],'重进又发了一遍');
+    assert(KhPosts.check(ch.posts));khCheckImport(JSON.parse(khSerialize(SAVE)));
+    out.push('旧进度 '+i+' '+lv+' 级 → '+(v.post?.name||v.end.t)+(note?'　'+note:'')+(ch.lv>lv?'　升到 '+ch.lv:''));
+    South.leave();G=null
+  }
+  return out
+}
+(async()=>{
+  if(what==='all'||what==='map')console.table(run(map));
+  if(what==='all'||what==='old')console.log(run(old).join('\n'));
+  for(const fac of ['seal','star'])if(what==='all'||what===fac){
+    const r=await run(chapter,{fac,cls,seed:+(process.argv[5]||5019)});
+    console.log(fac,cls,'全程 '+r.秒+' 秒　到门前 '+r.等级+' 级　打怪 '+r.杀怪+'　窗口 '+r.窗口);console.table(r.rows);
+    if(r.倒下.length)console.log('倒下：'+r.倒下.join('，'))
+  }
+  console.log('通过')
+})().catch(e=>{console.error(e.stack);process.exitCode=1});

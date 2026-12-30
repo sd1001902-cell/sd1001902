@@ -15,9 +15,8 @@ module.exports=({once,before,after})=>{
     'if(G.kind==="field"){sfx("open");return Journey.localMap()}');
   before("if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot()", 'if(G.pine?.ui?.taskTap(p))return;');
   before('if (KEYS[k]) return; KEYS[k] = 1;', 'if(G?.pine?.ui?.key(k)){e.preventDefault();return}');
-  before("['mark', '任务', '找头上有「！」的人'", "G?.pine ? ['mark','任务','点小地图下方的目标','点右上角任务文字自动带路，拖动左侧即可接手。靠近后点屏幕下方的交互按钮。在菜单的任务页可查看行记、地图或邀请冒险者。'] : ");
-  // 区域图的手势由 RegionAtlas 管理。南境行记和冒险者仍从任务页打开。
-  // 任务页复用原版任务卡和底栏，选中后由本地任务线执行追踪。
+  before("['mark', '任务', '找头上有「！」的人'", "G?.pine ? ['mark','任务','点小地图下方的任务','头顶有「！」的人发任务，「？」是可以交了。点右上角任务自动带路，拖动左侧即可接手。'] : ");
+  // 区域图的手势由 RegionAtlas 管理。任务页是四章共用的据点页，下面一排放路边小事、下井和同伴。
   before("} else if (MENU_TAB === 'quest') {",
     "} else if (MENU_TAB === 'quest' && G?.ql) {h=QL.questHTML();} else if (MENU_TAB === 'quest' && G?.pine) {h=G.pine.ui.questHTML();");
   after("on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit);",
