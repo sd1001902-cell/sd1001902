@@ -1,6 +1,7 @@
 // 蓝渊里的回流围着海床石纹打转。战斗时让出整片水面给潮墙和潮印。
 function liuboUndertow(c,g,x0,y0,x1,y1){
  const [x,y]=seaSites.kun;
+ if(g.tk?.lite&&(FX.low||khSamplePerf.step>=2))return;
  if(g.pull||x+202<x0||x-202>x1||y+135<y0||y-135>y1)return;
  c.save();
  liuboWetClip(c,x0,y0,x1,y1,g.t,-XIONG_SWIM);

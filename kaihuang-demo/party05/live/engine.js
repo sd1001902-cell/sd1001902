@@ -154,9 +154,9 @@ function khAtlasTiles(sources){
 function khAtlasWarm(g){
   const a=khAtlas(g);
   if(!a?.load)return;
-  a.loading=true;
+  a.loading=true;a.since=NOW;
   let timeout;
-  const stop=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('首屏加载超时')),30000)});
+  const stop=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('首屏加载超时')),g.tk.lite?90000:30000)});
   Promise.race([a.load(),stop]).then(()=>{
     if(khAtlas(G)!==a)return;
     a.loading=false;ACC=0;LAST=performance.now()
@@ -190,5 +190,7 @@ function khAtlasWait(g){
   CX.save();
   CX.fillStyle='#13242b';CX.fillRect(0,0,LW,LH);
   txt(CX,ksDgN(g.dgId)+'  ·  正在展开地图',LW/2,LH/2,'bold 19px '+FONTS,'#efe2b8','center',2);
+  // 新手第一次进本要下几兆的图，网慢时说一声，别让人以为卡住了
+  if(g.tk.lite&&NOW-a.since>4)txt(CX,'第一次来要下载几兆的地图，存好以后再来就快了',LW/2,LH/2+26,'13px '+FONTS,'#a9c0bf','center',2);
   CX.restore();ACC=0;return true
 }

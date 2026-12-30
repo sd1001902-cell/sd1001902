@@ -12,6 +12,7 @@ function check(){
     for(const id of [khOrangeId(cls,ti),khOrangeComId(cls)]){CH.eq[ITEM[id].slot]=id;CH.khOrT[id]=2}
     SAVE.chars=[CH];SAVE.cur=0;
     G=newDungeon(charStats(CH),'ruins',991,{});G.bar=CH.bar;
+    khLeaveAtlas();G.tw=G.tk=null;Object.assign(SCENE,{kind:'five',key:'',g:{},props:[],lim:{x0:-2000,x1:2000,y0:-2000,y1:2000}});      // 只看特效，不要地形
     G.tw=null;      // 五人本换了长图，会把木桩拉回路上、拉出镜头。这里只要一块空地
     const p=G.player;G.units=[p];G.party=[p];G.auto=false;
     p.x=p.px=-100;p.y=p.py=30;p.face=0;

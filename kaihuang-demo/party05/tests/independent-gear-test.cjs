@@ -53,6 +53,7 @@ function check(){
     // 各副本原生小怪，同一发非暴击炎弹，仅测初段。
     const t=g.units.find(e=>e.team===1&&e.kind==='mob'&&e.alive);
     g.rnd=()=>.9999;t.combat=true;p.target=t.id;
+    if(!g.raid){p.x=p.px=t.x+40;p.y=p.py=t.y}      // 五人本隔墙打不到，站到跟前再出手
     doSkill(g,p,'m_bolt',t);
     const hit=khProjectileDamage(g,p,t,g.proj.find(a=>a.s===p.id));
     assert(hit>0);(id==='youdu'?oldHits:hits).push(hit);
