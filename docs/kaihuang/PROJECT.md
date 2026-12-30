@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`8724f6da`](https://github.com/sd1001902-cell/sd1001902/commit/8724f6dae0f3bfcacd69d2dac3e19901946f4553)。05 入口最近改动 [`8724f6da`](https://github.com/sd1001902-cell/sd1001902/commit/8724f6dae0f3bfcacd69d2dac3e19901946f4553)，文件哈希 `5e293c88e65ba78dbe7d3f9789e6b848771aeb42`。
+最近游戏提交 2026-12-30 · [`70f8a238`](https://github.com/sd1001902-cell/sd1001902/commit/70f8a238ac09d5da3aabf56185da0c9da88d4d03)。05 入口最近改动 [`70f8a238`](https://github.com/sd1001902-cell/sd1001902/commit/70f8a238ac09d5da3aabf56185da0c9da88d4d03)，文件哈希 `037d801f51d0aace05ed6288c51349009aeb901d`。
 
-05 源码共 700 个文件（含图片），按目录列出数量。
+05 源码共 707 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 51](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 46](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 52](../../kaihuang-demo/party05/src/economy/) · [gear · 17](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 47](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 仅松风村圆形预警与前景树相交时暂淡，重采撤回同源旧提示，流波潮印移到姓名与头标后单次绘制。无存档或数值变化。
+本次设计记录 · 单件记录贯穿背包、穿戴、市场和存档，主城与副本可修理，保留原收益及 5% 费率。兼容封版旧档。
 <!-- /kh:auto -->
 
 ## 装备精简版 · 05
