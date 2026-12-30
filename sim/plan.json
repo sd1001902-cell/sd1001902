@@ -1,5 +1,5 @@
 {
-"title": "全面测试 raidmap-z1,raid-nq7",
+"title": "全面测试 ui1-k1,asset-w3,raid-cq18",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,1016 +8,238 @@
 },
 "tasks": [
 {
-"name": "raidmap-z1__edge_a",
+"name": "ui1-k1__c_city",
 "kind": "py",
-"file": "raidmap-z1/late.py",
+"file": "ui1-k1/crawl.py",
 "args": [
-"edge",
-"nt_gargoyle,nt_wolf,nt_count"
+"city",
+"old",
+"844",
+"390",
+"1"
 ],
-"sec": 110,
-"ver": "n",
+"sec": 90,
 "env": {
-"KH_JOB": "raidmap-z1"
-}
+"KH_LIM": "200",
+"KH_JOB": "ui1-k1"
 },
-{
-"name": "raidmap-z1__edge_b",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"edge",
-"nt_witch,nt_siren,nt_king"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__edge_c",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"edge",
-"t_fei,tq_xiqu,tq_gonggong"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__dragon",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"dragon"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__clear_tq",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"clear",
-"tianqing"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__low_night",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"low",
-"night"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__low_tq",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"low",
-"tianqing"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__re_night",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"resume",
-"night"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__re_tq",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"resume",
-"tianqing"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raidmap-z1__re_yd",
-"kind": "py",
-"file": "raidmap-z1/late.py",
-"args": [
-"resume",
-"youdu"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z1"
-}
-},
-{
-"name": "raid-nq7__t_36",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-nq7_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-3,
-4
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.烈日",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "hunter",
-"ti": 1,
-"n": [
-2,
-3
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.砧台",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 1,
-"n": [
-1,
-2
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nbase",
-"cup": 1,
-"kb": 1,
-"tx": 1
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "rogue",
-"ti": 1,
-"n": [
-1,
-2
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nbase",
-"cup": 1,
-"kb": 1,
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.守镜心",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "paladin",
-"ti": 0,
-"n": [
-1,
-2
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_gargoyle.石翼夹击",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 1,
-"n": [
-1,
-2
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.血池",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-3,
-4
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.水涡",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_king.篡位",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-3,
-4
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.自号",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "paladin",
-"ti": 1,
-"n": [
-1,
-2
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nbase",
-"cup": 1,
-"kb": 1,
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-3,
-4
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiqu.顶角",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-3,
-4
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.熔炉沸腾",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 2,
-"n": [
-3,
-4
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nbase",
-"cup": 1,
-"kb": 1,
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "priest",
-"ti": 1,
-"n": [
-2,
-3
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nbase",
-"cup": 1,
-"kb": 1,
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "rogue",
-"ti": 1,
-"n": [
-1,
-2
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_ge.护旗",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.虹吸",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "hunter",
-"ti": 1,
-"n": [
-2,
-3
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.封断颈",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 0,
-"n": [
-3,
-4
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.撕裂换坦",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 0,
-"n": [
-2,
-3
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_hundun.裂窍",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-1,
-2
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.噬咬首",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "hunter",
-"ti": 1,
-"n": [
-2,
-3
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_lei.羽烬",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "priest",
-"ti": 1,
-"n": [
-2,
-3
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nbase",
-"cup": 1,
-"kb": 1,
-"tx": 1
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-3,
-4
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taowu.断骨",
-"who": "me"
-},
-"tx": 1
-}
-]
-},
-"sec": 125,
 "ver": "n"
 },
 {
-"name": "raid-nq7__t_37",
+"name": "ui1-k1__c_home",
+"kind": "py",
+"file": "ui1-k1/crawl.py",
+"args": [
+"home",
+"old",
+"844",
+"390",
+"1"
+],
+"sec": 40,
+"env": {
+"KH_LIM": "120",
+"KH_JOB": "ui1-k1"
+},
+"ver": "n"
+},
+{
+"name": "ui1-k1__c_title",
+"kind": "py",
+"file": "ui1-k1/crawl.py",
+"args": [
+"title",
+"old",
+"844",
+"390",
+"1",
+"2"
+],
+"sec": 80,
+"env": {
+"KH_LIM": "200",
+"KH_JOB": "ui1-k1"
+},
+"ver": "n"
+},
+{
+"name": "ui1-k1__c_create",
+"kind": "py",
+"file": "ui1-k1/crawl.py",
+"args": [
+"create",
+"old",
+"844",
+"390",
+"1",
+"2"
+],
+"sec": 60,
+"env": {
+"KH_LIM": "150",
+"KH_JOB": "ui1-k1"
+},
+"ver": "n"
+},
+{
+"name": "ui1-k1__c_transfer",
+"kind": "py",
+"file": "ui1-k1/crawl.py",
+"args": [
+"transfer",
+"old",
+"844",
+"390",
+"1"
+],
+"sec": 70,
+"env": {
+"KH_LIM": "150",
+"KH_JOB": "ui1-k1"
+},
+"ver": "n"
+},
+{
+"name": "ui1-k1__c_world",
+"kind": "py",
+"file": "ui1-k1/crawl.py",
+"args": [
+"world",
+"old",
+"844",
+"390",
+"1"
+],
+"sec": 60,
+"env": {
+"KH_LIM": "150",
+"KH_JOB": "ui1-k1"
+},
+"ver": "n"
+},
+{
+"name": "ui1-k1__c_region",
+"kind": "py",
+"file": "ui1-k1/crawl.py",
+"args": [
+"region",
+"old",
+"844",
+"390",
+"1",
+"2"
+],
+"sec": 60,
+"env": {
+"KH_LIM": "150",
+"KH_JOB": "ui1-k1"
+},
+"ver": "n"
+},
+{
+"name": "ui1-k1__c_skill",
+"kind": "py",
+"file": "ui1-k1/crawl.py",
+"args": [
+"skill",
+"old",
+"844",
+"390",
+"1",
+"2"
+],
+"sec": 150,
+"env": {
+"KH_LIM": "280",
+"KH_JOB": "ui1-k1"
+},
+"ver": "n"
+},
+{
+"name": "asset-w3__ruins",
+"kind": "py",
+"file": "asset-w3/five2.py",
+"args": [
+"ruins"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w3"
+}
+},
+{
+"name": "asset-w3__xiong",
+"kind": "py",
+"file": "asset-w3/five2.py",
+"args": [
+"xiong"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w3"
+}
+},
+{
+"name": "asset-w3__xuangong",
+"kind": "py",
+"file": "asset-w3/five2.py",
+"args": [
+"xuangong"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w3"
+}
+},
+{
+"name": "asset-w3__liubo",
+"kind": "py",
+"file": "asset-w3/five2.py",
+"args": [
+"liubo"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w3"
+}
+},
+{
+"name": "asset-w3__tiangui",
+"kind": "py",
+"file": "asset-w3/five2.py",
+"args": [
+"tiangui"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w3"
+}
+},
+{
+"name": "raid-cq18__night_H_H3O_7",
 "kind": "raw",
 "js": [
-"raid.js",
-"q_raid-nq7_rdm.js"
+"q_raid-cq18_rdz.js"
 ],
 "arg": {
-"com": {},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 2,
-"n": [
-3,
-4
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.涌酸",
-"who": "me"
-},
-"tx": 1
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "hunter",
-"ti": 1,
-"n": [
-2,
-3
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiqu.顶角",
-"who": "me"
-},
-"tx": 1
-},
-{
 "dg": "night",
-"boss": "nt_count",
-"cls": "priest",
+"cls": "paladin",
 "ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.逆流",
-"who": "me"
+"gear": "H3O",
+"xp": 0,
+"heroic": true,
+"pace": "standard",
+"order": "east",
+"i": 7,
+"route": "clear",
+"cup": 1
 },
-"tx": 1
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-3,
-4
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": false,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "Nme",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_siren.安魂",
-"who": "me"
-},
-"tx": 1
-}
-]
-},
-"sec": 21,
+"sec": 118,
 "ver": "n"
 }
 ]
