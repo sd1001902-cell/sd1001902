@@ -1,5 +1,5 @@
 {
-"title": "全面测试 field2-7d,ui2-t1,perf-w1",
+"title": "全面测试 pvp-qb,ui1-x2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,184 +8,398 @@
 },
 "tasks": [
 {
-"name": "field2-7d__t4",
+"name": "pvp-qb__b_now_0",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+1,
+2,
+3,
+4,
+5,
+6
+]
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_now_1",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+7,
+8,
+9,
+10,
+11,
+12
+]
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_now_2",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+13,
+14,
+15,
+16,
+17,
+18
+]
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_now_3",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+19,
+20,
+21,
+22,
+23,
+24
+]
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_rk25_0",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"rk": 0.25
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_rk25_1",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+7,
+8,
+9,
+10,
+11,
+12
+],
+"rk": 0.25
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_rk25_2",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+13,
+14,
+15,
+16,
+17,
+18
+],
+"rk": 0.25
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_rk25_3",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+19,
+20,
+21,
+22,
+23,
+24
+],
+"rk": 0.25
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_both_0",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"rk": 0.25,
+"sb": 1.2
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_both_1",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+7,
+8,
+9,
+10,
+11,
+12
+],
+"rk": 0.25,
+"sb": 1.2
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_both_2",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+13,
+14,
+15,
+16,
+17,
+18
+],
+"rk": 0.25,
+"sb": 1.2
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__b_both_3",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk7.js"
+],
+"arg": {
+"games": [
+19,
+20,
+21,
+22,
+23,
+24
+],
+"rk": 0.25,
+"sb": 1.2
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__ar_0",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk6.js"
+],
+"arg": {
+"ar": 2,
+"bg": 0,
+"min": 0.4,
+"seed": 5000
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__ar_1",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk6.js"
+],
+"arg": {
+"ar": 2,
+"bg": 0,
+"min": 0.4,
+"seed": 6000
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "pvp-qb__ar_2",
+"kind": "raw",
+"js": [
+"q_pvp-qb_chk6.js"
+],
+"arg": {
+"ar": 2,
+"bg": 0,
+"min": 0.4,
+"seed": 7000
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "ui1-x2__load",
 "kind": "py",
-"file": "field2-7d/t4.py",
-"args": [],
+"file": "ui1-x2/x2.py",
+"args": [
+"load"
+],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7d"
+"KH_JOB": "ui1-x2"
 }
 },
 {
-"name": "ui2-t1__s667",
+"name": "ui1-x2__fits",
 "kind": "py",
-"file": "ui2-t1/tour.py",
+"file": "ui1-x2/x2.py",
 "args": [
-"rich",
-"667",
-"375"
+"fits"
 ],
-"sec": 90,
+"sec": 30,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-t1"
+"KH_JOB": "ui1-x2"
 }
 },
 {
-"name": "ui2-t1__s932",
+"name": "ui1-x2__bag",
 "kind": "py",
-"file": "ui2-t1/tour.py",
+"file": "ui1-x2/x2.py",
 "args": [
-"rich",
-"932",
-"430"
+"bag"
 ],
-"sec": 90,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-t1"
+"KH_JOB": "ui1-x2"
 }
 },
 {
-"name": "ui2-t1__s1180",
+"name": "ui1-x2__xp1180",
 "kind": "py",
-"file": "ui2-t1/tour.py",
+"file": "ui1-x2/x2.py",
 "args": [
-"rich",
+"xp",
 "1180",
 "820"
 ],
-"sec": 90,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-t1"
+"KH_JOB": "ui1-x2"
 }
 },
 {
-"name": "ui2-t1__s844",
+"name": "ui1-x2__xp844",
 "kind": "py",
-"file": "ui2-t1/tour.py",
+"file": "ui1-x2/x2.py",
 "args": [
-"rich",
+"xp",
 "844",
 "390"
 ],
-"sec": 90,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-t1"
+"KH_JOB": "ui1-x2"
 }
 },
 {
-"name": "ui2-t1__wk844",
+"name": "ui1-x2__xp667",
 "kind": "py",
-"file": "ui2-t1/tour.py",
+"file": "ui1-x2/x2.py",
 "args": [
-"rich",
-"844",
-"390",
-"webkit"
-],
-"sec": 130,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-t1"
-}
-},
-{
-"name": "ui2-t1__n1",
-"kind": "py",
-"file": "ui2-t1/tour.py",
-"args": [
-"n1",
-"844",
-"390"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-t1"
-}
-},
-{
-"name": "ui2-t1__n12",
-"kind": "py",
-"file": "ui2-t1/tour.py",
-"args": [
-"n12",
+"xp",
 "667",
 "375"
 ],
-"sec": 70,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-t1"
+"KH_JOB": "ui1-x2"
 }
 },
 {
-"name": "ui2-t1__n40",
+"name": "ui1-x2__code",
 "kind": "py",
-"file": "ui2-t1/tour.py",
+"file": "ui1-x2/x2.py",
 "args": [
-"n40",
-"844",
-"390"
+"code"
 ],
-"sec": 80,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-t1"
+"KH_JOB": "ui1-x2"
 }
 },
 {
-"name": "perf-w1__beatw",
+"name": "ui1-x2__week",
 "kind": "py",
-"file": "perf-w1/beat.py",
+"file": "ui1-x2/x2.py",
 "args": [
-"webkit"
+"week"
 ],
-"sec": 45,
-"webkit": true,
+"sec": 75,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-w1"
-}
-},
-{
-"name": "perf-w1__w_00",
-"kind": "py",
-"file": "perf-w1/draw.py",
-"args": [
-"bell,waste1",
-"s",
-"webkit",
-"1"
-],
-"sec": 90,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-w1"
-}
-},
-{
-"name": "perf-w1__w_01",
-"kind": "py",
-"file": "perf-w1/draw.py",
-"args": [
-"m_bridge,sub0",
-"s",
-"webkit",
-"1"
-],
-"sec": 90,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-w1"
+"KH_JOB": "ui1-x2"
 }
 }
 ]
