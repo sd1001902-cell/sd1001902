@@ -25,5 +25,5 @@ khEco.add('gather',(()=>{
     return {name:names[key],learned:known(b,key),xp:xpOf(b,key),tier:t,grade:grades[t-1],
       next:t<4?{level:levels[t],xp:need[key][t]}:null}
   }
-  return {valid,open,draw,tap,tick,skin,progress,motion,fishing}
+  return {valid,open,panel,draw,tap,tick,skin,progress,motion,fishing}
 })());

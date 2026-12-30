@@ -27,10 +27,10 @@ async function suite(){
     assert(btn?.onclick,'按钮 '+k);btn.onclick()
   };
   const pick=k=>click('pick-'+k);
-  const leaveShop=()=>{footer('返回商铺');assert.equal(SCREEN,'npc');closeNpc()};
+  const leaveShop=()=>{click('back');assert.equal(SCREEN,'npc');closeNpc()};
   const teach=k=>{
     const n=Capital.tutors().find(n=>n.key===k);
-    if(SCREEN==='pop')footer('返回商铺');
+    if(SCREEN==='pop')click('back');
     if(SCREEN==='npc')closeNpc();
     const d=G.pine;Object.assign(d.p,Capital.approach(n.kind));
     G.player.x=d.p.x*d.K;G.player.y=d.p.y*d.KY;
@@ -63,7 +63,7 @@ async function suite(){
   assert.throws(()=>khCheckImport({...SAVE,chars:[{...ch,khEco:{...khEco.read(ch),gather:{skills:['x']}}}]}));
   shop();assert.equal(ch.khEco,undefined);
   teach('mine');diskFailure(()=>footer('学习采矿'));footer('学习采矿');leaveTutor();teach('skin');footer('学习剥皮');leaveTutor();shop();
-  pick('fish');assert.match($('#pbody').innerHTML,/已学 2 \/ 2/);assert.equal($('#pbtns').children.length,3);assert(!$('#pbtns').children.some(b=>b.textContent==='学习钓鱼'));assert.equal(book().skills.join(','),'mine,skin');
+  pick('fish');assert.match($('#pbody').innerHTML,/已学 2 \/ 2/);assert.equal($('#pbtns').children.length,0);assert($('#pbody').querySelector('[data-k="findTutor"]'));assert(!$('#pbody').innerHTML.includes('学习钓鱼'));assert.equal(book().skills.join(','),'mine,skin');
   teach('mine');unchanged(()=>{footer('放弃采矿');footer('取消')});leaveTutor();
   console.log('通过 · 旧档、异常记录、主城双选和取消放弃');
 
@@ -189,12 +189,12 @@ async function suite(){
         assert(html.includes(grades[i]));
         click('recipe-'+key+(i+1));
         const panel=$('#pbody').innerHTML;
-        assert(panel.includes('生产工坊')&&panel.includes(jobNames[key]+'　熟练度'));
+        assert(panel.includes('生活工坊')&&panel.includes(jobNames[key]+'　熟练度'));
         assert(panel.includes('data-kc-mat="'+key+(i+1)+'"'));
         click('back')
       }
     }
-    footer('生产工坊');click('back');
+    click('makeTab');assert.match($('#pbody').innerHTML,/所需材料/);click('gather');assert.match($('#pbody').innerHTML,/材料包 · 钓鱼/);
     time-=90000;pick('mine');assert.match($('#pbody').innerHTML,/设备时间回拨/);time+=90000
   });
   const prior=ch.khEco;leaveShop();reload();assert.equal(JSON.stringify(ch.khEco),JSON.stringify(prior));

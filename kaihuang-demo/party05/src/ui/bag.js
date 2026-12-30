@@ -188,7 +188,7 @@ const khBag=(()=>{
         art+'<small>'+grade+'</small>'+(n?'<strong'+(qty.length>4?' class="kaCount"':'')+'>'+qty+'</strong>':'')+
         '<span>'+esc(row.name)+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用','已安装'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
     }).join('');
-    const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
+    const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'在主城「工坊」的「采集」页找导师，也可在拍卖行购买材料。':'到主城「工坊」的「生产」页制作。';
     const blank='<div class="kbBlank"><b>'+empty+'</b></div>';
     const desc=id?detail(v,tab,id):'<div class="kbBlank"><b>'+tabs[tab]+'</b>'+hint+'</div>';
     return body(tools,tiles||blank,desc,tab)

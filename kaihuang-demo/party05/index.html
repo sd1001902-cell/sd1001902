@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="1e0564c9a25b">
+<meta name="kh-ver" content="7c0d2a4ed86f">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -90515,7 +90515,7 @@ return '<button data-bitem="'+k+'" class="kbTile" aria-pressed="'+(k===id)+'" st
 art+'<small>'+grade+'</small>'+(n?'<strong'+(qty.length>4?' class="kaCount"':'')+'>'+qty+'</strong>':'')+
 '<span>'+esc(row.name)+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用','已安装'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
 }).join('');
-const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
+const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'在主城「工坊」的「采集」页找导师，也可在拍卖行购买材料。':'到主城「工坊」的「生产」页制作。';
 const blank='<div class="kbBlank"><b>'+empty+'</b></div>';
 const desc=id?detail(v,tab,id):'<div class="kbBlank"><b>'+tabs[tab]+'</b>'+hint+'</div>';
 return body(tools,tiles||blank,desc,tab)
@@ -109709,6 +109709,12 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
   .khCraft header .btn:not([data-k=back]).on{color:#ffe3a8;background:linear-gradient(transparent,#b287462b);box-shadow:inset 0 -3px #e9ba69}
   .khCraft header .btn.on:after{content:"";position:absolute;bottom:-4px;left:calc(50% - 4px);height:8px;width:8px;background:#ffda88;transform:rotate(45deg);box-shadow:inset 0 0 0 2px #ad7437}
   .khCraft header [data-k=back]{margin-left:9px;min-width:59px}
+  .khCraft .kcModes{display:flex;height:100%;margin-left:8px;border-inline:1px solid #57452e}
+  .khCraft header .kcModes .btn:not([data-k=back]){color:#f4d59f;min-width:64px;font-size:16px;white-space:nowrap}
+  .khCraft header .kcModes [data-k=makeTab].on{background:linear-gradient(#6e4b2a61,#81512694)}
+  .khCraft header .kcModes [data-k=gather].btn:not([data-k=back]){color:#b4e0c9}
+  .khCraft header .kcModes [data-k=gather].btn.on{background:linear-gradient(#2451436b,#2b6255a6);box-shadow:inset 0 -3px #8bdab6}
+  .khCraft header .kcModes [data-k=gather].on:after{background:#d2ffdd;box-shadow:inset 0 0 0 2px #609e84}
   .khCraft .kcSheet{display:grid;grid-template-columns:15% 29% minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;flex:1}
   .khCraft .kcTrades{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));background:linear-gradient(100deg,#1a1511,#241f19);border-right:1px solid var(--line)}
   .khCraft .kcTrades .btn{display:flex;align-items:center;gap:6px;text-align:left;padding:2px 6px 2px 9px;border-bottom:1px solid #51402c;font-size:15px;color:#d6c6aa;position:relative}
@@ -109776,6 +109782,8 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
     .khCraft h3{font-size:17px;letter-spacing:1px}
     .khCraft header{height:44px}
     .khCraft header .btn:not([data-k=back]){padding:0 9px;font-size:14px}
+    .khCraft .kcModes{margin-left:2px}
+    .khCraft header .kcModes .btn:not([data-k=back]){min-width:50px;font-size:15px}
     .khCraft .kcTrades .btn{font-size:14px;padding-left:5px;gap:4px}
     .khCraft .kcTrades .btn svg{width:36px}
     .khCraft .kcBook{padding:8px 6px}
@@ -109838,7 +109846,8 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
     if(!ch||!back||(!portable&&khTownBusy(scene)))return;
     const matches=jobsList.filter(j=>jobs[j].raw.includes(opts.raw));
     let job=opts.job||jobsList.find(j=>jobs[j].raw[0]===opts.raw)||matches[0]||'forge';
-    let t=opts.t||1,key='',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):'make',batch=1,previous=null;
+    let t=opts.t||1,key='',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):opts.gather?'gather':'make',batch=1,previous=null;
+    let gatherKey=opts.skill,fromMaterial=false;
     let version=0;
     const btn=(id,name,on=false,disabled=false,main=false)=>`<button class="btn${main?' big':''}${on?' on':''}${['tutor','market','plan','previous'].includes(id)&&!main?' kcSoft':''}" data-k="${id}" ${disabled?'disabled':''}${on?' aria-pressed="true"':''}>${name}</button>`;
 
@@ -109854,8 +109863,10 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
       const rank=tier(job,p),next=skill.need[rank]||limit,cap=batchLimit(ch),max=Math.min(cap,available(d,r));
       const inTown=!khTownBusy(scene),learned=trained(d,job),teacher=khEco.get('profession').find(job);
       const total=d.gather.trades?.length||0,plans=khEco.get('plans');
-      let content='',actions='',hint='';
-      if(tab==='make'){
+      let content='',actions='',hint='',pageStyle='';
+      if(tab==='gather'){
+        ({key:gatherKey,content,actions,hint,style:pageStyle}=khEco.get('gather').panel(d,gatherKey,btn,ico,sceneArt))
+      }else if(tab==='make'){
         const nav=jobsList.map(j=>{
           const known=trained(d,j),rank=tier(j,xp(w,j));
           return btn('job-'+j,crest(j)+'<span>'+jobs[j].name+'<small class="'+(known?'ok':'')+'">'+(known?grades[rank-1]:'未拜师')+'</small></span>',j===job)
@@ -109909,7 +109920,7 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
         content='<div class="kcScroll scroll">'+(rows.map(row=>{
           const q=inspect(ch,row.id),packed=q.bound;
           return `<div class="kcLine">${icon(row)}<span><b style="color:${hue[row.t-1]}">${label(row)}</b>　× ${stock(w,row.id)}<small>${describe(row)} · ${period(row)}${!q.canUse&&!row.part&&!packed?' · '+q.useReason:''}${row.usedBy?' · 可制'+recipes[row.usedBy].name:''}</small></span>${!portable?btn('part-'+row.id,'配方')+btn('sell-'+row.id,'出售'):''}${row.part?'':btn('use-'+row.id,packed?'已装备':row.slot==='常备'?'安装':'使用',false,!q.canUse,q.canUse)}</div>`
-        }).join('')||'<div class="kcEmpty">'+khMenuArt.icon('stash')+'还没有制品<br>在主城生产工坊用材料制作第一件商品。</div>')+'</div>';
+        }).join('')||'<div class="kcEmpty">'+khMenuArt.icon('stash')+'还没有制品<br>在主城「工坊」的「生产」页制作第一件商品。</div>')+'</div>';
         hint='同类效果只保留一种。战场和竞技场不生效。脱战后可在背包的「生活制品」页使用。';
       }else if(tab==='kit'){
         content='<div class="kcScroll scroll">'+kitRows(ch,w,at,btn)+'</div>';
@@ -109932,15 +109943,19 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
         content=`<div class="kcFlex">${tabs}</div><div class="kcScroll scroll">${rows||'<div class="kcEmpty">'+khMenuArt.icon('quest')+'向主城导师学习生产职业后，即可接取该门委托。</div>'}</div>`;
         hint='已学职业每天各一单，任选一档交付 1 件。每日零点（东八区）更换委托。'
       }
-      const tabs=(portable&&!canBench(ch)?'':btn('makeTab','配方',tab==='make'))+
+      const modes=portable?'':'<nav class="kcModes" aria-label="生活职业">'+btn('makeTab','生产',tab==='make')+btn('gather','采集',tab==='gather')+'</nav>';
+      const tabs=(portable&&canBench(ch)?btn('makeTab','配方',tab==='make'):'')+
         (hasOld&&tab==='make'?btn('legacy',old?'回新版':'旧艺',old):'')+
         btn('stock','制品包',tab==='stock')+btn('buff','生效中',tab==='buff')+(hasKit(ch)?btn('kit','常备',tab==='kit'):'')+
         (portable?'':btn('orders','委托',tab==='orders'));
-      popup('',style+`<section class="khCraft" data-job="${job}" style="--metal:${marks[job][0]};--wash:${marks[job][1]};--tier:${hue[t-1]}"><header><h3>${khMenuArt.icon('auction')}${portable?'随身工坊':old&&tab==='make'?'旧艺':'生产工坊'}</h3>${lintel}${tabs}${btn('back','返回')}</header>
-        ${content}<footer><span class="kcNote" role="status"><span class="${message?(failed?'bad':'ok'):''}">${message||khEco.clockHint(at)||hint}</span></span>${actions}</footer></section>`,[]);
+      const theme=tab==='gather'?'--metal:#8bdab6;--wash:#20463e;--tier:#f7e6bd':`--metal:${marks[job][0]};--wash:${marks[job][1]};--tier:${hue[t-1]}`;
+      const backLabel=fromMaterial?'返回采集':opts.gather&&opts.skill?'返回导师':'返回';
+      popup('',style+pageStyle+`<section class="khCraft" data-job="${tab==='gather'?gatherKey:job}" style="${theme}"><header><h3>${khMenuArt.icon('auction')}${portable?'随身工坊':'生活工坊'}</h3>${modes}${lintel}${tabs}${btn('back',backLabel)}</header>
+        ${content}<footer><span class="kcNote" role="status"><span class="${message?(failed?'bad':'ok'):''}">${message||(tab==='gather'?hint:khEco.clockHint(at)||hint)}</span></span>${actions}</footer></section>`,[]);
       const root=$('#pbody'),list=root.querySelector('.kcScroll')||root.querySelector('.kcList');
       if(list)list.scrollTop=scroll;
       for(const cv of root.querySelectorAll('[data-kc-mat]'))khEco.get('art')?.icon?.(cv.getContext('2d'),cv.dataset.kcMat,28,28,54);
+      for(const cv of root.querySelectorAll('[data-kc-node]'))khEco.get('art')?.node?.(cv.getContext('2d'),cv.dataset.kcNode,1,60,60,114,0);
       function submit(a,text){
         if(!active())return;
         const ok=act(ch,{...a,seq});
@@ -109951,7 +109966,27 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
       for(const b of root.querySelectorAll('.btn'))b.onclick=()=>{
         if(!active()||!b.isConnected||b.disabled)return;
         const [op,k]=b.dataset.k.split('-');
-        if(op==='back'){version++;return back()}
+        if(op==='back'){
+          if(fromMaterial){fromMaterial=false;tab='gather';previous=null;batch=1;return draw()}
+          version++;return back()
+        }
+        if(op==='gather'||tab==='gather'){
+          if(portable||khTownBusy(scene))return;
+          if(op==='findTutor')return khEco.get('profession').visit(gatherKey);
+          if(op==='recipe'){
+            // 针对该材料寻找实际消耗它的配方，优先同档主料职业。
+            const id=khEco.catalog[k],main=jobsList.find(j=>jobs[j].raw[0]===gatherKey);
+            const rows=modern.filter(row=>row.input.some(([mat])=>mat===k));
+            const row=rows.find(a=>a.job===main&&a.t===id.tier)||rows[0];
+            if(!row)return;
+            job=row.job;t=row.t;key=row.key;old=false;batch=1;previous=null;tab='make';fromMaterial=true;
+            return draw()
+          }
+          if(op==='pick'||op==='gather'){
+            if(op==='pick')gatherKey=k;
+            tab='gather';fromMaterial=false;previous=null;batch=1;return draw()
+          }
+        }
         if(op==='legacy'){old=!old;key='';previous=null;batch=1;return draw()}
         if(op==='cfg'){
           const ok=configure(ch,seq,k,k==='beat'?null:nextSetting(w.kit,k));
@@ -110007,7 +110042,9 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
           if(op==='job'){job=k;key=''}
           if(op==='tier'){const i=group.indexOf(r);t=+k;key=atTier(job,t,old)[i]?.key||''}
           if(op==='item')key=k;
-          if(['stock','buff','orders','kit','makeTab'].includes(op))tab=op==='makeTab'?'make':op
+          if(['stock','buff','orders','kit','makeTab'].includes(op)){
+            fromMaterial=false;tab=op==='makeTab'?'make':op
+          }
         }
         draw('',false,op==='item'?list?.scrollTop||0:0)
       }
@@ -110730,75 +110767,75 @@ c.restore()
     mine:'留意山脚和崖边的矿脉。',herb:'草木茂盛的路边常有药草。',
     skin:'先拾完野兽的战利品，再靠近剥皮。',wood:'在林间寻找可伐的树木。',fish:'点鱼群抛竿，浮漂下沉后 3 秒内提竿。'
   };
-  const style=`<style>
-    #s-pop .pop:has(.khGather){width:100%;max-width:660px;padding:10px 14px 12px}
-    #s-pop .pop:has(.khGather) #ptitle{margin-bottom:4px}
-    #s-pop .pop:has(.khGather) #pbtns{margin-top:9px}
-    .khGather{display:grid;grid-template-columns:26% minmax(0,1fr);gap:12px;text-align:left}
-    .khGather header{display:flex;align-items:center;justify-content:space-between;min-height:29px;border-bottom:1px solid #524633;color:#e6d2a9;font:600 15px var(--serif)}
-    .khGather header small{font:12px var(--num);color:#d0ba8c}
-    .khGather .btn{font-size:14px;min-height:36px;padding:5px 10px}
-    .khGather nav .btn{width:100%;margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:40px}
-    .khGather nav .btn[aria-pressed=true]{border-color:#c8a86a;background:linear-gradient(90deg,#513825,#33281d);color:#ffe7ae}
-    .khGather nav span{font:12px var(--num);letter-spacing:0}
-    .khGather .kgStock{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(68px,auto) 110px;gap:6px;align-items:center;border-bottom:1px solid #393126;min-height:46px}
-    .khGather .kgStock canvas{width:32px;height:32px}
-    .khGather .kgStock small{display:block;font-size:11px;color:#c8bca9}
-    .khGather .kgStock b{font:600 15px var(--serif)}
-    .khGather .kgStock span{text-align:right;font:14px var(--num);padding-right:5px}
-    .khGather .kgStock .btn{letter-spacing:0;padding:4px;font-size:13px;color:#f2dbab}
-    .khGather .kgTip{margin-top:6px;color:#d3c4aa;font-size:12px;line-height:1.42}
-    .khGather .kgTip strong{font-weight:normal;color:#e8c860}
-  </style>`;
+  // 导师和底栏共用工坊，返回位置由调用方保留。随身工坊不开放主城服务。
   function open(back,selected){
-    const ch=CH;
-    if(!ch||khTownBusy(G))return;
-    let key=selected||khEco.read(ch).gather.skills?.[0]||skills[0];
-    const active=()=>CH===ch&&SCREEN==='pop'&&!khTownBusy(G);
-    function show(){
-      const {mats,gather:b}=khEco.read(ch),count=b.skills?.length||0,have=known(b,key),x=xpOf(b,key);
-      const nav=skills.map(k=>`<button class="btn" data-k="pick-${k}" aria-pressed="${k===key}">
-        ${names[k]}<span class="${known(b,k)?'ok':'dim'}">${known(b,k)?grades[rank(b,k)-1]:'未学'}</span></button>`).join('');
-      const level=rank(b,key),next=need[key][level];
-      const progress=have?(next?grades[level]+'需'+gap(b,key,level):'已达特级'):x?'重学保留'+grades[level-1]:'学习后从初级开始';
-      const uses=Object.values(craft.jobs).filter(j=>j.raw.includes(key)).map(j=>j.name).join('、');
-      const rows=need[key].map((min,i)=>{
-        const id=key+(i+1),n=mats[id]||0;
-        return `<div class="kgStock">
-          <canvas width="64" height="64" data-gather-icon="${id}"></canvas>
-          <div><b style="color:${ink[key]}">${khEco.catalog[id].name}</b><small>${grades[i]} · ${have&&level>i?'可采':min?levels[i]+' 级 / '+min+' 次':'入门'}</small></div>
-          <span>× ${num(n)}</span>
-          <button class="btn" data-k="recipe-${id}">查看配方 ›</button>
-        </div>`
-      }).join('');
-      const tutor=khEco.get('profession').find(key);
-      const hint='用于'+uses+'。'+(tutor?tutor.area+' · '+tutor.who+(have?'':'，前往拜师'):'请返回主城拜师');
-      const body=style+`<div class="khGather">
-        <nav><header>副职<small>已学 ${count} / 2</small></header>${nav}</nav>
-        <section><header>材料包 · ${names[key]}<small>${progress}</small></header>
-          ${rows}
-          <div class="kgTip"><strong>熟练度 ${x} / ${maxXP}</strong>　${tips[key]}<br>
-            <span role="status">${khEco.clockHint(b.at)||hint}</span></div>
-        </section>
-      </div>`;
-      const buttons=[{t:selected?'返回导师':'返回商铺',fn:()=>{if(active())back()}}];
-      if(tutor)buttons.push({t:'找'+names[key]+'导师',fn:()=>{if(active())khEco.get('profession').visit(key)}});
-      buttons.push({t:'生产工坊',big:true,fn:()=>{if(active())craft.open(show,{raw:key})}});
-      popup('生活副职 · 采集与生产各选两门',body,buttons);
-      const root=$('#pbody'),art=khEco.get('art');
-      for(const cv of root.querySelectorAll('canvas[data-gather-icon]')){
-        const c=cv.getContext('2d');
-        if(art?.icon)art.icon(c,cv.dataset.gatherIcon,32,32,60);
-        else seal(c,key,32,32,55)
-      }
-      for(const btn of root.querySelectorAll('.btn'))btn.onclick=()=>{
-        if(!active()||!btn.isConnected||btn.disabled)return;
-        const [op,k]=btn.dataset.k.split('-');
-        if(op==='pick'){key=k;show()}
-        else if(op==='recipe')craft.open(show,{raw:key,t:khEco.catalog[k].tier})
-      }
+    return craft.open(back,{gather:true,skill:selected})
+  }
+  const style=`<style>
+    .khGather .kcTrades canvas{width:36px;height:36px;filter:drop-shadow(0 2px 2px #0a0705)}
+    .khGather .kcBook{padding:11px;gap:9px}
+    .khGather .kcLead{min-height:75px;gap:8px;padding:6px;background:linear-gradient(118deg,#25493e,#1c302a 70%,#323125)}
+    .khGather .kcScene{opacity:.65;mask-image:linear-gradient(90deg,transparent 38%,#000)}
+    .khGather .kcLead canvas{width:59px;height:59px;filter:drop-shadow(0 2px 3px #08110f)}
+    .khGather .kcLead b,.khGather .kcLead small{color:#f7e6bd;text-shadow:0 1px 3px #080805}
+    .khGather .kcLead small{color:#b4ebce;margin-top:3px}
+    .khGather .kcLevel{margin-bottom:5px}
+    .khGather .kgTip{border-top:1px solid #53422e;padding-top:8px;line-height:1.55;color:#d6c8b0}
+    .khGather .kgUses{margin-top:auto;color:#cabb9e}
+    .khGather .kgUses b{color:#e6c583;font-size:13px;margin-right:7px}
+    .khGather .kgLedger{display:grid;grid-template-rows:30px repeat(4,minmax(0,1fr));padding:6px 14px 10px}
+    .khGather .kgCap{display:flex;align-items:center;justify-content:space-between;padding:0 3px;color:#ceb682;border-bottom:1px solid #856637}
+    .khGather .kgStock{display:grid;grid-template-columns:42px 1fr auto auto;align-items:center;gap:10px;padding:0 4px;border-bottom:1px solid #493c2b;background:linear-gradient(90deg,#edc57c08,transparent)}
+    .khGather .kgStock canvas{width:42px;height:42px;padding:1px;background:radial-gradient(#393829,#151310);border:1px solid #726048;border-radius:4px}
+    .khGather .kgStock small{margin-top:2px}
+    .khGather .kgStock small.ok{color:#98d8b6}
+    .khGather .kgStock strong{color:#edd098;font-size:15px;font-weight:500;padding-right:6px}
+    .khGather .kgStock .btn{font-size:13px;padding:5px 9px;color:#f3d8a0}
+    @container craft (max-width:720px){
+      .khGather .kcBook{padding:8px;gap:6px}
+      .khGather .kcLead{min-height:63px;gap:5px}
+      .khGather .kcLead canvas{width:49px;height:49px}
+      .khGather .kgTip{padding-top:6px}
+      .khGather .kgLedger{padding:3px 8px 6px}
+      .khGather .kgStock{grid-template-columns:36px 1fr auto auto;gap:6px}
+      .khGather .kgStock canvas{width:36px;height:36px}
+      .khGather .kcTrades canvas{width:32px;height:32px}
     }
-    show()
+  </style>`;
+  function panel(d,selected,btn,ico,sceneArt){
+    const {mats,gather:b}=d,key=skills.includes(selected)?selected:b.skills?.[0]||skills[0];
+    const have=known(b,key),x=xpOf(b,key),level=rank(b,key),tutor=khEco.get('profession').find(key);
+    const nav=skills.map(k=>{
+      const learned=known(b,k);
+      return btn('pick-'+k,ico(k+'1')+'<span>'+names[k]+'<small class="'+(learned?'ok':'')+'">'+
+        (learned?grades[rank(b,k)-1]:'未拜师')+'</small></span>',k===key)
+    }).join('');
+    const next=have?(level<4?'升'+grades[level]+'需'+gap(b,key,level):'已达特级'):
+      x?'重学保留'+grades[level-1]+'进度':'拜师后从初级开始';
+    const uses=Object.values(craft.jobs).filter(j=>j.raw.includes(key)).map(j=>j.name).join('、');
+    const rows=need[key].map((min,i)=>{
+      const id=key+(i+1),ready=have&&level>i;
+      return `<div class="kgStock">${ico(id)}
+        <div><b style="color:${ink[key]}">${khEco.catalog[id].name}</b>
+          <small class="${ready?'ok':''}">${grades[i]} · ${ready?'可采':min?levels[i]+' 级 / '+min+' 次':'需拜师'}</small></div>
+        <strong>× ${num(mats[id]||0)}</strong>${btn('recipe-'+id,'查看配方 ›')}</div>`
+    }).join('');
+    const content=`<div class="kcSheet khGather" data-skill="${key}">
+      <nav class="kcTrades">${nav}</nav>
+      <div class="kcBook">
+        <div class="kcLead">${sceneArt}<canvas width="120" height="120" data-kc-node="${key}"></canvas>
+          <div><b>${names[key]}</b><small>${have?grades[level-1]:'未拜师'}</small></div></div>
+        <div><div class="kcBar">熟练度 ${x} / ${maxXP}</div><i class="kcLevel"><u style="width:${x*100/maxXP}%"></u></i>
+          <small>${next}</small></div>
+        <div class="kgTip">${tips[key]}</div>
+        <div class="kgUses"><b>用途</b>${uses}</div>
+      </div>
+      <div class="kgLedger"><div class="kgCap"><b>材料包 · ${names[key]}</b><span>采集已学 ${b.skills?.length||0} / 2 门</span></div>${rows}</div>
+    </div>`;
+    const full=!have&&b.skills?.length===2;
+    const hint=khEco.clockHint(b.at)||(tutor?names[key]+'导师 · '+tutor.who+'　'+tutor.area+(full?'　已学满两门，先找原导师转行。':''):'请回主城拜师');
+    const actions=tutor?btn('findTutor','找'+names[key]+'导师',false,false,true):'';
+    return {key,content,actions,hint,style}
   }
 function progress(ch,key){
 if(!ch||!skills.includes(key))return null;
@@ -110806,7 +110843,7 @@ const b=khEco.read(ch).gather,t=rank(b,key,ch);
 return {name:names[key],learned:known(b,key),xp:xpOf(b,key),tier:t,grade:grades[t-1],
 next:t<4?{level:levels[t],xp:need[key][t]}:null}
 }
-return {valid,open,draw,tap,tick,skin,progress,motion,fishing}
+return {valid,open,panel,draw,tap,tick,skin,progress,motion,fishing}
 })());
 // 战利品只在击杀时生成。角色保存尚未交付的凭据，位置、点击与短时残影只属于本场。
 // 首领仍由 khLoot 分装，秘境、行军和王庭仍用各自的结算锁。
