@@ -78,7 +78,7 @@ function khMountToggle(g) {
   }
   if(CH.khMounted){
     sfx('open',.75);
-    toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
+    toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 交手时保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
   }else{sfx('click');toast('已下马','ride-off')}
 }
 function khGiftDialog(){
@@ -247,7 +247,7 @@ function khMountPage(back,selected) {
       '<div class="khHerd">'+cells+'</div>'+
       '<div class="khSaddle'+(kun?' khKunArt':'')+'"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+(kun?'<em>神话</em>':'')+'</b><small>'+state+'</small></div>'+
       '<canvas id="khHorseCanvas" width="482" height="268"></canvas><div class="khBridle">'+M.d+'</div>'+info+'</div></div>'+
-      '<div class="khHorseNote" style="width:'+w+'px">野外脱战 +60%　副本脱战 +35%　副本可骑战，战斗中恢复原速。<br>'+hint+'</div>';
+      '<div class="khHorseNote" style="width:'+w+'px">野外 +60%，被打中或出手时恢复原速。副本脱战 +35%。<br>'+hint+'</div>';
     const btn=[];
     const canClaim=khMountClaimable(CH,id);
     const equip=()=>{

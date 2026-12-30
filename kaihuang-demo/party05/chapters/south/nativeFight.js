@@ -439,7 +439,8 @@ function PineFight(d,g,K) {
     const party=g.party;
     const candidates=heroes.filter(h=>live(h)&&(u.threat[h.id]>0||u.target===h.id)&&(!a.story||member(h))&&(!waste||!safe(h)));
     if(!candidates.length){mobReset(g,u);return}
-    if(involved(u))g.calm=0;
+    const mine=involved(u),calm=g.calm;
+    if(mine)g.calm=0;
     for(const h of candidates)h.until=d.t+2;
     // 原版按 G.party 查找威胁目标。路人只有实际参战才能入选。
     g.party=candidates.map(h=>h.u);
@@ -452,6 +453,8 @@ function PineFight(d,g,K) {
         try{mobAI(g,u,dt)}finally{for(const h of op)h.u.team=1}
       }else mobAI(g,u,dt)
     }finally{g.party=party}
+    // 上面把参战的路人临时算成队伍，他挨打会把脱战时间清零。跟我没关系的那一架，不能拖住我的坐骑、回血和采集。
+    if(!mine&&!involved(u))g.calm=calm;
     const target=index[u.target];
     if(live(target)&&!u.reset&&!u.cast&&!u.dash&&!u.bc&&!(u.stun>0)&&!clear(a,target))navigate(a,target);
   }
@@ -476,7 +479,7 @@ function PineFight(d,g,K) {
       // 等着说话、采东西、任务都做完了，都不另找野怪。
       if(a.event||a.story||waiting||boss)return false;
       const n=dDist(player,a);
-      if(a.rare||a.sum||e.elite||a.lv>u.lv+2||prey&&!prey.includes(a.mob)||waste&&safe(a))return false;
+      if(a.rare||a.sum||e.elite||(prey?!prey.includes(a.mob):a.lv>u.lv+2)||waste&&safe(a))return false;
       if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
       // 以打开全自动的位置为中心找下一只。
       if(n<best&&(prey||a.lv>=u.lv-4)&&(!o||prey||len2(e.x-o.ax,e.y-o.ay)<=o.r)){far=a;best=n}

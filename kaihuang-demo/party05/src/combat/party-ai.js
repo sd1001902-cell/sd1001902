@@ -449,8 +449,10 @@ function soloAI(G, u, dt) {
   if (!tg) {
     if (u.hp < u.hpMax * .85 || (u.resRegen && C.res.max > 100 && u.res < u.resMax * .4)) return;
     if (O && O.hold) return; let bs = 1e9;
+    // 平时不碰高出两级以上的怪。任务点名要打的除外，不然等级落后时会站着不动。
+    const hunt = O && u === G.player && typeof KhPosts === 'object' ? KhPosts.hunt() : null;
     for (const e of G.units) { if (e.team !== 1 || !e.alive || e.reset) continue;
-      if (O) { if (e.fieldBlocked>G.t || e.elite || e.lv > u.lv + 2 || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
+      if (O) { if (e.fieldBlocked>G.t || e.elite || e.lv > u.lv + 2 && !hunt?.includes(e.mob) || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
       // 在挂机点范围内优先打任务怪，再按经验衰减降低灰色怪的优先级。
       const penalty = !O ? 0 : e.lv <= u.lv - 5 ? 700 : e.lv <= u.lv - 3 ? 220 : 0;
       const sc = dist(u, e) + penalty - (O && O.mobs && O.mobs.indexOf(e.mob) >= 0 ? 2800 : 0); if (sc < bs) { bs = sc; tg = e } }

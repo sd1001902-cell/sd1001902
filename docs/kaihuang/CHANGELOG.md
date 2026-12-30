@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 野外骑马真交手才减速，任务怪等级高也照打
+
+新增 `khRideBump`、`KhPosts.hunt`。`soloAI` 与第一章 `solo` 的等级限制放过任务怪，青岚泽 `quarry` 去掉高三级的限制。`tests/level-posts.cjs` 认得副本门没到级的情况。
+
 ## 2026-12-31 · 据点任务、升级经验 75% 和五人本新地图
 
 新增 `chapters/posts/`，删除四章旧主线、支线与答题的数据和指引，以及只查这些内容的测试。`xpNeed` 改为原来的 75%，存档加 `khXpV`。五人本接入 `src/trails/`，删除旧图与两倍速赶路。`khNumber` 收回术士专用的两种跳字。`khMountAvailable` 放开青岚泽。野外小怪身体按动作帧缓存，改怪的画稿后要重跑 `tests/beast-frames-test.cjs --write`。
