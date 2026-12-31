@@ -1,5 +1,11 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 忘川骨笛跟着咒跳，二阶兑换码
+
+`KH_WL.flute` 放数值。`orange-warlock.js` 的 `warlock0` 改用新时刻 `bite`，由 `khWlBite` 在一跳打出伤害后调用；去掉 `peel`、`husk` 两个旧时刻。`khBurstDial` 画触发飘字。
+
+`src/player/mounts.js` 新增 `KH_FLUTE_GIFT`，`khEquipmentGift` 支持指定职业和阶位，已持有时只写 `khOrT`。
+
 ## 2026-12-31 · 打怪必须下马，全队一起上下马
 
 `src/player/mounts.js` 新增 `khDismount`、`khAfoot`、`khSaddled`，`khRider` 和 `khRideSpeed` 按全队下马状态返回。`castSk` 起手时下马，`unitUpdate`、`petTick`、`khWlBeasts` 在骑着时不出手。`khMountHalt` 的「交战」扩到野外和副本。删掉坐骑页的隐藏按钮和 `g.khHideMates`。副本里上下马时脚边扬一小团尘土。新增 `tests/mount-fight-test.cjs`，`tests/five-atlas-sim.cjs` 加 `--ride`，更新 `controls`、`vfx`、`ground-walk`、`rider-pursuit` 四份测试。

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="44984dcd2604">
+<meta name="kh-ver" content="d3a5185a1fc1">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2252,6 +2252,7 @@ need:7,
 rot:{dmg:76,dur:18}, pain:{dmg:60,dur:15,grow:.04,cap:15}, soul:{dmg:79,dur:12,every:4},
 drain:{dmg:165,beat:1,gain:2}, husk:{dur:8,max:3,back:.15,rip:.05/3},
 ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:640,cryQi:1,pain:11,soul:1900,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
+flute:{p:.04,cut:2,more:.5,max:2},
 biteQi:.3, sideQi:.05,
 spread:{r:210,max:5}, fast:3,
 bolt:{dmg:330,gain:2},
@@ -9021,7 +9022,7 @@ const full=ends.length>=D.max;
 if(full)ends.splice(ends.indexOf(Math.min(...ends)),1);
 ends.push(G.t+D.dur);
 addBuff(t,'wl_husk',D.dur,{by:u.id,ends,n:ends.length,dur:D.dur});
-khV2Call(G,u,'peel',t);khOrCall(G,u,'peel',t);
+khV2Call(G,u,'peel',t);
 ev(G,{k:'wlPeel',u:u.id,t:t.id,n:ends.length,full});
 }
 function khWlBite(G,u,t,b,extra){
@@ -9042,6 +9043,7 @@ if(n){
 if(G.led)G.led.at(u.id,'wl_husk');
 dealDmg(G,u,t,d*n*khWlBack(G,u),{raw:1,khEcho:1,khExtra:1,nocrit:1,khPeriodic:'wl_husk'});
 }
+if(extra!==2&&t.alive)khOrCall(G,u,'bite',t);
 if(!extra&&b.id!=='wl_soul'&&t.alive){
 const q=hasBuff(t,'wl_soul',u.id);
 if(q&&q.t>0&&++q.cnt>=KH_WL.soul.every){q.cnt=0;khWlBite(G,u,t,q,1)}
@@ -9296,7 +9298,7 @@ wl_pain:{n:'痛极',led:'wl_agony',d:'苦痛涨到头了。苦痛咒把疼痛一
 };
 const khWlLoop=(G,u)=>u.wl?.ti===0&&WL_IDS.every(id=>u.sk.includes(id))&&!!khPath(G,u);
 const khWlDrainDmg=(G,u)=>(khWlLoop(G,u)?KH_WL.ring.drain:KH_WL.drain.dmg)*(1+skb(u,'wl_drain','dmg'));
-const khWlBack=(G,u)=>khOrFold(G,u,'husk',(khWlLoop(G,u)?KH_WL.ring.back:KH_WL.husk.back)+KH_WL.husk.rip*khWlN(u,'wl_rip'));
+const khWlBack=(G,u)=>(khWlLoop(G,u)?KH_WL.ring.back:KH_WL.husk.back)+KH_WL.husk.rip*khWlN(u,'wl_rip');
 function khWlLight(G,u,id,o){
 const L=WL_LIT[id];return khOffer(G,u,{id,name:L.n,color:SK[id].col,desc:L.d,...o});
 }
@@ -22143,16 +22145,24 @@ tip:on?'这一条读条可以边走边放完。':'下一条读条可以边走边
 });
 }
 khOrDefine('warlock0',{
-peel(g,u,s,t){
-const cut=s.tier>=3?1.5:1;
-for(const [id] of KH_BURST.warlock)if(u.cds[id]>0)u.cds[id]=Math.max(0,u.cds[id]-cut);
-s.n++;khOrPulse(g,u,t,'flute',cut);
+bite(g,u,s,t){
+const F=KH_WL.flute,wait=u.cds.wl_frenzy>0;
+if(u.target!==t.id||!wait&&s.tier<2||g.rnd()>=F.p)return;
+let cut=0,more=0;
+if(wait){cut=Math.min(F.cut,u.cds.wl_frenzy);for(const [id] of KH_BURST.warlock)if(u.cds[id]>0)u.cds[id]=Math.max(0,u.cds[id]-F.cut)}
+if(s.tier>=3&&khBurstKey(g,u)==='wl_frenzy'){
+const a=khBurstState(g,u);
+if(s.song!==a){s.song=a;s.long=0}
+more=Math.min(F.more,F.max-s.long);
+if(more>0){s.long+=more;a.until+=more}
+}
+s.n++;khOrPulse(g,u,t,'flute',cut,{more});
+if(s.tier>=2)for(const b of khWlSpreadOf(u,t))if(t.alive)khWlBite(g,u,t,b,2);
 },
-husk(g,u,s,x){return s.tier>=2&&khBurstKey(g,u)==='wl_frenzy'?x+.05:x},
 hud(g,u,s){
-const on=khBurstLeft(g,u);
-if(on)return {label:'骨笛',value:Math.ceil(on)+'秒',fraction:on/SK.wl_frenzy.dur,steps:1,hue:'#c9a6ff',t:on,tip:'万咒噬身生效中。'+(s.tier>=2?'每道生魂的反馈多 5 个百分点。':'')};
-return {...khOrIdle(g,u,'wl_frenzy','骨笛','#c9a6ff'),tip:'每剥下一道生魂，万咒噬身的冷却缩短 '+(s.tier>=3?1.5:1)+' 秒。'};
+const F=KH_WL.flute,on=khBurstLeft(g,u),how='当前目标身上的诅咒每跳一次，有 '+stPct(F.p)+' 几率让万咒噬身的冷却缩短 '+F.cut+' 秒'+(s.tier>=2?'，三种诅咒一起再跳一次':'')+'。';
+if(on)return {label:'骨笛',value:Math.ceil(on)+'秒',fraction:Math.min(1,on/SK.wl_frenzy.dur),steps:1,hue:'#c9a6ff',t:on,tip:'万咒噬身生效中。'+(s.tier>=3?'这时触发会让它多持续 '+F.more+' 秒，一次最多延长 '+F.max+' 秒。':how)};
+return {...khOrIdle(g,u,'wl_frenzy','骨笛','#c9a6ff'),tip:how};
 }
 });
 khOrDefine('warlock1',{
@@ -26815,6 +26825,7 @@ const KH_SUIT_GIFT={prefix:'TZ',digest:'AvEXlkcWMozO14Dt40JbkgBerwkWTNJ2oNTN3ldb
 const KH_FIRE_GIFT={prefix:'ZQ',digest:'bJoWoYqlMv-0pFw5l-z-5qS_rS6XgmTl8L9Sv1No_T0',source:'驿站赠礼·朱雀翎羽',ti:0};
 const KH_ICE_GIFT={prefix:'XM',digest:'ukPkSvokfZNpPWmNrI85Kq7NXC9F4h3STzBV3ztdhoo',source:'驿站赠礼·玄冥寒髓',ti:1};
 const KH_THUNDER_GIFT={prefix:'JL',digest:'YIfSxdpFvbOQRrMbuH0f2AKimi9BH2zlfizfyenZcOY',source:'驿站赠礼·九霄雷环',ti:2};
+const KH_FLUTE_GIFT={prefix:'GD',digest:'3uvs_taP8HjMcCcqL1E2ftTQnXXGCCv-PhGB8vKQ7XY',source:'驿站赠礼·忘川骨笛',cls:'warlock',ti:0,tier:2};
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
 async function khRedeemGift(raw,stillOpen){
 const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
@@ -26836,7 +26847,7 @@ const error=await khGiftCheck(KH_RAID_GIFT2,code);
 if(error)return {error};
 return khRaidResetPreview(save,ch,wk,stillOpen,KH_RAID_GIFT2);
 }
-const gearGift=[KH_SUIT_GIFT,KH_FIRE_GIFT,KH_ICE_GIFT,KH_THUNDER_GIFT].find(gift=>code.startsWith(gift.prefix));
+const gearGift=[KH_SUIT_GIFT,KH_FIRE_GIFT,KH_ICE_GIFT,KH_THUNDER_GIFT,KH_FLUTE_GIFT].find(gift=>code.startsWith(gift.prefix));
 if(gearGift){
 const save=SAVE,ch=CH,error=await khGiftCheck(gearGift,code);
 if(error)return {error};
@@ -26881,22 +26892,23 @@ return {error:'保存失败，金币未变，兑换码未使用。'}
 return {message:'获得 '+amount+' 金币，当前余额 '+ch.gold+' 金币。'}
 }
 function khEquipmentGift(save,ch,gift){
-const {source,ti}=gift;
-const orange=Number.isInteger(ti),id=orange?khOrangeId('mage',ti):null;
+const {source,ti,cls='mage',tier=1}=gift;
+const orange=Number.isInteger(ti),id=orange?khOrangeId(cls,ti):null;
 if(orange&&!ITEM[id]?.khOrange)return {error:'领取失败，请刷新页面后重试。'};
 const name=orange?ITEM[id].n:'王庭套装';
 if(save.chars.some(c=>c&&Object.values(c.khFinds||{}).some(r=>typeof r?.source==='string'&&r.source.includes(source))))
 return {error:'这份存档已领取过'+name+'。'};
 let ids;
 if(orange){
-if(ch.cls!=='mage')return {error:'请切换到法师角色后再领取，兑换码未使用。'};
-if(hasItem(ch,id)||ch.khStash?.some(r=>r.id===id))return {error:'当前角色已有'+name+'，请查看装备、背包或待领取。兑换码未使用。'};
-ids=[id];
+if(ch.cls!==cls)return {error:'请切换到'+CLS[cls].n+'角色后再领取，兑换码未使用。'};
+const held=hasItem(ch,id)||ch.khStash?.some(r=>r.id===id);
+if(held&&khOrTier(ch,id)>=tier)return {error:'当前角色已有'+(tier>1?KH_ORANGE_STEP[tier-1]+'的':'')+name+'，请查看装备、背包或待领取。兑换码未使用。'};
+ids=held?[]:[id];
 }else{
 ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
 if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
 }
-const fields=['bag','khStash','khFinds','khGear'],old=fields.map(k=>ch[k]);
+const fields=['bag','khStash','khFinds','khGear','khOrT'],old=fields.map(k=>ch[k]);
 const draft=Object.assign(khGearDraft(ch),{khFinds:{...ch.khFinds}});
 if(ch.khStash)draft.khStash=ch.khStash.slice();
 let bag=0;
@@ -26905,9 +26917,10 @@ if(draft.khFinds[id])draft.khFinds[id]={...draft.khFinds[id]};
 if(addItem2(draft,id,{source,hold:true})==='bag')bag++;
 else {khStashPut(draft,{id});khRemember(draft,id,{source})}
 }
+if(orange&&khOrTier(ch,id)<tier)draft.khOrT={...ch.khOrT,[id]:tier};
 const extra=orange?khOrangeGrant(draft):'';
 if(!ids.some(id=>draft.khFinds[id]?.source===source)){
-const row=draft.khFinds[ids[0]];
+const key=ids[0]||id,row=draft.khFinds[key]={...draft.khFinds[key]};
 row.source=[row.source,source].filter(Boolean).join(' · ');
 }
 for(const k of fields)if(draft[k])ch[k]=draft[k];
@@ -26915,7 +26928,7 @@ if(!saveGame()){
 fields.forEach((k,i)=>{if(old[i]===undefined)delete ch[k];else ch[k]=old[i]});
 return {error:'未能保存，兑换码未使用。请处理存档提示后重试。'}
 }
-if(orange)return {message:'已领取「'+name+'」，已放入'+(bag?'背包':'待领取')+'。40 级法师主修'+TREE.mage[ti].n+'并穿戴后生效。'+(extra?'通用橙装「'+ITEM[extra].n+'」一并送到，':'')+'核心、通用可以各穿一件。'};
+if(orange)return {message:(ids.length?'已领取'+(tier>1?KH_ORANGE_STEP[tier-1]:'')+'「'+name+'」，已放入'+(bag?'背包':'待领取'):'「'+name+'」已升到'+KH_ORANGE_STEP[tier-1])+'。40 级'+CLS[cls].n+'主修'+TREE[cls][ti].n+'并穿戴后生效。'+(extra?'通用橙装「'+ITEM[extra].n+'」一并送到，':'')+'核心、通用可以各穿一件。'};
 return {message:'已领取普通 T3「'+KH_PATTERN[ch.cls][2][0]+'」六件套。背包 '+bag+' 件'+(bag<6?'，待领取 '+(6-bag)+' 件':'')+'。'}
 }
 function khLegendClaim(save,ch,gift){
@@ -27765,8 +27778,8 @@ mage:[
 ],
 warlock:[
 ['忘川骨笛','trinket','haste mastery','吹给过河的人听，听完了，就不肯走。','d8cfc0 3a2c4a f4ecdc c9a6ff',
-'每剥下一道生魂，万咒噬身的冷却缩短 1 秒。',
-['听潮','万咒噬身期间，每道生魂的反馈多 5 个百分点。'],['不归','改为缩短 1.5 秒。']],
+'当前目标身上的诅咒每跳一次，有 4% 几率让万咒噬身的冷却缩短 2 秒。',
+['听潮','触发时，目标身上的三种诅咒立刻一起再跳一次。'],['不归','万咒噬身期间触发，还会让它多持续 0.5 秒，一次最多延长 2 秒。']],
 ['禹鼎残耳','ring','mastery haste','鼎上铸过百兽。断下来的这一只耳，贴近了还能听见它们喘气。','5c7a5a 24321f d8b26a ffc46b',
 '穷奇、狰、毕方都在场时下兽王号令，返还 2 魄。',
 ['铸形','返魄之后 5 秒内，异兽攻速提高 10%。'],['镇鼎','三兽合击的最后一砸再落一次，伤害为两成。']]
@@ -79441,6 +79454,11 @@ c.beginPath();c.moveTo(x,h-4);c.lineTo(x+4,h);c.lineTo(x,h+4);c.lineTo(x-4,h);c.
 c.globalAlpha=1;
 }
 ink(c,active?'生效中':cd>0?'冷却':sk.n,x,y+r*.72,'700 10px '+FONT,active?gold:ready?'#fff2ce':'#d3c9b9','center',3);
+const f=HUD.flute,age=f?t-f.t:9;
+if(age>=0&&age<.9&&id==='wl_frenzy'){
+const k=age/.9;c.globalAlpha=k<.6?1:(1-k)/.4;
+ink(c,f.s,x,y-r*(.52+.62*Math.min(1,k*1.8)),'800 '+(age<.12?18:15.5)+'px '+FONT,f.s[0]==='+'?'#ffd97a':'#e2ccff','center',3.6)
+}
 c.restore();
 }
 function khBasicChip(c,g) {
@@ -82394,6 +82412,7 @@ if(e.u!==P.id){
 if(khFxEnabled()&&!FX.low)burst(e.x,e.y,t?utop(t)*.52:30,2,col,46,2,.28,18);
 return
 }
+if(e.kind==='flute')HUD.flute={t:NOW,s:e.more>0?'+'+e.more+'秒':e.pts>0?'−'+Math.ceil(e.pts)+'秒':'齐跳'};
 khOrCanvas.pulse(g,e);
 const since=g.t-(KH_OR_SAID[e.kind]??-99);
 if(since>=0&&since<gap)return;

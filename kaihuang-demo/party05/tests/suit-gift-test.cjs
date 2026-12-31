@@ -84,6 +84,35 @@ async function run(){
   CH.khStash=[{id}];check.match((await take()).error,/已有/);CH.khStash=[];
   CH.bag.push(id);check.match((await take()).error,/已有/);
 
+  // 折磨术士的忘川骨笛，到手二阶。已经有这件的原地升阶，不多发。
+  const flute=nonce(KH_FLUTE_GIFT.prefix),bone=khOrangeId('warlock',0),badge=khOrangeComId('warlock');KH_FLUTE_GIFT.digest=digest(flute);
+  const blow=(c=flute)=>claim(c.slice(0,2)+'-'+c.slice(2).toLowerCase());
+  SAVE=JSON.parse(clean);addChar(newChar('seal','human','mage','职业验证'));check.match((await blow()).error,/术士/);
+  for(const had of ['','bag','eq','stash','low']){
+    SAVE=JSON.parse(clean);const ch=newChar('seal','human','warlock','骨笛试穿');ch.lv=had==='low'?20:40;addChar(ch);khTalTop(ch,0);
+    if(had==='bag')check.equal(addItem2(ch,bone,{source:'旧收藏'}),'bag');
+    if(had==='stash'){ch.khStash=[{id:bone}];khRemember(ch,bone,{source:'旧收藏'})}
+    if(had==='eq'){addItem2(ch,bone,{source:'旧收藏'});check.ok(equip(ch,ch.bag.indexOf(bone)));check.equal(charStats(ch).flags.khOrT,1)}
+    ch.khShards=30;
+    const before=JSON.stringify(SAVE),backup=saveGame,own=had&&had!=='low';
+    check.ok((await claim(flute.slice(0,-1)+(flute.endsWith('Z')?'A':'Z'))).error);check.ok((await claim(flute,()=>false)).error);
+    saveGame=()=>false;check.match((await blow()).error,/保存/);saveGame=backup;check.equal(JSON.stringify(SAVE),before);
+    const both=await Promise.all([blow(),blow()]);
+    check.equal(both.filter(r=>r.message).length,1);check.match(both.find(r=>r.error).error,/已领取/);
+    check.match(both.find(r=>r.message).message,own?/已升到二阶/:/已领取二阶「忘川骨笛」.*背包/);
+    const n=ch.bag.filter(x=>x===bone).length+(ch.khStash||[]).filter(r=>r.id===bone).length+Object.values(ch.eq).filter(x=>x===bone).length;
+    check.equal(n,1,had+' 骨笛数量');check.equal(khOrTier(ch,bone),2);check.equal(ch.khShards,30);
+    check.ok(ch.khFinds[bone].source.includes('驿站赠礼·忘川骨笛')&&(!own||ch.khFinds[bone].source.includes('旧收藏')));
+    if(had==='low')continue;
+    if(ch.khStash?.length&&had==='stash')check.ok(khStashTake(ch,ch.khStash.find(r=>r.id===bone)));
+    if(had!=='eq')check.ok(equip(ch,ch.bag.indexOf(bone)));
+    check.equal(khOrActive(ch),bone);const f=charStats(ch).flags;check.equal(f.khOrange,'warlock0');check.equal(f.khOrT,2);
+    check.equal(khOrAscend(ch,bone,2,()=>true),false,'三阶仍要试炼');
+    check.ok(saveGame());loadGame();check.equal(khOrTier(CH,bone),2);check.ok(khOrangeHave(CH,badge));check.match((await blow()).error,/已领取/);
+    check.ok(!JSON.stringify(SAVE).includes(flute))
+  }
+  SAVE=JSON.parse(clean);addChar(newChar('seal','human','warlock','已有二阶'));CH.lv=40;addItem2(CH,bone,{source:'旧收藏'});CH.khOrT={[bone]:2};check.match((await blow()).error,/已有二阶的忘川骨笛/);
+
   // 同一法师独立领取三系橙装。冰项链保持穿戴，火、雷均不自动替换或改写升阶记录。
   const gifts=[[KH_FIRE_GIFT,0],[KH_THUNDER_GIFT,2]].map(([gift,ti])=>{
     const key=nonce(gift.prefix);gift.digest=digest(key);
