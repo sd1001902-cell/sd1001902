@@ -62,6 +62,32 @@ function run(){
   // 猎人强化契兽和术士异兽同一种红橙，不能是绿的
   {const {g,p,foes}=stage('hunter',1);same(show(g,{k:'dmg',s:p.id,t:foes[0].id,v:900,abs:0,crit:false,khTint:'#8fe581'}).map(f=>f.col),[BEAST])}
   {const {g,p,foes}=stage('rogue',1),t=foes[0];g.ev.length=0;g.rnd=()=>.99;dealDmg(g,p,t,60,{raw:1,khPoison:1,khPeriodic:'poison'});const e=g.ev.find(e=>e.k==='dmg');eq(show(g,e)[0].col,GREEN)}
+  // 数字站的位置（用户 2027-01-01：老跑到右上角，被小地图挡住）。怪站在画面哪儿，数字都不压血条、小地图、技能键，也不出画面
+  let placed=0;
+  for(const [w,h,kind] of [[874,402,'youdu'],[844,390,'ruins'],[1180,820,'night'],[667,375,'tianqing']]){
+    LW=CSSW=w;LH=CSSH=h;CH=newChar('seal','human','mage','木桩');CH.lv=40;khTalTop(CH,0);
+    const g=G=newDungeon(charStats(CH),kind,991,{courtOwner:kind==='night'?CH:undefined}),p=g.player;hudLayout();
+    const boss=raidBosses(kind)?.[0]||'golem';
+    for(const id of ['badger',boss])for(let sx=30;sx<w-20;sx+=61)for(let sy=20;sy<h-20;sy+=47)for(const slope of [0,.12]){
+      fxReset();VIEW.z=.9;CAM.x=p.x;CAM.y=p.y;CAM.sx=CAM.sy=0;
+      const e=mkMob(g,id,40,CAM.x+(sx-w/2)/VIEW.z,CAM.y+(sy-h/2)/(VIEW.z*KY));
+      for(const [k,n] of [['hit',812],['crit',21076],['hit',95],['crit',3310]])khNumber(e,k,n,false,'',p.pow,0,false,false),FX.texts.length&&(FX.texts.at(-1).t=.2);
+      eq(FX.texts.length,4);
+      const top=g.raid?96:80,m=HUD.map,spots=[];
+      for(const f of FX.texts)for(const t of [0,.43,.85]){
+        const px=Math.min(36,f.size),hw=f.s.length*px*.31,[X,Y]=W2S(f.x+f.vx*t,f.y);
+        const [x,y]=khSamplePoint(...khNumFit(X+f.dx,Y-(f.z+f.vz*t)*VIEW.z+f.dy,hw,px,slope),slope),a=y-px*.76,b=y;
+        const why=[kind,id,sx,sy,slope,f.s,t,Math.round(x),Math.round(y)].join(' ');
+        ok(a>=top-.01,why+' 压到血条');ok(x+hw<=w-SAFE.r&&x-hw>=0,why+' 出画面');
+        ok(!(x+hw>m.x&&a<m.y+m.h),why+' 压到小地图');
+        for(const q of HUD.btn)ok(!(b>q.y-q.r*.7&&a<q.y+q.r*.7&&x+hw>q.x-q.r),why+' 压到技能键');
+        if(!t)spots.push([x,y,hw,px]);placed++
+      }
+      // 画面中间的怪，四个数字各站各的，不叠在一起
+      if(!slope&&sx>w*.3&&sx<w*.6&&sy>h*.4&&sy<h*.8)for(let i=0;i<4;i++)for(let j=0;j<i;j++){const [a,b]=[spots[i],spots[j]];ok(Math.abs(a[0]-b[0])>(a[2]+b[2])*.9||Math.abs(a[1]-b[1])>Math.min(a[3],b[3])*.5,[kind,id,sx,sy].join(' ')+' 数字叠在一起')}
+    }
+  }
+  console.log('数字落点通过：'+placed+' 处都不压血条、小地图、技能键');
   console.log('跳字专项通过：术士两系 '+Object.keys(seen).length+' 种伤害和别的职业同字号、同合并，咒紫、兽红橙、亲手打的白，绿只给毒伤。');
 }
 vm.runInNewContext(require('./field-fixture.cjs')(raw).replace('/* party05-end */',()=>';('+run.toString()+')();'),{

@@ -35,6 +35,11 @@ const CROWN_PALACE=(()=>{
     return tiles.get(key)
   }
 
+  // 镜厅一屏几十颗四角星，贴图比逐颗描路径省得多（用户 2027-01-01：团本发烫）。
+  function glint(c,x,y,r,col){
+    c.drawImage(tile('星'+col,46,66,q=>spark(q,0,0,32,col)),x-r*.71875,y-r*1.03125,r*1.4375,r*2.0625)
+  }
+
   // 宴会厅。桌布、剪绒、浮雕铜餐具在离屏画布只画一次。
   function feast(c){
     const wood=shade(c,-53,0,53,0,'#21151a','#8b623f','#3f2123','#ba875a','#402223');
@@ -138,9 +143,24 @@ const CROWN_PALACE=(()=>{
   }
 
   // 桥隙上是可透视的镜砖，边缘跟随各段弯桥，星空和桥下的倒影仍可见。
-  function glassWay(c,g,z,t){
-    c.save();
-    const hull=g.map?.arenas?.find(a=>a.boss===z.boss)?.rim?.flat()||[-606,-225,-376,-294,-297,-447,-13,-568,155,-418,447,-421,572,-255,455,-112,639,2,496,162,374,188,328,355,227,511,12,563,-151,385,-369,320,-487,118,-597,-9];
+  let bed=null;
+  function trace(c,p){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath()}
+  // 镜砖、棱线、菱纹都不动，按当前镜头的清晰度烘成一张。只剩星光、流光和倒影逐帧画。
+  function glassBed(c,hull){
+    const m=c.getTransform?.();
+    if(!m||m.b||m.c||!(m.a>0)||!(m.d>0)||typeof document==='undefined')return null;
+    const xs=hull.filter((v,i)=>!(i%2)),ys=hull.filter((v,i)=>i%2),x=Math.min(...xs)-4,y=Math.min(...ys)-4,w=Math.max(...xs)+4-x,h=Math.max(...ys)+4-y;
+    let a=Math.ceil(m.a*4)/4,b=Math.ceil(m.d*4)/4;const over=Math.sqrt(w*a*h*b/2200000);if(over>1){a/=over;b/=over}
+    if(!bed||bed.a!==a||bed.b!==b||bed.x!==x||bed.w!==w||bed.h!==h||bed.q.isContextLost?.()){
+      if(bed)khPilotFree(bed.cv);bed=null;
+      const layer=khTryLayer(Math.round(w*a),Math.round(h*b));if(!layer)return null;
+      const cv=layer.cv,q=layer.ctx;
+      q.scale(cv.width/w,cv.height/h);q.translate(-x,-y);q.lineJoin=c.lineJoin;q.lineCap=c.lineCap;glassTile(q,hull);
+      bed={cv,q,a,b,x,y,w,h}
+    }
+    return bed
+  }
+  function glassTile(c,hull){
     const tint=shade(c,-444,-419,489,407,'#668ce739','#aad8f465','#687abe3d','#d8d2ff6f','#d3aeff27');
     poly(c,hull,tint,'#a6deff59',4);c.clip();
     const rib=(x,y,a,h)=>{
@@ -152,9 +172,16 @@ const CROWN_PALACE=(()=>{
     }
     for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
       const x=(i+j)*186,y=(j-i)*135;
-      poly(c,[x-16,y,x,y-12,x+16,y,x,y+12],'#5d5975bc','#cadbf3b2',2);
-      spark(c,x,y,9+3*sin(t*3+i-j),'#d3ffff')
+      poly(c,[x-16,y,x,y-12,x+16,y,x,y+12],'#5d5975bc','#cadbf3b2',2)
     }
+  }
+  function glassWay(c,g,z,t){
+    c.save();
+    const hull=g.map?.arenas?.find(a=>a.boss===z.boss)?.rim?.flat()||[-606,-225,-376,-294,-297,-447,-13,-568,155,-418,447,-421,572,-255,455,-112,639,2,496,162,374,188,328,355,227,511,12,563,-151,385,-369,320,-487,118,-597,-9];
+    const base=glassBed(c,hull);
+    if(base){c.drawImage(base.cv,base.x,base.y,base.w,base.h);trace(c,hull);c.clip()}
+    else glassTile(c,hull);
+    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)glint(c,(i+j)*186,(j-i)*135,9+3*sin(t*3+i-j),'#d3ffff');
     const drift=t*102%2400-1190;
     for(const a of [0,60,865]){
       const x=drift+a;
@@ -163,7 +190,7 @@ const CROWN_PALACE=(()=>{
     const u=g.player;
     if(u.alive){
       c.save();c.translate(u.x-z.x,u.y-z.y+3);c.scale(1,-.82/KY);c.globalAlpha*=.27;
-      drawHuman(c,0,0,heroLook(u),{s:1.29,a:u.face,walk:u.walk,mv:u.moving,t,noShadow:true});c.restore()
+      khHeroStamp(c,0,0,1.29,false,{s:1.29,a:u.face,walk:u.walk,mv:u.moving,t,noShadow:true});c.restore()
     }
     c.restore()
   }
@@ -173,6 +200,32 @@ const CROWN_PALACE=(()=>{
     c.bezierCurveTo(-w,-h*.86,-w*.33,-h*.85,0,-h);
     c.bezierCurveTo(w*.33,-h*.85,w,-h*.86,w,-h*.56);
     c.lineTo(w,0);c.closePath()
+  }
+  // 镜框分前后两层，都不动，各烘一张。中间的镜面照旧实时画
+  const silverOf=c=>shade(c,-110,-215,102,0,'#3b355c','#bce4fb','#515079','#b9acc9','#605076');
+  function mirrorBack(c,open){
+    disk(c,0,4,149,14,'#0d12246f');
+    frame(c,112,247);
+    if(!open){c.fillStyle='#15182d';c.fill()}
+    stroke(c,'#151428',22);stroke(c,silverOf(c),14);stroke(c,'#26324f',6);stroke(c,'#c3dff7',2)
+  }
+  function mirrorTrim(c){
+    const silver=silverOf(c);
+    for(const d of [-1,1]){
+      poly(c,[107*d,4,121*d,-181,134*d,-219,138*d,-132,147*d,6],silver,'#222338',4);
+      spark(c,d*130,-169,14,'#affaff');
+      line(c,0,5,154*d,5,'#c2ad97',4)
+    }
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      for(let i=0;i<7;i++){
+        const q=-7-i*28,x=124+4*cos(i);
+        poly(c,[x,q-12,x+4,q-6,x,q,x-5,q-6],'#bdefff','#534568',1.5)
+      }
+      poly(c,[0,-246,49,-226,29,-259,75,-211,44,-215,21,-228,0,-223],silver,'#29253b',3);
+      c.restore()
+    }
+    spark(c,0,-245,31,'#94f9ff')
   }
   function mirror(c,g,z,b,n,r,t){
     const waiting=!!b&&hidden(g,b),age=n?t-n.t0:waiting?0:9;
@@ -192,21 +245,18 @@ const CROWN_PALACE=(()=>{
       c.save();c.translate(x,y);c.scale(1,1/KY);
       if(open){c.globalAlpha*=unit(1-age/1.1);c.scale(1+age*.36,1+age*.13)}
       if(k){c.scale(.67,.67);c.rotate(.12*k)}
-      const silver=shade(c,-110,-215,102,0,'#3b355c','#bce4fb','#515079','#b9acc9','#605076');
-      disk(c,0,4,149,14,'#0d12246f');
-      frame(c,112,247);
-      if(!open){c.fillStyle='#15182d';c.fill()}
-      stroke(c,'#151428',22);stroke(c,silver,14);stroke(c,'#26324f',6);stroke(c,'#c3dff7',2);
+      if(open)mirrorBack(c,true);
+      else c.drawImage(tile('镜底',480,456,q=>{q.scale(1.5,1.5);q.translate(0,128);mirrorBack(q)}),-160,-280,320,304);
       if(!open){
         c.save();frame(c,104,236);c.clip();
         c.fillStyle=shade(c,-72,-216,58,-9,'#8c8bbf','#31517a','#212747','#5993aa');
         c.fillRect(-110,-242,220,246);
-        for(let i=0;i<21;i++)spark(c,84*cos(i*3.7),-30-170*((i*.82+t*.08)%1),i%5+2,'#b9f4ffbe');
+        for(let i=0;i<21;i++)glint(c,84*cos(i*3.7),-30-170*((i*.82+t*.08)%1),i%5+2,'#b9f4ffbe');
         if(!k){
           wash(c,0,-100,130,'#8dd8ff87');
           drawDyBoss(c,0,-6,'nt_witch',{actor:b,royal:true,s:.84,t,dir:Math.cos(b.face||0)<0?-1:1})
         }else if(pt.alive&&Math.abs(pt.x-z.x)<690&&!shut){
-          c.globalAlpha*=.62;drawHuman(c,-(pt.x-z.x)*.19,Math.min(0,-32+(pt.y-z.y)*.055),heroLook(pt),
+          c.globalAlpha*=.62;khHeroStamp(c,-(pt.x-z.x)*.19,Math.min(0,-32+(pt.y-z.y)*.055),2.36,true,
             {s:2.36,a:PI-pt.face,walk:pt.walk,mv:pt.moving,t,noShadow:true})
         }
         let sh=(t*69+k*73+300)%520-280;
@@ -220,21 +270,7 @@ const CROWN_PALACE=(()=>{
         }
         c.globalAlpha*=.52
       }
-      for(const d of [-1,1]){
-        poly(c,[107*d,4,121*d,-181,134*d,-219,138*d,-132,147*d,6],silver,'#222338',4);
-        spark(c,d*130,-169,14,'#affaff');
-        line(c,0,5,154*d,5,'#c2ad97',4)
-      }
-      for(const d of [-1,1]){
-        c.save();c.scale(d,1);
-        for(let i=0;i<7;i++){
-          const q=-7-i*28,x=124+4*cos(i);
-          poly(c,[x,q-12,x+4,q-6,x,q,x-5,q-6],'#bdefff','#534568',1.5)
-        }
-        poly(c,[0,-246,49,-226,29,-259,75,-211,44,-215,21,-228,0,-223],silver,'#29253b',3);
-        c.restore()
-      }
-      spark(c,0,-245,31,'#94f9ff');c.restore()
+      c.drawImage(tile('镜饰',480,456,q=>{q.scale(1.5,1.5);q.translate(0,128);mirrorTrim(q)}),-160,-280,320,304);c.restore()
     }
     if(!waiting&&age<1.2)burst(c,X,Y-142,age/1.2,1);
     if(n?.cast?.kind==='mirror'){
@@ -499,7 +535,7 @@ const CROWN_PALACE=(()=>{
       burst(c,0,-152,(g.t-n.t0)/.79,1.8);c.restore()
     }
   }
-  return {draw,front,hidden}
+  return {draw,front,hidden,release(){if(bed)khPilotFree(bed.cv);bed=null}}
 })();
 function crownWitchHidden(g,u){return CROWN_PALACE.hidden(g,u)}
 function crownPalace(c,g,z,x0,y0,x1,y1){CROWN_PALACE.draw(c,g,z)}

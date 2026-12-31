@@ -82,18 +82,30 @@ function khVistaPic(g,key){
   return page.img.complete&&page.img.naturalWidth?page.img:null
 }
 // 悬崖背后的云层移得比石桥慢。镜像接片，避开远山的接缝。
+// 压暗的一层提前合进图里，每帧少铺两遍整屏。云海图不透明，铺满以后底色也用不上。
+const khVistaNight=new WeakMap();
+function khVistaDusk(img){
+  let cv=khVistaNight.get(img);
+  if(!cv){
+    cv=mkCv(img.naturalWidth,img.naturalHeight);
+    const g=cv.getContext('2d');if(!g)return null;
+    g.drawImage(img,0,0);g.fillStyle='rgba(5,14,28,.34)';g.fillRect(0,0,cv.width,cv.height);
+    khVistaNight.set(img,cv)
+  }
+  return cv
+}
 function khVistaDepth(c,g,padX=0,padY=0){
-  const img=khVistaPic(g,'void');
-  c.fillStyle='#102233';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY);
+  const img=khVistaPic(g,'void'),dusk=img&&khVistaDusk(img);
+  if(!dusk){c.fillStyle='#102233';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)}
   if(!img)return;
   const k=VIEW.z*.35+.64,w=1240*k,h=img.naturalHeight/img.naturalWidth*w;
   const X=LW/2-CAM.x*k*.37,Y=LH/2-CAM.y*k*KY*.37;
   for(let i=Math.floor((-X-padX)/w);X+i*w<LW+padX;i++)for(let j=Math.floor((-Y-padY)/h);Y+j*h<LH+padY;j++){
     c.save();c.translate(X+(i+(i&1))*w,Y+(j+(j&1))*h);
     c.scale((i&1)?-1:1,(j&1)?-1:1);
-    c.drawImage(img,-.5,-.5,w+1,h+1);c.restore();
+    c.drawImage(dusk||img,-.5,-.5,w+1,h+1);c.restore();
   }
-  c.fillStyle='rgba(5,14,28,.34)';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)
+  if(!dusk){c.fillStyle='rgba(5,14,28,.34)';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)}
 }
 function khVistaOutline(c,z,dy=0,inset=0){
   const sx=1-inset/z.box[2],sy=1-inset/z.box[3];
@@ -413,11 +425,11 @@ function khVistaGround(c,g,hw,hh){
     hw=Math.max(hw,(LW/2+padX+Math.abs(CAM.sx))/Z);
     hh=Math.max(hh,(LH/2+padY+Math.abs(CAM.sy))/(Z*KY))
   }
-  // 共工脚下的不透明石台完全铺满可见区时，省去下一层云海及暗幕。
+  // 镜头所在的不透明石台完全铺满可见区时，省去下一层云海及暗幕。原来只有共工那座这么省，2027-01-01 起每间都省。
   // 倾斜、震屏、裁角、贴图尚未就绪或换图时，按原路径绘制。
-  const room=!tilt&&khSampleMode(g)==='gong'&&m.zones[g.boss?.arena?.zone-1];
+  const room=!tilt&&g.dgId==='tianqing'&&m.zones.find(z=>z.rim&&z.box&&CAM.x>z.x+z.box[0]&&CAM.x<z.x+z.box[2]&&CAM.y>z.y+z.box[1]&&CAM.y<z.y+z.box[3]);
   let opaque=false,edge=null;
-  if(room&&room.id===16&&khCragSource(g,room)){
+  if(room&&khCragSource(g,room)){
     const [l,t,r,b]=room.box;
     const ax=CAM.x-room.x,ay=CAM.y-room.y;
     const gapX=Math.min(ax-l,r-ax)-hw-(Math.abs(CAM.sx)+9)/Z;
@@ -427,13 +439,14 @@ function khVistaGround(c,g,hw,hh){
       // 石台只能挡住部分云海时，用内接矩形裁掉确定不可见的区域，保留削角。
       const pad=room.cut*.5+9;
       const [x,y]=W2S(room.x+l+pad,room.y+t+pad),[X,Y]=W2S(room.x+r-pad,room.y+b-pad);
-      if(X>x&&Y>y)edge=[x,y,X-x,Y-y]
+      // 对齐到设备像素，四周分成最多四条直边来画，不用带洞的裁剪
+      const near=(v,f)=>f(v*PXS)/PXS,a=Math.max(0,near(x,Math.ceil)),b1=Math.max(0,near(y,Math.ceil)),A=Math.min(LW,near(X,Math.floor)),B=Math.min(LH,near(Y,Math.floor));
+      if(A>a&&B>b1)edge=[[0,0,LW,b1],[0,B,LW,LH-B],[0,b1,a,B-b1],[A,b1,LW-A,B-b1]]
     }
   }
   if(!opaque){
-    if(edge){c.save();c.beginPath();c.rect(0,0,LW,LH);c.rect(...edge);c.clip('evenodd')}
-    khVistaDepth(c,g,padX,padY);
-    if(edge)c.restore()
+    if(!edge)khVistaDepth(c,g,padX,padY);
+    else for(const q of edge)if(q[2]>0&&q[3]>0){c.save();c.beginPath();c.rect(...q);c.clip();khVistaDepth(c,g,padX,padY);c.restore()}
   }
   const [ox,oy]=W2S(0,0);
   const windowBox=!tilt?[(-ox-4)/Z,(-oy-4)/(Z*KY),(LW-ox+4)/Z,(LH-oy+4)/(Z*KY)]:null;

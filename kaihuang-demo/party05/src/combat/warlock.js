@@ -123,7 +123,7 @@ function khWlSpread(G,u,t){
     .sort((a,b)=>war(b)-war(a)||dist(a,t)-dist(b,t));
   for(const e of all){
     if(near.length>=KH_WL.spread.max)break;
-    if(!war(e)){if(u!==G.player)continue;engage(G,e,u);if(!e.combat)continue}
+    if(!war(e)){if(u!==G.player)continue;engage(G,e,u,null,true);if(!e.combat)continue}
     near.push(e)
   }
   for(const e of near)for(const b of src){

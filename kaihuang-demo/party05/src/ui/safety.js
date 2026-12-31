@@ -53,8 +53,8 @@ function khMarchMenu(){
   const back=()=>{if(g===G&&ch===CH)openMenu('set')};
   popup(g.dg.n+' · 推进策略',khPaceCards(KH_MARCH_ORDER,g.landPace)+'<div class="ktSilk pbMarch">'+
     khPaceBar('zone','本周清场 '+s.clear.size+' 组','清一组补 22% 法力')+
-    khPaceBar('skull','具名精英 '+s.elite.size+'/6','各掉一件专属紫装',s.elite.size)+
-    khPaceBar('five','普通守军 '+(s.dead.size-s.elite.size)%6+'/6','掉蓝装',(s.dead.size-s.elite.size)%6)+
+    khPaceBar('skull','具名精英 '+s.elite.size+'/6','每周最多出一件专属紫装',s.elite.size)+
+    khPaceBar('five','普通守军 '+(s.dead.size-s.elite.size)%KH_GUARD_BLUE+'/'+KH_GUARD_BLUE,'满了掉一件蓝装',Math.floor((s.dead.size-s.elite.size)%KH_GUARD_BLUE*6/KH_GUARD_BLUE))+
     (g.heroic?'<p>'+khMarchGuide(g.dgId)+'</p>':'')+'</div>',[{t:'返回',fn:back}]);
   khPaceWire(key=>{
     if(g===G&&ch===CH&&SCREEN==='pop'){khMarchSet(ch,g.dgId,key,g);back()}
@@ -77,8 +77,8 @@ function ntCourtPaceMenu(){
   const gate=s.clear.has('portcullis')?'王宫门卫已清。':'当前为王宫'+(g.courtMarch.bold?'侧门':'正门')+'路线，门卫接战后锁定。';
   popup('王庭推进策略',khPaceCards(NT_COURT_PACES,g.courtPace)+'<div class="ktSilk pbMarch">'+
     khPaceBar('zone','本周已清 '+s.clear.size+' 组','清一组主路守军，存活队员回 22% 法力')+
-    khPaceBar('skull','具名精英 '+s.elite.size+'/6','每位掉一件专属紫装',s.elite.size)+
-    khPaceBar('five','主路普通守军 '+count%6+'/6','每 6 名掉一件蓝装',count%6)+
+    khPaceBar('skull','具名精英 '+s.elite.size+'/6','每周最多出一件专属紫装',s.elite.size)+
+    khPaceBar('five','主路普通守军 '+count%KH_GUARD_BLUE+'/'+KH_GUARD_BLUE,'满了掉一件蓝装',Math.floor(count%KH_GUARD_BLUE*6/KH_GUARD_BLUE))+
     '<p>'+gate+'</p></div>',[{t:'返回',fn:back}]);
   khPaceWire(key=>{
     if(g===G&&ch===CH&&SCREEN==='pop'){ntCourtSetPace(ch,key,g);back()}

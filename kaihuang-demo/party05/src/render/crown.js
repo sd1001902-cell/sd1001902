@@ -34,12 +34,30 @@ function crownCustom(g,u){
   if(u.pk?.life==='bridge'&&!crownBridgeOpen(g))return true;
   return (u.mob==='nt_dragon'||u.mob==='nt_jaw_scale'||u.mob==='nt_wing_joint'||u.mob==='nt_clutch')&&!!khVistaPic(g,'wyrm');
 }
+// 整幅原画左右各有 8.2% 的渐隐边，中段不透明，再往西画到 -7000 为止。
+// 返回下面那一层街区还露得出来的一条 [左, 右]。null 是整屏都要画，左不小于右就是完全看不见。
+function crownGap(g,x0,y0,x1,y1){
+  for(const z of g.map.zones){
+    const key=z.id!==13&&CROWN_PLATE[z.id];
+    if(!key||y0<z.y-960||y1>z.y+960)continue;
+    const half=(z.w+(z.id<=4?200:330))*.417,l=Math.max(z.x-half,-7000),r=Math.min(z.x+half,7000);
+    if(x0>=r||x1<=l||x0<l&&x1>r||!khVistaPic(g,key))continue;
+    return x0<l?[x0,l+1]:[r-1,x1]
+  }
+  return null
+}
 function crownGround(c,g,S,x0,y0,x1,y1){
   // 黑龙平台上方的不透明天幕能完全覆盖王庭远景时，只绘制上层。保留震屏与边界余量。
   const hiddenSky=x0>=3500&&y1<=-32&&khSampleMode(g)==='dragon'&&
     Math.abs(CAM.x-4940)*.106+32<(x1-x0)*.12&&Math.abs(CAM.y+960)*.15+32<(y1-y0)*.11&&
     KH_VISTA_MATERIALS.night.sky==='maps/3838282610319bb3a8d8.webp'&&khVistaPic(g,'sky');
-  if(!hiddenSky)ntSpireGround(c,g,S,x0,y0,x1,y1);
+  const gap=hiddenSky?[1,0]:crownGap(g,x0,y0,x1,y1);
+  if(!gap)ntSpireGround(c,g,S,x0,y0,x1,y1);
+  else if(gap[0]<gap[1]){
+    // 只露出一窄条，就只画这一条
+    c.save();c.beginPath();c.rect(gap[0],y0-9,gap[1]-gap[0],y1-y0+18);c.clip();
+    ntSpireGround(c,g,S,gap[0],y0,gap[1],y1);c.restore()
+  }
   if(x1>3400&&y0<0)crownHorizon(c,g,x0,y0,x1,y1);
   for(const z of g.map.zones){
     const key=CROWN_PLATE[z.id];

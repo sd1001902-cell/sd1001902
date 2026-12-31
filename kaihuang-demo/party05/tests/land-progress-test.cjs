@@ -61,14 +61,15 @@ function trial(){
     const paid=CH.gold;
     metaEvents();assert.equal(CH.gold,paid);
     kill(G,first,G.player);khLandSaveMarch(G);assert.equal(CH.gold,paid);
-    for(const u of regular(G).slice(0,5))slay(G,u);
-    assert(CH.bag.includes('kh_patrol_'+dg+'_6'));
+    // 二十名普通守军掉一件蓝装（用户 2027-01-01 定，原来六名）
+    for(const u of regular(G).slice(0,18))slay(G,u);assert(!CH.bag.some(v=>v.startsWith('kh_patrol_'+dg+'_')));
+    slay(G,regular(G)[0]);assert(CH.bag.includes('kh_patrol_'+dg+'_6'));
     G.state='wipe';raidRespawn(G);
-    assert.equal(living(G).length,total-6);
-    assert.equal(CH.raid.khMarch[dg].dead.length,6);
+    assert.equal(living(G).length,total-20);
+    assert.equal(CH.raid.khMarch[dg].dead.length,20);
     G=null;loadGame();enterDungeon(dg);
     assert.notEqual(G,original);assert.equal(G.landPace,'careful');
-    assert.equal(living(G).length,total-6);
+    assert.equal(living(G).length,total-20);
     const old=CH.gold;slay(original,regular(original)[0]);assert.equal(CH.gold,old);
     assert(khCheckImport(JSON.parse(khSerialize(SAVE))));
     G=null;
@@ -90,6 +91,10 @@ function trial(){
   wire.chars[wire.cur].raid.khMarch.tianqing.dead.push('bad-member');
   assert.throws(()=>khCheckImport(wire));
   const hero=create();
+  // 挑一个这周正好由第 i 名精英出紫装的角色编号，8 是这周不出
+  const lucky=(ch,dg,h,i)=>{for(let n=0;;n++){ch.id='luck'+n;if(khGuardLuck(ch,dg,h,raidWeek(ch,h).wk)===i)return ch}};
+  {let some=0,seen=new Set();for(let n=0;n<4000;n++){const v=khGuardLuck({id:'c'+n},both[n%2],n%4>1,20270104);if(v<6){some++;seen.add(v)}}
+    assert.equal(seen.size,6);assert(some/4000>.62&&some/4000<.71,'紫装出现率 '+some/4000)}
   for(const dg of both)for(const h of [false,true]){
     const local=open(hero,dg,h),old=open(hero,dg,h);
     const elites=living(local).filter(u=>u.landElite);
@@ -97,13 +102,14 @@ function trial(){
     for(const u of elites){
       const id='kh_patrol_'+dg+'_'+(Number(u.landElite)-1)+(h?'_hero':'');
       slay(local,u);
-      assert.equal(hero.bag.filter(v=>v===id).length,1);assert.equal(ITEM[id].q,3);
+      assert.equal(ITEM[id].q,3);assert.equal(hero.bag.filter(v=>v===id).length,khGuardLuck(hero,dg,h,raidWeek(hero,h).wk)===Number(u.landElite)-1?1:0);
     }
+    assert(elites.filter(u=>hero.bag.includes('kh_patrol_'+dg+'_'+(Number(u.landElite)-1)+(h?'_hero':''))).length<=1,'一周出了不止一件紫装');
     const balance=hero.gold;slay(old,regular(old)[0]);assert.equal(hero.gold,balance);
     assert.equal(raidWeek(hero,h).khMarch[dg].elite.length,6);
     assert(!living(open(hero,dg,h)).some(u=>u.landElite));
-    const full=create();full.bag=Array(khBagCap(full)).fill(drops[0].id);
-    const depot=open(full,dg,h);slay(depot,living(depot).find(u=>u.landElite));
+    const full=lucky(create(),dg,h,0);full.bag=Array(khBagCap(full)).fill(drops[0].id);
+    const depot=open(full,dg,h);slay(depot,living(depot).find(u=>u.landElite==='1'||u.landElite===1));
     const row=full.khStash.find(x=>x.id.startsWith('kh_patrol_'));
     full.bag.pop();assert(khStashTake(full,row));assert(!khStashTake(full,row));
     assert.equal(full.bag.at(-1),row.id);

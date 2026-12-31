@@ -173,7 +173,7 @@ const W2S = (wx, wy) => [(wx - CAM.x) * VIEW.z + LW / 2 + CAM.sx, (wy - CAM.y) *
 /* @include render/suit-effects.js */
 /* @include render/skill-trails.js */
 /* @include render/orange-effects.js */
-function fxReset() { khReleaseMateTiles(); khPilotHeroDrop(); khOrCanvas.clear(); khSuCanvas.clear(); khWlCanvas.clear(); VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
+function fxReset() { khReleaseMateTiles(); CROWN_PALACE.release(); khPilotHeroDrop(); khOrCanvas.clear(); khSuCanvas.clear(); khWlCanvas.clear(); VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
 function part(o) { if (FX.parts.length >= (FX.low ? 160 : 420)) return; const p = Object.assign({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, life: .5, r: 3, c: 'white', drag: 0 }, o); p.max = p.life; p.add = !!GLOW[p.c]; FX.parts.push(p) }
 function burst(x, y, z, n, c, sp, r, life, up) { if (FX.low) n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.35 + Math.random() * .65); part({ x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vz: (up || 0) * (.4 + Math.random() * .8), g: up ? 260 : 0, life: life * (.6 + Math.random() * .6), r: r * (.6 + Math.random() * .7), c, drag: 2.2 }) } }
 function ftext(x, y, z, s, col, size, o) {
@@ -265,6 +265,29 @@ const KH_POISON_TEXT='#a4ff56';
 const KH_NUM_DYE={curse:'#cda2ff',beast:'#ff8f4a'};
 const khNumTint=c=>c==='#8fe581'?KH_NUM_DYE.beast:c;      // 狰啸的招式色是绿的，跳字换成召唤兽的红橙
 const khNumDye=e=>e.khPoisonText||(e.wl&&!e.wl.startsWith('lit:')?e.wl.startsWith('wl_')?'curse':'beast':false);      // 亮着的咒打出来的算亲手一击，跳字带招式色
+// 数字能站的地方：顶上让开血条、状态和点名条，右边让开小地图、任务条和技能键（用户 2027-01-01：老跑到右上角，被小地图挡住）。
+// 团本首领读条时，血条、读条、状态、点名条四层叠到 96。
+const khNumLow=px=>(G.raid?96:80)+px*.76;
+function khNumRight(y,px){
+  const a=y-px*.8,b=y+px*.2,m=HUD.map;let x=LW-SAFE.r-8;
+  if(m&&a<m.y+m.h+(G.ks?76:G.tk?62:24))x=Math.min(x,m.x-6);
+  if(G.kind==='field')for(const q of HUD.trackBox||[])if(a<q.y1&&b>q.y0)x=Math.min(x,q.x-6);
+  if(G.raid&&b>105&&a<139)x=Math.min(x,LW-SAFE.r-92);      // 指挥键
+  for(const q of HUD.btn||[])if(b>q.y-q.r&&a<q.y+q.r)x=Math.min(x,q.x-q.r-6);
+  return x
+}
+function khNumLeft(y,px){
+  let x=SAFE.l+8;const n=G.party?.length||0;
+  for(let i=0;i<n&&i<HUD.frames.length;i++){const f=HUD.frames[i];if(y-px*.8<f.y+f.h)x=Math.max(x,f.x+f.w+6)}
+  return x
+}
+// 画之前再收一次：镜头一动，字会跟着人漂。首领战斜着看的时候，按转过以后的屏幕位置收
+function khNumFit(x,y,h,px,slope){
+  const [a,b]=khSamplePoint(x,y,slope),Y=Math.max(b,khNumLow(px)),X=Math.max(Math.min(a,khNumRight(Y,px)-h),khNumLeft(Y,px)+h);
+  if(X===a&&Y===b)return [x,y];
+  if(!slope)return [X,Y];
+  const [dx,dy]=bpTurn(X-LW/2,Y-LH/2,-slope);return [LW/2+dx,LH/2+dy]
+}
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
   // 短时间同类数字合并，毒伤、诅咒、异兽和亲手打的分开，暴击单列，保留第一次的起点和寿命。
   const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
@@ -291,21 +314,27 @@ function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, com
   // 出字时只在相邻几行找空位。坐标定下来后一起往上飘，逐帧不再测字、挪行。
   const label = prefix + Math.round(n), y0 = (u.y*KY - z)*Z;
   const top = (u.y-CAM.y)*KY*Z + LH/2 - z*Z;
-  let dy = 0;
+  let dy = 0, down = false;
   if (top+z*Z < -20 || Math.abs((u.x-CAM.x)*Z) > LW*.5+80) return;
-  if (top < 62) { dx += 32*side; dy = 62-top }
-  for (let row = 0; row < 3; row++) {
+  // 起点压低一点，飘完四十来步还在血条下面。右边放不下就换到左边，不往小地图底下挤。
+  const low=khNumLow(size)+40*Z,half=label.length*size*.34,cx=(u.x-CAM.x)*Z+LW/2;
+  if(top<low)dy=low-top;
+  if(side>0&&cx+dx+half+11*Z>khNumRight(top+dy,size))dx=-dx;
+  const from=dy;
+  for (let row = 0; row < 6; row++) {
     let busy = false;
     for (const f of a) {
-      if (!f.type || f.t > .55) continue;
+      if (!f.type || f.t > .74) continue;
       if (Math.abs((f.x+f.vx*f.t-u.x)*Z + f.dx-dx) > (f.s.length*f.size + label.length*size)*.34+6) continue;
       if (Math.abs((f.y*KY-f.z-f.vz*f.t)*Z + f.dy - y0-dy) < (size+f.size)*.55+3) { busy = true; break }
     }
     if (!busy) break;
     const step=Math.max(22,size+3);
-    if (top+dy < 62+step) dx += side*(size*label.length*.67+9); else dy -= step;
+    // 往上没地方了，就从起点往下排
+    if(!down&&top+dy-step<low){down=true;dy=from}
+    dy+=down?step:-step;
   }
-  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
+  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:Math.sign(dx)*12, life:.86});
 }
 // 近战只改本地姿势采样，按键、位移和命中判定仍按原时间。落刃停约 50ms，再收势。
 const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
@@ -1111,7 +1140,9 @@ function render(G, al) {
     if(f.showAt>G.t&&G.state==='play')continue;
     f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
     const px=Math.min(f.title?14:36,Math.round(f.size*pop));
-    c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';const yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px); if(!(pilot&&f.type&&khPilotNumber(c,f,xx,yy,px))){
+    c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';let yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
+    if(f.type)[xx,yy]=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
+    if(!(pilot&&f.type&&khPilotNumber(c,f,xx,yy,px))){
       c.font='700 '+px+'px '+FONTN;c.strokeText(f.s,xx,yy);c.fillStyle=f.col;c.fillText(f.s,xx,yy)
     }
   }
@@ -1530,7 +1561,7 @@ function khSampleHero(c,tag,X,Y,L,o){
   // 姿态一秒画三十次就够看，落点照旧逐帧走。换招、转身、挨打、换装、镜头缩放马上重画。
   const T=khSampleTile,fresh=T.L!==L||T.key!==key||T.s!==s||now<T.at||now-T.at>=.03;
   if(fresh){
-  Object.assign(T,{L,key,s,at:now});
+  Object.assign(T,{L,key,s,at:now,drawn:NOW});
   g.clearRect(0,0,im.width,im.height);
   g.save();
   try{drawHuman(g,ox*d,oy*d,L,{...o,s:s*d})}finally{g.restore()}
@@ -1546,6 +1577,13 @@ function khSampleHero(c,tag,X,Y,L,o){
   if(native){
     c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(im,left,top);c.restore()
   }else c.drawImage(im,X-ox,Y-oy,w,h);
+}
+// 镜子、水面里的主角。用刚画好的那张姿态贴，不为每面镜子重画一整个人。flip 是左右翻。
+function khHeroStamp(c,x,y,s,flip,o){
+  const T=khSampleTile;
+  if(!T||!(NOW-T.drawn<=.25&&NOW>=T.drawn)||T.maskWidth>184)return drawHuman(c,x,y,heroLook(G.player),o);
+  const k=s/T.s,w=T.im.width/T.d*k,h=T.im.height/T.d*k;
+  c.save();c.translate(x,y);if(flip)c.scale(-1,1);c.drawImage(T.im,-w/2,-119*k,w,h);c.restore()
 }
 function khSampleLift(c,tag,behind){
   if(!tag?.tile)return false;

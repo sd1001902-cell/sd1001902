@@ -447,7 +447,7 @@ const MEET = (() => {
       return '<div class="ms-mask"><div class="ktFrame ms-story"><header><b>'+DUNGEON[q.id].n+' · 推进策略</b><span>'+
         (q.heroic?'英雄':'普通')+' · 清场 '+(s?.clear?.length||0)+' 组 · 具名精英 '+(s?.elite?.length||0)+'/6</span>'+
         button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
-        '<div class="ktSilk ms-notes"><small>清完一组补 22% 法力。每 6 名普通守军掉一件蓝装，每名具名精英掉专属紫装。背包满时转待领。</small>'+
+        '<div class="ktSilk ms-notes"><small>清完一组补 22% 法力。六名具名精英每周最多出一件专属紫装，也可能不出。每 20 名普通守军掉一件蓝装。背包满时转待领。</small>'+
         (q.heroic?'<small>'+khMarchGuide(q.id)+'</small>':'')+
         '<small>普通与英雄分别记录，每周一重置。进本后可在脱战时切换。</small></div></div></div>';
     }

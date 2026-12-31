@@ -72,6 +72,12 @@ function trial(){
   assert.equal(group(G,'checkpoint').length,total-2);
   for(const u of group(G,'checkpoint'))slay(G,u);
   assert(CH.raid.ntCourt.clear.includes('checkpoint'));
+  // 二十名普通守军掉一件蓝装（用户 2027-01-01 定，原来六名）。别的组各留一名，不算清组
+  for(const pk of G.courtMarch.post){
+    if(['checkpoint','tower'].includes(pk.life))continue;
+    for(const u of group(G,pk.life).filter(u=>!u.courtElite).slice(1))if(G.courtProgress.dead.size<19)slay(G,u);
+  }
+  assert.equal(G.courtProgress.dead.size,19);assert(!CH.bag.some(id=>id.startsWith('nt_guardloot_')));
   slay(G,group(G,'tower')[0]);
   assert.equal(CH.bag.filter(id=>id.startsWith('nt_guardloot_')).length,1);
   const item=CH.bag.at(-1);
@@ -94,6 +100,8 @@ function trial(){
   assert(khCheckImport(JSON.parse(khSerialize(SAVE))));
   slay(stale,group(stale,'tower')[0]);assert.equal(CH.gold,gold);
   const hero=copy(CH);
+  // 挑一个这周正好由第 i 名精英出紫装的角色编号
+  const order=Object.keys(NT_COURT_LOOT),lucky=(ch,h,i)=>{for(let n=0;;n++){ch.id='luck'+n;if(khGuardLuck(ch,'night',h,raidWeek(ch,h).wk)===i)return ch}};
   for(const h of [false,true]){
     let local=open(hero,h);
     assert.equal(group(local,'tower').length,h?2:1);
@@ -102,7 +110,7 @@ function trial(){
     for(const u of elites){
       slay(local,u);
       const id='nt_guardloot_'+u.courtElite+(h?'_hero':'');
-      assert.equal(hero.bag.filter(v=>v===id).length,1);
+      assert.equal(hero.bag.filter(v=>v===id).length,order[khGuardLuck(hero,'night',h,raidWeek(hero,h).wk)]===u.courtElite?1:0);
       assert.equal(ITEM[id].q,3);
     }
     assert.equal(raidWeek(hero,h).ntCourt.elite.length,6);
@@ -111,13 +119,13 @@ function trial(){
     assert(group(local,'marshal').length>0,'未击杀的精英随从丢失');
     assert.equal(CH.gold,gold,'临时角色不能结算给当前角色');
   }
-  const full=create();
+  const full=lucky(create(),false,0);
   full.bag=Array(khBagCap(full)).fill(item);
   const depot=open(full);slay(depot,group(depot,'marshal')[0]);
   assert.equal(full.khStash?.length,1);const row=full.khStash[0];
   full.bag.pop();assert(khStashTake(full,row));assert(!khStashTake(full,row));
   assert.equal(full.bag.at(-1),'nt_guardloot_marshal');
-  const clone=create(),one=open(clone),staleRun=open(clone);
+  const clone=lucky(create(),false,0),one=open(clone),staleRun=open(clone);
   slay(one,group(one,'marshal')[0]);
   const credited=clone.gold;
   slay(staleRun,group(staleRun,'marshal')[0]);
@@ -156,8 +164,10 @@ function trial(){
     assert.equal(fresh.courtProgress.dead.size,0);
     assert.equal(fresh.courtProgress.elite.size,0);
     assert.equal(group(fresh,'checkpoint').length,total);
+    // 换周重新算。这周轮到断桥督军的角色照样拿得到
+    lucky(hero,h,0);const had=hero.bag.filter(v=>v==='nt_guardloot_marshal'+(h?'_hero':'')).length;
     slay(fresh,group(fresh,'marshal')[0]);
-    assert.equal(hero.bag.filter(v=>v==='nt_guardloot_marshal'+(h?'_hero':'')).length,2);
+    assert.equal(hero.bag.filter(v=>v==='nt_guardloot_marshal'+(h?'_hero':'')).length,had+1);
   }
   const legacy=open(hero,false,{crown:false});
   assert(!legacy.courtProgress&&!legacy.courtMarch);

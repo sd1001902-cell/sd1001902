@@ -1,5 +1,15 @@
 # 开荒 · 山海行｜变更记录
 
+## 2027-01-01 · 团本：亲手点的第二组能开，精英少掉装，伤害数字不进小地图，画面省电
+
+`khOwnPull` 判断是不是玩家亲手开的怪，`khForceCanPull`、`ntCourtReady`、`ntLifeCanEngage` 多收一个 `own`。`khWlSpread` 以主动出手的身份开怪。
+
+`khGuardLuck` 按角色、副本、难度、周算出这周由哪名精英出紫装，`KH_GUARD_BLUE=20`。`khLandSaveMarch`、`ntCourtAward` 共用。
+
+`khNumber` 起点压低、左右换边、往下排；`khNumFit` 在画之前再收一次。
+
+`crownGap` 算出王庭底层露出来的一条，`ntSpireFull` 省天幕，`khVistaGround` 把石台外分成最多四条直边画云海，`khVistaDusk` 预先压暗云图。`khRaidMini` 缓存小地图，`ntAtlasGuide` 拆出每帧画的指路光带。`glassBed`、`mirrorBack`、`mirrorTrim` 烘镜厅，`khHeroStamp` 复用主角贴图画倒影。
+
 ## 2027-01-01 · 手机发烫：第三四章像素减半，抽魂时按亮键不再丢技能
 
 `chapters/ridge/world-hook.cjs` 分辨率档改 `[2,1.65,1.35,1.35]`。`src/core/main.js` 新增 `khCampQuiet`。`khSampleHero` 按 0.03 秒复用上一张姿态。`castSk` 接管自动基础技时不再掐断引导，交给 `khWlPause`。

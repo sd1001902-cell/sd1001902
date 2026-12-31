@@ -103,7 +103,10 @@ async function run(){
       assert(img&&drawn.has(img),name+' 未实际绘制 '+what);
       if(img.getContext)assert.equal(img.getContext('2d').getImageData(img.width>>1,img.height>>1,1,1).data[3],255,name+' 底图中心透明');
     }
-    if(id!==2&&id!==17)painted(S.streets.get(id)?.cv,'街区');
+    // 整幅实景把镜头盖满时，底下那层街区不画（2027-01-01 省电）。露出一条的照旧要画。
+    const Z=VIEW.z,vw=LW/2/Z+3,vh=LH/2/(Z*KY)+4,gap=crownGap(g,CAM.x-vw,CAM.y-vh,CAM.x+vw,CAM.y+vh);
+    if(gap&&gap[0]>=gap[1])assert(CROWN_PLATE[id],name+' 没有实景却省了街区');
+    else if(id!==2&&id!==17)painted(S.streets.get(id)?.cv,'街区');
     if(CROWN_PLATE[id])painted(crownSheets.get(book[CROWN_PLATE[id]]?.img),CROWN_PLATE[id]);
     if(id===11)painted(S.yard,'演武场');
     if(id===17){

@@ -40,7 +40,7 @@ function test(){
   p.x=p.px=a.x;p.y=p.py=a.y;run.input.pull=1;
   raidMapTick(run,TICK);raidMapTick(run,TICK);
   assert.equal(khSampleMode(run),'gong');
-  const image={naturalWidth:1536,naturalHeight:1024},depth=khVistaDepth;
+  const image={naturalWidth:1536,naturalHeight:1024},dusk={night:1},depth=khVistaDepth;
   // 截止到云海与暗幕，排除之后的岛屿、桥面和环境光绘制。
   const end=Symbol('云海完成');
   khVistaDepth=(...args)=>{depth(...args);throw end};
@@ -49,11 +49,13 @@ function test(){
   for(const [width,height] of [[852,393],[640,400],[1150,400]])
   for(const angle of [.092,-.092,.131,-.131])
   for(const [x,y] of [[a.x,a.y],[-920,915],[350,140]])
-  for(const loaded of [false,true]){
+  for(const loaded of [false,true,'dusk']){
     LW=width;LH=height;VIEW.z=.85;run.bp.tilt=angle;
     assert.equal(bpAngle(run),angle);
     Object.assign(CAM,{x,y,sx:2,sy:-3});
     khVistaPic=(scene,key)=>key==='void'&&!loaded?null:image;
+    // 云图已经压暗过的，不再另铺底色和暗幕（2027-01-01 省电）。压暗失败时照旧铺两层
+    khVistaDusk=()=>loaded==='dusk'?dusk:null;
     const fills=[],clouds=[],stack=[];
     let tx=0,ty=0,sx=1,sy=1;
     const c={
@@ -61,15 +63,15 @@ function test(){
       translate(x,y){tx+=sx*x;ty+=sy*y},scale(x,y){sx*=x;sy*=y},
       fillRect(...r){fills.push(r)},
       drawImage(img,x,y,w,h){
-        assert.equal(img,image);
+        assert.equal(img,loaded==='dusk'?dusk:image);
         clouds.push([tx+sx*x+Math.min(0,sx*w),ty+sy*y+Math.min(0,sy*h),Math.abs(sx*w),Math.abs(sy*h)]);
       }
     };
     const hw=LW/(2*VIEW.z),hh=LH/(2*VIEW.z*KY),sin=Math.sin(angle),cos=Math.cos(angle);
     const tag=[width,height,angle,x,y,loaded].join('/');
     assert.throws(()=>khVistaGround(c,run,hw+hh*Math.abs(sin),hh+hw*Math.abs(sin)),e=>e===end,tag);
-    assert.equal(fills.length,loaded?2:1,tag+' 底色或暗幕缺失');
-    assert.equal(clouds.length>0,loaded,tag+' 云图状态错误');
+    assert.equal(fills.length,loaded==='dusk'?0:loaded?2:1,tag+' 底色或暗幕缺失');
+    assert.equal(clouds.length>0,!!loaded,tag+' 云图状态错误');
     assert.equal(stack.length,0,tag+' 变换未复位');
     for(const dx of [-LW/2,LW/2])for(const dy of [-LH/2,LH/2]){
       // 屏幕四角反向旋转回未倾斜的绘图空间，检查镜像拼接后的实际范围。
