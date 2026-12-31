@@ -1,19 +1,19 @@
 {
-"title": "全面测试 post-suite9",
-"shards": 7,
+"title": "全面测试 post-suite10",
+"shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-suite9_me": {
-"ref": "c4ddedfa02f7d2e47e376d914aa3dd39c775dd7b"
+"post-suite10_me": {
+"ref": "433dd38e260bfc0916dfecee5cf15fe48617f25a"
 }
 },
 "tasks": [
 {
-"name": "post-suite9__all",
+"name": "post-suite10__all",
 "kind": "test",
-"ver": "post-suite9_me",
+"ver": "post-suite10_me",
 "sec": 11000
 }
 ]
