@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e919e020ad25">
+<meta name="kh-ver" content="8a21f0c1505e">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2249,9 +2249,9 @@ return 'g_'+key+'_'+t;
 }
 const KH_WL=Object.freeze({
 need:7,
-rot:{dmg:88,dur:18}, pain:{dmg:70,dur:15,grow:.04,cap:15}, soul:{dmg:92,dur:12,every:4},
+rot:{dmg:76,dur:18}, pain:{dmg:60,dur:15,grow:.04,cap:15}, soul:{dmg:79,dur:12,every:4},
 drain:{dmg:165,beat:1,gain:2}, husk:{dur:8,max:3,back:.15,rip:.05/3},
-ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:600,cryQi:1,pain:10,soul:1800,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
+ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:640,cryQi:1,pain:11,soul:1900,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
 biteQi:.3, sideQi:.05,
 spread:{r:210,max:5}, fast:3,
 bolt:{dmg:330,gain:2},
@@ -2261,10 +2261,10 @@ order:{bi:230,side:.6,zheng:110,qi:430,quake:150,r:155,cost:4}, pounce:340, hast
 shell:{k:.25,dur:8}
 });
 Object.assign(SK,{
-wl_rot:   { n:'蚀骨咒', lv:1, ic:'wl_rot',   col:'#a5e36b', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'瞬发。命中先疼一下，之后每秒掉血，持续 18 秒。抽魂会勾出「夜哭」点亮它，亮着按下去是一记重击，还多得 1 魄。夜哭能存两次，留着走路时打。' },
+wl_rot:   { n:'蚀骨咒', lv:1, ic:'wl_rot',   col:'#a5e36b', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'瞬发。命中先疼一下，之后持续掉血 18 秒，急速越高跳得越快。抽魂会勾出「夜哭」点亮它，亮着按下去是一记重击，还多得 1 魄。夜哭能存两次，留着走路时打。' },
 wl_drain: { n:'抽魂',   lv:1, ic:'wl_drain', col:'#c08cff', cast:1, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, chan:1, d:'按一次就一直引导，每秒造成伤害并得 2 魄，有几率勾出夜哭。满 7 魄自动剥下一道生魂，待 8 秒，最多三道。中途放别的咒会自动接回。' },
-wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 15 秒，每跳一次疼 4%，最多 60%，断之前续上不掉。涨满是「痛极」：亮着按下去一次结清，从头再涨，并送一次夜哭。' },
-wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 12 秒，蚀骨、苦痛合计跳 4 次它多跳 1 次。有三道生魂就能「吞魂」：吃掉它们打出最重的一击，苦痛再涨 4 层。' },
+wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'持续掉血 15 秒，每跳一次疼 4%，最多 60%，断之前续上不掉。涨满是「痛极」：亮着按下去一次结清，从头再涨，并送一次夜哭。' },
+wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'持续掉血 12 秒，蚀骨、苦痛合计跳 4 次它多跳 1 次。有三道生魂就能「吞魂」：吃掉它们打出最重的一击，苦痛再涨 4 层。' },
 wl_bolt:  { n:'摄魂弹', lv:1, ic:'wl_bolt',  col:'#b98cff', cast:1.5, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:1, d:'读条 1.5 秒，命中得 2 魄。' },
 wl_order: { n:'兽王号令', lv:1, ic:'wl_order', col:'#ffc46b', cast:0, cd:0, cost:7, gcd:1, range:480, tg:'enemy', wl:1, d:'耗 7 魄，在场的异兽依次合击：毕方俯冲、狰三连咬、穷奇跃砸。不占住你的脚步，也不会消耗异兽。' },
 wl_zheng: { n:'召唤·狰', lv:2, ic:'wl_zheng', col:'#ff9d6b', cast:0, cd:30, cost:0, gcd:1, range:480, tg:'enemy', wl:1, d:'召来狰，入场立刻扑咬目标，之后贴身快攻，待 20 秒。已经在场就刷新时间。' },
@@ -9048,7 +9048,7 @@ function khWlTick(G,t,b,dt){
 const u=G.byId[b.by];
 if(!u?.wl||t.reset){b.t=0;return}
 if(b.id==='wl_husk'){b.n=khWlHusks(G,t,b.by);return}
-b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1);
+b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/(u.sec?.speed||1);
 while(b.acc>=1-1e-7&&t.alive){b.acc-=1;khWlBite(G,u,t,b,0)}
 }
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }
@@ -9398,15 +9398,16 @@ return true;
 }
 const left=id=>hasBuff(t,id,u.id)?.t||0;
 if((tough||life>4)&&(khWlCarry(g,u,t)?.length||0)>1&&go('wl_plague'))return true;
+const near=foes.filter(e=>e!==t&&khWlFoe(g,u,e)&&e.combat&&dist(e,t)-e.r<=KH_WL.spread.r);
+const pain=e=>hasBuff(e,'wl_pain',u.id)?.t||0,bare=near.filter(e=>!(pain(e)>4)).length,off=near.filter(e=>!(pain(e)>1)).length;
+const ripe=near.length&&u.sk.includes('wl_plague')&&!(u.cds.wl_plague>2)&&(off*2>=near.length||(hasBuff(t,'wl_pain',u.id)?.g||0)>=(near.length>2?2:4));
+if(ripe&&bare&&WL_IDS.every(id=>left(id)>=7)&&go('wl_plague'))return true;
 if(khWlLoop(g,u)){
 if(khReady(g,'wl_pain',u)&&go('wl_pain'))return true;
 if(khReady(g,'wl_soul',u)&&go('wl_soul'))return true;
 const cry=khReady(g,'wl_rot',u);
 if(cry&&(!free||!tough||cry.stacks>1||cry.until-g.t<3||left('wl_rot')<3)&&go('wl_rot'))return true;
 }
-const near=foes.filter(e=>e!==t&&khWlFoe(g,u,e)&&e.combat&&dist(e,t)-e.r<=KH_WL.spread.r);
-const bare=near.filter(e=>!(hasBuff(e,'wl_pain',u.id)?.t>4)).length;
-const ripe=near.length&&u.sk.includes('wl_plague')&&!(u.cds.wl_plague>2)&&(hasBuff(t,'wl_pain',u.id)?.g||0)>=(near.length>2?2:4);
 const low=k=>ripe?k:1.2;
 if(left('wl_rot')<low(9)&&go('wl_rot'))return true;
 const full=tough||near.length>1;
@@ -24620,7 +24621,7 @@ hunter0:[.25,.91,1.1,1.07,.94],  hunter1:[.4,.28,.85,1.07,.9],  hunter2:[.52,.18
 rogue0:[.37,.6,1.17,1.03,.85],  rogue1:[.48,.32,.96,1.01,.26],  rogue2:[.38,.8,1.12,1.07,.87],
 priest2:[.49,.2,1.09,.95,0],  mage0:[1.04,.55,1.15,1,0],  mage1:[.31,.85,1.04,1.02,0],
 mage2:[.5,1.15,1.16,1.01,0],
-warlock0:[.62,.52,1.2,1.02,0],  warlock1:[.64,1.15,1.2,1.02,0]
+warlock0:[.6,1.2,1,.95,0],  warlock1:[.64,1.15,1.2,1.02,0]
 };
 function itemScore(it,ch){
 if(!it)return -1; if(!it.khRolledGreen)it=khGearView(ITEM[it.id]||it,ch);
@@ -27642,7 +27643,7 @@ hunter:['crit pen mastery haste','mastery crit haste pen','haste vers crit pen']
 rogue:['crit pen haste vers','mastery haste crit vers','haste crit pen mastery'],
 priest:['mastery mana haste crit','haste mastery vers mana','mastery haste crit vers'],
 mage:['crit mastery haste vers','mastery haste crit vers','haste crit mastery vers'],
-warlock:['mastery vers crit haste','mastery haste vers crit']
+warlock:['haste mastery vers crit','mastery haste vers crit']
 };
 const KH_SUIT_PAIR={head:[1,0],shoulder:[1,2],chest:[0,2],hands:[1,3],legs:[0,3],feet:[2,0]};
 const KH_SUIT_VIEWS=new WeakMap();
@@ -27747,7 +27748,7 @@ mage:[
 ['引雷','雷球伤害改为 5.4 倍。甩出后，接下来 2 发炎弹瞬发。'],['龙醒','改为每 5 次放电攒满，雷球伤害改为 6 倍。']]
 ],
 warlock:[
-['忘川骨笛','trinket','mastery vers','吹给过河的人听，听完了，就不肯走。','d8cfc0 3a2c4a f4ecdc c9a6ff',
+['忘川骨笛','trinket','haste mastery','吹给过河的人听，听完了，就不肯走。','d8cfc0 3a2c4a f4ecdc c9a6ff',
 '每剥下一道生魂，万咒噬身的冷却缩短 1 秒。',
 ['听潮','万咒噬身期间，每道生魂的反馈多 5 个百分点。'],['不归','改为缩短 1.5 秒。']],
 ['禹鼎残耳','ring','mastery haste','鼎上铸过百兽。断下来的这一只耳，贴近了还能听见它们喘气。','5c7a5a 24321f d8b26a ffc46b',
@@ -29092,7 +29093,7 @@ function khStatSheet(ch){
 const st=charStats(ch),s=st.sec,pct=khStatPct,mp=CLS[ch.cls].res.n==='法力';
 const help={
 crit:'总暴击率 '+pct(st.crit)+'，攻击和直接治疗可暴击',
-haste:'提高普攻与施法速度，缩短公共冷却',
+haste:ch.cls==='warlock'?khWlTi(ch)?'异兽攻击和施法更快，缩短公共冷却':'咒跳得更快，抽魂更快，缩短公共冷却':'提高普攻与施法速度，缩短公共冷却',
 mastery:s.masterName+' · '+s.masterDesc,
 vers:'提高伤害与治疗，减免 '+pct(s.vers*.5)+' 所受伤害',
 dodge:'躲开近战攻击',parry:'招架近战攻击，免受伤害',block:'格挡近战攻击，减免 35% 伤害',
@@ -80561,9 +80562,9 @@ taunt: { n: '被嘲讽', ic: 'taunt', d: (b, u, G) => '只能打' + (stWho(G, b.
 hot: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'priest' && b.hps < 100 * (s.pow || 1) ? stSN('p_bloom', '回春') : stSN('p_hot', '抚慰') }, ic: 'hot', good: 1, d: b => '每秒回约 ' + stR(b.hps) + ' 点血' },
 t_sprout: { n: () => stTN('t_sprout', '春芽'), ic: 'bloom', good: 1, d: b => '每秒回约 ' + stR(b.hps) + ' 点血，到时候再冒一口约 ' + stR(b.pop || 0) + ' 点' },
 evade: { n: () => stSN('r_evade', '闪避'), ic: 'evade', good: 1, d: '近身攻击打不中你' },
-wl_rot: { n: (b, u, G) => stWlN(G, b), ic: 'wl_rot', d: '每秒掉血，命中那一下也疼。' },
-wl_pain: { n: (b, u, G) => stWlN(G, b), ic: 'wl_pain', d: (b, u, G) => '每秒掉血，现在已经涨到 +' + Math.round(KH_WL.pain.grow * 100 * (b.g || 0)) + '%，最多 +' + Math.round(KH_WL.pain.grow * 100 * KH_WL.pain.cap) + '%。断之前续上就不会掉。' },
-wl_soul: { n: (b, u, G) => stWlN(G, b), ic: 'wl_soul', d: (b, u, G) => '每秒掉血，蚀骨、苦痛合计跳 4 次就多跳 1 次。' },
+wl_rot: { n: (b, u, G) => stWlN(G, b), ic: 'wl_rot', d: '持续掉血，命中那一下也疼。急速越高跳得越快。' },
+wl_pain: { n: (b, u, G) => stWlN(G, b), ic: 'wl_pain', d: (b, u, G) => '持续掉血，现在已经涨到 +' + Math.round(KH_WL.pain.grow * 100 * (b.g || 0)) + '%，最多 +' + Math.round(KH_WL.pain.grow * 100 * KH_WL.pain.cap) + '%。断之前续上就不会掉。' },
+wl_soul: { n: (b, u, G) => stWlN(G, b), ic: 'wl_soul', d: (b, u, G) => '持续掉血，蚀骨、苦痛合计跳 4 次就多跳 1 次。' },
 wl_husk: { n: (b, u, G) => (b.by === G.player.id ? '' : stWho(G, b.by) + '的') + '生魂', ic: 'wl_husk', st: 1, d: (b, u, G) => '剥下 ' + khWlHusks(G, u, b.by) + ' 道，最多 3 道，各待 8 秒。每道把这里受到的诅咒伤害再反馈 ' + stPct(khWlBack(G, G.byId[b.by] || G.player)) + '。' },
 wall: { n: () => stSN('w_wall', '铁壁'), ic: () => stSI('w_wall', 'wall'), good: 1, d: '受到的伤害减半' },
 reflect: { n: () => stSN('w_reflect', '盾反'), ic: () => stSI('w_reflect', 'reflect'), good: 1, d: '近身挨的打减半，这一半弹回去' },

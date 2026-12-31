@@ -103,12 +103,12 @@ function khWlBite(G,u,t,b,extra){
     if(q&&q.t>0&&++q.cnt>=KH_WL.soul.every){q.cnt=0;khWlBite(G,u,t,q,1)}
   }
 }
-/* 减益每帧走一次（tick.js）。加速时一帧里可能攒够不止一跳 */
+/* 减益每帧走一次（tick.js）。施术者的急速让咒跳得更快，持续时间不变（用户 2026-12-31 定）。加速时一帧里可能攒够不止一跳 */
 function khWlTick(G,t,b,dt){
   const u=G.byId[b.by];
   if(!u?.wl||t.reset){b.t=0;return}
   if(b.id==='wl_husk'){b.n=khWlHusks(G,t,b.by);return}
-  b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1);
+  b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/(u.sec?.speed||1);
   while(b.acc>=1-1e-7&&t.alive){b.acc-=1;khWlBite(G,u,t,b,0)}
 }
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }

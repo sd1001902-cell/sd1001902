@@ -150,7 +150,7 @@ function khStatSheet(ch){
   const st=charStats(ch),s=st.sec,pct=khStatPct,mp=CLS[ch.cls].res.n==='法力';
   const help={
     crit:'总暴击率 '+pct(st.crit)+'，攻击和直接治疗可暴击',
-    haste:'提高普攻与施法速度，缩短公共冷却',
+    haste:ch.cls==='warlock'?khWlTi(ch)?'异兽攻击和施法更快，缩短公共冷却':'咒跳得更快，抽魂更快，缩短公共冷却':'提高普攻与施法速度，缩短公共冷却',
     mastery:s.masterName+' · '+s.masterDesc,
     vers:'提高伤害与治疗，减免 '+pct(s.vers*.5)+' 所受伤害',
     dodge:'躲开近战攻击',parry:'招架近战攻击，免受伤害',block:'格挡近战攻击，减免 35% 伤害',

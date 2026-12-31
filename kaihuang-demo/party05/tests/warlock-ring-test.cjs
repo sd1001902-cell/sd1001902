@@ -1,5 +1,5 @@
 'use strict';
-// node tests/warlock-ring-test.cjs [index.html]。折磨三咒成环：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭和不成环的场合。
+// node tests/warlock-ring-test.cjs [index.html]。折磨三咒成环：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭和不成环的场合，咒吃急速，自动打法。
 const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const file=process.argv[2]||'index.html';
 const raw=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -85,13 +85,35 @@ function run(){
     o.g.led={m:{},at(u,k){this.k=k}};const seen=[];for(const id of ['wl_pain','wl_soul','wl_rot']){cast(o,id);seen.push(o.g.led.k)}
     for(const id of ['wl_cry','wl_devour','wl_agony'])ok(SK[id].hidden&&SK[id].n);
   }
+  { // 急速让三种咒都跳得更快，持续时间不变。召唤和没有急速的一秒一跳
+    const bites=(speed,id)=>{const o=scene();o.p.sec.speed=speed;let n=0;const old=khWlBite;khWlBite=function(g,u,t,b,x){if(!x&&b.id===id)n++;return old.apply(this,arguments)};
+      try{cast(o,id);step(o,WL_CURSE[id].dur-.05);ok(T(o.e,id,o),'没被提前跳完');step(o,.2);ok(!T(o.e,id,o),'没有变长')}finally{khWlBite=old}return n};
+    for(const id of WL_IDS){const d=WL_CURSE[id].dur,a=bites(1,id),b=bites(1/1.25,id);near(a,d+(id==='wl_rot'),0);near(b-a,d*.25,1,id+' 急速两成五')}
+  }
+  { // 换上更好的：同装等同主属性的项链，折磨挑急速那件，召唤挑精通那件。套装和骨笛的绿字也是急速、精通打头
+    const base=Object.values(ITEM).find(i=>i.slot==='neck'&&i.q===3&&!i.effect&&!i.setTier&&!i.khRare&&!i.cls&&!i.setCls&&(i.minLv||i.lv||1)<=40);ok(base,'没有普通项链');
+    const kinds={haste:{haste:20,mastery:10},mastery:{mastery:20,haste:10},vers:{vers:20,crit:10},crit:{crit:20,vers:10}};
+    for(const k in kinds)ITEM['zz_'+k]={...base,id:'zz_'+k,n:'试件'+k,affix:Object.keys(kinds[k]),green:kinds[k],crit:(kinds[k].crit||0)/10};
+    for(const [ti,want,order] of [[0,'haste','crit vers mastery haste'],[1,'mastery','haste mastery vers crit']])for(const list of [order.split(' '),order.split(' ').reverse()]){
+      const c=newChar('seal','human','warlock','换装');c.lv=40;khTalTop(c,ti);delete c.eq.neck;c.khGear=null;delete c.khGear;c.bag=list.map(k=>'zz_'+k);CH=c;SAVE.chars=[c];G=null;
+      ok(equipBest(c)>0);eq(c.eq.neck,'zz_'+want,TREE.warlock[ti].n+' '+list);eq(equipBest(c),0,'再点一次不来回换');
+    }
+    for(const k in kinds)delete ITEM['zz_'+k];
+    const pref=KH_SUIT_PREF.warlock[0].split(' '),W=KH_STAT_W.warlock0,at={crit:0,haste:1,mastery:2,vers:3};
+    eq(pref.join(),Object.keys(at).sort((a,b)=>W[at[b]]-W[at[a]]).join(),'套装绿字的先后和换装权重一致');
+    eq(ITEM[khOrangeId('warlock',0)].affix.join(),'haste,mastery');
+  }
+  { // 传染先于亮键：旁边的怪没咒，三咒还长、痛极也亮着，自动先传再结清，涨满的层数跟着过去
+    const o=scene(hero(),3);o.g.auto=true;for(const id of WL_IDS)cast(o,id);T(o.e,'wl_pain',o).g=cap;step(o,1/30);ok(lit(o,'wl_pain'));o.p.gcd=0;
+    khWlAI(o.g,o.p,o.e,o.es,true);eq(T(o.es[1],'wl_pain',o)?.g,cap);o.p.gcd=0;khWlAI(o.g,o.p,o.e,o.es,true);eq(T(o.e,'wl_pain',o).g,0);
+  }
   { // 自动打法会用三种亮键，不会把抽魂当亮键等
     const o=scene();o.g.auto=true;let s=11;o.g.rnd=()=>((s=(s*48271)%2147483647)/2147483647);const n={},e0=ev;
     ev=function(g,x){if(x.k==='wlReap')n[x.id]=(n[x.id]||0)+1;return e0.apply(this,arguments)};
     step(o,60,()=>{o.p.mx=o.p.my=0;khWlAI(o.g,o.p,o.e,[o.e],true)});ev=e0;
     ok(n.wl_rot>=5&&n.wl_soul>=3&&n.wl_pain>=3,'自动没用亮键 '+JSON.stringify(n));for(const id of WL_IDS)ok(T(o.e,id,o));
   }
-  console.log('折磨三咒成环专项通过：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭、不成环的场合和自动打法。');
+  console.log('折磨三咒成环专项通过：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭、不成环的场合、急速、换装和自动打法。');
 }
 vm.runInNewContext(require('./field-fixture.cjs')(raw).replace('/* party05-end */',()=>';('+run.toString()+')();'),{
   assert,console,document:{head:{insertAdjacentHTML(){}},querySelectorAll(){return []},querySelector(){return null}},window:{addEventListener(){}},setInterval(){}

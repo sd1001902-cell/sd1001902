@@ -151,13 +151,13 @@ function run(){
   const realMob=mobAI;mobAI=()=>{};
   const dps={warrior:[1,2],paladin:[2],hunter:[0,1,2],rogue:[0,1,2],priest:[2],mage:[0,1,2],warlock:[0,1]},gains=[];
   for(const cls in dps)for(const ti of dps[cls]){
-    let on=0,off=0;
-    for(const seed of [45119,47030]){on+=step(fight(cls,ti,{seed}).g,90);off+=step(fight(cls,ti,{seed,bare:true}).g,90)}
+    let on=0,off=0;      // 量 120 秒。90 秒时忘川骨笛两边的爆发次数刚好相同，看不出冷却缩短
+    for(const seed of [45119,47030]){on+=step(fight(cls,ti,{seed}).g,120);off+=step(fight(cls,ti,{seed,bare:true}).g,120)}
     const k=on/off-1;gains.push(TREE[cls][ti].n+' '+(k*100).toFixed(1));
     check.ok(k>.04&&k<.4,cls+ti+' 核心橙装让总伤害多了 '+(k*100).toFixed(1)+'%');
   }
   mobAI=realMob;
-  console.log('90 秒 T3 单体木桩，带核心橙装多打 %：'+gains.join('、'));
+  console.log('120 秒 T3 单体木桩，带核心橙装多打 %：'+gains.join('、'));
   // 竞技场、战场不生效
   {
     const {g,p}=fight('mage',1);

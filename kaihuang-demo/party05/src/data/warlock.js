@@ -4,12 +4,12 @@
    所有数值都是试做，集中在 KH_WL 里调。内核在 combat/warlock.js，电脑打法在 combat/rotation-warlock.js。 */
 const KH_WL=Object.freeze({
   need:7,                          // 剥一道魂、下一次号令要几魄
-  // 折磨：每跳伤害（强度 100%）。首跳与每跳同一个数
-  rot:{dmg:88,dur:18}, pain:{dmg:70,dur:15,grow:.04,cap:15}, soul:{dmg:92,dur:12,every:4},
+  // 折磨：每跳伤害（强度 100%）。首跳与每跳同一个数。一秒一跳，急速越高跳得越快
+  rot:{dmg:76,dur:18}, pain:{dmg:60,dur:15,grow:.04,cap:15}, soul:{dmg:79,dur:12,every:4},
   drain:{dmg:165,beat:1,gain:2}, husk:{dur:8,max:3,back:.15,rip:.05/3},
   // 三咒成环（combat/warlock-ring.js）。cry 每拍勾出夜哭的几率，sure 连着几拍没有就必出；pain 是痛极抵几跳；
   // push 吞魂给苦痛加几层；rip 三魂俱裂连跳几次；eat 护体吃魂多挡几成生命；drain、back 是成环以后抽魂一拍和一道生魂的数
-  ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:600,cryQi:1,pain:10,soul:1800,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
+  ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:640,cryQi:1,pain:11,soul:1900,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
   biteQi:.3, sideQi:.05,          // 当前目标每跳回多少魄、传染出去的每跳回多少
   spread:{r:210,max:5}, fast:3,
   // 召唤：秒是两次攻击的间隔
@@ -20,10 +20,10 @@ const KH_WL=Object.freeze({
   shell:{k:.25,dur:8}
 });
 Object.assign(SK,{
-  wl_rot:   { n:'蚀骨咒', lv:1, ic:'wl_rot',   col:'#a5e36b', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'瞬发。命中先疼一下，之后每秒掉血，持续 18 秒。抽魂会勾出「夜哭」点亮它，亮着按下去是一记重击，还多得 1 魄。夜哭能存两次，留着走路时打。' },
+  wl_rot:   { n:'蚀骨咒', lv:1, ic:'wl_rot',   col:'#a5e36b', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'瞬发。命中先疼一下，之后持续掉血 18 秒，急速越高跳得越快。抽魂会勾出「夜哭」点亮它，亮着按下去是一记重击，还多得 1 魄。夜哭能存两次，留着走路时打。' },
   wl_drain: { n:'抽魂',   lv:1, ic:'wl_drain', col:'#c08cff', cast:1, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, chan:1, d:'按一次就一直引导，每秒造成伤害并得 2 魄，有几率勾出夜哭。满 7 魄自动剥下一道生魂，待 8 秒，最多三道。中途放别的咒会自动接回。' },
-  wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 15 秒，每跳一次疼 4%，最多 60%，断之前续上不掉。涨满是「痛极」：亮着按下去一次结清，从头再涨，并送一次夜哭。' },
-  wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 12 秒，蚀骨、苦痛合计跳 4 次它多跳 1 次。有三道生魂就能「吞魂」：吃掉它们打出最重的一击，苦痛再涨 4 层。' },
+  wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'持续掉血 15 秒，每跳一次疼 4%，最多 60%，断之前续上不掉。涨满是「痛极」：亮着按下去一次结清，从头再涨，并送一次夜哭。' },
+  wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'持续掉血 12 秒，蚀骨、苦痛合计跳 4 次它多跳 1 次。有三道生魂就能「吞魂」：吃掉它们打出最重的一击，苦痛再涨 4 层。' },
   wl_bolt:  { n:'摄魂弹', lv:1, ic:'wl_bolt',  col:'#b98cff', cast:1.5, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:1, d:'读条 1.5 秒，命中得 2 魄。' },
   wl_order: { n:'兽王号令', lv:1, ic:'wl_order', col:'#ffc46b', cast:0, cd:0, cost:7, gcd:1, range:480, tg:'enemy', wl:1, d:'耗 7 魄，在场的异兽依次合击：毕方俯冲、狰三连咬、穷奇跃砸。不占住你的脚步，也不会消耗异兽。' },
   wl_zheng: { n:'召唤·狰', lv:2, ic:'wl_zheng', col:'#ff9d6b', cast:0, cd:30, cost:0, gcd:1, range:480, tg:'enemy', wl:1, d:'召来狰，入场立刻扑咬目标，之后贴身快攻，待 20 秒。已经在场就刷新时间。' },

@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 折磨的咒吃急速
+
+`khWlTick` 按 `sec.speed` 走快。`KH_WL` 的 `rot`、`pain`、`soul` 单跳和 `ring` 三种重击调数。`khWlAI` 把传染提到亮键前面。属性表的急速说明按职业分。`KH_SUIT_PREF.warlock` 与忘川骨笛的绿字改为急速优先。`tests/warlock-ring-test.cjs` 加急速、传染顺序和换装，`tests/orange-test.cjs` 的木桩从 90 秒改为 120 秒。
+
 ## 2026-12-31 · 折磨三咒成环
 
 新增 `src/combat/warlock-ring.js` 与 `tests/warlock-ring-test.cjs`。`KH_WL.pain` 改为每层 4%、最多 15 层，新增 `KH_WL.ring`。`khWlDo` 多收亮键参数，`khWlSpread` 开头先移咒，套装多一个 `devour` 时刻。`SK` 新增只用于战报的 `wl_cry`、`wl_devour`、`wl_agony`。伤害事件的 `wl` 新增 `lit:` 前缀，跳字用招式色。`khWlBack` 移到内核。

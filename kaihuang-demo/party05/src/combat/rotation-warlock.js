@@ -25,6 +25,12 @@ function khWlAI(g,u,tg,foes,still){
   const left=id=>hasBuff(t,id,u.id)?.t||0;
   // 转火：新目标身上还缺两道以上，把上一个目标的咒搬过来。快倒的小怪不值得
   if((tough||life>4)&&(khWlCarry(g,u,t)?.length||0)>1&&go('wl_plague'))return true;
+  const near=foes.filter(e=>e!==t&&khWlFoe(g,u,e)&&e.combat&&dist(e,t)-e.r<=KH_WL.spread.r);
+  const pain=e=>hasBuff(e,'wl_pain',u.id)?.t||0,bare=near.filter(e=>!(pain(e)>4)).length,off=near.filter(e=>!(pain(e)>1)).length;
+  // 快要传染时先把三咒续满，传出去的时间才长。旁边的咒还在就等苦痛涨几层再传，已经断了就马上传
+  const ripe=near.length&&u.sk.includes('wl_plague')&&!(u.cds.wl_plague>2)&&(off*2>=near.length||(hasBuff(t,'wl_pain',u.id)?.g||0)>=(near.length>2?2:4));
+  // 三咒都还长就先传，再按亮键：痛极一按层数归零，先传能把涨好的层数带过去
+  if(ripe&&bare&&WL_IDS.every(id=>left(id)>=7)&&go('wl_plague'))return true;
   // 三咒成环：两个一起亮先痛极后吞魂，吞魂涨上去的层数才不浪费。夜哭留一次走路时打，满两次、快过期、目标快倒就用掉
   if(khWlLoop(g,u)){
     if(khReady(g,'wl_pain',u)&&go('wl_pain'))return true;
@@ -32,10 +38,6 @@ function khWlAI(g,u,tg,foes,still){
     const cry=khReady(g,'wl_rot',u);
     if(cry&&(!free||!tough||cry.stacks>1||cry.until-g.t<3||left('wl_rot')<3)&&go('wl_rot'))return true;
   }
-  const near=foes.filter(e=>e!==t&&khWlFoe(g,u,e)&&e.combat&&dist(e,t)-e.r<=KH_WL.spread.r);
-  const bare=near.filter(e=>!(hasBuff(e,'wl_pain',u.id)?.t>4)).length;
-  // 快要传染时先把三咒续满，传出去的时间才长。苦痛涨上去的不会掉
-  const ripe=near.length&&u.sk.includes('wl_plague')&&!(u.cds.wl_plague>2)&&(hasBuff(t,'wl_pain',u.id)?.g||0)>=(near.length>2?2:4);
   const low=k=>ripe?k:1.2;
   if(left('wl_rot')<low(9)&&go('wl_rot'))return true;
   // 首领和怪群按 1、2、3 挂。单只小怪活不久，先挂不用养的噬魂
