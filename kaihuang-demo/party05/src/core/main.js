@@ -101,6 +101,16 @@ function khCityQuiet(now){
      KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.active=now;
   return now-PERF.active>=3000;
 }
+// 野外和五人本里站着没打架，三秒后一秒画三十次。走路、出手、怪冲过来、坐船坐鸢立刻回到六十次。
+function khCampQuiet(now){
+  if(G.kind!=='field'&&(G.kind!=='dungeon'||G.night)||khTownField(G))return false;
+  const p=G.player;
+  if(khPaintMode!=='play'||JOY.on||p.moving||p.combat||p.cast||p.dash||p.x!==PERF.px||p.y!==PERF.py||khAim||
+     KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown||
+     G.units.some(u=>u.team===1&&u.alive&&u.combat))PERF.active=now;
+  PERF.px=p.x;PERF.py=p.y;
+  return now-PERF.active>=3000;
+}
 function resize() {
   khQuickUse.close();
   khEco.get('loot')?.dismiss?.();
@@ -669,7 +679,7 @@ function khFrame(now) {
   }
   // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
   const city=!G&&SCREEN==='city'&&!!CH;
-  const resting=(city||on&&khTownField(G))&&khCityQuiet(now);
+  const resting=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&khCampQuiet(now);
   // 静止时主动限帧，不能把空闲间隔当成绘制超时。主城的实际互动另行计费。
   if(city&&!resting)PERF.ema+=(dt*1000-PERF.ema)*.03;
   if(SCREEN==='city'||SCREEN==='play'){

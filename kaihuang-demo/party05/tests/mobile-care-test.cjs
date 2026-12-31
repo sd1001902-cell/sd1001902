@@ -115,6 +115,16 @@ async function check(){
   khPaintMode='city';PERF.active=100;
   assert.ok(!khCityQuiet(3099));assert.ok(khCityQuiet(3100));
   KEYS.d=1;assert.ok(!khCityQuiet(4000));delete KEYS.d;
+  {
+    // 野外站着没打架三秒后降到 30 帧。动一下、被怪盯上、拨摇杆都立刻恢复。永夜王庭的过场不降
+    const held=G,foe={team:1,alive:true,combat:false},p={x:5,y:6};
+    G={kind:'field',zone:{},player:p,units:[foe]};khPaintMode='play';JOY.on=false;PERF.px=5;PERF.py=6;PERF.active=100;
+    assert.ok(!khCampQuiet(3099));assert.ok(khCampQuiet(3100));
+    p.x=9;assert.ok(!khCampQuiet(3200));assert.ok(khCampQuiet(6200));
+    foe.combat=true;assert.ok(!khCampQuiet(6300));foe.combat=false;assert.ok(khCampQuiet(9300));
+    JOY.on=true;assert.ok(!khCampQuiet(9400));JOY.on=false;assert.ok(khCampQuiet(12400));
+    G.kind='dungeon';assert.ok(khCampQuiet(12500));G.night={};assert.ok(!khCampQuiet(99999));G=held;
+  }
   console.log('通过 · 30 Hz 低负载保持清晰、40 Hz 重负载自动降档、恢复与手动档、主城 3 秒闲置');
   const variants=['tq_manman','tq_hui','tq_shou','tq_yiji','tq_shuijing','ks_kunmiao'];
   for(const id of variants){

@@ -283,7 +283,7 @@ function castSk(G, u, id, loud, basic = false) {
   else if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);      /* 团本套装（combat/suits.js） */
   if(use){
     ct=0;
-    if(takeBasic)cancelCast(G,u);
+    if(takeBasic&&!chan)cancelCast(G,u);      // 抽魂不掐断，下面 khWlPause 收着，放完接回去
   }
   if(ct>0 && !(form>0) && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;

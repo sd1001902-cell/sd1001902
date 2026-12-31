@@ -35,6 +35,15 @@ function run(){
     // 站着没人碰，过期就没
     khWlCry(o.g,o.p);ok(lit(o,'wl_rot'));o.p.mx=0;o.p.cast=null;o.p.wl.again=null;step(o,R.keep+.1);ok(!lit(o,'wl_rot'));
   }
+  { // 基础自动正在抽魂时按亮起来的键：要放得出来，抽魂随后自己接回去（2027-01-01 修，原来这一下报错，技能丢了）
+    for(const id of ['wl_rot','wl_soul','wl_pain']){
+      const o=scene();o.g.khBasic=true;for(const x of WL_IDS)cast(o,x);o.p.res=0;
+      if(id==='wl_rot')khWlCry(o.g,o.p);else if(id==='wl_soul')souls(o);else{T(o.e,'wl_pain',o).g=KH_WL.pain.cap;step(o,1/30)}
+      ok(lit(o,id),id+' 没亮');o.p.gcd=0;eq(castSk(o.g,o.p,'wl_drain',false,true),'ok');ok(o.p.cast?.chan&&o.p.cast.khBasic,'抽魂没在自动引导');o.p.gcd=0;
+      const L=smite(o,()=>eq(castSk(o.g,o.p,id,true),'ok',id));eq(L[0]?.[0],id);ok(!lit(o,id));
+      eq(o.p.wl.again?.basic,true,'抽魂没记着接回去');
+    }
+  }
   { // 吞魂：当前目标满三道才亮，换目标就灭，换回来又亮。吃掉三道，苦痛加层，三咒各连跳三次
     const o=scene(hero(),2);for(const id of WL_IDS)cast(o,id);khWlPeel(o.g,o.p,o.e);khWlPeel(o.g,o.p,o.e);step(o,1/30);ok(!lit(o,'wl_soul'));
     khWlPeel(o.g,o.p,o.e);step(o,1/30);ok(lit(o,'wl_soul'));eq(lit(o,'wl_soul').info.name,'吞魂');
