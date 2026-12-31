@@ -45,6 +45,8 @@ function exercise(){
   const foot=khFxAnchor(u,al,36,true);
   near(foot[2],36,'步行施法高度');
   check(foot[0]<u.x,'法师左手发射点');
+  // 打怪时人已经下马。骑姿的出手点只在纵马追无头骑士时用得上，这里借脱战状态量一次
+  const war=[G.calm,G.seal,G.boss?.combat,u.combat];G.calm=9;G.seal=0;if(G.boss)G.boss.combat=false;u.combat=false;
   G.khRide='horse';frame();
   const r=rs(u),launch=khFxAnchor(u,1,36,true);
   check(r.rise>0&&r.seatScale>0&&Number.isFinite(r.seatX),'骑姿挂点缺失');
@@ -123,7 +125,7 @@ function exercise(){
   const first=khOffer(G,u,{id:'m_pyro'}),second=khOffer(G,u,{id:'m_bolt'});
   check(first&&second&&khProcCurrent(G)===second,'未同时保留两个强化');
   u.x-=41;u.y+=17;glow(true,true);
-  CAM.x+=66;CAM.y-=23;VIEW.z=.81;G.khRide='';glow(true,true);
+  CAM.x+=66;CAM.y-=23;VIEW.z=.81;G.khRide='';[G.calm,G.seal]=war;if(G.boss)G.boss.combat=war[2];u.combat=war[3];glow(true,true);
   SAVE.set.impact=0;glow(false,false);
   SAVE.set.impact=1;FX.low=true;glow(true,false);FX.low=false;
   khProcTake(G,u,second);check(khProcCurrent(G)===first,'消耗后应恢复另一项强化');

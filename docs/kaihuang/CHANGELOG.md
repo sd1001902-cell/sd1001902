@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 打怪必须下马，全队一起上下马
+
+`src/player/mounts.js` 新增 `khDismount`、`khAfoot`、`khSaddled`，`khRider` 和 `khRideSpeed` 按全队下马状态返回。`castSk` 起手时下马，`unitUpdate`、`petTick`、`khWlBeasts` 在骑着时不出手。`khMountHalt` 的「交战」扩到野外和副本。删掉坐骑页的隐藏按钮和 `g.khHideMates`。副本里上下马时脚边扬一小团尘土。新增 `tests/mount-fight-test.cjs`，`tests/five-atlas-sim.cjs` 加 `--ride`，更新 `controls`、`vfx`、`ground-walk`、`rider-pursuit` 四份测试。
+
 ## 2026-12-31 · 折磨的咒吃急速
 
 `khWlTick` 按 `sec.speed` 走快。`KH_WL` 的 `rot`、`pain`、`soul` 单跳和 `ring` 三种重击调数。`khWlAI` 把传染提到亮键前面。属性表的急速说明按职业分。`KH_SUIT_PREF.warlock` 与忘川骨笛的绿字改为急速优先。`tests/warlock-ring-test.cjs` 加急速、传染顺序和换装，`tests/orange-test.cjs` 的木桩从 90 秒改为 120 秒。

@@ -291,6 +291,9 @@ function castSk(G, u, id, loud, basic = false) {
   if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
   const ice=(khOrHas(u)||G.night?.chase||G.rideQuest?.phase==='run')&&khOrSkate(G,u,id);
   if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
+  if(u!==G.player&&G.kind==='field'&&sk.tg!=='ally'&&khSaddled(G,u))return fail('busy');
+  // 打怪必须下马：主角一放技能就下来，副本里队友对怪出手也一样，全队一起
+  if(G.khRide&&(u===G.player||sk.tg==='enemy'&&u.team===0&&G.kind==='dungeon'))khDismount(G);
   if(chan&&(sk.gcd||ct>0))khWlPause(G,u,id);
   if(!basic&&u.khFocus)u.khFocus=null;
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);

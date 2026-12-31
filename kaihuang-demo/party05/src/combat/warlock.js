@@ -297,6 +297,7 @@ function khWlBeasts(G,u,dt){
     let t=G.byId[u.target];
     if(!khWlOn(G,u,t)){t=G.byId[b.tid];if(!khWlOn(G,u,t)||dist(u,t)>560)t=null}
     if(!t&&s.beasts.length&&u.alive){const e=khWlNext(G,u,b,b.x,b.y);t=khWlOn(G,u,e)?e:null}
+    if(t&&khSaddled(G,u))t=null;      // 主人骑着，异兽只跟着跑
     b.tid=t?t.id:0;
     if(b.leap){
       const L=b.leap;L.t+=dt;const p=Math.min(1,L.t/L.d);
