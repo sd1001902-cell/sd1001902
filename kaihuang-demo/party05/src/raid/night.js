@@ -33,7 +33,7 @@ const KH_RELAY_DUTIES={
   nt_gargoyle:["双坦分拉，夹击时拉开110码","分开照顾双坦，碎岩前抬团血","侧闪后集合，撞偏先拆甲"],
   nt_wolf:["接住幼狼，反扑时换坦","追猎目标抬过八成，换坦保原坦","月痕离群避旧印，优先打幼狼"],
   nt_count:["两层换坦，远离血池","接两滴者抬至八成止血","血池排到金线外，接住自己那两滴血"],
-  nt_witch:["镜子出来就拉远女巫，两坦合接反刺","盯住反伤，双坦合接前预铺","倒影拾三片，另两人守镜心"],
+  nt_witch:["镜子出来就拉远女巫，两坦合接反刺","盯住反伤，双坦合接前预铺","踩齐地上三片镜片，另两人守镜心"],
   nt_rider:["落马接兵，回斩换坦","先避封路，再保两坦","跟骑过桥，落马清兵，连躲两道"],
   nt_siren:["打断祷词，断音前开减伤","原坦抬过半血，留群疗给接唱","先杀修女，四人跟住领唱"],
   nt_king:["远离影卫，截星换坦","先稳原坦，留意被偷的治疗","选中影卫再打断，漏截星火进圈补位"],
@@ -81,7 +81,7 @@ function ntPlan(id,o){
   }
   // 具名匹配会遍历八个首领。通用词「躲、坦克、治疗」不能抢走后面的首领。
   guide.moves=guide.qa.slice(0,NT_TERROR.MOVES[id].length);
-  const signature=guide.qa[guide.moves.length];signature[2]=o.name;
+  const signature=guide.qa[guide.moves.length];signature[2]=o.name+(o.ask?'|'+o.ask:'');
   guide.moves.push(signature);
   CREW_RAID_TIPS[id]=guide.qa.map(q=>q[1]);
 }

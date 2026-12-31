@@ -1,26 +1,35 @@
-/* 镜中女巫。镜片由可到达的本侧点反射生成，渲染、拾取、队友接手都使用同一镜面。 */
+/* 镜中女巫。镜片就掉在带队者这一侧，自己走过去踩。
+   原来要看着倒影反着推摇杆，电脑算得来，真人左右不分（用户 2027-01-01）。倒影现在只是画面。 */
 (()=>{
   function image(j,u){
-    const x=j.x-u.x,y=j.both?j.y-u.y:0,d=len2(x,y);
-    const factor=d>150?300/d:2;
-    return {x:u.x+x*factor,y:u.y+y*factor}
+    const x=j.x-u.x,d=Math.abs(x);
+    return {x:u.x+x*(d>150?300/d:2),y:u.y}
   }
   function guide(g){return g.player.alive?g.player:ntBuddy(g,null)||bpLeader(g)}
+  // 点到线段有多远。
+  function gap(z,a,c){
+    const x=c.x-a.x,y=c.y-a.y,k=clamp(((z.x-a.x)*x+(z.y-a.y)*y)/(x*x+y*y||1),0,1);
+    return dist(z,{x:a.x+x*k,y:a.y+y*k})
+  }
   function begin(g,b,n){
     const p=guide(g);if(!p)return;
     bpRound(g);n.next=g.t+30;
-    const j=ntJob(g,b,'mirror',9),s=b.arena.x>=p.x?1:-1,h=g.rnd()<.5?1:-1;
+    const j=ntJob(g,b,'mirror',9),h=g.rnd()<.5?1:-1;
     // 近战照镜时镜子贴着女巫立，隔开 156 码：再近会多开一个黑洞，坦克还得把她拖走，近战就够不着了。
-    const melee=CLS[p.cls].auto?.melee;
-    const mirror=melee?ntNear(b,b.x+s*156,b.y+clamp(p.y-b.y,-40,40),202):ntNear(b,p.x+s*130,p.y,202);
-    Object.assign(j,mirror,{owner:p.id,both:g.heroic&&n.stage===2,found:0,swapped:false});
+    // 镜子立在他站的那一侧，镜片就不用绕过女巫去捡。
+    const melee=CLS[p.cls].auto?.melee,s=(melee?p.x>=b.x:b.arena.x>=p.x)?1:-1;
+    const mirror=melee?ntNear(b,b.x+s*clamp(Math.abs(p.x-b.x)+60,156,240),b.y+clamp(p.y-b.y,-40,40),202):ntNear(b,p.x+s*130,p.y,202);
+    Object.assign(j,mirror,{owner:p.id,found:0,swapped:false});
     const local=(x,y)=>({x:j.x+x*s,y:j.y+y*h});
-    // 上下收紧到一百出头。原来的 130 多，靠下那片会落到血条后面。
-    j.shards=[local(-20,106),local(-128,-40),local(-12,-112)].map(pt=>({...image(j,pt),pt}));
-    j.holes=[local(-84,62)];if(g.heroic)j.holes.push(local(-64,-62));
+    // 三片围着人站的地方摆开。上下收在一百出头，再低那片会落到血条后面。
+    j.shards=[local(-70,108),local(-165,-45),local(-45,-112)].map(pt=>({x:pt.x,y:pt.y,pt}));
+    // 黑洞守在镜子两边。从人到镜片、从镜片到镜片，直着走都碰不到，挡路的位置就换下一个。
+    const pts=[{x:p.x,y:p.y},...j.shards],free=z=>pts.every((a,i)=>pts.slice(i+1).every(c=>gap(z,a,c)>74));
+    const spots=[local(16,66),local(22,-74),local(78,-4),local(84,104),local(84,-108),local(150,30)].filter(free);
+    j.holes=spots.splice(0,g.heroic?2:1);
     // 黑洞离女巫近了，可能正好开在脚下，先给一秒走开。
     for(const z of j.holes)z.next=g.t+1;
-    j.extra=local(-51,7);j.check=g.t+2;
+    j.extra=spots[0];j.check=j.extra?g.t+2:Infinity;
     // 银镜立在女巫另一侧、伸手就到的地方。原来隔两百多码，近战来回跑掉一成多输出。
     const spot=ntNear(b,b.x-84*s,b.y-h*72);
     const u=ntMinion(g,b,'nt_image',spot,'nt_choir','银镜',{hpK:g.heroic?4.1:3.1});
@@ -28,7 +37,7 @@
     u.spd=0;u.r=22;u.prio=4;
     u.abil=[{a:{k:'cast',n:'镜刺',cast:2.2,dmg:540,eff:'bolt',cd:4.9},t:2.25}];
     n.manor.adds=[{u,end:j.until}];
-    ntSay(g,j.both?'上下左右都反 · 倒影踩镜片':'左右相反 · 倒影踩镜片',j.until);
+    ntSay(g,'地上三片镜片 · 走过去踩上就收',j.until);
   }
   function finish(g,b,n,j){
     if(j.found<3||j.owner!==g.player.id)g.bp.hard=false;
@@ -40,7 +49,7 @@
       if(!j.found)ntPlanBrand(g,b,'mirror');
       ntPlanFail(g,'mirror','漏收 '+(3-j.found)+' 片碎镜',false);
       // 这里给的是每片最终生命比例，原始伤害进入引擎时再应用一次机制倍率。
-      ntPulse(g,b,(g.heroic?.20:.13)*(3-j.found)/(b.khRaidTune?.[2]||1),'漏收镜片')
+      ntPulse(g,b,(g.heroic?.10:.07)*(3-j.found)/(b.khRaidTune?.[2]||1),'漏收镜片')
     }
   }
   function tick(g,b,n,dt){
@@ -70,11 +79,10 @@
     }
     if(!j.swapped&&u===g.player&&dist(j,u)<17){
       const pos=image(j,u);u.x=pos.x;u.y=pos.y;
-      j.swapped=true;n.reverse=t+10;g.bp.swapped=true;
-      ntSay(g,'镜外人 · 左右反转，伤害提高三成',j.until)
+      j.swapped=true;n.outside=t+10;g.bp.swapped=true;
+      ntSay(g,'镜外人 · 十秒伤害提高三成',j.until)
     }
-    const v=image(j,u);
-    for(const q of j.shards)if(!q.done&&dist(q,v)<25&&dist(q.pt,u)<25){
+    for(const q of j.shards)if(!q.done&&dist(q,u)<30){
       q.done=true;j.found++;j.route=null;ev(g,{k:'boom',x:q.x,y:q.y,r:30});
       dealDmg(g,null,b,b.hpMax*.016,{raw:1,khEcho:1,nocrit:1,ntMirror:1});
       if(!b.alive)return
@@ -140,15 +148,23 @@
     const [x,y]=W2S(j.x,j.y),r=26*VIEW.z;
     c.fillStyle='#71ceff70';c.strokeStyle='#ecdfbd';c.lineWidth=2;
     c.beginPath();c.ellipse(x,y-r,r*.53,r*1.4,0,0,TAU);c.fill();c.stroke();
+    // 要踩的镜片画在脚下，圈就是判定的大小。虚线从自己指到最近的一片。
+    const u=g.byId[j.owner],left=j.shards.filter(q=>!q.done),near=left.slice().sort((p,q)=>dist(p,u)-dist(q,u))[0];
+    if(near&&u===g.player){
+      c.setLineDash([7,6]);c.lineDashOffset=-t*22;c.beginPath();c.moveTo(...W2S(u.x,u.y));c.lineTo(...W2S(near.x,near.y));
+      c.strokeStyle='#7aefffb0';c.lineWidth=2;c.stroke();c.setLineDash([])
+    }
+    for(const q of left)ntDisk(c,q,30,'#7aefff','#3ad0e63d',q===near?3:1.8);
     c.restore()
   }
   function top(c,g,n,b,t){
     const j=n.cast;if(!j)return;
     const u=g.byId[j.owner],v=image(j,u),[x,y]=W2S(v.x,v.y);
-    c.save();c.beginPath();c.moveTo(...W2S(u.x,u.y));c.lineTo(x,y);c.strokeStyle='#d6f6ffe0';c.lineWidth=1.25;c.stroke();
-    c.save();c.globalAlpha=.73;c.shadowBlur=4;c.shadowColor='#e7fbff';
+    // 倒影淡淡一个，只当景看。
+    c.save();c.globalAlpha=.4;
     drawHuman(c,x,y,heroLook(u),{s:VIEW.z*1.25,a:PI-u.face,walk:u.walk,mv:u.moving,t,act:u.act,at:u.actT,noShadow:true});
-    c.restore();ntDisk(c,v,26,'#f0fbff','#b5fbff42',2);
+    c.restore();
+    c.save();
     for(const q of j.shards)if(!q.done){
       const [a,h]=W2S(q.x,q.y);
       // 镜片落到屏幕外或血条后面时，在边上画个箭头指过去。
@@ -164,28 +180,22 @@
     c.restore()
   }
   ntPlan('nt_witch',{
-    name:'倒影',title:'镜外人',hardTip:'每面镜子亲自集齐三片，并穿过一次镜心',remove:['碎镜'],terror:['prism'],
+    name:'拾镜',ask:'倒影(?!反刺)|镜片|照镜',title:'镜外人',hardTip:'每面镜子亲自集齐三片，并穿过一次镜心',remove:['碎镜'],terror:['prism'],
     // 回响该读了就让它先读。原来镜子一收，棱光和回响同一拍出来，要躲光又要断法。
     pause:(g,b,n)=>n.manor.cast<=g.t+.1||n.next-g.t<4.5,
-    notes:['将女巫拉离镜面，防止多出黑镜洞','预留团疗应对漏片，打断万镜回响','自己绕开黑洞，倒影拾取银色镜片。其他人优先打银镜'],
-    fault:['镜片未收齐','倒影和自己左右相反，英雄半血后上下也反'],
+    notes:['将女巫拉离镜面，防止多出黑镜洞','预留团疗应对漏片，打断万镜回响','地上三片镜片自己走过去踩。其他人优先打银镜'],
+    fault:['镜片未收齐','镜片就在身边，踩到一片马上去下一片'],
     task:g=>g.night?.cast,reset(g,b,s){if(!s.swapped)s.hard=false},
     damage(g,b,s,src,tg,d){
       const n=g.night,j=n?.cast;
-      if(src===g.player&&n?.reverse>g.t)d*=1.30;
+      if(src===g.player&&n?.outside>g.t)d*=1.30;
       if(j&&src?.id===j.owner&&dist(image(j,src),b)<=150)d*=1.25;
       return d
     },
     area:{...NT_MANOR,start(g,b,n){NT_MANOR.start(g,b,n);n.next=g.t+14;n.manor.cast=g.t+25;n.manor.spawn=Infinity},
       tick,duty,ground,top,
-      status(g,b,n){return n.cast?'拾镜 '+n.cast.found+'/3 · '+(n.cast.both?'上下左右反':'左右反')+' · '+Math.ceil(n.cast.until-g.t)+'秒':
-        n.reverse>g.t?'左右反转 · '+Math.ceil(n.reverse-g.t)+'秒':n.weak>g.t?'镜甲已碎 · 集火':'打断万镜回响'}
+      status(g,b,n){return n.cast?'拾镜 '+n.cast.found+'/3 · '+Math.ceil(n.cast.until-g.t)+'秒':
+        n.outside>g.t?'镜外人 · 增伤 '+Math.ceil(n.outside-g.t)+'秒':n.weak>g.t?'镜甲已碎 · 集火':'打断万镜回响'}
     }
   });
-  const input=applyInput;
-  applyInput=function(g,p,I){
-    if(g.night?.type!=='nt_witch'||!(g.night.reverse>g.t)||p!==g.player)return input(g,p,I);
-    const mx=I.mx;I.mx=-mx;
-    try{return input(g,p,I)}finally{I.mx=mx}
-  }
 })();

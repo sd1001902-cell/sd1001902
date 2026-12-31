@@ -70,7 +70,7 @@ function throne(){
     b.khRaidTune[2]=heroic?4.75:4.54;
     tick(g,b,n,n.next);const j=n.cast;j.found=2;j.shards=[];j.holes=[];j.check=Infinity;
     const hp=p.hp;tick(g,b,n,j.until+.01);
-    assert(Math.abs((hp-p.hp)/p.hpMax-(heroic?.20:.13))<.01,'镜片倍率重复 '+(hp-p.hp)/p.hpMax);
+    assert(Math.abs((hp-p.hp)/p.hpMax-(heroic?.10:.07))<.01,'镜片倍率重复 '+(hp-p.hp)/p.hpMax);
   }
   {
     const {g,b,n,p}=battle('nt_dragon',24,true,'rogue');
