@@ -5,14 +5,23 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`b33ff9ea`](https://github.com/sd1001902-cell/sd1001902/commit/b33ff9eaf869390d2320122c2a35d92d3d29f97f)。05 入口最近改动 [`b33ff9ea`](https://github.com/sd1001902-cell/sd1001902/commit/b33ff9eaf869390d2320122c2a35d92d3d29f97f)，文件哈希 `1d16879dcb27a66dbf32643b0434f33df8c74dbd`。
+最近游戏提交 2027-01-01 · [`f92a3ee4`](https://github.com/sd1001902-cell/sd1001902/commit/f92a3ee49fec6c325baa0b0ed4b38d1fc3e7da17)。05 入口最近改动 [`f92a3ee4`](https://github.com/sd1001902-cell/sd1001902/commit/f92a3ee49fec6c325baa0b0ed4b38d1fc3e7da17)，文件哈希 `b8f0fad12144eea51a729ee779697fa37eb50795`。
 
 05 源码共 668 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户定的规矩：野外、五人本、秘境、团本都不能骑着打怪。出手就下马，技能照常放出；野外收手 3 秒、副本脱战 4 秒全队一起骑回去。骑着时普攻、宠物、异兽和野外同伴不出手。去掉隐藏队友坐骑的开关。无头骑士的纵马追逐保留
+本次设计记录 · 幽都山、涿鹿手机上从 3 倍降到 2 倍分辨率，和其他地图一致。野外和副本站着没打架三秒后 30 帧，永夜王庭不降。主角姿态一秒画三十次，位置仍逐帧。基础自动抽魂时手动按亮键，抽魂先收着，技能放完接回去
 <!-- /kh:auto -->
+
+## 2027-01-01 · 团本：亲手点的第二组能开，精英少掉装，伤害数字不进小地图，画面省电
+
+用户说了三件团本的事，外加「团本还是有点发烫」。
+
+- 打着 A 组开不了 B 组，是推进策略里的旧规则：「谨慎」一次只许一组，「标准」下只要有一边是精英队就不许开第二组，伤害和仇恨一起被挡掉。现在自己选中、自己出手的那一组随时能开，瘟疫蔓延传到的组也算。走近、溅射、基础自动、电脑队友照旧不多拉。首领封场以后仍然拉不了外面的怪。
+- 具名精英改成每周每个难度最多一名掉紫装，三次里约有两次。按角色、周、副本、难度定死，退出重进和重置进度都不能重掷。普通守军从每 6 名改成每 20 名掉一件蓝装。首领掉落不动。
+- 伤害数字有了固定的活动范围：不压血条和状态、不进小地图、不压技能键。右边放不下就换到左边，头顶没地方就往下排。
+- 团本画面省掉看不见的底层，小地图一秒重画 8 次，镜厅的镜砖和镜框烘成贴图。看到的画面不变。
 
 ## 2027-01-01 · 手机发烫：第三四章像素减半，抽魂时按亮键不再丢技能
 
