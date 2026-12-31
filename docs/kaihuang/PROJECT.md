@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`971d90e2`](https://github.com/sd1001902-cell/sd1001902/commit/971d90e2a5ff5c59a0837f8539db9ae4f01957f6)。05 入口最近改动 [`971d90e2`](https://github.com/sd1001902-cell/sd1001902/commit/971d90e2a5ff5c59a0837f8539db9ae4f01957f6)，文件哈希 `06adee0cdcf6e85411e7af512e9ed5fc2d6644ea`。
+最近游戏提交 2026-12-31 · [`2ac4c44e`](https://github.com/sd1001902-cell/sd1001902/commit/2ac4c44e7cd30b450311604c7a72d7452aea00e6)。05 入口最近改动 [`2ac4c44e`](https://github.com/sd1001902-cell/sd1001902/commit/2ac4c44e7cd30b450311604c7a72d7452aea00e6)，文件哈希 `558c36c482c73328fbf40490464bc771e29fcbf6`。
 
-05 源码共 667 个文件（含图片），按目录列出数量。
+05 源码共 668 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 青岚泽、雪山、草原、云上、团本、战场和竞技场共用点地走路；坐骑按钮不再消失，骑不了时变灰写原因；幽都山七座起飞台；滑翔风声降到两成；瘟疫蔓延传给周围最多五个敌人，传到就开打
+本次设计记录 · 抽魂只点亮别的键。夜哭是重击，能存两次；三道生魂点亮吞魂；苦痛涨满点亮痛极。瘟疫蔓延能把上一个目标的咒搬过来，魂魄护体能吃魂加厚。三魂俱裂和 T3 四件跟着改。竞技场战场照旧
 <!-- /kh:auto -->
 
 ## 2026-12-31 · 折磨三咒成环
