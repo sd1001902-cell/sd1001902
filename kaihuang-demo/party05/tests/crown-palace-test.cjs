@@ -23,7 +23,7 @@ const c=canvas(true);
 const run=vm.runInNewContext(src+'\n;({draw:crownPalace,front:crownPalaceFront,hide:crownWitchHidden})',{
   KY:.62,VIEW:{z:.49},W2S:(x,y)=>[x*.49,y*.49*.62],
   heroLook:u=>u,mkCv:(w,h)=>({index:++seq,getContext:()=>canvas(false)}),
-  drawHuman:()=>called.push(['hero']),drawDyBoss:()=>called.push(['boss']),rqShaftSprite:()=>called.push(['light']),
+  drawHuman:()=>called.push(['hero']),khHeroStamp:()=>called.push(['hero']),khPilotFree(){},khTryLayer:()=>null,drawDyBoss:()=>called.push(['boss']),rqShaftSprite:()=>called.push(['light']),
   Math:Object.assign(Object.create(Math),{random(){throw Error('visual uses global random')}})
 });
 function state(type,alive=true){
