@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`b33ff9ea`](https://github.com/sd1001902-cell/sd1001902/commit/b33ff9eaf869390d2320122c2a35d92d3d29f97f)。05 入口最近改动 [`b33ff9ea`](https://github.com/sd1001902-cell/sd1001902/commit/b33ff9eaf869390d2320122c2a35d92d3d29f97f)，文件哈希 `1d16879dcb27a66dbf32643b0434f33df8c74dbd`。
+最近游戏提交 2026-12-31 · [`4d90c01f`](https://github.com/sd1001902-cell/sd1001902/commit/4d90c01f01a3580a75954cab3df8edb506208c33)。05 入口最近改动 [`4d90c01f`](https://github.com/sd1001902-cell/sd1001902/commit/4d90c01f01a3580a75954cab3df8edb506208c33)，文件哈希 `be940de7628dee91ee1299ce337e1aa601a20422`。
 
 05 源码共 668 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户定的规矩：野外、五人本、秘境、团本都不能骑着打怪。出手就下马，技能照常放出；野外收手 3 秒、副本脱战 4 秒全队一起骑回去。骑着时普攻、宠物、异兽和野外同伴不出手。去掉隐藏队友坐骑的开关。无头骑士的纵马追逐保留
+本次设计记录 · 用户定：折磨核心橙装不靠剥魂。当前目标的咒每跳 4% 几率让万咒噬身冷却缩短 2 秒；二阶触发时三种咒齐跳一次；三阶开着大招触发延长 0.5 秒，最多 2 秒。礼码限术士，每份存档一次，已有骨笛的原地升到二阶
 <!-- /kh:auto -->
 
 ## 2026-12-31 · 忘川骨笛跟着咒跳，二阶兑换码
