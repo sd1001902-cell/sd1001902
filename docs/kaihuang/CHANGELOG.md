@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2027-01-01 · 手机发烫：第三四章像素减半，抽魂时按亮键不再丢技能
+
+`chapters/ridge/world-hook.cjs` 分辨率档改 `[2,1.65,1.35,1.35]`。`src/core/main.js` 新增 `khCampQuiet`。`khSampleHero` 按 0.03 秒复用上一张姿态。`castSk` 接管自动基础技时不再掐断引导，交给 `khWlPause`。
+
 ## 2026-12-31 · 忘川骨笛跟着咒跳，二阶兑换码
 
 `KH_WL.flute` 放数值。`orange-warlock.js` 的 `warlock0` 改用新时刻 `bite`，由 `khWlBite` 在一跳打出伤害后调用；去掉 `peel`、`husk` 两个旧时刻。`khBurstDial` 画触发飘字。
