@@ -566,7 +566,7 @@ function drawHud(c, G) {
     const live=khKeyLive(G,P,shown,G.khProc&&khReady(G,id),swap||back);
     if(activeProc){
       if(live)khProcHalo(c,b,activeProc,t);else khKeyWait(c,b.x,b.y,b.r,activeProc.color,activeProc.left/activeProc.dur);
-      if(activeProc.stacks>1||id==='m_ice')txt(c,'×'+(activeProc.stacks||1),x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
+      if((activeProc.stacks>1||id==='m_ice')&&!P.wl)txt(c,'×'+(activeProc.stacks||1),x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
     }
     if(!dead&&!live&&!activeProc&&(orKeys.hot.has(id)||orKeys.hot.has(shown)))khKeyWait(c,b.x,b.y,b.r,orKeys.hues[id]??orKeys.hues[shown]);
     if(!dead&&live&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
@@ -584,6 +584,7 @@ function drawHud(c, G) {
     }
     if (needIntr && sk.intr && cd <= 0) { const pu = .5 + .5 * Math.sin(t * 12); c.beginPath(); c.arc(x, y, r + 5 + pu * 4, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3; c.stroke(); rr(c,x-16,y+r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,'打断',x,y+r+.4,'700 11px '+FONT,'#ffe093','center',2) }
   }
+  if(P.wl)khWlTop(c);
   { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
   { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
   if(G.kind==='field'||G.kind==='dungeon')khQuickUse.arrow(c,HUD.pot);

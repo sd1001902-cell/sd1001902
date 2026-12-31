@@ -14,9 +14,9 @@ new Script(raw.replace(boundary,'globalThis.art={ICO,SK,TAL,talIc,talCol,khBarNa
   .runInNewContext(env,{timeout:30000});
 const {ICO,SK,TAL,talIc,talCol,khBarName,khBarArt}=env.art;
 const all=Object.entries(SK).map(([id,{ic,n,col}])=>({id,ic,n,col}));
-// 战报归类用的「异兽」不上技能栏，图标借凶兽突袭的
-const skills=all.filter(e=>e.id!=='wl_beast');
-check.equal(all.length,111);check.equal(skills.length,110);check.equal(Object.values(SK).filter(s=>s.burst).length,20);
+// 战报归类用的几行不上技能栏：异兽借凶兽突袭的图标，夜哭、吞魂、痛极借各自那道咒的
+const skills=all.filter(e=>!['wl_beast','wl_cry','wl_devour','wl_agony'].includes(e.id));
+check.equal(all.length,114);check.equal(skills.length,110);check.equal(Object.values(SK).filter(s=>s.burst).length,20);
 const target={alive:true,hp:29,hpMax:100};
 const execute=khBarArt('pl_blade',SK.pl_blade,{},target);
 check.equal(khBarName('pl_blade',SK.pl_blade,{},target),'天罚之锤');
