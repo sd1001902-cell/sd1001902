@@ -1,5 +1,5 @@
 'use strict';
-// node tests/warlock-ring-test.cjs [index.html]。折磨三咒成环：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭和不成环的场合。
+// node tests/warlock-ring-test.cjs [index.html]。折磨三咒成环：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭和不成环的场合，咒吃急速，自动打法。
 const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const file=process.argv[2]||'index.html';
 const raw=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -85,13 +85,22 @@ function run(){
     o.g.led={m:{},at(u,k){this.k=k}};const seen=[];for(const id of ['wl_pain','wl_soul','wl_rot']){cast(o,id);seen.push(o.g.led.k)}
     for(const id of ['wl_cry','wl_devour','wl_agony'])ok(SK[id].hidden&&SK[id].n);
   }
+  { // 急速让三种咒都跳得更快，持续时间不变。召唤和没有急速的一秒一跳
+    const bites=(speed,id)=>{const o=scene();o.p.sec.speed=speed;let n=0;const old=khWlBite;khWlBite=function(g,u,t,b,x){if(!x&&b.id===id)n++;return old.apply(this,arguments)};
+      try{cast(o,id);step(o,WL_CURSE[id].dur-.05);ok(T(o.e,id,o),'没被提前跳完');step(o,.2);ok(!T(o.e,id,o),'没有变长')}finally{khWlBite=old}return n};
+    for(const id of WL_IDS){const d=WL_CURSE[id].dur,a=bites(1,id),b=bites(1/1.25,id);near(a,d+(id==='wl_rot'),0);near(b-a,d*.25,1,id+' 急速两成五')}
+  }
+  { // 传染先于亮键：旁边的怪没咒，三咒还长、痛极也亮着，自动先传再结清，涨满的层数跟着过去
+    const o=scene(hero(),3);o.g.auto=true;for(const id of WL_IDS)cast(o,id);T(o.e,'wl_pain',o).g=cap;step(o,1/30);ok(lit(o,'wl_pain'));o.p.gcd=0;
+    khWlAI(o.g,o.p,o.e,o.es,true);eq(T(o.es[1],'wl_pain',o)?.g,cap);o.p.gcd=0;khWlAI(o.g,o.p,o.e,o.es,true);eq(T(o.e,'wl_pain',o).g,0);
+  }
   { // 自动打法会用三种亮键，不会把抽魂当亮键等
     const o=scene();o.g.auto=true;let s=11;o.g.rnd=()=>((s=(s*48271)%2147483647)/2147483647);const n={},e0=ev;
     ev=function(g,x){if(x.k==='wlReap')n[x.id]=(n[x.id]||0)+1;return e0.apply(this,arguments)};
     step(o,60,()=>{o.p.mx=o.p.my=0;khWlAI(o.g,o.p,o.e,[o.e],true)});ev=e0;
     ok(n.wl_rot>=5&&n.wl_soul>=3&&n.wl_pain>=3,'自动没用亮键 '+JSON.stringify(n));for(const id of WL_IDS)ok(T(o.e,id,o));
   }
-  console.log('折磨三咒成环专项通过：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭、不成环的场合和自动打法。');
+  console.log('折磨三咒成环专项通过：夜哭、吞魂、痛极、三魂俱裂、移咒、吃魂保命、熄灭、不成环的场合、急速和自动打法。');
 }
 vm.runInNewContext(require('./field-fixture.cjs')(raw).replace('/* party05-end */',()=>';('+run.toString()+')();'),{
   assert,console,document:{head:{insertAdjacentHTML(){}},querySelectorAll(){return []},querySelector(){return null}},window:{addEventListener(){}},setInterval(){}

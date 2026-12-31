@@ -184,7 +184,7 @@ const KH_STAT_W={
   rogue0:[.37,.6,1.17,1.03,.85],  rogue1:[.48,.32,.96,1.01,.26],  rogue2:[.38,.8,1.12,1.07,.87],
   priest2:[.49,.2,1.09,.95,0],  mage0:[1.04,.55,1.15,1,0],  mage1:[.31,.85,1.04,1.02,0],
   mage2:[.5,1.15,1.16,1.01,0],
-  warlock0:[.62,.52,1.2,1.02,0],  warlock1:[.64,1.15,1.2,1.02,0]
+  warlock0:[.6,1.2,1,.95,0],  warlock1:[.64,1.15,1.2,1.02,0]
 };
 function itemScore(it,ch){
  if(!it)return -1; if(!it.khRolledGreen)it=khGearView(ITEM[it.id]||it,ch);
