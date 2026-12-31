@@ -314,6 +314,7 @@ const QL=(()=>{
    Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0});
    return out.road
  }
+ const way=(p,to)=>{const r=QGeo.path(p.x,p.y,to.x,to.y,current().sub);return r?.length?r:escape(p,to)};
  // then：到了以后做什么。照任务走的都带着它，任务栏据此显示在赶路。
  function nav(to,label,stop=34,then=null){
    if(!G.player.alive)return false;
@@ -486,11 +487,7 @@ const QL=(()=>{
   if(r.hit)return locked()?0:Posts.reach(r.hit);
   // 摇杆圈里只认干脆的一下，拇指搁着不算。
   if(khJoyZone(r)&&(NOW-r.at>.3||khWalk.fighting(G)))return;
-  // 雪山不打架时照原来的寻路走，会自己从石缝里挪出来。别处和打架时用公共的点地走路。
-  if(zone()!=='s'||locked())return khWalk.tap(G,p.x,p.y);
-  const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY,at=QGeo.snap(x,y);
-  if(near(at,{x,y})>70)return toast('山石挡路，请选雪道或空地');
-  nav(at,'标记点',10)
+  khWalk.tap(G,p.x,p.y)
  }
  function close(){$('#s-ql').classList.remove('ridgeUI');shapePress=null;clearTimeout(shapeTimer);uiShow('');PAUSED=false;LAST=performance.now();ACC=0;status()}
 
@@ -558,5 +555,5 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
+ return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
 })();

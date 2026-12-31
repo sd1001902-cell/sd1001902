@@ -75,7 +75,7 @@ const Posts=(()=>{
         const a=(i*5+t)*2.399963,q={x:home.x+Math.cos(a)*62,y:home.y+Math.sin(a)*62};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>gap(o,q)>40))route.push(q)
       }
-      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
+      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:100,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
     }))
   }
   // 眼前这一轮的怪窝全在。别处据点各留一窝，路过也不空。

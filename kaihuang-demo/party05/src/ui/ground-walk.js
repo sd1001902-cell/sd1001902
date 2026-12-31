@@ -1,4 +1,4 @@
-/* 点地走路。青岚泽、草原、云上、团本、战场和竞技场用这一份，五人本和秘境的五张图、第一章和雪山各有自己的寻路。
+/* 点地走路。青岚泽、雪山、草原、云上、团本、战场和竞技场用这一份，五人本和秘境的五张图、第一章各有自己的寻路。
    规矩都一样：点空地就走过去，打着架也能走；推摇杆、放技能、点怪都算改主意，马上停。
    走的时候等于替玩家推着摇杆，全自动、骑乘、化身、潜水都照推摇杆那一套算，这里不另开规则。 */
 const khWalk=(()=>{
@@ -15,7 +15,7 @@ const khWalk=(()=>{
   }
   // 各章地面自带路网，别的场地没有，每一拍照着场地里现成的绕路走。
   function land(g){
-    if(g.ridge)return {snap:(x,y)=>Ridge.QGeo.snap(x,y,g.ridge.sub),path:(p,to)=>Ridge.QGeo.path(p.x,p.y,to.x,to.y,g.ridge.sub)};
+    if(g.ridge)return {snap:(x,y)=>Ridge.QGeo.snap(x,y,g.ridge.sub),path:(p,to)=>Ridge.QL.way?.(p,to)||Ridge.QGeo.path(p.x,p.y,to.x,to.y,g.ridge.sub)};
     if(g.ql)return {snap:(x,y)=>QGeo.snap(x,y,g.ql.sub),path:(p,to)=>QGeo.path(p.x,p.y,to.x,to.y,g.ql.sub)};
     if(g.pine){
       const d=g.pine,z=d.zone,on=q=>({x:q.x*d.K,y:q.y*d.KY}),off=q=>({x:q.x/d.K,y:q.y/d.KY});

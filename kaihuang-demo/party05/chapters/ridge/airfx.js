@@ -14,11 +14,17 @@ function glideWind(len=7.6,rate=24000){
  }
  return wave
 }
+// 起飞和滑翔的风声。原来直接接到扬声器，不归音量管，比别的声音响好几倍。改走环境声那一路，滑杆管得到，
+// 默认音量下是原来的两成（用户 2026-12-31 要求降八成）。
+const AIR_LOUD=.2/.48;
 function airSound(len){
  try{
    if(typeof AudioContext==='undefined'||!SND_ON)return;
    sndInit();if(!AC)return;
    const wave=glideWind(len),buff=AC.createBuffer(1,wave.length,24000);
-   buff.getChannelData(0).set(wave);const play=AC.createBufferSource();play.buffer=buff;play.connect(AC.destination);play.start();return play;
+   buff.getChannelData(0).set(wave);const play=AC.createBufferSource();play.buffer=buff;
+   const soft=AC.createGain();soft.gain.value=AIR_LOUD;play.connect(soft);soft.connect(KHS.wind);
+   play.onended=()=>{play.disconnect();soft.disconnect()};
+   play.start();return play;
  }catch{}
 }

@@ -334,26 +334,24 @@ const QL=(()=>{
  function point(e,p){
    if(JOY.on||current()?.passing)return;
    // 保留原本的自由摇杆，短点地面则在松手时启用本章寻路。
-   PT.set(e.pointerId,{role:'tap',ground:true,x:p.x,y:p.y});
+   PT.set(e.pointerId,{role:'tap',ground:true,x:p.x,y:p.y,at:NOW});
    try{CV.setPointerCapture(e.pointerId)}catch{}
  }
  function release(e){
    const r=PT.get(e.pointerId);
-   if(!r?.ground||r.role!=='tap'||e.type!=='pointerup'||locked())return;
+   if(!r?.ground||r.role!=='tap'||e.type!=='pointerup')return;
    const p=toLog(e);
    if(near(p,r)>14)return;
-   for(const a of gates()){
+   if(!locked())for(const a of gates()){
      const [x,y]=W2S(a.x,a.y),k=VIEW.z/.85,dx=(p.x-x)/k,dy=(p.y-y)/k;
      if(Math.abs(dx)<=45&&Math.abs(dy+35)<=15||Math.hypot(dx,dy)<=23)return approach(a)
    }
-   for(const a of G.npcs){
+   if(!locked())for(const a of G.npcs){
      const [x,y]=W2S(a.x,a.y);
      if(Math.abs(x-p.x)<20&&p.y>y-66&&p.y<y+3)return approach(a)
    }
-   const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY;
-   const at=QGeo.snap(x,y);
-   if(near(at,{x,y})>68)return toast('这里无法落脚，请沿岸走');
-   nav(at,'标记点',9)
+   if(khJoyZone(r)&&(NOW-r.at>.3||khWalk.fighting(G)))return;
+   khWalk.tap(G,p.x,p.y)
  }
  function key(k,e){
    if(current()?.passing){e.preventDefault();return true}

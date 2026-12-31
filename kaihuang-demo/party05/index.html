@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="866061e9e215">
+<meta name="kh-ver" content="b28bf78eb25c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -81259,7 +81259,7 @@ const by=(b,r)=>!!b&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+r;
 return HUD.btn.some(b=>by(b,16))||[HUD.cyc,HUD.pot,HUD.buff,HUD.menu].some(b=>by(b,14))
 }
 function land(g){
-if(g.ridge)return {snap:(x,y)=>Ridge.QGeo.snap(x,y,g.ridge.sub),path:(p,to)=>Ridge.QGeo.path(p.x,p.y,to.x,to.y,g.ridge.sub)};
+if(g.ridge)return {snap:(x,y)=>Ridge.QGeo.snap(x,y,g.ridge.sub),path:(p,to)=>Ridge.QL.way?.(p,to)||Ridge.QGeo.path(p.x,p.y,to.x,to.y,g.ridge.sub)};
 if(g.ql)return {snap:(x,y)=>QGeo.snap(x,y,g.ql.sub),path:(p,to)=>QGeo.path(p.x,p.y,to.x,to.y,g.ql.sub)};
 if(g.pine){
 const d=g.pine,z=d.zone,on=q=>({x:q.x*d.K,y:q.y*d.KY}),off=q=>({x:q.x/d.K,y:q.y/d.KY});
@@ -132691,17 +132691,17 @@ const QWild=(()=>{
     s01:[['xuanhu',661,209],['ershu',355,303],['ershu',542,301]],
     s02:[['ershu',168,266],['xuanhu',624,169],['min',345,277]],
     s03:[['min',387,122],['ershu',321,288]],
-    s04:[['xuanhu',225,158,72],['ershu',495,161],['xuanhu',633,254,73]],
-    s05:[['xuanhu',322,165,79],['ershu',226,253],['xuanhu',587,240,74],['min',441,302]],
+    s04:[['xuanhu',225,158],['ershu',495,161],['xuanhu',633,254]],
+    s05:[['xuanhu',322,165],['ershu',226,253],['xuanhu',587,240],['min',441,302]],
     s06:[['ershu',201,160],['min',665,169]],
-    s07:[['chishu',642,251,74],['chishu',203,156],['yiji',596,160,65],['chishu',315,279]],
+    s07:[['chishu',642,251],['chishu',203,156],['yiji',596,160],['chishu',315,279]],
     s08:[['ershu',161,224],['ershu',543,284]],
     s09:[['min',218,164],['ershu',632,202]],
     s10:[['min',542,142],['xuanhu',200,243],['ershu',338,295]],
-    s11:[['jiaochong',300,164,65],['fengzi',586,163],['fengzi',184,236],['jiaochong',339,292]],
-    s12:[['jiaochong',569,235,65],['fengzi',651,151],['jiaochong',208,213,65],['fengzi',289,296]],
+    s11:[['jiaochong',300,164],['fengzi',586,163],['fengzi',184,236],['jiaochong',339,292]],
+    s12:[['jiaochong',569,235],['fengzi',651,151],['jiaochong',208,213],['fengzi',289,296]],
     s13:[['ershu',161,242],['min',630,271]],
-    s14:[['xuanbao',586,160,83],['xuanbao',274,158,78],['xuanhu',533,293],['qique',390,112]],
+    s14:[['xuanbao',586,160],['xuanbao',274,158],['xuanhu',533,293],['qique',390,112]],
     s15:[['qique',648,161],['min',153,124]],
     s16:[['min',208,160],['qique',638,165]],
     s17:[['ershu',168,226],['ershu',660,229]],
@@ -132709,22 +132709,24 @@ const QWild=(()=>{
     g01:[['wolf',737,167],['cihao',485,53],['jiajiao',54,311]],
     g02:[['cihao',637,160],['chimeng',465,305]],
     g03:[['silou',352,297],['wolf',645,264],['cihao',457,105]],
-    g04:[['chebing',577,230,74],['cihao',214,241],['wolf',389,295,71],['jiajiao',670,166]],
-    g05:[['wolf',617,166,73],['cihao',461,105],['chimeng',464,300,77]],
-    g06:[['cihao',590,258,72],['wolf',206,240],['haozhu',347,294]],
-    g07:[['wolf',602,164],['wolf',292,277,77],['haozhu',384,110],['silou',542,298,71]],
-    g08:[['wolf',569,184,70],['cihao',375,301],['jiajiao',356,123],['chimeng',195,196,74]],
+    g04:[['chebing',577,230],['cihao',214,241],['wolf',389,295],['jiajiao',670,166]],
+    g05:[['wolf',617,166],['cihao',461,105],['chimeng',464,300]],
+    g06:[['cihao',590,258],['wolf',206,240],['haozhu',347,294]],
+    g07:[['wolf',602,164],['wolf',292,277],['haozhu',384,110],['silou',542,298]],
+    g08:[['wolf',569,184],['cihao',375,301],['jiajiao',356,123],['chimeng',195,196]],
     g09:[['wolf',232,202],['chimeng',514,292],['cihao',345,138]],
-    g10:[['wolf',534,187,80],['wolf',168,92],['cihao',124,255],['haozhu',323,342,67]],
+    g10:[['wolf',534,187],['wolf',168,92],['cihao',124,255],['haozhu',323,342]],
     g11:[['cihao',898,69],['chimeng',111,342]],
     g12:[['jiajiao',224,269],['cihao',530,225]],
-    g13:[['silou',452,104,73],['haozhu',319,303],['toujufu',621,222,71]],
-    g14:[['toujufu',215,231],['chimeng',497,293,77],['cihao',327,149]],
-    g15:[['chebing',579,184,75],['wolf',319,271],['silou',472,101]],
+    g13:[['silou',452,104],['haozhu',319,303],['toujufu',621,222]],
+    g14:[['toujufu',215,231],['chimeng',497,293],['cihao',327,149]],
+    g15:[['chebing',579,184],['wolf',319,271],['silou',472,101]],
     g16:[['jiajiao',260,290],['chimeng',632,254],['silou',363,109]],
-    g17:[['wolf',589,294],['haozhu',355,130],['silou',158,247,72],['chebing',537,128]],
+    g17:[['wolf',589,294],['haozhu',355,130],['silou',158,247],['chebing',537,128]],
     g18:[['cihao',401,297],['chimeng',661,248]]
   };
+  // 走近 100 以内就主动动手，和青岚泽一样。原来多半的怪不打就不理人，用户 2026-12-31 当成毛病提出来，改掉。
+  const SIGHT=100;
   const camps=new Set(['s01','s03','s08','s09','s13','s16','s17','s18','g01','g02','g11','g12','g16','g18']);
   const snowTrail=['ershu','xuanhu','qique','min','xuanhu','xuanbao'];
   const plainTrail=['wolf','cihao','chimeng','haozhu','jiajiao','chebing','silou'];
@@ -132752,7 +132754,7 @@ const QWild=(()=>{
         for(const target of Flight.targets(a.id))safe.push({x:target.x,y:target.y,r:96});
       }
     }
-    function add(id,type,p,range,road=false){
+    function add(id,type,p,road=false){
       const seq=result.length;
       const local=safe.filter(s=>distance(p,s)<520);
       const others=result.filter(s=>distance(p,s.home)<450);
@@ -132801,10 +132803,10 @@ const QWild=(()=>{
           route.push(q);break;
         }
       }
-      result.push({id,type,seq,home,end,route,range:range||0,passive:!range,road});
+      result.push({id,type,seq,home,end,route,range:SIGHT,passive:false,road});
     }
     for(const a of QAll){
-      for(const [type,x,y,range] of posts[a.id])add(a.id,type,QXY(a.id,x,y),range);
+      for(const [type,x,y] of posts[a.id])add(a.id,type,QXY(a.id,x,y));
     }
     // 两片地图的驿道通常超过一屏。只在路肩布点，接近村口时自然收疏。
     const seen=new Set(),list=k==='s'?snowTrail:plainTrail;
@@ -132817,7 +132819,7 @@ const QWild=(()=>{
       const p=offset(a,126,v.angle+(v.r<0?-1:1)*Math.PI/2);
       if(!clear(p)||distance(p,n)<595||!visible(a,p))continue;
       if(result.some(s=>distance(s.home,p)<(s.road?556:318)))continue;
-      add(n.id,list[result.length%list.length],p,result.length%3?0:64,true);
+      add(n.id,list[result.length%list.length],p,true);
     }
     layouts.set(k,result);
     return result;
@@ -132901,9 +132903,8 @@ const QWild=(()=>{
       // 自动只挑任务里的怪。别的怪不去惹，打过来的照样还手。
       if(want)for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2;
     }
-    if(!p.alive||g.ridge.road||busy||chosen?.combat){
-      w.quiet=g.t+1.5;
-    }
+    // 照任务自动赶路时不惹路边的怪。正打着别的，旁边的照样会过来，隔两秒半才多来一只。
+    if(!p.alive||g.ridge.road)w.quiet=g.t+1.5;
   }
   // 追击、脱战回窝和普通巡游共享地形寻路。直线畅通时不跑路径搜索。
   function steer(g,e,goal,pace){
@@ -133519,12 +133520,18 @@ function glideWind(len=7.6,rate=24000){
  }
  return wave
 }
+// 起飞和滑翔的风声。原来直接接到扬声器，不归音量管，比别的声音响好几倍。改走环境声那一路，滑杆管得到，
+// 默认音量下是原来的两成（用户 2026-12-31 要求降八成）。
+const AIR_LOUD=.2/.48;
 function airSound(len){
  try{
    if(typeof AudioContext==='undefined'||!SND_ON)return;
    sndInit();if(!AC)return;
    const wave=glideWind(len),buff=AC.createBuffer(1,wave.length,24000);
-   buff.getChannelData(0).set(wave);const play=AC.createBufferSource();play.buffer=buff;play.connect(AC.destination);play.start();return play;
+   buff.getChannelData(0).set(wave);const play=AC.createBufferSource();play.buffer=buff;
+   const soft=AC.createGain();soft.gain.value=AIR_LOUD;play.connect(soft);soft.connect(KHS.wind);
+   play.onended=()=>{play.disconnect();soft.disconnect()};
+   play.start();return play;
  }catch{}
 }
 
@@ -133853,7 +133860,7 @@ const Posts=(()=>{
         const a=(i*5+t)*2.399963,q={x:home.x+Math.cos(a)*62,y:home.y+Math.sin(a)*62};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>gap(o,q)>40))route.push(q)
       }
-      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
+      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:100,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
     }))
   }
   // 眼前这一轮的怪窝全在。别处据点各留一窝，路过也不空。
@@ -134412,6 +134419,7 @@ const QL=(()=>{
    Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0});
    return out.road
  }
+ const way=(p,to)=>{const r=QGeo.path(p.x,p.y,to.x,to.y,current().sub);return r?.length?r:escape(p,to)};
  // then：到了以后做什么。照任务走的都带着它，任务栏据此显示在赶路。
  function nav(to,label,stop=34,then=null){
    if(!G.player.alive)return false;
@@ -134584,11 +134592,7 @@ const QL=(()=>{
   if(r.hit)return locked()?0:Posts.reach(r.hit);
   // 摇杆圈里只认干脆的一下，拇指搁着不算。
   if(khJoyZone(r)&&(NOW-r.at>.3||khWalk.fighting(G)))return;
-  // 雪山不打架时照原来的寻路走，会自己从石缝里挪出来。别处和打架时用公共的点地走路。
-  if(zone()!=='s'||locked())return khWalk.tap(G,p.x,p.y);
-  const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY,at=QGeo.snap(x,y);
-  if(near(at,{x,y})>70)return toast('山石挡路，请选雪道或空地');
-  nav(at,'标记点',10)
+  khWalk.tap(G,p.x,p.y)
  }
  function close(){$('#s-ql').classList.remove('ridgeUI');shapePress=null;clearTimeout(shapeTimer);uiShow('');PAUSED=false;LAST=performance.now();ACC=0;status()}
 
@@ -134656,7 +134660,7 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
+ return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
 })();
 
 ;// 十八幅地标的近景。坐标沿用 QXY 的 864 × 400 构图，山路与碰撞由原章管理。
@@ -135514,12 +135518,18 @@ function glideWind(len=7.6,rate=24000){
  }
  return wave
 }
+// 起飞和滑翔的风声。原来直接接到扬声器，不归音量管，比别的声音响好几倍。改走环境声那一路，滑杆管得到，
+// 默认音量下是原来的两成（用户 2026-12-31 要求降八成）。
+const AIR_LOUD=.2/.48;
 function airSound(len){
  try{
    if(typeof AudioContext==='undefined'||!SND_ON)return;
    sndInit();if(!AC)return;
    const wave=glideWind(len),buff=AC.createBuffer(1,wave.length,24000);
-   buff.getChannelData(0).set(wave);const play=AC.createBufferSource();play.buffer=buff;play.connect(AC.destination);play.start();return play;
+   buff.getChannelData(0).set(wave);const play=AC.createBufferSource();play.buffer=buff;
+   const soft=AC.createGain();soft.gain.value=AIR_LOUD;play.connect(soft);soft.connect(KHS.wind);
+   play.onended=()=>{play.disconnect();soft.disconnect()};
+   play.start();return play;
  }catch{}
 }
 
@@ -136793,7 +136803,7 @@ const QL=(()=>{
         const r=(seq*5+t)*2.399963,q={x:home.x+Math.cos(r)*52,y:home.y+Math.sin(r)*52};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>near(o,q)>36))route.push(q)
       }
-      return {id:home.id,type:j.mobs[seq%j.mobs.length],seq,home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,job:j.id}
+      return {id:home.id,type:j.mobs[seq%j.mobs.length],seq,home,route,range:100,passive:false,lv:j.lv,hurt:j.hurt,job:j.id}
     }))
   }
   function place(g,post,boss){
@@ -136836,7 +136846,7 @@ const QL=(()=>{
       o.ax=p.x;o.ay=p.y;o.r=g.ridge.road||!want.length?0:600;o.mobs=want;
       for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2
     }
-    if(!p.alive||g.ridge.road||war)w.quiet=g.t+1.5
+    if(!p.alive||g.ridge.road)w.quiet=g.t+1.5
   }
   function tick(g,dt){
     const p=g.player,q=g.ridge;q.wild||(q.wild={check:0,quiet:g.t+2});
@@ -137175,6 +137185,7 @@ async function passage(id,u,v){
    Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0});
    return out.road
  }
+ const way=(p,to)=>{const r=QGeo.path(p.x,p.y,to.x,to.y,current().sub);return r?.length?r:escape(p,to)};
  // then：到了以后做什么。照任务走的都带着它，任务栏据此显示在赶路。
  function nav(to,label,stop=34,then=null){
    if(!G.player.alive)return false;
@@ -137435,26 +137446,24 @@ async function passage(id,u,v){
  function point(e,p){
    if(JOY.on||current()?.passing)return;
    // 保留原本的自由摇杆，短点地面则在松手时启用本章寻路。
-   PT.set(e.pointerId,{role:'tap',ground:true,x:p.x,y:p.y});
+   PT.set(e.pointerId,{role:'tap',ground:true,x:p.x,y:p.y,at:NOW});
    try{CV.setPointerCapture(e.pointerId)}catch{}
  }
  function release(e){
    const r=PT.get(e.pointerId);
-   if(!r?.ground||r.role!=='tap'||e.type!=='pointerup'||locked())return;
+   if(!r?.ground||r.role!=='tap'||e.type!=='pointerup')return;
    const p=toLog(e);
    if(near(p,r)>14)return;
-   for(const a of gates()){
+   if(!locked())for(const a of gates()){
      const [x,y]=W2S(a.x,a.y),k=VIEW.z/.85,dx=(p.x-x)/k,dy=(p.y-y)/k;
      if(Math.abs(dx)<=45&&Math.abs(dy+35)<=15||Math.hypot(dx,dy)<=23)return approach(a)
    }
-   for(const a of G.npcs){
+   if(!locked())for(const a of G.npcs){
      const [x,y]=W2S(a.x,a.y);
      if(Math.abs(x-p.x)<20&&p.y>y-66&&p.y<y+3)return approach(a)
    }
-   const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY;
-   const at=QGeo.snap(x,y);
-   if(near(at,{x,y})>68)return toast('这里无法落脚，请沿岸走');
-   nav(at,'标记点',9)
+   if(khJoyZone(r)&&(NOW-r.at>.3||khWalk.fighting(G)))return;
+   khWalk.tap(G,p.x,p.y)
  }
  function key(k,e){
    if(current()?.passing){e.preventDefault();return true}
