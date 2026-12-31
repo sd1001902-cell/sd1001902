@@ -6,16 +6,19 @@ function khRepairCity(sc){
   b.onclick=()=>{sfx('click');khGearRepair.open('city',()=>{buildCity();uiShow('city')})};
   sc.appendChild(b);sc.dataset.khSmith='1'
 }
+function khMendRows(list){
+  return list.map(({id,dur,q})=>{
+    const label=dur?dur+' / 100':'绿字暂停';
+    return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
+      '<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
+  }).join('')
+}
 function khRepairPanel(mode,back){
   const ch=CH,g=G,service=khGearRepair,q=service.quote(mode,ch);
   if(!q||khTownBusy(g))return false;
   const leave=back||(()=>{buildCity();uiShow('city')});
   const title=mode==='entry'?'入口维修商人':'主城铁匠';
-  const rows=q.rows.map(({id,dur,q})=>{
-    const label=dur?dur+' / 100':'绿字暂停';
-    return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
-      '<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
-  }).join('');
+  const rows=khMendRows(q.rows);
   const btns=[{t:'返回',fn:leave}];
   if(q.cost&&ch.gold>=q.cost){
     let pending=true;

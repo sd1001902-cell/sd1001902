@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="bf30b91f8ce0">
+<meta name="kh-ver" content="401921d7b579">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -79496,6 +79496,7 @@ HUD.cyc = at(-132, 24, 19);
 HUD.pot = at(-183, 8, 19);
 HUD.buff = at(SK_BOON.x, SK_BOON.y, SK_BOON.r);
 HUD.menu = { x:R - 22, y:22, r:16 };
+HUD.wear = { x:R - 22, y:57, r:14 };
 HUD.map = { x:R - 138, y:6, w:96, h:74 };
 HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
 HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
@@ -80404,6 +80405,7 @@ stRowTarget(c, G, tg, x, y + 18, w);
 }
 }
 { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
+khWearDraw(c,G,t);
 if (G.kind === 'arena') drawArenaHud(c, G, t);
 else if (G.kind === 'bg') drawBgHud(c, G, t);
 else if (!dg) {
@@ -83644,16 +83646,19 @@ b.id='khSmith';b.className='btn';b.textContent='铁匠维修';
 b.onclick=()=>{sfx('click');khGearRepair.open('city',()=>{buildCity();uiShow('city')})};
 sc.appendChild(b);sc.dataset.khSmith='1'
 }
+function khMendRows(list){
+return list.map(({id,dur,q})=>{
+const label=dur?dur+' / 100':'绿字暂停';
+return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
+'<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
+}).join('')
+}
 function khRepairPanel(mode,back){
 const ch=CH,g=G,service=khGearRepair,q=service.quote(mode,ch);
 if(!q||khTownBusy(g))return false;
 const leave=back||(()=>{buildCity();uiShow('city')});
 const title=mode==='entry'?'入口维修商人':'主城铁匠';
-const rows=q.rows.map(({id,dur,q})=>{
-const label=dur?dur+' / 100':'绿字暂停';
-return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
-'<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
-}).join('');
+const rows=khMendRows(q.rows);
 const btns=[{t:'返回',fn:leave}];
 if(q.cost&&ch.gold>=q.cost){
 let pending=true;
@@ -83675,6 +83680,83 @@ popup(title,khPlateBeside({bg:mode==='entry'?'furnace':'forge',cap:mode==='entry
 (q.count?'<div class="khMendSum">待修 <b>'+q.count+'</b> 件 · 合计 <b>'+num(q.cost)+'</b> 金<small class="'+(ch.gold<q.cost?'bad':'')+'">'+note+'</small></div><div class="ktSilk khMends">'+rows+'</div>':
 '<div class="ktLeaf khMendFine">'+note+'</div>')),btns);
 return true
+}
+const KH_WEAR_LOW=50,KH_WEAR_BAD=20;
+let khWearMemo={at:-9,ch:null,s:null},khWearSeen={ch:null,lv:0,at:-9},khWearGo=null;
+function khWearRead(ch){
+const q=ch&&khEco.get('repair')?.quote('city',ch);
+if(!q||q.min>=KH_WEAR_LOW)return null;
+const rows=q.rows.filter(p=>p.dur<KH_WEAR_LOW).sort((a,b)=>a.dur-b.dur),off=rows.filter(p=>!p.dur).length;
+return {min:q.min,cost:q.cost,rows,off,lv:off?3:q.min<=KH_WEAR_BAD?2:1}
+}
+function khWearState(now){
+if(khWearMemo.ch!==CH||now-khWearMemo.at>=1||now<khWearMemo.at)khWearMemo={at:now,ch:CH,s:khWearRead(CH)};
+return khWearMemo.s
+}
+const khWearScene=g=>!!g&&(g.kind==='field'||g.kind==='dungeon');
+const khWearFight=g=>g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+function khWearSpeak(g,s,t){
+if(khWearSeen.ch!==CH)khWearSeen={ch:CH,lv:0,at:-9};
+const lv=s?.lv||0;
+if(lv<=khWearSeen.lv){khWearSeen.lv=lv;return}
+if(g.state!=='play'||khWearFight(g))return;
+khWearSeen.lv=lv;khWearSeen.at=t;
+const go=khTownField(g)?'点右上角的胸甲图标就能修':'记得回主城修';
+toast(lv>2?s.off+' 件装备耐久归零，绿字失效，'+go:lv>1?'装备耐久只剩 '+s.min+'%，归零后绿字失效，'+go:'装备耐久只剩 '+s.min+'%，'+go)
+}
+function khWearPaint(c,b,s){
+const {x,y,r}=b,[hi,lo]=s.lv>2?['#ff7a66','#a32a20']:s.lv>1?['#ffa568','#b04c1e']:['#ffdc8a','#b07a22'];
+c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle='rgba(22,14,10,.9)';c.fill();c.lineWidth=1.6;c.strokeStyle=hi;c.stroke();
+c.save();c.translate(x,y);c.lineJoin='round';c.lineCap='round';
+const steel=c.createLinearGradient(0,-9,0,9);steel.addColorStop(0,hi);steel.addColorStop(1,lo);
+c.beginPath();c.moveTo(-9,-6.5);c.lineTo(-4.2,-8.6);c.quadraticCurveTo(0,-4.2,4.2,-8.6);c.lineTo(9,-6.5);
+c.lineTo(8.2,-1.2);c.lineTo(6.2,-.4);c.lineTo(6.4,6.2);c.quadraticCurveTo(0,10,-6.4,6.2);c.lineTo(-6.2,-.4);c.lineTo(-8.2,-1.2);c.closePath();
+c.fillStyle=steel;c.fill();c.lineWidth=1.1;c.strokeStyle='#1b0e08';c.stroke();
+c.beginPath();c.moveTo(1.4,-5.6);c.lineTo(-1.8,-1.8);c.lineTo(1.9,.8);c.lineTo(-1.2,4);c.lineTo(.6,7.6);
+c.lineWidth=2;c.strokeStyle='#1b0e08';c.stroke();
+c.beginPath();c.moveTo(1.9,.8);c.lineTo(4.6,-.8);c.moveTo(-1.8,-1.8);c.lineTo(-4.4,-.6);c.lineWidth=1.2;c.stroke();
+c.restore();
+txt(c,s.lv>2?'失效':s.min+'%',x,y+r+9,'700 '+(s.lv>2?'10.5px '+FONT:'11px '+FONTN),s.lv>1?'#ff9a80':'#ffdf94','center',3)
+}
+function khWearDraw(c,g,t){
+if(!khWearScene(g)){HUD.wearOn=null;return}
+const s=khWearState(t),b=HUD.wear;
+HUD.wearOn=s;khWearSpeak(g,s,t);
+if(khWearGo){
+if(khWearGo.ch!==CH||t-khWearGo.at>90)khWearGo=null;
+else if(khTownField(g)&&live()&&!khTownBusy(g)){khWearGo=null;setTimeout(()=>{if(g===G&&live())khWearOpen(g)},0)}
+}
+if(!s||!b)return;
+const d=khPilotHudScale(c,g),R=b.r+7;
+if(d)khPilotHudStamp(c,'wear',d,b.x-R,b.y-R,R*2,R*2+8,'wear',s.min,s.lv,s.off,q=>khWearPaint(q,b,s));
+else khWearPaint(c,b,s);
+const age=t-khWearSeen.at,k=age>=0&&age<3.6?age%1.2/1.2:s.lv>1?t%2/2:1;
+if(k<1){
+c.save();c.globalAlpha=(1-k)*.8;c.beginPath();c.arc(b.x,b.y,b.r+1+k*(age<3.6?10:6),0,TAU);
+c.lineWidth=2;c.strokeStyle=s.lv>1?'#ff7a5c':'#ffd06a';c.stroke();c.restore()
+}
+}
+function khWearTap(g,p){
+const b=HUD.wear;
+if(!HUD.wearOn||!b||!khWearScene(g)||Math.abs(p.x-b.x)>26||p.y<40||p.y>83)return false;
+sfx('click');khWearOpen(g);return true
+}
+function khWearOpen(g){
+khWearMemo.at=-9;const s=khWearState(NOW),ch=CH;
+if(!s)return;
+if(khWearFight(g)||g.player.combat)return toast(s.off?s.off+' 件装备耐久归零，打完回主城修':'装备耐久最低 '+s.min+'%，打完回主城修');
+const resume=m=>{if(G!==g||CH!==ch)return;syncHero();PAUSED=false;ACC=0;uiShow('');if(typeof m==='string')toast(m)};
+PAUSED=true;khReleaseControls();
+if(khTownField(g)&&khRepairPanel('city',resume)!==false)return;
+const wild=g.kind==='field'&&!khTownField(g),btns=[{t:'知道了',fn:()=>resume()}];
+if(wild)btns.unshift({t:'回主城去修',big:1,fn:()=>{
+if(G!==g||CH!==ch)return;
+if(g.calm<4&&g.player.alive)return resume('还在打，脱战了再回');
+PAUSED=false;ACC=0;khWearGo={ch,at:NOW};enterCity()
+}});
+popup('装备耐久低了',khPlateBeside({bg:'forge',cap:'主城铁匠'},
+'<div class="khMendSum">低于一半 <b>'+s.rows.length+'</b> 件 · 修满要 <b>'+num(s.cost)+'</b> 金<small class="'+(ch.gold<s.cost?'bad':'')+'">持有 '+num(ch.gold)+' 金</small></div>'+
+'<div class="ktSilk khMends">'+khMendRows(s.rows)+'</div><div class="note">耐久归零的装备，绿字失效，修好就恢复。'+(wild?'':'打完这一趟，回主城点同一个图标就能修。')+'</div>'),btns)
 }
 const khCityBar=(()=>{
 const tabs=[['chat','聊天'],['social','社交'],['stone','集合石'],['char','角色'],['bag','背包'],['craft','工坊']];
@@ -118681,6 +118763,7 @@ return;
 if(khEco.get('loot')?.switchTap?.(G,p))return;
 }
 if (khMountTap(G,p)) return;
+if (khWearTap(G,p)) return;
 if (G.kind === 'arena' && arenaDown(p)) return;
 if (G.kind === 'bg' && bgDown(p)) return;
 if (!inTown&&chatDown(p)) return;

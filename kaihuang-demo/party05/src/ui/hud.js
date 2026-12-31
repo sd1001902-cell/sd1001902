@@ -28,6 +28,7 @@ function hudLayout() {
   HUD.pot = at(-183, 8, 19);
   HUD.buff = at(SK_BOON.x, SK_BOON.y, SK_BOON.r);
   HUD.menu = { x:R - 22, y:22, r:16 };
+  HUD.wear = { x:R - 22, y:57, r:14 };
   HUD.map = { x:R - 138, y:6, w:96, h:74 };
   HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
   HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
@@ -494,6 +495,7 @@ function drawHud(c, G) {
   }
   // —— 右上：菜单、小地图、任务 ——
   { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
+  khWearDraw(c,G,t);
   if (G.kind === 'arena') drawArenaHud(c, G, t);      // 竞技场：这里不画小地图，画时间和对手的读条（65_arena.js）
   else if (G.kind === 'bg') drawBgHud(c, G, t);      /* 战场：比分、据点、小地图、队友、击杀播报（66_bg.js） */
   else if (!dg) {
