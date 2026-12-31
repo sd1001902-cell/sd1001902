@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="bf30b91f8ce0">
+<meta name="kh-ver" content="84e80a2e682c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -61112,25 +61112,14 @@ const KH_POISON_TEXT='#a4ff56';
 const KH_NUM_DYE={curse:'#cda2ff',beast:'#ff8f4a'};
 const khNumTint=c=>c==='#8fe581'?KH_NUM_DYE.beast:c;
 const khNumDye=e=>e.khPoisonText||(e.wl&&!e.wl.startsWith('lit:')?e.wl.startsWith('wl_')?'curse':'beast':false);
-const khNumLow=px=>(G.raid?96:80)+px*.76;
 function khNumRight(y,px){
-const a=y-px*.8,b=y+px*.2,m=HUD.map;let x=LW-SAFE.r-8;
-if(m&&a<m.y+m.h+(G.ks?76:G.tk?62:24))x=Math.min(x,m.x-6);
-if(G.kind==='field')for(const q of HUD.trackBox||[])if(a<q.y1&&b>q.y0)x=Math.min(x,q.x-6);
-if(G.raid&&b>105&&a<139)x=Math.min(x,LW-SAFE.r-92);
-for(const q of HUD.btn||[])if(b>q.y-q.r&&a<q.y+q.r)x=Math.min(x,q.x-q.r-6);
-return x
-}
-function khNumLeft(y,px){
-let x=SAFE.l+8;const n=G.party?.length||0;
-for(let i=0;i<n&&i<HUD.frames.length;i++){const f=HUD.frames[i];if(y-px*.8<f.y+f.h)x=Math.max(x,f.x+f.w+6)}
-return x
+const m=HUD.map;
+return m&&y-px*.8<m.y+m.h+(G.ks?64:G.tk?50:6)?m.x-8:LW-SAFE.r-4
 }
 function khNumFit(x,y,h,px,slope){
-const [a,b]=khSamplePoint(x,y,slope),Y=Math.max(b,khNumLow(px)),X=Math.max(Math.min(a,khNumRight(Y,px)-h),khNumLeft(Y,px)+h);
-if(X===a&&Y===b)return [x,y];
-if(!slope)return [X,Y];
-const [dx,dy]=bpTurn(X-LW/2,Y-LH/2,-slope);return [LW/2+dx,LH/2+dy]
+const [a,b]=khSamplePoint(x,y,slope),X=Math.min(a,khNumRight(b,px)-h);
+if(X===a)return x;
+return slope?LW/2+bpTurn(X-LW/2,b-LH/2,-slope)[0]:X
 }
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
 const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
@@ -61153,25 +61142,27 @@ const z = u.kind === 'boss' ? utop(u)*.62 : utop(u) + (u.team === 0 ? 9 : 20);
 let dx = (u.team === 0 ? 28 : u.kind === 'boss' ? clamp(khBossWidth(u,Z)*.46,41,142) : 12) * side;
 const label = prefix + Math.round(n), y0 = (u.y*KY - z)*Z;
 const top = (u.y-CAM.y)*KY*Z + LH/2 - z*Z;
-let dy = 0, down = false;
+let dy = 0;
 if (top+z*Z < -20 || Math.abs((u.x-CAM.x)*Z) > LW*.5+80) return;
-const low=khNumLow(size)+40*Z,half=label.length*size*.34,cx=(u.x-CAM.x)*Z+LW/2;
-if(top<low)dy=low-top;
-if(side>0&&cx+dx+half+11*Z>khNumRight(top+dy,size))dx=-dx;
-const from=dy;
-for (let row = 0; row < 6; row++) {
+if (top < 62) { dx += 32*side; dy = 62-top }
+const half=label.length*size*.34,room=y=>khNumRight(y-40*Z,size)-half-11*Z-(u.x-CAM.x)*Z-LW/2,wide=size*label.length*.67+9;
+if(side>0)dx=Math.min(dx,room(top+dy));
+const first=dx;let low=0;
+for (let row = 0; row < 3; row++) {
 let busy = false;
 for (const f of a) {
-if (!f.type || f.t > .74) continue;
+if (!f.type || f.t > .55) continue;
 if (Math.abs((f.x+f.vx*f.t-u.x)*Z + f.dx-dx) > (f.s.length*f.size + label.length*size)*.34+6) continue;
 if (Math.abs((f.y*KY-f.z-f.vz*f.t)*Z + f.dy - y0-dy) < (size+f.size)*.55+3) { busy = true; break }
 }
 if (!busy) break;
 const step=Math.max(22,size+3);
-if(!down&&top+dy-step<low){down=true;dy=from}
-dy+=down?step:-step;
+if (!low && top+dy >= 62+step) { dy -= step; if(side>0)dx=Math.min(dx,room(top+dy)); continue }
+if (side<0 || dx+wide <= room(top+dy)) dx += side*wide;
+else if (low<2) { low++; dy+=step; dx=Math.min(first,room(top+dy)) }
+else break;
 }
-ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:Math.sign(dx)*12, life:.86});
+ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
 }
 const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
 function khSwingTime(u,r,at) {
@@ -62137,8 +62128,8 @@ const f=FX.texts[i];
 if(f.showAt>G.t&&G.state==='play')continue;
 f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
 const px=Math.min(f.title?14:36,Math.round(f.size*pop));
-c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';let yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
-if(f.type)[xx,yy]=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
+c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';const yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0);let xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
+if(f.type)xx=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
 if(!(pilot&&f.type&&khPilotNumber(c,f,xx,yy,px))){
 c.font='700 '+px+'px '+FONTN;c.strokeText(f.s,xx,yy);c.fillStyle=f.col;c.fillText(f.s,xx,yy)
 }
@@ -79496,6 +79487,7 @@ HUD.cyc = at(-132, 24, 19);
 HUD.pot = at(-183, 8, 19);
 HUD.buff = at(SK_BOON.x, SK_BOON.y, SK_BOON.r);
 HUD.menu = { x:R - 22, y:22, r:16 };
+HUD.wear = { x:R - 22, y:57, r:14 };
 HUD.map = { x:R - 138, y:6, w:96, h:74 };
 HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
 HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
@@ -80404,6 +80396,7 @@ stRowTarget(c, G, tg, x, y + 18, w);
 }
 }
 { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
+khWearDraw(c,G,t);
 if (G.kind === 'arena') drawArenaHud(c, G, t);
 else if (G.kind === 'bg') drawBgHud(c, G, t);
 else if (!dg) {
@@ -83644,16 +83637,19 @@ b.id='khSmith';b.className='btn';b.textContent='铁匠维修';
 b.onclick=()=>{sfx('click');khGearRepair.open('city',()=>{buildCity();uiShow('city')})};
 sc.appendChild(b);sc.dataset.khSmith='1'
 }
+function khMendRows(list){
+return list.map(({id,dur,q})=>{
+const label=dur?dur+' / 100':'绿字暂停';
+return '<div class="khMend'+(dur?dur<50?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
+'<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
+}).join('')
+}
 function khRepairPanel(mode,back){
 const ch=CH,g=G,service=khGearRepair,q=service.quote(mode,ch);
 if(!q||khTownBusy(g))return false;
 const leave=back||(()=>{buildCity();uiShow('city')});
 const title=mode==='entry'?'入口维修商人':'主城铁匠';
-const rows=q.rows.map(({id,dur,q})=>{
-const label=dur?dur+' / 100':'绿字暂停';
-return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
-'<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
-}).join('');
+const rows=khMendRows(q.rows);
 const btns=[{t:'返回',fn:leave}];
 if(q.cost&&ch.gold>=q.cost){
 let pending=true;
@@ -83675,6 +83671,83 @@ popup(title,khPlateBeside({bg:mode==='entry'?'furnace':'forge',cap:mode==='entry
 (q.count?'<div class="khMendSum">待修 <b>'+q.count+'</b> 件 · 合计 <b>'+num(q.cost)+'</b> 金<small class="'+(ch.gold<q.cost?'bad':'')+'">'+note+'</small></div><div class="ktSilk khMends">'+rows+'</div>':
 '<div class="ktLeaf khMendFine">'+note+'</div>')),btns);
 return true
+}
+const KH_WEAR_LOW=50,KH_WEAR_BAD=20;
+let khWearMemo={at:-9,ch:null,s:null},khWearSeen={ch:null,lv:0,at:-9},khWearGo=null;
+function khWearRead(ch){
+const q=ch&&khEco.get('repair')?.quote('city',ch);
+if(!q||q.min>=KH_WEAR_LOW)return null;
+const rows=q.rows.filter(p=>p.dur<KH_WEAR_LOW).sort((a,b)=>a.dur-b.dur),off=rows.filter(p=>!p.dur).length;
+return {min:q.min,cost:q.cost,rows,off,lv:off?3:q.min<=KH_WEAR_BAD?2:1}
+}
+function khWearState(now){
+if(khWearMemo.ch!==CH||now-khWearMemo.at>=1||now<khWearMemo.at)khWearMemo={at:now,ch:CH,s:khWearRead(CH)};
+return khWearMemo.s
+}
+const khWearScene=g=>!!g&&(g.kind==='field'||g.kind==='dungeon');
+const khWearFight=g=>g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+function khWearSpeak(g,s,t){
+if(khWearSeen.ch!==CH)khWearSeen={ch:CH,lv:0,at:-9};
+const lv=s?.lv||0;
+if(lv<=khWearSeen.lv){khWearSeen.lv=lv;return}
+if(g.state!=='play'||khWearFight(g))return;
+khWearSeen.lv=lv;khWearSeen.at=t;
+const go=khTownField(g)?'点右上角的胸甲图标就能修':'记得回主城修';
+toast(lv>2?s.off+' 件装备耐久归零，绿字失效，'+go:lv>1?'装备耐久只剩 '+s.min+'%，归零后绿字失效，'+go:'装备耐久只剩 '+s.min+'%，'+go)
+}
+function khWearPaint(c,b,s){
+const {x,y,r}=b,[hi,lo]=s.lv>2?['#ff7a66','#a32a20']:s.lv>1?['#ffa568','#b04c1e']:['#ffdc8a','#b07a22'];
+c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle='rgba(22,14,10,.9)';c.fill();c.lineWidth=1.6;c.strokeStyle=hi;c.stroke();
+c.save();c.translate(x,y);c.lineJoin='round';c.lineCap='round';
+const steel=c.createLinearGradient(0,-9,0,9);steel.addColorStop(0,hi);steel.addColorStop(1,lo);
+c.beginPath();c.moveTo(-9,-6.5);c.lineTo(-4.2,-8.6);c.quadraticCurveTo(0,-4.2,4.2,-8.6);c.lineTo(9,-6.5);
+c.lineTo(8.2,-1.2);c.lineTo(6.2,-.4);c.lineTo(6.4,6.2);c.quadraticCurveTo(0,10,-6.4,6.2);c.lineTo(-6.2,-.4);c.lineTo(-8.2,-1.2);c.closePath();
+c.fillStyle=steel;c.fill();c.lineWidth=1.1;c.strokeStyle='#1b0e08';c.stroke();
+c.beginPath();c.moveTo(1.4,-5.6);c.lineTo(-1.8,-1.8);c.lineTo(1.9,.8);c.lineTo(-1.2,4);c.lineTo(.6,7.6);
+c.lineWidth=2;c.strokeStyle='#1b0e08';c.stroke();
+c.beginPath();c.moveTo(1.9,.8);c.lineTo(4.6,-.8);c.moveTo(-1.8,-1.8);c.lineTo(-4.4,-.6);c.lineWidth=1.2;c.stroke();
+c.restore();
+txt(c,s.lv>2?'失效':s.min+'%',x,y+r+9,'700 '+(s.lv>2?'10.5px '+FONT:'11px '+FONTN),s.lv>1?'#ff9a80':'#ffdf94','center',3)
+}
+function khWearDraw(c,g,t){
+if(!khWearScene(g)){HUD.wearOn=null;return}
+const s=khWearState(t),b=HUD.wear;
+HUD.wearOn=s;khWearSpeak(g,s,t);
+if(khWearGo){
+if(khWearGo.ch!==CH||t-khWearGo.at>90)khWearGo=null;
+else if(khTownField(g)&&live()&&!khTownBusy(g)){khWearGo=null;setTimeout(()=>{if(g===G&&live())khWearOpen(g)},0)}
+}
+if(!s||!b)return;
+const d=khPilotHudScale(c,g),R=b.r+7;
+if(d)khPilotHudStamp(c,'wear',d,b.x-R,b.y-R,R*2,R*2+8,'wear',s.min,s.lv,s.off,q=>khWearPaint(q,b,s));
+else khWearPaint(c,b,s);
+const age=t-khWearSeen.at,k=age>=0&&age<3.6?age%1.2/1.2:s.lv>1?t%2/2:1;
+if(k<1){
+c.save();c.globalAlpha=(1-k)*.8;c.beginPath();c.arc(b.x,b.y,b.r+1+k*(age<3.6?10:6),0,TAU);
+c.lineWidth=2;c.strokeStyle=s.lv>1?'#ff7a5c':'#ffd06a';c.stroke();c.restore()
+}
+}
+function khWearTap(g,p){
+const b=HUD.wear;
+if(!HUD.wearOn||!b||!khWearScene(g)||Math.abs(p.x-b.x)>26||p.y<40||p.y>83)return false;
+sfx('click');khWearOpen(g);return true
+}
+function khWearOpen(g){
+khWearMemo.at=-9;const s=khWearState(NOW),ch=CH;
+if(!s)return;
+if(khWearFight(g)||g.player.combat)return toast(s.off?s.off+' 件装备耐久归零，打完回主城修':'装备耐久最低 '+s.min+'%，打完回主城修');
+const resume=m=>{if(G!==g||CH!==ch)return;syncHero();PAUSED=false;ACC=0;uiShow('');if(typeof m==='string')toast(m)};
+PAUSED=true;khReleaseControls();
+if(khTownField(g)&&khRepairPanel('city',resume)!==false)return;
+const wild=g.kind==='field'&&!khTownField(g),btns=[{t:'知道了',fn:()=>resume()}];
+if(wild)btns.unshift({t:'回主城去修',big:1,fn:()=>{
+if(G!==g||CH!==ch)return;
+if(g.calm<4&&g.player.alive)return resume('还在打，脱战了再回');
+PAUSED=false;ACC=0;khWearGo={ch,at:NOW};enterCity()
+}});
+popup('装备耐久低了',khPlateBeside({bg:'forge',cap:'主城铁匠'},
+'<div class="khMendSum">低于一半 <b>'+s.rows.length+'</b> 件 · 全身修满要 <b>'+num(s.cost)+'</b> 金<small class="'+(ch.gold<s.cost?'bad':'')+'">持有 '+num(ch.gold)+' 金</small></div>'+
+'<div class="ktSilk khMends">'+khMendRows(s.rows)+'</div><div class="note">耐久归零的装备，绿字失效，修好就恢复。'+(wild?'':'打完这一趟，回主城点同一个图标就能修。')+'</div>'),btns)
 }
 const khCityBar=(()=>{
 const tabs=[['chat','聊天'],['social','社交'],['stone','集合石'],['char','角色'],['bag','背包'],['craft','工坊']];
@@ -118681,6 +118754,7 @@ return;
 if(khEco.get('loot')?.switchTap?.(G,p))return;
 }
 if (khMountTap(G,p)) return;
+if (khWearTap(G,p)) return;
 if (G.kind === 'arena' && arenaDown(p)) return;
 if (G.kind === 'bg' && bgDown(p)) return;
 if (!inTown&&chatDown(p)) return;

@@ -1,5 +1,11 @@
 # 开荒 · 山海行｜变更记录
 
+## 2027-01-01 · 装备耐久低于一半亮预警，伤害数字改回原来的冒法
+
+新增 `src/ui/wear-alert.js`：`khWearRead` 算档位，`khWearDraw` 画图标，`khWearTap` 收点按，`khWearOpen` 分主城、野外、副本。`HUD.wear` 放位置。`khMendRows` 从维修窗拆出来共用，低于 50 的条变橙。
+
+`khNumber` 恢复原来的起点和往上叠，`room` 按飘到最高处算右边界；`khNumRight` 只看小地图和秘境计时牌，删掉 `khNumLow`、`khNumLeft`。
+
 ## 2027-01-01 · 团本：亲手点的第二组能开，精英少掉装，伤害数字不进小地图，画面省电
 
 `khOwnPull` 判断是不是玩家亲手开的怪，`khForceCanPull`、`ntCourtReady`、`ntLifeCanEngage` 多收一个 `own`。`khWlSpread` 以主动出手的身份开怪。

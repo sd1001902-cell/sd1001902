@@ -243,6 +243,7 @@ function onDown(e) {
     if(khEco.get('loot')?.switchTap?.(G,p))return;
   }
   if (khMountTap(G,p)) return;
+  if (khWearTap(G,p)) return;
   if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
   if (G.kind === 'bg' && bgDown(p)) return;      /* 战场：菜单键是离开、药水不能用、点小地图、点队友（66_bg.js） */
   if (!inTown&&chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */

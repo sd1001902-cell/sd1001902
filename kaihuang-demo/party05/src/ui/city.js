@@ -9,6 +9,7 @@
    A：热点牌一样大，出城、副本、战场、竞技场排成右边一列；商人牌挂在左边摊子上方。
    B：热点牌做成朱漆小匾，挂在场景里对应的东西上方（城门、天边的遗迹、摊子、兵器架、战鼓……），下面一个小尖指着它。 */
 /* @include ui/repair.js */
+/* @include ui/wear-alert.js */
 /* @include ui/city-bar.js */
 let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着 */
 const CITY_L = { z: 1, w: 866, h: 400, hero: null, folk: null, block: [], blockT: -9 };

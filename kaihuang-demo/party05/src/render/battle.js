@@ -265,28 +265,16 @@ const KH_POISON_TEXT='#a4ff56';
 const KH_NUM_DYE={curse:'#cda2ff',beast:'#ff8f4a'};
 const khNumTint=c=>c==='#8fe581'?KH_NUM_DYE.beast:c;      // 狰啸的招式色是绿的，跳字换成召唤兽的红橙
 const khNumDye=e=>e.khPoisonText||(e.wl&&!e.wl.startsWith('lit:')?e.wl.startsWith('wl_')?'curse':'beast':false);      // 亮着的咒打出来的算亲手一击，跳字带招式色
-// 数字能站的地方：顶上让开血条、状态和点名条，右边让开小地图、任务条和技能键（用户 2027-01-01：老跑到右上角，被小地图挡住）。
-// 团本首领读条时，血条、读条、状态、点名条四层叠到 96。
-const khNumLow=px=>(G.raid?96:80)+px*.76;
+// 右上角的小地图和它下面那块计时牌会盖住数字，飘字只在快钻进去的时候往左收住，别的照原来的冒法
+// （用户 2027-01-01：先是说老跑到小地图底下，压低换边以后又说从中间和下面冒出来很违和，要原来的样子）。
 function khNumRight(y,px){
-  const a=y-px*.8,b=y+px*.2,m=HUD.map;let x=LW-SAFE.r-8;
-  if(m&&a<m.y+m.h+(G.ks?76:G.tk?62:24))x=Math.min(x,m.x-6);
-  if(G.kind==='field')for(const q of HUD.trackBox||[])if(a<q.y1&&b>q.y0)x=Math.min(x,q.x-6);
-  if(G.raid&&b>105&&a<139)x=Math.min(x,LW-SAFE.r-92);      // 指挥键
-  for(const q of HUD.btn||[])if(b>q.y-q.r&&a<q.y+q.r)x=Math.min(x,q.x-q.r-6);
-  return x
+  const m=HUD.map;
+  return m&&y-px*.8<m.y+m.h+(G.ks?64:G.tk?50:6)?m.x-8:LW-SAFE.r-4
 }
-function khNumLeft(y,px){
-  let x=SAFE.l+8;const n=G.party?.length||0;
-  for(let i=0;i<n&&i<HUD.frames.length;i++){const f=HUD.frames[i];if(y-px*.8<f.y+f.h)x=Math.max(x,f.x+f.w+6)}
-  return x
-}
-// 画之前再收一次：镜头一动，字会跟着人漂。首领战斜着看的时候，按转过以后的屏幕位置收
 function khNumFit(x,y,h,px,slope){
-  const [a,b]=khSamplePoint(x,y,slope),Y=Math.max(b,khNumLow(px)),X=Math.max(Math.min(a,khNumRight(Y,px)-h),khNumLeft(Y,px)+h);
-  if(X===a&&Y===b)return [x,y];
-  if(!slope)return [X,Y];
-  const [dx,dy]=bpTurn(X-LW/2,Y-LH/2,-slope);return [LW/2+dx,LH/2+dy]
+  const [a,b]=khSamplePoint(x,y,slope),X=Math.min(a,khNumRight(b,px)-h);
+  if(X===a)return x;
+  return slope?LW/2+bpTurn(X-LW/2,b-LH/2,-slope)[0]:X
 }
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
   // 短时间同类数字合并，毒伤、诅咒、异兽和亲手打的分开，暴击单列，保留第一次的起点和寿命。
@@ -314,27 +302,29 @@ function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, com
   // 出字时只在相邻几行找空位。坐标定下来后一起往上飘，逐帧不再测字、挪行。
   const label = prefix + Math.round(n), y0 = (u.y*KY - z)*Z;
   const top = (u.y-CAM.y)*KY*Z + LH/2 - z*Z;
-  let dy = 0, down = false;
+  let dy = 0;
   if (top+z*Z < -20 || Math.abs((u.x-CAM.x)*Z) > LW*.5+80) return;
-  // 起点压低一点，飘完四十来步还在血条下面。右边放不下就换到左边，不往小地图底下挤。
-  const low=khNumLow(size)+40*Z,half=label.length*size*.34,cx=(u.x-CAM.x)*Z+LW/2;
-  if(top<low)dy=low-top;
-  if(side>0&&cx+dx+half+11*Z>khNumRight(top+dy,size))dx=-dx;
-  const from=dy;
-  for (let row = 0; row < 6; row++) {
+  if (top < 62) { dx += 32*side; dy = 62-top }
+  // 右边最多到哪：按它飘到最高时会不会碰到小地图来算，一开始就站对，不在半路上跳
+  const half=label.length*size*.34,room=y=>khNumRight(y-40*Z,size)-half-11*Z-(u.x-CAM.x)*Z-LW/2,wide=size*label.length*.67+9;
+  if(side>0)dx=Math.min(dx,room(top+dy));
+  const first=dx;let low=0;
+  for (let row = 0; row < 3; row++) {
     let busy = false;
     for (const f of a) {
-      if (!f.type || f.t > .74) continue;
+      if (!f.type || f.t > .55) continue;
       if (Math.abs((f.x+f.vx*f.t-u.x)*Z + f.dx-dx) > (f.s.length*f.size + label.length*size)*.34+6) continue;
       if (Math.abs((f.y*KY-f.z-f.vz*f.t)*Z + f.dy - y0-dy) < (size+f.size)*.55+3) { busy = true; break }
     }
     if (!busy) break;
     const step=Math.max(22,size+3);
-    // 往上没地方了，就从起点往下排
-    if(!down&&top+dy-step<low){down=true;dy=from}
-    dy+=down?step:-step;
+    if (!low && top+dy >= 62+step) { dy -= step; if(side>0)dx=Math.min(dx,room(top+dy)); continue }
+    // 头顶没地方就往右排，再往右要进小地图了，才挪到下一行
+    if (side<0 || dx+wide <= room(top+dy)) dx += side*wide;
+    else if (low<2) { low++; dy+=step; dx=Math.min(first,room(top+dy)) }
+    else break;
   }
-  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:Math.sign(dx)*12, life:.86});
+  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
 }
 // 近战只改本地姿势采样，按键、位移和命中判定仍按原时间。落刃停约 50ms，再收势。
 const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
@@ -1140,8 +1130,8 @@ function render(G, al) {
     if(f.showAt>G.t&&G.state==='play')continue;
     f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
     const px=Math.min(f.title?14:36,Math.round(f.size*pop));
-    c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';let yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
-    if(f.type)[xx,yy]=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
+    c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';const yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0);let xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
+    if(f.type)xx=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
     if(!(pilot&&f.type&&khPilotNumber(c,f,xx,yy,px))){
       c.font='700 '+px+'px '+FONTN;c.strokeText(f.s,xx,yy);c.fillStyle=f.col;c.fillText(f.s,xx,yy)
     }
