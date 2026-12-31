@@ -1,19 +1,19 @@
 {
-"title": "全面测试 rd-suite1",
+"title": "全面测试 rd-suite2",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"rd-suite1_me": {
-"ref": "dcc70dcb0e9102276ba2fe023d42298dc14fcb93"
+"rd-suite2_me": {
+"ref": "485ac81b821641e4e70fb264723f6a02d9c109bc"
 }
 },
 "tasks": [
 {
-"name": "rd-suite1__all",
+"name": "rd-suite2__all",
 "kind": "test",
-"ver": "rd-suite1_me",
+"ver": "rd-suite2_me",
 "sec": 11000
 }
 ]
