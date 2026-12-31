@@ -1,19 +1,19 @@
 {
-"title": "全面测试 heat-suite1",
+"title": "全面测试 rd-suite1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"heat-suite1_me": {
-"ref": "6569dc7c9ec6f9f63c18475525377fdf4cfebe90"
+"rd-suite1_me": {
+"ref": "dcc70dcb0e9102276ba2fe023d42298dc14fcb93"
 }
 },
 "tasks": [
 {
-"name": "heat-suite1__all",
+"name": "rd-suite1__all",
 "kind": "test",
-"ver": "heat-suite1_me",
+"ver": "rd-suite1_me",
 "sec": 11000
 }
 ]
