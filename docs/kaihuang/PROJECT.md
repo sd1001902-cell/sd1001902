@@ -5,14 +5,22 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-01 · [`bcf9543b`](https://github.com/sd1001902-cell/sd1001902/commit/bcf9543b1a0a1efd698109ab041590524da48dc9)。05 入口最近改动 [`bcf9543b`](https://github.com/sd1001902-cell/sd1001902/commit/bcf9543b1a0a1efd698109ab041590524da48dc9)，文件哈希 `aa9a36f684b140ae1a6b28fd0e6d241f2d94ecc1`。
+最近游戏提交 2027-01-01 · [`b8f19147`](https://github.com/sd1001902-cell/sd1001902/commit/b8f19147e16660a257321f444cf19ea853ebb365)。05 入口最近改动 [`b8f19147`](https://github.com/sd1001902-cell/sd1001902/commit/b8f19147e16660a257321f444cf19ea853ebb365)，文件哈希 `2a8f5136149fa1b314636e8a5c127665850c2898`。
 
-05 源码共 668 个文件（含图片），按目录列出数量。
+05 源码共 669 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 56](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 自己选中并出手的那组随时能开，队友和溅射照旧不多拉；具名精英每周每本每难度最多一件紫装，普通守军每 20 名一件蓝装；伤害数字避开血条、小地图、技能键；团本不画看不见的底层，小地图一秒重画 8 次
+本次设计记录 · 任何一件耐久低于 50%，右上角菜单键下面亮裂开的胸甲，点开看清单、回主城直接修；伤害数字恢复从怪右侧起往上飘，只在快进小地图时往左收住
 <!-- /kh:auto -->
+
+## 2027-01-01 · 39 个首领的介绍全部重写，每个技能写清看到什么、怎么做、做错会怎样
+
+- 用户打蚀月狼王打了几次打不过，点地图看介绍，还是不知道怎么应对，「和猜谜一样」。玩法不改，介绍写细。
+- 地图上点首领，「打法」页是整场最要紧的一句、坦克治疗输出各做什么、总是打不过先查哪几条。「技能」页一个技能一张卡：谁要动、什么时候来、画面上看到什么、一步一步怎么做、做对有什么好处、做错会怎样。上面一排技能名，点了直接跳过去。
+- 24 个团本首领和 15 个五人本首领都按这个写，普通、英雄分开，英雄才有的技能单独标。
+- 文字里的颜色和画面一样，「红圈」「绿线」前面画一个同色的小记号。
+- 时间、次数、掉几成血，都是起一局实际跑出来再写的。以后改了首领数值，要跟着改 `src/data/book` 里的那一份。
 
 ## 2027-01-01 · 装备耐久低于一半亮预警，伤害数字改回原来的冒法
 

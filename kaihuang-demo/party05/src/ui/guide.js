@@ -53,10 +53,10 @@ function khMapGuideOpen(g,id){
     if(tab===0){
       const duties=[['tank','坦克'],['heal','治疗'],['dps','输出']];
       duties.sort(([a],[b])=>Number(b===role)-Number(a===role));
-      body.innerHTML='<div class="kmg-key"><b>关键打法</b><span>'+esc(info.key)+'</span></div>'+
-        duties.map(([r,label])=>'<div class="kmg-line'+(r===role?' kmg-me':'')+'"><b>'+label+(r===role?' · 你':'')+'</b><span>'+esc(info[r])+'</span></div>').join('')+special;
+      body.innerHTML='<div class="kmg-key"><b>关键打法</b><span>'+khBookText(info.key)+'</span></div>'+
+        duties.map(([r,label])=>'<div class="kmg-line'+(r===role?' kmg-me':'')+'"><b>'+label+(r===role?' · 你':'')+'</b><span>'+khBookText(info[r])+'</span></div>').join('')+khBookLoseHtml(info)+khBookYard(info.key+info.tank+info.heal+info.dps+info.lose)+special;
     }else if(tab===1){
-      body.innerHTML=info.skills.map(([skill,how])=>'<div class="kmg-line kmg-skill"><b>'+esc(skill)+'</b><span>'+esc(how)+'</span></div>').join('')+special;
+      body.innerHTML=khBookMovesHtml(info)+special;
     }else{
       body.innerHTML=khMapLootHtml(g,boss);khMapLootPaint(body);
     }
@@ -66,6 +66,10 @@ function khMapGuideOpen(g,id){
     const b=e.target.closest('button');
     if(e.target===root||b?.hasAttribute('data-back'))return khMapGuideClose();
     if(!b)return;
+    if(b.dataset.move!=null){
+      // 点名字跳到那一条
+      const to=body.querySelector('[data-at="'+b.dataset.move+'"]');if(to)body.scrollTop=to.offsetTop-body.offsetTop-4;sfx('click',.35);return
+    }
     if(b.dataset.turn)index=(index+stages.length+Number(b.dataset.turn))%stages.length;
     else if(b.dataset.tab!=null)tab=+b.dataset.tab;
     else return;
