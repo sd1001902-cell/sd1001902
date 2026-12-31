@@ -46,3 +46,23 @@
 .kml-info .khFHeading{display:none}
 .kml-info .khFSource,.kml-info .khFType,.kml-info .dim{color:#afc1ba}
 .kml-more>summary{justify-content:center;background:#142526;border-radius:4px;margin-bottom:5px}
+/* 首领手册：一个技能一张卡，看到什么、怎么做、做错了会怎样分行写 */
+.kbk-jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.kbk-jump button{min-height:32px;padding:3px 11px;border:1px solid #8b754c;border-radius:16px;background:#182534;color:#f3dca6;font:600 14px var(--serif)}
+.kbk-move{margin:0 0 12px;padding:9px 12px 10px;border:1px solid #4b5c69;border-left:3px solid #eabd72;border-radius:5px;background:#142230c9}
+.kbk-move h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font:700 18px/1.4 var(--serif);color:#ffd994;letter-spacing:1px}
+.kbk-move h3 em{padding:1px 8px;border-radius:10px;background:#22504d;color:#9ff0d8;font:600 13px/1.5 inherit;font-family:inherit;letter-spacing:0;font-style:normal;font-size:13px}
+.kbk-move h3 em.hero{background:#5a2b25;color:#ffc0a6}
+.kbk-time{color:#a9bccb;font-size:13.5px;margin:1px 0 5px}
+.kbk-row{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:3px 0;font-size:15.5px;line-height:1.55;color:#e4ebf0}
+.kbk-row>b{font-size:14px;line-height:1.72;color:#a9bccb}
+.kbk-row.act>b{color:#8be6cc}.kbk-row.good>b{color:#ffdc86}.kbk-row.bad>b{color:#ff9c86}.kbk-row.more>b{color:#e9b2ff}
+.kbk-row ol,.kbk-lose ol{margin:0;padding-left:1.35em}.kbk-row li,.kbk-lose li{padding-left:2px}.kbk-row li::marker,.kbk-lose li::marker{color:#f3cf86;font-weight:700}
+.kbk-lose{margin-top:12px;padding:9px 12px 10px;border:1px solid #7d4a3c;border-radius:5px;background:#3a201bb0;font-size:15.5px;line-height:1.55;color:#f4e3da}
+.kbk-lose>b{display:block;margin-bottom:3px;color:#ffb698}
+.kbk-ink{white-space:nowrap;font-weight:600;color:#fff6df}
+.kbk-ink i{display:inline-block;box-sizing:border-box;margin:0 3px 0 1px;vertical-align:-1px}
+.kbk-ring{width:14px;height:11px;border:2.5px solid var(--k);border-radius:50%}
+.kbk-line{width:16px;height:4px;border-radius:2px;background:var(--k);vertical-align:4px!important}
+.kbk-spot{width:12px;height:12px;border-radius:3px;background:var(--k);box-shadow:0 0 0 1px #0009}
+.kbk-yard{padding:8px 12px 0;color:#a9bccb;font-size:13.5px}

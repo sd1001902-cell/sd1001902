@@ -1,5 +1,11 @@
 # 开荒 · 山海行｜变更记录
 
+## 2027-01-01 · 39 个首领的介绍全部重写，每个技能写清看到什么、怎么做、做错会怎样
+
+新增 `src/ui/boss-book.js`：`KH_BOSS_BOOK` 的写法说明、`khBookText`（`{红圈}` 换成同色记号）、`khBossBook(id, hero)`、`khBookMovesHtml`、`khBookLoseHtml`。内容在 `src/data/book/`：`night.js`、`night-rest.js`、`youdu.js`、`tianqing.js`、`five.js`。
+
+`khMapRaidGuide`、`khMapFiveGuide` 只读这份手册，删掉原来的一句话介绍和 `KH_RELAY_GUIDE`、`KH_MAP_FIVE`。狂暴时限和关键失误上限直接读战斗配置。`map-guide-test` 改成逐个首领检查手册。
+
 ## 2027-01-01 · 装备耐久低于一半亮预警，伤害数字改回原来的冒法
 
 新增 `src/ui/wear-alert.js`：`khWearRead` 算档位，`khWearDraw` 画图标，`khWearTap` 收点按，`khWearOpen` 分主城、野外、副本。`HUD.wear` 放位置。`khMendRows` 从维修窗拆出来共用，低于 50 的条变橙。
