@@ -6,7 +6,7 @@ const KH_PROCS = Object.freeze({
   paladin: {id:'pl_light', name:'圣辉', color:'#ffe484', reset:false, desc:'裁决暴击后，下一次圣疗瞬发，治疗量提高 30%。'},
   priest:  {id:'p_prayer', name:'回响', color:'#adf2d3', reset:false, desc:'愈合为生命不足一半的队友恢复生命后，下一次群愈瞬发，效果提高 25%。'},
   hunter:  {id:'h_quick',  name:'连射', color:'#beef80', reset:true,  desc:'瞄射暴击后，速射立即就绪。下一次速射对主目标追加一箭。'},
-  warlock: {id:'wl_drain', name:'生魂', color:'#c9a6ff', reset:false, desc:'抽魂时满 7 魄自动剥下一道生魂，把目标受到的诅咒伤害反馈回去。'},
+  warlock: {id:'wl_drain', name:'三咒成环', color:'#c9a6ff', reset:false, desc:'抽魂点亮三个咒键，哪个亮按哪个。'},
   rogue:   {id:'r_exec',   name:'绝影', color:'#dca6ff', reset:false, desc:'在背后打出撕裂暴击后，下一次处决的直接伤害提高 50%。'}
 });
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }

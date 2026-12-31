@@ -28,6 +28,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/warrior-rogue.js */
 /* @include combat/paladin-priest.js */
 /* @include combat/warlock.js */
+/* @include combat/warlock-ring.js */
 /* @include combat/rotation-warlock.js */
 /* @include combat/mage-hunter.js */
 /* @include raid/raid-lands.js */

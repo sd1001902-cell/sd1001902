@@ -1,5 +1,5 @@
 'use strict';
-// node tests/hit-number-test.cjs [index.html]。伤害跳字全职业一套规矩：术士的咒、生魂、异兽、号令和别人的普通一击比，字体、字号、合并都一样，只有颜色不同：咒和生魂紫，异兽红橙，亲手打的白，绿只给毒伤。
+// node tests/hit-number-test.cjs [index.html]。伤害跳字全职业一套规矩：术士的咒、生魂、异兽、号令和别人的普通一击比，字体、字号、合并都一样，只有颜色不同：咒和生魂紫，异兽红橙，亲手打的白，绿只给毒伤。亮着的咒打出来的（lit:）跟别的职业的触发一样，用招式色。
 const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const file=process.argv[2]||'index.html';
 const raw=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -40,7 +40,7 @@ function run(){
       const {wl,...plain}=e;if(wl==='wl_husk')delete plain.khTint;
       const a=show(g,e),b=show(g,plain);
       eq(a.length,1);eq(a[0].type,e.crit?'crit':'hit');ok(a[0].size>=(e.crit?19:14));
-      eq(a[0].col,wl?wl.startsWith('wl_')?PURPLE:BEAST:e.crit?GOLD:WHITE,(wl||'直接伤害')+' 的颜色');
+      eq(a[0].col,wl?wl.startsWith('lit:')?e.khTint:wl.startsWith('wl_')?PURPLE:BEAST:e.crit?GOLD:WHITE,(wl||'直接伤害')+' 的颜色');
       const bare=v=>v.map(({col,poison,...x})=>x);same(bare(a),bare(b),(wl||'直接伤害')+' 的跳字和别的职业不一样');
       seen[(wl||'direct')+(e.t===p.target?'':'旁边')+(e.crit?'暴击':'')]=1;
     }

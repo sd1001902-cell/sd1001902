@@ -47,7 +47,7 @@ const KH_SKILL_USE = {
 };
 // 出招顺序的一句话。按键写的是推荐位置（1–4 主键，5 天赋键，8 爆发）
 const KH_SKILL_HOW = {
-  warlock: ['小怪一咒就抽魂。首领挂齐 1、2、3 再按 4。群怪先养苦痛，再按 5、8，接着抽魂。',
+  warlock: ['小怪一咒就抽魂。首领挂齐 1、2、3 再按 4，之后哪个亮按哪个，2、3 一起亮先按 2，1 留一次走路时打。换目标按 5 搬咒。',
     '先按 2、3 召副兽，5 突袭，1 攒魄，满了按 4 下令。按 8 之后直接接 4。']
 };
 const khSkillHow = (ch, ti = khSpec(ch)?.ti ?? (ch.cls === 'warlock' ? khWlTi(ch) : -1)) => KH_SKILL_HOW[ch.cls]?.[ti] || '';

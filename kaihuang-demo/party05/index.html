@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="bb336f4d8056">
+<meta name="kh-ver" content="e919e020ad25">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2249,8 +2249,9 @@ return 'g_'+key+'_'+t;
 }
 const KH_WL=Object.freeze({
 need:7,
-rot:{dmg:88,dur:18}, pain:{dmg:70,dur:15,grow:.05,cap:10}, soul:{dmg:92,dur:12,every:4},
+rot:{dmg:88,dur:18}, pain:{dmg:70,dur:15,grow:.04,cap:15}, soul:{dmg:92,dur:12,every:4},
 drain:{dmg:165,beat:1,gain:2}, husk:{dur:8,max:3,back:.15,rip:.05/3},
+ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:600,cryQi:1,pain:10,soul:1800,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
 biteQi:.3, sideQi:.05,
 spread:{r:210,max:5}, fast:3,
 bolt:{dmg:330,gain:2},
@@ -2260,20 +2261,23 @@ order:{bi:230,side:.6,zheng:110,qi:430,quake:150,r:155,cost:4}, pounce:340, hast
 shell:{k:.25,dur:8}
 });
 Object.assign(SK,{
-wl_rot:   { n:'蚀骨咒', lv:1, ic:'wl_rot',   col:'#a5e36b', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'瞬发。命中先疼一下，之后每秒掉血，持续 18 秒。换目标、躲圈时照样掉。' },
-wl_drain: { n:'抽魂',   lv:1, ic:'wl_drain', col:'#c08cff', cast:1, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, chan:1, d:'按一次就一直引导，每秒造成伤害并得 2 魄。满 7 魄自动剥下一道生魂，持续 8 秒，最多三道。每道生魂把目标受到的诅咒伤害再反馈 15%。中途放别的咒，放完自动接回。' },
-wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 15 秒。每跳一次疼 5%，最多疼 50%。断之前续上，涨上去的不会掉。' },
-wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 12 秒。同一目标上蚀骨、苦痛合计跳 4 次，噬魂多跳 1 次。' },
+wl_rot:   { n:'蚀骨咒', lv:1, ic:'wl_rot',   col:'#a5e36b', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'瞬发。命中先疼一下，之后每秒掉血，持续 18 秒。抽魂会勾出「夜哭」点亮它，亮着按下去是一记重击，还多得 1 魄。夜哭能存两次，留着走路时打。' },
+wl_drain: { n:'抽魂',   lv:1, ic:'wl_drain', col:'#c08cff', cast:1, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, chan:1, d:'按一次就一直引导，每秒造成伤害并得 2 魄，有几率勾出夜哭。满 7 魄自动剥下一道生魂，待 8 秒，最多三道。中途放别的咒会自动接回。' },
+wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 15 秒，每跳一次疼 4%，最多 60%，断之前续上不掉。涨满是「痛极」：亮着按下去一次结清，从头再涨，并送一次夜哭。' },
+wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 12 秒，蚀骨、苦痛合计跳 4 次它多跳 1 次。有三道生魂就能「吞魂」：吃掉它们打出最重的一击，苦痛再涨 4 层。' },
 wl_bolt:  { n:'摄魂弹', lv:1, ic:'wl_bolt',  col:'#b98cff', cast:1.5, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:1, d:'读条 1.5 秒，命中得 2 魄。' },
 wl_order: { n:'兽王号令', lv:1, ic:'wl_order', col:'#ffc46b', cast:0, cd:0, cost:7, gcd:1, range:480, tg:'enemy', wl:1, d:'耗 7 魄，在场的异兽依次合击：毕方俯冲、狰三连咬、穷奇跃砸。不占住你的脚步，也不会消耗异兽。' },
 wl_zheng: { n:'召唤·狰', lv:2, ic:'wl_zheng', col:'#ff9d6b', cast:0, cd:30, cost:0, gcd:1, range:480, tg:'enemy', wl:1, d:'召来狰，入场立刻扑咬目标，之后贴身快攻，待 20 秒。已经在场就刷新时间。' },
 wl_bifang:{ n:'召唤·毕方', lv:6, ic:'wl_bifang', col:'#ff7a4c', cast:0, cd:30, cost:0, gcd:1, range:480, tg:'enemy', wl:1, d:'召来毕方，入场立刻喷火，之后在空中烧一片，待 20 秒。已经在场就刷新时间。' },
 wl_hush:  { n:'禁咒',   lv:8, ic:'wl_hush',  col:'#b58cf0', cast:0, cd:14, cost:0, gcd:0, range:440, tg:'enemy', intr:1, d:'打断对方读条。不占公共冷却，引导中也能按。' },
-wl_shell: { n:'魂魄护体', lv:4, ic:'wl_shell', col:'#9fd6ff', cast:0, cd:30, cost:0, gcd:0, tg:'self', d:'给自己套一层护盾，能挡最大生命 25% 的伤害，持续 8 秒。' },
+wl_shell: { n:'魂魄护体', lv:4, ic:'wl_shell', col:'#9fd6ff', cast:0, cd:30, cost:0, gcd:0, tg:'self', d:'给自己套护盾，能挡最大生命 25% 的伤害，持续 8 秒。主修折磨时，目标身上有三道生魂就一起吃掉，改为挡 45%。' },
 wl_lamp:  { n:'引魂灯', lv:3, ic:'wl_lamp',  col:'#d3b0ff', cast:0, cd:20, cost:0, gcd:0, tg:'self', buff:1, d:'全队受到的治疗提高 3%，持续 10 分钟。' },
-wl_plague: TS('瘟疫蔓延','wl_plague','#8fdc6a',{cd:12,range:440,wl:0},'把目标身上自己的三种咒连剩余时间一起传给周围最多 5 个敌人，没交战的也会传到，跟着开打。原目标身上的咒不会少。'),
+wl_plague: TS('瘟疫蔓延','wl_plague','#8fdc6a',{cd:12,range:440,wl:0},'把三种咒传给目标周围最多 5 个敌人，没交战的也会开打。刚换的目标缺咒，先从上一个目标搬过来，时间从头算，它倒下 10 秒内也行。'),
 wl_pounce: TS('凶兽突袭','wl_pounce','#ffb052',{cd:12,range:480,wl:1},'穷奇立刻扑向选中的目标，在场的副兽一起转火。'),
 wl_husk:  { n:'生魂反馈', lv:0, ic:'wl_husk', col:'#d9c4ff', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'生魂把本体受到的诅咒伤害再反馈给本体。' },
+wl_cry:   { n:'夜哭', lv:0, ic:'wl_rot', col:'#a5e36b', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'亮着的蚀骨咒打出的一记重击。' },
+wl_devour:{ n:'吞魂', lv:0, ic:'wl_soul', col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'亮着的噬魂咒吃掉三道生魂打出的一击。' },
+wl_agony: { n:'痛极', lv:0, ic:'wl_pain', col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'亮着的苦痛咒把疼痛一次结清。' },
 wl_beast: { n:'异兽', lv:0, ic:'wl_pounce', col:'#ffc46b', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'穷奇、狰、毕方的普通攻击。' }
 });
 CLS.warlock={ n:'术士', role:'dps', roleN:'输出', hp:2900, arm0:0, at:'cloth', wt:'staff', thr:1, spd:158, r:12,
@@ -2313,20 +2317,20 @@ return c;
 }
 const KH_ENH_MAX=8;
 const KH_WL_TREE=[
-{ n:'折磨', role:'dps', d:'输出 · 三咒齐挂，抽魂剥魄', t:[
+{ n:'折磨', role:'dps', d:'输出 · 抽魂点咒，三咒成环', t:[
 { id:'k11', n:'蚀心', max:3, stat:'dmg', v:.01, ic:'wl_rot', col:'#c79bff', d:'造成的伤害 +1%' },
 { id:'k12', n:'凝魄', max:2, flag:'wl_shellk', ic:'wl_shell', col:'#9fd6ff', on:'wl_shell', d:'魂魄护体能挡的伤害 +10%' },
 { id:'k13', n:'余魂', max:1, row:1, flag:'wl_reap', ic:'wl_husk', col:'#d9c4ff', d:'击杀敌人得 1 魄，每 5 秒最多一次' },
 { id:'k14', n:'幽行', max:3, row:1, stat:'spd', v:.02, ic:'st_regen', col:'#a8e0ff', d:'移动速度 +2%' },
-{ id:'k15', n:'瘟疫蔓延', max:1, row:2, learn:'wl_plague', rep:'wl_shell', d:'学会「瘟疫蔓延」：把目标身上自己的三种咒连剩余时间一起传给周围最多 5 个敌人，没交战的也算' },
+{ id:'k15', n:'瘟疫蔓延', max:1, row:2, learn:'wl_plague', rep:'wl_shell', d:'学会「瘟疫蔓延」：把目标身上自己的三种咒传给周围最多 5 个敌人，没交战的也算。换了目标按它，先把上一个目标的咒整套搬过来' },
 { id:'k16', n:'深痛', max:3, row:2, sk:'wl_pain', dmg:.06, d:'苦痛咒伤害 +6%' },
 { id:'k17', n:'绵延不绝', max:1, row:3, flag:'wl_long', ic:'wl_drain', col:'#c08cff', on:'wl_drain', d:'抽魂每持续 3 秒，给目标身上自己剩余时间最短的一道咒续 3 秒' },
-{ id:'k18', n:'摄魂', max:3, row:3, sk:'wl_drain', dmg:.10, d:'抽魂伤害 +10%' },
-{ id:'k19', n:'恶咒传承', max:1, row:4, flag:'wl_heir', ic:'wl_plague', col:'#8fdc6a', on:'wl_plague', d:'瘟疫蔓延传出去的苦痛咒，连已经涨上去的伤害一起带过去' },
-{ id:'k1a', n:'离魂', max:3, row:4, flag:'wl_rip', ic:'wl_husk', col:'#e6d4ff', d:'每道生魂的反馈从 15% 提高到 16.7% / 18.3% / 20%（点 1 / 2 / 3 点）' },
-{ id:'k1b', n:'三魂俱裂', max:1, row:5, flag:'wl_split', ic:'wl_frenzy', col:'#ff9ad0', on:'wl_drain', d:'目标身上已有三道生魂时，抽魂再用掉七魄，它身上的三种咒各多跳一次，咒都留着' },
-{ id:'k1c', n:'万般苦痛', max:4, row:5, enh:1, flag:'wl_curse', ic:'wl_pain', col:'#ff8a5c', d:'三种咒的伤害 +3%' },
-{ id:'k1e', n:'噬魂入骨', max:4, row:5, enh:1, flag:'wl_into', ic:'wl_soul', col:'#7fc4ff', d:'抽魂时，目标受到你的咒伤害 +3.75%' },
+{ id:'k18', n:'摄魂', max:3, row:3, sk:'wl_drain', dmg:.10, flag:'wl_lure', d:'抽魂伤害 +10%，每秒勾出夜哭的几率 +2%' },
+{ id:'k19', n:'恶咒传承', max:1, row:4, flag:'wl_heir', ic:'wl_plague', col:'#8fdc6a', on:'wl_plague', d:'瘟疫蔓延传出去、搬过来的苦痛咒，连已经涨上去的层数一起带走' },
+{ id:'k1a', n:'离魂', max:3, row:4, flag:'wl_rip', ic:'wl_husk', col:'#e6d4ff', d:'每道生魂把目标受到的咒伤害再多反馈 1.7% / 3.3% / 5%（点 1 / 2 / 3 点）' },
+{ id:'k1b', n:'三魂俱裂', max:1, row:5, flag:'wl_split', ic:'wl_frenzy', col:'#ff9ad0', on:'wl_soul', d:'吞魂之后，目标身上的三种咒立刻各连跳 3 次，咒都留着' },
+{ id:'k1c', n:'万般苦痛', max:4, row:5, enh:1, flag:'wl_curse', ic:'wl_pain', col:'#ff8a5c', d:'三种咒每跳的伤害 +3%' },
+{ id:'k1e', n:'噬魂入骨', max:4, row:5, enh:1, flag:'wl_into', ic:'wl_soul', col:'#7fc4ff', d:'夜哭、吞魂、痛极的伤害 +4%' },
 { id:'k1d', n:'万疫横行', max:4, row:5, enh:1, flag:'wl_wide', ic:'wl_plague', col:'#8fdc6a', d:'传染出去的咒伤害 +5%' }] },
 { n:'召唤', role:'dps', d:'输出 · 三兽同场，号令合击', t:[
 { id:'k21', n:'凶性', max:3, stat:'crit', v:.01, ic:'st_crit', col:'#ffb070', d:'自己和异兽的暴击率 +1%' },
@@ -4719,7 +4723,7 @@ const burstK=id==='p_ward' && bk==='p_sanctuary'?1.5:id==='pl_judge' && bk==='pl
 u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
 const focus=u.khBasicAct?khBasicFocus(G,u,id,tg):1;
 if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
-if (u.wl && khWlDo(G, u, id, tg, m)) { ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }
+if (u.wl && khWlDo(G, u, id, tg, m, empowered)) { ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }
 if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered,focus)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }
 switch (id) {
 case 'w_slash': dealDmg(G, u, tg, 180 * m * focus * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1)); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
@@ -7906,7 +7910,7 @@ warrior: {id:'w_quake',  name:'震怒', color:'#ffb665', reset:true,  desc:'重�
 paladin: {id:'pl_light', name:'圣辉', color:'#ffe484', reset:false, desc:'裁决暴击后，下一次圣疗瞬发，治疗量提高 30%。'},
 priest:  {id:'p_prayer', name:'回响', color:'#adf2d3', reset:false, desc:'愈合为生命不足一半的队友恢复生命后，下一次群愈瞬发，效果提高 25%。'},
 hunter:  {id:'h_quick',  name:'连射', color:'#beef80', reset:true,  desc:'瞄射暴击后，速射立即就绪。下一次速射对主目标追加一箭。'},
-warlock: {id:'wl_drain', name:'生魂', color:'#c9a6ff', reset:false, desc:'抽魂时满 7 魄自动剥下一道生魂，把目标受到的诅咒伤害反馈回去。'},
+warlock: {id:'wl_drain', name:'三咒成环', color:'#c9a6ff', reset:false, desc:'抽魂点亮三个咒键，哪个亮按哪个。'},
 rogue:   {id:'r_exec',   name:'绝影', color:'#dca6ff', reset:false, desc:'在背后打出撕裂暴击后，下一次处决的直接伤害提高 50%。'}
 });
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }
@@ -8952,9 +8956,9 @@ const WL_IDS=Object.keys(WL_CURSE);
 KH_PROCS_WL();
 function KH_PROCS_WL(){
 khRegister('warlock',[
-{ name:'生魂',id:'wl_drain',color:'#c9a6ff',skills:['wl_rot','wl_pain','wl_soul','wl_drain'],
-steps:['诅咒每跳和抽魂都攒七魄。抽魂时满 7 魄自动剥下一道生魂，最多三道，把目标受到的诅咒伤害反馈回去。',
-'可以点绵延不绝，抽魂给最短的一道咒续时间。','可以点恶咒传承，苦痛咒传染时带着已经涨上去的伤害。',
+{ name:'三咒成环',id:'wl_drain',color:'#c9a6ff',skills:['wl_rot','wl_pain','wl_soul','wl_drain'],
+steps:['抽魂会点亮蚀骨咒，攒齐三道生魂点亮噬魂咒，苦痛涨满点亮苦痛咒。哪个亮按哪个，顺带把那道咒续满。',
+'可以点绵延不绝，抽魂给最短的一道咒续时间。','可以点恶咒传承，苦痛咒传染、搬走时带着已经涨上去的层数。',
 '可以点三魂俱裂和三项强化。强化一共最多 8 点。'] },
 { name:'号令',id:'wl_order',color:'#ffc46b',skills:['wl_bolt','wl_zheng','wl_bifang','wl_order'],
 steps:['穷奇常驻，狰和毕方召来待 20 秒。摄魂弹和异兽的攻击攒七魄，满 7 魄下令合击。',
@@ -8962,14 +8966,14 @@ steps:['穷奇常驻，狰和毕方召来待 20 秒。摄魂弹和异兽的攻�
 '可以点上古凶神和三项强化。强化一共最多 8 点。'] }
 ]);
 }
-const khWlMark=o=>o.khBeast?(o.khFrom==='wl_order'?'order:':'')+o.khBeast:WL_CURSE[o.khPeriodic]||o.khPeriodic==='wl_husk'?o.khPeriodic:'';
+const khWlMark=o=>o.khWlLit?'lit:'+o.khWlLit:o.khBeast?(o.khFrom==='wl_order'?'order:':'')+o.khBeast:WL_CURSE[o.khPeriodic]||o.khPeriodic==='wl_husk'?o.khPeriodic:'';
 const khWlFrom=(u,ti)=>!!u?.wl&&u.wl.ti===ti;
 const khWlN=(u,key)=>u.flags?.[key]||0;
 function khWlInit(G,u){
 const ti=u.flags?.wl_ti===2?1:0;
 if(!u.wl)u.wl={ti,beasts:[],combo:[],hits:0,again:null,hold:0,holdT:0,reap:-99,war:false,warT:-99,prey:0,preyT:0};
 const s=u.wl;
-if(s.ti!==ti){s.ti=ti;s.again=null;s.combo.length=0;s.hold=0;if(u.cast?.chan)u.cast=null}
+if(s.ti!==ti){s.ti=ti;s.again=s.rip=s.last=null;s.combo.length=0;s.hold=0;if(u.cast?.chan)u.cast=null}
 if(ti===1){
 if(!s.beasts.some(b=>b.k==='qi'))s.beasts.unshift(khWlBeast(u,'qi',0));
 }else s.beasts.length=0;
@@ -8980,7 +8984,7 @@ for(const b of u.wl?.beasts||[]){const [x,y]=khWlSeat(u,b);b.x=b.px=x;b.y=b.py=y
 }
 function khWlDown(u){
 const s=u.wl;if(!s)return;
-s.combo.length=0;s.again=null;s.hold=0;s.preyT=0;s.war=false;
+s.combo.length=0;s.again=s.rip=s.last=null;s.hold=s.dry=0;s.preyT=0;s.war=false;
 s.beasts=s.beasts.filter(b=>b.k==='qi');khWlRecall(u);
 }
 function khWlKill(G,u){
@@ -9016,17 +9020,13 @@ ends.push(G.t+D.dur);
 addBuff(t,'wl_husk',D.dur,{by:u.id,ends,n:ends.length,dur:D.dur});
 khV2Call(G,u,'peel',t);khOrCall(G,u,'peel',t);
 ev(G,{k:'wlPeel',u:u.id,t:t.id,n:ends.length,full});
-if(full&&khWlN(u,'wl_split')){
-for(const id of WL_IDS){const b=hasBuff(t,id,u.id);if(b&&b.t>0&&t.alive)khWlBite(G,u,t,b,2)}
-}
 }
 function khWlBite(G,u,t,b,extra){
 if(!t.alive||t.reset)return;
 const D=WL_CURSE[b.id];
 let k=1+.03*khWlN(u,'wl_curse');
-if(b.id==='wl_pain'){k*=(1+D.grow*(b.g||0))*(1+skb(u,'wl_pain','dmg'));b.g=Math.min(D.cap,(b.g||0)+1)}
+if(b.id==='wl_pain'){k*=(1+D.grow*(b.g||0))*(1+skb(u,'wl_pain','dmg'));if(extra!==2)b.g=Math.min(D.cap,(b.g||0)+1)}
 if(b.sp)k*=1+.05*khWlN(u,'wl_wide');
-if(u.cast?.chan&&u.cast.tid===t.id)k*=1+.0375*khWlN(u,'wl_into');
 if(G.led)G.led.at(u.id,b.id);
 const was=u.dmg;
 dealDmg(G,u,t,D.dmg*k*u.pow*u.dmgK,{raw:1,khFrom:b.id,khPeriodic:b.id});
@@ -9037,7 +9037,7 @@ if(extra!==2)khWlGain(u,u.target===t.id?KH_WL.biteQi:KH_WL.sideQi);
 const n=t.alive?khWlHusks(G,t,u.id):0;
 if(n){
 if(G.led)G.led.at(u.id,'wl_husk');
-dealDmg(G,u,t,d*n*(khOrFold(G,u,'husk',KH_WL.husk.back+KH_WL.husk.rip*khWlN(u,'wl_rip'))),{raw:1,khEcho:1,khExtra:1,nocrit:1,khPeriodic:'wl_husk'});
+dealDmg(G,u,t,d*n*khWlBack(G,u),{raw:1,khEcho:1,khExtra:1,nocrit:1,khPeriodic:'wl_husk'});
 }
 if(!extra&&b.id!=='wl_soul'&&t.alive){
 const q=hasBuff(t,'wl_soul',u.id);
@@ -9053,6 +9053,7 @@ while(b.acc>=1-1e-7&&t.alive){b.acc-=1;khWlBite(G,u,t,b,0)}
 }
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }
 function khWlSpread(G,u,t){
+khWlHaul(G,u,t);if(!t.alive)return;
 const src=khWlSpreadOf(u,t),heir=khWlN(u,'wl_heir');
 const war=e=>e.combat||khPvpG(G)?1:0,near=[];
 const all=G.units.filter(e=>e!==t&&khWlFoe(G,u,e)&&dist(e,t)-e.r<=KH_WL.spread.r&&(!G.pine||G.pine.fight.canHit(u,e)))
@@ -9080,8 +9081,9 @@ const s=u.wl,D=KH_WL.drain;
 if(G.raid&&u===G.player&&!c.khBasic)G.khSwingUntil=G.t+6;
 if(!t.combat&&t.team===1)engage(G,t,u);
 if(G.led)G.led.at(u.id,'wl_drain');
-dealDmg(G,u,t,D.dmg*(1+skb(u,'wl_drain','dmg')),{khFrom:'wl_drain'});
+dealDmg(G,u,t,khWlDrainDmg(G,u),{khFrom:'wl_drain'});
 khV2Call(G,u,'beat',t);
+khWlLure(G,u);
 if(u.cast!==c)return;
 khWlGain(u,D.gain);
 if(s.holdT!==t.id){s.holdT=t.id;s.hold=0}
@@ -9244,6 +9246,7 @@ if(war){if(!s.war&&G.t-s.warT>3&&khWlN(u,'wl_first'))khWlGain(u,1);s.warT=G.t}
 s.war=war;
 if(s.ti===1){khWlBeasts(G,u,dt);if(s.combo.length)khWlCombo(G,u,dt);return}
 khWlFull(G,u);
+khWlSync(G,u);
 const a=s.again;if(!a)return;
 a.t-=dt;
 if(a.t<=0||(u.mx||u.my)&&!khOrSkate(G,u,'wl_drain')||u.target!==a.tid||u.stun>0){s.again=null;return}
@@ -9256,14 +9259,17 @@ function khWlPause(G,u,id){
 const c=u.cast;u.cast=null;
 u.wl.again=id==='wl_drain'?null:{tid:c.tid,t:2.5,basic:!!c.khBasic,auto:!!c.khAuto};
 }
-function khWlDo(G,u,id,t,m){
+function khWlDo(G,u,id,t,m,lit){
+if(lit&&WL_LIT[id]&&khWlReap(G,u,id,t))return true;
 switch(id){
 case 'wl_rot': case 'wl_pain': case 'wl_soul': khWlCurse(G,u,t,id);break;
 case 'wl_plague': khWlSpread(G,u,t);break;
 case 'wl_hush': engage(G,t,u);tryIntr(G,u,t);break;
 case 'wl_shell': {
-const v=u.hpMax*KH_WL.shell.k*(1+.1*khWlN(u,'wl_shellk'));
-if(u.shield<v){u.khWardSource=null;u.t2ward=0;u.shU=u.id;u.shK=id;u.wardBy=0;u.shield=v;u.shieldT=KH_WL.shell.dur}
+const foe=G.byId[u.target],eat=khWlFed(G,u),v=u.hpMax*(KH_WL.shell.k+(eat?KH_WL.ring.eat:0))*(1+.1*khWlN(u,'wl_shellk'));
+if(u.shield<v){
+if(eat&&khWlEat(G,u,foe))ev(G,{k:'wlReap',u:u.id,t:foe.id,id});
+u.khWardSource=null;u.t2ward=0;u.shU=u.id;u.shK=id;u.wardBy=0;u.shield=v;u.shieldT=KH_WL.shell.dur}
 } break;
 case 'wl_bolt': addProj(G,u,t,'vbolt',760,{dmg:KH_WL.bolt.dmg*m*u.pow*u.dmgK,khFrom:id,wlGain:KH_WL.bolt.gain});break;
 case 'wl_zheng': khWlSummon(G,u,'zheng',t);break;
@@ -9276,8 +9282,100 @@ return true;
 }
 function khWlBlock(G,u,id,t){
 if(SK[id].wl!==undefined&&SK[id].wl!==u.wl?.ti)return 'unknown';
-if(id==='wl_plague'&&!khWlSpreadOf(u,t).length)return 'nocurse';
+if(id==='wl_plague'&&!khWlSpreadOf(u,t).length&&!khWlCarry(G,u,t))return 'nocurse';
 return '';
+}
+const WL_LIT={
+wl_rot:{n:'夜哭',led:'wl_cry',d:'抽魂勾出一声夜哭。蚀骨咒打出一记重击，多得 1 魄，顺带续满。能存两次，留着走路时用。'},
+wl_soul:{n:'吞魂',led:'wl_devour',d:'三道生魂攒齐。噬魂咒把它们一口吞下，打出最重的一击，苦痛咒立刻再涨 4 层，顺带续满。'},
+wl_pain:{n:'痛极',led:'wl_agony',d:'苦痛涨到头了。苦痛咒把疼痛一次结清，从头再涨，并送一次夜哭，顺带续满。'}
+};
+const khWlLoop=(G,u)=>u.wl?.ti===0&&WL_IDS.every(id=>u.sk.includes(id))&&!!khPath(G,u);
+const khWlDrainDmg=(G,u)=>(khWlLoop(G,u)?KH_WL.ring.drain:KH_WL.drain.dmg)*(1+skb(u,'wl_drain','dmg'));
+const khWlBack=(G,u)=>khOrFold(G,u,'husk',(khWlLoop(G,u)?KH_WL.ring.back:KH_WL.husk.back)+KH_WL.husk.rip*khWlN(u,'wl_rip'));
+function khWlLight(G,u,id,o){
+const L=WL_LIT[id];return khOffer(G,u,{id,name:L.n,color:SK[id].col,desc:L.d,...o});
+}
+function khWlCry(G,u){
+const R=KH_WL.ring;u.wl.dry=0;
+khWlLight(G,u,'wl_rot',{dur:R.keep,stacks:Math.min(R.store,(khReady(G,'wl_rot',u)?.stacks||0)+1)});
+}
+function khWlLure(G,u){
+const R=KH_WL.ring;if(!khWlLoop(G,u))return;
+u.wl.dry=(u.wl.dry||0)+1;
+if(u.wl.dry>=R.sure||G.rnd()<R.cry+R.cryUp*khWlN(u,'wl_lure'))khWlCry(G,u);
+}
+function khWlLamp(G,u,id,left){
+const a=khReady(G,id,u);
+if(!(left>.05)){if(a)khClear(G,id,u);return}
+if(a)a.until=G.t+left;else khWlLight(G,u,id,{dur:left});
+}
+function khWlSync(G,u){
+const s=u.wl,t=G.byId[u.target],on=khWlFoe(G,u,t);
+if(on){
+const list=khWlSpreadOf(u,t);
+if(list.length)s.last={tid:t.id,at:G.t,rows:list.map(b=>({id:b.id,g:b.g||0}))};
+}
+if(s.rip)khWlRip(G,u);
+if(!khWlLoop(G,u))return;
+const h=on&&hasBuff(t,'wl_husk',u.id),b=on&&hasBuff(t,'wl_pain',u.id);
+khWlLamp(G,u,'wl_soul',h&&khWlHusks(G,t,u.id)>=KH_WL.husk.max?Math.min(...h.ends.filter(e=>e>G.t+1e-6))-G.t:0);
+khWlLamp(G,u,'wl_pain',b&&b.g>=KH_WL.pain.cap?b.t:0);
+}
+const khWlFed=(G,u)=>khWlLoop(G,u)&&khWlFoe(G,u,G.byId[u.target])&&khWlHusks(G,G.byId[u.target],u.id)>=KH_WL.husk.max;
+function khWlEat(G,u,t){
+const h=khWlFoe(G,u,t)&&hasBuff(t,'wl_husk',u.id);
+if(!h||khWlHusks(G,t,u.id)<KH_WL.husk.max)return false;
+h.ends=[];h.n=0;h.t=0;return true;
+}
+function khWlSmite(G,u,t,id,dmg){
+if(!t.alive)return;
+if(G.led)G.led.at(u.id,WL_LIT[id].led);
+dealDmg(G,u,t,dmg*(1+.04*khWlN(u,'wl_into'))*u.pow*u.dmgK,{raw:1,khFrom:id,khWlLit:id});
+}
+function khWlReap(G,u,id,t){
+const R=KH_WL.ring;
+if(id==='wl_soul'&&khWlHusks(G,t,u.id)<KH_WL.husk.max)return false;
+if(id==='wl_pain'&&!(hasBuff(t,id,u.id)?.g>=KH_WL.pain.cap))return false;
+khWlCurse(G,u,t,id);
+ev(G,{k:'wlReap',u:u.id,t:t.id,id});
+if(id==='wl_rot'){khWlGain(u,R.cryQi);khWlSmite(G,u,t,id,R.cryDmg);return true}
+const b=hasBuff(t,'wl_pain',u.id);
+if(id==='wl_pain'){
+const v=KH_WL.pain.dmg*(1+KH_WL.pain.grow*b.g)*(1+skb(u,id,'dmg'))*R.pain;
+b.g=0;khWlCry(G,u);khWlSmite(G,u,t,id,v);return true;
+}
+khWlEat(G,u,t);
+if(b&&b.t>0)b.g=Math.min(KH_WL.pain.cap,(b.g||0)+R.push);
+if(khWlN(u,'wl_split'))u.wl.rip={tid:t.id,n:R.rip,at:G.t+.15};
+khWlSmite(G,u,t,id,R.soul);
+khV2Call(G,u,'devour',t);
+return true;
+}
+function khWlRip(G,u){
+const r=u.wl.rip,t=G.byId[r.tid];
+if(!khWlFoe(G,u,t)){u.wl.rip=null;return}
+if(G.t<r.at)return;
+for(const id of WL_IDS){const b=hasBuff(t,id,u.id);if(b&&b.t>0&&t.alive)khWlBite(G,u,t,b,2)}
+ev(G,{k:'wlRip',u:u.id,t:t.id});
+r.at+=.2;if(--r.n<=0)u.wl.rip=null;
+}
+function khWlCarry(G,u,t){
+const l=u.wl?.last;
+if(!t||!l||l.tid===t.id)return null;
+const q=G.byId[l.tid];
+const rows=(q?.alive?khWlSpreadOf(u,q):G.t-l.at<=KH_WL.ring.recall?l.rows:[]).filter(b=>!(hasBuff(t,b.id,u.id)?.t>0));
+return rows.length?rows:null;
+}
+function khWlHaul(G,u,t){
+const rows=khWlCarry(G,u,t);if(!rows)return false;
+const from=u.wl.last.tid,heir=khWlN(u,'wl_heir');
+for(const r of rows.map(b=>({id:b.id,g:b.g||0}))){
+khWlCurse(G,u,t,r.id);if(!t.alive)break;
+if(r.id==='wl_pain'&&heir)hasBuff(t,r.id,u.id).g=r.g;
+}
+ev(G,{k:'wlCarry',u:u.id,t:t.id,from});
+return true;
 }
 function khWlAI(g,u,tg,foes,still){
 if(u.queue||!u.alive||u.stun>0||u.dash||u.swal>0||u.kb&&g.kind!=='bg')return true;
@@ -9299,6 +9397,13 @@ if(free)go('wl_bolt');
 return true;
 }
 const left=id=>hasBuff(t,id,u.id)?.t||0;
+if((tough||life>4)&&(khWlCarry(g,u,t)?.length||0)>1&&go('wl_plague'))return true;
+if(khWlLoop(g,u)){
+if(khReady(g,'wl_pain',u)&&go('wl_pain'))return true;
+if(khReady(g,'wl_soul',u)&&go('wl_soul'))return true;
+const cry=khReady(g,'wl_rot',u);
+if(cry&&(!free||!tough||cry.stacks>1||cry.until-g.t<3||left('wl_rot')<3)&&go('wl_rot'))return true;
+}
 const near=foes.filter(e=>e!==t&&khWlFoe(g,u,e)&&e.combat&&dist(e,t)-e.r<=KH_WL.spread.r);
 const bare=near.filter(e=>!(hasBuff(e,'wl_pain',u.id)?.t>4)).length;
 const ripe=near.length&&u.sk.includes('wl_plague')&&!(u.cds.wl_plague>2)&&(hasBuff(t,'wl_pain',u.id)?.g||0)>=(near.length>2?2:4);
@@ -23321,7 +23426,7 @@ const cu=WL_CURSE[id],drain=id==='wl_drain';
 if(drain&&a>=2)v*=up(s,1,.12);
 if((id==='wl_pain'||id==='wl_soul')&&b>=2)v*=up(s,2,.15);
 if((cu||drain)&&c>=2)v*=up(s,3,.16);
-if(cu&&c>=4&&khWlHusks(g,t,u.id)>=3)v*=up(s,3,.12);
+if(cu&&c>=4&&s.sore>g.t)v*=up(s,3,.12);
 return v;
 }
 const order=id==='wl_order',bolt=id==='wl_bolt',beast=!!o.khBeast;
@@ -23335,7 +23440,7 @@ return v;
 function hit(g,u,s,t,d,crit,o,id){
 const [,a,b,c]=s.c;
 if(s.key==='warlock0'){
-if(a>=4&&WL_CURSE[id]&&s.lit>0&&t.id===u.target){s.lit--;khSuQueue(g,u,t,d*.6,4)}
+if(a>=4&&WL_CURSE[id]&&o.khPeriodic&&s.lit>0&&t.id===u.target){s.lit--;khSuQueue(g,u,t,d*.6,4)}
 return;
 }
 if(id==='wl_beast'){
@@ -23354,6 +23459,7 @@ s.well={tid:t.id,end:g.t+6,next:w&&w.end>g.t?w.next:g.t+1};khV2Proc(g,u,t,{dur:6
 }
 if(c>=6&&count(s,'moons',4))eclipse(g,u,s,t);
 }
+function devour(g,u,s){if(s.c[3]>=4)s.sore=g.t+8}
 function beat(g,u,s,t){
 if(s.c[2]>=4&&khWlSpreadOf(u,t).length===3)khSuQueue(g,u,t,curse(g,u,t,'wl_soul')*.7,4);
 }
@@ -23383,7 +23489,7 @@ const r=s.key==='warlock0'?n===1?[s.ghosts,3,'灯鬼']:n===2?[s.wells,2,'沉渊'
 :n===1?[s.cats,3,'鬼豹']:n===2?[u.wl.beasts.length-1,2,'唤潮']:[s.calls,4,'夜兽'];
 khV2Gauge(u,r[0]||0,r[1],r[2]);
 }
-return {mul,hit,peel,beat,order,burst,tick};
+return {mul,hit,peel,devour,beat,order,burst,tick};
 })();
 const KH_V2_HOLY=(()=>{
 const live=(t,id,by)=>{
@@ -26189,9 +26295,9 @@ mage2:[
 ["夔鼓三震", "炎弹、连环电和满充放电伤害提高 {18}%。", "满充时施放连环电，首击伤害提高 {50}%。未满时施放，首击提高 {20}% 并额外充能 1 层。每满充放电 3 次为一轮，第一次返还一半充能（向上取整），第二次使下一发炎弹或连环电结算后充满。", "每轮第三次满充放电敲响夔鼓，追加本次放电 {320}% 的伤害，近敌各受一半。"]
 ],
 warlock0:[
-["幽灯引魂", "抽魂伤害提高 {12}%。", "剥下生魂后，接下来 3 次诅咒跳动各追加 {60}% 的伤害。", "每剥下 3 道生魂，幽都灯鬼扑向目标，追加抽魂 {300}% 的伤害，近敌各受一半。"],
+["幽灯引魂", "抽魂伤害提高 {12}%。", "剥下生魂后，接下来 3 次诅咒跳动各追加 {60}% 的伤害。", "每剥下 3 道生魂，幽都灯鬼扑向目标，追加抽魂 {600}% 的伤害，近敌各受一半。"],
 ["沉星唤渊", "苦痛咒和噬魂咒伤害提高 {15}%。", "目标身上三种咒齐全时，抽魂每拍另追加噬魂一跳 {70}% 的伤害。", "每剥下 2 道生魂，在目标脚下开一口沉渊，持续 6 秒，每秒造成噬魂一跳 {120}% 的伤害，近敌各受一半。再次触发刷新时间。"],
-["残烛蚀月", "三种咒和抽魂伤害提高 {16}%。", "目标身上有三道生魂时，三种咒每跳伤害提高 {12}%。", "每剥下 4 道生魂月蚀一次，追加目标身上各种咒当前每跳伤害之和的 {400}%，近敌各受一半，咒都留着。开启万咒噬身时立刻月蚀一次。"]
+["残烛蚀月", "三种咒和抽魂伤害提高 {16}%。", "吞魂后 8 秒内，三种咒的伤害提高 {12}%。", "每剥下 4 道生魂月蚀一次，追加目标身上各种咒当前每跳伤害之和的 {400}%，近敌各受一半，咒都留着。开启万咒噬身时立刻月蚀一次。"]
 ],
 warlock1:[
 ["幽灯役兽", "摄魂弹伤害提高 {15}%，异兽普通攻击伤害提高 {8}%。", "兽王号令后 5 秒内，异兽普通攻击各追加 {30}% 的伤害。", "每 3 次号令，狱门窜出一只鬼豹，追加穷奇跃砸 {90}% 的伤害，近敌各受一半。"],
@@ -58732,6 +58838,38 @@ LIGHTS.push({x:X,y:Y0-14*Z,r:(60+50*f.s)*Z,c:'fire',a:.8*(1-p/.55)*f.a})
 }else if(f.k==='peel'){
 const e=ease(cl(p)),s=(1.5-.6*e)*Z*(f.s||1);
 c.globalAlpha*=1-e*.75;c.translate(X+f.r*22*e*Z,Y-30*e*Z);c.scale(s*(.6+.4*e),s*(1.5-.5*e));c.drawImage(ghost(),-17,-20,34,40)
+}else if(f.k==='cry'){
+const e=1-(1-p)**3,fade=1-cl((p-.5)/.5),k=(1+.9*e)*Z*f.s;
+c.translate(X,Y-10*e*Z);c.globalAlpha*=fade;
+c.strokeStyle='#c9ff8e';for(let j=0;j<2;j++){const r=(16+44*cl(e-j*.22))*Z*f.s;c.lineWidth=(3.4-2*p)*Z;for(const d of [0,Math.PI]){c.beginPath();c.arc(0,0,r,d-.62,d+.62);c.stroke()}}
+c.scale(k,k);c.drawImage(ghost(),-17,-20,34,40);
+c.fillStyle='#1d3a10';for(const d of [-1,1]){c.beginPath();c.ellipse(d*4.4,-6,2.4,3.4,0,0,TAU);c.fill()}
+c.beginPath();c.ellipse(0,3,2.8,2+4*sin(Math.PI*cl(p*1.4)),0,0,TAU);c.fill();
+}else if(f.k==='agony'){
+const e=1-(1-cl(p*1.7))**3,fade=1-cl((p-.4)/.6),n=FX.low?6:10;
+c.translate(X,Y);c.scale(Z*f.s,Z*f.s);c.globalAlpha*=fade;
+for(let j=0;j<n;j++){
+const q=j/n*TAU+.3,L=(30+(j*7%5)*7)*e,i0=8+20*p,w=5.5*(1-p*.6);
+c.save();c.rotate(q);
+c.fillStyle='#ff6a34';c.beginPath();c.moveTo(i0,-w);c.lineTo(i0+L,0);c.lineTo(i0,w);c.closePath();c.fill();
+c.fillStyle='#fff0c8';c.beginPath();c.moveTo(i0,-w*.42);c.lineTo(i0+L*.72,0);c.lineTo(i0,w*.42);c.closePath();c.fill();
+c.restore()
+}
+LIGHTS.push({x:X,y:Y,r:70*f.s*Z,c:'fire',a:.8*fade*f.a});
+}else if(f.k==='gulp'){
+const e=ease(cl(p/.55)),out=cl((p-.55)/.45);
+c.translate(X,Y);
+if(p<.6)for(let j=0;j<3;j++){
+const q=j/3*TAU+e*3.6,r=(46*(1-e)+4)*Z*f.s,k=(1.15-.35*e)*Z*f.s;
+c.save();c.translate(cos(q)*r,sin(q)*r*.72);c.rotate(q+Math.PI/2);c.scale(k,k);c.drawImage(ghost(),-17,-20,34,40);c.restore()
+}
+if(out>0){
+c.globalAlpha*=1-out;const r=(14+46*out)*Z*f.s;
+c.fillStyle='rgba(214,238,255,.85)';c.beginPath();c.arc(0,0,(20*(1-out)+4)*Z*f.s,0,TAU);c.fill();
+c.strokeStyle='#8fd0ff';c.lineWidth=(6-4*out)*Z;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();
+c.strokeStyle='#c9a6ff';c.lineWidth=2.4*Z;c.beginPath();c.arc(0,0,r*.68,0,TAU);c.stroke()
+}
+LIGHTS.push({x:X,y:Y,r:76*f.s*Z,c:'ice',a:.7*(1-out)*f.a});
 }else if(f.k==='mark'){
 const e=cl(p*5),k=1.5-.5*ease(e);c.globalAlpha*=e*(1-cl((p-.6)/.4));c.translate(X,Y);c.scale(k*Z*1.1,k*Z*1.1);
 c.drawImage(crest(),-22,-22,44,44)
@@ -58785,8 +58923,35 @@ add({k:'peel',t:t.id,z:uz(t),r:e.n%2?1:-1,life:.5,a,s:t.kind==='boss'?1.2:.9});
 if(own){
 burst(...khFxAnchor(t),e.full?14:9,'violet',120,6,.45,50);ring(t.x,t.y,10,footR(t)+26,.34,'190,150,255',4);
 sfx('blink',.55);sfx('holy',.35);
-if(e.full&&khWlN(u,'wl_split'))for(const [r,c] of [[20,'165,227,107'],[30,'255,138,92'],[40,'127,196,255']])ring(t.x,t.y,8,footR(t)+r,.42,c,3);
 }
+} break;
+case 'wlReap':{
+if(!t||quiet)break;
+const z=uz(t),s=t.kind==='boss'?1.35:1,R=footR(t);
+if(e.id==='wl_rot'){
+add({k:'cry',t:t.id,z,life:.6,a,s});sfx('swing',v*.5);
+if(own){burst(...khFxAnchor(t),14,'green',150,6,.45,40);ring(t.x,t.y,10,R+24,.3,'165,227,107',4);FX.shake=Math.max(FX.shake,1.8)}
+}else if(e.id==='wl_pain'){
+add({k:'agony',t:t.id,z,life:.5,a,s});sfx('fireHit',v);
+if(own){burst(...khFxAnchor(t),20,'fire',190,7,.5,60);ring(t.x,t.y,12,R+40,.34,'255,138,92',6);FX.shake=Math.max(FX.shake,3)}
+}else if(e.id==='wl_soul'){
+add({k:'gulp',t:t.id,z,life:.62,a,s});sfx('blink',v*.6);sfx('smash',v*.6);
+if(own){burst(...khFxAnchor(t),22,'ice',210,7,.55,60);ring(t.x,t.y,R+58,10,.3,'127,196,255',5);ring(t.x,t.y,12,R+62,.46,'190,150,255',6);FX.shake=Math.max(FX.shake,4)}
+}else{
+beam(khFxLink(t),khFxLink(u,true,38),'190,150,255',own?.5:.2);sfx('blink',v*.5);
+if(own)ring(u.x,u.y,64,16,.4,'190,150,255',5);
+}
+} break;
+case 'wlRip':{
+if(!t||quiet||!own)break;
+for(const [r,c] of [[14,'165,227,107'],[24,'255,138,92'],[34,'127,196,255']])ring(t.x,t.y,8,footR(t)+r,.3,c,3);
+burst(...khFxAnchor(t),FX.low?3:7,'violet',120,5,.35,30);
+} break;
+case 'wlCarry':{
+if(!t||quiet)break;
+const q=G.byId[e.from];sfx('poison',v*.7);sfx('blink',v*.5);
+if(q)for(const c of own?['165,227,107','255,138,92','127,196,255']:['143,220,106'])beam(khFxLink(q),khFxLink(t),c,own?.42:.2);
+if(own){ring(t.x,t.y,46,footR(t),.34,'143,220,106',4);burst(...khFxAnchor(t),10,'green',90,5,.4,30)}
 } break;
 case 'wlSpread':{
 if(!t||quiet)break;
@@ -60842,7 +61007,7 @@ const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#
 const KH_POISON_TEXT='#a4ff56';
 const KH_NUM_DYE={curse:'#cda2ff',beast:'#ff8f4a'};
 const khNumTint=c=>c==='#8fe581'?KH_NUM_DYE.beast:c;
-const khNumDye=e=>e.khPoisonText||(e.wl?e.wl.startsWith('wl_')?'curse':'beast':false);
+const khNumDye=e=>e.khPoisonText||(e.wl&&!e.wl.startsWith('lit:')?e.wl.startsWith('wl_')?'curse':'beast':false);
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
 const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
 const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base;
@@ -60941,7 +61106,7 @@ if (e.wl?.startsWith('order:') && total > 0) khWlCanvas.strike(G,e,t);
 const soft = !!e.wl && t !== P && (e.wl.startsWith('wl_') || mine && t.id !== P.target);
 if (mine && total > 0) {
 khNumber(t,e.crit?'crit':'hit',total,false,e.wl==='wl_husk'?'':khNumTint(e.khTint),P.pow,beats?.get(e),khNumDye(e),compact);
-if (FX.impact && e.v > 0 && !soft && (!e.wl || e.wl.startsWith('order:'))) khContact(G,t,e);
+if (FX.impact && e.v > 0 && !soft && (!e.wl || /^(order|lit):/.test(e.wl))) khContact(G,t,e);
 }
 if (soft) break;
 if (t === P) {
@@ -61011,7 +61176,7 @@ case 'r_poison': sfx('poison', v); if (t) burst(t.x, t.y, uz(t), 8, 'green', 60,
 case 'r_evade': sfx('blink', v * .7); ring(u.x, u.y, 30, 12, .3, '192,208,224', 3); break;
 }
 } break;
-case 'wlPeel': case 'wlSpread': case 'wlSummon': case 'wlGone': case 'wlOrder': case 'wlSlam': khWlCanvas.event(G,e); break;
+case 'wlPeel': case 'wlReap': case 'wlRip': case 'wlCarry': case 'wlSpread': case 'wlSummon': case 'wlGone': case 'wlOrder': case 'wlSlam': khWlCanvas.event(G,e); break;
 case 'pierce': khPierceTrail(G,e); break;
 case 'chain': {
 if(!Array.isArray(e.ids)){mech2Events(G,e);break}
@@ -80169,7 +80334,7 @@ else if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2
 const live=khKeyLive(G,P,shown,G.khProc&&khReady(G,id),swap||back);
 if(activeProc){
 if(live)khProcHalo(c,b,activeProc,t);else khKeyWait(c,b.x,b.y,b.r,activeProc.color,activeProc.left/activeProc.dur);
-if(activeProc.stacks>1||id==='m_ice')txt(c,'×'+(activeProc.stacks||1),x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
+if((activeProc.stacks>1||id==='m_ice')&&!P.wl)txt(c,'×'+(activeProc.stacks||1),x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
 }
 if(!dead&&!live&&!activeProc&&(orKeys.hot.has(id)||orKeys.hot.has(shown)))khKeyWait(c,b.x,b.y,b.r,orKeys.hues[id]??orKeys.hues[shown]);
 if(!dead&&live&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
@@ -80186,6 +80351,7 @@ c.lineWidth=1; c.strokeStyle='#82c8a6'; c.stroke(); drawUiIcon(c,'auto',ax,ay,.5
 }
 if (needIntr && sk.intr && cd <= 0) { const pu = .5 + .5 * Math.sin(t * 12); c.beginPath(); c.arc(x, y, r + 5 + pu * 4, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3; c.stroke(); rr(c,x-16,y+r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,'打断',x,y+r+.4,'700 11px '+FONT,'#ffe093','center',2) }
 }
+if(P.wl)khWlTop(c);
 { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
 { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
 if(G.kind==='field'||G.kind==='dungeon')khQuickUse.arrow(c,HUD.pot);
@@ -80396,7 +80562,7 @@ hot: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'priest' 
 t_sprout: { n: () => stTN('t_sprout', '春芽'), ic: 'bloom', good: 1, d: b => '每秒回约 ' + stR(b.hps) + ' 点血，到时候再冒一口约 ' + stR(b.pop || 0) + ' 点' },
 evade: { n: () => stSN('r_evade', '闪避'), ic: 'evade', good: 1, d: '近身攻击打不中你' },
 wl_rot: { n: (b, u, G) => stWlN(G, b), ic: 'wl_rot', d: '每秒掉血，命中那一下也疼。' },
-wl_pain: { n: (b, u, G) => stWlN(G, b), ic: 'wl_pain', d: (b, u, G) => '每秒掉血，现在已经涨到 +' + 5 * (b.g || 0) + '%，最多 +50%。断之前续上就不会掉。' },
+wl_pain: { n: (b, u, G) => stWlN(G, b), ic: 'wl_pain', d: (b, u, G) => '每秒掉血，现在已经涨到 +' + Math.round(KH_WL.pain.grow * 100 * (b.g || 0)) + '%，最多 +' + Math.round(KH_WL.pain.grow * 100 * KH_WL.pain.cap) + '%。断之前续上就不会掉。' },
 wl_soul: { n: (b, u, G) => stWlN(G, b), ic: 'wl_soul', d: (b, u, G) => '每秒掉血，蚀骨、苦痛合计跳 4 次就多跳 1 次。' },
 wl_husk: { n: (b, u, G) => (b.by === G.player.id ? '' : stWho(G, b.by) + '的') + '生魂', ic: 'wl_husk', st: 1, d: (b, u, G) => '剥下 ' + khWlHusks(G, u, b.by) + ' 道，最多 3 道，各待 8 秒。每道把这里受到的诅咒伤害再反馈 ' + stPct(khWlBack(G, G.byId[b.by] || G.player)) + '。' },
 wall: { n: () => stSN('w_wall', '铁壁'), ic: () => stSI('w_wall', 'wall'), good: 1, d: '受到的伤害减半' },
@@ -80611,6 +80777,7 @@ const KH_SU_SAY={
 裂伤:(v,m)=>[v?v+'秒':'没挂',v/m],
 圣火:(v,m)=>[v?v+'秒':'没点',v/m],
 光锤:v=>[v?'已亮':'未亮',v],
+蚀月:(v,m)=>[v?v+'秒':'待吞魂',v/m],
 役兽:(v,m)=>[v?v+'秒':'未下令',v/m]
 };
 const KH_SU_FOUR={
@@ -80631,7 +80798,7 @@ paladin1:{2:s=>[s.lamps,3,'灯盏']},
 paladin2:{1:s=>[s.charged?1:0,1,'光锤'],2:(s,g,u)=>[s.flame?.[u.target]?.n,4,'圣火'],3:(s,g)=>[Math.ceil(s.sun-g.t),6,'烈日']},
 priest0:{2:s=>[s.drops,3,'甘霖'],3:s=>[s.instant?3:s.growth,3,'愈合']},
 priest2:{2:s=>[s.burns,2,'余咒']},
-warlock0:{1:s=>[s.lit,3,'灯火'],3:(s,g,u)=>[khWlHusks(g,g.byId[u.target]||{buffs:[]},u.id),3,'蚀月']},
+warlock0:{1:s=>[s.lit,3,'灯火'],3:(s,g)=>[Math.ceil((s.sore||0)-g.t),8,'蚀月']},
 warlock1:{1:(s,g)=>[Math.ceil(s.rage-g.t),5,'役兽'],2:(s,g,u)=>[(u.wl?.beasts.length||1)-1,2,'唤潮'],3:s=>[s.flame,4,'兽焰']}
 };
 function khSuStates(g,u,readFour=false){
@@ -80717,7 +80884,7 @@ const w=p.wl;if(!w)break;
 if(w.ti===0){
 const h=foe&&hasBuff(foe,'wl_husk',p.id),live=(h?.ends||[]).filter(e=>e>g.t+1e-6);
 return row('生魂',{n:live.length,t:live.length?Math.min(...live)-g.t:0},KH_WL.husk.max,'wl_husk','#c9a6ff',
-'抽魂时满 7 魄剥下一道，待 8 秒，最多三道。每道把目标受到的诅咒伤害再反馈 '+stPct(khWlBack(g,p))+'。圈里走的是最先散的那一道。',{T:KH_WL.husk.dur})
+'抽魂时满 7 魄剥下一道，待 8 秒，最多三道。每道把目标受到的咒伤害再反馈 '+stPct(khWlBack(g,p))+'。'+(khWlLoop(g,p)?'攒齐三道就能吞魂，也能喂给魂魄护体。':'')+'圈里走的是最先散的那一道。',{T:KH_WL.husk.dur})
 }
 const pair=w.beasts.filter(e=>e.left>0);
 return row('异兽',{n:w.beasts.length,t:pair.length?Math.min(...pair.map(e=>e.left)):0},3,'wl_beast','#ffc46b',
@@ -80748,6 +80915,17 @@ add('back','影返歇着','shadow',s.next,5,'刚回去过，这几秒里再影�
 if(p.cls==='paladin'&&p.flags.khBranch===2&&p.flags.t_glow&&rank>=3)
 add('dawn','光明降临',stSI('pl_dawn','dawn'),0,0,'放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。',s.dawn);
 return out
+}
+function khWlCues(g,p){
+if(p!==g.player||p?.wl?.ti!==0||!khWlLoop(g,p))return [];
+const t=g.byId[p.target],b=t?.alive&&t.team!==p.team&&hasBuff(t,'wl_pain',p.id),n=b?.t>0?b.g||0:0,cap=KH_WL.pain.cap;
+const cry=khReady(g,'wl_rot',p),k=cry?.stacks||0,R=KH_WL.ring;
+return [
+{k:'khWl:pain',n:'苦痛',label:'苦痛',value:n+'/'+cap,good:true,core:true,ic:'wl_pain',hue:SK.wl_pain.col,t:n?b.t:0,T:KH_WL.pain.dur,steps:1,fraction:n/cap,st:n,hot:n>=cap,
+d:'苦痛咒每跳一次涨一层，吞魂再加 '+R.push+' 层。涨满 '+cap+' 层点亮「痛极」，按下去一次结清，从头再涨，并送一次夜哭。换目标看新目标身上的。'},
+{k:'khWl:cry',n:'夜哭',label:'夜哭',value:k+'/'+R.store,good:true,core:true,ic:'wl_rot',hue:SK.wl_rot.col,t:k?cry.until-g.t:0,T:R.keep,steps:R.store,fraction:k/R.store,st:k,hot:k>=R.store,
+d:'抽魂时有几率勾出，痛极必送一次，最多存 '+R.store+' 次。亮着的蚀骨咒是一记重击，多得 '+R.cryQi+' 魄。存着走路时用。'}
+]
 }
 function khHuntCues(g,p){
 const f=p?.flags,out=[];
@@ -80887,7 +81065,7 @@ case 'khOr:priestC':return e;
 }
 }
 function khCollectCore(g,p,add){
-const main=khMainStatus(g,p),suits=khCoreSuits(g,p),hunt=khHuntCues(g,p);
+const main=khMainStatus(g,p),suits=khCoreSuits(g,p),hunt=khHuntCues(g,p).concat(khWlCues(g,p));
 const roaming=p.cls==='hunter'&&p.flags.khBranch===3;
 const core=!roaming&&khOrangeCue(g,p,khOrStatus(g,p)),common=!roaming&&khOrangeCue(g,p,khOrStatus(g,p,true));
 if(main)add(main);
@@ -80905,7 +81083,7 @@ for(const e of suits)add(e);
 return main
 }
 const CORE_CELL=58;
-const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:'));
+const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:')||e.k.startsWith('khWl:'));
 function khCoreStates(c,p,list,cx,y,w){
 const fit=Math.min(3,Math.max(1,Math.floor(w/CORE_CELL)));
 const cells=list.filter(khCoreCell).slice(0,fit);
@@ -81077,7 +81255,6 @@ if(e)icons.unshift({...e,good:true,focus:foe.id})
 return up+stRow(c,G,P,icons,x,y-3-ST_SZ.me/2-up,w,'me');
 }
 const khCastFrac=q=>q.chan?1:q.t/q.dur;
-const khWlBack=(G,u)=>khOrFold(G,u,'husk',KH_WL.husk.back+KH_WL.husk.rip*khWlN(u,'wl_rip'));
 function khWlMeter(c,G,P,x,y,w,h,t,ink){
 const max=KH_WL.need,gap=2,one=(w-gap*(max-1))/max,v=Math.max(0,Math.min(max,P.res)),order=P.wl.ti===1;
 const need=order?khWlCost(G,P,'wl_order'):max,hot=v>=need-1e-6&&P.wl.war,pulse=.5+.5*Math.sin(t*7);
@@ -81118,11 +81295,12 @@ c.strokeStyle='#f0dcff';c.lineWidth=2.6;
 for(let i=0;i<2;i++){const a=-t*3.4+i*PI;c.beginPath();c.arc(x,y,r,a,a+.9);c.stroke()}
 c.restore()
 }
-function khWlRing(c,x,y,r,frac,col,late,t){
+function khWlRing(c,x,y,r,frac,col,late,t,thin){
 c.save();
-c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle='rgba(12,8,16,.88)';c.lineWidth=5;c.stroke();
+c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle='rgba(12,8,16,.88)';c.lineWidth=thin?4:5;c.stroke();
+if(thin&&!late)c.globalAlpha=.62;
 c.beginPath();c.arc(x,y,r,-PI/2,-PI/2+TAU*Math.max(.02,Math.min(1,frac)));
-c.strokeStyle=late&&Math.sin(t*13)>0?'#fff0e0':late?'#ff5a48':col;c.lineWidth=3.2;c.stroke();
+c.strokeStyle=late&&Math.sin(t*13)>0?'#fff0e0':late?'#ff5a48':col;c.lineWidth=thin&&!late?2.2:3.2;c.stroke();
 c.restore()
 }
 function khWlTag(c,s,x,y,col,ink,late,hot){
@@ -81133,6 +81311,14 @@ c.lineWidth=1.2;c.strokeStyle=late?'#ff8a70':hot?'#ffd766':col;c.stroke();
 ink(c,s,x,y+3.7,'700 10.5px '+FONTN,late?'#ffe2d6':hot?'#fff0b8':'#fff','center',0);
 c.restore()
 }
+function khWlFlare(c,x,y,r,t,col){
+const k=.5+.5*Math.sin(t*7);
+c.save();c.strokeStyle=col;
+c.globalAlpha=.2+.22*k;c.lineWidth=12+4*k;c.beginPath();c.arc(x,y,r+3,0,TAU);c.stroke();
+c.globalAlpha=1;c.lineWidth=6;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+c.strokeStyle='#fffbe8';c.globalAlpha=.7+.3*k;c.lineWidth=2.2;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+c.restore()
+}
 function khWlGlow(c,x,y,r,t,rgb){
 const k=.5+.5*Math.sin(t*7);
 c.save();
@@ -81140,6 +81326,8 @@ c.beginPath();c.arc(x,y,r+1,0,TAU);c.strokeStyle='rgba('+rgb+','+(.22+.2*k)+')';
 c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle='rgba('+rgb+','+(.75+.25*k)+')';c.lineWidth=2.6;c.stroke();
 c.restore()
 }
+const WL_TOP=[];
+function khWlTop(c){for(const a of WL_TOP)khWlTag(c,...a);WL_TOP.length=0}
 function khWlKey(c,G,P,id,x,y,r,t,ready,ink){
 const foe=G.byId[P.target],on=foe?.alive&&foe.team!==P.team?foe:null,R=r+4.2,col=SK[id].col;
 if(WL_CURSE[id]){
@@ -81150,10 +81338,24 @@ if(!on.combat)return;
 c.save();c.setLineDash([3,4.5]);c.beginPath();c.arc(x,y,R,0,TAU);c.strokeStyle=col;c.globalAlpha=.6;c.lineWidth=1.8;c.stroke();c.restore();
 return
 }
+const lit=khReady(G,id,P);
+if(lit){
+khWlFlare(c,x,y,R,t,col);
+WL_TOP.push([WL_LIT[id].n+(lit.stacks>1?'×'+lit.stacks:''),x,y-r-4,col,ink,false,true]);
+return
+}
 const late=b.t<=3;
-khWlRing(c,x,y,R,b.t/WL_CURSE[id].dur,col,late,t);
+khWlRing(c,x,y,R,b.t/WL_CURSE[id].dur,col,late,t,true);
 khWlTag(c,String(Math.ceil(b.t)),x-r*.86,y-r*.7,col,ink,late);
-if(id==='wl_pain'&&b.g>0)khWlTag(c,'+'+5*b.g+'%',x+r*.86,y-r*.72,col,ink,false,b.g>=KH_WL.pain.cap);
+if(id==='wl_pain'&&b.g>0)khWlTag(c,'+'+Math.round(KH_WL.pain.grow*100*b.g)+'%',x+r*.86,y-r*.72,col,ink,false,b.g>=KH_WL.pain.cap);
+return
+}
+if(id==='wl_plague'){
+if(ready&&on?.combat&&(khWlCarry(G,P,on)?.length||0)>1){khWlGlow(c,x,y,R,t,'143,220,106');khWlTag(c,'搬咒',x,y-r-3,col,ink)}
+return
+}
+if(id==='wl_shell'){
+if(ready&&khWlFed(G,P))khWlTag(c,'吃魂',x,y-r-3,col,ink);
 return
 }
 if(id==='wl_drain'){
@@ -83726,7 +83928,7 @@ const KH_SKILL_USE = {
 };
 // 出招顺序的一句话。按键写的是推荐位置（1–4 主键，5 天赋键，8 爆发）
 const KH_SKILL_HOW = {
-  warlock: ['小怪一咒就抽魂。首领挂齐 1、2、3 再按 4。群怪先养苦痛，再按 5、8，接着抽魂。',
+  warlock: ['小怪一咒就抽魂。首领挂齐 1、2、3 再按 4，之后哪个亮按哪个，2、3 一起亮先按 2，1 留一次走路时打。换目标按 5 搬咒。',
     '先按 2、3 召副兽，5 突袭，1 攒魄，满了按 4 下令。按 8 之后直接接 4。']
 };
 const khSkillHow = (ch, ti = khSpec(ch)?.ti ?? (ch.cls === 'warlock' ? khWlTi(ch) : -1)) => KH_SKILL_HOW[ch.cls]?.[ti] || '';

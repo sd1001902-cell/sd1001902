@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 折磨三咒成环
+
+新增 `src/combat/warlock-ring.js` 与 `tests/warlock-ring-test.cjs`。`KH_WL.pain` 改为每层 4%、最多 15 层，新增 `KH_WL.ring`。`khWlDo` 多收亮键参数，`khWlSpread` 开头先移咒，套装多一个 `devour` 时刻。`SK` 新增只用于战报的 `wl_cry`、`wl_devour`、`wl_agony`。伤害事件的 `wl` 新增 `lit:` 前缀，跳字用招式色。`khWlBack` 移到内核。
+
 ## 2026-12-31 · 瘟疫蔓延、第三章的怪、滑翔
 
 `khWlSpread` 去掉已交战的限制。`wild.js` 的怪窝不再分主动与不主动，新增 `tests/field-aggro-test.cjs`。`airSound` 改接 `KHS.wind`。`Flight.start` 只认起飞台，新增 `Flight.here`、`closest`、`stands`，蜂崖加一座，`fenglu9` 补 `from`。雪山和云上山街的点地走路并到 `khWalk`，`QL.way` 供它从石缝里找路。

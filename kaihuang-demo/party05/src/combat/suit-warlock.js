@@ -1,6 +1,6 @@
 /* 术士两系的套装。文案在 gear/suits.js，力度走 KH_SUIT_K。
    折磨数剥魂，召唤数号令，都是玩家看得见、能预期的次数，没有随机。追加伤害不回魄，不推进噬魂计数，也不触发生魂反馈。
-   peel(目标) 剥下一道生魂；beat(目标) 抽魂一拍；order(目标,三兽齐) 下令；burst() 开爆发。由 combat/warlock.js 调。 */
+   peel(目标) 剥下一道生魂；devour(目标) 吞魂；beat(目标) 抽魂一拍；order(目标,三兽齐) 下令；burst() 开爆发。由 combat/warlock.js 调。 */
 const KH_V2_WARLOCK=(()=>{
   const up=khSuUp, foe=(g,t)=>khOrFoe(t)&&t.combat?t:null;
   const count=(s,k,n)=>{s[k]=((s[k]||0)+1)%n;return !s[k]};
@@ -33,7 +33,7 @@ const KH_V2_WARLOCK=(()=>{
       if(drain&&a>=2)v*=up(s,1,.12);
       if((id==='wl_pain'||id==='wl_soul')&&b>=2)v*=up(s,2,.15);
       if((cu||drain)&&c>=2)v*=up(s,3,.16);
-      if(cu&&c>=4&&khWlHusks(g,t,u.id)>=3)v*=up(s,3,.12);
+      if(cu&&c>=4&&s.sore>g.t)v*=up(s,3,.12);
       return v;
     }
     const order=id==='wl_order',bolt=id==='wl_bolt',beast=!!o.khBeast;
@@ -47,7 +47,7 @@ const KH_V2_WARLOCK=(()=>{
   function hit(g,u,s,t,d,crit,o,id){
     const [,a,b,c]=s.c;
     if(s.key==='warlock0'){
-      if(a>=4&&WL_CURSE[id]&&s.lit>0&&t.id===u.target){s.lit--;khSuQueue(g,u,t,d*.6,4)}
+      if(a>=4&&WL_CURSE[id]&&o.khPeriodic&&s.lit>0&&t.id===u.target){s.lit--;khSuQueue(g,u,t,d*.6,4)}
       return;
     }
     if(id==='wl_beast'){
@@ -66,6 +66,8 @@ const KH_V2_WARLOCK=(()=>{
     }
     if(c>=6&&count(s,'moons',4))eclipse(g,u,s,t);
   }
+  // 吞魂之后 8 秒，蚀月的加成
+  function devour(g,u,s){if(s.c[3]>=4)s.sore=g.t+8}
   function beat(g,u,s,t){
     if(s.c[2]>=4&&khWlSpreadOf(u,t).length===3)khSuQueue(g,u,t,curse(g,u,t,'wl_soul')*.7,4);
   }
@@ -95,5 +97,5 @@ const KH_V2_WARLOCK=(()=>{
       :n===1?[s.cats,3,'鬼豹']:n===2?[u.wl.beasts.length-1,2,'唤潮']:[s.calls,4,'夜兽'];
     khV2Gauge(u,r[0]||0,r[1],r[2]);
   }
-  return {mul,hit,peel,beat,order,burst,tick};
+  return {mul,hit,peel,devour,beat,order,burst,tick};
 })();

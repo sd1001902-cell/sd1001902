@@ -4,9 +4,6 @@
 // 引导没有终点，进度条一直是满的
 const khCastFrac=q=>q.chan?1:q.t/q.dur;
 
-// 一道生魂反馈多少，离魂和橙装加的都算上
-const khWlBack=(G,u)=>khOrFold(G,u,'husk',KH_WL.husk.back+KH_WL.husk.rip*khWlN(u,'wl_rip'));
-
 /* 七格魄：每格一魄，正在攒的那一格按小数填。能剥魂、能下令时整条亮起来，没开打就只是满着 */
 function khWlMeter(c,G,P,x,y,w,h,t,ink){
   const max=KH_WL.need,gap=2,one=(w-gap*(max-1))/max,v=Math.max(0,Math.min(max,P.res)),order=P.wl.ti===1;
@@ -53,11 +50,12 @@ function khChanRing(c,x,y,r,t){
 }
 
 // 键外一圈剩余时间。快断时变红一闪一闪
-function khWlRing(c,x,y,r,frac,col,late,t){
+function khWlRing(c,x,y,r,frac,col,late,t,thin){
   c.save();
-  c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle='rgba(12,8,16,.88)';c.lineWidth=5;c.stroke();
+  c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle='rgba(12,8,16,.88)';c.lineWidth=thin?4:5;c.stroke();
+  if(thin&&!late)c.globalAlpha=.62;
   c.beginPath();c.arc(x,y,r,-PI/2,-PI/2+TAU*Math.max(.02,Math.min(1,frac)));
-  c.strokeStyle=late&&Math.sin(t*13)>0?'#fff0e0':late?'#ff5a48':col;c.lineWidth=3.2;c.stroke();
+  c.strokeStyle=late&&Math.sin(t*13)>0?'#fff0e0':late?'#ff5a48':col;c.lineWidth=thin&&!late?2.2:3.2;c.stroke();
   c.restore()
 }
 // 键角上的小圆牌：写剩几秒，或者苦痛涨了几成
@@ -69,6 +67,15 @@ function khWlTag(c,s,x,y,col,ink,late,hot){
   ink(c,s,x,y+3.7,'700 10.5px '+FONTN,late?'#ffe2d6':hot?'#fff0b8':'#fff','center',0);
   c.restore()
 }
+/* 三咒成环的亮键：白芯粗圈，外面一层同色光一涨一缩 */
+function khWlFlare(c,x,y,r,t,col){
+  const k=.5+.5*Math.sin(t*7);
+  c.save();c.strokeStyle=col;
+  c.globalAlpha=.2+.22*k;c.lineWidth=12+4*k;c.beginPath();c.arc(x,y,r+3,0,TAU);c.stroke();
+  c.globalAlpha=1;c.lineWidth=6;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+  c.strokeStyle='#fffbe8';c.globalAlpha=.7+.3*k;c.lineWidth=2.2;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+  c.restore()
+}
 function khWlGlow(c,x,y,r,t,rgb){
   const k=.5+.5*Math.sin(t*7);
   c.save();
@@ -76,6 +83,9 @@ function khWlGlow(c,x,y,r,t,rgb){
   c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle='rgba('+rgb+','+(.75+.25*k)+')';c.lineWidth=2.6;c.stroke();
   c.restore()
 }
+// 亮键的名字等所有键画完再写，免得被旁边那个键的光盖住
+const WL_TOP=[];
+function khWlTop(c){for(const a of WL_TOP)khWlTag(c,...a);WL_TOP.length=0}
 /* 一个术士技能键上的附加读数。foe 是自己当前的目标，换目标立刻换成那一个的 */
 function khWlKey(c,G,P,id,x,y,r,t,ready,ink){
   const foe=G.byId[P.target],on=foe?.alive&&foe.team!==P.team?foe:null,R=r+4.2,col=SK[id].col;
@@ -87,10 +97,25 @@ function khWlKey(c,G,P,id,x,y,r,t,ready,ink){
       c.save();c.setLineDash([3,4.5]);c.beginPath();c.arc(x,y,R,0,TAU);c.strokeStyle=col;c.globalAlpha=.6;c.lineWidth=1.8;c.stroke();c.restore();
       return
     }
+    // 亮着：不画倒计时，整圈发光，键顶写这一下叫什么。没亮的那圈细一些、暗一些，两种一眼分得开
+    const lit=khReady(G,id,P);
+    if(lit){
+      khWlFlare(c,x,y,R,t,col);
+      WL_TOP.push([WL_LIT[id].n+(lit.stacks>1?'×'+lit.stacks:''),x,y-r-4,col,ink,false,true]);
+      return
+    }
     const late=b.t<=3;
-    khWlRing(c,x,y,R,b.t/WL_CURSE[id].dur,col,late,t);
+    khWlRing(c,x,y,R,b.t/WL_CURSE[id].dur,col,late,t,true);
     khWlTag(c,String(Math.ceil(b.t)),x-r*.86,y-r*.7,col,ink,late);
-    if(id==='wl_pain'&&b.g>0)khWlTag(c,'+'+5*b.g+'%',x+r*.86,y-r*.72,col,ink,false,b.g>=KH_WL.pain.cap);
+    if(id==='wl_pain'&&b.g>0)khWlTag(c,'+'+Math.round(KH_WL.pain.grow*100*b.g)+'%',x+r*.86,y-r*.72,col,ink,false,b.g>=KH_WL.pain.cap);
+    return
+  }
+  if(id==='wl_plague'){      // 新目标缺咒、上一个目标的还能搬：提醒按它
+    if(ready&&on?.combat&&(khWlCarry(G,P,on)?.length||0)>1){khWlGlow(c,x,y,R,t,'143,220,106');khWlTag(c,'搬咒',x,y-r-3,col,ink)}
+    return
+  }
+  if(id==='wl_shell'){      // 三道生魂齐着，护体会把它们吃掉
+    if(ready&&khWlFed(G,P))khWlTag(c,'吃魂',x,y-r-3,col,ink);
     return
   }
   if(id==='wl_drain'){

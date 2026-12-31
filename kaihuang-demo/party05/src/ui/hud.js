@@ -566,7 +566,7 @@ function drawHud(c, G) {
     const live=khKeyLive(G,P,shown,G.khProc&&khReady(G,id),swap||back);
     if(activeProc){
       if(live)khProcHalo(c,b,activeProc,t);else khKeyWait(c,b.x,b.y,b.r,activeProc.color,activeProc.left/activeProc.dur);
-      if(activeProc.stacks>1||id==='m_ice')txt(c,'×'+(activeProc.stacks||1),x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
+      if((activeProc.stacks>1||id==='m_ice')&&!P.wl)txt(c,'×'+(activeProc.stacks||1),x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
     }
     if(!dead&&!live&&!activeProc&&(orKeys.hot.has(id)||orKeys.hot.has(shown)))khKeyWait(c,b.x,b.y,b.r,orKeys.hues[id]??orKeys.hues[shown]);
     if(!dead&&live&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
@@ -584,6 +584,7 @@ function drawHud(c, G) {
     }
     if (needIntr && sk.intr && cd <= 0) { const pu = .5 + .5 * Math.sin(t * 12); c.beginPath(); c.arc(x, y, r + 5 + pu * 4, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3; c.stroke(); rr(c,x-16,y+r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,'打断',x,y+r+.4,'700 11px '+FONT,'#ffe093','center',2) }
   }
+  if(P.wl)khWlTop(c);
   { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
   { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
   if(G.kind==='field'||G.kind==='dungeon')khQuickUse.arrow(c,HUD.pot);
@@ -826,7 +827,7 @@ const ST_BUFF = {
   t_sprout: { n: () => stTN('t_sprout', '春芽'), ic: 'bloom', good: 1, d: b => '每秒回约 ' + stR(b.hps) + ' 点血，到时候再冒一口约 ' + stR(b.pop || 0) + ' 点' },
   evade: { n: () => stSN('r_evade', '闪避'), ic: 'evade', good: 1, d: '近身攻击打不中你' },
   wl_rot: { n: (b, u, G) => stWlN(G, b), ic: 'wl_rot', d: '每秒掉血，命中那一下也疼。' },
-  wl_pain: { n: (b, u, G) => stWlN(G, b), ic: 'wl_pain', d: (b, u, G) => '每秒掉血，现在已经涨到 +' + 5 * (b.g || 0) + '%，最多 +50%。断之前续上就不会掉。' },
+  wl_pain: { n: (b, u, G) => stWlN(G, b), ic: 'wl_pain', d: (b, u, G) => '每秒掉血，现在已经涨到 +' + Math.round(KH_WL.pain.grow * 100 * (b.g || 0)) + '%，最多 +' + Math.round(KH_WL.pain.grow * 100 * KH_WL.pain.cap) + '%。断之前续上就不会掉。' },
   wl_soul: { n: (b, u, G) => stWlN(G, b), ic: 'wl_soul', d: (b, u, G) => '每秒掉血，蚀骨、苦痛合计跳 4 次就多跳 1 次。' },
   wl_husk: { n: (b, u, G) => (b.by === G.player.id ? '' : stWho(G, b.by) + '的') + '生魂', ic: 'wl_husk', st: 1, d: (b, u, G) => '剥下 ' + khWlHusks(G, u, b.by) + ' 道，最多 3 道，各待 8 秒。每道把这里受到的诅咒伤害再反馈 ' + stPct(khWlBack(G, G.byId[b.by] || G.player)) + '。' },
   wall: { n: () => stSN('w_wall', '铁壁'), ic: () => stSI('w_wall', 'wall'), good: 1, d: '受到的伤害减半' },

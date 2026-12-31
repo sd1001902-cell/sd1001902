@@ -264,7 +264,7 @@ const KH_POISON_TEXT='#a4ff56';
 // 不是自己亲手打出来的伤害换个颜色：术士的咒和生魂是紫字，术士的异兽和猎人的强化契兽是红橙字，绿字只留给毒伤。字体、字号、合并照旧，暴击只是字更大。
 const KH_NUM_DYE={curse:'#cda2ff',beast:'#ff8f4a'};
 const khNumTint=c=>c==='#8fe581'?KH_NUM_DYE.beast:c;      // 狰啸的招式色是绿的，跳字换成召唤兽的红橙
-const khNumDye=e=>e.khPoisonText||(e.wl?e.wl.startsWith('wl_')?'curse':'beast':false);
+const khNumDye=e=>e.khPoisonText||(e.wl&&!e.wl.startsWith('lit:')?e.wl.startsWith('wl_')?'curse':'beast':false);      // 亮着的咒打出来的算亲手一击，跳字带招式色
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
   // 短时间同类数字合并，毒伤、诅咒、异兽和亲手打的分开，暴击单列，保留第一次的起点和寿命。
   const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
@@ -372,7 +372,7 @@ function drainEvents(G) {
       if (mine && total > 0) {
         // 生魂反馈跟着诅咒同一刻到，并进那一跳里
         khNumber(t,e.crit?'crit':'hit',total,false,e.wl==='wl_husk'?'':khNumTint(e.khTint),P.pow,beats?.get(e),khNumDye(e),compact);
-        if (FX.impact && e.v > 0 && !soft && (!e.wl || e.wl.startsWith('order:'))) khContact(G,t,e);
+        if (FX.impact && e.v > 0 && !soft && (!e.wl || /^(order|lit):/.test(e.wl))) khContact(G,t,e);
       }
       if (soft) break;
       if (t === P) {
@@ -444,7 +444,7 @@ function drainEvents(G) {
         case 'r_evade': sfx('blink', v * .7); ring(u.x, u.y, 30, 12, .3, '192,208,224', 3); break;
       }
     } break;
-    case 'wlPeel': case 'wlSpread': case 'wlSummon': case 'wlGone': case 'wlOrder': case 'wlSlam': khWlCanvas.event(G,e); break;
+    case 'wlPeel': case 'wlReap': case 'wlRip': case 'wlCarry': case 'wlSpread': case 'wlSummon': case 'wlGone': case 'wlOrder': case 'wlSlam': khWlCanvas.event(G,e); break;
     case 'pierce': khPierceTrail(G,e); break;
     case 'chain': {
       // 九婴的九首连啼也叫 chain，只有玩家技能事件携带实际跳跃顺序。
