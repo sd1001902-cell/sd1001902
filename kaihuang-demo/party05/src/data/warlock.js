@@ -5,7 +5,7 @@
 const KH_WL=Object.freeze({
   need:7,                          // 剥一道魂、下一次号令要几魄
   // 折磨：每跳伤害（强度 100%）。首跳与每跳同一个数。一秒一跳，急速越高跳得越快
-  rot:{dmg:79,dur:18}, pain:{dmg:62,dur:15,grow:.04,cap:15}, soul:{dmg:82,dur:12,every:4},
+  rot:{dmg:76,dur:18}, pain:{dmg:60,dur:15,grow:.04,cap:15}, soul:{dmg:79,dur:12,every:4},
   drain:{dmg:165,beat:1,gain:2}, husk:{dur:8,max:3,back:.15,rip:.05/3},
   // 三咒成环（combat/warlock-ring.js）。cry 每拍勾出夜哭的几率，sure 连着几拍没有就必出；pain 是痛极抵几跳；
   // push 吞魂给苦痛加几层；rip 三魂俱裂连跳几次；eat 护体吃魂多挡几成生命；drain、back 是成环以后抽魂一拍和一道生魂的数

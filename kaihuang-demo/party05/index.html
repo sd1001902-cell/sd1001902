@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="45b8bfb4be30">
+<meta name="kh-ver" content="8a21f0c1505e">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2249,7 +2249,7 @@ return 'g_'+key+'_'+t;
 }
 const KH_WL=Object.freeze({
 need:7,
-rot:{dmg:79,dur:18}, pain:{dmg:62,dur:15,grow:.04,cap:15}, soul:{dmg:82,dur:12,every:4},
+rot:{dmg:76,dur:18}, pain:{dmg:60,dur:15,grow:.04,cap:15}, soul:{dmg:79,dur:12,every:4},
 drain:{dmg:165,beat:1,gain:2}, husk:{dur:8,max:3,back:.15,rip:.05/3},
 ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:640,cryQi:1,pain:11,soul:1900,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
 biteQi:.3, sideQi:.05,
@@ -27643,7 +27643,7 @@ hunter:['crit pen mastery haste','mastery crit haste pen','haste vers crit pen']
 rogue:['crit pen haste vers','mastery haste crit vers','haste crit pen mastery'],
 priest:['mastery mana haste crit','haste mastery vers mana','mastery haste crit vers'],
 mage:['crit mastery haste vers','mastery haste crit vers','haste crit mastery vers'],
-warlock:['mastery vers crit haste','mastery haste vers crit']
+warlock:['haste mastery vers crit','mastery haste vers crit']
 };
 const KH_SUIT_PAIR={head:[1,0],shoulder:[1,2],chest:[0,2],hands:[1,3],legs:[0,3],feet:[2,0]};
 const KH_SUIT_VIEWS=new WeakMap();
@@ -27748,7 +27748,7 @@ mage:[
 ['引雷','雷球伤害改为 5.4 倍。甩出后，接下来 2 发炎弹瞬发。'],['龙醒','改为每 5 次放电攒满，雷球伤害改为 6 倍。']]
 ],
 warlock:[
-['忘川骨笛','trinket','mastery vers','吹给过河的人听，听完了，就不肯走。','d8cfc0 3a2c4a f4ecdc c9a6ff',
+['忘川骨笛','trinket','haste mastery','吹给过河的人听，听完了，就不肯走。','d8cfc0 3a2c4a f4ecdc c9a6ff',
 '每剥下一道生魂，万咒噬身的冷却缩短 1 秒。',
 ['听潮','万咒噬身期间，每道生魂的反馈多 5 个百分点。'],['不归','改为缩短 1.5 秒。']],
 ['禹鼎残耳','ring','mastery haste','鼎上铸过百兽。断下来的这一只耳，贴近了还能听见它们喘气。','5c7a5a 24321f d8b26a ffc46b',
