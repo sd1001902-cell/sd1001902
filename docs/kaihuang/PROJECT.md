@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-01 · [`2990b50a`](https://github.com/sd1001902-cell/sd1001902/commit/2990b50afc607f30810dccf5c59668d33d8a34db)。05 入口最近改动 [`2990b50a`](https://github.com/sd1001902-cell/sd1001902/commit/2990b50afc607f30810dccf5c59668d33d8a34db)，文件哈希 `32ee03c978d3ebdea382839d3b2cf1fbf57ef27b`。
+最近游戏提交 2027-01-01 · [`f779b2c4`](https://github.com/sd1001902-cell/sd1001902/commit/f779b2c48fcff8cc89e7d931a9b47956ae2a6f38)。05 入口最近改动 [`f779b2c4`](https://github.com/sd1001902-cell/sd1001902/commit/f779b2c48fcff8cc89e7d931a9b47956ae2a6f38)，文件哈希 `b26e17184fc9e79f083a31c715d7128b112720f9`。
 
 05 源码共 675 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户打狼王几次打不过，看介绍像猜谜。玩法不改，介绍写细。打法页写关键、各职责、打不过先查什么；技能页一个技能一张卡，写谁要动、什么时候来、看到什么、怎么做、做对做错的结果，普通英雄分开。
+本次设计记录 · 用户说「剩下的你再修，修好了也推上去」。蚩尤指南车开到兵器跟前，梼杌普通断链从掉八成降到两成多，九尾狐幻身不替玩家选幻象，王庭满血第一次踩余震留一口气，相柳点领唱不算养头，另改对五处提示。
 <!-- /kh:auto -->
 
 ## 2027-01-01 · 首领九处说的和做的不一样，修好
