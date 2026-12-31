@@ -233,7 +233,7 @@ function ydDrawTiles(c,x,y,X,Y,clip,lights,limit=16){
   // 仅与光场相交的图块增加照明键。使用同一 16 块上限，素材重载与退本仍由 ydTiles 统一回收。
   let mask=0;
   if(lights)for(const q of lights)if(q.x<a+W&&q.X>a&&q.y<b+H&&q.Y>b)mask|=q.bit;
-  const id=mask?base+':'+mask:base;
+  const id=mask?base+':'+mask+(khFloorWash.dim?'d':''):base;
   let tile=ydTiles.get(id);
   if(tile)ydTiles.delete(id);
   else{
@@ -281,6 +281,7 @@ function ydDeck(c,clip,lights){
  }
  let mask=0;
  for(const q of lights)mask|=q.bit;
+ if(khFloorWash.dim)mask=~mask;
  const r=khPilotSheets[0];
  // 先让原路径预热一次。边缘仅使用已经参与该帧绘制的地砖，避免为缓存预读新砖。
  const stable=r.src===ydTiles&&ydTiles.size&&r.sw===sw&&r.sh===sh&&
@@ -324,10 +325,9 @@ function ydGround(c,g,hw,hh){
  // 按震屏后的可见区域取整到原图像素，保留接缝与边缘采样余量。
  if(g.ydRaid&&!bpAngle(g)){
   const clip=[(-X-4)/z,(-Y-4)/z,(LW-X+4)/z,(LH-Y+4)/z];
-  // 首领战的侧光强度随交战状态改变，平台缓存不合入这部分灯光。
-  const fighting=!!g.boss?.combat;
-  ydDeck(c,clip,fighting?[]:khFloorWash.visible(hw,hh));
-  if(fighting)khFloorWash.pack=false
+  // 首领战侧光压暗一档。两档各有自己的地砖键，开战那一刻换一次，之后照样不用逐帧叠光。
+  khFloorWash.dim=!!g.boss?.combat;
+  ydDeck(c,clip,khFloorWash.visible(hw,hh))
  }else{
   ydDeckDrop();
   ydDrawTiles(c,CAM.x-hw-48,(CAM.y-hh)*KY-48,CAM.x+hw+48,(CAM.y+hh)*KY+48)

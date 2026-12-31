@@ -1,8 +1,8 @@
 // 王庭十人团。角色的策略是偏好，击杀与物品归属跟随本周、当前难度。
 // 只保存固定成员键，不把坐标、血量、召唤物或本场生成的单位编号写入存档。
 const NT_COURT_PACES={
-  careful:['谨慎','一次只拉一组，王宫走正门。'],
-  standard:['标准','全队血线和治疗法力充足时可合拉邻近守军，王宫走正门。'],
+  careful:['谨慎','队伍一次只拉一组，王宫走正门。你亲手点的那组随时能开。'],
+  standard:['标准','全队血线和治疗法力充足时可合拉邻近守军，王宫走正门。精英队由你亲手点开。'],
   bold:['激进','可合拉邻近守军，王宫可走侧门。英雄合拉时守军普攻提高10%。']
 };
 function ntCourtPace(value){
@@ -110,13 +110,13 @@ function ntCourtTrack(g,u,event){
   event.courtName=u.name;
   g.courtProgress.pending.push({key,life:u.pk.life,elite:u.courtElite,side:!!u.courtSideKey,event});
 }
-function ntCourtAward(g,ch,s,row){
+function ntCourtAward(g,ch,s,row,wk){
   const e=row.event,result=onKill(ch,e,true);
   e.courtAward=result;
   if(row.side)return;
-  // 六位精英各有一件专属紫装。普通守军共用六人计数，跨次进本连续，掉落不消耗战斗随机数。
+  // 六位精英各有一件专属紫装，每周最多掉其中一件（khGuardLuck）。普通守军共用计数，跨次进本连续，掉落不消耗战斗随机数。
   const common=s.dead.size-s.elite.size-s.side;
-  const item=row.elite||(common>0&&common%6===0?(common/6-1)%NT_COURT_COMMON.length:null);
+  const item=row.elite?(Object.keys(NT_COURT_LOOT)[khGuardLuck(ch,'night',g.heroic,wk)]===row.elite?row.elite:null):common>0&&common%KH_GUARD_BLUE===0?(common/KH_GUARD_BLUE-1)%NT_COURT_COMMON.length:null;
   if(item==null)return;
   const id='nt_guardloot_'+item+(g.heroic?'_hero':''),info={boss:e.mob,source:ITEM[id].source,hold:true};
   if(addItem2(ch,id,info)==='bag'){
@@ -153,7 +153,7 @@ function ntCourtRecord(g){
       if(s.elite.has(row.elite)||!Object.hasOwn(NT_COURT_LOOT,row.elite))continue;
       s.elite.add(row.elite);
     }
-    if(o)ntCourtAward(g,o.ch,s,row);
+    if(o)ntCourtAward(g,o.ch,s,row,o.week.wk);
   }
   s.pending.length=0;
   if(!o||!changed)return;

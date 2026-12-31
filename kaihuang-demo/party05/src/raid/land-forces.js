@@ -95,11 +95,14 @@ function khForceDeploy(g,opts={}){
 }
 // 开战、警戒、鸣哨和伤害使用同一规则。按编队而非队长存活判定，
 // 击倒队长后的剩余护卫仍在战斗中，不能再自动卷进下一组。
-function khForceCanPull(g,e){
+// 上面这条只管自动惊动、溅射和电脑队友。玩家自己选中、自己出手的那一组，什么时候都拉得动（用户 2027-01-01：打着 A 组开不了 B 组）。
+// sure 是技能自己传过去的，比如瘟疫蔓延，不要求先选中。
+const khOwnPull=(g,e,by,sure)=>!!by&&by===g.player&&!by.khBasicAct&&(!!sure||by.target===e.id);
+function khForceCanPull(g,e,own){
   const pk=e.pk;
   if(!g.landForces||!pk?.forceId||e.combat)return true;
   if(g.seal)return g.raidPatrol?.joined===pk;
-  if(g.landPace==='bold')return true;
+  if(own||g.landPace==='bold')return true;
   for(const other of g.landForces.post){
     if(other===pk)continue;
     if(g.landPace!=='careful'&&pk.forceKind!=='elite'&&other.forceKind!=='elite')continue;

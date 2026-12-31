@@ -248,11 +248,18 @@ function ntSpireArena(c,g,a){
   }
   c.restore()
 }
+// 几块场地拼起来有没有把可见区盖满。场地互不重叠，按相交面积相加。盖满了，底下的天幕就不用画（用户 2027-01-01 反馈团本发烫）
+function ntSpireFull(zones,x0,y0,x1,y1){
+  let sum=0;
+  for(const z of zones)sum+=Math.max(0,Math.min(x1,z.x+z.w/2)-Math.max(x0,z.x-z.w/2))*Math.max(0,Math.min(y1,z.y+960)-Math.max(y0,z.y-960));
+  return sum>=(x1-x0)*(y1-y0)-1
+}
 function ntSpireGround(c,g,S,x0,y0,x1,y1){
   const m=g.map,sky=khVistaPic(g,5),zIn=z=>z.x-z.w/2<x1+80&&z.x+z.w/2>x0-80&&z.y+960>y0&&z.y-960<y1+470;
   // 外墙以外、桥下与穹顶外都留出天际。通关后整座王庭出现曙光。
-  c.fillStyle='#151729';c.fillRect(x0-8,y0-8,x1-x0+16,y1-y0+16);
-  if(sky){
+  const seen=m.zones.filter(zIn),full=ntSpireFull(seen.filter(z=>z.id!==17&&z.id!==2),x0,y0,x1,y1);
+  if(!full){c.fillStyle='#151729';c.fillRect(x0-8,y0-8,x1-x0+16,y1-y0+16)}
+  if(sky&&!full){
     const w=Math.max(2150,x1-x0+72),h=Math.max(2200,y1-y0+72);
     const x=CAM.x-w/2,y=CAM.y-h/2;
     ntSpireDraw(c,sky,1,x,y,w,h);
@@ -261,8 +268,9 @@ function ntSpireGround(c,g,S,x0,y0,x1,y1){
     }
     c.fillStyle='#0d102246';c.fillRect(x,y,w,h)
   }
-  const seen=m.zones.filter(zIn);
   for(const z of seen)if(z.id!==17&&z.id!==2){
+    // 镜头整个在这块地砖不透明的中段，底色也省掉
+    if(full&&x0>=z.x-z.w/2+76&&x1<=z.x+z.w/2-76&&ntSpirePanel(g,z))continue;
     c.fillStyle=['','#2c3745','#382c38','#303348','#392935'][z.reg];
     c.fillRect(z.x-z.w/2,z.y-960,z.w,1920)
   }

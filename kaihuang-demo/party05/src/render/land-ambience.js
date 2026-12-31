@@ -12,7 +12,7 @@ function khLandApproach(g,x,y){
 // 取房间边缘和栈桥的真实落点。静态物件退至两翼，中间留给技能、队员和场地交互。
 // 每列为两边的标志、环境运动、漫反射色和高光。演出只读时间和地形，不消费战斗随机数。
 // 标记只在一次地面绘制到同帧环境绘制之间有效。单独的光照键不覆盖普通地砖。
-const khFloorWash={pack:false,gong:false};
+const khFloorWash={pack:false,gong:false,dim:false};
 // 地面、反光和火团共享一次退避。画布不足时直接画原图或渐变，避免每帧重复申请。
 let khLayerRetry=0;
 function khTryLayer(w,h){
@@ -339,7 +339,7 @@ const khLandAmbience=(()=>{
     c.save();
     c.translate((sky?0:z.x)+(l+r)/2,((sky?0:z.y)+(t+b)/2)*KY);
     for(const side of [-1,1]){
-      roomLight(c,z,side,side*Math.min(w*.79,399),h*(side>0?.075:.045),w,h,data[3],data[4],sky)
+      roomLight(c,z,side,side*Math.min(w*.79,399),h*(side>0?.075:.045),w,h,data[3],data[4],sky||khFloorWash.dim)
     }
     c.restore()
   }

@@ -46,9 +46,9 @@ function test(){
         const [a]=find(first),[b]=find(second),p=sim.player;
         put(p,a.x,a.y);engage(sim,a,p);assert(find(first).every(v=>v.combat));
         const elite=first==='elite1'||second==='elite1';
-        put(p,b.x,b.y);p.target=b.id;
+        put(p,b.x,b.y);
         for(const pace of ['careful','standard','bold']){
-          sim.landPace=pace;
+          sim.landPace=pace;p.target=a.id;
           const allowed=pace==='bold'||pace==='standard'&&!elite;
           const hp=b.hp;
           if(!allowed){

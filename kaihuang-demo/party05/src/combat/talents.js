@@ -56,7 +56,7 @@ function t2taunt(G, u, e, t) {
   if(G.tw&&e.team===1&&!e.combat&&(u!==G.player||!G.manual||u.target!==e.id))return;
   // 天倾墟的群嘲和弹射遵守守军接战规则，未接战的邻队不能先吃嘲讽或仇恨。
   if(G.khLand&&e.pk?.land&&!e.combat&&
-     (u!==G.player||u.target!==e.id||!khLandCanEngage(G,e)||!khForceCanPull(G,e)))return;
+     (u!==G.player||u.target!==e.id||!khLandCanEngage(G,e)||!khForceCanPull(G,e,khOwnPull(G,e,u))))return;
   if (!e.threat) return; addBuff(e, 'taunt', t, { by: u.id }); let mx = 0; for (const k in e.threat) if (e.threat[k] > mx) mx = e.threat[k]; e.threat[u.id] = mx * 1.2 + 400; e.target = u.id; engage(G, e, u) }
 function t2behind(G, u, tg) {      // 闪到目标背后（不算影步）
   if(G.crown&&G.night?.type==='nt_dragon')return;

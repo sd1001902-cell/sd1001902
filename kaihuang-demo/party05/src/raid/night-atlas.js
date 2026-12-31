@@ -190,6 +190,13 @@ function ntAtlasUp(r,e){
   ntAtlasClose();sfx('click',r.hit==='go'?.7:.6);
 }
 // 地图上的点是分区中心。总览按东西两翼的真实方位连线，缩略图直接投影世界坐标。
+// 地上的指路光带跟着镜头走，每帧都要画，和右上角的小地图分开
+function ntAtlasGuide(c,g){
+  if(HUD.mapBig||g.ntRoute||g.dgId!=='night')return;
+  const z=VIEW.z;
+  c.save();c.textBaseline='middle';c.lineCap=c.lineJoin='round';c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
+  ntCourt.guide(c,g);c.restore();
+}
 function ntAtlasDraw(c,g,m,big){
   const M=g.map,here=ntAtlasHere(g),p=g.player;
   const gold='#f1cd89',aqua='#80e3d3',cream='#f3e8d0',dim='#adb5c3';
@@ -206,11 +213,7 @@ function ntAtlasDraw(c,g,m,big){
     c.fillStyle=fill;c.textAlign=align;c.font='600 '+size+'px '+FONT;c.fillText(s,x,y,limit);
   }
   c.save();c.textBaseline='middle';c.lineCap=c.lineJoin='round';
-  if(!big&&!HUD.mapBig&&!g.ntRoute&&g.dgId==='night'){
-    const z=VIEW.z;
-    c.save();c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
-    ntCourt.guide(c,g);c.restore();
-  }
+  if(!big&&!HUD.miniStill)ntAtlasGuide(c,g);
   if(khAtlasSheet(g)){
     khAtlasPaint(c,g,m,big,here,box,dot,text);
     c.restore();return

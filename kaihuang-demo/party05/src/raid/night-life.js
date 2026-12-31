@@ -114,12 +114,12 @@ function ntLifeWithdraw(g){
     delete groups[id];
   }
 }
-function ntLifeCanEngage(g,e){
+function ntLifeCanEngage(g,e,own){
   if(!g.ntLife||g.state!=='play'||!e.alive||e.reset)return false;
   if(e.combat)return true;
   const watch=g.seal&&g.raidPatrol?.seal===g.seal&&g.raidPatrol.joined===e.pk;
   if(g.seal&&!watch)return false;
-  if(e.courtKey&&!ntCourtReady(g,e))return false;
+  if(e.courtKey&&!ntCourtReady(g,e,own))return false;
   const pk=e.pk,f=ntLifeFlags(g);
   if(!ntRegionOpen(g,pk.reg)||pk.after&&!f[pk.after]||pk.side&&!f[pk.life+'Active'])return false;
   const p=g.player;
@@ -160,7 +160,7 @@ function ntLifeIdle(g,e,dt){
   return true;
 }
 function ntLifeDamage(g,src,e,d,o){
-  if(!ntLifeCanEngage(g,e))return 0;
+  if(!ntLifeCanEngage(g,e,khOwnPull(g,e,src)))return 0;
   if(!e.combat&&(e.pk.side||src!==g.player||src.target!==e.id))return 0;
   if(e.bc?.ab?.eff!=='ntReflect'||g.byId[e.bc.by]?.bc?.ab?.eff!=='ntLife'||src?.team!==0||o.khEcho||d<=0)return d;
   // 反射只在镜匠读条时生效，单个攻击者的持续伤害和多段攻击共用反伤冷却。

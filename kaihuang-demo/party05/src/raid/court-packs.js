@@ -130,13 +130,13 @@ function ntCourtAdvance(g,pk,team){
   // 巡逻队会离岗，按脚下的真实距离警戒；只看领队，队友抄近路不引怪。
   return team.some(e=>e.alive&&!e.reset&&!e.combat&&dist(e,p)<e.aggro&&ntLifeCanEngage(g,e));
 }
-function ntCourtReady(g,e){
+function ntCourtReady(g,e,own){
   if(e.combat)return true;
-  if(e.courtReserve&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
+  if(e.courtReserve&&!own&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
   if(!g.courtMarch||!e.courtKey)return true;
   if(g.rideQuest?.phase==='crypt'&&e.pk.life==='crypt')return false;
   // 标准行军可以合拉常规小队，精英和随从保持独立。激进路线自行承担邻组加入的风险。
-  if(g.courtPace!=='bold'&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
+  if(g.courtPace!=='bold'&&!own&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
       (g.courtPace==='careful'||e.pk.courtKind==='elite'||v.pk.courtKind==='elite')))return false;
   return true;
 }

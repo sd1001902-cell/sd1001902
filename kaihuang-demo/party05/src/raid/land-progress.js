@@ -1,7 +1,7 @@
 // 十人幽都与天倾。按副本、周、难度隔离进度。沿用原有装备、背包、旧藏和英雄词条算法。
 const KH_MARCH_ORDER={
- careful:['谨慎','逐组处理，等后排跟上。'],
- standard:['标准','全队血线和治疗法力充足时，合拉相邻守军。'],
+ careful:['谨慎','队伍逐组处理，等后排跟上。你亲手点的那组随时能开。'],
+ standard:['标准','全队血线和治疗法力充足时，合拉相邻守军。精英队由你亲手点开。'],
  bold:['激进','合拉至多三队。英雄合拉时守军普攻提高10%。稳住双坦可引发守军交火，连续化解三次追招可破势。']
 };
 // 只在英雄激进合拉多队时加重守军普攻。单队、封场援军和首领机制仍用原值。
@@ -15,6 +15,14 @@ function khGuardSwing(g,u){return u.def.dmg*(khMarchRisk(g,u)?1.1:1)}
 function khMarchGuide(id){
   const guard=id==='youdu'?'幽都脱战快行。交火连中两轮，间隔从8秒减至4秒，落空重置。五连可触发狱阵反击。':'';
   return '英雄激进 · '+guard+'双坦血量均高于45%，双治疗和至少9人存活。坦克身边受伤守军遭交火，逐轮增强。追招三连成功使首领易伤30%，从15秒延至最多25秒，失误中断。'
+}
+// 用户 2027-01-01：团本精英怪掉装太多，整本打完能出一件紫装就很不错。
+// 六名具名精英里每周最多一名掉紫装，约三次里有两次。按角色、周、副本、难度定死，退出重进、重置进度都不能重掷，也不用战斗随机数。
+const KH_GUARD_BLUE=20;
+function khGuardLuck(ch,dg,heroic,wk){
+  let h=2166136261;
+  for(const c of [ch.id,dg,heroic?1:0,wk].join('|'))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  return Math.floor(mkRng(h)()*9)
 }
 const KH_MARCH_ITEMS={
  youdu:['镇狱铁符','裂枷链坠','卷风大氅','百相骨雕','照影戒','余烬锁链','鬼门扣','缚魂锦','遗火玉','墨骨坠'],
@@ -75,7 +83,7 @@ function khLandSaveMarch(g){
     }
     if(!b)continue;
     const ch=b.ch,result=e.landAward=onKill(ch,e,true),regular=s.dead.size-s.elite.size;
-    const k=elite?Number(elite)-1:regular&&regular%6===0?6+(regular/6-1)%4:null;
+    const k=elite?(khGuardLuck(ch,g.dgId,g.heroic,b.week.wk)===Number(elite)-1?Number(elite)-1:null):regular&&regular%KH_GUARD_BLUE===0?6+(regular/KH_GUARD_BLUE-1)%4:null;
     if(k===null)continue;
     const item='kh_patrol_'+g.dgId+'_'+k+(g.heroic?'_hero':'');
     if(addItem2(ch,item,{boss:e.mob,source:ITEM[item].source,hold:true})==='bag'){

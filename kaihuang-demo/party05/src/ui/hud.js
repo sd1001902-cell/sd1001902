@@ -363,6 +363,15 @@ function khPilotHudStamp(c,owner,d,x,y,w,h,pic,label,tone,state,paint){
   }
   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,l,t);c.restore()
 }
+// 团本右上角的小地图一秒换八次画面，中间贴同一张：几十笔线和点每帧重画，团本发烫有它一份（用户 2027-01-01）。
+function khRaidMini(c,g,t){
+  const m=HUD.map,d=khPilotHudScale(c,g);
+  if(!d||g.crownTransfer||g.rideDemo)return drawRaidMap(c,g,m,false,t);
+  if(khHasAtlas(g)&&!g.ydRaid)ntAtlasGuide(c,g);
+  khPilotHudStamp(c,'raidMini',d,m.x-5,1,m.w+10,m.y+m.h+(g.ntRoute?28:4),g.dgId,'',g.region?.id||0,Math.floor(NOW*8),q=>{
+    HUD.miniStill=1;try{drawRaidMap(q,g,m,false,t)}finally{HUD.miniStill=0}
+  })
+}
 function khPilotPlate(c,f,role,me,sel,u,bust){
     rr(c, f.x, f.y, f.w, f.h, 3); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#d8b464' : '#3d3832'; c.stroke();
     c.fillStyle = ROLE_COL[role] || '#888'; c.fillRect(f.x + 1, f.y + 2, 2.5, f.h - 4);
@@ -492,7 +501,7 @@ function drawHud(c, G) {
     // 任务指向：目标不在画面里时，在屏幕边上给个箭头
     if (HUD.mark) { const [X, Y] = W2S(HUD.mark[0], HUD.mark[1]); if (X < 30 || X > LW - 30 || Y < 50 || Y > LH - 40) { const a = Math.atan2(Y - LH / 2, X - LW / 2), ex = LW / 2 + Math.cos(a) * Math.min(LW / 2 - 150, 230), ey = LH / 2 - 10 + Math.sin(a) * 105, d = Math.round(len2(HUD.mark[0] - P.x, HUD.mark[1] - P.y) / 30); c.save(); c.translate(ex, ey); c.rotate(a); c.fillStyle = 'rgba(255,215,102,.9)'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(11, 0); c.lineTo(-5, 7); c.lineTo(-1, 0); c.lineTo(-5, -7); c.closePath(); c.fill(); c.stroke(); c.restore(); txt(c, d + ' 米', ex - Math.cos(a) * 20, ey - Math.sin(a) * 20 + 4, '10px ' + FONTN, '#f4e6c0', 'center', 2.6) } }
     khTrackDraw(c,R);
-  } else if (G.big) drawRaidMap(c, G, HUD.map, false, t);      /* 团本大地图：右上角是小地图 */
+  } else if (G.big) khRaidMini(c, G, t);      /* 团本大地图：右上角是小地图 */
   else if (G.five) drawFiveMap(c,G,false);
   else {
     txt(c, G.dg.n + ' · ' + G.stage.n, R - 46, 20, '600 11.5px ' + FONTS, '#e8d8ac', 'right', 3);

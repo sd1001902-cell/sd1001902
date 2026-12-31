@@ -181,9 +181,10 @@ function engage(G, e, p, landCall, directSkill=false) {
   // 封场后只接受预警过的巡逻队和本场随行化蛇留下的蜕，不把旁观小怪带入。
   const slough=G.khLand&&e.pk&&e.sumBy&&G.seal?.escorts?.has(e.sumBy)&&G.byId[e.sumBy]?.pk===e.pk;
   if(G.big&&e.pk&&!e.combat&&!slough&&raidBossBusy(G)&&!(G.seal&&G.raidPatrol?.seal===G.seal&&G.raidPatrol.joined===e.pk))return;
-  if(G.landForces&&!e.combat&&!slough&&!khForceCanPull(G,e))return;
+  const own=khOwnPull(G,e,p,directSkill);
+  if(G.landForces&&!e.combat&&!slough&&!khForceCanPull(G,e,own))return;
   if(G.ydRaid&&ydLockedMob(G,e))return;
-  if(e.pk?.life&&!ntLifeCanEngage(G,e))return;
+  if(e.pk?.life&&!ntLifeCanEngage(G,e,own))return;
   if(G.khLand&&e.pk?.land&&!slough&&!khLandCanEngage(G,e,landCall))return;
   if(G.big&&e.arena&&!e.combat){
     if(!raidCanPull(G,e,p))return;
@@ -212,7 +213,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);            /* 战场：十六个英雄，另算（23_bg.js） */
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if(G.big&&tg.pk&&!tg.combat&&raidBossBusy(G))return 0;
-  if(G.landForces&&tg.team===1&&!tg.combat&&!khForceCanPull(G,tg))return 0;
+  if(G.landForces&&tg.team===1&&!tg.combat&&!khForceCanPull(G,tg,khOwnPull(G,tg,src)))return 0;
   const path=khPathOf(G,src);
   if(path?.id && !o.khSkill && !o.khWeapon){o.khSkill=path.id;o.khBoost=path.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b9c11f05c3ff">
+<meta name="kh-ver" content="bf30b91f8ce0">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4073,9 +4073,10 @@ if(G.pine&&e.pineActor&&!e.mob)return G.pine.fight.duelStart(e.pineActor,p?.pine
 
 const slough=G.khLand&&e.pk&&e.sumBy&&G.seal?.escorts?.has(e.sumBy)&&G.byId[e.sumBy]?.pk===e.pk;
 if(G.big&&e.pk&&!e.combat&&!slough&&raidBossBusy(G)&&!(G.seal&&G.raidPatrol?.seal===G.seal&&G.raidPatrol.joined===e.pk))return;
-if(G.landForces&&!e.combat&&!slough&&!khForceCanPull(G,e))return;
+const own=khOwnPull(G,e,p,directSkill);
+if(G.landForces&&!e.combat&&!slough&&!khForceCanPull(G,e,own))return;
 if(G.ydRaid&&ydLockedMob(G,e))return;
-if(e.pk?.life&&!ntLifeCanEngage(G,e))return;
+if(e.pk?.life&&!ntLifeCanEngage(G,e,own))return;
 if(G.khLand&&e.pk?.land&&!slough&&!khLandCanEngage(G,e,landCall))return;
 if(G.big&&e.arena&&!e.combat){
 if(!raidCanPull(G,e,p))return;
@@ -4116,7 +4117,7 @@ if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);
 if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);
 if (!tg.alive || G.state !== 'play') return 0; o = o || {};
 if(G.big&&tg.pk&&!tg.combat&&raidBossBusy(G))return 0;
-if(G.landForces&&tg.team===1&&!tg.combat&&!khForceCanPull(G,tg))return 0;
+if(G.landForces&&tg.team===1&&!tg.combat&&!khForceCanPull(G,tg,khOwnPull(G,tg,src)))return 0;
 const path=khPathOf(G,src);
 if(path?.id && !o.khSkill && !o.khWeapon){o.khSkill=path.id;o.khBoost=path.a||null}
 if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;
@@ -7268,7 +7269,7 @@ function t2taunt(G, u, e, t) {
 if(!khWaterRules(G).jadeAllowed(G,u,e))return;
 if(G.tw&&e.team===1&&!e.combat&&(u!==G.player||!G.manual||u.target!==e.id))return;
 if(G.khLand&&e.pk?.land&&!e.combat&&
-(u!==G.player||u.target!==e.id||!khLandCanEngage(G,e)||!khForceCanPull(G,e)))return;
+(u!==G.player||u.target!==e.id||!khLandCanEngage(G,e)||!khForceCanPull(G,e,khOwnPull(G,e,u))))return;
 if (!e.threat) return; addBuff(e, 'taunt', t, { by: u.id }); let mx = 0; for (const k in e.threat) if (e.threat[k] > mx) mx = e.threat[k]; e.threat[u.id] = mx * 1.2 + 400; e.target = u.id; engage(G, e, u) }
 function t2behind(G, u, tg) {
 if(!khWaterRules(G).jadeAllowed(G,u,tg)||khWaterRules(G).jadeCovering(G)&&u!==G.player)return;
@@ -9065,7 +9066,7 @@ const all=G.units.filter(e=>e!==t&&khWlFoe(G,u,e)&&dist(e,t)-e.r<=KH_WL.spread.r
 .sort((a,b)=>war(b)-war(a)||dist(a,t)-dist(b,t));
 for(const e of all){
 if(near.length>=KH_WL.spread.max)break;
-if(!war(e)){if(u!==G.player)continue;engage(G,e,u);if(!e.combat)continue}
+if(!war(e)){if(u!==G.player)continue;engage(G,e,u,null,true);if(!e.combat)continue}
 near.push(e)
 }
 for(const e of near)for(const b of src){
@@ -9903,11 +9904,12 @@ army.post.push(pk);
 }
 g.objs.sort((a,b)=>a.o-b.o);
 }
-function khForceCanPull(g,e){
+const khOwnPull=(g,e,by,sure)=>!!by&&by===g.player&&!by.khBasicAct&&(!!sure||by.target===e.id);
+function khForceCanPull(g,e,own){
 const pk=e.pk;
 if(!g.landForces||!pk?.forceId||e.combat)return true;
 if(g.seal)return g.raidPatrol?.joined===pk;
-if(g.landPace==='bold')return true;
+if(own||g.landPace==='bold')return true;
 for(const other of g.landForces.post){
 if(other===pk)continue;
 if(g.landPace!=='careful'&&pk.forceKind!=='elite'&&other.forceKind!=='elite')continue;
@@ -14218,12 +14220,12 @@ for(const e of team)if(e.alive)m7Gone(e);
 delete groups[id];
 }
 }
-function ntLifeCanEngage(g,e){
+function ntLifeCanEngage(g,e,own){
 if(!g.ntLife||g.state!=='play'||!e.alive||e.reset)return false;
 if(e.combat)return true;
 const watch=g.seal&&g.raidPatrol?.seal===g.seal&&g.raidPatrol.joined===e.pk;
 if(g.seal&&!watch)return false;
-if(e.courtKey&&!ntCourtReady(g,e))return false;
+if(e.courtKey&&!ntCourtReady(g,e,own))return false;
 const pk=e.pk,f=ntLifeFlags(g);
 if(!ntRegionOpen(g,pk.reg)||pk.after&&!f[pk.after]||pk.side&&!f[pk.life+'Active'])return false;
 const p=g.player;
@@ -14260,7 +14262,7 @@ else{e.mx=dx/d*.45;e.my=dy/d*.45}
 return true;
 }
 function ntLifeDamage(g,src,e,d,o){
-if(!ntLifeCanEngage(g,e))return 0;
+if(!ntLifeCanEngage(g,e,khOwnPull(g,e,src)))return 0;
 if(!e.combat&&(e.pk.side||src!==g.player||src.target!==e.id))return 0;
 if(e.bc?.ab?.eff!=='ntReflect'||g.byId[e.bc.by]?.bc?.ab?.eff!=='ntLife'||src?.team!==0||o.khEcho||d<=0)return d;
 if(!(src.ntReflectedUntil>g.t)&&src.alive){
@@ -14535,12 +14537,12 @@ const p=g.player;
 if(!ntRegionOpen(g,pk.reg)||g.region.id!==pk.reg||pk.after&&!g.ntLife.flags[pk.after])return false;
 return team.some(e=>e.alive&&!e.reset&&!e.combat&&dist(e,p)<e.aggro&&ntLifeCanEngage(g,e));
 }
-function ntCourtReady(g,e){
+function ntCourtReady(g,e,own){
 if(e.combat)return true;
-if(e.courtReserve&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
+if(e.courtReserve&&!own&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
 if(!g.courtMarch||!e.courtKey)return true;
 if(g.rideQuest?.phase==='crypt'&&e.pk.life==='crypt')return false;
-if(g.courtPace!=='bold'&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
+if(g.courtPace!=='bold'&&!own&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
 (g.courtPace==='careful'||e.pk.courtKind==='elite'||v.pk.courtKind==='elite')))return false;
 return true;
 }
@@ -14997,6 +14999,12 @@ else if(!ntAtlasStart(G,z))return;
 G.ntAtlasTap={x:p.x,y:p.y,until:G.t+.23};
 ntAtlasClose();sfx('click',r.hit==='go'?.7:.6);
 }
+function ntAtlasGuide(c,g){
+if(HUD.mapBig||g.ntRoute||g.dgId!=='night')return;
+const z=VIEW.z;
+c.save();c.textBaseline='middle';c.lineCap=c.lineJoin='round';c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
+ntCourt.guide(c,g);c.restore();
+}
 function ntAtlasDraw(c,g,m,big){
 const M=g.map,here=ntAtlasHere(g),p=g.player;
 const gold='#f1cd89',aqua='#80e3d3',cream='#f3e8d0',dim='#adb5c3';
@@ -15013,11 +15021,7 @@ function text(s,x,y,size,fill,align='center',limit=LW){
 c.fillStyle=fill;c.textAlign=align;c.font='600 '+size+'px '+FONT;c.fillText(s,x,y,limit);
 }
 c.save();c.textBaseline='middle';c.lineCap=c.lineJoin='round';
-if(!big&&!HUD.mapBig&&!g.ntRoute&&g.dgId==='night'){
-const z=VIEW.z;
-c.save();c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
-ntCourt.guide(c,g);c.restore();
-}
+if(!big&&!HUD.miniStill)ntAtlasGuide(c,g);
 if(khAtlasSheet(g)){
 khAtlasPaint(c,g,m,big,here,box,dot,text);
 c.restore();return
@@ -25447,8 +25451,8 @@ return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉�
 return {options,confirm};
 }
 const NT_COURT_PACES={
-careful:['谨慎','一次只拉一组，王宫走正门。'],
-standard:['标准','全队血线和治疗法力充足时可合拉邻近守军，王宫走正门。'],
+careful:['谨慎','队伍一次只拉一组，王宫走正门。你亲手点的那组随时能开。'],
+standard:['标准','全队血线和治疗法力充足时可合拉邻近守军，王宫走正门。精英队由你亲手点开。'],
 bold:['激进','可合拉邻近守军，王宫可走侧门。英雄合拉时守军普攻提高10%。']
 };
 function ntCourtPace(value){
@@ -25550,12 +25554,12 @@ event.courtKey=key;
 event.courtName=u.name;
 g.courtProgress.pending.push({key,life:u.pk.life,elite:u.courtElite,side:!!u.courtSideKey,event});
 }
-function ntCourtAward(g,ch,s,row){
+function ntCourtAward(g,ch,s,row,wk){
 const e=row.event,result=onKill(ch,e,true);
 e.courtAward=result;
 if(row.side)return;
 const common=s.dead.size-s.elite.size-s.side;
-const item=row.elite||(common>0&&common%6===0?(common/6-1)%NT_COURT_COMMON.length:null);
+const item=row.elite?(Object.keys(NT_COURT_LOOT)[khGuardLuck(ch,'night',g.heroic,wk)]===row.elite?row.elite:null):common>0&&common%KH_GUARD_BLUE===0?(common/KH_GUARD_BLUE-1)%NT_COURT_COMMON.length:null;
 if(item==null)return;
 const id='nt_guardloot_'+item+(g.heroic?'_hero':''),info={boss:e.mob,source:ITEM[id].source,hold:true};
 if(addItem2(ch,id,info)==='bag'){
@@ -25591,7 +25595,7 @@ if(row.elite){
 if(s.elite.has(row.elite)||!Object.hasOwn(NT_COURT_LOOT,row.elite))continue;
 s.elite.add(row.elite);
 }
-if(o)ntCourtAward(g,o.ch,s,row);
+if(o)ntCourtAward(g,o.ch,s,row,o.week.wk);
 }
 s.pending.length=0;
 if(!o||!changed)return;
@@ -29143,8 +29147,8 @@ return khPlateBeside({bg:'stage',look:ch===CH?KhPlate.me():'',cap:clsN(ch.cls)+(
 '<div class="khStatLine khStatNote">暴击、急速、精通、全能、回蓝、破甲分别按全身点数换算。基础加成前 10% 多得 30%，接下来的 10% 多得 15%，超出部分照常计算。换装时请看对比差值。</div>')
 }
 const KH_MARCH_ORDER={
-careful:['谨慎','逐组处理，等后排跟上。'],
-standard:['标准','全队血线和治疗法力充足时，合拉相邻守军。'],
+careful:['谨慎','队伍逐组处理，等后排跟上。你亲手点的那组随时能开。'],
+standard:['标准','全队血线和治疗法力充足时，合拉相邻守军。精英队由你亲手点开。'],
 bold:['激进','合拉至多三队。英雄合拉时守军普攻提高10%。稳住双坦可引发守军交火，连续化解三次追招可破势。']
 };
 function khMarchRisk(g,u){
@@ -29157,6 +29161,12 @@ function khGuardSwing(g,u){return u.def.dmg*(khMarchRisk(g,u)?1.1:1)}
 function khMarchGuide(id){
 const guard=id==='youdu'?'幽都脱战快行。交火连中两轮，间隔从8秒减至4秒，落空重置。五连可触发狱阵反击。':'';
 return '英雄激进 · '+guard+'双坦血量均高于45%，双治疗和至少9人存活。坦克身边受伤守军遭交火，逐轮增强。追招三连成功使首领易伤30%，从15秒延至最多25秒，失误中断。'
+}
+const KH_GUARD_BLUE=20;
+function khGuardLuck(ch,dg,heroic,wk){
+let h=2166136261;
+for(const c of [ch.id,dg,heroic?1:0,wk].join('|'))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+return Math.floor(mkRng(h)()*9)
 }
 const KH_MARCH_ITEMS={
 youdu:['镇狱铁符','裂枷链坠','卷风大氅','百相骨雕','照影戒','余烬锁链','鬼门扣','缚魂锦','遗火玉','墨骨坠'],
@@ -29217,7 +29227,7 @@ s.elite.add(elite)
 }
 if(!b)continue;
 const ch=b.ch,result=e.landAward=onKill(ch,e,true),regular=s.dead.size-s.elite.size;
-const k=elite?Number(elite)-1:regular&&regular%6===0?6+(regular/6-1)%4:null;
+const k=elite?(khGuardLuck(ch,g.dgId,g.heroic,b.week.wk)===Number(elite)-1?Number(elite)-1:null):regular&&regular%KH_GUARD_BLUE===0?6+(regular/KH_GUARD_BLUE-1)%4:null;
 if(k===null)continue;
 const item='kh_patrol_'+g.dgId+'_'+k+(g.heroic?'_hero':'');
 if(addItem2(ch,item,{boss:e.mob,source:ITEM[item].source,hold:true})==='bag'){
@@ -52234,18 +52244,29 @@ img.decoding='async';img.onerror=()=>page.retry=NOW+15;img.src=url;
 }
 return page.img.complete&&page.img.naturalWidth?page.img:null
 }
+const khVistaNight=new WeakMap();
+function khVistaDusk(img){
+let cv=khVistaNight.get(img);
+if(!cv){
+cv=mkCv(img.naturalWidth,img.naturalHeight);
+const g=cv.getContext('2d');if(!g)return null;
+g.drawImage(img,0,0);g.fillStyle='rgba(5,14,28,.34)';g.fillRect(0,0,cv.width,cv.height);
+khVistaNight.set(img,cv)
+}
+return cv
+}
 function khVistaDepth(c,g,padX=0,padY=0){
-const img=khVistaPic(g,'void');
-c.fillStyle='#102233';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY);
+const img=khVistaPic(g,'void'),dusk=img&&khVistaDusk(img);
+if(!dusk){c.fillStyle='#102233';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)}
 if(!img)return;
 const k=VIEW.z*.35+.64,w=1240*k,h=img.naturalHeight/img.naturalWidth*w;
 const X=LW/2-CAM.x*k*.37,Y=LH/2-CAM.y*k*KY*.37;
 for(let i=Math.floor((-X-padX)/w);X+i*w<LW+padX;i++)for(let j=Math.floor((-Y-padY)/h);Y+j*h<LH+padY;j++){
 c.save();c.translate(X+(i+(i&1))*w,Y+(j+(j&1))*h);
 c.scale((i&1)?-1:1,(j&1)?-1:1);
-c.drawImage(img,-.5,-.5,w+1,h+1);c.restore();
+c.drawImage(dusk||img,-.5,-.5,w+1,h+1);c.restore();
 }
-c.fillStyle='rgba(5,14,28,.34)';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)
+if(!dusk){c.fillStyle='rgba(5,14,28,.34)';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)}
 }
 function khVistaOutline(c,z,dy=0,inset=0){
 const sx=1-inset/z.box[2],sy=1-inset/z.box[3];
@@ -52544,9 +52565,9 @@ if(tilt){
 hw=Math.max(hw,(LW/2+padX+Math.abs(CAM.sx))/Z);
 hh=Math.max(hh,(LH/2+padY+Math.abs(CAM.sy))/(Z*KY))
 }
-const room=!tilt&&khSampleMode(g)==='gong'&&m.zones[g.boss?.arena?.zone-1];
+const room=!tilt&&g.dgId==='tianqing'&&m.zones.find(z=>z.rim&&z.box&&CAM.x>z.x+z.box[0]&&CAM.x<z.x+z.box[2]&&CAM.y>z.y+z.box[1]&&CAM.y<z.y+z.box[3]);
 let opaque=false,edge=null;
-if(room&&room.id===16&&khCragSource(g,room)){
+if(room&&khCragSource(g,room)){
 const [l,t,r,b]=room.box;
 const ax=CAM.x-room.x,ay=CAM.y-room.y;
 const gapX=Math.min(ax-l,r-ax)-hw-(Math.abs(CAM.sx)+9)/Z;
@@ -52555,13 +52576,13 @@ opaque=gapX>0&&gapY>0&&gapX+gapY>room.cut+8;
 if(!opaque){
 const pad=room.cut*.5+9;
 const [x,y]=W2S(room.x+l+pad,room.y+t+pad),[X,Y]=W2S(room.x+r-pad,room.y+b-pad);
-if(X>x&&Y>y)edge=[x,y,X-x,Y-y]
+const near=(v,f)=>f(v*PXS)/PXS,a=Math.max(0,near(x,Math.ceil)),b1=Math.max(0,near(y,Math.ceil)),A=Math.min(LW,near(X,Math.floor)),B=Math.min(LH,near(Y,Math.floor));
+if(A>a&&B>b1)edge=[[0,0,LW,b1],[0,B,LW,LH-B],[0,b1,a,B-b1],[A,b1,LW-A,B-b1]]
 }
 }
 if(!opaque){
-if(edge){c.save();c.beginPath();c.rect(0,0,LW,LH);c.rect(...edge);c.clip('evenodd')}
-khVistaDepth(c,g,padX,padY);
-if(edge)c.restore()
+if(!edge)khVistaDepth(c,g,padX,padY);
+else for(const q of edge)if(q[2]>0&&q[3]>0){c.save();c.beginPath();c.rect(...q);c.clip();khVistaDepth(c,g,padX,padY);c.restore()}
 }
 const [ox,oy]=W2S(0,0);
 const windowBox=!tilt?[(-ox-4)/Z,(-oy-4)/(Z*KY),(LW-ox+4)/Z,(LH-oy+4)/(Z*KY)]:null;
@@ -52718,7 +52739,7 @@ if(d<range){range=d;best=b}
 }
 return best
 }
-const khFloorWash={pack:false,gong:false};
+const khFloorWash={pack:false,gong:false,dim:false};
 let khLayerRetry=0;
 function khTryLayer(w,h){
 if(NOW<khLayerRetry)return null;
@@ -53036,7 +53057,7 @@ const data=(sky?tianqing:youdu)[i];
 c.save();
 c.translate((sky?0:z.x)+(l+r)/2,((sky?0:z.y)+(t+b)/2)*KY);
 for(const side of [-1,1]){
-roomLight(c,z,side,side*Math.min(w*.79,399),h*(side>0?.075:.045),w,h,data[3],data[4],sky)
+roomLight(c,z,side,side*Math.min(w*.79,399),h*(side>0?.075:.045),w,h,data[3],data[4],sky||khFloorWash.dim)
 }
 c.restore()
 }
@@ -53964,10 +53985,16 @@ c.fillStyle=col;c.fillRect(-3,-3,6,6);c.restore()
 }
 c.restore()
 }
+function ntSpireFull(zones,x0,y0,x1,y1){
+let sum=0;
+for(const z of zones)sum+=Math.max(0,Math.min(x1,z.x+z.w/2)-Math.max(x0,z.x-z.w/2))*Math.max(0,Math.min(y1,z.y+960)-Math.max(y0,z.y-960));
+return sum>=(x1-x0)*(y1-y0)-1
+}
 function ntSpireGround(c,g,S,x0,y0,x1,y1){
 const m=g.map,sky=khVistaPic(g,5),zIn=z=>z.x-z.w/2<x1+80&&z.x+z.w/2>x0-80&&z.y+960>y0&&z.y-960<y1+470;
-c.fillStyle='#151729';c.fillRect(x0-8,y0-8,x1-x0+16,y1-y0+16);
-if(sky){
+const seen=m.zones.filter(zIn),full=ntSpireFull(seen.filter(z=>z.id!==17&&z.id!==2),x0,y0,x1,y1);
+if(!full){c.fillStyle='#151729';c.fillRect(x0-8,y0-8,x1-x0+16,y1-y0+16)}
+if(sky&&!full){
 const w=Math.max(2150,x1-x0+72),h=Math.max(2200,y1-y0+72);
 const x=CAM.x-w/2,y=CAM.y-h/2;
 ntSpireDraw(c,sky,1,x,y,w,h);
@@ -53976,8 +54003,8 @@ c.save();c.globalAlpha=clamp((g.t-g.ntMorning)*.68,0,1);ntSpireDraw(c,sky,3,x,y,
 }
 c.fillStyle='#0d102246';c.fillRect(x,y,w,h)
 }
-const seen=m.zones.filter(zIn);
 for(const z of seen)if(z.id!==17&&z.id!==2){
+if(full&&x0>=z.x-z.w/2+76&&x1<=z.x+z.w/2-76&&ntSpirePanel(g,z))continue;
 c.fillStyle=['','#2c3745','#382c38','#303348','#392935'][z.reg];
 c.fillRect(z.x-z.w/2,z.y-960,z.w,1920)
 }
@@ -55290,11 +55317,26 @@ if(u.mob==='nt_witch')return crownWitchHidden(g,u);
 if(u.pk?.life==='bridge'&&!crownBridgeOpen(g))return true;
 return (u.mob==='nt_dragon'||u.mob==='nt_jaw_scale'||u.mob==='nt_wing_joint'||u.mob==='nt_clutch')&&!!khVistaPic(g,'wyrm');
 }
+function crownGap(g,x0,y0,x1,y1){
+for(const z of g.map.zones){
+const key=z.id!==13&&CROWN_PLATE[z.id];
+if(!key||y0<z.y-960||y1>z.y+960)continue;
+const half=(z.w+(z.id<=4?200:330))*.417,l=Math.max(z.x-half,-7000),r=Math.min(z.x+half,7000);
+if(x0>=r||x1<=l||x0<l&&x1>r||!khVistaPic(g,key))continue;
+return x0<l?[x0,l+1]:[r-1,x1]
+}
+return null
+}
 function crownGround(c,g,S,x0,y0,x1,y1){
 const hiddenSky=x0>=3500&&y1<=-32&&khSampleMode(g)==='dragon'&&
 Math.abs(CAM.x-4940)*.106+32<(x1-x0)*.12&&Math.abs(CAM.y+960)*.15+32<(y1-y0)*.11&&
 KH_VISTA_MATERIALS.night.sky==='maps/3838282610319bb3a8d8.webp'&&khVistaPic(g,'sky');
-if(!hiddenSky)ntSpireGround(c,g,S,x0,y0,x1,y1);
+const gap=hiddenSky?[1,0]:crownGap(g,x0,y0,x1,y1);
+if(!gap)ntSpireGround(c,g,S,x0,y0,x1,y1);
+else if(gap[0]<gap[1]){
+c.save();c.beginPath();c.rect(gap[0],y0-9,gap[1]-gap[0],y1-y0+18);c.clip();
+ntSpireGround(c,g,S,gap[0],y0,gap[1],y1);c.restore()
+}
 if(x1>3400&&y0<0)crownHorizon(c,g,x0,y0,x1,y1);
 for(const z of g.map.zones){
 const key=CROWN_PLATE[z.id];
@@ -55824,6 +55866,9 @@ const im=mkCv(w,h),c=im.getContext('2d');c.translate(w/2,h/2);paint(c);tiles.set
 }
 return tiles.get(key)
 }
+function glint(c,x,y,r,col){
+c.drawImage(tile('星'+col,46,66,q=>spark(q,0,0,32,col)),x-r*.71875,y-r*1.03125,r*1.4375,r*2.0625)
+}
 function feast(c){
 const wood=shade(c,-53,0,53,0,'#21151a','#8b623f','#3f2123','#ba875a','#402223');
 c.fillStyle=wood;c.fillRect(-52,-134,104,296);
@@ -55921,9 +55966,23 @@ if(drop<1)wash(c,0,19,111,'#ffa25443');
 c.restore()
 }
 }
-function glassWay(c,g,z,t){
-c.save();
-const hull=g.map?.arenas?.find(a=>a.boss===z.boss)?.rim?.flat()||[-606,-225,-376,-294,-297,-447,-13,-568,155,-418,447,-421,572,-255,455,-112,639,2,496,162,374,188,328,355,227,511,12,563,-151,385,-369,320,-487,118,-597,-9];
+let bed=null;
+function trace(c,p){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath()}
+function glassBed(c,hull){
+const m=c.getTransform?.();
+if(!m||m.b||m.c||!(m.a>0)||!(m.d>0)||typeof document==='undefined')return null;
+const xs=hull.filter((v,i)=>!(i%2)),ys=hull.filter((v,i)=>i%2),x=Math.min(...xs)-4,y=Math.min(...ys)-4,w=Math.max(...xs)+4-x,h=Math.max(...ys)+4-y;
+let a=Math.ceil(m.a*4)/4,b=Math.ceil(m.d*4)/4;const over=Math.sqrt(w*a*h*b/2200000);if(over>1){a/=over;b/=over}
+if(!bed||bed.a!==a||bed.b!==b||bed.x!==x||bed.w!==w||bed.h!==h||bed.q.isContextLost?.()){
+if(bed)khPilotFree(bed.cv);bed=null;
+const layer=khTryLayer(Math.round(w*a),Math.round(h*b));if(!layer)return null;
+const cv=layer.cv,q=layer.ctx;
+q.scale(cv.width/w,cv.height/h);q.translate(-x,-y);q.lineJoin=c.lineJoin;q.lineCap=c.lineCap;glassTile(q,hull);
+bed={cv,q,a,b,x,y,w,h}
+}
+return bed
+}
+function glassTile(c,hull){
 const tint=shade(c,-444,-419,489,407,'#668ce739','#aad8f465','#687abe3d','#d8d2ff6f','#d3aeff27');
 poly(c,hull,tint,'#a6deff59',4);c.clip();
 const rib=(x,y,a,h)=>{
@@ -55935,9 +55994,16 @@ rib(-791,i*270+574,791,i*270-574)
 }
 for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
 const x=(i+j)*186,y=(j-i)*135;
-poly(c,[x-16,y,x,y-12,x+16,y,x,y+12],'#5d5975bc','#cadbf3b2',2);
-spark(c,x,y,9+3*sin(t*3+i-j),'#d3ffff')
+poly(c,[x-16,y,x,y-12,x+16,y,x,y+12],'#5d5975bc','#cadbf3b2',2)
 }
+}
+function glassWay(c,g,z,t){
+c.save();
+const hull=g.map?.arenas?.find(a=>a.boss===z.boss)?.rim?.flat()||[-606,-225,-376,-294,-297,-447,-13,-568,155,-418,447,-421,572,-255,455,-112,639,2,496,162,374,188,328,355,227,511,12,563,-151,385,-369,320,-487,118,-597,-9];
+const base=glassBed(c,hull);
+if(base){c.drawImage(base.cv,base.x,base.y,base.w,base.h);trace(c,hull);c.clip()}
+else glassTile(c,hull);
+for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)glint(c,(i+j)*186,(j-i)*135,9+3*sin(t*3+i-j),'#d3ffff');
 const drift=t*102%2400-1190;
 for(const a of [0,60,865]){
 const x=drift+a;
@@ -55946,7 +56012,7 @@ poly(c,[x,-590,x+35,-590,x-585,590,x-625,590],'#d9ebff17')
 const u=g.player;
 if(u.alive){
 c.save();c.translate(u.x-z.x,u.y-z.y+3);c.scale(1,-.82/KY);c.globalAlpha*=.27;
-drawHuman(c,0,0,heroLook(u),{s:1.29,a:u.face,walk:u.walk,mv:u.moving,t,noShadow:true});c.restore()
+khHeroStamp(c,0,0,1.29,false,{s:1.29,a:u.face,walk:u.walk,mv:u.moving,t,noShadow:true});c.restore()
 }
 c.restore()
 }
@@ -55955,6 +56021,31 @@ c.beginPath();c.moveTo(-w,0);c.lineTo(-w,-h*.56);
 c.bezierCurveTo(-w,-h*.86,-w*.33,-h*.85,0,-h);
 c.bezierCurveTo(w*.33,-h*.85,w,-h*.86,w,-h*.56);
 c.lineTo(w,0);c.closePath()
+}
+const silverOf=c=>shade(c,-110,-215,102,0,'#3b355c','#bce4fb','#515079','#b9acc9','#605076');
+function mirrorBack(c,open){
+disk(c,0,4,149,14,'#0d12246f');
+frame(c,112,247);
+if(!open){c.fillStyle='#15182d';c.fill()}
+stroke(c,'#151428',22);stroke(c,silverOf(c),14);stroke(c,'#26324f',6);stroke(c,'#c3dff7',2)
+}
+function mirrorTrim(c){
+const silver=silverOf(c);
+for(const d of [-1,1]){
+poly(c,[107*d,4,121*d,-181,134*d,-219,138*d,-132,147*d,6],silver,'#222338',4);
+spark(c,d*130,-169,14,'#affaff');
+line(c,0,5,154*d,5,'#c2ad97',4)
+}
+for(const d of [-1,1]){
+c.save();c.scale(d,1);
+for(let i=0;i<7;i++){
+const q=-7-i*28,x=124+4*cos(i);
+poly(c,[x,q-12,x+4,q-6,x,q,x-5,q-6],'#bdefff','#534568',1.5)
+}
+poly(c,[0,-246,49,-226,29,-259,75,-211,44,-215,21,-228,0,-223],silver,'#29253b',3);
+c.restore()
+}
+spark(c,0,-245,31,'#94f9ff')
 }
 function mirror(c,g,z,b,n,r,t){
 const waiting=!!b&&hidden(g,b),age=n?t-n.t0:waiting?0:9;
@@ -55974,21 +56065,18 @@ const x=k?405*k:X,y=k?-137:Y;
 c.save();c.translate(x,y);c.scale(1,1/KY);
 if(open){c.globalAlpha*=unit(1-age/1.1);c.scale(1+age*.36,1+age*.13)}
 if(k){c.scale(.67,.67);c.rotate(.12*k)}
-const silver=shade(c,-110,-215,102,0,'#3b355c','#bce4fb','#515079','#b9acc9','#605076');
-disk(c,0,4,149,14,'#0d12246f');
-frame(c,112,247);
-if(!open){c.fillStyle='#15182d';c.fill()}
-stroke(c,'#151428',22);stroke(c,silver,14);stroke(c,'#26324f',6);stroke(c,'#c3dff7',2);
+if(open)mirrorBack(c,true);
+else c.drawImage(tile('镜底',480,456,q=>{q.scale(1.5,1.5);q.translate(0,128);mirrorBack(q)}),-160,-280,320,304);
 if(!open){
 c.save();frame(c,104,236);c.clip();
 c.fillStyle=shade(c,-72,-216,58,-9,'#8c8bbf','#31517a','#212747','#5993aa');
 c.fillRect(-110,-242,220,246);
-for(let i=0;i<21;i++)spark(c,84*cos(i*3.7),-30-170*((i*.82+t*.08)%1),i%5+2,'#b9f4ffbe');
+for(let i=0;i<21;i++)glint(c,84*cos(i*3.7),-30-170*((i*.82+t*.08)%1),i%5+2,'#b9f4ffbe');
 if(!k){
 wash(c,0,-100,130,'#8dd8ff87');
 drawDyBoss(c,0,-6,'nt_witch',{actor:b,royal:true,s:.84,t,dir:Math.cos(b.face||0)<0?-1:1})
 }else if(pt.alive&&Math.abs(pt.x-z.x)<690&&!shut){
-c.globalAlpha*=.62;drawHuman(c,-(pt.x-z.x)*.19,Math.min(0,-32+(pt.y-z.y)*.055),heroLook(pt),
+c.globalAlpha*=.62;khHeroStamp(c,-(pt.x-z.x)*.19,Math.min(0,-32+(pt.y-z.y)*.055),2.36,true,
 {s:2.36,a:PI-pt.face,walk:pt.walk,mv:pt.moving,t,noShadow:true})
 }
 let sh=(t*69+k*73+300)%520-280;
@@ -56002,21 +56090,7 @@ poly(c,[dx,dy,dx*.7,dy*.84-14,dx+7,dy-15],'#a5d7fa82','#b4dbec')
 }
 c.globalAlpha*=.52
 }
-for(const d of [-1,1]){
-poly(c,[107*d,4,121*d,-181,134*d,-219,138*d,-132,147*d,6],silver,'#222338',4);
-spark(c,d*130,-169,14,'#affaff');
-line(c,0,5,154*d,5,'#c2ad97',4)
-}
-for(const d of [-1,1]){
-c.save();c.scale(d,1);
-for(let i=0;i<7;i++){
-const q=-7-i*28,x=124+4*cos(i);
-poly(c,[x,q-12,x+4,q-6,x,q,x-5,q-6],'#bdefff','#534568',1.5)
-}
-poly(c,[0,-246,49,-226,29,-259,75,-211,44,-215,21,-228,0,-223],silver,'#29253b',3);
-c.restore()
-}
-spark(c,0,-245,31,'#94f9ff');c.restore()
+c.drawImage(tile('镜饰',480,456,q=>{q.scale(1.5,1.5);q.translate(0,128);mirrorTrim(q)}),-160,-280,320,304);c.restore()
 }
 if(!waiting&&age<1.2)burst(c,X,Y-142,age/1.2,1);
 if(n?.cast?.kind==='mirror'){
@@ -56266,7 +56340,7 @@ c.save();c.translate(x,y);c.scale(VIEW.z,VIEW.z*KY);c.globalAlpha*=.68;
 burst(c,0,-152,(g.t-n.t0)/.79,1.8);c.restore()
 }
 }
-return {draw,front,hidden}
+return {draw,front,hidden,release(){if(bed)khPilotFree(bed.cv);bed=null}}
 })();
 function crownWitchHidden(g,u){return CROWN_PALACE.hidden(g,u)}
 function crownPalace(c,g,z,x0,y0,x1,y1){CROWN_PALACE.draw(c,g,z)}
@@ -60953,7 +61027,7 @@ return true
 }
 return {pulse,back,front,shot,covered,replay,clear,has:kind=>shots.some(q=>q.kind===kind),hasMark:()=>shots.some(q=>KH_OR_DRAW[q.kind][2]),spirit:()=>soul}
 })();
-function fxReset() { khReleaseMateTiles(); khPilotHeroDrop(); khOrCanvas.clear(); khSuCanvas.clear(); khWlCanvas.clear(); VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
+function fxReset() { khReleaseMateTiles(); CROWN_PALACE.release(); khPilotHeroDrop(); khOrCanvas.clear(); khSuCanvas.clear(); khWlCanvas.clear(); VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
 function part(o) { if (FX.parts.length >= (FX.low ? 160 : 420)) return; const p = Object.assign({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, life: .5, r: 3, c: 'white', drag: 0 }, o); p.max = p.life; p.add = !!GLOW[p.c]; FX.parts.push(p) }
 function burst(x, y, z, n, c, sp, r, life, up) { if (FX.low) n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.35 + Math.random() * .65); part({ x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vz: (up || 0) * (.4 + Math.random() * .8), g: up ? 260 : 0, life: life * (.6 + Math.random() * .6), r: r * (.6 + Math.random() * .7), c, drag: 2.2 }) } }
 function ftext(x, y, z, s, col, size, o) {
@@ -61038,6 +61112,26 @@ const KH_POISON_TEXT='#a4ff56';
 const KH_NUM_DYE={curse:'#cda2ff',beast:'#ff8f4a'};
 const khNumTint=c=>c==='#8fe581'?KH_NUM_DYE.beast:c;
 const khNumDye=e=>e.khPoisonText||(e.wl&&!e.wl.startsWith('lit:')?e.wl.startsWith('wl_')?'curse':'beast':false);
+const khNumLow=px=>(G.raid?96:80)+px*.76;
+function khNumRight(y,px){
+const a=y-px*.8,b=y+px*.2,m=HUD.map;let x=LW-SAFE.r-8;
+if(m&&a<m.y+m.h+(G.ks?76:G.tk?62:24))x=Math.min(x,m.x-6);
+if(G.kind==='field')for(const q of HUD.trackBox||[])if(a<q.y1&&b>q.y0)x=Math.min(x,q.x-6);
+if(G.raid&&b>105&&a<139)x=Math.min(x,LW-SAFE.r-92);
+for(const q of HUD.btn||[])if(b>q.y-q.r&&a<q.y+q.r)x=Math.min(x,q.x-q.r-6);
+return x
+}
+function khNumLeft(y,px){
+let x=SAFE.l+8;const n=G.party?.length||0;
+for(let i=0;i<n&&i<HUD.frames.length;i++){const f=HUD.frames[i];if(y-px*.8<f.y+f.h)x=Math.max(x,f.x+f.w+6)}
+return x
+}
+function khNumFit(x,y,h,px,slope){
+const [a,b]=khSamplePoint(x,y,slope),Y=Math.max(b,khNumLow(px)),X=Math.max(Math.min(a,khNumRight(Y,px)-h),khNumLeft(Y,px)+h);
+if(X===a&&Y===b)return [x,y];
+if(!slope)return [X,Y];
+const [dx,dy]=bpTurn(X-LW/2,Y-LH/2,-slope);return [LW/2+dx,LH/2+dy]
+}
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
 const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
 const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base;
@@ -61059,21 +61153,25 @@ const z = u.kind === 'boss' ? utop(u)*.62 : utop(u) + (u.team === 0 ? 9 : 20);
 let dx = (u.team === 0 ? 28 : u.kind === 'boss' ? clamp(khBossWidth(u,Z)*.46,41,142) : 12) * side;
 const label = prefix + Math.round(n), y0 = (u.y*KY - z)*Z;
 const top = (u.y-CAM.y)*KY*Z + LH/2 - z*Z;
-let dy = 0;
+let dy = 0, down = false;
 if (top+z*Z < -20 || Math.abs((u.x-CAM.x)*Z) > LW*.5+80) return;
-if (top < 62) { dx += 32*side; dy = 62-top }
-for (let row = 0; row < 3; row++) {
+const low=khNumLow(size)+40*Z,half=label.length*size*.34,cx=(u.x-CAM.x)*Z+LW/2;
+if(top<low)dy=low-top;
+if(side>0&&cx+dx+half+11*Z>khNumRight(top+dy,size))dx=-dx;
+const from=dy;
+for (let row = 0; row < 6; row++) {
 let busy = false;
 for (const f of a) {
-if (!f.type || f.t > .55) continue;
+if (!f.type || f.t > .74) continue;
 if (Math.abs((f.x+f.vx*f.t-u.x)*Z + f.dx-dx) > (f.s.length*f.size + label.length*size)*.34+6) continue;
 if (Math.abs((f.y*KY-f.z-f.vz*f.t)*Z + f.dy - y0-dy) < (size+f.size)*.55+3) { busy = true; break }
 }
 if (!busy) break;
 const step=Math.max(22,size+3);
-if (top+dy < 62+step) dx += side*(size*label.length*.67+9); else dy -= step;
+if(!down&&top+dy-step<low){down=true;dy=from}
+dy+=down?step:-step;
 }
-ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
+ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:Math.sign(dx)*12, life:.86});
 }
 const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
 function khSwingTime(u,r,at) {
@@ -62039,7 +62137,9 @@ const f=FX.texts[i];
 if(f.showAt>G.t&&G.state==='play')continue;
 f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
 const px=Math.min(f.title?14:36,Math.round(f.size*pop));
-c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';const yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px); if(!(pilot&&f.type&&khPilotNumber(c,f,xx,yy,px))){
+c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';let yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
+if(f.type)[xx,yy]=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
+if(!(pilot&&f.type&&khPilotNumber(c,f,xx,yy,px))){
 c.font='700 '+px+'px '+FONTN;c.strokeText(f.s,xx,yy);c.fillStyle=f.col;c.fillText(f.s,xx,yy)
 }
 }
@@ -62415,7 +62515,7 @@ const {im,mask,g,m}=khSampleTile,now=o.t||0,key=[o.act,o.dir,o.hit>0,o.cue?.k,o.
 if(!g||!m){khPilotHeroDrop();khPilotRetry=NOW+1;if(beast)Ridge.Beast.body(c,X,Y,o,1);else drawHuman(c,X,Y,L,{...o,s});return}
 const T=khSampleTile,fresh=T.L!==L||T.key!==key||T.s!==s||now<T.at||now-T.at>=.03;
 if(fresh){
-Object.assign(T,{L,key,s,at:now});
+Object.assign(T,{L,key,s,at:now,drawn:NOW});
 g.clearRect(0,0,im.width,im.height);
 g.save();
 try{if(beast)Ridge.Beast.body(g,ox*d,oy*d,o,d);else drawHuman(g,ox*d,oy*d,L,{...o,s:s*d})}finally{g.restore()}
@@ -62429,6 +62529,12 @@ tag.tile={im,mask,x:X-ox,y:Y-oy,w,h,alpha:c.globalAlpha,native,left,top};
 if(native){
 c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(im,left,top);c.restore()
 }else c.drawImage(im,X-ox,Y-oy,w,h);
+}
+function khHeroStamp(c,x,y,s,flip,o){
+const T=khSampleTile;
+if(!T||!(NOW-T.drawn<=.25&&NOW>=T.drawn)||T.maskWidth>184)return drawHuman(c,x,y,heroLook(G.player),o);
+const k=s/T.s,w=T.im.width/T.d*k,h=T.im.height/T.d*k;
+c.save();c.translate(x,y);if(flip)c.scale(-1,1);c.drawImage(T.im,-w/2,-119*k,w,h);c.restore()
 }
 function khSampleLift(c,tag,behind){
 if(!tag?.tile)return false;
@@ -79866,6 +79972,14 @@ Object.assign(tile,{pic,label,tone,state,cap:c.lineCap,join:c.lineJoin,fresh:fal
 }
 c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,l,t);c.restore()
 }
+function khRaidMini(c,g,t){
+const m=HUD.map,d=khPilotHudScale(c,g);
+if(!d||g.crownTransfer||g.rideDemo)return drawRaidMap(c,g,m,false,t);
+if(khHasAtlas(g)&&!g.ydRaid)ntAtlasGuide(c,g);
+khPilotHudStamp(c,'raidMini',d,m.x-5,1,m.w+10,m.y+m.h+(g.ntRoute?28:4),g.dgId,'',g.region?.id||0,Math.floor(NOW*8),q=>{
+HUD.miniStill=1;try{drawRaidMap(q,g,m,false,t)}finally{HUD.miniStill=0}
+})
+}
 function khPilotPlate(c,f,role,me,sel,u,bust){
 rr(c, f.x, f.y, f.w, f.h, 3); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#d8b464' : '#3d3832'; c.stroke();
 c.fillStyle = ROLE_COL[role] || '#888'; c.fillRect(f.x + 1, f.y + 2, 2.5, f.h - 4);
@@ -80298,7 +80412,7 @@ if (HUD.mark) { const [X, Y] = W2S(HUD.mark[0], HUD.mark[1]); if (X < 30 || X > 
 khTrackDraw(c,R);
 if(G.pine)G.pine.ui?.guidance(c);
 
-} else if (G.big) drawRaidMap(c, G, HUD.map, false, t);
+} else if (G.big) khRaidMini(c, G, t);
 else if (G.five) drawFiveMap(c,G,false);
 else {
 txt(c, G.dg.n + ' · ' + G.stage.n, R - 46, 20, '600 11.5px ' + FONTS, '#e8d8ac', 'right', 3);
@@ -89640,7 +89754,7 @@ return false;
       return '<div class="ms-mask"><div class="ktFrame ms-story"><header><b>'+DUNGEON[q.id].n+' · 推进策略</b><span>'+
         (q.heroic?'英雄':'普通')+' · 清场 '+(s?.clear?.length||0)+' 组 · 具名精英 '+(s?.elite?.length||0)+'/6</span>'+
         button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
-        '<div class="ktSilk ms-notes"><small>清完一组补 22% 法力。每 6 名普通守军掉一件蓝装，每名具名精英掉专属紫装。背包满时转待领。</small>'+
+        '<div class="ktSilk ms-notes"><small>清完一组补 22% 法力。六名具名精英每周最多出一件专属紫装，也可能不出。每 20 名普通守军掉一件蓝装。背包满时转待领。</small>'+
         (q.heroic?'<small>'+khMarchGuide(q.id)+'</small>':'')+
         '<small>普通与英雄分别记录，每周一重置。进本后可在脱战时切换。</small></div></div></div>';
     }
@@ -100248,8 +100362,8 @@ if(g.seal||g.khRegrouping||raidFighting(g))return toast('战斗或重整中，�
 const back=()=>{if(g===G&&ch===CH)openMenu('set')};
 popup(g.dg.n+' · 推进策略',khPaceCards(KH_MARCH_ORDER,g.landPace)+'<div class="ktSilk pbMarch">'+
 khPaceBar('zone','本周清场 '+s.clear.size+' 组','清一组补 22% 法力')+
-khPaceBar('skull','具名精英 '+s.elite.size+'/6','各掉一件专属紫装',s.elite.size)+
-khPaceBar('five','普通守军 '+(s.dead.size-s.elite.size)%6+'/6','掉蓝装',(s.dead.size-s.elite.size)%6)+
+khPaceBar('skull','具名精英 '+s.elite.size+'/6','每周最多出一件专属紫装',s.elite.size)+
+khPaceBar('five','普通守军 '+(s.dead.size-s.elite.size)%KH_GUARD_BLUE+'/'+KH_GUARD_BLUE,'满了掉一件蓝装',Math.floor((s.dead.size-s.elite.size)%KH_GUARD_BLUE*6/KH_GUARD_BLUE))+
 (g.heroic?'<p>'+khMarchGuide(g.dgId)+'</p>':'')+'</div>',[{t:'返回',fn:back}]);
 khPaceWire(key=>{
 if(g===G&&ch===CH&&SCREEN==='pop'){khMarchSet(ch,g.dgId,key,g);back()}
@@ -100271,8 +100385,8 @@ const count=s.dead.size-s.side-s.elite.size;
 const gate=s.clear.has('portcullis')?'王宫门卫已清。':'当前为王宫'+(g.courtMarch.bold?'侧门':'正门')+'路线，门卫接战后锁定。';
 popup('王庭推进策略',khPaceCards(NT_COURT_PACES,g.courtPace)+'<div class="ktSilk pbMarch">'+
 khPaceBar('zone','本周已清 '+s.clear.size+' 组','清一组主路守军，存活队员回 22% 法力')+
-khPaceBar('skull','具名精英 '+s.elite.size+'/6','每位掉一件专属紫装',s.elite.size)+
-khPaceBar('five','主路普通守军 '+count%6+'/6','每 6 名掉一件蓝装',count%6)+
+khPaceBar('skull','具名精英 '+s.elite.size+'/6','每周最多出一件专属紫装',s.elite.size)+
+khPaceBar('five','主路普通守军 '+count%KH_GUARD_BLUE+'/'+KH_GUARD_BLUE,'满了掉一件蓝装',Math.floor(count%KH_GUARD_BLUE*6/KH_GUARD_BLUE))+
 '<p>'+gate+'</p></div>',[{t:'返回',fn:back}]);
 khPaceWire(key=>{
 if(g===G&&ch===CH&&SCREEN==='pop'){ntCourtSetPace(ch,key,g);back()}
@@ -103655,7 +103769,7 @@ for(let j=top;j<top+rows;j++)for(let i=left;i<left+cols;i++){
 const a=i*w-bleed,b=j*h-bleed,W=w+2*bleed,H=h+2*bleed,base=i+','+j;
 let mask=0;
 if(lights)for(const q of lights)if(q.x<a+W&&q.X>a&&q.y<b+H&&q.Y>b)mask|=q.bit;
-const id=mask?base+':'+mask:base;
+const id=mask?base+':'+mask+(khFloorWash.dim?'d':''):base;
 let tile=ydTiles.get(id);
 if(tile)ydTiles.delete(id);
 else{
@@ -103700,6 +103814,7 @@ ydDeckDrop();return ydDrawTiles(c,...clip,clip,lights)
 }
 let mask=0;
 for(const q of lights)mask|=q.bit;
+if(khFloorWash.dim)mask=~mask;
 const r=khPilotSheets[0];
 const stable=r.src===ydTiles&&ydTiles.size&&r.sw===sw&&r.sh===sh&&
 r.l===l&&r.t===t&&r.R===R&&r.B===B&&r.mask===mask&&
@@ -103741,9 +103856,8 @@ const z=VIEW.z,[X,Y]=W2S(0,0);
 c.save();c.translate(X,Y);c.scale(z,z);
 if(g.ydRaid&&!bpAngle(g)){
 const clip=[(-X-4)/z,(-Y-4)/z,(LW-X+4)/z,(LH-Y+4)/z];
-const fighting=!!g.boss?.combat;
-ydDeck(c,clip,fighting?[]:khFloorWash.visible(hw,hh));
-if(fighting)khFloorWash.pack=false
+khFloorWash.dim=!!g.boss?.combat;
+ydDeck(c,clip,khFloorWash.visible(hw,hh))
 }else{
 ydDeckDrop();
 ydDrawTiles(c,CAM.x-hw-48,(CAM.y-hh)*KY-48,CAM.x+hw+48,(CAM.y+hh)*KY+48)
