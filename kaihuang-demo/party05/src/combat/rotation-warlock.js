@@ -23,6 +23,15 @@ function khWlAI(g,u,tg,foes,still){
     return true;
   }
   const left=id=>hasBuff(t,id,u.id)?.t||0;
+  // 转火：新目标身上还缺两道以上，把上一个目标的咒搬过来。快倒的小怪不值得
+  if((tough||life>4)&&(khWlCarry(g,u,t)?.length||0)>1&&go('wl_plague'))return true;
+  // 三咒成环：两个一起亮先痛极后吞魂，吞魂涨上去的层数才不浪费。夜哭留一次走路时打，满两次、快过期、目标快倒就用掉
+  if(khWlLoop(g,u)){
+    if(khReady(g,'wl_pain',u)&&go('wl_pain'))return true;
+    if(khReady(g,'wl_soul',u)&&go('wl_soul'))return true;
+    const cry=khReady(g,'wl_rot',u);
+    if(cry&&(!free||!tough||cry.stacks>1||cry.until-g.t<3||left('wl_rot')<3)&&go('wl_rot'))return true;
+  }
   const near=foes.filter(e=>e!==t&&khWlFoe(g,u,e)&&e.combat&&dist(e,t)-e.r<=KH_WL.spread.r);
   const bare=near.filter(e=>!(hasBuff(e,'wl_pain',u.id)?.t>4)).length;
   // 快要传染时先把三咒续满，传出去的时间才长。苦痛涨上去的不会掉

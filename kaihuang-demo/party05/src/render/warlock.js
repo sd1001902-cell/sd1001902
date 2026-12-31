@@ -311,6 +311,41 @@ const khWlCanvas=(()=>{
         // 魂从身子里被拽出来，往上一提再归到绕行的位置
         const e=ease(cl(p)),s=(1.5-.6*e)*Z*(f.s||1);
         c.globalAlpha*=1-e*.75;c.translate(X+f.r*22*e*Z,Y-30*e*Z);c.scale(s*(.6+.4*e),s*(1.5-.5*e));c.drawImage(ghost(),-17,-20,34,40)
+      }else if(f.k==='cry'){
+        // 夜哭：一张哭脸从身上冲出来，两圈声浪推开
+        const e=1-(1-p)**3,fade=1-cl((p-.5)/.5),k=(1+.9*e)*Z*f.s;
+        c.translate(X,Y-10*e*Z);c.globalAlpha*=fade;
+        c.strokeStyle='#c9ff8e';for(let j=0;j<2;j++){const r=(16+44*cl(e-j*.22))*Z*f.s;c.lineWidth=(3.4-2*p)*Z;for(const d of [0,Math.PI]){c.beginPath();c.arc(0,0,r,d-.62,d+.62);c.stroke()}}
+        c.scale(k,k);c.drawImage(ghost(),-17,-20,34,40);
+        c.fillStyle='#1d3a10';for(const d of [-1,1]){c.beginPath();c.ellipse(d*4.4,-6,2.4,3.4,0,0,TAU);c.fill()}
+        c.beginPath();c.ellipse(0,3,2.8,2+4*sin(Math.PI*cl(p*1.4)),0,0,TAU);c.fill();
+      }else if(f.k==='agony'){
+        // 痛极：憋满的疼痛从里往外炸开一圈尖刺
+        const e=1-(1-cl(p*1.7))**3,fade=1-cl((p-.4)/.6),n=FX.low?6:10;
+        c.translate(X,Y);c.scale(Z*f.s,Z*f.s);c.globalAlpha*=fade;
+        for(let j=0;j<n;j++){
+          const q=j/n*TAU+.3,L=(30+(j*7%5)*7)*e,i0=8+20*p,w=5.5*(1-p*.6);
+          c.save();c.rotate(q);
+          c.fillStyle='#ff6a34';c.beginPath();c.moveTo(i0,-w);c.lineTo(i0+L,0);c.lineTo(i0,w);c.closePath();c.fill();
+          c.fillStyle='#fff0c8';c.beginPath();c.moveTo(i0,-w*.42);c.lineTo(i0+L*.72,0);c.lineTo(i0,w*.42);c.closePath();c.fill();
+          c.restore()
+        }
+        LIGHTS.push({x:X,y:Y,r:70*f.s*Z,c:'fire',a:.8*fade*f.a});
+      }else if(f.k==='gulp'){
+        // 吞魂：三道魂绕着往里收，撞在一起亮一下
+        const e=ease(cl(p/.55)),out=cl((p-.55)/.45);
+        c.translate(X,Y);
+        if(p<.6)for(let j=0;j<3;j++){
+          const q=j/3*TAU+e*3.6,r=(46*(1-e)+4)*Z*f.s,k=(1.15-.35*e)*Z*f.s;
+          c.save();c.translate(cos(q)*r,sin(q)*r*.72);c.rotate(q+Math.PI/2);c.scale(k,k);c.drawImage(ghost(),-17,-20,34,40);c.restore()
+        }
+        if(out>0){
+          c.globalAlpha*=1-out;const r=(14+46*out)*Z*f.s;
+          c.fillStyle='rgba(214,238,255,.85)';c.beginPath();c.arc(0,0,(20*(1-out)+4)*Z*f.s,0,TAU);c.fill();
+          c.strokeStyle='#8fd0ff';c.lineWidth=(6-4*out)*Z;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();
+          c.strokeStyle='#c9a6ff';c.lineWidth=2.4*Z;c.beginPath();c.arc(0,0,r*.68,0,TAU);c.stroke()
+        }
+        LIGHTS.push({x:X,y:Y,r:76*f.s*Z,c:'ice',a:.7*(1-out)*f.a});
       }else if(f.k==='mark'){
         // 号令的兽首印压在目标头上
         const e=cl(p*5),k=1.5-.5*ease(e);c.globalAlpha*=e*(1-cl((p-.6)/.4));c.translate(X,Y);c.scale(k*Z*1.1,k*Z*1.1);
@@ -368,8 +403,36 @@ const khWlCanvas=(()=>{
         if(own){
           burst(...khFxAnchor(t),e.full?14:9,'violet',120,6,.45,50);ring(t.x,t.y,10,footR(t)+26,.34,'190,150,255',4);
           sfx('blink',.55);sfx('holy',.35);
-          if(e.full&&khWlN(u,'wl_split'))for(const [r,c] of [[20,'165,227,107'],[30,'255,138,92'],[40,'127,196,255']])ring(t.x,t.y,8,footR(t)+r,.42,c,3);
         }
+      } break;
+      // 三咒成环：亮着的键按下去。三种各有一个样子，一眼分得出按中了哪个
+      case 'wlReap':{
+        if(!t||quiet)break;
+        const z=uz(t),s=t.kind==='boss'?1.35:1,R=footR(t);
+        if(e.id==='wl_rot'){
+          add({k:'cry',t:t.id,z,life:.6,a,s});sfx('swing',v*.5);
+          if(own){burst(...khFxAnchor(t),14,'green',150,6,.45,40);ring(t.x,t.y,10,R+24,.3,'165,227,107',4);FX.shake=Math.max(FX.shake,1.8)}
+        }else if(e.id==='wl_pain'){
+          add({k:'agony',t:t.id,z,life:.5,a,s});sfx('fireHit',v);
+          if(own){burst(...khFxAnchor(t),20,'fire',190,7,.5,60);ring(t.x,t.y,12,R+40,.34,'255,138,92',6);FX.shake=Math.max(FX.shake,3)}
+        }else if(e.id==='wl_soul'){
+          add({k:'gulp',t:t.id,z,life:.62,a,s});sfx('blink',v*.6);sfx('smash',v*.6);
+          if(own){burst(...khFxAnchor(t),22,'ice',210,7,.55,60);ring(t.x,t.y,R+58,10,.3,'127,196,255',5);ring(t.x,t.y,12,R+62,.46,'190,150,255',6);FX.shake=Math.max(FX.shake,4)}
+        }else{
+          beam(khFxLink(t),khFxLink(u,true,38),'190,150,255',own?.5:.2);sfx('blink',v*.5);
+          if(own)ring(u.x,u.y,64,16,.4,'190,150,255',5);
+        }
+      } break;
+      case 'wlRip':{
+        if(!t||quiet||!own)break;
+        for(const [r,c] of [[14,'165,227,107'],[24,'255,138,92'],[34,'127,196,255']])ring(t.x,t.y,8,footR(t)+r,.3,c,3);
+        burst(...khFxAnchor(t),FX.low?3:7,'violet',120,5,.35,30);
+      } break;
+      case 'wlCarry':{
+        if(!t||quiet)break;
+        const q=G.byId[e.from];sfx('poison',v*.7);sfx('blink',v*.5);
+        if(q)for(const c of own?['165,227,107','255,138,92','127,196,255']:['143,220,106'])beam(khFxLink(q),khFxLink(t),c,own?.42:.2);
+        if(own){ring(t.x,t.y,46,footR(t),.34,'143,220,106',4);burst(...khFxAnchor(t),10,'green',90,5,.4,30)}
       } break;
       case 'wlSpread':{
         if(!t||quiet)break;

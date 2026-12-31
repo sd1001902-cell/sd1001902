@@ -4,9 +4,6 @@
 // 引导没有终点，进度条一直是满的
 const khCastFrac=q=>q.chan?1:q.t/q.dur;
 
-// 一道生魂反馈多少，离魂和橙装加的都算上
-const khWlBack=(G,u)=>khOrFold(G,u,'husk',KH_WL.husk.back+KH_WL.husk.rip*khWlN(u,'wl_rip'));
-
 /* 七格魄：每格一魄，正在攒的那一格按小数填。能剥魂、能下令时整条亮起来，没开打就只是满着 */
 function khWlMeter(c,G,P,x,y,w,h,t,ink){
   const max=KH_WL.need,gap=2,one=(w-gap*(max-1))/max,v=Math.max(0,Math.min(max,P.res)),order=P.wl.ti===1;
@@ -90,7 +87,15 @@ function khWlKey(c,G,P,id,x,y,r,t,ready,ink){
     const late=b.t<=3;
     khWlRing(c,x,y,R,b.t/WL_CURSE[id].dur,col,late,t);
     khWlTag(c,String(Math.ceil(b.t)),x-r*.86,y-r*.7,col,ink,late);
-    if(id==='wl_pain'&&b.g>0)khWlTag(c,'+'+5*b.g+'%',x+r*.86,y-r*.72,col,ink,false,b.g>=KH_WL.pain.cap);
+    if(id==='wl_pain'&&b.g>0)khWlTag(c,'+'+Math.round(KH_WL.pain.grow*100*b.g)+'%',x+r*.86,y-r*.72,col,ink,false,b.g>=KH_WL.pain.cap);
+    return
+  }
+  if(id==='wl_plague'){      // 新目标缺咒、上一个目标的还能搬：提醒按它
+    if(ready&&on?.combat&&(khWlCarry(G,P,on)?.length||0)>1){khWlGlow(c,x,y,R,t,'143,220,106');khWlTag(c,'搬咒',x,y-r-3,col,ink)}
+    return
+  }
+  if(id==='wl_shell'){      // 三道生魂齐着，护体会把它们吃掉
+    if(ready&&khWlFed(G,P))khWlTag(c,'吃魂',x,y-r-3,col,ink);
     return
   }
   if(id==='wl_drain'){

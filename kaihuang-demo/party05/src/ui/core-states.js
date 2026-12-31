@@ -16,6 +16,7 @@ const KH_SU_SAY={
   裂伤:(v,m)=>[v?v+'秒':'没挂',v/m],
   圣火:(v,m)=>[v?v+'秒':'没点',v/m],
   光锤:v=>[v?'已亮':'未亮',v],
+  蚀月:(v,m)=>[v?v+'秒':'待吞魂',v/m],
   役兽:(v,m)=>[v?v+'秒':'未下令',v/m]
 };
 // 四件资源和六件进度分别读取。穿满六件时四件仍然生效。
@@ -37,7 +38,7 @@ const KH_SU_FOUR={
   paladin2:{1:s=>[s.charged?1:0,1,'光锤'],2:(s,g,u)=>[s.flame?.[u.target]?.n,4,'圣火'],3:(s,g)=>[Math.ceil(s.sun-g.t),6,'烈日']},
   priest0:{2:s=>[s.drops,3,'甘霖'],3:s=>[s.instant?3:s.growth,3,'愈合']},
   priest2:{2:s=>[s.burns,2,'余咒']},
-  warlock0:{1:s=>[s.lit,3,'灯火'],3:(s,g,u)=>[khWlHusks(g,g.byId[u.target]||{buffs:[]},u.id),3,'蚀月']},
+  warlock0:{1:s=>[s.lit,3,'灯火'],3:(s,g)=>[Math.ceil((s.sore||0)-g.t),8,'蚀月']},
   warlock1:{1:(s,g)=>[Math.ceil(s.rage-g.t),5,'役兽'],2:(s,g,u)=>[(u.wl?.beasts.length||1)-1,2,'唤潮'],3:s=>[s.flame,4,'兽焰']}
 };
 // 默认取当前最高件数，指定 readFour 时仅取四件，绝不套用六件触发动画的计时。
@@ -132,7 +133,7 @@ function khMainStatus(g,p){
       if(w.ti===0){
         const h=foe&&hasBuff(foe,'wl_husk',p.id),live=(h?.ends||[]).filter(e=>e>g.t+1e-6);
         return row('生魂',{n:live.length,t:live.length?Math.min(...live)-g.t:0},KH_WL.husk.max,'wl_husk','#c9a6ff',
-          '抽魂时满 7 魄剥下一道，待 8 秒，最多三道。每道把目标受到的诅咒伤害再反馈 '+stPct(khWlBack(g,p))+'。圈里走的是最先散的那一道。',{T:KH_WL.husk.dur})
+          '抽魂时满 7 魄剥下一道，待 8 秒，最多三道。每道把目标受到的咒伤害再反馈 '+stPct(khWlBack(g,p))+'。'+(khWlLoop(g,p)?'攒齐三道就能吞魂，也能喂给魂魄护体。':'')+'圈里走的是最先散的那一道。',{T:KH_WL.husk.dur})
       }
       const pair=w.beasts.filter(e=>e.left>0);
       return row('异兽',{n:w.beasts.length,t:pair.length?Math.min(...pair.map(e=>e.left)):0},3,'wl_beast','#ffc46b',
@@ -166,6 +167,18 @@ function khPathBits(g,p){
   return out
 }
 
+// 折磨成环的另外两样：苦痛涨到第几层、夜哭存了几次。和生魂并排，一眼看得出下一个亮的是谁
+function khWlCues(g,p){
+  if(p!==g.player||p?.wl?.ti!==0||!khWlLoop(g,p))return [];
+  const t=g.byId[p.target],b=t?.alive&&t.team!==p.team&&hasBuff(t,'wl_pain',p.id),n=b?.t>0?b.g||0:0,cap=KH_WL.pain.cap;
+  const cry=khReady(g,'wl_rot',p),k=cry?.stacks||0,R=KH_WL.ring;
+  return [
+    {k:'khWl:pain',n:'苦痛',label:'苦痛',value:n+'/'+cap,good:true,core:true,ic:'wl_pain',hue:SK.wl_pain.col,t:n?b.t:0,T:KH_WL.pain.dur,steps:1,fraction:n/cap,st:n,hot:n>=cap,
+      d:'苦痛咒每跳一次涨一层，吞魂再加 '+R.push+' 层。涨满 '+cap+' 层点亮「痛极」，按下去一次结清，从头再涨，并送一次夜哭。换目标看新目标身上的。'},
+    {k:'khWl:cry',n:'夜哭',label:'夜哭',value:k+'/'+R.store,good:true,core:true,ic:'wl_rot',hue:SK.wl_rot.col,t:k?cry.until-g.t:0,T:R.keep,steps:R.store,fraction:k/R.store,st:k,hot:k>=R.store,
+      d:'抽魂时有几率勾出，痛极必送一次，最多存 '+R.store+' 次。亮着的蚀骨咒是一记重击，多得 '+R.cryQi+' 魄。存着走路时用。'}
+  ]
+}
 // 狩猎本能的强化跟人，蛇瞳跟目标。只读当前一帧，开箭前的毒和箭命中后的强化不可混算。
 function khHuntCues(g,p){
   const f=p?.flags,out=[];
@@ -316,7 +329,7 @@ function khOrangeCue(g,p,e){
   }
 }
 function khCollectCore(g,p,add){
-  const main=khMainStatus(g,p),suits=khCoreSuits(g,p),hunt=khHuntCues(g,p);
+  const main=khMainStatus(g,p),suits=khCoreSuits(g,p),hunt=khHuntCues(g,p).concat(khWlCues(g,p));
   // 游猎的蛇瞳跟随当前目标，折返在速射键显示，不再重复生成两个小图标。
   const roaming=p.cls==='hunter'&&p.flags.khBranch===3;
   const core=!roaming&&khOrangeCue(g,p,khOrStatus(g,p)),common=!roaming&&khOrangeCue(g,p,khOrStatus(g,p,true));
@@ -337,7 +350,7 @@ function khCollectCore(g,p,add){
   return main
 }
 const CORE_CELL=58;
-const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:'));
+const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:')||e.k.startsWith('khWl:'));
 function khCoreStates(c,p,list,cx,y,w){
   // 同一排放不下的有效状态保留原点击详情，交给小图标。没有有效状态不预留高度。
   const fit=Math.min(3,Math.max(1,Math.floor(w/CORE_CELL)));

@@ -38,11 +38,11 @@ function run(){
     const q=scene(0,set(2,6),{},2);khWlPeel(q.g,q.p,q.e);[n]=extra(q,'khsu6',()=>step(q,2));eq(n,0);
     khWlPeel(q.g,q.p,q.e);let d;[n,d]=extra(q,'khsu6',()=>step(q,6.5));eq(n,12,'六秒两个目标');
   }
-  { // T3 折磨：四道一次月蚀，开爆发立刻一次，咒都在；三魂齐每跳更疼
+  { // T3 折磨：四道一次月蚀，开爆发立刻一次，咒都在；吞魂后八秒每跳更疼
     const o=scene(0,set(3,6));cast(o,'wl_rot');cast(o,'wl_pain');cast(o,'wl_soul');
     let [n]=extra(o,'khsu6',()=>{for(let i=0;i<4;i++){khWlPeel(o.g,o.p,o.e);step(o,.05)}});eq(n,1);for(const id of WL_IDS)ok(hasBuff(o.e,id,o.p.id));
     [n]=extra(o,'khsu6',()=>{eq(castSk(o.g,o.p,'wl_frenzy',true),'ok');step(o,.05)});eq(n,1,'爆发立刻月蚀');
-    const w=khSuMul(o.g,o.p,o.e,{khFrom:'wl_rot',khPeriodic:'wl_rot'});hasBuff(o.e,'wl_husk').ends.length=2;
+    khV2Call(o.g,o.p,'devour',o.e);const w=khSuMul(o.g,o.p,o.e,{khFrom:'wl_rot',khPeriodic:'wl_rot'});step(o,8.1);
     near(w/khSuMul(o.g,o.p,o.e,{khFrom:'wl_rot',khPeriodic:'wl_rot'}),1+.12*khSuitK('warlock0',3),1e-9);
   }
   { // 召唤三档

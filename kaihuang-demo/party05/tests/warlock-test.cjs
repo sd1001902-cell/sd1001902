@@ -71,11 +71,11 @@ function run(){
     o=scene(hero(0));[n]=hits(o,'wl_pain',()=>{cast(o,'wl_pain');step(o,15.2)});eq(n,15);
     o=scene(hero(0));[n]=hits(o,'wl_soul',()=>{cast(o,'wl_soul');step(o,12.2)});eq(n,12,'没有前两咒就没有追加');
     o=scene(hero(0));[n]=hits(o,'wl_soul',()=>{cast(o,'wl_soul');cast(o,'wl_pain');step(o,12.2)});eq(n,15,'苦痛 12 跳追加 3 跳');
-    // 成长到五成封顶，断前续上不掉，断了重来
+    // 成长到六成封顶，断前续上不掉，断了重来。手动只挂一道咒，三咒成环不会把它结清
     o=scene(hero(0));cast(o,'wl_pain');const seen=[];
     const was=dealDmg;dealDmg=function(g,s,t,a,q){if(q?.khPeriodic==='wl_pain')seen.push(a);return was.apply(this,arguments)};
-    step(o,14.5);const b=T(o.e,'wl_pain'),acc=b.acc;cast(o,'wl_pain');eq(b.acc,acc,'续咒不推迟下一跳');eq(b.g,10);step(o,2);
-    dealDmg=was;near(seen[1]/seen[0],1.05,1e-9);near(seen[10]/seen[0],1.5,1e-9);near(seen[15]/seen[0],1.5,1e-9);
+    step(o,14.5);const b=T(o.e,'wl_pain'),acc=b.acc;cast(o,'wl_pain');eq(b.acc,acc,'续咒不推迟下一跳');eq(b.g,14);step(o,3);
+    dealDmg=was;near(seen[1]/seen[0],1.04,1e-9);near(seen[10]/seen[0],1.4,1e-9);near(seen[15]/seen[0],1.6,1e-9);near(seen[16]/seen[0],1.6,1e-9);
     step(o,20);ok(!T(o.e,'wl_pain'));cast(o,'wl_pain');eq(T(o.e,'wl_pain').g,0);
   }
   { // 加速：6 秒照样走 6 秒，跳 18 下，咒不提前没
@@ -95,22 +95,19 @@ function run(){
     ok(first>1.5&&first<4,'首道生魂 '+first);eq(max,3);ok(peel>=4);ok(o.p.cast?.chan);
     // 移动断开，不清咒；魄留着
     o.p.mx=1;step(o,.1);o.p.mx=0;ok(!o.p.cast);ok(T(o.e,'wl_rot'));
-    // 反馈：三道 20% × 3，不回魄不递归
+    // 反馈：成环以后一道 5%，离魂再加 5%，三道共三成。不回魄不递归
     const h=T(o.e,'wl_husk',o.p.id);h.ends=[o.g.t+5,o.g.t+5,o.g.t+5];h.t=5;
     const res=o.p.res=0,b=T(o.e,'wl_pain');let d1=0,d2=0;
     const old=dealDmg;dealDmg=function(g,s,t,a,q){const w=s.dmg,r=old.apply(this,arguments);if(q?.khPeriodic==='wl_pain')d1+=s.dmg-w;if(q?.khPeriodic==='wl_husk')d2+=s.dmg-w;return r};
-    khWlBite(o.g,o.p,o.e,b,2);dealDmg=old;near(d2/d1,.6,.02,'三道各 20%');eq(o.p.res,0);
+    khWlBite(o.g,o.p,o.e,b,2);dealDmg=old;near(d2/d1,.3,.02,'三道各 10%');eq(o.p.res,0);
     // 第四道刷新最早的
     h.ends=[o.g.t+1,o.g.t+4,o.g.t+6];khWlPeel(o.g,o.p,o.e);eq(h.ends.length,3);near(Math.min(...h.ends)-o.g.t,4,1e-6);
   }
-  { // 引导中插咒，放完接回；绵延不绝；三魂俱裂
+  { // 引导中插咒，放完接回；绵延不绝。三魂俱裂在 warlock-ring-test
     const o=scene(hero(0));cast(o,'wl_drain');step(o,1.2);cast(o,'wl_rot');ok(!o.p.cast);step(o,1.3);ok(o.p.cast?.chan,'自动接回抽魂');
     eq(castSk(o.g,o.p,'wl_hush',true),'ok');ok(o.p.cast?.chan,'打断不断引导');eq(castSk(o.g,o.p,'wl_shell',true),'ok');near(o.p.shield,o.p.hpMax*.3,1);
     cast(o,'wl_pain');step(o,1.1);cast(o,'wl_soul');step(o,1.1);
     const t0=WL_IDS.reduce((n,id)=>n+T(o.e,id).t,0);step(o,6);const t1=WL_IDS.reduce((n,id)=>n+T(o.e,id).t,0);near(t1-t0,-18+6,3.2,'每 3 秒给最短的续 3 秒');
-    const h=addBuff(o.e,'wl_husk',8,{by:o.p.id,ends:[1,2,3].map(x=>o.g.t+x+4),dur:8});h.t=8;
-    const cnt=T(o.e,'wl_soul').cnt;o.p.res=0;
-    const [n]=hits(o,q=>WL_CURSE[q?.khPeriodic],()=>khWlPeel(o.g,o.p,o.e));eq(n,3);eq(T(o.e,'wl_soul').cnt,cnt);eq(o.p.res,0);
     for(const id of WL_IDS)ok(T(o.e,id),'咒全留着');
   }
   { // 传染：最多 5 个、已交战的先占名额、不缩短也不续时
