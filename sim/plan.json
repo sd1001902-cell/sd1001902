@@ -1,127 +1,467 @@
 {
-"title": "全面测试 wl-suite4,wl-lvl4",
-"shards": 14,
+"title": "全面测试 wl-five4",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"wl-suite4_me": {
+"wl-five4_me": {
 "ref": "65120ba4caed8de2557f3b5190eca39b5530f598"
 },
-"wl-lvl4_me": {
-"ref": "65120ba4caed8de2557f3b5190eca39b5530f598"
+"wl-five4_base": {
+"ref": "72db24a43dcecf90b8146ec59ddd65f8a7d8918c"
 }
 },
 "tasks": [
 {
-"name": "wl-suite4__all",
-"kind": "test",
-"ver": "wl-suite4_me",
-"sec": 11000
-},
-{
-"name": "wl-lvl4__warlock_seal",
+"name": "wl-five4__base_ruins_01",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"5019",
-"seal"
+"ruins",
+"warlock:0",
+"1",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl4__warlock_star",
+"name": "wl-five4__base_ruins_06",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"5019",
-"star"
+"ruins",
+"warlock:0",
+"6",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl4__warlock_seal_b",
+"name": "wl-five4__base_ruins_11",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"seal"
+"ruins",
+"warlock:0",
+"11",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl4__warlock_star_b",
+"name": "wl-five4__me_ruins_01",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"star"
+"ruins",
+"warlock:0",
+"1",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl4__warlock_seal_7331",
+"name": "wl-five4__me_ruins_06",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"seal"
+"ruins",
+"warlock:0",
+"6",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl4__warlock_star_7331",
+"name": "wl-five4__me_ruins_11",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"star"
+"ruins",
+"warlock:0",
+"11",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl4__warlock_seal_9127",
+"name": "wl-five4__base_xiong_01",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"9127",
-"seal"
+"xiong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl4__warlock_star_9127",
+"name": "wl-five4__base_xiong_06",
 "kind": "cmd",
-"ver": "wl-lvl4_me",
-"file": "leveling-sim.cjs",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"9127",
-"star"
+"xiong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
+},
+{
+"name": "wl-five4__base_xiong_11",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_xiong_01",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_xiong_06",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_xiong_11",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_xuangong_01",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_xuangong_06",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_xuangong_11",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_xuangong_01",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_xuangong_06",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_xuangong_11",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_liubo_01",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_liubo_06",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_liubo_11",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_liubo_01",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_liubo_06",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_liubo_11",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_tiangui_01",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_tiangui_06",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__base_tiangui_11",
+"kind": "cmd",
+"ver": "wl-five4_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_tiangui_01",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_tiangui_06",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "wl-five4__me_tiangui_11",
+"kind": "cmd",
+"ver": "wl-five4_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
 }
 ]
 }
