@@ -11,8 +11,8 @@ const WL_LIT={
 };
 const khWlLoop=(G,u)=>u.wl?.ti===0&&WL_IDS.every(id=>u.sk.includes(id))&&!!khPath(G,u);
 const khWlDrainDmg=(G,u)=>(khWlLoop(G,u)?KH_WL.ring.drain:KH_WL.drain.dmg)*(1+skb(u,'wl_drain','dmg'));
-/* 一道生魂反馈多少，离魂和橙装加的都算上 */
-const khWlBack=(G,u)=>khOrFold(G,u,'husk',(khWlLoop(G,u)?KH_WL.ring.back:KH_WL.husk.back)+KH_WL.husk.rip*khWlN(u,'wl_rip'));
+/* 一道生魂反馈多少，离魂加的算上 */
+const khWlBack=(G,u)=>(khWlLoop(G,u)?KH_WL.ring.back:KH_WL.husk.back)+KH_WL.husk.rip*khWlN(u,'wl_rip');
 
 function khWlLight(G,u,id,o){
   const L=WL_LIT[id];return khOffer(G,u,{id,name:L.n,color:SK[id].col,desc:L.d,...o});

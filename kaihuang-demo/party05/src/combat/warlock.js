@@ -76,7 +76,7 @@ function khWlPeel(G,u,t){
   if(full)ends.splice(ends.indexOf(Math.min(...ends)),1);
   ends.push(G.t+D.dur);
   addBuff(t,'wl_husk',D.dur,{by:u.id,ends,n:ends.length,dur:D.dur});
-  khV2Call(G,u,'peel',t);khOrCall(G,u,'peel',t);
+  khV2Call(G,u,'peel',t);
   ev(G,{k:'wlPeel',u:u.id,t:t.id,n:ends.length,full});
 }
 /* 一跳。extra：0 正常，1 噬魂追加，2 三魂俱裂连跳 */
@@ -98,6 +98,7 @@ function khWlBite(G,u,t,b,extra){
     if(G.led)G.led.at(u.id,'wl_husk');
     dealDmg(G,u,t,d*n*khWlBack(G,u),{raw:1,khEcho:1,khExtra:1,nocrit:1,khPeriodic:'wl_husk'});
   }
+  if(extra!==2&&t.alive)khOrCall(G,u,'bite',t);
   if(!extra&&b.id!=='wl_soul'&&t.alive){
     const q=hasBuff(t,'wl_soul',u.id);
     if(q&&q.t>0&&++q.cnt>=KH_WL.soul.every){q.cnt=0;khWlBite(G,u,t,q,1)}

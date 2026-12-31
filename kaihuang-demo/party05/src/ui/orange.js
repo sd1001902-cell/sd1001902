@@ -21,6 +21,7 @@ function khOrFX(g,e){
     if(khFxEnabled()&&!FX.low)burst(e.x,e.y,t?utop(t)*.52:30,2,col,46,2,.28,18);
     return
   }
+  if(e.kind==='flute')HUD.flute={t:NOW,s:e.more>0?'+'+e.more+'秒':e.pts>0?'−'+Math.ceil(e.pts)+'秒':'齐跳'};      // 爆发键上飘一下，见 khBurstDial
   khOrCanvas.pulse(g,e);
   const since=g.t-(KH_OR_SAID[e.kind]??-99);
   if(since>=0&&since<gap)return;

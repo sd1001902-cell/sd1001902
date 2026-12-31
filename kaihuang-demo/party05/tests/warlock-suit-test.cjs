@@ -55,10 +55,20 @@ function run(){
     o.p.cds.wl_king=0;eq(castSk(o.g,o.p,'wl_king',true),'ok');ok(o.p.khSu.night>o.g.t);
   }
   { // 橙装
-    let o=scene(0,null,{khOrange:'warlock0',khOrT:1});eq(castSk(o.g,o.p,'wl_frenzy',true),'ok');const a=o.p.cds.wl_frenzy;khWlPeel(o.g,o.p,o.e);near(a-o.p.cds.wl_frenzy,1,1e-9);eq(o.p.cds.wl_king,o.p.cds.wl_frenzy);
-    o=scene(0,null,{khOrange:'warlock0',khOrT:3});eq(castSk(o.g,o.p,'wl_frenzy',true),'ok');const b=o.p.cds.wl_frenzy;khWlPeel(o.g,o.p,o.e);near(b-o.p.cds.wl_frenzy,1.5,1e-9);near(khOrFold(o.g,o.p,'husk',.2),.25,1e-9);
+    // 忘川骨笛跟着咒跳：只认当前目标，剥魂不再减冷却。二阶三咒齐跳一次，不连锁。三阶开着大招时延长，一次最多两秒
+    const F=KH_WL.flute,open=(tier,hit=true)=>{const o=scene(0,null,{khOrange:'warlock0',khOrT:tier});cast(o,'wl_rot');cast(o,'wl_pain');cast(o,'wl_soul');o.g.rnd=()=>hit?0:.999;return o};
+    const bite=(o,id='wl_rot',t=o.e)=>khWlBite(o.g,o.p,t,hasBuff(t,id,o.p.id),0),jumps=o=>{let n=0;const d=dealDmg;dealDmg=function(g,s,t,v,x={}){if(x.khPeriodic&&x.khPeriodic!=='wl_husk')n++;return d.apply(this,arguments)};return ()=>{dealDmg=d;return n}};
+    let o=open(1);o.p.cds.wl_frenzy=o.p.cds.wl_king=50;khWlPeel(o.g,o.p,o.e);eq(o.p.cds.wl_frenzy,50,'剥魂不减');
+    let n=jumps(o);bite(o);eq(n(),1);near(o.p.cds.wl_frenzy,50-F.cut,1e-9);eq(o.p.cds.wl_king,o.p.cds.wl_frenzy);
+    o.p.cds.wl_frenzy=.7;bite(o);eq(o.p.cds.wl_frenzy,0);const was=o.p.khOr.n;bite(o);eq(o.p.khOr.n,was,'冷却好了一阶不触发');
+    o=open(1,false);o.p.cds.wl_frenzy=50;for(let i=0;i<20;i++)bite(o);eq(o.p.cds.wl_frenzy,50,'没中不减');
+    o=open(3);o.p.cds.wl_frenzy=50;o.p.target=0;bite(o);eq(o.p.cds.wl_frenzy,50,'不是当前目标不算');
+    o=open(2);o.p.cds.wl_frenzy=50;n=jumps(o);bite(o);eq(n(),4,'本来一跳加三咒齐跳');near(o.p.cds.wl_frenzy,48,1e-9);
+    o=open(3);o.g.rnd=()=>.999;eq(castSk(o.g,o.p,'wl_frenzy',true),'ok');const end=o.g.khBurst.until;o.g.rnd=()=>0;
+    bite(o);near(o.g.khBurst.until,end+F.more,1e-9);for(let i=0;i<8;i++)bite(o);near(o.g.khBurst.until,end+F.max,1e-9,'封顶');
+    o=open(2);o.g.rnd=()=>.999;eq(castSk(o.g,o.p,'wl_frenzy',true),'ok');const same=o.g.khBurst.until;o.g.rnd=()=>0;bite(o);eq(o.g.khBurst.until,same,'二阶不延长');
     o=scene(1,null,{khOrange:'warlock1',khOrT:3});o.p.res=7;cast(o,'wl_order');eq(o.p.res,0,'不齐不返');step(o,1.4);cast(o,'wl_zheng');cast(o,'wl_bifang');o.p.res=7;
-    const [n]=extra(o,'khor_warlock_1',()=>{cast(o,'wl_order');near(o.p.res,2,1e-9);step(o,1.4)});eq(n,1);
+    [n]=extra(o,'khor_warlock_1',()=>{cast(o,'wl_order');near(o.p.res,2,1e-9);step(o,1.4)});eq(n,1);
     o=scene(0,null,{khOrCom:'warlock',khOrComT:1});cast(o,'wl_drain');o.p.mx=1;o.p.spd=0;step(o,.1);ok(!o.p.cast,'没开护体走动会断');
     o.p.mx=0;eq(castSk(o.g,o.p,'wl_shell',true),'ok');near(o.p.cds.wl_shell,30,1e-9);cast(o,'wl_drain');o.p.mx=1;step(o,2);ok(o.p.cast?.chan,'护体期间边走边抽');step(o,7);ok(!o.p.cast);
     o=scene(0,null,{khOrCom:'warlock',khOrComT:3});eq(castSk(o.g,o.p,'wl_shell',true),'ok');near(o.p.cds.wl_shell,22,1e-9);

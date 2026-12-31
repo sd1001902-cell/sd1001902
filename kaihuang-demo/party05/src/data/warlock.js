@@ -10,6 +10,8 @@ const KH_WL=Object.freeze({
   // 三咒成环（combat/warlock-ring.js）。cry 每拍勾出夜哭的几率，sure 连着几拍没有就必出；pain 是痛极抵几跳；
   // push 吞魂给苦痛加几层；rip 三魂俱裂连跳几次；eat 护体吃魂多挡几成生命；drain、back 是成环以后抽魂一拍和一道生魂的数
   ring:{cry:.04,cryUp:.02,sure:12,store:2,keep:15,cryDmg:640,cryQi:1,pain:11,soul:1900,push:4,rip:3,recall:10,eat:.2,drain:80,back:.05},
+  // 忘川骨笛：每跳触发几率，减几秒冷却；三阶每次延长几秒，一次爆发最多延长几秒
+  flute:{p:.04,cut:2,more:.5,max:2},
   biteQi:.3, sideQi:.05,          // 当前目标每跳回多少魄、传染出去的每跳回多少
   spread:{r:210,max:5}, fast:3,
   // 召唤：秒是两次攻击的间隔

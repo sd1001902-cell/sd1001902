@@ -1,16 +1,25 @@
-/* 术士的橙装。peel、order、husk、rate 是术士专有的时刻，由 combat/warlock.js 问。 */
-// 忘川骨笛：剥魂缩短爆发冷却。两系爆发共用冷却，一起减
+/* 术士的橙装。bite、order、rate 是术士专有的时刻，由 combat/warlock.js 问。数值在 KH_WL.flute。 */
+// 忘川骨笛（用户 2026-12-31 定）：跟着咒跳，不靠剥魂。只算当前目标身上的咒，传染出去的不算，不然怪一多大招转得太快。
+// 两系爆发共用冷却，一起减。齐跳和三魂俱裂那种连跳不再触发，免得自己喂自己。
 khOrDefine('warlock0',{
-  peel(g,u,s,t){
-    const cut=s.tier>=3?1.5:1;
-    for(const [id] of KH_BURST.warlock)if(u.cds[id]>0)u.cds[id]=Math.max(0,u.cds[id]-cut);
-    s.n++;khOrPulse(g,u,t,'flute',cut);
+  bite(g,u,s,t){
+    const F=KH_WL.flute,wait=u.cds.wl_frenzy>0;
+    if(u.target!==t.id||!wait&&s.tier<2||g.rnd()>=F.p)return;
+    let cut=0,more=0;
+    if(wait){cut=Math.min(F.cut,u.cds.wl_frenzy);for(const [id] of KH_BURST.warlock)if(u.cds[id]>0)u.cds[id]=Math.max(0,u.cds[id]-F.cut)}
+    if(s.tier>=3&&khBurstKey(g,u)==='wl_frenzy'){
+      const a=khBurstState(g,u);
+      if(s.song!==a){s.song=a;s.long=0}
+      more=Math.min(F.more,F.max-s.long);
+      if(more>0){s.long+=more;a.until+=more}
+    }
+    s.n++;khOrPulse(g,u,t,'flute',cut,{more});
+    if(s.tier>=2)for(const b of khWlSpreadOf(u,t))if(t.alive)khWlBite(g,u,t,b,2);
   },
-  husk(g,u,s,x){return s.tier>=2&&khBurstKey(g,u)==='wl_frenzy'?x+.05:x},
   hud(g,u,s){
-    const on=khBurstLeft(g,u);
-    if(on)return {label:'骨笛',value:Math.ceil(on)+'秒',fraction:on/SK.wl_frenzy.dur,steps:1,hue:'#c9a6ff',t:on,tip:'万咒噬身生效中。'+(s.tier>=2?'每道生魂的反馈多 5 个百分点。':'')};
-    return {...khOrIdle(g,u,'wl_frenzy','骨笛','#c9a6ff'),tip:'每剥下一道生魂，万咒噬身的冷却缩短 '+(s.tier>=3?1.5:1)+' 秒。'};
+    const F=KH_WL.flute,on=khBurstLeft(g,u),how='当前目标身上的诅咒每跳一次，有 '+stPct(F.p)+' 几率让万咒噬身的冷却缩短 '+F.cut+' 秒'+(s.tier>=2?'，三种诅咒一起再跳一次':'')+'。';
+    if(on)return {label:'骨笛',value:Math.ceil(on)+'秒',fraction:Math.min(1,on/SK.wl_frenzy.dur),steps:1,hue:'#c9a6ff',t:on,tip:'万咒噬身生效中。'+(s.tier>=3?'这时触发会让它多持续 '+F.more+' 秒，一次最多延长 '+F.max+' 秒。':how)};
+    return {...khOrIdle(g,u,'wl_frenzy','骨笛','#c9a6ff'),tip:how};
   }
 });
 // 禹鼎残耳：三兽齐时下令返魄，下一次号令来得更快

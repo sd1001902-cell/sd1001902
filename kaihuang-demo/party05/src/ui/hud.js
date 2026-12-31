@@ -103,6 +103,12 @@ function khBurstDial(c,g,t,ink=txt,side=0) {
     c.globalAlpha=1;
   }
   ink(c,active?'生效中':cd>0?'冷却':sk.n,x,y+r*.72,'700 10px '+FONT,active?gold:ready?'#fff2ce':'#d3c9b9','center',3);
+  // 忘川骨笛触发：键上飘出这一下减了几秒冷却，或者大招多撑了几秒
+  const f=HUD.flute,age=f?t-f.t:9;
+  if(age>=0&&age<.9&&id==='wl_frenzy'){
+    const k=age/.9;c.globalAlpha=k<.6?1:(1-k)/.4;
+    ink(c,f.s,x,y-r*(.52+.62*Math.min(1,k*1.8)),'800 '+(age<.12?18:15.5)+'px '+FONT,f.s[0]==='+'?'#ffd97a':'#e2ccff','center',3.6)
+  }
   c.restore();
 }
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
