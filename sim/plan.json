@@ -1,19 +1,475 @@
 {
-"title": "全面测试 post-suite11",
-"shards": 8,
+"title": "全面测试 post-plague1,post-suite12",
+"shards": 14,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-suite11_me": {
-"ref": "a20c84af99168f59c0a694ebebf81948920792ac"
+"post-plague1_me": {
+"ref": "cec819f3ddbc977760159e64015ab226d2a41ea0"
+},
+"post-plague1_base": {
+"ref": "6881deb3462eb64ea64eb1bbfc903c0f751de973"
+},
+"post-suite12_me": {
+"ref": "cec819f3ddbc977760159e64015ab226d2a41ea0"
 }
 },
 "tasks": [
 {
-"name": "post-suite11__all",
+"name": "post-plague1__base_ruins_01",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_ruins_06",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_ruins_11",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_ruins_01",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_ruins_06",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_ruins_11",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_xiong_01",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_xiong_06",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_xiong_11",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_xiong_01",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_xiong_06",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_xiong_11",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_xuangong_01",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_xuangong_06",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_xuangong_11",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_xuangong_01",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_xuangong_06",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_xuangong_11",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_liubo_01",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_liubo_06",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_liubo_11",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_liubo_01",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_liubo_06",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_liubo_11",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_tiangui_01",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_tiangui_06",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__base_tiangui_11",
+"kind": "cmd",
+"ver": "post-plague1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_tiangui_01",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_tiangui_06",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-plague1__me_tiangui_11",
+"kind": "cmd",
+"ver": "post-plague1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "post-suite12__all",
 "kind": "test",
-"ver": "post-suite11_me",
+"ver": "post-suite12_me",
 "sec": 11000
 }
 ]
