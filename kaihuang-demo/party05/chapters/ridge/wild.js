@@ -225,10 +225,16 @@ const QWild=(()=>{
       // 自动只挑任务里的怪。别的怪不去惹，打过来的照样还手。
       if(want)for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2;
     }
-    // 照任务自动赶路时不惹路边的怪。正打着别的，旁边的照样会过来，隔两秒半才多来一只。
-    if(!p.alive||g.ridge.road)w.quiet=g.t+1.5;
+    hush(g)
   }
   // 追击、脱战回窝和普通巡游共享地形寻路。直线畅通时不跑路径搜索。
+  // 什么时候旁边的怪先不来：照任务自动赶路；正跟首领打；身上已经缠着三只。打完歇一秒半，好让人走得开。
+  function hush(g){
+    const w=g.ridge.wild,p=g.player;let n=0,boss=false;
+    for(const e of g.units)if(e.team===1&&e.alive&&(e.combat||e.reset)){n++;if(e.elite)boss=true}
+    if(!p.alive||g.ridge.road||boss||n>=3||!n&&w.busy)w.quiet=g.t+1.5;
+    w.busy=n
+  }
   function steer(g,e,goal,pace){
     let next=goal;
     // 在石角刚看得见目标时，仍走完已规划的转角，避免过早切向
@@ -320,5 +326,5 @@ const QWild=(()=>{
     if(!e.stepDelta)return 0;
     return Math.floor(Math.max(0,e.stepDistance-(1-al)*e.stepDelta)*.11*1.6)&3;
   }
-  return {spawn,begin,idle,tick,place,drop,steer,label,gait};
+  return {spawn,begin,idle,tick,hush,place,drop,steer,label,gait};
 })();

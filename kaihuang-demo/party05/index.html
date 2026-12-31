@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b28bf78eb25c">
+<meta name="kh-ver" content="c11225af75c2">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -132903,10 +132903,16 @@ const QWild=(()=>{
       // 自动只挑任务里的怪。别的怪不去惹，打过来的照样还手。
       if(want)for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2;
     }
-    // 照任务自动赶路时不惹路边的怪。正打着别的，旁边的照样会过来，隔两秒半才多来一只。
-    if(!p.alive||g.ridge.road)w.quiet=g.t+1.5;
+    hush(g)
   }
   // 追击、脱战回窝和普通巡游共享地形寻路。直线畅通时不跑路径搜索。
+  // 什么时候旁边的怪先不来：照任务自动赶路；正跟首领打；身上已经缠着三只。打完歇一秒半，好让人走得开。
+  function hush(g){
+    const w=g.ridge.wild,p=g.player;let n=0,boss=false;
+    for(const e of g.units)if(e.team===1&&e.alive&&(e.combat||e.reset)){n++;if(e.elite)boss=true}
+    if(!p.alive||g.ridge.road||boss||n>=3||!n&&w.busy)w.quiet=g.t+1.5;
+    w.busy=n
+  }
   function steer(g,e,goal,pace){
     let next=goal;
     // 在石角刚看得见目标时，仍走完已规划的转角，避免过早切向
@@ -132998,7 +133004,7 @@ const QWild=(()=>{
     if(!e.stepDelta)return 0;
     return Math.floor(Math.max(0,e.stepDistance-(1-al)*e.stepDelta)*.11*1.6)&3;
   }
-  return {spawn,begin,idle,tick,place,drop,steer,label,gait};
+  return {spawn,begin,idle,tick,hush,place,drop,steer,label,gait};
 })();
 
 ;
@@ -135409,6 +135415,13 @@ if(typeof module!=='undefined'&&module.exports)module.exports=QGeo;
 ;
 const QWild=(()=>{const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),visible=(a,b)=>QGeo.clear(a.x,a.y,b.x,b.y),stock=g=>QL.quest.stock(g);
  // 追击、脱战回窝和普通巡游共享地形寻路。直线畅通时不跑路径搜索。
+  // 什么时候旁边的怪先不来：照任务自动赶路；正跟首领打；身上已经缠着三只。打完歇一秒半，好让人走得开。
+  function hush(g){
+    const w=g.ridge.wild,p=g.player;let n=0,boss=false;
+    for(const e of g.units)if(e.team===1&&e.alive&&(e.combat||e.reset)){n++;if(e.elite)boss=true}
+    if(!p.alive||g.ridge.road||boss||n>=3||!n&&w.busy)w.quiet=g.t+1.5;
+    w.busy=n
+  }
   function steer(g,e,goal,pace){
     let next=goal;
     // 在石角刚看得见目标时，仍走完已规划的转角，避免过早切向
@@ -135500,7 +135513,7 @@ const QWild=(()=>{const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),visible=(a,b
     if(!e.stepDelta)return 0;
     return Math.floor(Math.max(0,e.stepDistance-(1-al)*e.stepDelta)*.11*1.6)&3;
   }
-return {idle,tick,steer,label,gait}})();
+return {idle,tick,hush,steer,label,gait}})();
 ;
 function glideWind(len=7.6,rate=24000){
  let seed=432369,lop=0,mid=0,hip=0,z=0;
@@ -136846,7 +136859,7 @@ const QL=(()=>{
       o.ax=p.x;o.ay=p.y;o.r=g.ridge.road||!want.length?0:600;o.mobs=want;
       for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2
     }
-    if(!p.alive||g.ridge.road)w.quiet=g.t+1.5
+    QWild.hush(g)
   }
   function tick(g,dt){
     const p=g.player,q=g.ridge;q.wild||(q.wild={check:0,quiet:g.t+2});

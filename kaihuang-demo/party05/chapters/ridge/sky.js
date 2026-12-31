@@ -123,7 +123,7 @@
       o.ax=p.x;o.ay=p.y;o.r=g.ridge.road||!want.length?0:600;o.mobs=want;
       for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2
     }
-    if(!p.alive||g.ridge.road)w.quiet=g.t+1.5
+    QWild.hush(g)
   }
   function tick(g,dt){
     const p=g.player,q=g.ridge;q.wild||(q.wild={check:0,quiet:g.t+2});

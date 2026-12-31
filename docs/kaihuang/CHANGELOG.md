@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 瘟疫蔓延、第三章的怪、滑翔风声
+
+`khWlSpread` 去掉已交战的限制。`wild.js` 的怪窝不再分主动与不主动，新增 `tests/field-aggro-test.cjs`。`airSound` 改接 `KHS.wind`。雪山和云上山街的点地走路并到 `khWalk`，`QL.way` 供它从石缝里找路。
+
 ## 2026-12-31 · 点地走路和坐骑按钮统一
 
 新增 `src/ui/ground-walk.js` 与 `tests/ground-walk-test.cjs`。`khMountHalt` 取代各图对 `khMountAvailable` 的水深判断，`live/atlas.cjs` 的还原名单跟着改。`QFerry` 不再关掉坐骑按钮。五张秘境图的摇杆圈轻点改用 `khWalk.quick`。

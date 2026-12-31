@@ -41,7 +41,7 @@ function cloud(art){
  // 主线派来的飞禽和雪山的野怪同一套巡逻、追击和脱战走法，只换成云上的地形。
  const wild=ridge('wild'),from=wild.indexOf(' // 追击、脱战回窝'),to=wild.indexOf('  return {spawn,begin');
  if(from<0||to<from)throw Error('复核云上飞禽共用片段');
- const birds='const QWild=(()=>{const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),visible=(a,b)=>QGeo.clear(a.x,a.y,b.x,b.y),stock=g=>QL.quest.stock(g);\n'+wild.slice(from,to)+'return {idle,tick,steer,label,gait}})();';
+ const birds='const QWild=(()=>{const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),visible=(a,b)=>QGeo.clear(a.x,a.y,b.x,b.y),stock=g=>QL.quest.stock(g);\n'+wild.slice(from,to)+'return {idle,tick,hush,steer,label,gait}})();';
  run=replace(run,'return {QL,QLand,Flight,Beast,QGeo,QPts,CloudRun};','return {QL,QWild,QLand,Flight,Beast,QGeo,QPts,CloudRun};');
  // 背包、装备和城镇仍从正式菜单进入。
  run=replace(run,'inside(logBtn())||near(p,HUD.menu)<HUD.menu.r+8','inside(logBtn())');
