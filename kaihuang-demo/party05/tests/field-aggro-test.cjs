@@ -15,12 +15,13 @@ require('./world-sandbox.cjs')(async function exercise(){
    put(s.x,s.y);step(80);
    for(const e of G.units.filter(e=>e.team===1&&e.alive&&!e.combat&&!e.reset&&!e.elite&&!e.sum&&dist(e,p)<900).slice(0,4)){
     for(const o of G.units)if(o.team===1&&o.combat){o.combat=false;o.reset=false;o.threat={};o.target=0;o.x=o.px=o.hx;o.y=o.py=o.hy;o.stun=0}
-    const geo=G.ridge?Ridge.QGeo:QGeo;let at=null;
-    for(let i=0;i<12&&!at;i++){const a=i*TAU/12,q={x:e.x+Math.cos(a)*78,y:e.y+Math.sin(a)*78};if(geo.free(q.x,q.y)&&geo.clear(q.x,q.y,e.x,e.y))at=q}
-    if(!at)continue;
+    const geo=G.ridge?Ridge.QGeo:QGeo;      // 身边找一处站得住、看得见它的地方
+    const beside=()=>{for(let i=0;i<12;i++){const a=i*TAU/12,q={x:e.x+Math.cos(a)*76,y:e.y+Math.sin(a)*76};if(geo.free(q.x,q.y)&&geo.clear(q.x,q.y,e.x,e.y))return q}};
+    if(!e.alive||!beside())continue;
     n++;p.lv=e.lv;put(e.x+600,e.y);p.target=0;step(1);
     for(let t=0;t<12*30&&!e.combat;t++){      // 跟着它转悠，不动手。旁边的先扑过来会耽搁几秒
-     const d=dist(p,e);if(d>84||t===0){const a=d>1&&t?Math.atan2(p.y-e.y,p.x-e.x):Math.atan2(at.y-e.y,at.x-e.x);put(e.x+Math.cos(a)*76,e.y+Math.sin(a)*76)}
+     if(!t||dist(p,e)>84||!geo.clear(p.x,p.y,e.x,e.y)){const q=beside();if(q)put(q.x,q.y)}
+     for(const o of G.units)if(o!==e&&o.team===1&&o.combat)o.alive=false;      // 别的先扑过来就算打掉
      p.target=0;step(1);
     }
     if(e.combat)ok++;else bad.push(name+' '+e.name+(globalThis.VERB?JSON.stringify([s.n,Math.round(dist(p,e)),e.wildPoint&&[e.wildPoint.passive,!!e.wildPoint.waitForMove,G.t>e.wildPoint.grace,G.t>G.ridge.wild.quiet,!!G.ridge.road],e.lv,e.alive,e.reset,e.stun]):''))
