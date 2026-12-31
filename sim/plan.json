@@ -1,22 +1,25 @@
 {
-"title": "全面测试 wl-five4",
-"shards": 4,
+"title": "全面测试 wl-five5,wl-suite5",
+"shards": 14,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"wl-five4_me": {
-"ref": "65120ba4caed8de2557f3b5190eca39b5530f598"
+"wl-five5_me": {
+"ref": "9ead3778bfb567ba1c3d7cbe9914761a49741b46"
 },
-"wl-five4_base": {
+"wl-five5_base": {
 "ref": "72db24a43dcecf90b8146ec59ddd65f8a7d8918c"
+},
+"wl-suite5_me": {
+"ref": "9ead3778bfb567ba1c3d7cbe9914761a49741b46"
 }
 },
 "tasks": [
 {
-"name": "wl-five4__base_ruins_01",
+"name": "wl-five5__base_ruins_01",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -29,9 +32,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_ruins_06",
+"name": "wl-five5__base_ruins_06",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -44,9 +47,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_ruins_11",
+"name": "wl-five5__base_ruins_11",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -59,9 +62,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_ruins_01",
+"name": "wl-five5__me_ruins_01",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -74,9 +77,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_ruins_06",
+"name": "wl-five5__me_ruins_06",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -89,9 +92,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_ruins_11",
+"name": "wl-five5__me_ruins_11",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -104,9 +107,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_xiong_01",
+"name": "wl-five5__base_xiong_01",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -119,9 +122,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_xiong_06",
+"name": "wl-five5__base_xiong_06",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -134,9 +137,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_xiong_11",
+"name": "wl-five5__base_xiong_11",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -149,9 +152,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_xiong_01",
+"name": "wl-five5__me_xiong_01",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -164,9 +167,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_xiong_06",
+"name": "wl-five5__me_xiong_06",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -179,9 +182,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_xiong_11",
+"name": "wl-five5__me_xiong_11",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -194,9 +197,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_xuangong_01",
+"name": "wl-five5__base_xuangong_01",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -209,9 +212,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_xuangong_06",
+"name": "wl-five5__base_xuangong_06",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -224,9 +227,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_xuangong_11",
+"name": "wl-five5__base_xuangong_11",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -239,9 +242,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_xuangong_01",
+"name": "wl-five5__me_xuangong_01",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -254,9 +257,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_xuangong_06",
+"name": "wl-five5__me_xuangong_06",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -269,9 +272,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_xuangong_11",
+"name": "wl-five5__me_xuangong_11",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -284,9 +287,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_liubo_01",
+"name": "wl-five5__base_liubo_01",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -299,9 +302,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_liubo_06",
+"name": "wl-five5__base_liubo_06",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -314,9 +317,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_liubo_11",
+"name": "wl-five5__base_liubo_11",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -329,9 +332,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_liubo_01",
+"name": "wl-five5__me_liubo_01",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -344,9 +347,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_liubo_06",
+"name": "wl-five5__me_liubo_06",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -359,9 +362,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_liubo_11",
+"name": "wl-five5__me_liubo_11",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -374,9 +377,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_tiangui_01",
+"name": "wl-five5__base_tiangui_01",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -389,9 +392,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_tiangui_06",
+"name": "wl-five5__base_tiangui_06",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -404,9 +407,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__base_tiangui_11",
+"name": "wl-five5__base_tiangui_11",
 "kind": "cmd",
-"ver": "wl-five4_base",
+"ver": "wl-five5_base",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -419,9 +422,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_tiangui_01",
+"name": "wl-five5__me_tiangui_01",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -434,9 +437,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_tiangui_06",
+"name": "wl-five5__me_tiangui_06",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -449,9 +452,9 @@
 "sec": 330
 },
 {
-"name": "wl-five4__me_tiangui_11",
+"name": "wl-five5__me_tiangui_11",
 "kind": "cmd",
-"ver": "wl-five4_me",
+"ver": "wl-five5_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
@@ -462,6 +465,12 @@
 "--up=0"
 ],
 "sec": 330
+},
+{
+"name": "wl-suite5__all",
+"kind": "test",
+"ver": "wl-suite5_me",
+"sec": 11000
 }
 ]
 }
