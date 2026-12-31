@@ -35,7 +35,8 @@
    if(s.necks.some(q=>alive(g.player)&&dist(g.player,q)<q.r))s.sealedUntil=g.t+4;
    if(s.sealedUntil>g.t)return 0;
    if(s.strategy==='farm'||s.strategy==='seal')return s.strategy==='farm'?5:0;
-   if(target?.sumBy===b.id)return 5;
+   // 齐啸前本来就要先杀领唱，点着它不算想养头。
+   if(target?.sumBy===b.id&&target!==s.song?.lead)return 5;
    if(target===b)return 0;
    return 4
  }
@@ -61,7 +62,7 @@
          const slot=b.m7h.slots[h.m7slot];slot.id=0;
          s.heads.splice(s.heads.indexOf(h),1);
          if(h.reset||h.m7dd)continue;
-         h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 踩满一秒半封住，不踩就长两个头');
+         h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 你踩满一秒半就封住，四个头以上队友才来封');
          s.necks.push({i:h.m7slot,x:slot.x,y:slot.y,t:10,r:50,p:0,acc:0,by:0});
          // 头养得越多，每砍一个越伤本体，齐啸也越疼：想快就多养，想稳就早封。
          if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*(.014+.002*(s.heads.length+1))));
@@ -104,7 +105,13 @@
      if(s.six!==null&&g.t-s.six>10)s.six=null;
      const off=g.tanks.find(u=>alive(u)&&u.id!==b.target);
      s.guard=off&&near(off,s.heads.filter(u=>u.bite));
-     const seal=s.heads.length>=style(g,b,s);
+     const want=style(g,b,s),seal=s.heads.length>=want;
+     // 队友什么时候肯去封，照真人的选择来。改了主意就说一声，断颈在场时才说。
+     if(s.necks.length&&s.mood!==want){
+       if(want===5&&g.t>(s.moodAt||0)){s.moodAt=g.t+20;khCall(g,'bpTip','队友跟着养头 · 五个头才封，你踩一次断颈就一起封')}
+       else if(s.mood===5&&!want)khCall(g,'bpTip','不养了 · 队友一起封断颈',1);
+       s.mood=want
+     }
      for(const q of s.necks.slice()){
        const by=g.byId[q.by];
        if(!seal)q.by=0;

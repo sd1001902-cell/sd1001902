@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5c604a00db7e">
+<meta name="kh-ver" content="69576bf54144">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4430,6 +4430,7 @@ const KH_QUICK={cut:.6,k:.7};
 const khQuick=(G,u)=>(u===G.player||khPartyUnit(G,u))&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
 function khOrCd(G,u,id){const c=Math.max(0,skv(u,id,'cd')-(id==='pl_strike'&&khQuick(G,u)?KH_QUICK.cut:0));return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
+const khFoxHide = (G, u) => !!G.m4?.mir && u === G.player && !G.auto;
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat&&(!G.pine||u!==G.player||G.pine.fight.involved(e)))) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
 const inR = p => p.alive && khWaterRules(G).jadeAllowed(G,u,p) && dist(u, p) <= HEAL_RANGE && (!G.night?.drake||ntSameBank(G,u,p)), ft = G.byId[u.ftarget];
@@ -4666,7 +4667,7 @@ let tg = null;
 if(use?.self && !hex && !fireLock)tg=u;
 else if (sk.tg === 'enemy') {
 if(use && u.target && !khPreValid(G,u,{tid:u.target}))return fail('notarget');
-tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }
+tg = G.byId[u.target]; if ((!tg || !tg.alive || tg.team === u.team || tg.reset) && khFoxHide(G, u)) return fail('fox'); if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }
 if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || ydPullBlocked(G,u,tg) ||
 (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
 if(!khWaterRules(G).jadeAllowed(G,u,tg))return fail('notarget');
@@ -4858,14 +4859,14 @@ else if (c.id === 'cast') {
 if (a.eff === 'bolt') { const t = G.byId[c.tid]; if (t && t.alive) addProj(G, e, t, 'vbolt', 560, { dmg: a.dmg * e.pow * e.dmgK }) }
 else if (G.raid && a.eff === 'raidShock') {
 G.st.shock++; if (c.khMine) G.st.miss++;
-ev(G, { k:'shock', u:e.id });
+ev(G, { k:'shock', u:e.id, n:a.n });
 for(const p of G.party) if(p.alive && !(p.swal>0)){
 raidHit(G,e,p,a.pct,a.n);
 if(G.state!=='play')return;
 }
 khAftershock(G,e,a.n+'未打断',a.wave,3,[50,1.03,1.31]);
 }
-else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1, khN: a.n }); e.stacks++; e.dmgK *= 1.08 }
+else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id, n: a.n }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1, khN: a.n }); e.stacks++; e.dmgK *= 1.08 }
 else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of (khWaterMap(G)?[G.byId[c.tid]]:e.landKey?e.pk.team:G.units)) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
 } else if (c.id === 'summon') spawnAdds(G, e, a);
 else if (c.id === 'los' || c.id === 'chain') mech2CastDone(G, e, c);
@@ -6048,7 +6049,7 @@ const before = P.target, ally = P.ftarget, pots = P.pot;
 if (G.khRegrouping && (mx || my || I.press.length)) G.khRegrouping = false;
 P.mx = mx; P.my = my; inputPick(G, P, I, false);
 if (G.khDuty && (mx || my || pots !== P.pot || before !== P.target || ally !== P.ftarget)) khRaidActive(G);
-const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
+const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = khFoxHide(G, P) ? null : nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
 else if (G.kind === 'field' && !(P.aimed === cur.id && G.t - P.aimedT < 3) && !(cur.threat?.[P.id] > 0)) { const e = nearestEnemy(G, P, true); if (e && e !== cur && e.target === P.id) P.target = e.id }
 const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
 for (const i of I.press) if (P.sk[i]) {
@@ -6278,7 +6279,6 @@ let impact=false;
 for (const u of G.units) if ((u.team===z.team||u.pineActor?.rival&&z.team===0) && u.alive && inZone(z, u.x, u.y, 0)) {
 if (G.khDuty && u.kind==='bot' && !(u.swal>0) && !(z.kind==='cone' && skIsTank(G,u)))
 khCrewLearn(G,u,khCrewZoneKey(G,z));
-if (z.ntShock && u===P && src?.id===G.night?.b) ntFaultWave(G,z.ntShock);
 if (waveKey && !impact && src?.kind==='boss' && !(u.swal>0)) {
 impact=true;
 if (G.khDuty?.review) khReviewFault(G,waveKey);
@@ -6290,6 +6290,7 @@ if (waveKey==='lanes' && src.mob==='tq_gonggong') khAftershock(G,src,'天裂余�
 }
 const bn = z.star ? hasBuff(u, 'burn') : null, k = (bn ? 1 + bn.n : 1) * dgAvK(G, u, z);
 dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1, khN: z.n }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
+if (z.ntShock && u===P && src?.id===G.night?.b) ntFaultWave(G,z.ntShock);
 }
 if (G.state !== 'play') break;
 }
@@ -13463,7 +13464,7 @@ case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到�
 case 'gatherBoom': if (!tk && len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'gather', '坍缩没进圈，分摊少一人', -1); break;
 case 'dance': D.dance = 1; khCall(G, 'dance', '乱舞，跟安全区转，连中三拍伤全团'); break;
 case 'danceHit': if (o.t === P.id && D.dance) { D.dance = 0; khCall(G, 'dance', '踩到乱舞，跟紧下一块安全区', -1) } break;
-case 'ydGaze': D.gaze = 1; khCall(G, 'gaze', '四目快背身，三人中招全团受击'); break;
+case 'ydGaze': D.gaze = 1; khCall(G, 'gaze', '四目快背身，看着它会重伤晕住'); break;
 case 'ydGazeHit': if (o.t === P.id) { D.gaze = 0; khCall(G, 'gaze', '被四目定住，下次提前背身', -1) } break;
 case 'ydGazeEnd': if (D.gaze) { D.gaze = 0; khCall(G, 'gaze', '躲过四目，可以回头了', 1) } break;
 case 'ydScreamHit': if (o.t === P.id) khCall(G, 'scream', '自号打断了你，读完前要停手', -1); break;
@@ -13510,7 +13511,7 @@ else if (D.saved) khCall(G, 'kindle', '焚心已解，继续救其他人', 1);
 }
 break;
 case 'm7armor':
-if (dps && !(G.m7.duel && G.m7.duel.id === P.id)) { D.ball = G.t + 10 + 1e-6; khCall(G, 'ball', '十秒内到任一弩车站满2.5秒破甲') }
+if (dps && !(G.m7.duel && G.m7.duel.id === P.id)) { D.ball = G.t + 10 + 1e-6; khCall(G, 'ball', '弩车等你 · 十秒内站满 2.5 秒，这十秒队友不上') }
 break;
 case 'm7duel':
 if (o.t === P.id) { D.ball = 0; khCall(G, 'duel', '斩将点你，留在圈内自保') }
@@ -15967,8 +15968,8 @@ tq_chiyou:["雾中跟车，归阵换坦","追击前护住原坦，照顾落队�
 tq_gonggong:["少层接柱，双坦贴近分伤","护住接柱坦，倒灌进圈","四人倒灌，先躲涡再补位"],
 nt_gargoyle:["双坦分拉，夹击时拉开110码","分开照顾双坦，碎岩前抬团血","侧闪后集合，撞偏先拆甲"],
 nt_wolf:["接住幼狼，反扑时换坦","追猎目标抬过八成，换坦保原坦","月痕离群避旧印，优先打幼狼"],
-nt_count:["两层换坦，远离血池","接两滴者抬至八成止血","排池，断虹吸，杀回巢血蝠"],
-nt_witch:["两坦合接反刺，别挡镜光","盯住反伤，双坦合接前预铺","倒影拾三片，另两人守镜心"],
+nt_count:["两层换坦，远离血池","接两滴者抬至八成止血","血池排到金线外，接住自己那两滴血"],
+nt_witch:["镜子出来就拉远女巫，两坦合接反刺","盯住反伤，双坦合接前预铺","倒影拾三片，另两人守镜心"],
 nt_rider:["落马接兵，回斩换坦","先避封路，再保两坦","跟骑过桥，落马清兵，连躲两道"],
 nt_siren:["打断祷词，断音前开减伤","原坦抬过半血，留群疗给接唱","先杀修女，四人跟住领唱"],
 nt_king:["远离影卫，截星换坦","先稳原坦，留意被偷的治疗","选中影卫再打断，漏截星火进圈补位"],
@@ -18230,7 +18231,7 @@ ntDrop(g);ntResult(g,false,'晨光漏接 · 再次引光','bell');v.nextBell=t+1
 }
 }
 if(n.lights===4&&b.hp<=ntFloor(n,b)){
-ntAdvance(g,b,n,4);n.perfect=false;
+ntAdvance(g,b,n,4);
 n.goal='龙心暴露 · 全力爆发';n.until=n.final+23;
 v.waveAt=t+4;return;
 }
@@ -18735,7 +18736,7 @@ ntNote(g,true,ntHardScale(g,n)?'失误强化胸甲 · 接光并集火':'四钟�
 if(n.breach){n.breach.heartAt=g.t;n.final=g.t}
 b.ntPose='heart';n.title='龙心';n.sunHits=0;n.until=n.final+15;
 if(g.heroic)n.heartCracks=0;
-n.perfect=g.heroic&&n.count===4&&n.lights===4;
+n.perfect=g.heroic&&!n.drake&&n.count===4&&n.lights===4;
 n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';
 n.beat=g.t+5*(n.fury?NT_FURY_INTERVAL:1);
 ntNote(g,true,n.goal);
@@ -19095,7 +19096,7 @@ ghostFire:['被幽火践踏踩中','点到你就往人少处跑，留下的幽�
 skullScream:['尖啸圈叠在一起','点名就散开，离别人一个圈远'],
 stoneRain:['被石雨砸中','看到落石圈立刻出圈，点名的人别站人堆'],
 stoneCross:['被裂地十字扫中','十字亮起就往斜角走'],
-stoneGale:['没跟上石翼风暴','先离开内圈，内圈炸完马上回来'],
+stoneGale:['没跟上石翼风暴','看清先炸内圈还是外圈，炸完马上换边'],
 wolfRun:['被狼群冲中','狼群分两波，先躲亮的道再回刚冲过的道'],
 wolfPounce:['被扑杀扇面扫中','扇面对着谁，谁往侧面跑，大家散开'],
 wolfHowl:['血月嚎圈叠在一起','点名就散开'],
@@ -19321,7 +19322,9 @@ spread:p.waves.some(v=>v.spread),late:{},dest:{},hit:{},hits:0,end:p.waves[p.wav
 for(const v of w.waves){v.done=false;if(v.soak)v.assign=assign(g,v.soak)}
 T.list.push(w);T.ver++;
 decide(g,w);
-if(g.khDuty&&ntFresh(g,key))ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'),dur:w.end-g.t+.3});
+const first=key==='stoneGale'?w.waves[0].shapes[0]:null;
+const cue=first?(first.r0?'先进内圈，外圈炸完马上出来':'先离开内圈，内圈炸完马上回来'):REVIEW[key]?.[1]||'看清地面再走';
+if(g.khDuty&&ntFresh(g,key))ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+cue,dur:w.end-g.t+.3});
 ev(g,{k:'ntTerror',key,u:b.id});
 return w;
 }
@@ -61372,7 +61375,7 @@ else if (e.id === 'circleT') { sfx('warn', .6); for (const z of G.zones) if (z.s
 else { sfx(e.id === 'line' ? 'growl' : 'warn', .8); for (const z of G.zones) if (z.s === u.id && inZone(z, P.x, P.y, 0)) { toast(e.id === 'line' ? '它要冲过来了，往旁边闪！' : '红色范围，走出去！', 'zone'); break } }
 } break;
 case 'intr': { const b = G.byId[e.t]; sfx('intr', 1); if (b) { ftext(b.x, b.y, utop(b) + 14, '打断！', '#ffffff', b.kind === 'boss' ? 22 : 15, { life: 1.2, vx: 0 }); burst(b.x, b.y, uz(b), 14, 'white', 150, 5, .35, 0) } if (e.by === me && b && b.kind === 'boss') banner('断得好', '#ffd766', 1.2); else if (FX.banner && b && b.kind === 'boss') FX.banner.life = Math.min(FX.banner.life, FX.banner.t + .35) } break;
-case 'shock': { const u = G.byId[e.u]; sfx('shock', 1); FX.flash = .5; FX.flashC = '150,190,255'; FX.shake = 7; if (u) ring(u.x, u.y, 40, 640, .7, '150,200,255', 10); banner('震荡放出来了——全队掉血，首领变强', '#ff8a70', 2.4) } break;
+case 'shock': { const u = G.byId[e.u]; sfx('shock', 1); FX.flash = .5; FX.flashC = '150,190,255'; FX.shake = 7; if (u) ring(u.x, u.y, 40, 640, .7, '150,200,255', 10); banner((e.n || '震荡') + '没打断——全队掉血，首领变强', '#ff8a70', 2.4) } break;
 case 'adds': { const u = G.byId[e.by]; if (u && u.kind === 'boss') banner(u.def.abil.some(a => a.guard) ? '帮手活着它打不动——先杀小的！' : role === 'tank' ? '小怪出来了——把它们拉住' : role === 'heal' ? '小怪出来了——盯紧被咬的队友' : '小怪出来了——先杀小怪', '#9fd8ff', 3); sfx('roar', .6); for (const a of G.units) if (a.sumBy === e.by && a.alive) burst(a.x, a.y, 10, 12, u && u.mob === 'golem' ? 'cyan' : 'rgba(130,120,104,.75)', 120, 6, .5, 80) } break;
 case 'dot': if (e.t === me) toast(P.cls === 'priest' ? '你中了「' + e.n + '」，按净化' : G.party.length > 1 ? '你中了「' + e.n + '」，牧师会净化' : '你中了「' + e.n + '」', 'dot'); else if (P.cls === 'priest') toast('有人中了「' + e.n + '」，按净化', 'dot'); break;
 case 'frenzy': { const u = G.byId[e.u]; if (u) { ftext(u.x, u.y, utop(u) + 10, '发狂', '#ff7050', 14, { vx: 0 }); sfx('growl', .8) } } break;
@@ -61421,7 +61424,7 @@ else banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开�
 sfx('roar', 1); break;
 case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
 case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
-case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', nocurse: '目标身上没有你的咒', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
+case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', nocurse: '目标身上没有你的咒', fox: '先点中脚下有青火的真身', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
 }
 for (const e of G.ev) mech4Events(G, e);
 for (const e of G.ev) mech5Events(G, e);
@@ -80757,7 +80760,7 @@ t_snake: { n: () => stTN('t_snake', '蛇行'), ic: 'roll', good: 1, d: (b, u) =>
 dot: { n: (b, u, G) => (b.a && b.a.n) || stDotN(G), ic: 'sx_plague', disp: 1, d: b => '每秒掉 ' + stPct(b.pct) + ' 的血；牧师的「' + stSN('p_purify', '净化') + '」' + (b.fei ? '、治疗圣骑士的「' + stSN('pl_light', '圣疗') + '」能解。解完脚下冒疫云，不解会传给身边两人' : '能驱散') },
 burn: { n: '星火灼烧', ic: 'sx_burn', st: 1, d: b => b.n + ' 层：再踩进星火里，挨的伤害 ×' + (1 + b.n) },
 gnaw: { n: b=>b.drake?'碎甲':'碎骨', ic: 'sx_gnaw', st: 1, d: b => b.drake?b.n+' 层。两层换坦，三层撕裂，四层仍在扛龙时受到的治疗降低 75%。':b.n + ' 层：首领每口越咬越疼——层数高了该换另一个坦克接' },
-scar: { n: '破绽', ic: 'sx_scar', st: 1, d: b => b.n + ' 层：一分钟里再吃该躲的，第三下起每多一层多挨一截（60 秒散）' },
+scar: { n: '破绽', ic: 'sx_scar', st: 1, d: b => b.n + ' 层：一分钟里再吃该躲的，第四下起每多一层多挨一截（60 秒散）' },
 };
 const stWlN = (G, b) => (b.by === G.player.id ? '' : (stWho(G, b.by) || '别的术士') + '的') + SK[b.id].n;
 const stV = (v, b, u, G) => typeof v === 'function' ? v(b, u, G) : v;
@@ -82150,13 +82153,13 @@ bad:'不管站哪，全队都掉五到七成血，圈里人不够会更疼。它
 nx:'至少三个人进圈，三成血以后要四个。',
 hx:'至少四个非坦克进圈，三成血以后要五个。'},
 {n:'石翼风暴',who:'全队',at:'每次俯冲以后接着来，翅拆掉就没有了',
-see:'场地分成里外两块，{红圈}先炸，淡{紫圈}后炸。提示总写先离开内圈，有时却先炸外面，只认红色。',
+see:'场地分成里外两块，{红圈}先炸，淡{紫圈}后炸。先炸里面还是外面每次不一样，提示会说，也可以只认红色。',
 act:['先离开红的那块，站在两块交界的旁边。','红的一炸完，马上踏进刚炸过的地方。两下隔 1 秒多。','和碎岩共振撞在一起时，站进{金圈}里没变红的那一截。'],
 bad:'踩中一下掉七成血。一次砸中三个人，全队再掉一截血，叠一层「永夜烙印」，之后挨打都更疼。'},
 {n:'碎岩余震',only:'hero',who:'全队',at:'石像鬼半血以后，每次俯冲一结束',
 see:'引俯冲的人刚站住的地方出现{红圈}，提示「碎岩余震」。另一名队友脚下也有一个。',
 act:['闪完俯冲别停，接着走出{红圈}，不到 2 秒就炸。'],
-bad:'踩中当场倒下，全队还要再掉半管血，叠一层「永夜烙印」。'},
+bad:'踩中掉九成血，2 秒多后全队再掉半管血，叠一层「永夜烙印」。身上已有烙印时踩中就倒。'},
 {n:'崩石',who:'全队',at:'开打 6 秒第一次，之后每 11 秒，半血以后每 8 秒。角拆掉就没有了',
 see:'两三个人脚下出现{红圈}，2 秒多后石头砸下来。',
 act:['脚下有圈就走出来。'],
@@ -82514,7 +82517,7 @@ hx:'每边至少留四个活人，少了坦克会多挨一下重的。'},
 see:'拍爪是龙头前一个大{红圈}。裂隙是两道{红线}，从龙头斜着分开，把你夹在中间。',
 act:['看到{红圈}，横着走出来。','裂隙出来时，离龙头两百码左右的人站在两道线正中间别动，两道都打不到。','贴着龙头的人横着走，走出两道线再停。两道隔 0.7 秒炸。'],
 bad:'踩中裂隙掉九成多血，全队再掉四成以上，叠一层「永夜烙印」，之后挨打都更疼。',
-hx:'满血踩中裂隙也会当场倒下。'},
+hx:'已经有「永夜烙印」时，满血踩中裂隙也会倒。'},
 {n:'黑焰',who:'被点名的人',at:'落地 19 秒第一次，之后每 32 秒。点两名输出，你是输出就一定有你',
 see:'你头上写着「黑焰」，脚下一个大{橙圈}。外侧有个小{金圈}，箭头指着它。',
 act:['3.6 秒内跑到外侧的{金圈}里，把火放在那。','放完马上走开，那片火烧 16 秒。','没点到的人离他们远一点。'],
@@ -82529,7 +82532,7 @@ see:'地上一个左右慢慢移的{金圈}，屏幕上有「晨光守护」「�
 act:['你是输出时，第二、第四束归你：站进{金圈}跟着它走，蓄满才算。别用冲刺。','每一束都由你按一个按钮。守护给全队加盾回血，破甲让龙心多受 12% 伤害。','不按的话，近 4 秒后自动选守护。'],
 bad:'51 秒内没接齐四束，或者没把黑龙压到一成血，直接团灭。',
 nx:'在圈里站满 1 秒就蓄满。漏一束会马上补来，叠一层「永夜烙印」。',
-hx:'要站满 1.5 秒。接完原地留下{红圈}，2 秒后炸，踩中当场倒下。漏一束算一次关键失误。破甲选得越多，咆哮越疼。'},
+hx:'要站满 1.5 秒。接完原地留下{红圈}，2 秒后炸，踩中掉九成血。漏一束算一次关键失误。破甲选得越多，咆哮越疼。'},
 {n:'龙心',who:'全队',at:'四束接齐、黑龙压到一成血以后',
 see:'龙心露出来，提示「龙心暴露 · 全力爆发」，倒数 23 秒。',
 act:['爆发和药水全交，只打龙心。','每 5 秒一次咆哮，每 8 秒一次裂隙，治疗顶住，其他人边躲边打。'],
@@ -82600,7 +82603,7 @@ bad:'没走开，一下掉六七成血。'}
 t_taowu:{
 key:'这场要打铁链。{红链}绷紧时，梼杌身边会出现一个写着「断」的{金圈}，点中它打，别只打梼杌。',
 lose:[
-'铁链自己挣断，全队掉一大截血：梼杌血量掉到 80%、60%、40%、20% 之前，各要打断一根。看到「断」就点它打。',
+'铁链自己挣断，全队掉血，它也不晕：梼杌血量掉到 80%、60%、40%、20% 之前，各要打断一根。看到「断」就点它打。',
 '打了半天链子没断：要先点中「断」再放技能。选着梼杌打，铁链一点血都不掉。',
 '被凶顽炸倒：先走出原地的红圈，再和别人隔开。身边有一个人，就掉八成以上。',
 '主坦被碎骨咬死：脚下写到「碎骨 ×3」，副坦马上嘲讽接走。'
@@ -82616,7 +82619,7 @@ see:'铁桩和梼杌之间拉起一条{红链}。梼杌身边出现{金圈}，�
 act:['主坦把梼杌拖到场地一边，离上链的铁桩越远越好。太近了链子会松，「断」会消失。','其他人点中「断」，一直打到它断。','中途松掉也不用急，打掉的血还在，绷紧后接着打。'],
 good:'梼杌晕 6 秒，受到的伤害多五成。赶在 83%、63%、43%、23% 血之前打断，多八成，持续 8 秒。',
 bad:'梼杌掉到 80%、60%、40%、20% 血还没断，链子自己挣断，全队挨一下。',
-nx:'没有时间限制，只看梼杌的血量。挣断一次，全队掉八成血，血不满的直接倒。',
+nx:'没有时间限制，只看梼杌的血量。挣断一次，全队掉两成多血，这根也没有晕住它的机会。',
 hx:'绷紧后只有 9 秒，和上一根同色只有 6 秒。挣断全队掉四成。打断{蓝链}，碎骨轻两成。打断{金链}，凶顽轻近三成。都管 38 秒，两色轮着打。'},
 {n:'凶顽',who:'全队',at:'开打 14 秒左右第一次，之后每 30 秒左右',
 see:'每人脚下一个跟着走的圈，挨着别人就变{红圈}。你原来站的地方还有一个不会动的{红圈}。',
@@ -83148,7 +83151,7 @@ tq_xiangliu:{
 key:'「九首齐啸」前先杀脚下{金圈}的领唱头。每砍掉一个头，都要有人踩住断口的{绿圈}一秒半，不踩就长出两个。',
 lose:[
 '齐啸没断：领唱头一亮只有 8 秒，队友前 4 秒不会专门转火。你要第一时间点它打。',
-'蛇头越打越多：你一直点着蛇头打，队友就当你要养头，断颈先不封。自己走进{绿圈}踩一次，队友也会跟着去封。',
+'蛇头越打越多：你点着领唱以外的蛇头打满 3 秒，队友就当你要养头，断颈先不封，屏幕会说一声。自己走进{绿圈}踩一次，队友也会跟着去封。',
 '被毒涎毒倒：毒涎也是{绿圈}，但上面没有数字。有数字的是断颈，要踩。没数字的是毒涎，要躲。',
 '被蛇噬咬倒：噬咬首只咬离它最近的人。非坦克别站得比坦克还近。'
 ],
@@ -83181,7 +83184,7 @@ bad:'坦克只掉一成多，其他人一口掉六七成。',
 hx:'坦克贴在噬咬首身边时，它优先咬坦克，近战能一起打。'},
 {n:'养头',who:'全队',at:'装备够、想打快时才用',
 see:'首领血条下面写着现在有几个头。',
-act:['点住同一个蛇头打 3 秒，队友跟着转火，断颈先不封。','养到五个头，队友才开始封。','第一次来别这样打，看到{绿圈}就自己去踩。'],
+act:['点住一个不是领唱的蛇头打 3 秒，提示「队友跟着养头」，断颈就先不封。','养到五个头，队友才开始封。','第一次来别这样打，看到{绿圈}就自己去踩。'],
 good:'头越多，每砍一个削得越多。养齐六个头，10 秒内全部砍光，相柳晕 12 秒，受到的伤害多三成。',
 bad:'头越多齐啸越疼，五六个头时连着两轮齐啸很容易倒光。'},
 {n:'毒脉',who:'全队',at:'每次齐啸一结束',
@@ -83333,7 +83336,7 @@ tq_ge:{
 key:'「斩将」每次都把你拉进圈里单挑。看头上的大字：「退」往后退，「闪」往侧面走，「追」跑过去贴住他。打完马上去站弩车。',
 lose:[
 '单挑拆错太多：先认头上的字。「退」是红半圆，退到圆圈边上。「闪」是红长条，横着走。「追」是绿圈，往里跑。',
-'没人破铁甲：你是输出时，铁甲头 10 秒只认你站弩车，队友站了不算。看到提示马上去，站满 2 秒半。',
+'没人破铁甲：你是输出时，铁甲头 10 秒队友不上弩车，等你来。看到「弩车等你」马上去，站满 2 秒半。',
 '护旗人数不够：圈外的人要进场地另一头的{金圈}。你在单挑，靠队友补，所以别让队友倒太多。',
 '爆发打在铁甲上：铁甲时他只受一成伤害。爆发留到弩车射穿之后。'
 ],
@@ -83390,9 +83393,9 @@ see:'屏幕提示首领狂暴。',act:['每次弩车射穿后的 8 秒都要开�
 ]
 },
 tq_chiyou:{
-key:'起雾后指南车跟着你走。走到一件兵器的正上方站住，等车靠过来停满 4 秒，兵器就拔掉了。每轮雾至少拔一件。',
+key:'起雾后指南车跟着你走。走进一件兵器的{黄圈}站住，车会自己开过来，停满 4 秒，兵器就拔掉了。每轮雾至少拔一件。',
 lose:[
-'一件兵器都没夺到：站在兵器的圈边上没用，车会停在你身后 70 码，够不着。要踩到兵器正上方，看到「拔矛 4」这种倒数才算数。',
+'一件兵器都没夺到：起雾就动身，走进兵器的{黄圈}站住别走。看到「拔矛 4」这种倒数才算数，数完再走。',
 '把车甩在后面：车比你慢一半多。离车超过 140 码，每秒掉两成多血，3 秒后车就改跟队友。走几步就等一等。',
 '起雾后站着不动：车跟着你，你不走它也不走，18 秒白白过去。',
 '被「钺」砍倒：它专砍血最少的人，一下近八成。血不满就喝药，治疗先抬最低的那个。'
@@ -83401,7 +83404,7 @@ tank:'起雾前把蚩尤拉到场地中间附近，起雾后拉进亮圈，跟�
 tankH:'「百兵归阵」的重击一落下，副坦马上嘲讽接走蚩尤。',
 heal:'「钺」每 6 秒砍一次血最少的人，全队血线要压在八成以上。雾里站在车旁边奶，别掉队。雾散后「雾散伏兵」全队掉两成左右，留群疗。',
 healH:'「百兵归阵」前后四下，加起来差不多一管血，两个群疗错开用，原坦提前上盾。',
-dps:'车一开始总是跟你。先拔「矛」，后面每拔一件全队伤害更高。雾里站到兵器上也能照常打蚩尤，别为了多读一个技能不走路。',
+dps:'车一开始总是跟你。先拔「矛」，后面每拔一件全队伤害更高。雾里站在兵器旁边也能照常打蚩尤，别为了多读一个技能不走路。',
 moves:[
 {n:'大雾',who:'全队',at:'开打 16 秒第一次，每次 18 秒',
 see:'全场变黑，只有指南车周围的{黄圈}是亮的。一条线从车连到牵车的人，一开始总是你。',
@@ -83411,7 +83414,7 @@ nx:'之后每 36 秒一次。起雾 6 秒后，同时有三个人在圈外，全
 hx:'之后每 40 秒一次，起雾前 4 秒半先亮出「车位」，提前站过去。起雾 7 秒后四个人同时在圈外，或者你自己一轮挨满 6 下雾伤，算一次关键失误。'},
 {n:'夺兵',who:'你',at:'每次大雾期间',
 see:'场上立着几件兵器，外面一个{黄圈}，上面写着「矛」「斧」「钺」。车停好后写「拔矛」和倒数。',
-act:['起雾就走向离车最近的那件兵器。','踩到兵器正上方站住，别停在圈边。','等车靠过来，倒数 4 秒数完，兵器消失。','马上走向下一件。走得顺，一轮能拔两件。'],
+act:['起雾就走向离车最近的那件兵器。','走进兵器的{黄圈}就站住，车会开到兵器跟前。','倒数 4 秒数完，兵器消失，中途别走远。','马上走向下一件。走得顺，一轮能拔两件。'],
 good:'「矛」全队伤害多 2%，之后每拔一件再多 2%，最多 6%。「斧」全队少挨 6%。「钺」让蚩尤三成血以下多挨 12%。拔掉的兵器他不再用，全拔完就只剩普通攻击。',
 bad:'每拔一件，剩下的兵器更疼一点，所以别停在一两件。雾散时一件没拔到，全队受罚。',
 nx:'一共三件。整轮一件没拔到，全队连震三下，共掉三四成血。',
@@ -83728,9 +83731,9 @@ bad:'蛊雕这一场的伤害每次多一成，一直叠。同一个人连着挨
 ]
 },
 jiuweihu:{
-key:'「九尾幻身」分成四只，先推摇杆走开，再点脚下有{青圈}狐火的真身打。「媚眼」一定要打断。',
+key:'「九尾幻身」分成四只，点中脚下有{青圈}狐火的真身再打。「媚眼」一定要打断。',
 lose:[
-'打到幻象：附近的人掉三成多，真身还回血。幻身一出，基础自动会替你打最近的一只，先走两步，再自己点真身。',
+'打到幻象：附近的人掉三成多，真身还回血。幻身一出，你手上的目标会清空，自己点中真身再打。',
 '媚眼没断：被迷的人走到它面前，被吸掉六成多。提示「该你打断」时自己按打断技能。',
 '没人拉被迷住的队友：看到「被迷住 · 贴着他拉醒」，走过去挨着他站 1 秒。',
 '站在它正面：狐尾扫一下掉近七成。你不是坦克就站侧面。'
@@ -83740,8 +83743,8 @@ heal:'媚眼漏断时，离得近就走过去贴住被迷的人。幻身期间�
 dps:'打断留给媚眼。幻身时停掉打一片的技能，只打真身。5 分 20 秒它会狂暴。',
 moves:[
 {n:'九尾幻身',who:'全队',at:'开打 16 秒第一次，之后大约每 44 秒一次',
-see:'化成四只，站在四个角。真身脚下是{青圈}和九点狐火，幻象脚下是一团{紫雾}。你手上选的目标会被清掉。',
-act:['先推摇杆走两步，不让基础自动乱打。它会自己选最近的一只，常常是幻象。','点脚下有{青圈}狐火的真身，再开始打。','别放打一片的技能，别站在幻象旁边。'],
+see:'化成四只，站在四个角。真身脚下是{青圈}和九点狐火，幻象脚下是一团{紫雾}。你手上选的目标会被清掉，基础自动也停手，等你点中真身。',
+act:['找脚下有{青圈}狐火的真身，点中它再开始打。','别放打一片的技能，别站在幻象旁边。'],
 good:'打掉真身 3% 的血，三只幻象一起散掉。',
 bad:'碰到一只幻象，它炸开，附近的人掉三成多，真身回血。15 秒没找到真身，三只幻象各扑一个人，每下掉近四成。'},
 {n:'媚眼',who:'输出、坦克',at:'开打 9 秒第一次，之后大约每 26 秒一次',
@@ -107649,7 +107652,7 @@ if(s.link){s.link.alive=false;s.link.combat=false;s.link.hp=0;s.link=null}
 post.broken=g.t;s.spark=ydPolar(b,ydBearing(b,post),90);
 s.times.push(g.t);s.post=null;s.next=g.t+8;
 if(cut)ydVulnerable(b,post.early?1.8:1.5,post.early?8:6,6);
-else for(const p of liveP(g))raidHit(g,b,p,g.heroic?.42/(b.khRaidTune?.[2]||1):.25*b.dmgK,'挣断');
+else for(const p of liveP(g))raidHit(g,b,p,(g.heroic?.42:.25*b.dmgK)/(b.khRaidTune?.[2]||1),'挣断');
 if(g.heroic){
 s.front[cut?'cut':'broken']++;
 if(cut){
@@ -108457,7 +108460,7 @@ const target=bpChoice(g);
 if(s.necks.some(q=>alive(g.player)&&dist(g.player,q)<q.r))s.sealedUntil=g.t+4;
 if(s.sealedUntil>g.t)return 0;
 if(s.strategy==='farm'||s.strategy==='seal')return s.strategy==='farm'?5:0;
-if(target?.sumBy===b.id)return 5;
+if(target?.sumBy===b.id&&target!==s.song?.lead)return 5;
 if(target===b)return 0;
 return 4
 }
@@ -108482,7 +108485,7 @@ if(!alive(h)){
 const slot=b.m7h.slots[h.m7slot];slot.id=0;
 s.heads.splice(s.heads.indexOf(h),1);
 if(h.reset||h.m7dd)continue;
-h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 踩满一秒半封住，不踩就长两个头');
+h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 你踩满一秒半就封住，四个头以上队友才来封');
 s.necks.push({i:h.m7slot,x:slot.x,y:slot.y,t:10,r:50,p:0,acc:0,by:0});
 if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*(.014+.002*(s.heads.length+1))));
 if(s.six!==null&&!s.heads.length&&g.t-s.six<=10){
@@ -108521,7 +108524,12 @@ if(n>=3&&old?.n<3)khAftershock(g,b,'蛇毒入血',.45,3,[24,.7,1.06])
 if(s.six!==null&&g.t-s.six>10)s.six=null;
 const off=g.tanks.find(u=>alive(u)&&u.id!==b.target);
 s.guard=off&&near(off,s.heads.filter(u=>u.bite));
-const seal=s.heads.length>=style(g,b,s);
+const want=style(g,b,s),seal=s.heads.length>=want;
+if(s.necks.length&&s.mood!==want){
+if(want===5&&g.t>(s.moodAt||0)){s.moodAt=g.t+20;khCall(g,'bpTip','队友跟着养头 · 五个头才封，你踩一次断颈就一起封')}
+else if(s.mood===5&&!want)khCall(g,'bpTip','不养了 · 队友一起封断颈',1);
+s.mood=want
+}
 for(const q of s.necks.slice()){
 const by=g.byId[q.by];
 if(!seal)q.by=0;
@@ -109055,8 +109063,9 @@ f.held+=dt;
 if(f.held>=4)take(g,b,s,f,close)
 }else{
 f.stop=null;f.held=0;f.instant=0;
-const step=Math.min((g.heroic?65:75)*dt,Math.max(0,dist(u,f)-70));
-const a=angle(f,u);f.x+=step*dcos(a);f.y+=step*dsin(a)
+const spot=near(u,available),here=spot&&dist(u,spot)<95?spot:u;
+const step=Math.min((g.heroic?65:75)*dt,Math.max(0,dist(here,f)-70));
+const a=angle(f,here);f.x+=step*dcos(a);f.y+=step*dsin(a)
 }
 if(f.instant===u.id&&u.cast){u.cast.t=u.cast.dur;f.instant=0;f.castUsed=true}
 if((f.pulse-=dt)<=0){

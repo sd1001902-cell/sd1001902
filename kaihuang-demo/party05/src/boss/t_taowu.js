@@ -40,7 +40,7 @@ function ydLockEnd(g,b,s,cut){
   s.times.push(g.t);s.post=null;s.next=g.t+8;
   // 抢在队友跟手的血线之前断掉才算早断：易伤更重、多两秒，代价是它提早加伤。拖到最后只拿原来的易伤。
   if(cut)ydVulnerable(b,post.early?1.8:1.5,post.early?8:6,6);
-  else for(const p of liveP(g))raidHit(g,b,p,g.heroic?.42/(b.khRaidTune?.[2]||1):.25*b.dmgK,'挣断');
+  else for(const p of liveP(g))raidHit(g,b,p,(g.heroic?.42:.25*b.dmgK)/(b.khRaidTune?.[2]||1),'挣断');
   if(g.heroic){
     s.front[cut?'cut':'broken']++;
     if(cut){

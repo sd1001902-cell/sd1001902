@@ -1,5 +1,11 @@
 # 开荒 · 山海行｜变更记录
 
+## 2027-01-01 · 首领九处说的和做的不一样，修好
+
+`tq_chiyou.js` 牵车的人在兵器 95 码内，车以兵器为目标。`t_taowu.js` 普通的挣断除回 `khRaidTune`。`tick.js` 的 `ntFaultWave` 挪到这一下伤害之后。`khFoxHide` 管 `applyInput`、`castSk` 在幻身期间不自动选人，`fail('fox')` 有提示。
+
+`night-terror.js` 石翼风暴按第一波的内外圈出提示。`ntAdvance` 有 `n.drake` 时不算 `perfect`。`tq_xiangliu.js` 的 `style` 排除领唱头，`s.mood` 记队友在养头还是封颈。`shock` 事件带招名，漏断时写是哪一招。破绽说明改成第四下起，和代码一致。
+
 ## 2027-01-01 · 39 个首领的介绍全部重写，每个技能写清看到什么、怎么做、做错会怎样
 
 新增 `src/ui/boss-book.js`：`KH_BOSS_BOOK` 的写法说明、`khBookText`（`{红圈}` 换成同色记号）、`khBossBook(id, hero)`、`khBookMovesHtml`、`khBookLoseHtml`。内容在 `src/data/book/`：`night.js`、`night-rest.js`、`youdu.js`、`tianqing.js`、`five.js`。

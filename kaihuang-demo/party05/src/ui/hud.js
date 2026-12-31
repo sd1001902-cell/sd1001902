@@ -871,7 +871,7 @@ const ST_BUFF = {
   dot: { n: (b, u, G) => (b.a && b.a.n) || stDotN(G), ic: 'sx_plague', disp: 1, d: b => '每秒掉 ' + stPct(b.pct) + ' 的血；牧师的「' + stSN('p_purify', '净化') + '」' + (b.fei ? '、治疗圣骑士的「' + stSN('pl_light', '圣疗') + '」能解。解完脚下冒疫云，不解会传给身边两人' : '能驱散') },
   burn: { n: '星火灼烧', ic: 'sx_burn', st: 1, d: b => b.n + ' 层：再踩进星火里，挨的伤害 ×' + (1 + b.n) },
   gnaw: { n: b=>b.drake?'碎甲':'碎骨', ic: 'sx_gnaw', st: 1, d: b => b.drake?b.n+' 层。两层换坦，三层撕裂，四层仍在扛龙时受到的治疗降低 75%。':b.n + ' 层：首领每口越咬越疼——层数高了该换另一个坦克接' },
-  scar: { n: '破绽', ic: 'sx_scar', st: 1, d: b => b.n + ' 层：一分钟里再吃该躲的，第三下起每多一层多挨一截（60 秒散）' },
+  scar: { n: '破绽', ic: 'sx_scar', st: 1, d: b => b.n + ' 层：一分钟里再吃该躲的，第四下起每多一层多挨一截（60 秒散）' },
 };
 // 同一个目标上可能有好几个术士的咒。别人的写明是谁的，图标也暗一截（stIcon）
 const stWlN = (G, b) => (b.by === G.player.id ? '' : (stWho(G, b.by) || '别的术士') + '的') + SK[b.id].n;

@@ -54,7 +54,7 @@ const NT_TERROR=(()=>{
     skullScream:['尖啸圈叠在一起','点名就散开，离别人一个圈远'],
     stoneRain:['被石雨砸中','看到落石圈立刻出圈，点名的人别站人堆'],
     stoneCross:['被裂地十字扫中','十字亮起就往斜角走'],
-    stoneGale:['没跟上石翼风暴','先离开内圈，内圈炸完马上回来'],
+    stoneGale:['没跟上石翼风暴','看清先炸内圈还是外圈，炸完马上换边'],
     wolfRun:['被狼群冲中','狼群分两波，先躲亮的道再回刚冲过的道'],
     wolfPounce:['被扑杀扇面扫中','扇面对着谁，谁往侧面跑，大家散开'],
     wolfHowl:['血月嚎圈叠在一起','点名就散开'],
@@ -292,7 +292,10 @@ const NT_TERROR=(()=>{
     T.list.push(w);T.ver++;
     decide(g,w);
     // 提示条一直挂到最后一波落地（普通提示只挂 3.5 秒，长招会提前消失）。
-    if(g.khDuty&&ntFresh(g,key))ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'),dur:w.end-g.t+.3});
+    // 内外圈先炸哪边是随机的，照这一次的先后说。
+    const first=key==='stoneGale'?w.waves[0].shapes[0]:null;
+    const cue=first?(first.r0?'先进内圈，外圈炸完马上出来':'先离开内圈，内圈炸完马上回来'):REVIEW[key]?.[1]||'看清地面再走';
+    if(g.khDuty&&ntFresh(g,key))ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+cue,dur:w.end-g.t+.3});
     ev(g,{k:'ntTerror',key,u:b.id});
     return w;
   }

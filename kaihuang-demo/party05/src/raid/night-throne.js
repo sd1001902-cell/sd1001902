@@ -590,7 +590,8 @@ function ntAdvance(g,b,n,to){
     if(n.breach){n.breach.heartAt=g.t;n.final=g.t}
     b.ntPose='heart';n.title='龙心';n.sunHits=0;n.until=n.final+15;
     if(g.heroic)n.heartCracks=0;
-    n.perfect=g.heroic&&n.count===4&&n.lights===4;
+    // 现在的黑龙按破甲次数算龙心易伤，没有「四钟全亮」那份加成，也不喊。
+    n.perfect=g.heroic&&!n.drake&&n.count===4&&n.lights===4;
     n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';
     n.beat=g.t+5*(n.fury?NT_FURY_INTERVAL:1);
     ntNote(g,true,n.goal);

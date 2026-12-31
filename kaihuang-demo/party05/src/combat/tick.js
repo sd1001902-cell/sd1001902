@@ -16,7 +16,7 @@ function applyInput(G, P, I) {
   P.mx = mx; P.my = my; inputPick(G, P, I, false);
   if (G.khDuty && (mx || my || pots !== P.pot || before !== P.target || ally !== P.ftarget)) khRaidActive(G);
   // 野外手动和基础自动：锁着的那只没和我打，却有别的怪正咬着我，就换成咬我的那只。自己刚点的目标三秒内不动。
-  const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
+  const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = khFoxHide(G, P) ? null : nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
   else if (G.kind === 'field' && !(P.aimed === cur.id && G.t - P.aimedT < 3) && !(cur.threat?.[P.id] > 0)) { const e = nearestEnemy(G, P, true); if (e && e !== cur && e.target === P.id) P.target = e.id }
   const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
   for (const i of I.press) if (P.sk[i]) {
@@ -238,7 +238,6 @@ function tickG(G) {
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
       if (G.khDuty && u.kind==='bot' && !(u.swal>0) && !(z.kind==='cone' && skIsTank(G,u)))
         khCrewLearn(G,u,khCrewZoneKey(G,z));
-      if (z.ntShock && u===P && src?.id===G.night?.b) ntFaultWave(G,z.ntShock);
       if (waveKey && !impact && src?.kind==='boss' && !(u.swal>0)) {
         impact=true;
         if (G.khDuty?.review) khReviewFault(G,waveKey);
@@ -251,6 +250,8 @@ function tickG(G) {
       // 坠星：吃一个留「灼伤」30 秒，带着灼伤再吃一个伤害翻倍——失误一次能救回来，连着失误就倒
       const bn = z.star ? hasBuff(u, 'burn') : null, k = (bn ? 1 + bn.n : 1) * dgAvK(G, u, z);      /* 前四个五人本：站在范围里的人挨得更重（24_cost.js） */
       dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1, khN: z.n }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
+      // 先挨这一下，再叠永夜烙印。反过来的话满血踩一次就倒，和「满血留一口气」的规矩对不上。
+      if (z.ntShock && u===P && src?.id===G.night?.b) ntFaultWave(G,z.ntShock);
     }
     if (G.state !== 'play') break;
   }
