@@ -1,19 +1,19 @@
 {
-"title": "全面测试 book1",
+"title": "全面测试 fix9a",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"book1_me": {
-"ref": "ec672604a8cd5108a0d4b2b27c98233e5c86c025"
+"fix9a_me": {
+"ref": "f22575d66b821d945251aab169094ccc05b7a2af"
 }
 },
 "tasks": [
 {
-"name": "book1__all",
+"name": "fix9a__all",
 "kind": "test",
-"ver": "book1_me",
+"ver": "fix9a_me",
 "sec": 11000
 }
 ]
