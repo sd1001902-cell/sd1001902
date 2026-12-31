@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="8a21f0c1505e">
+<meta name="kh-ver" content="44984dcd2604">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4003,7 +4003,7 @@ return clamp(u.crit + khShadowCrit(u.flags) + (G.pb.m_wit>0?.03:0) - 1,0,.2);
 }
 function petTick(G, u, dt) {
 const p = u.pet; p.px = p.x; p.py = p.y; p.actT += dt;
-const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset && !khWaterRules(G).jadeHolding(G,u) &&
+const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset && !khWaterRules(G).jadeHolding(G,u) && !khSaddled(G,u) &&
 (!ksPullHoldDps(G,u) || (u.mx||u.my) && !u.flags.t_beastking && ksPullSafe(G,u,tg)) &&
 (khWaterMap(G)?tg.combat:(tg.combat || ((u.cast || u.act === 'shoot') && !(u === G.player && khManualPve(G)))));
 let gx = u.x - dcos(u.face) * 34 + 14, gy = u.y - dsin(u.face) * 34 + 16, stop = 10; p.tid = 0;
@@ -4670,6 +4670,8 @@ if(ct>0 && G.ks)ct*=ksSwift(G);
 if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));
 const ice=(khOrHas(u)||G.night?.chase||G.rideQuest?.phase==='run')&&khOrSkate(G,u,id);
 if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
+if(u!==G.player&&G.kind==='field'&&sk.tg!=='ally'&&khSaddled(G,u))return fail('busy');
+if(G.khRide&&(u===G.player||sk.tg==='enemy'&&u.team===0&&G.kind==='dungeon'))khDismount(G);
 if(chan&&(sk.gcd||ct>0))khWlPause(G,u,id);
 if(!basic&&u.khFocus)u.khFocus=null;
 if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
@@ -6140,6 +6142,7 @@ if ((u.kind === 'bot' || khPveParty(G)&&u===G.player&&G.auto&&!G.manual) && u !=
 const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
 if(!khWaterRules(G).jadeAllowed(G,u,tg))return;
 if (!A.melee && u.moving) return;
+if (khSaddled(G,u)) { if (u !== G.player || u.moving) return; khDismount(G) }
 const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
 u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
 if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
@@ -9225,6 +9228,7 @@ if(b.left>0&&(b.left-=dt)<=0){ev(G,{k:'wlGone',u:u.id,b:b.k,x:b.x,y:b.y});s.beas
 let t=G.byId[u.target];
 if(!khWlOn(G,u,t)){t=G.byId[b.tid];if(!khWlOn(G,u,t)||dist(u,t)>560)t=null}
 if(!t&&s.beasts.length&&u.alive){const e=khWlNext(G,u,b,b.x,b.y);t=khWlOn(G,u,e)?e:null}
+if(t&&khSaddled(G,u))t=null;
 b.tid=t?t.id:0;
 if(b.leap){
 const L=b.leap;L.t+=dt;const p=Math.min(1,L.t/L.d);
@@ -27027,9 +27031,20 @@ return !!q&&(q.phase==='fall'||q.phase==='break'&&g.t-q.at>1.29||q.phase==='cryp
 }
 const KH_RIDE_HIT=3;
 function khRideBump(g,src,tg,o){
-if(o.periodic||o.khPeriodic||o.khBeast||o.khFang)return;
-if(tg===g.player?src?.team===1:src===g.player&&tg.team===1)g.khRideHit=g.t+KH_RIDE_HIT
+const mine=src===g.player&&tg.team===1;
+if(o.periodic||o.khPeriodic||o.khBeast||o.khFang){
+if(mine&&g.khFoot>g.t&&dist(src,tg)<KH_FOOT_NEAR)khDismount(g);
+return
 }
+if(mine)khDismount(g);
+else if(tg!==g.player||src?.team!==1)return;
+else if(g.khFoot>g.t)khDismount(g);
+g.khRideHit=g.t+KH_RIDE_HIT
+}
+const KH_FOOT=3,KH_FOOT_NEAR=520;
+function khDismount(g){g.khFoot=g.t+KH_FOOT}
+const khAfoot=g=>g.khFoot>g.t||g.kind!=='field'&&khRideInFight(g);
+const khSaddled=(g,u)=>!!g.khRide&&u?.team===0&&!khAfoot(g)&&!g.night?.chase&&!g.rideQuest&&!!khRider(g,g.kind==='field'?g.player:u);
 function khRideInFight(g){
 if(rqOnFoot(g))return true;
 if(!g)return false;
@@ -27053,18 +27068,19 @@ if(g.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)?khRideSpeed(g,g.player):1;i
 
 if(!g.khRide||!u.alive||g.kind==='arena')return 1;
 if(u!==g.player&&(g.kind!=='dungeon'||u.team!==0||u.kind!=='bot'))return 1;
-if(khRideInFight(g))return 1;
+if(khRideInFight(g)||g.khFoot>g.t)return 1;
 return g.kind==='field'?1.6*(1+(typeof khCraftBonus==='function'?khCraftBonus(g,u,'ride'):0)):1.35
 }
 const KH_RIDE_COMPANIONS=['horse','wolf','boar','deer','horse','baize','fox','nightwolf'];
 function khRider(g,u){
 if(g?.ridge&&u===g.player&&Ridge.Beast.form)return '';
-if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!g.khHideMates?'horse':'';if(u.qfloat)return ''}
+if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!khAfoot(g)?'horse':'';if(u.qfloat)return ''}
 
 if(!g)return khRideOf(u);
 if(!u||!g.khRide||g.kind==='arena'||rqOnFoot(g))return '';
-if(u===g.player)return g.kind==='bg'&&khRideInFight(g)?'':g.khRide;
-if(g.kind!=='dungeon'||u.kind!=='bot'||u.team!==0||g.khHideMates)return '';
+if(khAfoot(g))return '';
+if(u===g.player)return g.khRide;
+if(g.kind!=='dungeon'||u.kind!=='bot'||u.team!==0)return '';
 if(!u.khSteed||u.khSteedName!==u.name){
 let hash=u.id||0;const n=u.name||'';
 for(let i=0;i<n.length;i++)hash=(hash*31+n.charCodeAt(i))>>>0;
@@ -61422,6 +61438,8 @@ const phase=focus&&painter?.transfer?.(r,ride,job,dt);
 const midway=phase?.seated>0&&phase.seated<1;
 const steed=midway?phase.id:ride;
 const delay=phase?.delay||0;
+if(!focus&&r.khSat!==undefined&&r.khSat!==!!steed)for(let i=0;i<(FX.low?2:6);i++)part({x:wx+(Math.random()-.5)*46,y:wy+(Math.random()-.5)*12,z:3+Math.random()*9,vx:(Math.random()-.5)*70,vz:16+Math.random()*26,life:.42,r:5.5,c:'rgba(206,190,160,.5)'});
+r.khSat=!!steed;
 let motion=job;
 if(job&&delay){
 if(!job.castTime)motion={...job,elapsed:Math.max(0,job.elapsed-delay),total:job.total-delay};
@@ -92577,11 +92595,10 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 }
 </style>`);
 
-/* 驿站 · 骑乘只影响赶路；与首领交战时保留骑手姿态。只有自己的坐骑发出蹄声。 */
+/* 驿站 · 骑乘只影响赶路，打怪必须下马。只有自己的坐骑发出蹄声。 */
 function khMountSync(g,ch) {
   if(!g)return;
   g.khRide=g.kind==='arena'?'':khRideOf(ch);
-  g.khHideMates=!!SAVE.set.muteRiders;
   if(g.kind==='field'&&ch?.khDress===4&&khDressId(ch)===4)khPeach.load();
   g.khRideReady=true
 }
@@ -92621,11 +92638,11 @@ if(g?.ridge&&(Ridge.Beast.form||Ridge.Flight.active))return false;
   return !!(g?.player?.alive&&!rqOnFoot(g)&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=8))
 }
 /* 眼下骑不了的地方按钮照样在，变灰写明原因，免得人以为没了。各图往前面补自己的情形，返回按钮上的两个字。 */
-const KH_MOUNT_HALT={交战:'战场交锋中，脱战后才能骑乘',水中:'水里骑不了，上岸就能骑',井下:'井下只能步行，回到地面就能骑'};
+const KH_MOUNT_HALT={交战:'正在交手，脱战后才能骑',水中:'水里骑不了，上岸就能骑',井下:'井下只能步行，回到地面就能骑'};
 function khMountHalt(g) {
 if(g.ql&&g.player.qfloat)return '水中';if(g.pine?.zone==='hollow')return '井下';
 
-  return g.kind==='bg'&&khRideInFight(g)?'交战':''
+  return khAfoot(g)||g.kind==='field'&&!g.khRide&&g.khRideHit>g.t?'交战':''
 }
 function khMountTap(g,p) {
   const b=HUD.mount;
@@ -92654,7 +92671,7 @@ function khSaveRide(g,id,claim=false){
 function khMountToggle(g) {
   if(!khMountAvailable(g))return;
   const halt=khMountHalt(g);
-  if(halt){toast(KH_MOUNT_HALT[halt],'mount');return}
+  if(halt){toast(halt==='交战'&&CH.khMounted?'打怪必须下马，打完自动骑回去':KH_MOUNT_HALT[halt],'mount');return}
   if(!khMountOwned(CH,khSelectedRide(CH))){
     if(g.kind==='bg'){toast('先回主城领取坐骑','mount');return}
     PAUSED=true;JOY.on=false;g.input.mx=g.input.my=0;g.input.hold.fill(0);
@@ -92667,8 +92684,8 @@ function khMountToggle(g) {
   }
   if(CH.khMounted){
     sfx('open',.75);
-    toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 交手时保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
-  }else{sfx('click');toast('已下马','ride-off')}
+    toast(KH_MOUNTS[khSelectedRide(CH)].n+(g.kind==='field'?' · 移速 +60%':g.kind==='dungeon'?' · 全队上马 · 移速 +35%':' · 移速 +35%'),'ride-on')
+  }else{sfx('click');toast(g.kind==='dungeon'?'全队下马':'已下马','ride-off')}
 }
 function khGiftDialog(){
   const back=()=>openMenu('set');
@@ -92831,12 +92848,12 @@ function khMountPage(back,selected) {
       '<br>天倾墟 · 鲲鹏、共工周首杀</span>';
     const state=active===id?'骑乘中':owned?'已收藏':ready?'可兑换':khMountClaimable(CH,id)?'待领取':'未获得';
     const gift=KH_STABLE_GIFTS[id];
-    const hint=gift&&!owned&&!SAVE[gift.flag]?'赠礼请到主城「设置 → 兑换码」领取。':'战场交锋时自动下马，竞技场禁骑。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'按 V 或')+'点摇杆左侧的马蹄切换。';
+    const hint=gift&&!owned&&!SAVE[gift.flag]?'赠礼请到主城「设置 → 兑换码」领取。':'打怪必须下马，打完自动骑回去。竞技场禁骑。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'按 V 或')+'点摇杆左侧的马蹄切换。';
     const body='<div class="khHorse" style="width:'+w+'px">'+
       '<div class="khHerd">'+cells+'</div>'+
       '<div class="khSaddle'+(kun?' khKunArt':'')+'"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+(kun?'<em>神话</em>':'')+'</b><small>'+state+'</small></div>'+
       '<canvas id="khHorseCanvas" width="482" height="268"></canvas><div class="khBridle">'+M.d+'</div>'+info+'</div></div>'+
-      '<div class="khHorseNote" style="width:'+w+'px">野外 +60%，被打中或出手时恢复原速。副本脱战 +35%。<br>'+hint+'</div>';
+      '<div class="khHorseNote" style="width:'+w+'px">野外 +60%，被打中时恢复原速。副本里全队一起上马，+35%。<br>'+hint+'</div>';
     const btn=[];
     const canClaim=khMountClaimable(CH,id);
     const equip=()=>{
@@ -92844,12 +92861,9 @@ function khMountPage(back,selected) {
       if(canClaim)khChime('talent');
       draw()
     };
-    const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
+    const locked=G?.kind==='arena'||!!G&&khMountHalt(G)==='交战';
     if(kun&&!owned)btn.push({t:ready&&!khTownBusy(G)?'碎片兑换':'碎片来源',big:ready&&!khTownBusy(G),fn:()=>khKunDialog(draw)});
     if((owned||canClaim)&&!locked)btn.push({t:canClaim?'领取并骑乘':active===id?'下马':'骑乘',big:1,fn:equip});
-    btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
-      SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
-    }});
     btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
     btn.push({t:'返回',fn:back});
     popup(title,body,btn);

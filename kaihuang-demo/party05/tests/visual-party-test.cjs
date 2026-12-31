@@ -5,7 +5,7 @@ function run(){
   initGlow();SAVE.set.impact=1;SCREEN='play';SND_ON=false;
   CH=khRoguePreset('seal');SAVE.chars=[CH];SAVE.cur=0;
   G=newDungeon(charStats(CH),'tianqing',45119,{heroic:true});
-  G.bar=CH.bar.slice();G.khRide='';G.khHideMates=false;G.ev.length=0;G.t=5;
+  G.bar=CH.bar.slice();G.khRide='';G.ev.length=0;G.t=5;
   const p=G.player,others=G.party.filter(u=>u!==p);
   assert.equal(others.length,9);
   LW=844;LH=390;CSSW=LW;CSSH=LH;PXS=2;NOW=1;FDT=1/60;FX.low=false;

@@ -1,8 +1,7 @@
-/* 驿站 · 骑乘只影响赶路；与首领交战时保留骑手姿态。只有自己的坐骑发出蹄声。 */
+/* 驿站 · 骑乘只影响赶路，打怪必须下马。只有自己的坐骑发出蹄声。 */
 function khMountSync(g,ch) {
   if(!g)return;
   g.khRide=g.kind==='arena'?'':khRideOf(ch);
-  g.khHideMates=!!SAVE.set.muteRiders;
   if(g.kind==='field'&&ch?.khDress===4&&khDressId(ch)===4)khPeach.load();
   g.khRideReady=true
 }
@@ -40,9 +39,9 @@ function khMountAvailable(g) {
   return !!(g?.player?.alive&&!rqOnFoot(g)&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=8))
 }
 /* 眼下骑不了的地方按钮照样在，变灰写明原因，免得人以为没了。各图往前面补自己的情形，返回按钮上的两个字。 */
-const KH_MOUNT_HALT={交战:'战场交锋中，脱战后才能骑乘',水中:'水里骑不了，上岸就能骑',井下:'井下只能步行，回到地面就能骑'};
+const KH_MOUNT_HALT={交战:'正在交手，脱战后才能骑',水中:'水里骑不了，上岸就能骑',井下:'井下只能步行，回到地面就能骑'};
 function khMountHalt(g) {
-  return g.kind==='bg'&&khRideInFight(g)?'交战':''
+  return khAfoot(g)||g.kind==='field'&&!g.khRide&&g.khRideHit>g.t?'交战':''
 }
 function khMountTap(g,p) {
   const b=HUD.mount;
@@ -71,7 +70,7 @@ function khSaveRide(g,id,claim=false){
 function khMountToggle(g) {
   if(!khMountAvailable(g))return;
   const halt=khMountHalt(g);
-  if(halt){toast(KH_MOUNT_HALT[halt],'mount');return}
+  if(halt){toast(halt==='交战'&&CH.khMounted?'打怪必须下马，打完自动骑回去':KH_MOUNT_HALT[halt],'mount');return}
   if(!khMountOwned(CH,khSelectedRide(CH))){
     if(g.kind==='bg'){toast('先回主城领取坐骑','mount');return}
     PAUSED=true;JOY.on=false;g.input.mx=g.input.my=0;g.input.hold.fill(0);
@@ -84,8 +83,8 @@ function khMountToggle(g) {
   }
   if(CH.khMounted){
     sfx('open',.75);
-    toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 交手时保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
-  }else{sfx('click');toast('已下马','ride-off')}
+    toast(KH_MOUNTS[khSelectedRide(CH)].n+(g.kind==='field'?' · 移速 +60%':g.kind==='dungeon'?' · 全队上马 · 移速 +35%':' · 移速 +35%'),'ride-on')
+  }else{sfx('click');toast(g.kind==='dungeon'?'全队下马':'已下马','ride-off')}
 }
 function khGiftDialog(){
   const back=()=>openMenu('set');
@@ -248,12 +247,12 @@ function khMountPage(back,selected) {
       '<br>天倾墟 · 鲲鹏、共工周首杀</span>';
     const state=active===id?'骑乘中':owned?'已收藏':ready?'可兑换':khMountClaimable(CH,id)?'待领取':'未获得';
     const gift=KH_STABLE_GIFTS[id];
-    const hint=gift&&!owned&&!SAVE[gift.flag]?'赠礼请到主城「设置 → 兑换码」领取。':'战场交锋时自动下马，竞技场禁骑。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'按 V 或')+'点摇杆左侧的马蹄切换。';
+    const hint=gift&&!owned&&!SAVE[gift.flag]?'赠礼请到主城「设置 → 兑换码」领取。':'打怪必须下马，打完自动骑回去。竞技场禁骑。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'按 V 或')+'点摇杆左侧的马蹄切换。';
     const body='<div class="khHorse" style="width:'+w+'px">'+
       '<div class="khHerd">'+cells+'</div>'+
       '<div class="khSaddle'+(kun?' khKunArt':'')+'"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+(kun?'<em>神话</em>':'')+'</b><small>'+state+'</small></div>'+
       '<canvas id="khHorseCanvas" width="482" height="268"></canvas><div class="khBridle">'+M.d+'</div>'+info+'</div></div>'+
-      '<div class="khHorseNote" style="width:'+w+'px">野外 +60%，被打中或出手时恢复原速。副本脱战 +35%。<br>'+hint+'</div>';
+      '<div class="khHorseNote" style="width:'+w+'px">野外 +60%，被打中时恢复原速。副本里全队一起上马，+35%。<br>'+hint+'</div>';
     const btn=[];
     const canClaim=khMountClaimable(CH,id);
     const equip=()=>{
@@ -261,12 +260,9 @@ function khMountPage(back,selected) {
       if(canClaim)khChime('talent');
       draw()
     };
-    const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
+    const locked=G?.kind==='arena'||!!G&&khMountHalt(G)==='交战';
     if(kun&&!owned)btn.push({t:ready&&!khTownBusy(G)?'碎片兑换':'碎片来源',big:ready&&!khTownBusy(G),fn:()=>khKunDialog(draw)});
     if((owned||canClaim)&&!locked)btn.push({t:canClaim?'领取并骑乘':active===id?'下马':'骑乘',big:1,fn:equip});
-    btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
-      SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
-    }});
     btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
     btn.push({t:'返回',fn:back});
     popup(title,body,btn);

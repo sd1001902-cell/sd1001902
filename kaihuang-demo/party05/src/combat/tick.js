@@ -138,6 +138,8 @@ function unitUpdate(G, u, dt) {
   if ((u.kind === 'bot' || khPveParty(G)&&u===G.player&&G.auto&&!G.manual) && u !== G.tank && G.t - G.pullT < .9) return;
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
+  // 骑着路过不挥刀。主角停下来站在怪跟前才算要打，先下马
+  if (khSaddled(G,u)) { if (u !== G.player || u.moving) return; khDismount(G) }
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
   u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }

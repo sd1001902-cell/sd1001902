@@ -700,6 +700,9 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   const midway=phase?.seated>0&&phase.seated<1;
   const steed=midway?phase.id:ride;
   const delay=phase?.delay||0;
+  // 副本里全队一起上下马，脚边扬一小团尘土，免得坐骑凭空换掉
+  if(!focus&&r.khSat!==undefined&&r.khSat!==!!steed)for(let i=0;i<(FX.low?2:6);i++)part({x:wx+(Math.random()-.5)*46,y:wy+(Math.random()-.5)*12,z:3+Math.random()*9,vx:(Math.random()-.5)*70,vz:16+Math.random()*26,life:.42,r:5.5,c:'rgba(206,190,160,.5)'});
+  r.khSat=!!steed;
   let motion=job;
   if(job&&delay){
     // 慢钓传的是动作进度，只有抛竿段借时离鞍。等漂、咬钩和提竿保持原相位。

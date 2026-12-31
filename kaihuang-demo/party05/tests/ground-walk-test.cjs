@@ -42,7 +42,7 @@ require('./world-sandbox.cjs')(async function exercise(){
   }
   assert(ok>=need,name+' 点空地走不过去 '+ok+'/'+tried);seen.push(name)
  }
- const badge=(name,halt='')=>{ready();assert(khMountAvailable(G),name+' 坐骑按钮不见了');assert.equal(khMountHalt(G),halt,name+' 坐骑按钮写的字不对')};
+ const badge=(name,halt='')=>{ready();G.khFoot=G.khRideHit=0;if(G.kind==='dungeon'){G.calm=9;G.seal=0;for(const u of G.units)u.combat=false;if(G.boss)G.boss.combat=false}assert(khMountAvailable(G),name+' 坐骑按钮不见了');assert.equal(khMountHalt(G),halt,name+' 坐骑按钮写的字不对')};
  // —— 野外 ——
  enterCity();await flush();walks('主城');badge('主城');
  assert(await Journey.warp('marsh'));await flush();quiet();walks('青岚泽');badge('青岚泽');

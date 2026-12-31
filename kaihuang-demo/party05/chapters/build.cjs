@@ -38,7 +38,7 @@ hook('function uiShow(id) {',"if(SCREEN==='region'&&id!=='region')RegionAtlas.le
 hook('function hudMeta() {','if(G?.ql)return QL.hud();');
 hook('function drawMap(c, G, m, big, t) {','if(G.ql)return QL.mini(c,m);');
 // 青岚泽能骑：陆地、桥和浅滩照常，深水和水下自动收起，上岸接着骑。同伴跟着上马。qfloat 由 QL 每拍算好。
-hook('function khRider(g,u){',"if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!g.khHideMates?'horse':'';if(u.qfloat)return ''}");
+hook('function khRider(g,u){',"if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!khAfoot(g)?'horse':'';if(u.qfloat)return ''}");
 hook('function khRideSpeed(g,u){',"if(g.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)?khRideSpeed(g,g.player):1;if(u.qfloat)return 1}");
 hook('function khMountHalt(g) {',"if(g.ql&&g.player.qfloat)return '水中';if(g.pine?.zone==='hollow')return '井下';");
 hook("function drawChatHud(c, G) {","if(G?.ql)QL.show(c);");

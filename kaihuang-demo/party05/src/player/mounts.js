@@ -344,9 +344,25 @@ function rqQuiet(g){
    挂在身上的毒和流血、自己的宠物和异兽打的都不算，不然人跑开了还一直拖着。 */
 const KH_RIDE_HIT=3;
 function khRideBump(g,src,tg,o){
-  if(o.periodic||o.khPeriodic||o.khBeast||o.khFang)return;
-  if(tg===g.player?src?.team===1:src===g.player&&tg.team===1)g.khRideHit=g.t+KH_RIDE_HIT
+  const mine=src===g.player&&tg.team===1;
+  if(o.periodic||o.khPeriodic||o.khBeast||o.khFang){
+    // 已经下马了，自己的毒、咒、宠物还在近处打着就不算收手。人跑远了不拖着
+    if(mine&&g.khFoot>g.t&&dist(src,tg)<KH_FOOT_NEAR)khDismount(g);
+    return
+  }
+  if(mine)khDismount(g);
+  else if(tg!==g.player||src?.team!==1)return;
+  else if(g.khFoot>g.t)khDismount(g);
+  g.khRideHit=g.t+KH_RIDE_HIT
 }
+/* 打怪必须下马（用户 2026-12-31 定）。野外、五人本、秘境、团本都一样：一出手就下马，收手三秒后自动骑回去。
+   副本里有人开打，全队一起下马，脱战四秒一起上马。骑着的时候普攻、宠物、异兽和野外同伴都不动手，不然就成了边骑边打。
+   无头骑士的纵马追逐是首领自己的机制，坐骑是场地给的，在 boss/nt_rider.js 里另管。 */
+const KH_FOOT=3,KH_FOOT_NEAR=520;
+function khDismount(g){g.khFoot=g.t+KH_FOOT}
+const khAfoot=g=>g.khFoot>g.t||g.kind!=='field'&&khRideInFight(g);
+// 骑着的人不能动手。野外的同伴看主角：主角骑着路过，它也不去招惹
+const khSaddled=(g,u)=>!!g.khRide&&u?.team===0&&!khAfoot(g)&&!g.night?.chase&&!g.rideQuest&&!!khRider(g,g.kind==='field'?g.player:u);
 function khRideInFight(g){
   if(rqOnFoot(g))return true;
   if(!g)return false;
@@ -367,16 +383,17 @@ function khRideInFight(g){
 function khRideSpeed(g,u){
   if(!g.khRide||!u.alive||g.kind==='arena')return 1;
   if(u!==g.player&&(g.kind!=='dungeon'||u.team!==0||u.kind!=='bot'))return 1;
-  if(khRideInFight(g))return 1;
+  if(khRideInFight(g)||g.khFoot>g.t)return 1;
   return g.kind==='field'?1.6*(1+(typeof khCraftBonus==='function'?khCraftBonus(g,u,'ride'):0)):1.35
 }
-/* 同伴出发时一同上马。由角色名确定外观，不消费首领、掷点或队友的随机数。 */
+/* 主角上马，副本里的队友一同上马；主角下马，一同下马。由角色名确定外观，不消费首领、掷点或队友的随机数。 */
 const KH_RIDE_COMPANIONS=['horse','wolf','boar','deer','horse','baize','fox','nightwolf'];
 function khRider(g,u){
   if(!g)return khRideOf(u);
   if(!u||!g.khRide||g.kind==='arena'||rqOnFoot(g))return '';
-  if(u===g.player)return g.kind==='bg'&&khRideInFight(g)?'':g.khRide;
-  if(g.kind!=='dungeon'||u.kind!=='bot'||u.team!==0||g.khHideMates)return '';
+  if(khAfoot(g))return '';
+  if(u===g.player)return g.khRide;
+  if(g.kind!=='dungeon'||u.kind!=='bot'||u.team!==0)return '';
   if(!u.khSteed||u.khSteedName!==u.name){
     let hash=u.id||0;const n=u.name||'';
     for(let i=0;i<n.length;i++)hash=(hash*31+n.charCodeAt(i))>>>0;

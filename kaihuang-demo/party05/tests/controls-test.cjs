@@ -129,18 +129,18 @@ function run(){
     p.res=khSkillCost(G,p,'m_pyro');advance();verify(p.cast?.khBasic);
     press(1);advance(100);eq(count('m_bolt'),0);eq(count(),1)
   });
-  check('野外及副本战斗中保留坐骑外观但移除移速加成',()=>{
+  check('打怪必须下马：副本全队一起，野外出手才下，被打中只减速',()=>{
     const {p}=ready();const bot=G.party[1];
     eq(khRideSpeed(G,p),1.35);verify(khRider(G,bot));eq(khRideSpeed(G,bot),1.35);
-    G.calm=0;eq(khRider(G,p),'horse');eq(khRideSpeed(G,p),1);eq(khRideSpeed(G,bot),1);
-    G.khHideMates=true;eq(khRider(G,bot),'');eq(khRider(G,p),'horse');
+    G.calm=0;eq(khRider(G,p),'');eq(khRider(G,bot),'');eq(khRideSpeed(G,p),1);eq(khRideSpeed(G,bot),1);
+    G.calm=9;eq(khRider(G,p),'horse');verify(khRider(G,bot));
     G=newField(charStats(CH),CH.fac,345,{zone:'wastes'});khMountSync(G,CH);
     // 野外：怪盯上来追不减速，被打中或自己出手打中才减，三秒没交手又跑起来。挂着的毒不算
     const q=G.player,m=mkMob(G,'wolf',q.lv,q.x+60,q.y,{});G.units.push(m);engage(G,m,q);G.calm=0;q.hp=q.hpMax=1e7;m.hp=m.hpMax=1e7;
     verify(m.combat);eq(khRideSpeed(G,q),1.6);eq(khRider(G,q),'horse');
     dealDmg(G,m,q,30,{phys:1});eq(khRideSpeed(G,q),1);eq(khRider(G,q),'horse');G.t+=3.1;eq(khRideSpeed(G,q),1.6);
     dealDmg(G,q,m,30,{raw:1,khPeriodic:'bleed'});eq(khRideSpeed(G,q),1.6);
-    dealDmg(G,q,m,30,{raw:1});eq(khRideSpeed(G,q),1);G.t+=3.1;eq(khRideSpeed(G,q),1.6)
+    dealDmg(G,q,m,30,{raw:1});eq(khRideSpeed(G,q),1);eq(khRider(G,q),'');G.t+=3.1;eq(khRideSpeed(G,q),1.6);eq(khRider(G,q),'horse')
   });
   check('竞技场不骑乘，战场接敌及技能后四秒收起坐骑',()=>{
     ready();

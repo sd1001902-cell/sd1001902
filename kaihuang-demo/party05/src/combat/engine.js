@@ -111,7 +111,7 @@ function khShadowOverflow(G,u) {
 /* 契兽：跟着主人，咬主人的目标；不会挨打，伤害算主人的 */
 function petTick(G, u, dt) {
   const p = u.pet; p.px = p.x; p.py = p.y; p.actT += dt;
-  const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset &&
+  const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset && !khSaddled(G,u) &&
     (!ksPullHoldDps(G,u) || (u.mx||u.my) && !u.flags.t_beastking && ksPullSafe(G,u,tg)) &&
     (tg.combat || ((u.cast || u.act === 'shoot') && !(u === G.player && khManualPve(G))));
   let gx = u.x - dcos(u.face) * 34 + 14, gy = u.y - dsin(u.face) * 34 + 16, stop = 10; p.tid = 0;
