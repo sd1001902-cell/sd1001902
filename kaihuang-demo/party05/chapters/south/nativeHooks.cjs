@@ -46,7 +46,7 @@ module.exports=({once,after,before})=>{
   after('else startJoy(e.pointerId, p) }',`if(G.pine&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.pineAt=p}`);
   after('function joyMove(p) {',`if(G?.pine){const r=PT.get(JOY.id);if(r?.pineAt&&Math.hypot(p.x-r.pineAt.x,p.y-r.pineAt.y)>JDEAD)r.pineAt=null}`);
   after("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }",
-   "if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;PineField.tap(G,r.pineAt,false)}");
+   "if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;PineField.tap(G,r.pineAt,khWalk.quick())}");
   // 荒原敌对冒险者在选择目标时标为敌方，职业模型、复活和属性仍来自 mkHero。
   once("if (u.team === 1) {\nconst art = u.def.art, k = art[0], bodyZ = Z*khBossSize(u);",
        "if (u.team === 1&&!u.pineActor?.rival) {\nconst art = u.def.art, k = art[0], bodyZ = Z*khBossSize(u);");

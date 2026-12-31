@@ -142,11 +142,11 @@ function xiongClipFoam(c,x,y,z){
  c.setTransform(saved)
 }
 // 逐个单位收骑和恢复，保留玩家选中的坐骑。
-const xiongDrySpeed=khRideSpeed,xiongMountAvailable=khMountAvailable;
+const xiongDrySpeed=khRideSpeed,xiongMountHalt=khMountHalt;
 khRideSpeed=function(g,u){
  if(g.khRide&&u.team===0&&xiongDepth(g,u,u.x,u.y))return 1;
  return xiongDrySpeed(g,u)
 };
-khMountAvailable=function(g){
- return xiongMountAvailable(g)&&!xiongDepth(g,g.player,g.player.x,g.player.y)
+khMountHalt=function(g){
+ return xiongDepth(g,g.player,g.player.x,g.player.y)?'水中':xiongMountHalt(g)
 };

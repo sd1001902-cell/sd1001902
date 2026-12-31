@@ -148,7 +148,7 @@ const PineField=(()=>{
     if(khEcoScene.tap(g,pt.x,pt.y))return;
     const x=(CAM.x+(pt.x-LW/2-CAM.sx)/VIEW.z)/d.K;
     const y=(CAM.y+(pt.y-LH/2-CAM.sy)/(VIEW.z*KY))/d.KY;
-    if(d.fight.info().battle)return;
+    if(d.fight.info().battle)return walk&&khWalk.tap(g,pt.x,pt.y);
     if(Hollow.tap(d,x,y))return;
     if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
     if(d.quest.tap(x,y)||d.friends?.tap(x,y))return;

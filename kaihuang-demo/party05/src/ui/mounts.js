@@ -39,6 +39,11 @@ function khMountEvents(g,ch) {
 function khMountAvailable(g) {
   return !!(g?.player?.alive&&!rqOnFoot(g)&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=8))
 }
+/* 眼下骑不了的地方按钮照样在，变灰写明原因，免得人以为没了。各图往前面补自己的情形，返回按钮上的两个字。 */
+const KH_MOUNT_HALT={交战:'战场交锋中，脱战后才能骑乘',水中:'水里骑不了，上岸就能骑',井下:'井下只能步行，回到地面就能骑'};
+function khMountHalt(g) {
+  return g.kind==='bg'&&khRideInFight(g)?'交战':''
+}
 function khMountTap(g,p) {
   const b=HUD.mount;
   if(!b||!khMountAvailable(g)||(p.x-b.x)**2+(p.y-b.y)**2>(b.r+5)**2)return false;
@@ -65,7 +70,8 @@ function khSaveRide(g,id,claim=false){
 }
 function khMountToggle(g) {
   if(!khMountAvailable(g))return;
-  if(g.kind==='bg'&&khRideInFight(g)){toast('战场交锋中，脱战后才能骑乘','mount');return}
+  const halt=khMountHalt(g);
+  if(halt){toast(KH_MOUNT_HALT[halt],'mount');return}
   if(!khMountOwned(CH,khSelectedRide(CH))){
     if(g.kind==='bg'){toast('先回主城领取坐骑','mount');return}
     PAUSED=true;JOY.on=false;g.input.mx=g.input.my=0;g.input.hold.fill(0);

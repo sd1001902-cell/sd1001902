@@ -41,7 +41,7 @@ function waterTest(){
      assert.equal(xiongDepth(g,{mob:'lb_luo'},p.x,p.y),0);
      for(const m of ['lb_zhu','lb_gui','lb_jiao','lb_ran','lb_chi','lb_ge'])
        assert.equal(xiongDepth(g,{mob:m},p.x,p.y),depth);
-     if(depth)assert.equal(khMountAvailable(g),false);
+     if(depth)assert.equal(khMountHalt(g),'水中');
    }
  }
  console.log('四处潮坪 0→1→2→1→0，队友、宠物、七种海怪、坐骑分离判定通过');

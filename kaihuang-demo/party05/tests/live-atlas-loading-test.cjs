@@ -66,7 +66,7 @@ async function exercise(){
   const wk=weekKey(Date.now());
   // 离开地图后，战斗、输入和绘图原方法都必须恢复，避免跨图污染。
   const hooks=()=>[twBind,twRoom,twFind,twGenerate,twTick,twGuide,twContext,twGround,twScene,twMini,twMapTap,
-    engage,dealDmg,ksTarget,ksKill,khFiveInput,onUp,setAuto,khRideSpeed,khMountAvailable,ksHud,drawPillar,
+    engage,dealDmg,ksTarget,ksKill,khFiveInput,onUp,setAuto,khRideSpeed,khMountHalt,ksHud,drawPillar,
     khBestiary.unit,khBeastMotion.unit];
   const original=hooks();
   function launch(id,lv,mode='fail'){

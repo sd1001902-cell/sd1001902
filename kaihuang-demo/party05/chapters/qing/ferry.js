@@ -4,7 +4,6 @@ for(const k of ["function enterCity(after) {","function toTitle() {","function e
 for(const k of ["function enterArena() {","function enterBg() {","function openDgPick(heroic=false) {","function enterDungeon(id='ruins',heroic=false) {"])
  hook(k,"if(QFerry.active()||G?.ql)return;");
 once("回城后再进副本，需要从头开始。","'+(QFerry.active(g)?'回到青岚泽后，再进副本时从未完成的区域继续。':'回城后再进副本，需要从头开始。')+'");
-hook('function khMountAvailable(g) {',"if(QFerry.active(g))return false;");
 hook('function chatDown(p) {',"if(QFerry.active())return false;");
 hook('function drawChatHud(c, G) {',"if(QFerry.active())return;");
 hook('function showResult() {',"if(QFerry.active())return QFerry.result();");

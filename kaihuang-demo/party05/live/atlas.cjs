@@ -8,7 +8,7 @@ const tips={xiong:'开怪或离开沉灯渡开始计时',xuangong:'开怪或离�
 const hooks=('twBind twRoom twPlaceParty twFind twIn twNear twFree twStep twClamp twGuardIndex twTuneMob '+
   'twRealmSpawn twRealmMob twEncounterSpawn twGenerate twMob twTick twBreakWall twKiteApe '+
   'engage dealDmg tryIntr ydPullBlocked t2taunt mech2Stage mech4Stage mech5Stage mech6Reset m5MarkSpots m6FireOut m6Scorch ksTarget ksKill '+
-  'twMarch twGuide khFiveInput twContext onUp setAuto khRideSpeed khMountAvailable twScene twGround twHint twMini twMapTap ksHud drawChatHud drawPillar '+
+  'twMarch twGuide khFiveInput twContext onUp setAuto khRideSpeed khMountHalt twScene twGround twHint twMini twMapTap ksHud drawChatHud drawPillar '+
   'khBestiary.unit khBeastMotion.unit twRealm rooms groups').split(' ').join(',');
 const snapshot='function khAtlasSnapshot(){const saved=['+hooks+'];return ()=>{['+hooks+']=saved}}';
 function once(s,from,to){

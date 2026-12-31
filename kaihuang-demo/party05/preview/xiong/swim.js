@@ -46,11 +46,11 @@ function xiongClipFoam(c,x,y,z){
  c.translate(x-a*k,y-b*k);c.scale(k,k);c.clip(path);c.setTransform(saved)
 }
 // 不改角色的坐骑选择。水中暂时收起，上岸恢复。移动和显示都按各自的脚点判断。
-const xiongDrySpeed=khRideSpeed,xiongMountAvailable=khMountAvailable;
+const xiongDrySpeed=khRideSpeed,xiongMountHalt=khMountHalt;
 khRideSpeed=function(g,u){
  if(g.khRide&&u.team===0&&xiongDepth(g,u,u.x,u.y))return 1;
  return xiongDrySpeed(g,u)
 };
-khMountAvailable=function(g){
- return xiongMountAvailable(g)&&!xiongDepth(g,g.player,g.player.x,g.player.y)
+khMountHalt=function(g){
+ return xiongDepth(g,g.player,g.player.x,g.player.y)?'水中':xiongMountHalt(g)
 };

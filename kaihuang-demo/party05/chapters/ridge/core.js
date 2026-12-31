@@ -465,12 +465,11 @@ const QL=(()=>{
    if(current().road&&current().then&&(!job||v.at?.id===job)){Posts.halt();status();return}
    (KhPosts.here()||Posts).go(job)
  }
- // 手指落在空处先记着，拖开一点还是摇杆，原地抬起才算点地、点人、点东西。草原上只认人和东西。
+ // 手指落在空处先记着，拖开一点还是摇杆，原地抬起才算点地、点人、点东西。
  function point(e,p){
    if(JOY.on||Flight.active)return false;
    const hit=Posts.touch(p);
-   if(!hit&&zone()!=='s')return false;
-   PT.set(e.pointerId,{role:'tap',ground:true,hit,x:p.x,y:p.y});
+   PT.set(e.pointerId,{role:'tap',ground:true,hit,x:p.x,y:p.y,at:performance.now()});
    try{CV.setPointerCapture(e.pointerId)}catch{}
    return true
  }
@@ -481,10 +480,14 @@ const QL=(()=>{
     return
   }
   const r=PT.get(e.pointerId);
-  if(!r?.ground||r.role!=='tap'||e.type!=='pointerup'||locked())return;
+  if(!r?.ground||r.role!=='tap'||e.type!=='pointerup')return;
   const p=toLog(e);
   if(near(r,p)>14)return;
-  if(r.hit)return Posts.reach(r.hit);
+  if(r.hit)return locked()?0:Posts.reach(r.hit);
+  // 摇杆圈里只认干脆的一下，拇指搁着不算。
+  if(khJoyZone(r)&&(performance.now()-r.at>300||khWalk.fighting(G)))return;
+  // 雪山不打架时照原来的寻路走，会自己从石缝里挪出来。别处和打架时用公共的点地走路。
+  if(zone()!=='s'||locked())return khWalk.tap(G,p.x,p.y);
   const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY,at=QGeo.snap(x,y);
   if(near(at,{x,y})>70)return toast('山石挡路，请选雪道或空地');
   nav(at,'标记点',10)

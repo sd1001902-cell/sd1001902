@@ -160,7 +160,7 @@ function exercise(){
     check.ok(!initial.pull&&!initial.tw.destination&&!initial.ks.go);
     check.equal(tgDepth(initial,p,p.x,p.y),deep);
     check.equal(khRideSpeed(initial,p),deep?1:1.35);
-    check.equal(khMountAvailable(initial),!deep)
+    check.equal(!khMountHalt(initial),!deep)
   }
   for(let r=0;r<rooms.length;r++){
     initial.tw.where=r;retryStage(initial);
