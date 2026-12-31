@@ -1,118 +1,476 @@
 {
-"title": "全面测试 wl-lvl5",
-"shards": 7,
+"title": "全面测试 ride-suite1,ride-five1",
+"shards": 14,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"wl-lvl5_me": {
-"ref": "9ead3778bfb567ba1c3d7cbe9914761a49741b46"
+"ride-suite1_me": {
+"ref": "6d1c6a1be3e4067c0e60646772b034d72a560d02"
+},
+"ride-five1_me": {
+"ref": "6d1c6a1be3e4067c0e60646772b034d72a560d02"
+},
+"ride-five1_base": {
+"ref": "72db24a43dcecf90b8146ec59ddd65f8a7d8918c"
 }
 },
 "tasks": [
 {
-"name": "wl-lvl5__warlock_seal",
-"kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warlock",
-"5019",
-"seal"
-],
-"sec": 900
+"name": "ride-suite1__all",
+"kind": "test",
+"ver": "ride-suite1_me",
+"sec": 11000
 },
 {
-"name": "wl-lvl5__warlock_star",
+"name": "ride-five1__base_ruins_01",
 "kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"5019",
-"star"
+"ruins",
+"warlock:0",
+"1",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl5__warlock_seal_b",
+"name": "ride-five1__base_ruins_06",
 "kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"seal"
+"ruins",
+"warlock:0",
+"6",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl5__warlock_star_b",
+"name": "ride-five1__base_ruins_11",
 "kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"star"
+"ruins",
+"warlock:0",
+"11",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl5__warlock_seal_7331",
+"name": "ride-five1__me_ruins_01",
 "kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"seal"
+"ruins",
+"warlock:0",
+"1",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl5__warlock_star_7331",
+"name": "ride-five1__me_ruins_06",
 "kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"7331",
-"star"
+"ruins",
+"warlock:0",
+"6",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl5__warlock_seal_9127",
+"name": "ride-five1__me_ruins_11",
 "kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"9127",
-"seal"
+"ruins",
+"warlock:0",
+"11",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
 },
 {
-"name": "wl-lvl5__warlock_star_9127",
+"name": "ride-five1__base_xiong_01",
 "kind": "cmd",
-"ver": "wl-lvl5_me",
-"file": "leveling-sim.cjs",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"warlock",
-"9127",
-"star"
+"xiong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
 ],
-"sec": 900
+"sec": 330
+},
+{
+"name": "ride-five1__base_xiong_06",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_xiong_11",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_xiong_01",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_xiong_06",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_xiong_11",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_xuangong_01",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_xuangong_06",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_xuangong_11",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_xuangong_01",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_xuangong_06",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_xuangong_11",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_liubo_01",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_liubo_06",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_liubo_11",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_liubo_01",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_liubo_06",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_liubo_11",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_tiangui_01",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_tiangui_06",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__base_tiangui_11",
+"kind": "cmd",
+"ver": "ride-five1_base",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_tiangui_01",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_tiangui_06",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "ride-five1__me_tiangui_11",
+"kind": "cmd",
+"ver": "ride-five1_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"11",
+"5",
+"--up=0"
+],
+"sec": 330
 }
 ]
 }
