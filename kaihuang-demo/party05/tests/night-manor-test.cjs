@@ -119,7 +119,7 @@ function testManor(){
         assert(!n.cast&&!v.alive);
         interrupt();assert.equal(n.weak>g.t,good);
         b.hp=b.hpMax*.45;step();assert.equal(n.stage,2);
-        n.next=g.t;step();assert.equal(n.cast.both,heroic);
+        n.next=g.t;step();assert(!('both' in n.cast),'倒影不能再管往哪走');
         assert.equal(n.cast.holes.length,heroic?2:1);
       }
       ntReset(g);assert(!g.night);
@@ -186,7 +186,7 @@ function testManor(){
       assert.equal(s.stats.failed,missed?1:0);
       assert.equal(n.brand||0,missed===3?1:0);
       if(missed){
-        assert(Math.abs(penalty[0].hp-(heroic?.20:.13)*missed)<.04);
+        assert(Math.abs(penalty[0].hp-(heroic?.10:.07)*missed)<.03);
         assert(burst[0].at-penalty[0].at>=3-TICK-1e-6);
       }
       baseHit??=burst[0].hp;
@@ -195,6 +195,30 @@ function testManor(){
       assert(n.cast&&n.cast!==j&&s.event?.j===n.cast,'下一轮仍须生成独立镜裂');
       total++;
     }
+  }
+  // 真人走法（用户 2027-01-01：左右不分，人手没法玩）。往哪推就往哪走，每次先愣半秒，再直着走去最近的一片，不绕洞。
+  for(const heroic of [false,true])for(const cls of ['mage','warrior','priest'])for(const [dx,dy] of [[70,0],[-70,20],[0,120],[-150,-60],[190,90]]){
+    const ch=newChar('seal','human',cls,'手推');ch.lv=40;
+    const list=raidBosses('night'),g=newDungeon(charStats(ch),'night',311,{from:0,done:list.slice(0,list.indexOf('nt_witch')),heroic});
+    const b=g.boss=g.bossU.find(u=>u.mob==='nt_witch'),p=g.player;
+    b.combat=true;g.t=12;b.target=g.tank.id;khDutyStart(g,b);bpBegin(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
+    for(const u of g.party){u.x=b.x+45;u.y=b.y}
+    p.x=b.x+dx;p.y=b.y+dy;const n=g.night;
+    for(let i=0;i<600&&!n.cast;i++){g.t+=TICK;ntTick(g,TICK)}
+    const j=n.cast;let wait=15,found=0;const side=j.x-p.x;
+    assert(j.shards.every(q=>(j.x-q.x)*side>0||Math.abs(side)<60),'镜片要掉在自己这一侧');
+    while(n.cast===j){
+      g.t+=TICK;for(const u of g.party){u.hp=u.hpMax;u.alive=true}
+      if(j.found!==found){found=j.found;wait=15}
+      if(wait>0)wait--;
+      else{
+        const q=j.shards.filter(q=>!q.done).sort((a,c)=>dist(a,p)-dist(c,p))[0],d=dist(q,p),l=Math.min(d,140*TICK);
+        p.x+=(q.x-p.x)/d*l;p.y+=(q.y-p.y)/d*l
+      }
+      assert(!j.holes.some(z=>dist(z,p)<55),cls+(heroic?'英雄':'普通')+' 直着走去捡会踩进黑洞');
+      ntTick(g,TICK)
+    }
+    assert.equal(j.found,3,cls+(heroic?'英雄':'普通')+' 直着走九秒收不齐三片');total++
   }
   return total;
 }

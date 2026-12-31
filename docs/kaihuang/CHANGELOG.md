@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2027-01-01 · 镜中女巫不再反着走，镜片掉在身边直接踩
+
+`src/boss/nt_witch.js`：`shards` 直接放在本侧，判定 30 码；`image` 只给倒影画面用；去掉 `both`、`n.reverse` 和包在 `applyInput` 外面的反转，改用 `n.outside` 记增伤。`gap` 算点到线段的距离，黑洞从六个候选位里挑不挡路的。`ntPlan` 新增 `ask`，旧招名「倒影」在公会问答里照样认得。
+
 ## 2027-01-01 · 首领九处说的和做的不一样，修好
 
 `tq_chiyou.js` 牵车的人在兵器 95 码内，车以兵器为目标。`t_taowu.js` 普通的挣断除回 `khRaidTune`。`tick.js` 的 `ntFaultWave` 挪到这一下伤害之后。`khFoxHide` 管 `applyInput`、`castSk` 在幻身期间不自动选人，`fail('fox')` 有提示。

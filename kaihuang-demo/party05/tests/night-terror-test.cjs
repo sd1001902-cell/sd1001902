@@ -93,7 +93,7 @@ function run(){
       }
     }
     khTalkReply=reply;
-    for(const [id,key] of [['nt_gargoyle','拆石翼'],['nt_count','拦血'],['nt_witch','倒影']]){
+    for(const [id,key] of [['nt_gargoyle','拆石翼'],['nt_count','拦血'],['nt_witch','拾镜'],['nt_witch','倒影']]){
       assert(socMechA(SOC_MECH[id],key+'怎么做',true)[0].includes(KH_PLANS[id].notes[2]),key);
     }
   }
