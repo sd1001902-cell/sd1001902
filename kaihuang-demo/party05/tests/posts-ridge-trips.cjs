@@ -45,13 +45,13 @@ run(async()=>{
     const it=CH.bag.concat(Object.values(CH.eq)).map(x=>x?.id||x);assert(it.length);disk();console.log('全自动 '+trip+' '+cls+' 通过')
   }
 
-  /* —— 二、滑翔：手动。点任务栏自己走到起飞台、自己飞；落错地方再点一下从脚下接着飞 —— */
+  /* —— 二、滑翔：手动。点任务栏自己走到起飞台、自己飞；落错地方再点一下去最近的起飞台接着飞 —— */
   await hero('hunter','fly',0);host().talk();await settle();await until(()=>Ridge.Flight.active,60,'没走到起飞台');
   assert.equal(Ridge.Flight.data.aim.quest,'fenglu7');
   await step(45);G.input.mx=1;await step(20);G.input.mx=0;await step(5);assert(!Ridge.Flight.data.auto,'推了摇杆就该归玩家');
   const F=Ridge.Flight;for(let i=0;i<400&&F.active;i++){if(i%20===0)F.touchDown();await step()}
   assert(!F.active);assert.equal(v().at.id,'fenglu7','落错了不该算');assert(/再飞一次/.test(said.at(-1)),said.at(-1));
-  const from={x:G.player.x,y:G.player.y};await tap('fenglu7');assert(F.active&&gap(G.player,from)<30,'该从脚下再起飞');
+  await tap('fenglu7');assert(!F.active||F.here(),'不在台上也飞起来了');await until(()=>F.active,120,'没走到最近的起飞台');
   await until(()=>v().at.id==='fenglu8',60,'没飞到蜂崖');assert(gap(G.player,P.at(['s12',440,226]))<60);
   await until(()=>v().phase==='turnin',90,'采草和飞回没走完');assert.equal(G.ridge.id,'s08');
   // 自己走过去不算滑翔

@@ -210,7 +210,9 @@ async function run(){
  function tick(){NOW+=TICK;tickG(G);metaEvents();drainEvents(G);G.ev.length=0;if(G.tick%6===0)slowTick()}
  async function fly(id){
    const press=k=>Ridge.QL.key(k,{preventDefault(){}});
-   press('f');assert(Ridge.Flight.active);blocked(G);assert(!khEco.nodes(G).length);
+   press('f');      // 湖边不能起飞，先带到山口
+   if(!Ridge.Flight.active){assert(G.ridge.road,'没带去山口');for(let i=0;i<3000&&G.ridge.road;i++)tick();press('f')}
+   assert(Ridge.Flight.active);blocked(G);assert(!khEco.nodes(G).length);
    for(let i=0;i<1600&&Ridge.Flight.data?.auto;i++)tick();
    assert(Ridge.QL.inspect().canLand);press(' ');
    for(let i=0;i<60&&Ridge.Flight.active;i++)tick();
@@ -259,7 +261,7 @@ async function run(){
  edge(Summit.QLand,Summit.QL.smooth('s15',432,400),1032,196,Summit.QPts.s01);
  for(const p of Summit.QLand.getWorld('s').zones)picture(p);
  paint();
- assert(Summit.Flight.start());blocked(G);Summit.Flight.cancel();
+ Summit.QL.setup('s16',Summit.QXY('s16',...Summit.Flight.pads.s16));assert(Summit.Flight.start());blocked(G);Summit.Flight.cancel();
  assert.equal(khEco.nodes(G),ground);
  assert(await Ridge.cross());
  const lake=check('lake',3);

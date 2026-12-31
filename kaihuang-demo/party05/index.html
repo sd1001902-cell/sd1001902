@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="c11225af75c2">
+<meta name="kh-ver" content="bb336f4d8056">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -119796,7 +119796,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
 /* 第三章：20–30 级。幽都山四处据点，从山脚松雪驿一路往上，最后到黑水之门打两趟黑水玄宫。
    坐标写 [地点号, x, y]，底图像素。写法见 README.md 和 book-south.js。
    hurt 是这一窝出手的轻重，不写就是原样。脆皮职业容易一次引来两三只的地方调轻一点。
-   trip:'fly' 是滑翔过去才算，from 写从哪个起飞台走（地点号），不写就在脚下起飞。
+   trip:'fly' 是滑翔过去才算，from 写从哪个起飞台走（地点号）。
    trip:'cloud' 是云上山街的事，坐标第一格写云上的地方：s13 接篮台、street 接信街、wharf 晒衣坡和回信埠，像素按那张底图。
    who 写云上哪位乡亲，和他说完话就算。 */
 KhPosts.define('youshan',(()=>{
@@ -119854,7 +119854,7 @@ KhPosts.define('youshan',(()=>{
         {id:'fenglu7',k:'look',trip:'fly',from:'s11',t:'滑翔到蜂崖',at:['s12',440,226],lv:26,x:20},
         {id:'fenglu8',k:'pick',icon:'herb',thing:'耐火草',n:4,t:'采耐火草',at:['s12',480,220],lv:26,x:20,
          spots:at('s12',[400,170],[500,170],[570,220],[520,270],[430,280],[640,200])},
-        {id:'fenglu9',k:'look',trip:'fly',t:'滑翔回风炉镇',at:['s08',470,250],lv:24,x:20}],
+        {id:'fenglu9',k:'look',trip:'fly',from:'s12',t:'滑翔回风炉镇',at:['s08',470,250],lv:24,x:20}],
        gift:{gold:120,gear:'shoulder',pot:2}}]},
     {id:'yunti',name:'云梯村',zone:'youshan',lv:[24.5,26.5],npc:{name:'岑远',title:'猎户',cls:'hunter',race:'zhong',at:['s13',330,206]},bg:'camp',
      next:'村里能睡安稳觉了。顺着石阶往上，山顶雪驿的桑榆在等人帮忙。',
@@ -133544,12 +133544,14 @@ function airSound(len){
 ;
 // 所有移动都写入同一个野外玩家，镜头、雷达、落点判定和怪物共用世界坐标。
 const Flight=(()=>{
- const pads={s03:[540,207],s04:[432,294],s07:[279,212],s11:[511,232],s16:[432,206],s17:[308,233]};
+ // 起飞台，滑翔只能从这七处走（用户 2026-12-31 定，原来全地图都能飞）。飞起来以后落哪儿照旧随意。
+ const pads={s03:[540,207],s04:[432,294],s07:[279,212],s11:[511,232],s12:[585,262],s16:[432,206],s17:[308,233]};
  const routes={
   s03:[['s03',755,213,'对岸雪坡',87]],
   s04:[['s05',430,210,'翻车坳',295],['s06',445,187,'鹿蹄溪',295]],
   s07:[['s07',517,246,'黑石滩',114]],
   s11:[['s12',393,216,'蜂崖',280]],
+  s12:[['s08',470,250,'风炉镇',200]],
   s16:[['s17',367,208,'雪驿前院',170],['s17',594,253,'侧台',158]],
   s17:[['s13',416,226,'云梯村',280]]
  };
@@ -133559,11 +133561,42 @@ const Flight=(()=>{
  function targets(id){
   return (routes[id]||[]).map(([area,x,y,label,r],i)=>({...QL.smooth(area,x,y),id:area,label,r,choice:i?'right':'left'}))
  }
- function start(id=''){
+ const at=id=>({id,...QXY(id,...pads[id])});
+ // 脚下的起飞台，不在台上返回空。
+ function here(){const p=G?.player;return p&&Object.keys(pads).find(id=>dist(p,at(id))<90)||''}
+ function closest(p){return Object.keys(pads).map(at).reduce((a,b)=>dist(a,p)<=dist(b,p)?a:b)}
+ // 台面借飞雪台那块刻着羽翼的石坪，缩小了铺在地上。飞雪台和试风崖原画里就有台子，只插牌子。
+ let slab=null;
+ function stone(){
+  const im=IMAGES.s16;
+  if(slab||!im?.naturalWidth)return slab;
+  const k=im.naturalWidth/1024,w=300,h=218,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const c=cv.getContext('2d');
+  c.drawImage(im,(514-252)*k,(247-183)*k,504*k,366*k,0,0,w,h);
+  c.globalCompositeOperation='destination-in';c.save();c.scale(1,h/w);
+  const g=c.createRadialGradient(w/2,w/2,w*.46,w/2,w/2,w*.5);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');
+  c.fillStyle=g;c.fillRect(0,0,w,w);c.restore();
+  return slab=cv
+ }
+ function stands(c){
+  for(const id of Object.keys(pads)){
+   const a=at(id),[x,y]=W2S(a.x,a.y),k=VIEW.z/.85;
+   if(x<-120||x>LW+120||y<-90||y>LH+110)continue;
+   const im=id!=='s16'&&id!=='s03'&&stone();
+   if(im)c.drawImage(im,x-72*k,y-52*k,144*k,104*k);
+   // 木牌插在台子左后方
+   const u=x-(id==='s03'?64:78)*k,v=y-(id==='s03'?6:26)*k;
+   c.save();c.lineWidth=3;c.strokeStyle='#73482a';c.beginPath();c.moveTo(u,v);c.lineTo(u,v-29);c.stroke();
+   rr(c,u-29,v-46,58,23,4);c.fillStyle='#673527';c.fill();c.strokeStyle='#ebc887';c.lineWidth=1;c.stroke();
+   txt(c,'起飞台',u,v-35,'bold 12px '+FONT,'#ffebbe','center',2);c.restore()
+  }
+ }
+ function start(){
   const g=G,p=g?.player;
   if(f||!g?.ridge||g.ridge.id[0]!=='s'||!p?.alive||QL.locked())return false;
   QL.cancel();QL.save();khReleaseControls();
-  const t=QL.active(),goal=Posts.wing(),source=id&&pads[id]&&dist(p,QXY(id,...pads[id]))<90?id:'';
+  const t=QL.active(),goal=Posts.wing(),source=here();
+  if(!source)return false;
   // 有要飞的任务就先指它的落点。
   const aims=targets(source).filter(a=>!goal||dist(a,goal)>260);
   if(goal)aims.unshift(goal);
@@ -133723,7 +133756,7 @@ c.restore();snow(c,t,z)
  }
  const task=(a,p,free)=>a.auto?'正飞往'+a.aim.label+'，推摇杆可以自己飞':dist(p,a.aim)>=a.aim.r?'飞到'+a.aim.label+'的金圈旁降落就算':free?'到'+a.aim.label+'了，点降落':'下方有障碍，挪一挪再降落';
  function cancel(){if(!f)return;try{f.audio?.stop()}catch{}f=null}
- return {cancel,get active(){return !!f},get data(){return f},pads,start,tick,draw,overlay,press,touchDown,zoom,focus,floor,snow,announce,targets}
+ return {cancel,get active(){return !!f},get data(){return f},pads,here,closest,stands,start,tick,draw,overlay,press,touchDown,zoom,focus,floor,snow,announce,targets}
 })();
 
 ;
@@ -133758,13 +133791,13 @@ const trialPanel = (() => {
     const body=(job,name)=>job?job+'|'+(CH.fac==='seal'?'human':'zhong')+'|'+CH.fac+'|b'+CH.lv+':'+name:CH.cls+'|'+CH.race+'|'+CH.fac+'|me';
     const crew=jobs.map(([job,title,role,name])=>'<button type="button" class="rg-mate'+(ally===job?' chosen':'')+'" data-op="mate" data-val="'+job+'"'+(locked||ally===job?' disabled':'')+'>'+
       cvs('data-look="'+body(job,name)+'"',76,82)+'<b>'+title+'</b><small>'+role+'</small></button>').join('');
-    const move=z==='s'?'脱战后点「起飞」，拖动摇杆转向，松手悬停。绿色落点可点「降落」，遇到障碍先飞到空地。':
+    const move=z==='s'?'走上起飞台，点「起飞」。拖动摇杆转向，松手悬停。绿色落点可点「降落」，遇到障碍先飞到空地。':
       '点「化身」变成巨犀、猛虎或巨猿。变身后右下角换成兽形的招式，点「还原」变回来。';
     return '<div class="rg-party"><div class="rg-person"><canvas width="220" height="220" id="rg-you"></canvas><b>'+esc(CH.name)+'　'+CH.lv+' 级</b>'+
       '<small>'+esc(FAC[CH.fac].n)+' · '+esc(CLS[CH.cls].n)+'</small>'+B('bag','','装备与技能','wet')+'</div>'+
       '<div class="rg-tools rg-scroll scroll"><div><strong>同伴</strong>　<small>'+(locked?'脱战后可更换同伴':jobs.find(j=>j[0]===ally)?.[2]||'')+'</small></div>'+
       '<div class="rg-crew">'+crew+'</div><div class="rg-lesson ktLeaf"><strong>'+(z==='s'?'滑翔':'化身')+'</strong><p>'+move+'</p></div>'+
-      '<div class="rg-actions">'+route(z,locked)+(z==='s'?B('fly','','起飞','wet',locked):'')+(gate&&DUNGEON[gate]?B('gate','','进入'+DUNGEON[gate].n,'wet',locked):'')+
+      '<div class="rg-actions">'+route(z,locked)+(z==='s'?B('fly','',Flight.here()?'起飞':'去起飞台','wet',locked):'')+(gate&&DUNGEON[gate]?B('gate','','进入'+DUNGEON[gate].n,'wet',locked):'')+
       (locked?B('back','','脱战回营','rg-danger'):'')+'</div></div></div>';
   }
   return function trialPanel(el,tab,s,act){
@@ -133944,9 +133977,9 @@ const Posts=(()=>{
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
   const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
   const gate=j=>{const id=Object.keys(QFerry.gates).find(id=>QFerry.gates[id]===j.dg);return {id,...QL.spawn(id)}};
-  /* —— 滑翔 —— 走到起飞台挂翼，飞到地方落下才算。落错了就从脚下再飞，不用跑回去。 */
+  /* —— 滑翔 —— 走到起飞台挂翼，飞到地方落下才算。落错了就去最近的起飞台再飞。 */
   let stray='';
-  const pad=j=>j.from&&stray!==j.id?{...at([j.from,...Flight.pads[j.from]]),title:'去起飞台'}:null;
+  const pad=j=>({...(stray===j.id?Flight.closest(G.player):at([j.from,...Flight.pads[j.from]])),title:'去起飞台'});
   // 给滑翔翼认方向。没有要飞的任务时返回空，照旧随便飞。
   function wing(){
     const v=view(),j=v.phase==='work'&&v.at.trip==='fly'?v.at:null;
@@ -133973,7 +134006,7 @@ const Posts=(()=>{
     if(v.phase!=='work')return {...at(v.post.npc.at),title:'找'+v.post.npc.name};
     const j=v.at;let to;
     if(j.trip==='cloud')return stairs(v);
-    if(j.trip==='fly'){const a=pad(j);if(a)return a}
+    if(j.trip==='fly')return pad(j);
     if(j.k==='dungeon')to=gate(j);
     else if(j.k==='pick')to=nearest(ripe().filter(n=>n.job.id===j.id),p)||at(j.at);
     else if(j.k==='kill'||j.k==='boss'){
@@ -134003,7 +134036,7 @@ const Posts=(()=>{
     }
     const j=v.at,to=aim(),d=gap(to,G.player);
     if(j.trip==='cloud')return d<100?rise():walk(to,to.title,50,rise);
-    if(j.trip==='fly')return pad(j)&&d>70?walk(to,j.t,30,()=>QL.launch(j.from)):QL.launch(j.from);
+    if(j.trip==='fly')return d>70?walk(to,j.t,30,QL.launch):QL.launch();
     if(j.k==='kill'||j.k==='boss'){
       if(to.foe&&d<150&&QGeo.clear(G.player.x,G.player.y,to.x,to.y))return meet(to.foe);
       if(!to.foe&&d<130)return QL.status();      // 站在怪窝里等它们回来
@@ -134478,10 +134511,16 @@ const QL=(()=>{
   }
  }
 
- function launch(id){
+ // 不在起飞台上就带到最近的那座，到了自己点「起飞」。
+ function launch(){
    if(locked()){toast('脱战后才能起飞');return}
+   if(!Flight.here()){
+     const a=Flight.closest(G.player);
+     Posts.halt();if(nav(a,'起飞台',20,status))toast('滑翔要从起飞台走，带你去'+QPts[a.id].n);
+     return
+   }
    if(CH.khMounted){CH.khMounted=0;khMountSync(G,CH)}
-   Flight.start(id)
+   Flight.start()
  }
  function hud(){
   if(!current())return;
@@ -134502,10 +134541,11 @@ const QL=(()=>{
    const talk=Posts.near(),gate=QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked();
    if(talk&&!locked()&&!(gate&&v.phase==='work'))return ctx('和'+v.post.npc.name+'说话',Posts.talk);
    if(gate)return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter);
-   if(Flight.pads[q.id]&&near(p,QXY(q.id,...Flight.pads[q.id]))<67&&!locked())return ctx('起飞',()=>launch(q.id));
+   if(zone()==='s'&&Flight.here()&&!locked())return ctx('起飞',launch);
    HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function floor(c){
+   if(zone()==='s')Flight.stands?.(c);      // 云上那份没有起飞台
    if(Flight.active)return Flight.floor(c,G);
    const q=current(),v=Posts.view(),pt=q.dest||(v.phase==='work'&&v.at.k==='look'?active():null);
    Beast.floor(c,G);Posts.floor(c);
@@ -134528,9 +134568,9 @@ const QL=(()=>{
  function mini(c,m){TerrainMap.mini(c,m,G)}
  // 人物、怪、景物都画完之后再画据点的记号。
  function over(c){if(current()&&!Flight.active)Posts.over(c)}
- // 可去可不去的玩法只留这一个小按键：雪山起飞，草原变身。
+ // 可去可不去的玩法只留这一个小按键：草原变身。雪山只在起飞台上有，大按键让给说话、采集时才露出来。
  function playBtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
- const playName=()=>zone()==='s'?HUD.ctxOn?.s==='起飞'?'':'起飞':Beast.form?'更换兽形':'化身';
+ const playName=()=>zone()==='s'?Flight.here()&&HUD.ctxOn?.s!=='起飞'?'起飞':'':Beast.form?'更换兽形':'化身';
  function show(c){
    const n=!Flight.active&&playName();if(!n)return;
    const b=playBtn();
@@ -134545,7 +134585,7 @@ const QL=(()=>{
  function beastAction(i){if(Beast.form){cancel();Beast.press(i);status()}}
  function key(k,e){
    if(Flight.active){if(k===' '||k==='e'){e.preventDefault();Flight.touchDown()}if(k==='m')panel('map');return !['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)}
-   if(k==='f'&&zone()==='s'){launch(current().id);return true}
+   if(k==='f'&&zone()==='s'){launch();return true}
    if(k===' '||k==='e'){e.preventDefault();if(HUD.ctxOn)HUD.ctxOn.fn();else Posts.go();return true}
    if(k==='m'){panel('map');return true}
    if(k==='q'&&zone()==='g'){panel('forms');return true}
@@ -134558,7 +134598,7 @@ const QL=(()=>{
    if(inside(m,4))panel('map');
    else if(near(p,HUD.menu)<HUD.menu.r+8)return false;
    else if(inside(playBtn(),1)&&playName()){
-    if(zone()==='s')launch(current().id);
+    if(zone()==='s')launch();
     else if(Beast.form)panel('forms');
     else{
      shapePress=e.pointerId;try{CV.setPointerCapture(e.pointerId)}catch{}
@@ -134611,7 +134651,7 @@ const QL=(()=>{
      if(action==='close')return close();
      if(action==='bag'){close();return openMenu('bag')}
      if(action==='form'){close();if(v==='human')Beast.leave();else transform(v);return}
-     if(action==='fly'){close();return launch(current().id)}
+     if(action==='fly'){close();return launch()}
      if(action==='back'){
        if(!G.player.alive||Flight.active)return toast('落地且存活时才可回营');
        close();cancel();Beast.leave();
@@ -134645,7 +134685,7 @@ const QL=(()=>{
  }
  function bindQuest(el){
    KhPosts.bindPage(el,Posts.host(),closeMenu);
-   for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();const k=b.dataset.ridgeTab;if(k==='fly')launch(current().id);else if(k==='cloud')Ridge.cross();else panel(k)}
+   for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();const k=b.dataset.ridgeTab;if(k==='fly')launch();else if(k==='cloud')Ridge.cross();else panel(k)}
  }
  function region(g){
    const q=g.ridge,k=zone(),f=Flight.data,t=Flight.active?f.aim:active(),goal=t?.id?.[0]===k?t:null;
@@ -136780,7 +136820,7 @@ const QL=(()=>{
     if(current().passing||SCREEN==='ql')return;
     Posts.run=true;
     if(locked())return;
-    if(low(id)){launch();if(!Flight.active)nav(QPts.s04,QPts.s04.n,34,again);return}
+    if(low(id)){if(lift())launch();if(!Flight.active)nav(QPts.s04,QPts.s04.n,34,again);return}
     if(id!==j.at[0])return through(next(id,j.at[0]));
     if(j.k==='look'){
       const a=npc(who());
@@ -137215,6 +137255,7 @@ async function passage(id,u,v){
 
 
   function floor(c){
+   if(zone()==='s')Flight.stands?.(c);      // 云上那份没有起飞台
    if(Flight.active)return Flight.floor(c,G);
    const q=current(),pt=q.dest;
    Beast.floor(c,G);
@@ -137409,9 +137450,12 @@ async function passage(id,u,v){
      HUD.ctxOn={s:a.to?a.n:action(a.id),fn:()=>approach(a)}
    }else HUD.ctxOn=back||prev?.keepGather?.(G)||null
  }
+ // 云海两头各有一处能起飞：山口索架和接篮台。不在跟前就先走过去。
+ const lift=()=>QGeo.zone(G.player.x,G.player.y)==='s13'||near(G.player,QPts.s04)<158;
  function launch(){
    if(locked())return;
    if(onFoot(current().id))return approach(exits[current().id]);
+   if(!lift())return nav(QPts.s04,QPts.s04.n,34,status);
    if(CH.khMounted){CH.khMounted=0;khMountSync(G,CH)}
    if(!Flight.start())toast('请走到空地起飞')
  }
@@ -137437,7 +137481,7 @@ async function passage(id,u,v){
  function show(c){
    if(Flight.active)return;
    c.save();
-   for(const [b,t,h] of [[logBtn(),'山街行记',false],[formBtn(),onFoot(current().id)?(current().id==='forge'?'回湖':'回台'):'起飞',true]]){
+   for(const [b,t,h] of [[logBtn(),'山街行记',false],[formBtn(),onFoot(current().id)?(current().id==='forge'?'回湖':'回台'):lift()?'起飞':'去山口',true]]){
      rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=h?'#603814e8':'#092527e6';c.fill();
      c.strokeStyle=h?'#edc06a':'#bcab7b';c.lineWidth=1;c.stroke();
      txt(c,t,b.x+b.w/2,b.y+b.h/2,'600 13px '+FONTS,h?'#ffdc9a':'#b7f2e6','center',1.5)

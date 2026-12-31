@@ -44,7 +44,7 @@
     if(current().passing||SCREEN==='ql')return;
     Posts.run=true;
     if(locked())return;
-    if(low(id)){launch();if(!Flight.active)nav(QPts.s04,QPts.s04.n,34,again);return}
+    if(low(id)){if(lift())launch();if(!Flight.active)nav(QPts.s04,QPts.s04.n,34,again);return}
     if(id!==j.at[0])return through(next(id,j.at[0]));
     if(j.k==='look'){
       const a=npc(who());

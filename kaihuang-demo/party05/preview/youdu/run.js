@@ -284,9 +284,12 @@ const QL=(()=>{
      HUD.ctxOn={s:a.to?a.n:action(a.id),fn:()=>approach(a)}
    }else HUD.ctxOn=back||prev?.keepGather?.(G)||null
  }
+ // 云海两头各有一处能起飞：山口索架和接篮台。不在跟前就先走过去。
+ const lift=()=>QGeo.zone(G.player.x,G.player.y)==='s13'||near(G.player,QPts.s04)<158;
  function launch(){
    if(locked())return;
    if(onFoot(current().id))return approach(exits[current().id]);
+   if(!lift())return nav(QPts.s04,QPts.s04.n,34,status);
    if(CH.khMounted){CH.khMounted=0;khMountSync(G,CH)}
    if(!Flight.start())toast('请走到空地起飞')
  }
@@ -312,7 +315,7 @@ const QL=(()=>{
  function show(c){
    if(Flight.active)return;
    c.save();
-   for(const [b,t,h] of [[logBtn(),'山街行记',false],[formBtn(),onFoot(current().id)?(current().id==='forge'?'回湖':'回台'):'起飞',true]]){
+   for(const [b,t,h] of [[logBtn(),'山街行记',false],[formBtn(),onFoot(current().id)?(current().id==='forge'?'回湖':'回台'):lift()?'起飞':'去山口',true]]){
      rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=h?'#603814e8':'#092527e6';c.fill();
      c.strokeStyle=h?'#edc06a':'#bcab7b';c.lineWidth=1;c.stroke();
      txt(c,t,b.x+b.w/2,b.y+b.h/2,'600 13px '+FONTS,h?'#ffdc9a':'#b7f2e6','center',1.5)

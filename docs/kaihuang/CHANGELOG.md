@@ -1,8 +1,8 @@
 # 开荒 · 山海行｜变更记录
 
-## 2026-12-31 · 瘟疫蔓延、第三章的怪、滑翔风声
+## 2026-12-31 · 瘟疫蔓延、第三章的怪、滑翔
 
-`khWlSpread` 去掉已交战的限制。`wild.js` 的怪窝不再分主动与不主动，新增 `tests/field-aggro-test.cjs`。`airSound` 改接 `KHS.wind`。雪山和云上山街的点地走路并到 `khWalk`，`QL.way` 供它从石缝里找路。
+`khWlSpread` 去掉已交战的限制。`wild.js` 的怪窝不再分主动与不主动，新增 `tests/field-aggro-test.cjs`。`airSound` 改接 `KHS.wind`。`Flight.start` 只认起飞台，新增 `Flight.here`、`closest`、`stands`，蜂崖加一座，`fenglu9` 补 `from`。雪山和云上山街的点地走路并到 `khWalk`，`QL.way` 供它从石缝里找路。
 
 ## 2026-12-31 · 点地走路和坐骑按钮统一
 

@@ -367,10 +367,16 @@ const QL=(()=>{
   }
  }
 
- function launch(id){
+ // 不在起飞台上就带到最近的那座，到了自己点「起飞」。
+ function launch(){
    if(locked()){toast('脱战后才能起飞');return}
+   if(!Flight.here()){
+     const a=Flight.closest(G.player);
+     Posts.halt();if(nav(a,'起飞台',20,status))toast('滑翔要从起飞台走，带你去'+QPts[a.id].n);
+     return
+   }
    if(CH.khMounted){CH.khMounted=0;khMountSync(G,CH)}
-   Flight.start(id)
+   Flight.start()
  }
  function hud(){
   if(!current())return;
@@ -391,10 +397,11 @@ const QL=(()=>{
    const talk=Posts.near(),gate=QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked();
    if(talk&&!locked()&&!(gate&&v.phase==='work'))return ctx('和'+v.post.npc.name+'说话',Posts.talk);
    if(gate)return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter);
-   if(Flight.pads[q.id]&&near(p,QXY(q.id,...Flight.pads[q.id]))<67&&!locked())return ctx('起飞',()=>launch(q.id));
+   if(zone()==='s'&&Flight.here()&&!locked())return ctx('起飞',launch);
    HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function floor(c){
+   if(zone()==='s')Flight.stands?.(c);      // 云上那份没有起飞台
    if(Flight.active)return Flight.floor(c,G);
    const q=current(),v=Posts.view(),pt=q.dest||(v.phase==='work'&&v.at.k==='look'?active():null);
    Beast.floor(c,G);Posts.floor(c);
@@ -417,9 +424,9 @@ const QL=(()=>{
  function mini(c,m){TerrainMap.mini(c,m,G)}
  // 人物、怪、景物都画完之后再画据点的记号。
  function over(c){if(current()&&!Flight.active)Posts.over(c)}
- // 可去可不去的玩法只留这一个小按键：雪山起飞，草原变身。
+ // 可去可不去的玩法只留这一个小按键：草原变身。雪山只在起飞台上有，大按键让给说话、采集时才露出来。
  function playBtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
- const playName=()=>zone()==='s'?HUD.ctxOn?.s==='起飞'?'':'起飞':Beast.form?'更换兽形':'化身';
+ const playName=()=>zone()==='s'?Flight.here()&&HUD.ctxOn?.s!=='起飞'?'起飞':'':Beast.form?'更换兽形':'化身';
  function show(c){
    const n=!Flight.active&&playName();if(!n)return;
    const b=playBtn();
@@ -434,7 +441,7 @@ const QL=(()=>{
  function beastAction(i){if(Beast.form){cancel();Beast.press(i);status()}}
  function key(k,e){
    if(Flight.active){if(k===' '||k==='e'){e.preventDefault();Flight.touchDown()}if(k==='m')panel('map');return !['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)}
-   if(k==='f'&&zone()==='s'){launch(current().id);return true}
+   if(k==='f'&&zone()==='s'){launch();return true}
    if(k===' '||k==='e'){e.preventDefault();if(HUD.ctxOn)HUD.ctxOn.fn();else Posts.go();return true}
    if(k==='m'){panel('map');return true}
    if(k==='q'&&zone()==='g'){panel('forms');return true}
@@ -447,7 +454,7 @@ const QL=(()=>{
    if(inside(m,4))panel('map');
    else if(near(p,HUD.menu)<HUD.menu.r+8)return false;
    else if(inside(playBtn(),1)&&playName()){
-    if(zone()==='s')launch(current().id);
+    if(zone()==='s')launch();
     else if(Beast.form)panel('forms');
     else{
      shapePress=e.pointerId;try{CV.setPointerCapture(e.pointerId)}catch{}
@@ -500,7 +507,7 @@ const QL=(()=>{
      if(action==='close')return close();
      if(action==='bag'){close();return openMenu('bag')}
      if(action==='form'){close();if(v==='human')Beast.leave();else transform(v);return}
-     if(action==='fly'){close();return launch(current().id)}
+     if(action==='fly'){close();return launch()}
      if(action==='back'){
        if(!G.player.alive||Flight.active)return toast('落地且存活时才可回营');
        close();cancel();Beast.leave();
@@ -534,7 +541,7 @@ const QL=(()=>{
  }
  function bindQuest(el){
    KhPosts.bindPage(el,Posts.host(),closeMenu);
-   for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();const k=b.dataset.ridgeTab;if(k==='fly')launch(current().id);else if(k==='cloud')Ridge.cross();else panel(k)}
+   for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();const k=b.dataset.ridgeTab;if(k==='fly')launch();else if(k==='cloud')Ridge.cross();else panel(k)}
  }
  function region(g){
    const q=g.ridge,k=zone(),f=Flight.data,t=Flight.active?f.aim:active(),goal=t?.id?.[0]===k?t:null;
