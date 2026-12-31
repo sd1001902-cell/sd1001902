@@ -2,7 +2,7 @@
 
 ## 2026-12-31 · 折磨的咒吃急速
 
-`khWlTick` 按 `sec.speed` 走快。`KH_WL` 的 `rot`、`pain`、`soul` 单跳和 `ring` 三种重击调数。`khWlAI` 把传染提到亮键前面。属性表的急速说明按职业分。`tests/warlock-ring-test.cjs` 加急速和传染顺序，`tests/orange-test.cjs` 的木桩从 90 秒改为 120 秒。
+`khWlTick` 按 `sec.speed` 走快。`KH_WL` 的 `rot`、`pain`、`soul` 单跳和 `ring` 三种重击调数。`khWlAI` 把传染提到亮键前面。属性表的急速说明按职业分。`KH_SUIT_PREF.warlock` 与忘川骨笛的绿字改为急速优先。`tests/warlock-ring-test.cjs` 加急速、传染顺序和换装，`tests/orange-test.cjs` 的木桩从 90 秒改为 120 秒。
 
 ## 2026-12-31 · 折磨三咒成环
 
