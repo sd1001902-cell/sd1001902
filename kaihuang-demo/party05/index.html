@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="59919c29043b">
+<meta name="kh-ver" content="e919e020ad25">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2262,17 +2262,17 @@ shell:{k:.25,dur:8}
 });
 Object.assign(SK,{
 wl_rot:   { n:'蚀骨咒', lv:1, ic:'wl_rot',   col:'#a5e36b', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'瞬发。命中先疼一下，之后每秒掉血，持续 18 秒。抽魂会勾出「夜哭」点亮它，亮着按下去是一记重击，还多得 1 魄。夜哭能存两次，留着走路时打。' },
-wl_drain: { n:'抽魂',   lv:1, ic:'wl_drain', col:'#c08cff', cast:1, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, chan:1, d:'按一次就一直引导，每秒造成伤害并得 2 魄，有几率勾出夜哭。满 7 魄自动剥下一道生魂，持续 8 秒，最多三道。每道生魂让目标多挨一截咒的伤害，攒齐三道就能吞魂。中途放别的咒，放完自动接回。' },
-wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 15 秒。每跳一次疼 4%，最多疼 60%。断之前续上，涨上去的不会掉。涨满就是「痛极」，亮着按下去把疼痛一次结清，从头再涨，并送一次夜哭。' },
-wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 12 秒。同一目标上蚀骨、苦痛合计跳 4 次，噬魂多跳 1 次。目标身上有三道生魂就点亮「吞魂」，亮着按下去吃掉它们打出最重的一击，苦痛咒立刻再涨 4 层。' },
+wl_drain: { n:'抽魂',   lv:1, ic:'wl_drain', col:'#c08cff', cast:1, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, chan:1, d:'按一次就一直引导，每秒造成伤害并得 2 魄，有几率勾出夜哭。满 7 魄自动剥下一道生魂，待 8 秒，最多三道。中途放别的咒会自动接回。' },
+wl_pain:  { n:'苦痛咒', lv:2, ic:'wl_pain',  col:'#ff8a5c', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 15 秒，每跳一次疼 4%，最多 60%，断之前续上不掉。涨满是「痛极」：亮着按下去一次结清，从头再涨，并送一次夜哭。' },
+wl_soul:  { n:'噬魂咒', lv:6, ic:'wl_soul',  col:'#7fc4ff', cast:0, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:0, d:'每秒掉血，持续 12 秒，蚀骨、苦痛合计跳 4 次它多跳 1 次。有三道生魂就能「吞魂」：吃掉它们打出最重的一击，苦痛再涨 4 层。' },
 wl_bolt:  { n:'摄魂弹', lv:1, ic:'wl_bolt',  col:'#b98cff', cast:1.5, cd:0, cost:0, gcd:1, range:440, tg:'enemy', wl:1, d:'读条 1.5 秒，命中得 2 魄。' },
 wl_order: { n:'兽王号令', lv:1, ic:'wl_order', col:'#ffc46b', cast:0, cd:0, cost:7, gcd:1, range:480, tg:'enemy', wl:1, d:'耗 7 魄，在场的异兽依次合击：毕方俯冲、狰三连咬、穷奇跃砸。不占住你的脚步，也不会消耗异兽。' },
 wl_zheng: { n:'召唤·狰', lv:2, ic:'wl_zheng', col:'#ff9d6b', cast:0, cd:30, cost:0, gcd:1, range:480, tg:'enemy', wl:1, d:'召来狰，入场立刻扑咬目标，之后贴身快攻，待 20 秒。已经在场就刷新时间。' },
 wl_bifang:{ n:'召唤·毕方', lv:6, ic:'wl_bifang', col:'#ff7a4c', cast:0, cd:30, cost:0, gcd:1, range:480, tg:'enemy', wl:1, d:'召来毕方，入场立刻喷火，之后在空中烧一片，待 20 秒。已经在场就刷新时间。' },
 wl_hush:  { n:'禁咒',   lv:8, ic:'wl_hush',  col:'#b58cf0', cast:0, cd:14, cost:0, gcd:0, range:440, tg:'enemy', intr:1, d:'打断对方读条。不占公共冷却，引导中也能按。' },
-wl_shell: { n:'魂魄护体', lv:4, ic:'wl_shell', col:'#9fd6ff', cast:0, cd:30, cost:0, gcd:0, tg:'self', d:'给自己套一层护盾，能挡最大生命 25% 的伤害，持续 8 秒。主修折磨时，目标身上有三道生魂就一起吃掉，改为挡 45%。想拿它们打伤害，就先按噬魂咒。' },
+wl_shell: { n:'魂魄护体', lv:4, ic:'wl_shell', col:'#9fd6ff', cast:0, cd:30, cost:0, gcd:0, tg:'self', d:'给自己套护盾，能挡最大生命 25% 的伤害，持续 8 秒。主修折磨时，目标身上有三道生魂就一起吃掉，改为挡 45%。' },
 wl_lamp:  { n:'引魂灯', lv:3, ic:'wl_lamp',  col:'#d3b0ff', cast:0, cd:20, cost:0, gcd:0, tg:'self', buff:1, d:'全队受到的治疗提高 3%，持续 10 分钟。' },
-wl_plague: TS('瘟疫蔓延','wl_plague','#8fdc6a',{cd:12,range:440,wl:0},'把目标身上自己的三种咒连剩余时间一起传给周围最多 5 个敌人，没交战的也会传到，跟着开打。原目标身上的咒不会少。刚换的目标缺哪种咒，先从上一个目标整套搬过来，时间从头算，它刚倒下 10 秒内也行。'),
+wl_plague: TS('瘟疫蔓延','wl_plague','#8fdc6a',{cd:12,range:440,wl:0},'把三种咒传给目标周围最多 5 个敌人，没交战的也会开打。刚换的目标缺咒，先从上一个目标搬过来，时间从头算，它倒下 10 秒内也行。'),
 wl_pounce: TS('凶兽突袭','wl_pounce','#ffb052',{cd:12,range:480,wl:1},'穷奇立刻扑向选中的目标，在场的副兽一起转火。'),
 wl_husk:  { n:'生魂反馈', lv:0, ic:'wl_husk', col:'#d9c4ff', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'生魂把本体受到的诅咒伤害再反馈给本体。' },
 wl_cry:   { n:'夜哭', lv:0, ic:'wl_rot', col:'#a5e36b', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'亮着的蚀骨咒打出的一记重击。' },

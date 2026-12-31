@@ -5,14 +5,29 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`6881deb3`](https://github.com/sd1001902-cell/sd1001902/commit/6881deb3462eb64ea64eb1bbfc903c0f751de973)。05 入口最近改动 [`6881deb3`](https://github.com/sd1001902-cell/sd1001902/commit/6881deb3462eb64ea64eb1bbfc903c0f751de973)，文件哈希 `bdefa6699ceb7a2377b36120f51e9d5340de3ae0`。
+最近游戏提交 2026-12-31 · [`971d90e2`](https://github.com/sd1001902-cell/sd1001902/commit/971d90e2a5ff5c59a0837f8539db9ae4f01957f6)。05 入口最近改动 [`971d90e2`](https://github.com/sd1001902-cell/sd1001902/commit/971d90e2a5ff5c59a0837f8539db9ae4f01957f6)，文件哈希 `06adee0cdcf6e85411e7af512e9ed5fc2d6644ea`。
 
-05 源码共 666 个文件（含图片），按目录列出数量。
+05 源码共 667 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 54](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 每级所需经验从原来的 75% 调到 85%；任务和怪给的经验没动；已有角色等级和攒下的经验数不变
+本次设计记录 · 青岚泽、雪山、草原、云上、团本、战场和竞技场共用点地走路；坐骑按钮不再消失，骑不了时变灰写原因；幽都山七座起飞台；滑翔风声降到两成；瘟疫蔓延传给周围最多五个敌人，传到就开打
 <!-- /kh:auto -->
+
+## 2026-12-31 · 折磨三咒成环
+
+用户要求：折磨要有触发和联动，不能站着就打完；抽魂是自动放的底子，只能去点亮别的键。用户同意方案，并让生魂在打伤害和保命之间二选一。
+
+- 夜哭：抽魂每拍 4% 勾出一次（摄魂每点加 2 个百分点，连着 12 拍没有就必出），最多存两次。亮着的蚀骨咒是一记重击，多得 1 魄。
+- 吞魂：目标身上有三道生魂就亮。噬魂咒吃掉三道，打最重的一击，苦痛加 4 层。
+- 痛极：苦痛涨满 15 层就亮。苦痛咒一次结清，层数归零，咒还在，并送一次夜哭。
+- 按亮键顺带把那道咒续满。三道咒都在技能栏上、主修满 5 点、在野外或副本才成环。竞技场和战场不成环，抽魂和生魂照旧数。
+- 三魂俱裂改为吞魂后三种咒各连跳 3 次。噬魂入骨改为三种亮键伤害 +4%。T3 四件改为吞魂后 8 秒三种咒更疼。T1 六件的倍数写法跟着抽魂改，实际伤害不变。
+- 移咒：瘟疫蔓延先把新目标缺的咒从上一个目标搬过来，时间从头算，上一个倒下 10 秒内也行，再照常往周围传。
+- 吃魂保命：魂魄护体遇到三道生魂会一起吃掉，从挡 25% 变成 45%。
+- 血条上方固定三格：生魂、苦痛、夜哭。亮键整圈发光，键顶写招名。
+
+数值在 `src/data/warlock.js` 的 `KH_WL.ring`，内核在 `src/combat/warlock-ring.js`。召唤系还没有触发，下一步补。
 
 ## 2026-12-31 · 第三第四章的怪走近就动手
 
@@ -154,7 +169,7 @@
 
 第七个职业，远程法术输出，只有折磨与召唤两系，毁灭取消。两系共用七魄，满 7，进副本从 0 攒起。用户看过画面后确认上线。所有数值为首版试做，集中在 `src/data/warlock.js` 的 `KH_WL`。
 
-- 折磨挂蚀骨、苦痛、噬魂三咒，抽魂引导得魄，满 7 剥一道生魂，同一目标最多三道。瘟疫蔓延把三咒连剩余时间传给周围最多 5 个敌人，没交战的也传，传到就开打（用户 2026-12-31 定）。隔墙的、没解封的、团本里没开打的首领传不到。电脑队友只传已交战的。爆发是万咒噬身。
+- 折磨挂蚀骨、苦痛、噬魂三咒，抽魂引导得魄，满 7 剥一道生魂，同一目标最多三道。三咒成环的打法见 2026-12-31 那一节。瘟疫蔓延把三咒连剩余时间传给周围最多 5 个敌人，没交战的也传，传到就开打（用户 2026-12-31 定）。隔墙的、没解封的、团本里没开打的首领传不到。电脑队友只传已交战的。爆发是万咒噬身。
 - 召唤常驻穷奇，按 30 秒冷却召狰和毕方。摄魂弹与异兽攻击攒魄，兽王号令耗 7 魄让在场异兽合击，不占玩家动作。爆发是万兽之王。
 - 内核在 `src/combat/warlock.js`，电脑打法在 `rotation-warlock.js`，套装在 `suit-warlock.js`，橙装在 `orange-warlock.js`。玩家自动与队友共用一套判断。异兽只在内存里，不写存档。
 - 换系时技能栏原位对换，手动排过的位置不变。第六层三项强化每项 4 点，合计最多 8 点。
