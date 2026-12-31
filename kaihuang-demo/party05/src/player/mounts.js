@@ -117,6 +117,8 @@ const KH_SUIT_GIFT={prefix:'TZ',digest:'AvEXlkcWMozO14Dt40JbkgBerwkWTNJ2oNTN3ldb
 const KH_FIRE_GIFT={prefix:'ZQ',digest:'bJoWoYqlMv-0pFw5l-z-5qS_rS6XgmTl8L9Sv1No_T0',source:'驿站赠礼·朱雀翎羽',ti:0};
 const KH_ICE_GIFT={prefix:'XM',digest:'ukPkSvokfZNpPWmNrI85Kq7NXC9F4h3STzBV3ztdhoo',source:'驿站赠礼·玄冥寒髓',ti:1};
 const KH_THUNDER_GIFT={prefix:'JL',digest:'YIfSxdpFvbOQRrMbuH0f2AKimi9BH2zlfizfyenZcOY',source:'驿站赠礼·九霄雷环',ti:2};
+// 折磨术士的核心橙装，到手就是二阶。已经有这件的只升阶，不多发一件。
+const KH_FLUTE_GIFT={prefix:'GD',digest:'3uvs_taP8HjMcCcqL1E2ftTQnXXGCCv-PhGB8vKQ7XY',source:'驿站赠礼·忘川骨笛',cls:'warlock',ti:0,tier:2};
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
 // 原有礼码共用摘要校验。战士码区分大小写，单独验签。
 async function khRedeemGift(raw,stillOpen){
@@ -139,7 +141,7 @@ async function khRedeemGift(raw,stillOpen){
     if(error)return {error};
     return khRaidResetPreview(save,ch,wk,stillOpen,KH_RAID_GIFT2);
   }
-  const gearGift=[KH_SUIT_GIFT,KH_FIRE_GIFT,KH_ICE_GIFT,KH_THUNDER_GIFT].find(gift=>code.startsWith(gift.prefix));
+  const gearGift=[KH_SUIT_GIFT,KH_FIRE_GIFT,KH_ICE_GIFT,KH_THUNDER_GIFT,KH_FLUTE_GIFT].find(gift=>code.startsWith(gift.prefix));
   if(gearGift){
     const save=SAVE,ch=CH,error=await khGiftCheck(gearGift,code);
     if(error)return {error};
@@ -186,23 +188,24 @@ async function khRedeemGold(code,stillOpen){
 }
 // 一次发完，满包转待领取。用图鉴来源区分两份赠礼，换装或取走待领物品不重复发放。
 function khEquipmentGift(save,ch,gift){
-  const {source,ti}=gift;
-  const orange=Number.isInteger(ti),id=orange?khOrangeId('mage',ti):null;
+  const {source,ti,cls='mage',tier=1}=gift;
+  const orange=Number.isInteger(ti),id=orange?khOrangeId(cls,ti):null;
   if(orange&&!ITEM[id]?.khOrange)return {error:'领取失败，请刷新页面后重试。'};
   const name=orange?ITEM[id].n:'王庭套装';
   if(save.chars.some(c=>c&&Object.values(c.khFinds||{}).some(r=>typeof r?.source==='string'&&r.source.includes(source))))
     return {error:'这份存档已领取过'+name+'。'};
   let ids;
   if(orange){
-    if(ch.cls!=='mage')return {error:'请切换到法师角色后再领取，兑换码未使用。'};
-    if(hasItem(ch,id)||ch.khStash?.some(r=>r.id===id))return {error:'当前角色已有'+name+'，请查看装备、背包或待领取。兑换码未使用。'};
-    ids=[id];
+    if(ch.cls!==cls)return {error:'请切换到'+CLS[cls].n+'角色后再领取，兑换码未使用。'};
+    const held=hasItem(ch,id)||ch.khStash?.some(r=>r.id===id);
+    if(held&&khOrTier(ch,id)>=tier)return {error:'当前角色已有'+(tier>1?KH_ORANGE_STEP[tier-1]+'的':'')+name+'，请查看装备、背包或待领取。兑换码未使用。'};
+    ids=held?[]:[id];
   }else{
     ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
     if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
   }
   // 单件记录也在副本里改。存盘失败时一起退回，不留下没领到的那件。
-  const fields=['bag','khStash','khFinds','khGear'],old=fields.map(k=>ch[k]);
+  const fields=['bag','khStash','khFinds','khGear','khOrT'],old=fields.map(k=>ch[k]);
   const draft=Object.assign(khGearDraft(ch),{khFinds:{...ch.khFinds}});
   if(ch.khStash)draft.khStash=ch.khStash.slice();
   let bag=0;
@@ -211,10 +214,11 @@ function khEquipmentGift(save,ch,gift){
     if(addItem2(draft,id,{source,hold:true})==='bag')bag++;
     else {khStashPut(draft,{id});khRemember(draft,id,{source})}
   }
+  if(orange&&khOrTier(ch,id)<tier)draft.khOrT={...ch.khOrT,[id]:tier};
   const extra=orange?khOrangeGrant(draft):'';      // 第一件核心橙装连着送通用橙装，和礼物同一次写盘
   // 已收藏过所有部位时，保留首获来源、日期与掷点，另记一次获赠。
   if(!ids.some(id=>draft.khFinds[id]?.source===source)){
-    const row=draft.khFinds[ids[0]];
+    const key=ids[0]||id,row=draft.khFinds[key]={...draft.khFinds[key]};
     row.source=[row.source,source].filter(Boolean).join(' · ');
   }
   for(const k of fields)if(draft[k])ch[k]=draft[k];
@@ -222,7 +226,7 @@ function khEquipmentGift(save,ch,gift){
     fields.forEach((k,i)=>{if(old[i]===undefined)delete ch[k];else ch[k]=old[i]});
     return {error:'未能保存，兑换码未使用。请处理存档提示后重试。'}
   }
-  if(orange)return {message:'已领取「'+name+'」，已放入'+(bag?'背包':'待领取')+'。40 级法师主修'+TREE.mage[ti].n+'并穿戴后生效。'+(extra?'通用橙装「'+ITEM[extra].n+'」一并送到，':'')+'核心、通用可以各穿一件。'};
+  if(orange)return {message:(ids.length?'已领取'+(tier>1?KH_ORANGE_STEP[tier-1]:'')+'「'+name+'」，已放入'+(bag?'背包':'待领取'):'「'+name+'」已升到'+KH_ORANGE_STEP[tier-1])+'。40 级'+CLS[cls].n+'主修'+TREE[cls][ti].n+'并穿戴后生效。'+(extra?'通用橙装「'+ITEM[extra].n+'」一并送到，':'')+'核心、通用可以各穿一件。'};
   return {message:'已领取普通 T3「'+KH_PATTERN[ch.cls][2][0]+'」六件套。背包 '+bag+' 件'+(bag<6?'，待领取 '+(6-bag)+' 件':'')+'。'}
 }
 function khLegendClaim(save,ch,gift){
