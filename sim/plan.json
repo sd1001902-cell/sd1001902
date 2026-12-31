@@ -1,20 +1,127 @@
 {
-"title": "全面测试 wl-suite3",
-"shards": 10,
+"title": "全面测试 wl-suite4,wl-lvl4",
+"shards": 14,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"wl-suite3_me": {
-"ref": "a13a2ee1bdc76edaf473c5850028fa486af3538a"
+"wl-suite4_me": {
+"ref": "65120ba4caed8de2557f3b5190eca39b5530f598"
+},
+"wl-lvl4_me": {
+"ref": "65120ba4caed8de2557f3b5190eca39b5530f598"
 }
 },
 "tasks": [
 {
-"name": "wl-suite3__all",
+"name": "wl-suite4__all",
 "kind": "test",
-"ver": "wl-suite3_me",
+"ver": "wl-suite4_me",
 "sec": 11000
+},
+{
+"name": "wl-lvl4__warlock_seal",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"5019",
+"seal"
+],
+"sec": 900
+},
+{
+"name": "wl-lvl4__warlock_star",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"5019",
+"star"
+],
+"sec": 900
+},
+{
+"name": "wl-lvl4__warlock_seal_b",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"7331",
+"seal"
+],
+"sec": 900
+},
+{
+"name": "wl-lvl4__warlock_star_b",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"7331",
+"star"
+],
+"sec": 900
+},
+{
+"name": "wl-lvl4__warlock_seal_7331",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"7331",
+"seal"
+],
+"sec": 900
+},
+{
+"name": "wl-lvl4__warlock_star_7331",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"7331",
+"star"
+],
+"sec": 900
+},
+{
+"name": "wl-lvl4__warlock_seal_9127",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"9127",
+"seal"
+],
+"sec": 900
+},
+{
+"name": "wl-lvl4__warlock_star_9127",
+"kind": "cmd",
+"ver": "wl-lvl4_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"9127",
+"star"
+],
+"sec": 900
 }
 ]
 }
