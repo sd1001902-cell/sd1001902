@@ -1,19 +1,19 @@
 {
-"title": "全面测试 flute-suite1",
+"title": "全面测试 heat-suite1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"flute-suite1_me": {
-"ref": "8816799d887258fadd0cadac62d83e50df7740ef"
+"heat-suite1_me": {
+"ref": "6569dc7c9ec6f9f63c18475525377fdf4cfebe90"
 }
 },
 "tasks": [
 {
-"name": "flute-suite1__all",
+"name": "heat-suite1__all",
 "kind": "test",
-"ver": "flute-suite1_me",
+"ver": "heat-suite1_me",
 "sec": 11000
 }
 ]
