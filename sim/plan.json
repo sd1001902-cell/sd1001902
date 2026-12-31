@@ -1,19 +1,19 @@
 {
-"title": "全面测试 rd-suite2",
+"title": "全面测试 wear-suite1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"rd-suite2_me": {
-"ref": "485ac81b821641e4e70fb264723f6a02d9c109bc"
+"wear-suite1_me": {
+"ref": "38c05b9063df06c960a23e338bb155698aec875c"
 }
 },
 "tasks": [
 {
-"name": "rd-suite2__all",
+"name": "wear-suite1__all",
 "kind": "test",
-"ver": "rd-suite2_me",
+"ver": "wear-suite1_me",
 "sec": 11000
 }
 ]
