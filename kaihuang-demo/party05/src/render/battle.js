@@ -1525,14 +1525,19 @@ function khSampleHero(c,tag,X,Y,L,o){
     const im=mkCv(w*d,h*d),mask=mkCv(w*d,h*d);
     khSampleTile={im,mask,g:im.getContext('2d'),m:mask.getContext('2d'),d};
   }
-  const {im,mask,g,m}=khSampleTile;
+  const {im,mask,g,m}=khSampleTile,now=o.t||0,key=[o.act,o.dir,o.hit>0,o.cue?.k,o.cue?.skill,o.riding].join();
   if(!g||!m){khPilotHeroDrop();khPilotRetry=NOW+1;drawHuman(c,X,Y,L,{...o,s});return}
+  // 姿态一秒画三十次就够看，落点照旧逐帧走。换招、转身、挨打、换装、镜头缩放马上重画。
+  const T=khSampleTile,fresh=T.L!==L||T.key!==key||T.s!==s||now<T.at||now-T.at>=.03;
+  if(fresh){
+  Object.assign(T,{L,key,s,at:now});
   g.clearRect(0,0,im.width,im.height);
   g.save();
   try{drawHuman(g,ox*d,oy*d,L,{...o,s:s*d})}finally{g.restore()}
   m.globalCompositeOperation='copy';m.drawImage(im,0,0);
   m.globalCompositeOperation='source-in';m.fillStyle='#baffef';m.fillRect(0,0,mask.width,mask.height);
   m.globalCompositeOperation='source-over';
+  }
   // 主角轮廓和身体共享设备像素锚点。地形倾斜时沿用世界投影。
   const native=d===PXS&&!bpAngle(G);
   const left=Math.round((X-ox)*d),top=Math.round((Y-oy)*d);

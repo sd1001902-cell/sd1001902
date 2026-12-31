@@ -21,9 +21,9 @@ if(G.ridge&&(e.wildPoint||Ridge.Zhuolu?.zones.has(e.zoneId))&&(!Ridge.QGeo.clear
 if(!G?.ridge)return Math.min(window.devicePixelRatio||1,FX.low?1.5:s.mode?[2,1.65,1.35,1.35][s.step]:2.5);
 const native=window.devicePixelRatio||1;
 if(FX.low)return Math.min(native,1.5);
-// 维持原有逻辑视野和触控尺寸。高像素密度手机先用原生分辨率，慢帧再逐级退让。
+// 和其他地图同一档。原来手机先用 3 倍，像素是别处的 2.25 倍，快机器从不掉帧就一直烫（用户 2027-01-01 反馈）。
 const cap=Math.sqrt(3400000/Math.max(1,CSSW*CSSH));
-return Math.min(native,Math.max(1,cap),s.mode?[3,2.5,2.15,1.85][s.step]:3);`);
+return Math.min(native,Math.max(1,cap),s.mode?[2,1.65,1.35,1.35][s.step]:2.5);`);
  patch("else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300)", "else if (G.ridge&&u.wildPoint){if(!air)Ridge.QWild.label(c,u,X,top-5)}else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300)");
  // 沿用游戏本身的画笔、物种变体、受击和攻击动作。只让脚步跟随实际落点。
  patch("anArg(an, { variant:u.mob, s: bodyZ", "anArg(an, { fieldStep:u.wildPoint?Ridge.QWild.gait(u,al,t):undefined, variant:u.mob, s: bodyZ");
