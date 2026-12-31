@@ -1,19 +1,19 @@
 {
-"title": "全面测试 wear-suite1",
+"title": "全面测试 num-suite1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"wear-suite1_me": {
-"ref": "38c05b9063df06c960a23e338bb155698aec875c"
+"num-suite1_me": {
+"ref": "9409dbc44083bd2ed7225f11782eb1a489ef34e8"
 }
 },
 "tasks": [
 {
-"name": "wear-suite1__all",
+"name": "num-suite1__all",
 "kind": "test",
-"ver": "wear-suite1_me",
+"ver": "num-suite1_me",
 "sec": 11000
 }
 ]
