@@ -521,7 +521,7 @@ function drainEvents(G) {
       else { sfx(e.id === 'line' ? 'growl' : 'warn', .8); for (const z of G.zones) if (z.s === u.id && inZone(z, P.x, P.y, 0)) { toast(e.id === 'line' ? '它要冲过来了，往旁边闪！' : '红色范围，走出去！', 'zone'); break } }
     } break;
     case 'intr': { const b = G.byId[e.t]; sfx('intr', 1); if (b) { ftext(b.x, b.y, utop(b) + 14, '打断！', '#ffffff', b.kind === 'boss' ? 22 : 15, { life: 1.2, vx: 0 }); burst(b.x, b.y, uz(b), 14, 'white', 150, 5, .35, 0) } if (e.by === me && b && b.kind === 'boss') banner('断得好', '#ffd766', 1.2); else if (FX.banner && b && b.kind === 'boss') FX.banner.life = Math.min(FX.banner.life, FX.banner.t + .35) } break;
-    case 'shock': { const u = G.byId[e.u]; sfx('shock', 1); FX.flash = .5; FX.flashC = '150,190,255'; FX.shake = 7; if (u) ring(u.x, u.y, 40, 640, .7, '150,200,255', 10); banner('震荡放出来了——全队掉血，首领变强', '#ff8a70', 2.4) } break;
+    case 'shock': { const u = G.byId[e.u]; sfx('shock', 1); FX.flash = .5; FX.flashC = '150,190,255'; FX.shake = 7; if (u) ring(u.x, u.y, 40, 640, .7, '150,200,255', 10); banner((e.n || '震荡') + '没打断——全队掉血，首领变强', '#ff8a70', 2.4) } break;
     case 'adds': { const u = G.byId[e.by]; if (u && u.kind === 'boss') banner(u.def.abil.some(a => a.guard) ? '帮手活着它打不动——先杀小的！' : role === 'tank' ? '小怪出来了——把它们拉住' : role === 'heal' ? '小怪出来了——盯紧被咬的队友' : '小怪出来了——先杀小怪', '#9fd8ff', 3); sfx('roar', .6); for (const a of G.units) if (a.sumBy === e.by && a.alive) burst(a.x, a.y, 10, 12, u && u.mob === 'golem' ? 'cyan' : 'rgba(130,120,104,.75)', 120, 6, .5, 80) } break;
     case 'dot': if (e.t === me) toast(P.cls === 'priest' ? '你中了「' + e.n + '」，按净化' : G.party.length > 1 ? '你中了「' + e.n + '」，牧师会净化' : '你中了「' + e.n + '」', 'dot'); else if (P.cls === 'priest') toast('有人中了「' + e.n + '」，按净化', 'dot'); break;
     case 'frenzy': { const u = G.byId[e.u]; if (u) { ftext(u.x, u.y, utop(u) + 10, '发狂', '#ff7050', 14, { vx: 0 }); sfx('growl', .8) } } break;
@@ -571,7 +571,7 @@ function drainEvents(G) {
       sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
-    case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', nocurse: '目标身上没有你的咒', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
+    case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', nocurse: '目标身上没有你的咒', fox: '先点中脚下有青火的真身', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
   }
   for (const e of G.ev) mech4Events(G, e);      /* 第三个小副本的事件（45_mech4.js）：放在大 switch 后面，它的大字压过前面的 */
   for (const e of G.ev) mech5Events(G, e);      /* 第四个小副本的事件（45_mech5.js）：放在大 switch 后面，它的大字压过前面的 */

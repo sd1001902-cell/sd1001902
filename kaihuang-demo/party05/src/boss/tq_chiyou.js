@@ -61,8 +61,10 @@
      if(f.held>=4)take(g,b,s,f,close)
    }else{
      f.stop=null;f.held=0;f.instant=0;
-     const step=Math.min((g.heroic?65:75)*dt,Math.max(0,dist(u,f)-70));
-     const a=angle(f,u);f.x+=step*dcos(a);f.y+=step*dsin(a)
+     // 牵车的人站进哪件兵器的圈，车就直接开到那件兵器跟前。只跟人的话会停在他身后七十码，够不着兵器。
+     const spot=near(u,available),here=spot&&dist(u,spot)<95?spot:u;
+     const step=Math.min((g.heroic?65:75)*dt,Math.max(0,dist(here,f)-70));
+     const a=angle(f,here);f.x+=step*dcos(a);f.y+=step*dsin(a)
    }
    if(f.instant===u.id&&u.cast){u.cast.t=u.cast.dur;f.instant=0;f.castUsed=true}
    if((f.pulse-=dt)<=0){

@@ -143,7 +143,7 @@ function ntDawnBell(g,b,n,dt){
     }
   }
   if(n.lights===4&&b.hp<=ntFloor(n,b)){
-    ntAdvance(g,b,n,4);n.perfect=false;
+    ntAdvance(g,b,n,4);
     n.goal='龙心暴露 · 全力爆发';n.until=n.final+23;
     v.waveAt=t+4;return;
   }

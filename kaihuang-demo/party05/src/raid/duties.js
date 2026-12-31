@@ -212,7 +212,7 @@ function khDutyEvent(G, o) {
     case 'gatherBoom': if (!tk && len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'gather', '坍缩没进圈，分摊少一人', -1); break;
     case 'dance': D.dance = 1; khCall(G, 'dance', '乱舞，跟安全区转，连中三拍伤全团'); break;
     case 'danceHit': if (o.t === P.id && D.dance) { D.dance = 0; khCall(G, 'dance', '踩到乱舞，跟紧下一块安全区', -1) } break;
-    case 'ydGaze': D.gaze = 1; khCall(G, 'gaze', '四目快背身，三人中招全团受击'); break;
+    case 'ydGaze': D.gaze = 1; khCall(G, 'gaze', '四目快背身，看着它会重伤晕住'); break;
     case 'ydGazeHit': if (o.t === P.id) { D.gaze = 0; khCall(G, 'gaze', '被四目定住，下次提前背身', -1) } break;
     case 'ydGazeEnd': if (D.gaze) { D.gaze = 0; khCall(G, 'gaze', '躲过四目，可以回头了', 1) } break;
     case 'ydScreamHit': if (o.t === P.id) khCall(G, 'scream', '自号打断了你，读完前要停手', -1); break;
@@ -259,7 +259,7 @@ function khDutyEvent(G, o) {
       }
       break;
     case 'm7armor':
-      if (dps && !(G.m7.duel && G.m7.duel.id === P.id)) { D.ball = G.t + 10 + 1e-6; khCall(G, 'ball', '十秒内到任一弩车站满2.5秒破甲') }
+      if (dps && !(G.m7.duel && G.m7.duel.id === P.id)) { D.ball = G.t + 10 + 1e-6; khCall(G, 'ball', '弩车等你 · 十秒内站满 2.5 秒，这十秒队友不上') }
       break;
     case 'm7duel':
       if (o.t === P.id) { D.ball = 0; khCall(G, 'duel', '斩将点你，留在圈内自保') }

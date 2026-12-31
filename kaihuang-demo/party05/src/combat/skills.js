@@ -12,6 +12,8 @@ const KH_QUICK={cut:.6,k:.7};
 const khQuick=(G,u)=>(u===G.player||khPartyUnit(G,u))&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
 function khOrCd(G,u,id){const c=Math.max(0,skv(u,id,'cd')-(id==='pl_strike'&&khQuick(G,u)?KH_QUICK.cut:0));return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}      /* 橙装改冷却（combat/orange.js） */
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
+// 九尾幻身：真身要自己认。没点中之前手上空着，基础自动和按键都不替人挑最近的一只，那多半是幻象。
+const khFoxHide = (G, u) => !!G.m4?.mir && u === G.player && !G.auto;
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
   const inR = p => p.alive && dist(u, p) <= HEAL_RANGE && (!G.night?.drake||ntSameBank(G,u,p)), ft = G.byId[u.ftarget];
@@ -266,7 +268,7 @@ function castSk(G, u, id, loud, basic = false) {
   if(use?.self && !hex && !fireLock)tg=u;
   else if (sk.tg === 'enemy') {
     if(use && u.target && !khPreValid(G,u,{tid:u.target}))return fail('notarget');
-    tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
+    tg = G.byId[u.target]; if ((!tg || !tg.alive || tg.team === u.team || tg.reset) && khFoxHide(G, u)) return fail('fox'); if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
     if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || ydPullBlocked(G,u,tg) ||
         (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
     const d = dist(u, tg) - tg.r, rg = khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id);
