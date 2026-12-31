@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`b5e510ea`](https://github.com/sd1001902-cell/sd1001902/commit/b5e510ea72081ce34e90a7fe938a75ea7e25f93e)。05 入口最近改动 [`b5e510ea`](https://github.com/sd1001902-cell/sd1001902/commit/b5e510ea72081ce34e90a7fe938a75ea7e25f93e)，文件哈希 `33a2ab4c735da1f15cf65a96075e255b5053f2b5`。
+最近游戏提交 2026-12-31 · [`b33ff9ea`](https://github.com/sd1001902-cell/sd1001902/commit/b33ff9eaf869390d2320122c2a35d92d3d29f97f)。05 入口最近改动 [`b33ff9ea`](https://github.com/sd1001902-cell/sd1001902/commit/b33ff9eaf869390d2320122c2a35d92d3d29f97f)，文件哈希 `1d16879dcb27a66dbf32643b0434f33df8c74dbd`。
 
 05 源码共 668 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 三种咒的跳动跟施术者急速走，持续时间不变，单跳伤害压低，总伤害不变。折磨属性排序改为急速、精通、全能、暴击，套装绿字、核心橙装绿字和装备推荐同步，已有的装备自动跟着变。召唤不变
+本次设计记录 · 用户定的规矩：野外、五人本、秘境、团本都不能骑着打怪。出手就下马，技能照常放出；野外收手 3 秒、副本脱战 4 秒全队一起骑回去。骑着时普攻、宠物、异兽和野外同伴不出手。去掉隐藏队友坐骑的开关。无头骑士的纵马追逐保留
 <!-- /kh:auto -->
 
 ## 2026-12-31 · 打怪必须下马，全队一起上下马
@@ -24,7 +24,7 @@
 - 野外只是被怪打中，还骑着，移速回到原速。这一条照旧。
 - 交手时坐骑按钮写「交战」，点了提示「打怪必须下马，打完自动骑回去」。
 - 去掉坐骑页的「隐藏队友坐骑」。存档里的旧开关 `muteRiders` 不再起作用，读档照常放行。
-- 例外：无头骑士的纵马追逐。那是首领机制，坐骑由场地给，整段都在马上打。战场照旧，接敌就下马，竞技场禁骑。
+- 例外（用户已定）：无头骑士的纵马追逐。那是首领机制，坐骑由场地给，整段都在马上打。战场照旧，接敌就下马，竞技场禁骑。
 
 ## 2026-12-31 · 折磨的咒吃急速
 
