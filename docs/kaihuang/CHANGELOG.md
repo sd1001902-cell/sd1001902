@@ -1,6 +1,8 @@
 # 开荒 · 山海行｜变更记录
 
-## 2026-12-31 · 忘川骨笛二阶兑换码
+## 2026-12-31 · 忘川骨笛跟着咒跳，二阶兑换码
+
+`KH_WL.flute` 放数值。`orange-warlock.js` 的 `warlock0` 改用新时刻 `bite`，由 `khWlBite` 在一跳打出伤害后调用；去掉 `peel`、`husk` 两个旧时刻。`khBurstDial` 画触发飘字。
 
 `src/player/mounts.js` 新增 `KH_FLUTE_GIFT`，`khEquipmentGift` 支持指定职业和阶位，已持有时只写 `khOrT`。
 
