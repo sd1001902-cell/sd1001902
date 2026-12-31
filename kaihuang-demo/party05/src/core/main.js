@@ -265,7 +265,7 @@ function onDown(e) {
   if(!best&&!left&&khWalk.tap(G,touchX,touchY))return;
   if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
-function startJoy(id, p) { khWalk.stop();JOY.at=performance.now();JOY.tap={x:p.x,y:p.y};if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
+function startJoy(id, p) { khWalk.stop();JOY.at=NOW;JOY.tap={x:p.x,y:p.y};if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
   if(r?.role==='quick')return khQuickUse.move(r,e);

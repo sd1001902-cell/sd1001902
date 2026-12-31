@@ -4,7 +4,6 @@
 const assert=require('node:assert/strict');
 require('./world-sandbox.cjs')(async function exercise(){
  const flush=async()=>{for(let j=0;j<60;j++)await Promise.resolve()};
- let clock=1;Object.defineProperty(performance,'now',{value:()=>clock,configurable:true});
  MRND=mkRng(977);boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
  LW=CSSW=844;LH=CSSH=390;ROT=false;SAFE.l=SAFE.r=SAFE.b=0;
  for(const k of ['field','dg','raid','night'])localStorage.setItem('kh_party05_tut_'+k,k==='night'?NT_HERO_GUIDE:'9');
@@ -13,11 +12,11 @@ require('./world-sandbox.cjs')(async function exercise(){
  popup=()=>{};
  const seen=[];
  const ev=(id,x,y,type)=>({pointerId:id,pointerType:'touch',type,button:0,clientX:x,clientY:y,preventDefault(){}});
- const press=(x,y,ms=60)=>{onDown(ev(4,x,y,'pointerdown'));clock+=ms;onUp(ev(4,x,y,'pointerup'))};
+ const press=(x,y,ms=60)=>{onDown(ev(4,x,y,'pointerdown'));NOW+=ms/1000;onUp(ev(4,x,y,'pointerup'))};
  const ready=()=>{SCREEN='play';PAUSED=false;HUD.mapBig=false;CAM.x=G.player.x;CAM.y=G.player.y;CAM.sx=CAM.sy=0;hudLayout()};
  // 和主循环一样的一拍：先替玩家推摇杆，再走战斗，过后还原。
  const step=(n=1)=>{for(let i=0;i<n&&G.state==='play';i++){
-  clock+=TICK*1000;NOW+=TICK;const I=G.input,mx=I.mx,my=I.my,led=khWalk.step(G);
+  NOW+=TICK;const I=G.input,mx=I.mx,my=I.my,led=khWalk.step(G);
   tickG(G);if(led){I.mx=mx;I.my=my}G.ev.length=0
  }};
  const quiet=()=>{for(const u of G.units)if(u.team===1&&u.kind!=='boss'&&G.kind!=='arena'&&G.kind!=='bg'){u.x=u.px=u.x+9e4}};

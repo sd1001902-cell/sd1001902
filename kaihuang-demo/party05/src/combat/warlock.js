@@ -119,8 +119,16 @@ function khWlTick(G,t,b,dt){
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }
 function khWlSpread(G,u,t){
   const src=khWlSpreadOf(u,t),heir=khWlN(u,'wl_heir');
-  const near=G.units.filter(e=>e!==t&&t2ok(u,e)&&!e.fly&&!(e.down>0)&&(e.combat||khPvpG(G))&&dist(e,t)-e.r<=KH_WL.spread.r)
-    .sort((a,b)=>dist(a,t)-dist(b,t)).slice(0,KH_WL.spread.max);
+  // 用户 2026-12-31 定：没交战的也传，传到就开打。已交战的先占名额，再按远近。
+  // 走正常开怪那条路，隔着墙的、没解封的、团本里没开打的首领传不到。电脑队友只传已交战的，免得替玩家多拉怪。
+  const war=e=>e.combat||khPvpG(G)?1:0,near=[];
+  const all=G.units.filter(e=>e!==t&&khWlFoe(G,u,e)&&dist(e,t)-e.r<=KH_WL.spread.r&&(!G.pine||G.pine.fight.canHit(u,e)))
+    .sort((a,b)=>war(b)-war(a)||dist(a,t)-dist(b,t));
+  for(const e of all){
+    if(near.length>=KH_WL.spread.max)break;
+    if(!war(e)){if(u!==G.player)continue;engage(G,e,u);if(!e.combat)continue}
+    near.push(e)
+  }
   for(const e of near)for(const b of src){
     const o=hasBuff(e,b.id,u.id),g=heir&&b.id==='wl_pain'?b.g||0:0;
     // 只复制剩下的时间，更长的不覆盖。来回互传也只会越传越短

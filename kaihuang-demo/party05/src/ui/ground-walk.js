@@ -48,7 +48,7 @@ const khWalk=(()=>{
     return true
   }
   // 摇杆圈里干脆地点一下也算点地。打着架的时候不算，免得想挪一小步却跑出老远。
-  const quick=()=>performance.now()-JOY.at<300&&!fighting(G);
+  const quick=()=>NOW-JOY.at<.3&&!fighting(G);
   function aim(g,p,w){
     if(!w.road){
       if(Math.hypot(w.x-p.x,w.y-p.y)<=10)return null;

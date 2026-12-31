@@ -469,7 +469,7 @@ const QL=(()=>{
  function point(e,p){
    if(JOY.on||Flight.active)return false;
    const hit=Posts.touch(p);
-   PT.set(e.pointerId,{role:'tap',ground:true,hit,x:p.x,y:p.y,at:performance.now()});
+   PT.set(e.pointerId,{role:'tap',ground:true,hit,x:p.x,y:p.y,at:NOW});
    try{CV.setPointerCapture(e.pointerId)}catch{}
    return true
  }
@@ -485,7 +485,7 @@ const QL=(()=>{
   if(near(r,p)>14)return;
   if(r.hit)return locked()?0:Posts.reach(r.hit);
   // 摇杆圈里只认干脆的一下，拇指搁着不算。
-  if(khJoyZone(r)&&(performance.now()-r.at>300||khWalk.fighting(G)))return;
+  if(khJoyZone(r)&&(NOW-r.at>.3||khWalk.fighting(G)))return;
   // 雪山不打架时照原来的寻路走，会自己从石缝里挪出来。别处和打架时用公共的点地走路。
   if(zone()!=='s'||locked())return khWalk.tap(G,p.x,p.y);
   const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY,at=QGeo.snap(x,y);

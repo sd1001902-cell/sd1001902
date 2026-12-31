@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="04f3f096d477">
+<meta name="kh-ver" content="866061e9e215">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2271,7 +2271,7 @@ wl_bifang:{ n:'召唤·毕方', lv:6, ic:'wl_bifang', col:'#ff7a4c', cast:0, cd:
 wl_hush:  { n:'禁咒',   lv:8, ic:'wl_hush',  col:'#b58cf0', cast:0, cd:14, cost:0, gcd:0, range:440, tg:'enemy', intr:1, d:'打断对方读条。不占公共冷却，引导中也能按。' },
 wl_shell: { n:'魂魄护体', lv:4, ic:'wl_shell', col:'#9fd6ff', cast:0, cd:30, cost:0, gcd:0, tg:'self', d:'给自己套一层护盾，能挡最大生命 25% 的伤害，持续 8 秒。' },
 wl_lamp:  { n:'引魂灯', lv:3, ic:'wl_lamp',  col:'#d3b0ff', cast:0, cd:20, cost:0, gcd:0, tg:'self', buff:1, d:'全队受到的治疗提高 3%，持续 10 分钟。' },
-wl_plague: TS('瘟疫蔓延','wl_plague','#8fdc6a',{cd:12,range:440,wl:0},'把目标身上自己的三种咒连剩余时间一起传给附近最多 5 个已交战的敌人。原目标身上的咒不会少。'),
+wl_plague: TS('瘟疫蔓延','wl_plague','#8fdc6a',{cd:12,range:440,wl:0},'把目标身上自己的三种咒连剩余时间一起传给周围最多 5 个敌人，没交战的也会传到，跟着开打。原目标身上的咒不会少。'),
 wl_pounce: TS('凶兽突袭','wl_pounce','#ffb052',{cd:12,range:480,wl:1},'穷奇立刻扑向选中的目标，在场的副兽一起转火。'),
 wl_husk:  { n:'生魂反馈', lv:0, ic:'wl_husk', col:'#d9c4ff', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'生魂把本体受到的诅咒伤害再反馈给本体。' },
 wl_beast: { n:'异兽', lv:0, ic:'wl_pounce', col:'#ffc46b', cast:0, cd:0, cost:0, gcd:0, tg:'self', hidden:1, d:'穷奇、狰、毕方的普通攻击。' }
@@ -2318,7 +2318,7 @@ const KH_WL_TREE=[
 { id:'k12', n:'凝魄', max:2, flag:'wl_shellk', ic:'wl_shell', col:'#9fd6ff', on:'wl_shell', d:'魂魄护体能挡的伤害 +10%' },
 { id:'k13', n:'余魂', max:1, row:1, flag:'wl_reap', ic:'wl_husk', col:'#d9c4ff', d:'击杀敌人得 1 魄，每 5 秒最多一次' },
 { id:'k14', n:'幽行', max:3, row:1, stat:'spd', v:.02, ic:'st_regen', col:'#a8e0ff', d:'移动速度 +2%' },
-{ id:'k15', n:'瘟疫蔓延', max:1, row:2, learn:'wl_plague', rep:'wl_shell', d:'学会「瘟疫蔓延」：把目标身上自己的三种咒连剩余时间一起传给附近最多 5 个已交战的敌人' },
+{ id:'k15', n:'瘟疫蔓延', max:1, row:2, learn:'wl_plague', rep:'wl_shell', d:'学会「瘟疫蔓延」：把目标身上自己的三种咒连剩余时间一起传给周围最多 5 个敌人，没交战的也算' },
 { id:'k16', n:'深痛', max:3, row:2, sk:'wl_pain', dmg:.06, d:'苦痛咒伤害 +6%' },
 { id:'k17', n:'绵延不绝', max:1, row:3, flag:'wl_long', ic:'wl_drain', col:'#c08cff', on:'wl_drain', d:'抽魂每持续 3 秒，给目标身上自己剩余时间最短的一道咒续 3 秒' },
 { id:'k18', n:'摄魂', max:3, row:3, sk:'wl_drain', dmg:.10, d:'抽魂伤害 +10%' },
@@ -9054,8 +9054,14 @@ while(b.acc>=1-1e-7&&t.alive){b.acc-=1;khWlBite(G,u,t,b,0)}
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }
 function khWlSpread(G,u,t){
 const src=khWlSpreadOf(u,t),heir=khWlN(u,'wl_heir');
-const near=G.units.filter(e=>e!==t&&t2ok(u,e)&&!e.fly&&!(e.down>0)&&(e.combat||khPvpG(G))&&dist(e,t)-e.r<=KH_WL.spread.r)
-.sort((a,b)=>dist(a,t)-dist(b,t)).slice(0,KH_WL.spread.max);
+const war=e=>e.combat||khPvpG(G)?1:0,near=[];
+const all=G.units.filter(e=>e!==t&&khWlFoe(G,u,e)&&dist(e,t)-e.r<=KH_WL.spread.r&&(!G.pine||G.pine.fight.canHit(u,e)))
+.sort((a,b)=>war(b)-war(a)||dist(a,t)-dist(b,t));
+for(const e of all){
+if(near.length>=KH_WL.spread.max)break;
+if(!war(e)){if(u!==G.player)continue;engage(G,e,u);if(!e.combat)continue}
+near.push(e)
+}
 for(const e of near)for(const b of src){
 const o=hasBuff(e,b.id,u.id),g=heir&&b.id==='wl_pain'?b.g||0:0;
 if(!o)addBuff(e,b.id,b.t,{by:u.id,dur:WL_CURSE[b.id].dur,acc:b.acc,g,cnt:0,sp:1});
@@ -81284,7 +81290,7 @@ if(g.rideQuest||g.night?.chase||g.crownTransfer||g.ridge&&Ridge.Flight.active)re
 go(g,CAM.x+(x-LW/2-CAM.sx)/VIEW.z,CAM.y+(y-LH/2-CAM.sy)/VIEW.z/KY);
 return true
 }
-const quick=()=>performance.now()-JOY.at<300&&!fighting(G);
+const quick=()=>NOW-JOY.at<.3&&!fighting(G);
 function aim(g,p,w){
 if(!w.road){
 if(Math.hypot(w.x-p.x,w.y-p.y)<=10)return null;
@@ -118368,7 +118374,7 @@ if(G?.ridge)Ridge.QL.cancel();
 if(G?.ql)QL.cancel();
 
 if(G?.pine)G.pine.stop();
- khWalk.stop();JOY.at=performance.now();JOY.tap={x:p.x,y:p.y};if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
+ khWalk.stop();JOY.at=NOW;JOY.tap={x:p.x,y:p.y};if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
 if (!live()) return; const r = PT.get(e.pointerId);
 if(r?.role==='quick')return khQuickUse.move(r,e);
@@ -134561,7 +134567,7 @@ const QL=(()=>{
  function point(e,p){
    if(JOY.on||Flight.active)return false;
    const hit=Posts.touch(p);
-   PT.set(e.pointerId,{role:'tap',ground:true,hit,x:p.x,y:p.y,at:performance.now()});
+   PT.set(e.pointerId,{role:'tap',ground:true,hit,x:p.x,y:p.y,at:NOW});
    try{CV.setPointerCapture(e.pointerId)}catch{}
    return true
  }
@@ -134577,7 +134583,7 @@ const QL=(()=>{
   if(near(r,p)>14)return;
   if(r.hit)return locked()?0:Posts.reach(r.hit);
   // 摇杆圈里只认干脆的一下，拇指搁着不算。
-  if(khJoyZone(r)&&(performance.now()-r.at>300||khWalk.fighting(G)))return;
+  if(khJoyZone(r)&&(NOW-r.at>.3||khWalk.fighting(G)))return;
   // 雪山不打架时照原来的寻路走，会自己从石缝里挪出来。别处和打架时用公共的点地走路。
   if(zone()!=='s'||locked())return khWalk.tap(G,p.x,p.y);
   const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY,at=QGeo.snap(x,y);

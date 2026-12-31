@@ -5,14 +5,28 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`eb10bdfa`](https://github.com/sd1001902-cell/sd1001902/commit/eb10bdfa0c0edffb41c59f332a35ee1c5d38af4d)。05 入口最近改动 [`eb10bdfa`](https://github.com/sd1001902-cell/sd1001902/commit/eb10bdfa0c0edffb41c59f332a35ee1c5d38af4d)，文件哈希 `428a221c0043183fbdd83532ff5a8b16a2632b87`。
+最近游戏提交 2026-12-31 · [`6881deb3`](https://github.com/sd1001902-cell/sd1001902/commit/6881deb3462eb64ea64eb1bbfc903c0f751de973)。05 入口最近改动 [`6881deb3`](https://github.com/sd1001902-cell/sd1001902/commit/6881deb3462eb64ea64eb1bbfc903c0f751de973)，文件哈希 `bdefa6699ceb7a2377b36120f51e9d5340de3ae0`。
 
 05 源码共 666 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 54](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 每个据点最后多一轮特色任务：第一章下倒悬星河，第二章水下六片，第三章滑翔和云上山街，第四章三种化身；全用现成地图和首领；经验给得多，据点做完约到本章八成；新轮次只加在据点最后，存档不错位
+本次设计记录 · 每级所需经验从原来的 75% 调到 85%；任务和怪给的经验没动；已有角色等级和攒下的经验数不变
 <!-- /kh:auto -->
+
+## 2026-12-31 · 点地走路和坐骑按钮，全部地图一个规矩
+
+用户当天提出：有的地图能点地走路，有的不能，要统一；副本里坐骑按钮会消失。
+
+**点地走路。** 所有地图都能点空地走过去，打着架也能走。推摇杆、放技能、点怪都算改主意，马上停。走不到的地方提示「这里过不去」。
+
+- 公共的一份在 [`src/ui/ground-walk.js`](../../kaihuang-demo/party05/src/ui/ground-walk.js)，名叫 `khWalk`。青岚泽（含水下）、涿鹿草原、三座团本、战场和竞技场用它。第一章、幽都雪山和云上山街平时照原来的寻路走，前两处打架时也用它。五人本和秘境的五张图各有自己的。
+- 走的时候等于替玩家推摇杆，每一拍开始前写进 `G.input`，过后还原。全自动、骑乘、化身、潜水都照推摇杆那一套算，不另开规则。
+- 摇杆圈里 0.3 秒内轻点一下算点地。拇指搁着不算，打着架也不算，免得想挪一小步却跑出老远。
+- 技能键外沿十几像素算没按准，不走路。
+- 滑翔、天倾墟骑乘追逐和永夜王庭换场时不接受点地。
+
+**坐骑按钮。** 能上坐骑的地方按钮一直在。眼下骑不了就变灰写原因：「水中」「井下」「交战」，点了有说明，不会改掉玩家选好的坐骑。判断在 [`src/ui/mounts.js`](../../kaihuang-demo/party05/src/ui/mounts.js) 的 `khMountHalt`，各图往里补自己的情形。竞技场、化身、滑翔和天倾墟徒步剧情段照旧不显示。
 
 ## 2026-12-31 · 升级经验调到 85%
 
@@ -117,7 +131,7 @@
 
 第七个职业，远程法术输出，只有折磨与召唤两系，毁灭取消。两系共用七魄，满 7，进副本从 0 攒起。用户看过画面后确认上线。所有数值为首版试做，集中在 `src/data/warlock.js` 的 `KH_WL`。
 
-- 折磨挂蚀骨、苦痛、噬魂三咒，抽魂引导得魄，满 7 剥一道生魂，同一目标最多三道。瘟疫蔓延把三咒连剩余时间传给附近已交战的敌人。爆发是万咒噬身。
+- 折磨挂蚀骨、苦痛、噬魂三咒，抽魂引导得魄，满 7 剥一道生魂，同一目标最多三道。瘟疫蔓延把三咒连剩余时间传给周围最多 5 个敌人，没交战的也传，传到就开打（用户 2026-12-31 定）。隔墙的、没解封的、团本里没开打的首领传不到。电脑队友只传已交战的。爆发是万咒噬身。
 - 召唤常驻穷奇，按 30 秒冷却召狰和毕方。摄魂弹与异兽攻击攒魄，兽王号令耗 7 魄让在场异兽合击，不占玩家动作。爆发是万兽之王。
 - 内核在 `src/combat/warlock.js`，电脑打法在 `rotation-warlock.js`，套装在 `suit-warlock.js`，橙装在 `orange-warlock.js`。玩家自动与队友共用一套判断。异兽只在内存里，不写存档。
 - 换系时技能栏原位对换，手动排过的位置不变。第六层三项强化每项 4 点，合计最多 8 点。
