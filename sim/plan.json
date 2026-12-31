@@ -1,19 +1,19 @@
 {
-"title": "全面测试 num-suite1",
+"title": "全面测试 book1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"num-suite1_me": {
-"ref": "9409dbc44083bd2ed7225f11782eb1a489ef34e8"
+"book1_me": {
+"ref": "ec672604a8cd5108a0d4b2b27c98233e5c86c025"
 }
 },
 "tasks": [
 {
-"name": "num-suite1__all",
+"name": "book1__all",
 "kind": "test",
-"ver": "num-suite1_me",
+"ver": "book1_me",
 "sec": 11000
 }
 ]
