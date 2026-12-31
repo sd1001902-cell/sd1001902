@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="401921d7b579">
+<meta name="kh-ver" content="84e80a2e682c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -61112,25 +61112,14 @@ const KH_POISON_TEXT='#a4ff56';
 const KH_NUM_DYE={curse:'#cda2ff',beast:'#ff8f4a'};
 const khNumTint=c=>c==='#8fe581'?KH_NUM_DYE.beast:c;
 const khNumDye=e=>e.khPoisonText||(e.wl&&!e.wl.startsWith('lit:')?e.wl.startsWith('wl_')?'curse':'beast':false);
-const khNumLow=px=>(G.raid?96:80)+px*.76;
 function khNumRight(y,px){
-const a=y-px*.8,b=y+px*.2,m=HUD.map;let x=LW-SAFE.r-8;
-if(m&&a<m.y+m.h+(G.ks?76:G.tk?62:24))x=Math.min(x,m.x-6);
-if(G.kind==='field')for(const q of HUD.trackBox||[])if(a<q.y1&&b>q.y0)x=Math.min(x,q.x-6);
-if(G.raid&&b>105&&a<139)x=Math.min(x,LW-SAFE.r-92);
-for(const q of HUD.btn||[])if(b>q.y-q.r&&a<q.y+q.r)x=Math.min(x,q.x-q.r-6);
-return x
-}
-function khNumLeft(y,px){
-let x=SAFE.l+8;const n=G.party?.length||0;
-for(let i=0;i<n&&i<HUD.frames.length;i++){const f=HUD.frames[i];if(y-px*.8<f.y+f.h)x=Math.max(x,f.x+f.w+6)}
-return x
+const m=HUD.map;
+return m&&y-px*.8<m.y+m.h+(G.ks?64:G.tk?50:6)?m.x-8:LW-SAFE.r-4
 }
 function khNumFit(x,y,h,px,slope){
-const [a,b]=khSamplePoint(x,y,slope),Y=Math.max(b,khNumLow(px)),X=Math.max(Math.min(a,khNumRight(Y,px)-h),khNumLeft(Y,px)+h);
-if(X===a&&Y===b)return [x,y];
-if(!slope)return [X,Y];
-const [dx,dy]=bpTurn(X-LW/2,Y-LH/2,-slope);return [LW/2+dx,LH/2+dy]
+const [a,b]=khSamplePoint(x,y,slope),X=Math.min(a,khNumRight(b,px)-h);
+if(X===a)return x;
+return slope?LW/2+bpTurn(X-LW/2,b-LH/2,-slope)[0]:X
 }
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
 const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
@@ -61153,25 +61142,27 @@ const z = u.kind === 'boss' ? utop(u)*.62 : utop(u) + (u.team === 0 ? 9 : 20);
 let dx = (u.team === 0 ? 28 : u.kind === 'boss' ? clamp(khBossWidth(u,Z)*.46,41,142) : 12) * side;
 const label = prefix + Math.round(n), y0 = (u.y*KY - z)*Z;
 const top = (u.y-CAM.y)*KY*Z + LH/2 - z*Z;
-let dy = 0, down = false;
+let dy = 0;
 if (top+z*Z < -20 || Math.abs((u.x-CAM.x)*Z) > LW*.5+80) return;
-const low=khNumLow(size)+40*Z,half=label.length*size*.34,cx=(u.x-CAM.x)*Z+LW/2;
-if(top<low)dy=low-top;
-if(side>0&&cx+dx+half+11*Z>khNumRight(top+dy,size))dx=-dx;
-const from=dy;
-for (let row = 0; row < 6; row++) {
+if (top < 62) { dx += 32*side; dy = 62-top }
+const half=label.length*size*.34,room=y=>khNumRight(y-40*Z,size)-half-11*Z-(u.x-CAM.x)*Z-LW/2,wide=size*label.length*.67+9;
+if(side>0)dx=Math.min(dx,room(top+dy));
+const first=dx;let low=0;
+for (let row = 0; row < 3; row++) {
 let busy = false;
 for (const f of a) {
-if (!f.type || f.t > .74) continue;
+if (!f.type || f.t > .55) continue;
 if (Math.abs((f.x+f.vx*f.t-u.x)*Z + f.dx-dx) > (f.s.length*f.size + label.length*size)*.34+6) continue;
 if (Math.abs((f.y*KY-f.z-f.vz*f.t)*Z + f.dy - y0-dy) < (size+f.size)*.55+3) { busy = true; break }
 }
 if (!busy) break;
 const step=Math.max(22,size+3);
-if(!down&&top+dy-step<low){down=true;dy=from}
-dy+=down?step:-step;
+if (!low && top+dy >= 62+step) { dy -= step; if(side>0)dx=Math.min(dx,room(top+dy)); continue }
+if (side<0 || dx+wide <= room(top+dy)) dx += side*wide;
+else if (low<2) { low++; dy+=step; dx=Math.min(first,room(top+dy)) }
+else break;
 }
-ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:Math.sign(dx)*12, life:.86});
+ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
 }
 const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
 function khSwingTime(u,r,at) {
@@ -62137,8 +62128,8 @@ const f=FX.texts[i];
 if(f.showAt>G.t&&G.state==='play')continue;
 f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
 const px=Math.min(f.title?14:36,Math.round(f.size*pop));
-c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';let yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
-if(f.type)[xx,yy]=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
+c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';const yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0);let xx = khSampleFloat(selfMark,X+(f.dx||0),yy,f,px);
+if(f.type)xx=khNumFit(xx,yy,f.s.length*px*.31,px,slope);
 if(!(pilot&&f.type&&khPilotNumber(c,f,xx,yy,px))){
 c.font='700 '+px+'px '+FONTN;c.strokeText(f.s,xx,yy);c.fillStyle=f.col;c.fillText(f.s,xx,yy)
 }
@@ -83649,7 +83640,7 @@ sc.appendChild(b);sc.dataset.khSmith='1'
 function khMendRows(list){
 return list.map(({id,dur,q})=>{
 const label=dur?dur+' / 100':'绿字暂停';
-return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
+return '<div class="khMend'+(dur?dur<50?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
 '<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
 }).join('')
 }
@@ -83755,7 +83746,7 @@ if(g.calm<4&&g.player.alive)return resume('还在打，脱战了再回');
 PAUSED=false;ACC=0;khWearGo={ch,at:NOW};enterCity()
 }});
 popup('装备耐久低了',khPlateBeside({bg:'forge',cap:'主城铁匠'},
-'<div class="khMendSum">低于一半 <b>'+s.rows.length+'</b> 件 · 修满要 <b>'+num(s.cost)+'</b> 金<small class="'+(ch.gold<s.cost?'bad':'')+'">持有 '+num(ch.gold)+' 金</small></div>'+
+'<div class="khMendSum">低于一半 <b>'+s.rows.length+'</b> 件 · 全身修满要 <b>'+num(s.cost)+'</b> 金<small class="'+(ch.gold<s.cost?'bad':'')+'">持有 '+num(ch.gold)+' 金</small></div>'+
 '<div class="ktSilk khMends">'+khMendRows(s.rows)+'</div><div class="note">耐久归零的装备，绿字失效，修好就恢复。'+(wild?'':'打完这一趟，回主城点同一个图标就能修。')+'</div>'),btns)
 }
 const khCityBar=(()=>{

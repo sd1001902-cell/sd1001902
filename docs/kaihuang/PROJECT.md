@@ -5,14 +5,22 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-01 · [`f92a3ee4`](https://github.com/sd1001902-cell/sd1001902/commit/f92a3ee49fec6c325baa0b0ed4b38d1fc3e7da17)。05 入口最近改动 [`f92a3ee4`](https://github.com/sd1001902-cell/sd1001902/commit/f92a3ee49fec6c325baa0b0ed4b38d1fc3e7da17)，文件哈希 `b8f0fad12144eea51a729ee779697fa37eb50795`。
+最近游戏提交 2027-01-01 · [`bcf9543b`](https://github.com/sd1001902-cell/sd1001902/commit/bcf9543b1a0a1efd698109ab041590524da48dc9)。05 入口最近改动 [`bcf9543b`](https://github.com/sd1001902-cell/sd1001902/commit/bcf9543b1a0a1efd698109ab041590524da48dc9)，文件哈希 `aa9a36f684b140ae1a6b28fd0e6d241f2d94ecc1`。
 
 05 源码共 668 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 55](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 幽都山、涿鹿手机上从 3 倍降到 2 倍分辨率，和其他地图一致。野外和副本站着没打架三秒后 30 帧，永夜王庭不降。主角姿态一秒画三十次，位置仍逐帧。基础自动抽魂时手动按亮键，抽魂先收着，技能放完接回去
+本次设计记录 · 自己选中并出手的那组随时能开，队友和溅射照旧不多拉；具名精英每周每本每难度最多一件紫装，普通守军每 20 名一件蓝装；伤害数字避开血条、小地图、技能键；团本不画看不见的底层，小地图一秒重画 8 次
 <!-- /kh:auto -->
+
+## 2027-01-01 · 装备耐久低于一半亮预警，伤害数字改回原来的冒法
+
+- 用户耐久掉光了自己不知道。身上任何一件低于 50%，右上角菜单键下面就亮一个裂开的胸甲图标，写着最低的那件还剩多少。黄色是低于一半，橙色是只剩两成，红色「失效」是有装备归零、绿字没了。野外、五人本、秘境、团本、主城都在同一个地方，竞技场和战场不掉耐久，不显示。
+- 每跨过一档弹一句话，打着的时候不弹，打完再说。
+- 点图标：主城直接打开维修；野外给清单和「回主城去修」，落地就把维修摊开；副本里只给清单，修不了。
+- 掉耐久的规矩没动：40 级连续打两分钟掉 1 点，倒下一次每件掉 6 点。
+- 伤害数字：上一版压低起点、放不下就换到左边，用户说从中间和下面冒出来很违和。改回原来的冒法，从怪右侧起、往上飘、往上叠。只留一条规矩：快进小地图时往左收住。数字会像以前一样飘过状态图标。
 
 ## 2027-01-01 · 团本：亲手点的第二组能开，精英少掉装，伤害数字不进小地图，画面省电
 

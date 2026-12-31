@@ -79,6 +79,6 @@ function khWearOpen(g){
     PAUSED=false;ACC=0;khWearGo={ch,at:NOW};enterCity()
   }});
   popup('装备耐久低了',khPlateBeside({bg:'forge',cap:'主城铁匠'},
-    '<div class="khMendSum">低于一半 <b>'+s.rows.length+'</b> 件 · 修满要 <b>'+num(s.cost)+'</b> 金<small class="'+(ch.gold<s.cost?'bad':'')+'">持有 '+num(ch.gold)+' 金</small></div>'+
+    '<div class="khMendSum">低于一半 <b>'+s.rows.length+'</b> 件 · 全身修满要 <b>'+num(s.cost)+'</b> 金<small class="'+(ch.gold<s.cost?'bad':'')+'">持有 '+num(ch.gold)+' 金</small></div>'+
     '<div class="ktSilk khMends">'+khMendRows(s.rows)+'</div><div class="note">耐久归零的装备，绿字失效，修好就恢复。'+(wild?'':'打完这一趟，回主城点同一个图标就能修。')+'</div>'),btns)
 }

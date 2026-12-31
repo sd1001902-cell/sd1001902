@@ -9,7 +9,7 @@ function khRepairCity(sc){
 function khMendRows(list){
   return list.map(({id,dur,q})=>{
     const label=dur?dur+' / 100':'绿字暂停';
-    return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
+    return '<div class="khMend'+(dur?dur<50?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
       '<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
   }).join('')
 }
