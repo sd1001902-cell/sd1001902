@@ -1,19 +1,19 @@
 {
-"title": "全面测试 wl-suite2",
+"title": "全面测试 wl-suite3",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"wl-suite2_me": {
-"ref": "f8dc565bad7b932e9cfb39a932ce841dcf69919b"
+"wl-suite3_me": {
+"ref": "a13a2ee1bdc76edaf473c5850028fa486af3538a"
 }
 },
 "tasks": [
 {
-"name": "wl-suite2__all",
+"name": "wl-suite3__all",
 "kind": "test",
-"ver": "wl-suite2_me",
+"ver": "wl-suite3_me",
 "sec": 11000
 }
 ]
