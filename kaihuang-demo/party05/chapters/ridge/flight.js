@@ -1,11 +1,13 @@
 // 所有移动都写入同一个野外玩家，镜头、雷达、落点判定和怪物共用世界坐标。
 const Flight=(()=>{
- const pads={s03:[540,207],s04:[432,294],s07:[279,212],s11:[511,232],s16:[432,206],s17:[308,233]};
+ // 起飞台，滑翔只能从这七处走（用户 2026-12-31 定，原来全地图都能飞）。飞起来以后落哪儿照旧随意。
+ const pads={s03:[540,207],s04:[432,294],s07:[279,212],s11:[511,232],s12:[585,262],s16:[432,206],s17:[308,233]};
  const routes={
   s03:[['s03',755,213,'对岸雪坡',87]],
   s04:[['s05',430,210,'翻车坳',295],['s06',445,187,'鹿蹄溪',295]],
   s07:[['s07',517,246,'黑石滩',114]],
   s11:[['s12',393,216,'蜂崖',280]],
+  s12:[['s08',470,250,'风炉镇',200]],
   s16:[['s17',367,208,'雪驿前院',170],['s17',594,253,'侧台',158]],
   s17:[['s13',416,226,'云梯村',280]]
  };
@@ -15,11 +17,42 @@ const Flight=(()=>{
  function targets(id){
   return (routes[id]||[]).map(([area,x,y,label,r],i)=>({...QL.smooth(area,x,y),id:area,label,r,choice:i?'right':'left'}))
  }
- function start(id=''){
+ const at=id=>({id,...QXY(id,...pads[id])});
+ // 脚下的起飞台，不在台上返回空。
+ function here(){const p=G?.player;return p&&Object.keys(pads).find(id=>dist(p,at(id))<90)||''}
+ function closest(p){return Object.keys(pads).map(at).reduce((a,b)=>dist(a,p)<=dist(b,p)?a:b)}
+ // 台面借飞雪台那块刻着羽翼的石坪，缩小了铺在地上。飞雪台和试风崖原画里就有台子，只插牌子。
+ let slab=null;
+ function stone(){
+  const im=IMAGES.s16;
+  if(slab||!im?.naturalWidth)return slab;
+  const k=im.naturalWidth/1024,w=300,h=218,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const c=cv.getContext('2d');
+  c.drawImage(im,(514-252)*k,(247-183)*k,504*k,366*k,0,0,w,h);
+  c.globalCompositeOperation='destination-in';c.save();c.scale(1,h/w);
+  const g=c.createRadialGradient(w/2,w/2,w*.46,w/2,w/2,w*.5);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');
+  c.fillStyle=g;c.fillRect(0,0,w,w);c.restore();
+  return slab=cv
+ }
+ function stands(c){
+  for(const id of Object.keys(pads)){
+   const a=at(id),[x,y]=W2S(a.x,a.y),k=VIEW.z/.85;
+   if(x<-120||x>LW+120||y<-90||y>LH+110)continue;
+   const im=id!=='s16'&&id!=='s03'&&stone();
+   if(im)c.drawImage(im,x-72*k,y-52*k,144*k,104*k);
+   // 木牌插在台子左后方
+   const u=x-(id==='s03'?64:78)*k,v=y-(id==='s03'?6:26)*k;
+   c.save();c.lineWidth=3;c.strokeStyle='#73482a';c.beginPath();c.moveTo(u,v);c.lineTo(u,v-29);c.stroke();
+   rr(c,u-29,v-46,58,23,4);c.fillStyle='#673527';c.fill();c.strokeStyle='#ebc887';c.lineWidth=1;c.stroke();
+   txt(c,'起飞台',u,v-35,'bold 12px '+FONT,'#ffebbe','center',2);c.restore()
+  }
+ }
+ function start(){
   const g=G,p=g?.player;
   if(f||!g?.ridge||g.ridge.id[0]!=='s'||!p?.alive||QL.locked())return false;
   QL.cancel();QL.save();khReleaseControls();
-  const t=QL.active(),goal=Posts.wing(),source=id&&pads[id]&&dist(p,QXY(id,...pads[id]))<90?id:'';
+  const t=QL.active(),goal=Posts.wing(),source=here();
+  if(!source)return false;
   // 有要飞的任务就先指它的落点。
   const aims=targets(source).filter(a=>!goal||dist(a,goal)>260);
   if(goal)aims.unshift(goal);
@@ -200,5 +233,5 @@ const Flight=(()=>{
  }
  const task=(a,p,free)=>a.auto?'正飞往'+a.aim.label+'，推摇杆可以自己飞':dist(p,a.aim)>=a.aim.r?'飞到'+a.aim.label+'的金圈旁降落就算':free?'到'+a.aim.label+'了，点降落':'下方有障碍，挪一挪再降落';
  function cancel(){if(!f)return;try{f.audio?.stop()}catch{}f=null}
- return {cancel,get active(){return !!f},get data(){return f},pads,start,tick,draw,overlay,press,touchDown,zoom,focus,floor,snow,announce,targets}
+ return {cancel,get active(){return !!f},get data(){return f},pads,here,closest,stands,start,tick,draw,overlay,press,touchDown,zoom,focus,floor,snow,announce,targets}
 })();

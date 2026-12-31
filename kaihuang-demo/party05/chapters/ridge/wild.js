@@ -13,17 +13,17 @@ const QWild=(()=>{
     s01:[['xuanhu',661,209],['ershu',355,303],['ershu',542,301]],
     s02:[['ershu',168,266],['xuanhu',624,169],['min',345,277]],
     s03:[['min',387,122],['ershu',321,288]],
-    s04:[['xuanhu',225,158,72],['ershu',495,161],['xuanhu',633,254,73]],
-    s05:[['xuanhu',322,165,79],['ershu',226,253],['xuanhu',587,240,74],['min',441,302]],
+    s04:[['xuanhu',225,158],['ershu',495,161],['xuanhu',633,254]],
+    s05:[['xuanhu',322,165],['ershu',226,253],['xuanhu',587,240],['min',441,302]],
     s06:[['ershu',201,160],['min',665,169]],
-    s07:[['chishu',642,251,74],['chishu',203,156],['yiji',596,160,65],['chishu',315,279]],
+    s07:[['chishu',642,251],['chishu',203,156],['yiji',596,160],['chishu',315,279]],
     s08:[['ershu',161,224],['ershu',543,284]],
     s09:[['min',218,164],['ershu',632,202]],
     s10:[['min',542,142],['xuanhu',200,243],['ershu',338,295]],
-    s11:[['jiaochong',300,164,65],['fengzi',586,163],['fengzi',184,236],['jiaochong',339,292]],
-    s12:[['jiaochong',569,235,65],['fengzi',651,151],['jiaochong',208,213,65],['fengzi',289,296]],
+    s11:[['jiaochong',300,164],['fengzi',586,163],['fengzi',184,236],['jiaochong',339,292]],
+    s12:[['jiaochong',569,235],['fengzi',651,151],['jiaochong',208,213],['fengzi',289,296]],
     s13:[['ershu',161,242],['min',630,271]],
-    s14:[['xuanbao',586,160,83],['xuanbao',274,158,78],['xuanhu',533,293],['qique',390,112]],
+    s14:[['xuanbao',586,160],['xuanbao',274,158],['xuanhu',533,293],['qique',390,112]],
     s15:[['qique',648,161],['min',153,124]],
     s16:[['min',208,160],['qique',638,165]],
     s17:[['ershu',168,226],['ershu',660,229]],
@@ -31,22 +31,24 @@ const QWild=(()=>{
     g01:[['wolf',737,167],['cihao',485,53],['jiajiao',54,311]],
     g02:[['cihao',637,160],['chimeng',465,305]],
     g03:[['silou',352,297],['wolf',645,264],['cihao',457,105]],
-    g04:[['chebing',577,230,74],['cihao',214,241],['wolf',389,295,71],['jiajiao',670,166]],
-    g05:[['wolf',617,166,73],['cihao',461,105],['chimeng',464,300,77]],
-    g06:[['cihao',590,258,72],['wolf',206,240],['haozhu',347,294]],
-    g07:[['wolf',602,164],['wolf',292,277,77],['haozhu',384,110],['silou',542,298,71]],
-    g08:[['wolf',569,184,70],['cihao',375,301],['jiajiao',356,123],['chimeng',195,196,74]],
+    g04:[['chebing',577,230],['cihao',214,241],['wolf',389,295],['jiajiao',670,166]],
+    g05:[['wolf',617,166],['cihao',461,105],['chimeng',464,300]],
+    g06:[['cihao',590,258],['wolf',206,240],['haozhu',347,294]],
+    g07:[['wolf',602,164],['wolf',292,277],['haozhu',384,110],['silou',542,298]],
+    g08:[['wolf',569,184],['cihao',375,301],['jiajiao',356,123],['chimeng',195,196]],
     g09:[['wolf',232,202],['chimeng',514,292],['cihao',345,138]],
-    g10:[['wolf',534,187,80],['wolf',168,92],['cihao',124,255],['haozhu',323,342,67]],
+    g10:[['wolf',534,187],['wolf',168,92],['cihao',124,255],['haozhu',323,342]],
     g11:[['cihao',898,69],['chimeng',111,342]],
     g12:[['jiajiao',224,269],['cihao',530,225]],
-    g13:[['silou',452,104,73],['haozhu',319,303],['toujufu',621,222,71]],
-    g14:[['toujufu',215,231],['chimeng',497,293,77],['cihao',327,149]],
-    g15:[['chebing',579,184,75],['wolf',319,271],['silou',472,101]],
+    g13:[['silou',452,104],['haozhu',319,303],['toujufu',621,222]],
+    g14:[['toujufu',215,231],['chimeng',497,293],['cihao',327,149]],
+    g15:[['chebing',579,184],['wolf',319,271],['silou',472,101]],
     g16:[['jiajiao',260,290],['chimeng',632,254],['silou',363,109]],
-    g17:[['wolf',589,294],['haozhu',355,130],['silou',158,247,72],['chebing',537,128]],
+    g17:[['wolf',589,294],['haozhu',355,130],['silou',158,247],['chebing',537,128]],
     g18:[['cihao',401,297],['chimeng',661,248]]
   };
+  // 走近 100 以内就主动动手，和青岚泽一样。原来多半的怪不打就不理人，用户 2026-12-31 当成毛病提出来，改掉。
+  const SIGHT=100;
   const camps=new Set(['s01','s03','s08','s09','s13','s16','s17','s18','g01','g02','g11','g12','g16','g18']);
   const snowTrail=['ershu','xuanhu','qique','min','xuanhu','xuanbao'];
   const plainTrail=['wolf','cihao','chimeng','haozhu','jiajiao','chebing','silou'];
@@ -74,7 +76,7 @@ const QWild=(()=>{
         for(const target of Flight.targets(a.id))safe.push({x:target.x,y:target.y,r:96});
       }
     }
-    function add(id,type,p,range,road=false){
+    function add(id,type,p,road=false){
       const seq=result.length;
       const local=safe.filter(s=>distance(p,s)<520);
       const others=result.filter(s=>distance(p,s.home)<450);
@@ -123,10 +125,10 @@ const QWild=(()=>{
           route.push(q);break;
         }
       }
-      result.push({id,type,seq,home,end,route,range:range||0,passive:!range,road});
+      result.push({id,type,seq,home,end,route,range:SIGHT,passive:false,road});
     }
     for(const a of QAll){
-      for(const [type,x,y,range] of posts[a.id])add(a.id,type,QXY(a.id,x,y),range);
+      for(const [type,x,y] of posts[a.id])add(a.id,type,QXY(a.id,x,y));
     }
     // 两片地图的驿道通常超过一屏。只在路肩布点，接近村口时自然收疏。
     const seen=new Set(),list=k==='s'?snowTrail:plainTrail;
@@ -139,7 +141,7 @@ const QWild=(()=>{
       const p=offset(a,126,v.angle+(v.r<0?-1:1)*Math.PI/2);
       if(!clear(p)||distance(p,n)<595||!visible(a,p))continue;
       if(result.some(s=>distance(s.home,p)<(s.road?556:318)))continue;
-      add(n.id,list[result.length%list.length],p,result.length%3?0:64,true);
+      add(n.id,list[result.length%list.length],p,true);
     }
     layouts.set(k,result);
     return result;
@@ -223,11 +225,16 @@ const QWild=(()=>{
       // 自动只挑任务里的怪。别的怪不去惹，打过来的照样还手。
       if(want)for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2;
     }
-    if(!p.alive||g.ridge.road||busy||chosen?.combat){
-      w.quiet=g.t+1.5;
-    }
+    hush(g)
   }
   // 追击、脱战回窝和普通巡游共享地形寻路。直线畅通时不跑路径搜索。
+  // 什么时候旁边的怪先不来：照任务自动赶路；正跟首领打；身上已经缠着三只。打完歇一秒半，好让人走得开。
+  function hush(g){
+    const w=g.ridge.wild,p=g.player;let n=0,boss=false;
+    for(const e of g.units)if(e.team===1&&e.alive&&(e.combat||e.reset)){n++;if(e.elite)boss=true}
+    if(!p.alive||g.ridge.road||boss||n>=3||!n&&w.busy)w.quiet=g.t+1.5;
+    w.busy=n
+  }
   function steer(g,e,goal,pace){
     let next=goal;
     // 在石角刚看得见目标时，仍走完已规划的转角，避免过早切向
@@ -319,5 +326,5 @@ const QWild=(()=>{
     if(!e.stepDelta)return 0;
     return Math.floor(Math.max(0,e.stepDistance-(1-al)*e.stepDelta)*.11*1.6)&3;
   }
-  return {spawn,begin,idle,tick,place,drop,steer,label,gait};
+  return {spawn,begin,idle,tick,hush,place,drop,steer,label,gait};
 })();

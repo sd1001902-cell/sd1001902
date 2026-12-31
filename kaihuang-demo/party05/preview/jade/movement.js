@@ -42,7 +42,7 @@ function xiongGroundDown(e,p,left){
 const xiongUp=onUp;
 onUp=function(e){
  const tap=PT.get(e.pointerId);
- if(tap?.role==='xiongWalk'&&e.type==='pointerup'&&live()){
+ if(tap?.role==='xiongWalk'&&e.type==='pointerup'&&live()&&khWalk.quick()){
    const p=toLog(e);
    if(Math.hypot(tap.x-p.x,tap.y-p.y)<9)xiongWalkTo(G,tap.X,tap.Y)
  }

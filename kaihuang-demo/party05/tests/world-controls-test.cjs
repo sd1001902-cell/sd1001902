@@ -34,11 +34,13 @@ async function suite(){
  const aim=F.targets('s03')[0];L.setup('s03',aim);khSetMode(2);
  const posts=()=>JSON.stringify(KhPosts.state('youshan',ch));for(let i=0;i<8;i++)tick();
  const before=posts();
+ assert(!F.start()&&!F.active,'不在起飞台也能起飞');
+ L.setup('s16',Ridge.QXY('s16',...F.pads.s16));khSetMode(2);const spot={x:G.player.x,y:G.player.y};
  assert(F.start());assert(F.active);F.touchDown();for(let i=0;i<40&&F.active;i++)tick();
- assert(!F.active&&G.auto&&dist(G.player,aim)<60,'原地起降后不在原处或丢了自动');
+ assert(!F.active&&G.auto&&dist(G.player,spot)<60,'原地起降后不在原处或丢了自动');
  L.setup('s03',Ridge.QXY('s03',...F.pads.s03));khSetMode(2);
  const from={x:G.player.x,y:G.player.y};assert(dist(from,aim)>140);
- assert(F.start('s03')&&F.data.auto&&F.data.aim.id===aim.id);assert(G.auto);khSetMode(0);
+ assert(F.start()&&F.data.auto&&F.data.aim.id===aim.id);assert(G.auto);khSetMode(0);
  for(let i=0;i<750&&dist(G.player,aim)>8;i++)tick();
  assert(F.active&&dist(G.player,aim)<=8&&dist(G.player,from)>100);
  F.touchDown();for(let i=0;i<40&&F.active;i++)tick();

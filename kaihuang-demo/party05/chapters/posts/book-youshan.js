@@ -1,7 +1,7 @@
 /* 第三章：20–30 级。幽都山四处据点，从山脚松雪驿一路往上，最后到黑水之门打两趟黑水玄宫。
    坐标写 [地点号, x, y]，底图像素。写法见 README.md 和 book-south.js。
    hurt 是这一窝出手的轻重，不写就是原样。脆皮职业容易一次引来两三只的地方调轻一点。
-   trip:'fly' 是滑翔过去才算，from 写从哪个起飞台走（地点号），不写就在脚下起飞。
+   trip:'fly' 是滑翔过去才算，from 写从哪个起飞台走（地点号）。
    trip:'cloud' 是云上山街的事，坐标第一格写云上的地方：s13 接篮台、street 接信街、wharf 晒衣坡和回信埠，像素按那张底图。
    who 写云上哪位乡亲，和他说完话就算。 */
 KhPosts.define('youshan',(()=>{
@@ -59,7 +59,7 @@ KhPosts.define('youshan',(()=>{
         {id:'fenglu7',k:'look',trip:'fly',from:'s11',t:'滑翔到蜂崖',at:['s12',440,226],lv:26,x:20},
         {id:'fenglu8',k:'pick',icon:'herb',thing:'耐火草',n:4,t:'采耐火草',at:['s12',480,220],lv:26,x:20,
          spots:at('s12',[400,170],[500,170],[570,220],[520,270],[430,280],[640,200])},
-        {id:'fenglu9',k:'look',trip:'fly',t:'滑翔回风炉镇',at:['s08',470,250],lv:24,x:20}],
+        {id:'fenglu9',k:'look',trip:'fly',from:'s12',t:'滑翔回风炉镇',at:['s08',470,250],lv:24,x:20}],
        gift:{gold:120,gear:'shoulder',pot:2}}]},
     {id:'yunti',name:'云梯村',zone:'youshan',lv:[24.5,26.5],npc:{name:'岑远',title:'猎户',cls:'hunter',race:'zhong',at:['s13',330,206]},bg:'camp',
      next:'村里能睡安稳觉了。顺着石阶往上，山顶雪驿的桑榆在等人帮忙。',

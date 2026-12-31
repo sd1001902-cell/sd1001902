@@ -256,14 +256,16 @@ function onDown(e) {
   const touchX=slope?worldX+LW/2:p.x,touchY=slope?worldY+LH/2:p.y;
   const left = khJoyZone(p); let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,touchX-X,touchY-Y) : Math.hypot(touchX-X,touchY-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
+  if(!best&&!left&&khWalk.nearKeys(p))return;
   // 章节构建在 khSmallPick 后插入南境点地寻路。先让活怪和摇杆占位，再派发地面交互。
   if(G.pine&&!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
   best=khSmallPick(G,touchX,touchY)||best;
   if(!G.pine&&!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
+  if(!best&&!left&&khWalk.tap(G,touchX,touchY))return;
   if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
-function startJoy(id, p) { if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
+function startJoy(id, p) { khWalk.stop();JOY.at=NOW;JOY.tap={x:p.x,y:p.y};if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
   if(r?.role==='quick')return khQuickUse.move(r,e);
@@ -280,7 +282,7 @@ function onMove(e) {
 function joyMove(p) {
   let dx = p.x - JOY.ox, dy = p.y - JOY.oy; const l = Math.hypot(dx, dy);
   if (l > JR) { const k = (l - JR) / l; JOY.ox += dx * k; JOY.oy += dy * k; dx -= dx * k; dy -= dy * k }      // 底座跟着手指走：一推就全速，回拉一小段就掉头
-  const l2 = Math.hypot(dx, dy); if (l2 > JDEAD) { G.input.mx = dx / l2; G.input.my = dy / l2 } else { G.input.mx = G.input.my = 0 } JOY.kx = dx; JOY.ky = dy;
+  const l2 = Math.hypot(dx, dy); if (l2 > JDEAD) { JOY.tap = null; G.input.mx = dx / l2; G.input.my = dy / l2 } else { G.input.mx = G.input.my = 0 } JOY.kx = dx; JOY.ky = dy;
 }
 function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
@@ -290,7 +292,9 @@ function onUp(e) {
   if(r?.role==='orders')return khOrderPointerUp(G,r,e);
   if(r?.role==='ntMap')return ntAtlasUp(r,e);
   if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
+  const spot=JOY.on&&e.pointerId===JOY.id&&e.type==='pointerup'&&live()&&khWalk.quick()&&JOY.tap;
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
+  if(spot&&!G.pine&&!G.ql&&!G.tw)khWalk.tap(G,spot.x,spot.y);
 }
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(keepMap=false){
@@ -309,6 +313,7 @@ function khReleaseControls(keepMap=false){
   }
   PT.clear();
   JOY.on=false;JOY.id=-1;JOY.kx=JOY.ky=0;
+  khWalk.stop();
   HUD.down.fill(0);
   if(!G)return;
   const i=G.input,p=G.player;
@@ -646,8 +651,9 @@ function khFrame(now) {
       const input=G.input, slope=bpAngle(G);
       const mx=input.mx,my=input.my;
       if(slope)[input.mx,input.my]=bpTurn(mx,my,-slope);
+      const led=!roll&&khWalk.step(G);
       try{tickG(G)}catch(e){khFault('tick',e)}
-      finally{if(slope){input.mx=mx;input.my=my}}
+      finally{if(slope||led){input.mx=mx;input.my=my}}
       try{metaEvents()}catch(e){khFault('meta',e)}
       try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}      // 不管成不成，这一拍的事只结算一次
       if(!G||KH_FAULT.open)break;

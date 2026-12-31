@@ -74,7 +74,7 @@ run(async()=>{
         KhPosts.hit(zone,CH,j.id,99);tick(2)
       }else if(j.trip==='fly'){
         stand(P.at(j.at));tick(4);assert(!view().jobs.find(a=>a.id===j.id).ok,'走过去不算滑翔');
-        if(j.from)stand(Ridge.QXY(j.from,...F.pads[j.from]));P.go(j.id);assert(F.active,'没起飞');
+        assert(F.pads[j.from],'没写从哪个台子起飞 '+j.id);stand(Ridge.QXY(j.from,...F.pads[j.from]));P.go(j.id);assert(F.active,'没起飞');
         for(let i=0;i<1500&&F.active;i++)tick();P.halt();assert(!F.active&&view().jobs.find(a=>a.id===j.id).ok,'飞到了没算 '+j.id)
       }else if(j.k==='look'){stand(P.at(j.at));tick(4);assert(view().jobs.find(a=>a.id===j.id).ok)}
       if(view().phase==='turnin'){L.status();assert.equal(P.hunt().length,0,'做完没停手');assert(HUD.track[1].mark==='?')}
@@ -90,7 +90,11 @@ run(async()=>{
     // 可去可不去的玩法
     for(const e of G.units)e.combat=false;
     if(zone==='youshan'){
-      L.launch('s01');assert(F.active,'不能起飞');tick(40);assert(F.data.z>.5);
+      // 只有起飞台能起飞。别处点了是带路过去，不会当场飞起来
+      for(const id of ['s01','s02','s05','s06','s08','s13','s15']){stand(L.spawn(id));tick(2);L.launch();assert(!F.active,id+' 没有台子也飞起来了');assert(G.ridge.road,id+' 没带去起飞台');L.cancel();assert(HUD.ctxOn?.s!=='起飞')}
+      for(const id of Object.keys(F.pads)){const a=Ridge.QXY(id,...F.pads[id]);assert(Ridge.QGeo.free(a.x,a.y,false,6)&&Ridge.QGeo.landing(a.x,a.y),id+' 起飞台站不住');
+        assert(Ridge.QGeo.path(...Object.values((({x,y})=>({x,y}))(L.spawn(id))),a.x,a.y)?.length,id+' 走不到起飞台')}
+      stand(Ridge.QXY('s03',...F.pads.s03));tick(9);assert.equal(HUD.ctxOn?.s,'起飞');HUD.ctxOn.fn();assert(F.active,'不能起飞');tick(40);assert(F.data.z>.5);
       stand(L.spawn('s08'));F.touchDown();for(let i=0;i<60&&F.active;i++)tick();assert(!F.active,'没落地');assert.equal(G.ridge.id,'s08')
     }else for(const f of ['rhino','tiger','ape']){assert(B.enter(f),'变不了 '+f);tick(3);assert.equal(B.form,f);B.leave()}
     // 每个精英面前倒下一次：回到据点的人身边，三百步内没有怪，全自动歇好了自己再去

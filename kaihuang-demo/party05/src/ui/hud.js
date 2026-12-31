@@ -4,7 +4,7 @@ const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-seri
 const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23], [-111,-94,24], [-52,-131,24]];
 const SK_BOON = { x:4, y:-143, r:22 }, SK_GROW = 1.35;      // 技能盘最多按手机的几倍画
 const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS+1).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
-const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7;
+const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0, at: 0, tap: null }, JR = 34, JDEAD = 7;
 // 摇杆只认左下角这一块：往左往下一直到屏幕边，往右往上只到圈外一小段，右上那个角是圆的。
 // 按在这块里，摇杆就出现在手指底下，推起来以后手指可以出去。别处点的是怪、人和路，不会变成走路
 function khJoyZone(p) { const j = HUD.joy; return Math.hypot(Math.max(0, p.x - j.x), Math.max(0, j.y - p.y)) <= j.r + HUD.joyPad }
@@ -727,8 +727,8 @@ function drawRaidHud(c, G, t) {
 
 /* 马蹄印与摇杆保留 10 像素间隔。它在角色左手边，不占用技能、爆发或自动键。 */
 function khMountBadge(c,g){
-  const b=HUD.mount,on=khRider(g,g.player),blocked=g.kind==='bg'&&khRideInFight(g);
-  const status=g.kind==='field'&&khSelectedRide(CH)&&RS.get(g.player.id)?.khBoard?.caption;
+  const b=HUD.mount,on=khRider(g,g.player),blocked=khMountHalt(g);
+  const status=!blocked&&g.kind==='field'&&khSelectedRide(CH)&&RS.get(g.player.id)?.khBoard?.caption;
   const ink=blocked?'#8b8172':on?'#ffe3a2':status?'#97ead7':'#d7c9aa';
   c.save();c.translate(b.x,b.y);c.globalAlpha=blocked?.58:JOY.on?.54:.9;
   c.fillStyle=on?'#392c1cdc':'#15120fd9';c.strokeStyle=on?'#b69968':'#726249';c.lineWidth=1.3;
@@ -736,7 +736,7 @@ function khMountBadge(c,g){
   c.beginPath();c.lineWidth=3.9;c.lineCap='square';c.strokeStyle=ink;
   c.moveTo(-6.6,2.1);c.bezierCurveTo(-11,-16,11,-16,6.6,2.1);c.stroke();
   c.fillStyle='#4c3822';for(let q=-1;q<=1;q+=2){c.fillRect(q*7-1,-3,1.7,1.7);c.fillRect(q*5-1,-9,1.7,1.7)}
-  c.textBaseline='alphabetic';txt(c,status||(blocked?'交战':on?'下马':khSelectedRide(CH)?'上马':'坐骑'),0,status?12:14,'600 10px '+FONT,ink,'center',2.4);
+  c.textBaseline='alphabetic';txt(c,status||blocked||(on?'下马':khSelectedRide(CH)?'上马':'坐骑'),0,status?12:14,'600 10px '+FONT,ink,'center',2.4);
   c.restore()
 }
 

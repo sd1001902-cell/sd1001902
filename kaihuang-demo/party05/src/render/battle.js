@@ -850,7 +850,7 @@ function render(G, al) {
     c.save();c.translate(LW/2,LH/2);c.rotate(slope);c.translate(-LW/2,-LH/2);
     drawGround(c,hw+hh*Math.abs(dsin(slope)),hh+hw*Math.abs(dsin(slope)));
   }else drawGround(c, hw, hh);
-  khEcoScene.draw(c,G);
+  khEcoScene.draw(c,G);khWalk.draw(c,G);
   if(G.crown){crownBridgeDraw(c,G);crownWyrm(c,G)}
   if(G.rideQuest){
     rqWorldFX(c,G);

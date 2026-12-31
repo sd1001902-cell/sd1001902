@@ -75,7 +75,7 @@ const Posts=(()=>{
         const a=(i*5+t)*2.399963,q={x:home.x+Math.cos(a)*62,y:home.y+Math.sin(a)*62};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>gap(o,q)>40))route.push(q)
       }
-      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
+      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:100,passive:false,lv:j.lv,hurt:j.hurt,hp:j.hp,mood:j.mood,job:j.id}
     }))
   }
   // 眼前这一轮的怪窝全在。别处据点各留一窝，路过也不空。
@@ -153,9 +153,9 @@ const Posts=(()=>{
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
   const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
   const gate=j=>{const id=Object.keys(QFerry.gates).find(id=>QFerry.gates[id]===j.dg);return {id,...QL.spawn(id)}};
-  /* —— 滑翔 —— 走到起飞台挂翼，飞到地方落下才算。落错了就从脚下再飞，不用跑回去。 */
+  /* —— 滑翔 —— 走到起飞台挂翼，飞到地方落下才算。落错了就去最近的起飞台再飞。 */
   let stray='';
-  const pad=j=>j.from&&stray!==j.id?{...at([j.from,...Flight.pads[j.from]]),title:'去起飞台'}:null;
+  const pad=j=>({...(stray===j.id?Flight.closest(G.player):at([j.from,...Flight.pads[j.from]])),title:'去起飞台'});
   // 给滑翔翼认方向。没有要飞的任务时返回空，照旧随便飞。
   function wing(){
     const v=view(),j=v.phase==='work'&&v.at.trip==='fly'?v.at:null;
@@ -182,7 +182,7 @@ const Posts=(()=>{
     if(v.phase!=='work')return {...at(v.post.npc.at),title:'找'+v.post.npc.name};
     const j=v.at;let to;
     if(j.trip==='cloud')return stairs(v);
-    if(j.trip==='fly'){const a=pad(j);if(a)return a}
+    if(j.trip==='fly')return pad(j);
     if(j.k==='dungeon')to=gate(j);
     else if(j.k==='pick')to=nearest(ripe().filter(n=>n.job.id===j.id),p)||at(j.at);
     else if(j.k==='kill'||j.k==='boss'){
@@ -212,7 +212,7 @@ const Posts=(()=>{
     }
     const j=v.at,to=aim(),d=gap(to,G.player);
     if(j.trip==='cloud')return d<100?rise():walk(to,to.title,50,rise);
-    if(j.trip==='fly')return pad(j)&&d>70?walk(to,j.t,30,()=>QL.launch(j.from)):QL.launch(j.from);
+    if(j.trip==='fly')return d>70?walk(to,j.t,30,QL.launch):QL.launch();
     if(j.k==='kill'||j.k==='boss'){
       if(to.foe&&d<150&&QGeo.clear(G.player.x,G.player.y,to.x,to.y))return meet(to.foe);
       if(!to.foe&&d<130)return QL.status();      // 站在怪窝里等它们回来

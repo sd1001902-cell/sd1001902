@@ -66,7 +66,7 @@ require('./world-sandbox.cjs')(function exercise(){
     for(const [u,d] of [[x,0],[shallow,1],[deep,2],[x,0]]){
       const pos=unproj(...a.xy(u,y));p.x=p.px=pos.x;p.y=p.py=pos.y;
       assert.equal(a.depth(g,p,p.x,p.y),d,id+' 水深异常 '+u);
-      assert.equal(khMountAvailable(g),d===0);
+      assert(khMountAvailable(g));assert.equal(khMountHalt(g),d===0?'':'水中');
       assert.equal(khRideSpeed(g,p),d===0?1.35:1);
       assert.equal(khRideOf(ch),'horse');
     }

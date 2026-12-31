@@ -44,7 +44,7 @@
     if(current().passing||SCREEN==='ql')return;
     Posts.run=true;
     if(locked())return;
-    if(low(id)){launch();if(!Flight.active)nav(QPts.s04,QPts.s04.n,34,again);return}
+    if(low(id)){if(lift())launch();if(!Flight.active)nav(QPts.s04,QPts.s04.n,34,again);return}
     if(id!==j.at[0])return through(next(id,j.at[0]));
     if(j.k==='look'){
       const a=npc(who());
@@ -80,7 +80,7 @@
         const r=(seq*5+t)*2.399963,q={x:home.x+Math.cos(r)*52,y:home.y+Math.sin(r)*52};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>near(o,q)>36))route.push(q)
       }
-      return {id:home.id,type:j.mobs[seq%j.mobs.length],seq,home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,job:j.id}
+      return {id:home.id,type:j.mobs[seq%j.mobs.length],seq,home,route,range:100,passive:false,lv:j.lv,hurt:j.hurt,job:j.id}
     }))
   }
   function place(g,post,boss){
@@ -123,7 +123,7 @@
       o.ax=p.x;o.ay=p.y;o.r=g.ridge.road||!want.length?0:600;o.mobs=want;
       for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2
     }
-    if(!p.alive||g.ridge.road||war)w.quiet=g.t+1.5
+    QWild.hush(g)
   }
   function tick(g,dt){
     const p=g.player,q=g.ridge;q.wild||(q.wild={check:0,quiet:g.t+2});

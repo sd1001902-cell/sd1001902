@@ -40,9 +40,7 @@ hook('function drawMap(c, G, m, big, t) {','if(G.ql)return QL.mini(c,m);');
 // 青岚泽能骑：陆地、桥和浅滩照常，深水和水下自动收起，上岸接着骑。同伴跟着上马。qfloat 由 QL 每拍算好。
 hook('function khRider(g,u){',"if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!g.khHideMates?'horse':'';if(u.qfloat)return ''}");
 hook('function khRideSpeed(g,u){',"if(g.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)?khRideSpeed(g,g.player):1;if(u.qfloat)return 1}");
-hook('function khMountToggle(g) {',"if(g?.ql&&g.player?.qfloat){toast('水里骑不了，上岸就能骑','mount');return}");
-once("blocked=g.kind==='bg'&&khRideInFight(g);","blocked=g.kind==='bg'&&khRideInFight(g)||!!(g.ql&&g.player.qfloat);");
-once("(blocked?'交战':on?'下马'","(blocked?(g.ql?'水中':'交战'):on?'下马'");
+hook('function khMountHalt(g) {',"if(g.ql&&g.player.qfloat)return '水中';if(g.pine?.zone==='hollow')return '井下';");
 hook("function drawChatHud(c, G) {","if(G?.ql)QL.show(c);");
 hook('function startJoy(id, p) {','if(G?.ql)QL.cancel();');
 hook("function onDown(e) {","if(G?.ql&&live()&&QL.tap(e))return;");
@@ -81,11 +79,11 @@ before('const ft = G.byId[P.ftarget]; if (ft && ft.alive','MateCard.ring(c,Z);')
 hook('function drawHud(c, G) {','MateCard.speak(c);');
 once('khBannerText(c,G,b,sc); c.globalAlpha = 1','c.save();c.translate(0,MateCard.below(66,6)-66);khBannerText(c,G,b,sc);c.restore();c.globalAlpha = 1');
 once('HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,','MateCard.below(HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,13),');
-// 青岚泽没有点地走路，点人和点空地都从这里走。左下角摇杆区里没推开的一下也算点人。
+// 青岚泽先认人和东西，都不是才当点地走路。左下角摇杆区里没推开的一下也一样。
 hook("if(G.ql&&best)QL.cancel();","if(G.ql&&!best&&!left&&(MateCard.tap(()=>QMates.meet(p))||QPosts.touch(p)))return;");
 hook('else startJoy(e.pointerId, p) }','if(G.ql&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.folkAt=p}');
 hook('function joyMove(p) {','if(G?.ql){const r=PT.get(JOY.id);if(r?.folkAt&&Math.hypot(p.x-r.folkAt.x,p.y-r.folkAt.y)>JDEAD)r.folkAt=null}');
-hook("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }","if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live()){if(!QMates.meet(r.folkAt))QPosts.touch(r.folkAt)}");
+hook("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }","if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live()){if(!QMates.meet(r.folkAt)&&!QPosts.touch(r.folkAt)&&khWalk.quick())khWalk.tap(G,r.folkAt.x,r.folkAt.y)}");
 src=require('./ridge/build.cjs')(src,boot);
 src=require('./retire.cjs')(src);
 // 旧野外地图不可再被构造。保留角色属性、装备与镜头回归所需的无场景测试容器。

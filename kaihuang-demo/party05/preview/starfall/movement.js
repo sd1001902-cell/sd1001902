@@ -39,7 +39,7 @@ function tgGroundDown(e,p,left){
 const tgUp=onUp;
 onUp=function(e){
  const tap=PT.get(e.pointerId);
- if(tap?.role==='tgWalk'&&e.type==='pointerup'&&live()){
+ if(tap?.role==='tgWalk'&&e.type==='pointerup'&&live()&&khWalk.quick()){
    const p=toLog(e);
    if(Math.hypot(tap.x-p.x,tap.y-p.y)<9)tgWalkTo(G,tap.X,tap.Y)
  }

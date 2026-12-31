@@ -129,7 +129,7 @@ sandbox(async function check(){
   }
   assert(await QL.enter('bridge'));area(25);
   assert(await QL.jump('sub',QDeep.point(2)));area(9);
-  assert(await Ridge.QL.enter('youshan'));Summit.QL.setup('s10',Summit.QPts.s10);area(27);
+  assert(await Ridge.QL.enter('youshan'));Summit.QL.setup('s10',Summit.QPts.s10);area(27);Summit.QL.setup('s16',Summit.QXY('s16',...Summit.Flight.pads.s16));
   assert(Summit.Flight.start());noMap();Summit.Flight.cancel();
   assert(await Ridge.cross());
   for(const [id,count] of [['s10',3],['s13',1],['street',1],['forge',1],['wharf',1]]){

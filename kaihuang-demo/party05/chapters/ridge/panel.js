@@ -29,13 +29,13 @@ const trialPanel = (() => {
     const body=(job,name)=>job?job+'|'+(CH.fac==='seal'?'human':'zhong')+'|'+CH.fac+'|b'+CH.lv+':'+name:CH.cls+'|'+CH.race+'|'+CH.fac+'|me';
     const crew=jobs.map(([job,title,role,name])=>'<button type="button" class="rg-mate'+(ally===job?' chosen':'')+'" data-op="mate" data-val="'+job+'"'+(locked||ally===job?' disabled':'')+'>'+
       cvs('data-look="'+body(job,name)+'"',76,82)+'<b>'+title+'</b><small>'+role+'</small></button>').join('');
-    const move=z==='s'?'脱战后点「起飞」，拖动摇杆转向，松手悬停。绿色落点可点「降落」，遇到障碍先飞到空地。':
+    const move=z==='s'?'走上起飞台，点「起飞」。拖动摇杆转向，松手悬停。绿色落点可点「降落」，遇到障碍先飞到空地。':
       '点「化身」变成巨犀、猛虎或巨猿。变身后右下角换成兽形的招式，点「还原」变回来。';
     return '<div class="rg-party"><div class="rg-person"><canvas width="220" height="220" id="rg-you"></canvas><b>'+esc(CH.name)+'　'+CH.lv+' 级</b>'+
       '<small>'+esc(FAC[CH.fac].n)+' · '+esc(CLS[CH.cls].n)+'</small>'+B('bag','','装备与技能','wet')+'</div>'+
       '<div class="rg-tools rg-scroll scroll"><div><strong>同伴</strong>　<small>'+(locked?'脱战后可更换同伴':jobs.find(j=>j[0]===ally)?.[2]||'')+'</small></div>'+
       '<div class="rg-crew">'+crew+'</div><div class="rg-lesson ktLeaf"><strong>'+(z==='s'?'滑翔':'化身')+'</strong><p>'+move+'</p></div>'+
-      '<div class="rg-actions">'+route(z,locked)+(z==='s'?B('fly','','起飞','wet',locked):'')+(gate&&DUNGEON[gate]?B('gate','','进入'+DUNGEON[gate].n,'wet',locked):'')+
+      '<div class="rg-actions">'+route(z,locked)+(z==='s'?B('fly','',Flight.here()?'起飞':'去起飞台','wet',locked):'')+(gate&&DUNGEON[gate]?B('gate','','进入'+DUNGEON[gate].n,'wet',locked):'')+
       (locked?B('back','','脱战回营','rg-danger'):'')+'</div></div></div>';
   }
   return function trialPanel(el,tab,s,act){

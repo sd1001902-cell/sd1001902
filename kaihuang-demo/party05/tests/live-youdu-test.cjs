@@ -38,7 +38,9 @@ async function run(){
    }
  }
  async function flight(id){
-   key('f');assert(Ridge.Flight.active);assert(!await Ridge.cross());
+   key('f');      // 湖边不能起飞，先带到山口
+   if(!Ridge.Flight.active){assert(G.ridge.road,'没带去山口');for(let i=0;i<3000&&G.ridge.road;i++)tick();key('f')}
+   assert(Ridge.Flight.active);assert(!await Ridge.cross());
    assert(Journey.canWarp('zhuolu'));assert(Journey.canWarp('youshan'));
    for(let i=0;i<1600&&Ridge.Flight.data?.auto;i++){tick();if(i===75){paint();assert(saveGame())}}
    assert(status().canLand);key(' ');

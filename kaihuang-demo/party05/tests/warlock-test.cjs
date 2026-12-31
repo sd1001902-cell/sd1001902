@@ -113,7 +113,7 @@ function run(){
     const [n]=hits(o,q=>WL_CURSE[q?.khPeriodic],()=>khWlPeel(o.g,o.p,o.e));eq(n,3);eq(T(o.e,'wl_soul').cnt,cnt);eq(o.p.res,0);
     for(const id of WL_IDS)ok(T(o.e,id),'咒全留着');
   }
-  { // 传染：最多 5 个、只传已交战的、不缩短也不续时
+  { // 传染：最多 5 个、已交战的先占名额、不缩短也不续时
     const o=scene(hero(0),8);o.es[7].x+=900;const idle=mkMob(o.g,'wolf',40,o.e.x+30,o.e.y,{});idle.hp=idle.hpMax=1e9;idle.aggro=0;
     eq(castSk(o.g,o.p,'wl_plague',true),'nocurse');
     for(const id of WL_IDS)cast(o,id);step(o,5);T(o.e,'wl_pain').g=8;
@@ -124,6 +124,13 @@ function run(){
     near(T(o.e,'wl_rot').t,left,.01);
     // 来回传不能延长
     const end=T(o.e,'wl_soul').t;o.p.target=got[1].id;o.p.cds.wl_plague=0;cast(o,'wl_plague');ok(T(o.e,'wl_soul').t<=end+1e-9);
+    // 没交战的也传，传到就开打。电脑队友不替玩家拉怪
+    const s=scene(hero(0),2,'field');for(const id of WL_IDS)cast(s,id);step(s,2);
+    const lone=mkMob(s.g,'wolf',40,s.e.x+40,s.e.y,{}),far=mkMob(s.g,'wolf',40,s.e.x+900,s.e.y,{});
+    for(const m of [lone,far]){m.hp=m.hpMax=1e9;m.aggro=0;m.combat=false;m.pack=-1}
+    const mate=mkHero(s.g,{...charStats(hero(0)),name:'队友术士'},s.p.x+20,s.p.y,false);mate.target=s.e.id;castSk(s.g,mate,'wl_rot',true);khWlSpread(s.g,mate,s.e);
+    ok(hasBuff(s.es[1],'wl_rot',mate.id)&&!hasBuff(lone,'wl_rot',mate.id)&&!lone.combat,'队友替玩家拉怪了');
+    cast(s,'wl_plague');for(const id of WL_IDS)ok(T(lone,id),'没交战的没传到');ok(lone.combat,'传到了没开打');ok(!far.combat&&!T(far,'wl_rot'),'太远的也传了');
     // 副目标回魄少，六个人一起跳也不会每秒都满
     o.p.target=o.e.id;o.p.res=0;step(o,1);ok(o.p.res>0&&o.p.res<3,'一秒回魄 '+o.p.res);
     // 没有恶咒传承就从头涨
