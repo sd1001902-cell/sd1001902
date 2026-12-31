@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 打怪必须下马，全队一起上下马
+
+`src/player/mounts.js` 新增 `khDismount`、`khAfoot`、`khSaddled`，`khRider` 和 `khRideSpeed` 按全队下马状态返回。`castSk` 起手时下马，`unitUpdate`、`petTick`、`khWlBeasts` 在骑着时不出手。`khMountHalt` 的「交战」扩到野外和副本。删掉坐骑页的隐藏按钮和 `g.khHideMates`。副本里上下马时脚边扬一小团尘土。新增 `tests/mount-fight-test.cjs`，`tests/five-atlas-sim.cjs` 加 `--ride`，更新 `controls`、`vfx`、`ground-walk`、`rider-pursuit` 四份测试。
+
 ## 2026-12-31 · 折磨的咒吃急速
 
 `khWlTick` 按 `sec.speed` 走快。`KH_WL` 的 `rot`、`pain`、`soul` 单跳和 `ring` 三种重击调数。`khWlAI` 把传染提到亮键前面。属性表的急速说明按职业分。`KH_SUIT_PREF.warlock` 与忘川骨笛的绿字改为急速优先。`tests/warlock-ring-test.cjs` 加急速、传染顺序和换装，`tests/orange-test.cjs` 的木桩从 90 秒改为 120 秒。
@@ -1184,7 +1188,12 @@ ee3679 首轮后补充 12 个种子，精准猎人合计 15 组，英雄王庭�
 
 ## 后续提交
 
-<!-- kh-head:2ac4c44e7cd30b450311604c7a72d7452aea00e6 -->
+<!-- kh-head:b5e510ea72081ce34e90a7fe938a75ea7e25f93e -->
+
+- 2026-12-31 · [`b5e510ea`](https://github.com/sd1001902-cell/sd1001902/commit/b5e510ea72081ce34e90a7fe938a75ea7e25f93e) 05 折磨术士的咒吃急速，套装、忘川骨笛和换上更好的都按急速优先，自动打法先传染再按亮键
+  - 设计 · 三种咒的跳动跟施术者急速走，持续时间不变，单跳伤害压低，总伤害不变。折磨属性排序改为急速、精通、全能、暴击，套装绿字、核心橙装绿字和装备推荐同步，已有的装备自动跟着变。召唤不变
+  - 验证 · 整套 321 项通过，2 项缺模块没跑；24 个团本首领两颗种子每秒伤害 12140 到 12125；五人本 75 场全过；练到 40 级 3.5 到 3.6 小时；没有真手机试玩
+  - 当时的下一步 · 真手机试触发会不会太密；折磨打五只怪偏高，嫌强再降传出去的咒；召唤系触发先同步方案
 
 - 2026-12-31 · [`2ac4c44e`](https://github.com/sd1001902-cell/sd1001902/commit/2ac4c44e7cd30b450311604c7a72d7452aea00e6) 05 折磨术士改成三咒成环：抽魂点亮三个咒键，换目标能搬咒，生魂能喂给护盾
   - 设计 · 抽魂只点亮别的键。夜哭是重击，能存两次；三道生魂点亮吞魂；苦痛涨满点亮痛极。瘟疫蔓延能把上一个目标的咒搬过来，魂魄护体能吃魂加厚。三魂俱裂和 T3 四件跟着改。竞技场战场照旧
