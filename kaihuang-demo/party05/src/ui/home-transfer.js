@@ -43,16 +43,22 @@ function khVaultPage(id,msg){
   $('.kh-vault').scrollTop=0;
 }
 async function khArchiveMenu(){
-  const list=$('#khArchivesList'),rows=(await khArchiveList()).filter(r=>!r.k.startsWith('deleted:'));
+  // 换档后不能把上个存档的角色并进来。末位删除前的整档走原有预览、二次确认与替换前备份。
+  const list=$('#khArchivesList'),rows=(await khArchiveList()).filter(r=>
+    !r.k.startsWith('deleted:')||khLastArchive(r.k)&&!khRestoreMatches(r));
   $('#khArchives').hidden=!rows.length;
   if(!list.replaceChildren)return;
   list.replaceChildren();
   for(const {k,t} of rows){
     const button=document.createElement('button');
-    const title=k.startsWith('cloud:')?'原云档 · 保留 7 天':k.startsWith('manual:')?'替换前':
+    const title=khLastArchive(k)?'末位角色删除前 · 整档 · 保留 7 天':
+      k.startsWith('cloud:')?'原云档 · 保留 7 天':k.startsWith('manual:')?'替换前':
       k.startsWith('auto:')?'自动接档前':k===KC_ORIG?'启用云存档前':k.endsWith('_before14')?'装备升级前':'旧备份';
     button.textContent=title+'　'+khStamp(t);
-    button.onclick=()=>khVaultRun('正在读取备份…',async()=>khPreviewSave(await khArchiveRead(k),title));
+    button.onclick=()=>khVaultRun('正在读取备份…',async()=>{
+      khPreviewSave(await khArchiveRead(k),title);
+      if(khLastArchive(k)&&khDraft)$('#khWarnings').textContent='只能恢复删除前的完整存档，角色不会合并。'+$('#khWarnings').textContent;
+    });
     list.appendChild(button);
   }
 }
@@ -84,10 +90,10 @@ function khProfile(s){
   if(!s.chars.length)return '暂无角色';
   return khStamp(s.t)+'\n'+s.chars.map(khHeroLine).join('\n');
 }
-function khPreviewSave(save,kind,keys){
+function khPreviewSave(save,kind,keys,packet){
   khCheckImport(save,true);
   if(khOtherSave())return;
-  khDraft={save,keys};
+  khDraft={save,keys,packet,local:khSerialize(SAVE)};
   $('#khReviewTitle').textContent=kind+' · '+save.chars.length+' 个角色';
   $('#khLocalDetail').textContent=khProfile(SAVE);
   $('#khIncoming').textContent=khProfile(save);
@@ -128,7 +134,9 @@ async function khReceiveOffer(){
   const code=khNormCode($('#khInput').value),keys=await khKeys(code);
   const packet=await khPost('get',keys);
   const save=await khUnpackSave(await khOpenBox(packet.box,keys));
-  khPreviewSave(save,'换机存档',keys);
+  const receipt=kh64(await khDigest(khBytes(packet.box)));
+  if(khReceived().includes(receipt))throw Error('本机已取回这份存档，请在原设备重新生成换机码');
+  khPreviewSave(save,'换机存档',keys,{box:packet.box,receipt});
 }
 async function khConnectionTest(){
   // 不访问真实存档，使用随机内容检查跨域读、写、撤销与加密。
@@ -143,10 +151,16 @@ async function khConnectionTest(){
 async function khConfirmSave(){
   if(!khDraft)return;
   if(khDraft.warrior)return khConfirmWarriorCard(khDraft);
-  const {save,keys}=khDraft;
+  const draft=khDraft,{save,keys,packet}=draft;
   if(KC.busy)await KC.busy;
+  // 预览不是领取。重试时仍使用原预览，先核实换机码尚未撤销且中转内容未变。
+  if(keys){
+    const current=await khPost('get',keys);
+    if(current.box!==packet.box)throw Error('换机存档已变化，请重新取回并核对');
+  }
   if(KC.active)kcValid();
-  await khInstallSave(save);
+  if(khDraft!==draft||draft.local!==khSerialize(SAVE))throw Error('本机进度已变化，请取消后重新预览');
+  await khInstallSave(save,null,false,packet?.receipt);
   KC.leaving=true;
   khDraft=null;
   let msg='已导入全部角色，正在返回首页…';

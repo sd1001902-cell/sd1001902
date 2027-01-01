@@ -8,6 +8,7 @@
    - 公会 CH.guild：玩家建；每天按日期推荐三五个人申请；成员自己退会、隔几天有人拉朋友进来；公会等级只给面子（会徽边框、主城挂旗）。
    - 副本补位 socialParty(G)：电脑队友换成在线、等级合适的公会成员（再其次是世界频道里答应了的人），用他们的名字和行头。
    时间都走 socNow()（= Date.now() + SOC.shift），调试时把 SOC.shift 往后拨几天就能看到成员涨级、新的申请。 */
+/* @include social/aid.js */
 const SOC = { spoke: {}, recentT: [], shift: 0, q: [], lfg: null, run: null, gOn: null, recent: [], rnd: Math.random, nextW: 0, nextG: 0, tickT: 0, seen: { w: 0, g: 0 }, brag: '', pollT: 0 };
 const SOC_MAX = 320, SOC_N0 = 230, SOC_LOG = 90, SOC_CATCH = 120;
 const GUILD_LV = [0, 40, 160, 450, 1000, 1900];      // 公会等级同时决定人数上限
@@ -173,6 +174,20 @@ function socNewFaces(W,d,used){
   const rows=a=>{for(const r of a||[])if(r)add([r.i,r.j,r.s,r.by,r.guildId,r.soc])};
   const channels=[W.log.seal,W.log.star];
   rows(W.ev);rows(life?.events);rows(life?.keeps);
+  if(W===SAVE.soc){
+    rows(SAVE.khAid?.rows);
+    // 在途订单与担保按居民编号追踪，不让新人接手旧人的资产。
+    if(typeof khEco!=='undefined'){
+      add(khEco.get('market')?.protectedResidents?.(SAVE));
+      if(G?.kind==='dungeon'){
+        add([khEco.get('repair')?.robot?.(G)?.owner]);
+        for(const u of G.party||[])if(u?.kind==='bot'&&u.soc===undefined){
+          const p=khRelFighter(G,u,false);
+          if(p?.khWear)keep.add(p.i)
+        }
+      }
+    }
+  }
   for(const e of K?.edges||[])add([e.a,e.b]);
   for(const a of [K?.groups,K?.schools,K?.plans])for(const r of a||[]){keep.add(r.i);add(r.ids);add(r.pupils)}
   for(const ch of SAVE.chars){
@@ -210,6 +225,7 @@ function socNewFaces(W,d,used){
     if(SOC_CORE[r]&&W.P.filter(q=>q.f===p.f&&q.L>=LV_CAP&&socRole5(q)===r).length<=SOC_CORE[r])continue;
     if(channels.some(log=>log?.some(m=>m.x?.includes(p.n))))continue;
     if(life){delete life.actors[p.i];KH_SAGA_PLAN.delete(life)}
+    // khWear 属于离开的居民。只沿用编号与阵营，不复制旧装备的磨损，轻伤也不永久占位。
     const fresh=socNew(W,p.i,d,1,used,p);
     fresh.u=-1;fresh.a=1;W.P[p.i]=fresh;n++;
   }
@@ -811,6 +827,7 @@ function socTick(now) {
   if (W.d < d) socDays(W, d);
   if (CH.guild) { if (CH.guild.gd < d) guildDays(W, CH, d); const g = CH.guild; for (let i = g.ev.length - 1; i >= 0; i--) if (g.ev[i].t <= now) { const e = g.ev.splice(i, 1)[0]; if(e.k!=='left'||e.deliberate)guildDo(g, e, false) } const lv = guildLv(g); if (lv > (g.lvS || 1)) { g.lvS = lv; socGSay(g, -2, '公会升到了 ' + lv + ' 级' + (lv === 3 ? '，主城里挂起了公会旗' : lv === 2 || lv === 4 || lv === 6 ? '，会徽换了新边框' : '')); socFollow(W, f, 'g', ['公会升级了！', '哇 升级了', '冲冲冲', '旗子挂起来了', '👏'], {}, 2, -1) } }
   khLifeTick(W,now);
+  if(typeof khEco!=='undefined')khEco.get('aid')?.tick?.(W);
   for (let i = W.ev.length - 1; i >= 0; i--) if (W.ev[i].t <= now) { const e = W.ev.splice(i, 1)[0]; if (e.k === 'kick') { if (now - e.t < 600e3) socKickTalk(W, e) } else if (now - e.t < 6 * 3600e3) socSys(W, e); else khSagaMilestone(W,e) }
   if(SOC.q.length){
     const due=SOC.q.filter(m=>m.t<=now).sort((a,b)=>a.t-b.t);

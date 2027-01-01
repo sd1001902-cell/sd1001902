@@ -32,6 +32,16 @@ function khOrKeys(g,p){
     for(const id in h.swap)if(h.swap[id]?.n){swap[id]=h.swap[id];hues[id]=h.hue}
   }
   khCueKeys(g,p,hot,hues);
+  // 共鸣复用召唤键。只切换轮盘显示，召唤本身的冷却继续走。
+  if(p.wl?.ti===1&&g.khProc){
+    for(const id of ['wl_zheng','wl_bifang','wl_pounce']){
+      const a=khReady(g,id,p);
+      if(a?.data?.wlEcho||a?.data?.wlRush){
+        swap[id]={n:a.info.name,proc:true};
+        hues[id]=a.info.color;
+      }
+    }
+  }
   return {hot,swap,hues}
 }
 // 主修该按的那几下也亮，有没有橙装都算。只在野外和副本，冷却好、资源够、眼前有目标才亮，按下去一定有反应。
@@ -98,7 +108,8 @@ function khOrKeyMark(c,x,y,r){
 function khOrKeyBorn(keys,t){
   const was=HUD.orKey||(HUD.orKey=Object.create(null));
   for(const id in was)if(!keys.hot.has(id)&&!keys.swap[id]||was[id]>t)delete was[id];
-  for(const id of [...keys.hot,...Object.keys(keys.swap)])if(was[id]===undefined){was[id]=t;if(keys.swap[id])sfx('holy',.35)}
+  // 主修触发已有 khProc 提示音，两枚共鸣键同时亮时不再各响一次。
+  for(const id of [...keys.hot,...Object.keys(keys.swap)])if(was[id]===undefined){was[id]=t;if(keys.swap[id]&&!keys.swap[id].proc)sfx('holy',.35)}
   return was
 }
 // 主修、橙装和套装共用一条底板，只有一格时缩短。只给真正可按的变招加金边。

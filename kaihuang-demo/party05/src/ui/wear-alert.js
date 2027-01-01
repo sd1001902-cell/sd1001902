@@ -22,7 +22,7 @@ function khWearSpeak(g,s,t){
   if(lv<=khWearSeen.lv){khWearSeen.lv=lv;return}
   if(g.state!=='play'||khWearFight(g))return;
   khWearSeen.lv=lv;khWearSeen.at=t;
-  const go=khTownField(g)?'点右上角的胸甲图标就能修':'记得回主城修';
+  const go=khTownField(g)||khWearTools(g).length?'点右上角的胸甲图标就能修':'记得回主城修';
   toast(lv>2?s.off+' 件装备耐久归零，绿字失效，'+go:lv>1?'装备耐久只剩 '+s.min+'%，归零后绿字失效，'+go:'装备耐久只剩 '+s.min+'%，'+go)
 }
 function khWearPaint(c,b,s){
@@ -64,7 +64,15 @@ function khWearTap(g,p){
   if(!HUD.wearOn||!b||!khWearScene(g)||Math.abs(p.x-b.x)>26||p.y<40||p.y>83)return false;
   sfx('click');khWearOpen(g);return true
 }
-// 主城直接打开维修。野外和副本里修不了，给一张清单，说清差多少、去哪修。
+// 机器人已在场时优先共用，避免额外消耗个人箱。可用性在确认前再查一次。
+function khWearTools(g){
+  const r=khGearRepair;
+  if(r.canOpen('robot',g)&&r.robot(g))return [['使用机器人','robot']];
+  const options=[];
+  if(r.canOpen('box',g)&&r.stock('box'))options.push(['个人修理箱','box']);
+  if(r.canOpen('robot',g)&&r.stock('robot'))options.push(['放机器人','robot']);
+  return options
+}
 function khWearOpen(g){
   khWearMemo.at=-9;const s=khWearState(NOW),ch=CH;
   if(!s)return;
@@ -78,7 +86,12 @@ function khWearOpen(g){
     if(g.calm<4&&g.player.alive)return resume('还在打，脱战了再回');
     PAUSED=false;ACC=0;khWearGo={ch,at:NOW};enterCity()
   }});
+  const tools=khWearTools(g);
+  for(const [t,mode] of tools)btns.unshift({t,fn:()=>{
+    if(ch!==CH||g!==G)return;
+    if(!khRepairPanel(mode,resume))resume('请脱战后再试')
+  }});
   popup('装备耐久低了',khPlateBeside({bg:'forge',cap:'主城铁匠'},
     '<div class="khMendSum">低于一半 <b>'+s.rows.length+'</b> 件 · 全身修满要 <b>'+num(s.cost)+'</b> 金<small class="'+(ch.gold<s.cost?'bad':'')+'">持有 '+num(ch.gold)+' 金</small></div>'+
-    '<div class="ktSilk khMends">'+khMendRows(s.rows)+'</div><div class="note">耐久归零的装备，绿字失效，修好就恢复。'+(wild?'':'打完这一趟，回主城点同一个图标就能修。')+'</div>'),btns)
+    '<div class="ktSilk khMends">'+khMendRows(s.rows)+'</div><div class="note">耐久归零的装备，绿字失效，修好就恢复。'+(wild||tools.length?'':'打完这一趟，回主城点同一个图标就能修。')+'</div>'),btns)
 }

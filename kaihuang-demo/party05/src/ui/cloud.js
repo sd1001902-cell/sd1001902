@@ -134,10 +134,11 @@ async function kcPreview(code,idx=0){
   kcValid();
   if(SCREEN!=='transfer')return;
   const multi=list.heads.length>1;
-  const base=same&&KC.meta?.mark,raw=kcCurrent();
-  const here=base&&kcChanged(await kcStateOf(SAVE),KC.meta),there=base&&kcChanged(await kcStateOf(save),KC.meta);
+  const base=same&&!khBadEconomy.has(SAVE)&&KC.meta?.mark,raw=kcCurrent();
+  const current=base&&await kcStateOf(SAVE),rescue=current&&kcRescueConflict(current);
+  const here=base&&kcChanged(current,KC.meta),there=base&&kcChanged(await kcStateOf(save),KC.meta);
   const previous=same&&row.id<KC.meta.base,confirmed=same&&row.id===KC.meta.base;
-  const recommend=base&&kcContinues(list,KC.meta.base)&&!!here!==!!there;
+  const recommend=base&&!rescue&&kcContinues(list,KC.meta.base)&&!!here!==!!there;
   KC.review={code,keys,list,row,save,i,same,raw};
   $('#kcInput').value='';$('#kcCode').value='';$('#kcSecret').hidden=true;
   $('#kcGrid').hidden=true;$('#kcReview').hidden=false;
@@ -148,18 +149,20 @@ async function kcPreview(code,idx=0){
     (previous?' · 较早上传':confirmed?' · 上次同步':recommend&&there?' · 推荐':'');
   $('#kcLocal').classList.toggle('kh-relic',!!(recommend&&here));
   $('#kcUse').classList.toggle('kh-relic',!same&&!multi&&!SAVE.chars.length||!!(recommend&&there));
-  $('#kcWarning').textContent=(previous?'这份云档早于本机上次同步，恢复后可能丢失后续进度。':
+  $('#kcWarning').textContent=(rescue?'本机曾未能保存，重开后又有新操作。请核对两端进度再选择。':'')+
+    (previous?'这份云档早于本机上次同步，恢复后可能丢失后续进度。':
     multi?'云端有多份进度，请逐份核对。选择后各设备沿用所选进度。':
     same&&!confirmed&&!kcContinues(list,KC.meta.base)?'无法确认哪份进度更新，请仔细核对。':'')+
     (SAVE.chars.length?'使用云端会替换本机全部角色，先自动保留本机备份。':'')+
     (!same&&!multi?'确认后自动同步，原云档不会被覆盖。':'');
   $('#kcNext').hidden=!multi;
-  $('#kcLocal').hidden=!same||!SAVE.chars.length;
+  $('#kcLocal').hidden=!same||!SAVE.chars.length||khBadEconomy.has(SAVE);
   $('#kcUse').textContent=previous?'恢复较早云档':same?'使用云端':SAVE.chars.length?'替换并绑定':'确认绑定';
   khVaultNotice('');$('.kh-vault').scrollTop=0;
 }
 async function kcChoose(local){
   const d=KC.review;if(!d||local&&!d.same)return;
+  if(local&&khBadEconomy.has(SAVE))throw Error('本机交易或物品记录异常，请先导出备份，再恢复正常存档');
   const save=local?JSON.parse(d.raw):d.save;
   const state=await kcStateOf(save);
   const latest=await kcList(d.keys);
@@ -190,8 +193,10 @@ async function kcChoose(local){
     }
     meta={...meta,base:after.heads[0].id};
   }else meta={...meta,base:d.row.id};
-  meta={...meta,...state,at:Date.now(),sending:null};
+  const stale=local&&khDiskFailed&&khDiskRaw?await kcSig(JSON.parse(khDiskRaw)):null;
+  meta={...meta,...state,at:Date.now(),sending:null,stale};
   if(!local)return kcApply(save,meta);
+  KC.liveRescue=stale?state.sig:null;
   KC.putAt=Date.now();kcSave(meta);kcReset();kcClean();khVaultNotice('已同步本机进度。原云档可在「本地备份」中找回，保留 7 天。');
 }
 function kcInit(){
@@ -235,6 +240,10 @@ function kcInit(){
     khOriginal(KC_ORIG,khDiskRaw).catch(()=>{});
   }
   KC.active=true;
+  // 保留云端预览和取回。未核对通过的本机副本不能在首页或切后台时上传。
+  if(khBadEconomy.has(SAVE)){
+    KC.block=true;kcMessage('本机交易或物品记录异常，已暂停同步','warn');kcRender();return;
+  }
   const wake=()=>{
     kcPrompt();
     if(document.hidden||KC.checking||KC.leaving||KC.block||KC.review||khWorking||!KC.meta)return;

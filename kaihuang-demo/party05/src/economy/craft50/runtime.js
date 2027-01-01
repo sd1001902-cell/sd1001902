@@ -17,7 +17,7 @@
     const ok=khEco.tx(ch,d=>{
       const w=d.gather.work;
       clean(w,at);
-      if(!spend(w,id,1))return false;
+      if(!spend(w,id,1)||!consumed(ch,d,id,1))return false;
       if(hp||mp){
         if(wait(w.kit,r.key,at))return false;
         w.kit[r.key]=at+90000

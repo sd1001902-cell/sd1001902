@@ -5,15 +5,17 @@ const khAutoDesk=(()=>{
     dkp:['出勤积分','打倒五人本首领得 2 分，团本得 5 分。按积分出价，获胜者扣分。'],
     lead:['团长分配','团长根据提升幅度和个人判断分配，公正度会影响决定。']};
   const title=(i)=>KH_AUTO_TITLES[i]||KH_AUTO_TITLES.member;
-  const button=g=>'<button id="gauto" class="btn'+(khAutoUnread(g)?' dot':'')+'">公会日报</button>';
+  const button=g=>'<button id="gauto" class="btn'+(khAutoUnread(g)?' dot':'')+'">'+khMenuArt.icon('book')+'公会日报</button>';
   const name=(W,i)=>esc(W.P[i]?.n||'原成员');
   const boss=b=>b==='tq_chen'?'沉渊三祝':esc(khTalkName(b));
   const face=(p,lv,n=28)=>p?socFaceCv(p.i,lv,n):'';
-  const item=id=>ITEM[id]?cvs('data-it="'+esc(id)+'"',27)+itName(id):'';
+  const item=(id,n=27)=>ITEM[id]?'<span class="ao-item q'+ITEM[id].q+'">'+cvs('data-it="'+esc(id)+'"',n)+itName(id)+'</span>':'';
   // 小方图：副本配实景，别的配图标。
   const pic=(dg,ui='')=>'<i class="ao-pic plPic'+(dg?' pl-dg-'+dg:'')+'">'+(ui?cvs('data-ui="'+ui+'" data-col="#ffe2a0"',24):'')+'</i>';
   const banner=(dg,text)=>'<div class="ktPic plPic ao-view pl-dg-'+dg+'"><figcaption>'+text+'</figcaption></div>';
   const RULE_UI={fair:'arm',roll:'dice',dkp:'day',lead:'char'};
+  const PAGE_ART={news:'book',staff:'char',policy:'quest',pending:'stash'};
+  const POST_ART={vice:'mine',captain:'skill',mentor:'gear',recruit:'quest',elite:'tal',member:'char',trial:'book'};
   const date=t=>{
     const day=socDayN(socNow())-socDayN(t),d=new Date(t);
     return day===0?'今天':day===1?'昨天':(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
@@ -31,9 +33,10 @@ const khAutoDesk=(()=>{
     return n?btn('apply','',n+' 份入会申请') :btn('world','','去世界频道招人');
   };
   const insignia=(g,n)=>cvs('data-emb="'+g.e+'|'+g.c+'|'+guildLv(g)+'"',n);
+  const chair=()=>KhPlate.pic({bg:'hall',look:KhPlate.me(),cap:'会长'});
   const top=(page,g,n,back)=>'<div class="gl-bar ao-bar">'+(back?btn('page','news','‹ 返回'):'<button class="btn" id="gback">返回</button>')+
     [['news','公会日报'],['staff','成员任命'],['policy','出团规则'],...(n?[['pending',(KH_LEGEND_ON?'橙装待分 ':'橙武封存 ')+n]]:[])].map(([k,text])=>
-      '<button '+act('page',k)+' class="tab'+(page===k?' on':'')+'">'+text+'</button>').join('')+
+      '<button '+act('page',k)+' class="tab'+(page===k?' on':'')+'">'+khMenuArt.icon(PAGE_ART[k])+text+'</button>').join('')+
     '<span class="gl-sign">'+esc(g.n)+'</span></div>';
   function summary(r){
     const kills=r.fights.filter(f=>f.win).length,
@@ -57,9 +60,11 @@ const khAutoDesk=(()=>{
     aside+='<div class="ao-recruit">'+applyLink(g)+'</div>';
     let body='';
     if(!a.reports.length){
-      body='<div class="ao-empty">'+insignia(g,58)+'<b>等第一份战报</b>'+
-        '<span>五人本要 1 坦、1 治疗、3 输出。<br>十人团要 2 坦、2 治疗、6 输出，可请 1～2 位满级外援。</span>'+
-        '<small>建议招满 25～30 位满级成员，更容易凑齐十人团。<br>会长不用到场，个人进度和奖励独立结算。</small>'+(g.mem.length?btn('page','staff','挑选团长'):'')+'</div>';
+      body='<div class="ao-start">'+chair()+'<div><b>等第一份战报</b>'+
+        '<div>五人本　1 坦、1 治疗、3 输出</div><div>十人团　2 坦、2 治疗、6 输出</div>'+
+        '<small>十人团可请 1～2 位满级外援。建议招满 25～30 位满级成员，更容易成团。</small>'+
+        '<small>会长不用到场，个人进度和奖励独立结算。</small>'+
+        (g.mem.length?btn('page','staff','挑选团长','ao-go'):'')+'</div></div>';
     }else{
       let day;
       for(const r of a.reports){
@@ -72,16 +77,31 @@ const khAutoDesk=(()=>{
           '<small>'+(r.lead!=null?name(W,r.lead)+' · ':'')+(r.manual?'会长召集':'自主召集')+'</small></span><span>›</span></button>';
       }
     }
-    const events=(g.chronicle||[]).slice(0,15);
-    const pairs=new Set();
+    const events=(g.chronicle||[]).slice(0,15),now=socNow();
+    const portrait=(p,n)=>face(p,socLv(W,p,now),n);
+    const pairs=new Map();
     for(const m of g.mem){
-      const p=W.P[m.i],other=khBondList(g,p)?.[0]?.p;
-      if(other&&pairs.size<6)pairs.add([p.n,other.n].sort().join('、'));
+      const p=W.P[m.i],link=khBondList(g,p)[0];
+      if(!link)continue;
+      const q=link.p;
+      pairs.set(khBondKey(p.i,q.i),'<div class="ao-duo"><span>'+portrait(p,28)+portrait(q,28)+'</span>'+
+        '<span class="ao-expand">'+esc(p.n)+'、'+esc(q.n)+'</span><small>'+esc(link.label)+'</small></div>');
+      if(pairs.size===6)break;
     }
-    const notes=events.map(e=>'<div class="ao-row"><time>'+khLifeClock(e.t)+'</time> '+esc(khPalNewsText(e.x))+'</div>').join('');
-    const who=g.mem.slice().sort((a,b)=>(W.P[b.i]?.train?.t||0)-(W.P[a.i]?.train?.t||0)).slice(0,8);
-    const updates=who.map(m=>btn('card',m.i,esc(W.P[m.i].n)+' · '+socLv(W,W.P[m.i],socNow())+' 级')).join('');
-    body+=sub('成员近况')+updates+(pairs.size?sub('熟人搭档')+note(esc([...pairs].join('　'))):'')+sub('公会日志')+(notes||note('还没有新消息'));
+    const notes=events.map(e=>{
+      const p=W.P[e.ids?.[0]];
+      return '<div class="ao-row"><time>'+khLifeClock(e.t)+'</time>'+(p&&khLifeMember(g,p)?portrait(p,25):insignia(g,25))+
+        '<span class="ao-expand">'+esc(khPalNewsText(e.x))+'</span></div>';
+    }).join('');
+    const who=g.mem.filter(m=>W.P[m.i]).sort((a,b)=>(W.P[b.i].train?.t||0)-(W.P[a.i].train?.t||0)).slice(0,8);
+    const updates=who.map(m=>{
+      const p=W.P[m.i],lv=socLv(W,p,now);
+      return '<button class="ao-row" '+act('card',p.i)+'>'+face(p,lv,32)+'<span class="ao-expand"><b>'+esc(p.n)+'</b>'+
+        '<small>'+lv+' 级 '+clsN(p.c)+' · <span style="color:'+khLifeColor(m)+'">'+khLifeMood(m)+'</span></small></span></button>';
+    }).join('');
+    body+=sub('成员近况')+(updates?'<div class="ao-people">'+updates+'</div>':note('还没有成员。'))+
+      (pairs.size?sub('熟人搭档')+'<div class="ao-pairs">'+[...pairs.values()].join('')+'</div>':'')+
+      sub('公会日志')+(notes||note('还没有新消息'));
     return grid(aside,body);
   }
   const roster=q=>[q.dg,!!q.heroic,q.lead?.p.i,...q.team.map(u=>[u.p.i,u.tree,u.role])].join('|');
@@ -95,7 +115,11 @@ const khAutoDesk=(()=>{
       '<button class="ao-row" '+act('card',p.i)+'>'+face(p,lv)+'<b class="ao-expand">'+esc(p.n)+(guest?' · 外援':p.i===lead.p.i?' · 团长':'')+'</b><small>'+lv+' 级 '+clsN(p.c)+' · '+esc(TREE[p.c][tree].n)+'</small><span class="role r-'+role+'">'+ROLE_N[role]+'</span></button>').join(''));
   }
   function chat(W,r){
-    return r.chat.map(row=>'<div class="ao-talk"><time>'+khLifeClock(row.t)+'</time><span>'+(row.s>=0?'<b>'+name(W,row.s)+'</b>　':'')+esc(row.x)+'</span></div>').join('')||note('这次没有对话记录。');
+    return r.chat.map(row=>{
+      const p=row.s>=0&&W.P[row.s],lv=p&&r.team.find(m=>m.i===row.s)?.lv;
+      return '<div class="ao-talk"><time>'+khLifeClock(row.t)+'</time>'+(p?face(p,lv||socLv(W,p,socNow()),26):'')+
+        '<span class="ao-expand">'+(row.s>=0?'<b>'+name(W,row.s)+'</b>　':'')+esc(row.x)+'</span></div>';
+    }).join('')||note('这次没有对话记录。');
   }
   function detail(W,r,u){
     const last=r.fights.at(-1);
@@ -104,7 +128,9 @@ const khAutoDesk=(()=>{
     aside+=note(outcome(r));
     const highlights=(r.highlights||[]).map(x=>note(esc(x))).join('');
     if(!last)return grid(aside,sub('公会频道')+chat(W,r)+highlights);
-    aside+='<div class="ao-select ao-nav">'+[['fight','战斗'],['loot','掉落'],['dmg','伤害'],['heal','治疗'],['chat','频道']].map(([k,t])=>selected('section',k,u.section,t)).join('')+'</div>';
+    const sections=[['fight','战斗','pow'],['loot','掉落','bag'],['dmg','伤害','skill'],['heal','治疗','hp'],['chat','频道','chat']];
+    aside+='<div class="ao-select ao-nav">'+sections.map(([k,t,ic])=>selected('section',k,u.section,
+      cvs((k==='chat'?'data-soc':'data-ui')+'="'+ic+'" data-col="#ffe2a0"',20)+t)).join('')+'</div>';
     let body='';
     if(u.section==='chat')body=chat(W,r);
     else if(u.section==='loot'){
@@ -113,8 +139,8 @@ const khAutoDesk=(()=>{
         body+=sub(boss(f.boss));
         for(const x of f.loot){
           const got=x.i!=null;
-          body+='<div class="ao-row">'+item(x.id)+'<span class="ao-expand"><small>'+esc(x.why)+'</small>'+
-            (got&&ITEM[x.old]?'<small>替换 '+itName(x.old)+'</small>':'')+'</span>'+
+          body+='<div class="ao-row"><span class="ao-expand">'+item(x.id)+'<small>'+esc(x.why)+'</small>'+
+            (got&&ITEM[x.old]?'<small>替换 '+item(x.old,20)+'</small>':'')+'</span>'+
             (got?btn('card',x.i,name(W,x.i)):x.key&&CH.guild.auto.pending.some(e=>e.key===x.key)?khSealed(x.id)?'<small>封存中</small>':btn('page','pending','分配橙装','ao-warm'):'')+'</div>';
         }
       }
@@ -139,7 +165,8 @@ const khAutoDesk=(()=>{
   }
   function staff(W,g,u){
     const members=g.mem.filter(m=>W.P[m.i]),now=socNow();
-    if(!members.length)return '<div class="ao-empty"><b>还没有成员</b>先邀请伙伴入会，再挑人带团。'+applyLink(g)+'</div>';
+    if(!members.length)return grid('<div class="ao-hall">'+chair()+'</div>',
+      '<div class="ao-empty">'+insignia(g,42)+'<b>还没有成员</b>先邀请伙伴入会，再挑人带团。'+applyLink(g)+'</div>');
     const sort=Object.keys(KH_AUTO_TITLES);
     members.sort((a,b)=>sort.indexOf(a.office||'member')-sort.indexOf(b.office||'member'));
     const m=members.find(m=>m.i===u.id)||members[0],p=W.P[m.i],lv=socLv(W,p,now),apt=khAutoApt(W,p,m);
@@ -152,7 +179,7 @@ const khAutoDesk=(()=>{
     const body='<div class="ao-row ao-who"><span class="ktPic plPic pl-'+KhPlate.side('hall')+'">'+cvs('data-look="'+khLookOf(p,lv)+'"',78,92)+'</span><span class="ao-expand"><b>'+esc(p.n)+' · '+title(m.office)+'</b><small>'+esc(SOC_PERS[p.p].n)+'　出勤 '+(m.autoRuns||0)+' 次 · 带团 '+(m.autoLed||0)+' 次</small></span>'+
       btn('card',m.i,'资料')+'</div><div class="ao-apt">'+
       [['领导',apt.command],['战术',apt.tactics],['公正',apt.fair],['责任',apt.duty],['人缘',apt.pop]].map(([key,n])=>'<span>'+key+'<b>'+n+'</b></span>').join('')+'</div>'+
-      '<div class="ao-select ao-office">'+sort.map(k=>selected('post',k,post,title(k))).join('')+'</div>'+
+      '<div class="ao-select ao-office">'+sort.map(k=>selected('post',k,post,khMenuArt.icon(POST_ART[k])+title(k))).join('')+'</div>'+
       '<div class="ao-row"><span class="ao-expand">'+roles[post]+(before?'<small>将接替 '+name(W,before.i)+'，原任回到会员。</small>':'')+'</span>'+
       btn('office',m.i,'确认任命','ao-warm',post===(m.office||'member'))+'</div>';
     return grid('<div class="ao-select ao-members">'+aside+'</div>',body);
@@ -175,12 +202,12 @@ const khAutoDesk=(()=>{
   function pending(W,g,a,u){
     const q=a.pending.find(x=>x.key===u.key)||a.pending[0],eligible=khAutoChoices(W,g,q.key);
     const aside='<div class="ao-select ao-members">'+a.pending.map(x=>selected('item',x.key,q.key,item(x.id)+'<small>'+date(x.t)+'</small>')).join('')+'</div>';
-    let body=sub(itName(q.id),'<small>'+boss(q.boss)+' · '+date(q.t)+' '+khLifeClock(q.t)+'</small>');
+    let body=sub(item(q.id,32),'<small>'+boss(q.boss)+' · '+date(q.t)+' '+khLifeClock(q.t)+'</small>');
     if(khSealed(q.id))return grid(aside,body+note('橙色武器本赛季封存，暂不分配。装备和在场名单都留着，解封后再分。'));
     body+=note('仅列出当时在场、现在换装仍有提升的成员。');
     for(const x of eligible){
       const chosen=u.key===q.key&&u.id===x.i;
-      body+='<div class="ao-row">'+face(W.P[x.i],x.lv)+'<span class="ao-expand"><b>'+name(W,x.i)+'</b><small>原装备　'+(ITEM[x.old]?itName(x.old):'空位')+'</small></span>'+btn(chosen?'award':'choose',x.i,chosen?'确认分配':'选此人',chosen?'ao-warm':'')+'</div>';
+      body+='<div class="ao-row">'+face(W.P[x.i],x.lv)+'<span class="ao-expand"><b>'+name(W,x.i)+'</b><small>原装备　'+(ITEM[x.old]?item(x.old,22):'空位')+'</small></span>'+btn(chosen?'award':'choose',x.i,chosen?'确认分配':'选此人',chosen?'ao-warm':'')+'</div>';
     }
     if(!eligible.length)body+=note('没有可换装的出勤会员，可以结束分配。')+btn(u.close?'award':'close','',u.close?'确认结束':'结束分配');
     if(u.close||u.key===q.key&&u.id!=null)body+=btn('page','pending','取消选择');
@@ -240,13 +267,14 @@ const khAutoDesk=(()=>{
 })();
 const khAutoButton=khAutoDesk.button,khAutoHtml=khAutoDesk.html,khAutoWire=khAutoDesk.wire;
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-#sbody .ghead #gauto{margin-left:0;white-space:nowrap;color:#f9d998;border-color:#897043;background:linear-gradient(#453420,#271e15)}
+#sbody .ghead #gauto{display:flex;align-items:center;gap:4px;margin-left:0;white-space:nowrap;color:#f9d998;border-color:#897043;background:var(--kt-plank)}
 #sbody .ghead>div:first-of-type{min-width:0}
 #sbody .ghead h3{text-overflow:ellipsis;overflow:hidden}
 #sbody .ghead #gapp{display:flex;align-items:center;gap:5px}
 #sbody .ao-bar{padding-bottom:1px;gap:4px}
 #sbody .ao-bar .btn{min-height:36px;font-size:13px;color:#ebdab9;border-color:#796044;border-radius:4px;background:var(--kt-plank)}
-#sbody .ao-bar .tab{padding:8px;white-space:nowrap}
+#sbody .ao-bar .tab{display:flex;align-items:center;gap:5px;padding:8px;white-space:nowrap}
+#sbody :is(#gauto,.ao-bar,.ao-office) .kaGlyph{flex:none;width:20px;height:20px;pointer-events:none}
 #sbody .ao-bar .gl-sign{min-width:0}
 #sbody:has(>.ao-grid){padding:6px 10px 10px;background:var(--kt-wood)}
 .ao-grid{display:grid;grid-template-columns:35% minmax(0,1fr);gap:8px;flex:1;min-height:0;margin-top:6px;color:#e4dac5;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -277,9 +305,31 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-now{margin-bottom:6px;color:#ddcda9}
 .ao-empty{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;line-height:1.75}
 .ao-empty b{font-size:16px}
+.ao-start{display:flex;align-items:center;gap:12px;padding:3px 0 8px}
+.ao-start>div{flex:1;min-width:0}
+.ao-start b{display:block;font-size:17px;margin-bottom:4px}
+.ao-start small{margin-top:4px;line-height:1.4}
+.ao-start .btn{margin-top:6px}
+.ao-start .ktPic,.ao-hall .ktPic{position:relative;inset:auto;flex:none;width:31%;height:172px;max-width:160px}
+.ao-hall .ktPic{width:100%;margin:auto;height:100%;min-height:140px;max-width:none}
+.ao-hall{height:100%}
+.ao-grid :is(.ao-hall,.ao-start) .plHero canvas{width:100%!important;height:100%!important;object-position:50% 100%}
+.ao-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,100%),1fr));column-gap:9px}
+.ao-people button{min-width:0}
+.ao-people b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ao-duo{display:flex;align-items:center;gap:8px;min-height:40px;padding:3px 2px;border-bottom:1px solid #62503b63}
+.ao-duo>span:first-child{display:flex}
+.ao-duo canvas+canvas{margin-left:-5px}
+.ao-duo small{color:#d3ad6b}
+.ao-item{display:inline-flex;max-width:100%;min-width:0;vertical-align:middle;align-items:center;gap:6px;text-align:left}
+.ao-item canvas{border:1px solid currentColor;border-radius:4px;background:radial-gradient(#433426,#15110d)}
+.ao-grid small .ao-item{margin-left:2px}
 .ao-expand{flex:1;min-width:0}
 .ao-title{justify-content:space-between;min-height:27px;padding:2px 0}
 .ao-title>b{font-size:15px}
+.ao-grid article>.ao-title{margin:6px 0 2px;gap:10px}
+.ao-grid article>.ao-title:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,#8c693d,transparent);order:1}
+.ao-grid article>.ao-title>small{order:2}
 .ao-row,.ao-entry,.ao-talk{width:100%;text-align:left;border-bottom:1px solid #62503b63;padding:6px 2px;min-height:43px}
 .ao-date{color:#d5b36f;font:600 13px var(--serif);letter-spacing:1px;margin:6px 0 1px}
 .ao-date:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#665131,transparent)}
@@ -295,6 +345,9 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-members b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ao-members small{flex:none}
 .ao-select.ao-office{grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0}
+.ao-office button,.ao-nav button{display:flex;gap:4px;align-items:center;justify-content:center;background:none;border-color:transparent;border-bottom-color:#715735}
+.ao-office button[aria-pressed=true],.ao-nav button[aria-pressed=true]{box-shadow:inset 0 -2px #e6bc77}
+.ao-grid .btn:disabled{opacity:.54;filter:saturate(.4);box-shadow:none}
 .ao-apt{display:flex;justify-content:space-between;padding:8px 5px;color:#cdbca0;font-size:13px;text-align:center}
 .ao-apt b{display:block;letter-spacing:1px;color:#e8c681;font:600 15px var(--num)}
 .ao-switch{border:1px solid #725b45;display:flex;gap:5px;align-items:center;flex:none;border-radius:20px;padding:3px 9px;color:#c7ae9c}
@@ -310,6 +363,22 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-talk b{color:#9acf95}
 .ao-value{min-width:27%;text-align:right;color:#edce96;font:600 13px var(--num)}
 .ao-value i{display:block;margin:2px 0 0 auto;height:4px}
-@media(max-width:670px){.ao-grid>aside,.ao-grid>article{padding:5px 6px 12px}.ao-row,.ao-entry,.ao-boss,.ao-try,.ao-members button{gap:5px}.ao-grid .btn{padding:5px 8px}#sbody .ao-bar .tab{font-size:13px;padding:8px 7px}}
+@media(max-width:670px){
+  .ao-grid>aside,.ao-grid>article{padding:5px 6px 12px}
+  .ao-row,.ao-entry,.ao-boss,.ao-try,.ao-members button{gap:5px}
+  .ao-grid .btn{padding:5px 8px}
+  #sbody .ao-bar .tab{gap:3px;font-size:13px;padding:8px 6px}
+  #sbody :is(#gauto,.ao-bar,.ao-office) .kaGlyph{width:17px;height:17px}
+  .ao-start{gap:8px;line-height:1.4}
+  .ao-start .ktPic{width:29%;height:145px}
+  .ao-start small,.ao-people small{font-size:12px}
+  .ao-start b{font-size:15px}
+  .ao-people{column-gap:6px}
+  .ao-office button{gap:2px}
+  .ao-select.ao-office{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ao-apt{padding:5px 2px}
+  .ao-members [data-ao=item]{flex-wrap:wrap}
+  .ao-members [data-ao=item] small{margin-left:33px}
+}
 </style>`);
 

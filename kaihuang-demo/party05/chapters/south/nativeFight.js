@@ -601,7 +601,7 @@ function PineFight(d,g,K) {
         // 任务精英的经验算在交任务里，这里只给掉落。
         const r=onKill(d.ch,{mob:a.mob,lv:a.lv,elite:a.elite,sum:false,quest:!!a.job,x:a.u.x,y:a.u.y},false,g);
         if(r.up)stats();
-        d.fx(a.x,a.y-21,(r.xp?'+'+r.xp+' 经验  ':'')+(r.pending?'待拾取':'+'+r.gold+' 金币'),'#ffe893');
+        if(r.xp||r.pending||r.gold)d.fx(a.x,a.y-21,(r.xp?'+'+r.xp+' 经验  ':'')+(r.pending?'待拾取':r.gold?'+'+r.gold+' 金币':''),'#ffe893');
         if(r.items.length)d.toast('拾取 · '+r.items.map(id=>ITEM[id].n).join('、'));
       }
       quest.kill(a);

@@ -263,7 +263,19 @@ function run(){
       if(trace)console.log('时间',rnd(g.t),lane,zone,g.party.filter(u=>u.alive).length);
       nextLog+=60;
     }
-    if(g.ev.length&&g.state==='play')crewEvents(g);
+    // 实战 drainEvents 在团灭时也会结算复盘。开局档位只决定初值，重试仍走游戏的学习流程。
+    const wipeEvent=g.state==='wipe'&&g.ev.some(e=>e.k==='wipe');
+    if(g.ev.length&&(g.state==='play'||wipeEvent)){
+      const id=wipeEvent&&!g.khRetreat&&g.khCrew?.target;
+      const learn=id&&CREW_RAID_TIPS[id]&&g.t-g.khCrew.start>=12-1e-7;
+      const before=learn&&g.party.filter(u=>u.kind==='bot').map(u=>[u,u.khCrewXP[id]||0]);
+      crewEvents(g);
+      if(learn){
+        assert.equal(before.length,9);
+        for(const [u,old] of before)assert.equal(u.khCrewXP[id],Math.min(KH_MASTERY_CAP,old+1),id+' 团灭复盘 '+u.id);
+        console.log('复盘',id,before.length,'名队友',before[0][1],'→',before[0][0].khCrewXP[id]);
+      }
+    }
     if(g.ydRaid)ydRecord(g,ch);else khLandRecord(g,ch);
     for(const e of g.ev.slice())if(e.k==='clear')clear(e);
     g.ev.length=0;

@@ -66,8 +66,11 @@ async function cross(a){
   }
   if(modern){
     assert.notEqual(first,old);assert.equal(stock(first),0);
-    assert.equal(craft.modern.length,50);assert.equal(craft.modern.filter(r=>r.part).length,10);
-    assert.equal(Object.values(p.catalog).filter(r=>!r.legacy).length,40);
+    const tools=['repairkit3','repairbot4'].filter(id=>craft.recipes[id]);
+    if(tools.length)assert.equal(tools.length,2);
+    for(const id of tools)assert.equal(p.catalog['plan-'+id].recipe,id);
+    assert.equal(craft.modern.length,50+tools.length);assert.equal(craft.modern.filter(r=>r.part).length,10);
+    assert.equal(Object.values(p.catalog).filter(r=>!r.legacy).length,40+tools.length);
     assert.equal(Object.values(p.catalog).filter(r=>r.legacy).length,45);
     field();CH.khCorpses.auto=false;p.roll=()=>old;kill();
     assert(!CH.khCorpses.rows[0].plan);assert(loot.recover(CH));assert.equal(stock(old),2);

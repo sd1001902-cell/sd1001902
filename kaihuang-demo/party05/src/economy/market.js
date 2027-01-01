@@ -1,19 +1,22 @@
-// 拍卖行只在打开、查价或交易时结算，不占用战斗帧。
+// 同档一个市场，角色与居民单独记账。行情只通过实际交割更新。
 khEco.add('market',(()=>{
   const goods=Object.create(null);
+  const STEP=15*60000, LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
+/* @include economy/market/prices.js */
   const gathering={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
   // 三个原目录中 skill 和 job 的含义不同。统一只读筛选字段，保留原字段和库存接口。
   function marketRow(row,kind,jobKey,jobName){
-    return Object.freeze({...row,kind,jobKey,jobName,legacy:row.legacy===true,part:kind==='part'});
+    return Object.freeze({...row,marketPrice:row.legacy?row.price:(row.marketPrice??opening[row.id]??row.price),kind,jobKey,jobName,legacy:row.legacy===true,part:kind==='part'});
   }
   const materials=Object.values(khEco.catalog).map(row=>
     goods[row.id]=marketRow(row,'raw',row.skill,gathering[row.skill]));
   const products=[],plans=[],isPlan=item=>item.skill==='plan';
   // 完整目录负责旧库存、玩家寄售和历史订单。只有模拟摊位使用在产子集。
-  let items=Object.freeze(materials.slice()),supplyGoods=[],supplySheets=[];
+  let items=Object.freeze(materials.slice()),supplyGoods=[],supplySheets=[],portableGoods=[];
   function indexGoods(){
     items=Object.freeze(materials.concat(products,plans));
     supplyGoods=products.filter(row=>!row.legacy);
+    portableGoods=supplyGoods.filter(g=>g.id==='repairkit3'||g.id==='repairbot4');
     supplySheets=plans.filter(row=>!row.legacy);
   }
   // 旧挂单和成交记录按每批 30 / 4 个编号反推开单时间，不能随目录大小变化。
@@ -44,21 +47,27 @@ khEco.add('market',(()=>{
     if(isPlan(goods[id]))return khEco.get('plans')?.count(d,id)||0;
     return goods[id].job?d.gather.work?.stock[id]||0:d.mats[id]||0;
   }
-  function change(d,id,n){
-    if(isPlan(goods[id]))return khEco.get('plans')?.change(d,id,n)===true;
-    return goods[id].job?khEco.get('craft').changeStock(d,id,n):khEco.change(d,id,n);
+  function change(d,id,n,ch=CH){
+    if(isPlan(goods[id])){
+      const p=khEco.get('plans');
+      if(n>0&&quantity(d,id)+n+(p?.pending?.(ch,id)||0)>(p?.stockMax||9999))return false;
+      return p?.change(d,id,n,ch)===true
+    }
+    return goods[id].job?khEco.get('craft').changeStock(d,id,n):khEco.change(d,id,n,ch);
   }
-  const STEP=15*60000, LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
   const MAX_TIME=8640000000000000, MAX_PRICE=999999, MAX_QTY=99;
-  const fee=n=>Math.min(n-1,Math.ceil(n/20));
   const price=o=>o.second?Math.min(o.top,o.second+1):o.start;
   const minimum=o=>price(o)+(o.top?1:0);
   const int=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
   const good=id=>typeof id==='string'&&Object.hasOwn(goods,id);
 /* @include economy/market/validate.js */
+/* @include economy/market/residents.js */
+/* @include economy/market/world.js */
+/* @include economy/market/auction.js */
 /* @include economy/market/trade.js */
 /* @include economy/market/style.js */
 /* @include economy/market/gear-market.js */
 /* @include economy/market/view.js */
-  return {valid,open,trade,openGear,gearTrade,validGear,validGearSave,addCraft,addPlans,get items(){return items}};
+  return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
+    resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,get items(){return items}};
 })());

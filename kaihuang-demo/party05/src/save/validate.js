@@ -5,6 +5,39 @@ function khSavedRosterFits(chars){
   return chars.length===KH_SAVED_CHAR_MAX&&chars.some(c=>c?.khRogueTrial===1&&!c.khRaidTrial)&&
     chars.some(c=>c?.khLowPaladinTrial===1)&&chars.some(c=>c?.khMidWarriorTrial===1);
 }
+// 仅查传入的名单和草稿。导入、找回、读本机档都不能创建账本或推进结算。
+function khCheckEconomyChar(ch){
+  if(!khEco.valid(ch.khEco))throw Error('市集或生活记录异常');
+  if(ch.khKillCarry!==undefined&&(!Number.isSafeInteger(ch.khKillCarry)||ch.khKillCarry<0||ch.khKillCarry>19))
+    throw Error('击杀金币余数异常');
+  if(!khEco.get('gearTrade').validChar(ch))throw Error('单件装备记录异常');
+  if(!khEco.get('market').validGear(ch))throw Error('装备拍卖记录异常');
+  for(const key of ['repair','aid']){
+    const mod=khEco.get(key);
+    if(mod?.validChar&&!mod.validChar(ch))throw Error(key==='aid'?'角色互助记录异常':'角色维修记录异常');
+  }
+}
+function khCheckEconomyWorld(save){
+  if(save.khDeleted!==undefined){
+    const removed=new Set();
+    if(!Array.isArray(save.khDeleted)||!save.khDeleted.every(r=>{
+      if(!r||typeof r.k!=='string'||Object.keys(r).length!==2||!Number.isSafeInteger(r.t)||r.t<0||r.t>8640000000000000)return false;
+      const id=/^deleted:([a-zA-Z0-9_-]{1,128}):[a-zA-Z0-9_-]{1,48}$/.exec(r.k)?.[1];
+      if(!id||id==='prototype'||Object.hasOwn(Object.prototype,id)||removed.has(id))return false;
+      removed.add(id);return true
+    })||save.chars.some(ch=>removed.has(ch.id)))throw Error('角色找回记录异常');
+  }
+  if(khEco.get('market').validGearSave?.(save)===false)throw Error('装备交易归属异常');
+  for(const [key,label] of [['market','共享市场'],['gearTrade','装备归属'],['repair','居民维修'],['aid','共享互助']]){
+    const mod=khEco.get(key);
+    if(mod?.validWorld){
+      if(!mod.validWorld(save))throw Error(label+'记录异常');
+    }else if(key==='market'&&save.khMarket!==undefined||key==='aid'&&save.khAid!==undefined||
+      key==='repair'&&save.soc?.P?.some(p=>p?.khWear!==undefined)){
+      throw Error('此版本无法核对'+label+'记录，请更新后再导入');
+    }
+  }
+}
 // 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
 function khCheckImport(save,repair=false){
   const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
@@ -304,10 +337,8 @@ function khCheckImport(save,repair=false){
     need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
     // 经验和休息额度按调整前的门槛放行：旧存档、没更新的另一台设备都可能超过现在的门槛，读档时由 khMigrateXp 结算。
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<khXpWas(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
-    need(khEco.valid(ch.khEco),'市集或生活记录异常');
+    khCheckEconomyChar(ch);
     if(ch.khQuick!==undefined)need(khQuickUse.valid(ch.khQuick),'随身快捷栏记录异常');
-    need(khGearTrade.validChar(ch),'单件装备记录异常');
-    need(khEco.get('market').validGear(ch),'装备拍卖记录异常');
     if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
     if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
     if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestWas(ch)),'休息经验异常');
@@ -456,7 +487,7 @@ function khCheckImport(save,repair=false){
     need(khPalsValid(ch,W),'好友名单异常');
     if(ch.khRel!==undefined)need(khRelValid(ch,W),'故交记录异常');
   }
-  need(khEco.get('market').validGearSave?.(save)!==false,'装备交易归属异常');
+  khCheckEconomyWorld(save);
   return save;
 }
 
@@ -587,7 +618,8 @@ function khRepair(save){
       save.khLost=save.khLost.filter(r=>{
         if(!map(r)||typeof r.id!=='string'||!Object.hasOwn(ITEM,r.id))return true;
         if(r.path!==path+'.bag'&&r.path!==path+'.khStash'&&!Object.keys(c.eq||{}).some(k=>r.path===path+'.eq.'+k))return true;
-        khStashPut(c,{id:r.id});c.khRestored=(Number(c.khRestored)||0)+1;
+        // 旧物没有掉落来源。只保留实际存在的字段，解包后再次预览也必须通过结构校验。
+        (c.khStash||(c.khStash=[])).push({id:r.id});c.khRestored=(Number(c.khRestored)||0)+1;
         return false;
       });
     }

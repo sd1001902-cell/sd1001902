@@ -40,8 +40,10 @@
   function valid(m){
     if(!recordLike(m))return false;
     if(!Object.keys(m).length)return true;
-    if(!keys(m,['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
-       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH+(plans.length?PLAN_BATCH:0))*2+SLOTS*2)||!list(m.log,HISTORY))return false;
+    const archived=Object.hasOwn(m,'legacyAt');
+    if(archived&&!int(m.legacyAt,0,m.at-1))return false;
+    if(!keys(m,archived?['seq','at','orders','log','legacyAt']:['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
+       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH+PLAN_BATCH)*4+SLOTS*20)||!list(m.log,HISTORY))return false;
     const ids=new Set();
     function base(row){
       if(!good(row.mat)||!int(row.qty,1,MAX_QTY)||!Number.isSafeInteger(row.id))return false;
@@ -52,13 +54,22 @@
     }
     let selling=0,held=0;
     for(const o of m.orders){
-      if(!keys(o,orderFields)||!base(o)||ids.has(o.id)||!validOrder(o,m.at))return false;
+      if(!recordLike(o)||ids.has(o.id))return false;
+      if(o.shared!==undefined){
+        if(!viewValid(o,m))return false
+      }else if(!keys(o,orderFields)||!base(o)||!validOrder(o,m.legacyAt??m.at))return false;
       if(!o.seller&&++selling>SLOTS||o.hold&&++held>SLOTS)return false;
       ids.add(o.id);
     }
+    if(archived&&!m.orders.some(o=>!o.shared&&!validOrder(o,m.at)))return false;
     let last=m.at;
     for(const row of m.log){
-      if(!keys(row,logFields)||!base(row)||!int(row.at,0,last)||
+      if(!recordLike(row))return false;
+      if(row.tax===10){
+        if(!keys(row,[...logFields,'tax'])||!good(row.mat)||!int(row.qty,1,MAX_QTY)||
+           !Number.isSafeInteger(row.id)||!(row.id<0?row.id>=-m.seq:row.id>FIRST_SHARED))return false
+      }else if(!keys(row,logFields)||!base(row))return false;
+      if(!int(row.at,0,last)||
          !int(row.amount,0,MAX_PRICE)||!int(row.refund,0,MAX_PRICE-row.amount))return false;
       const {id,kind,by,amount,refund}=row;
       const returned=kind==='cancel'||kind==='expire'||kind==='relist';

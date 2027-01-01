@@ -41,6 +41,7 @@
     if(!usable(ch))return '脱战后才能使用';
     if(r.slot==='背包')return w.bag>=(r.id==='satchel3'?4:r.t)?'已有同档或更大背包':'';
     if(paused(at))return '请检查设备时间';
+    if(r.repairMode)return typeof khEco.get('repair')?.open==='function'?'':'维修服务尚未开放';
     const k=w.kit,p=G?.player;
     if(r.slot==='常备')return k?.[r.id]?'已安装，请到常备栏操作':'';
     if(r.charges&&w.buffs[r.slot]?.id===r.id)return '剩余 '+w.buffs[r.slot].n+' 次，请用完再换';
@@ -56,6 +57,41 @@
       default:return ''
     }
   }
+  function placePot(ch,at){
+    const users=[G.player,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i).slice(0,5);
+    medicine={...anchor(ch),until:at+1200000,users:new Set(users)}
+  }
+  // 居民提供的宴席和药鼎从出资者扣货。由互助事务提交真人效果与居民消耗，落盘后才激活现场物件。
+  function canShare(ch,id,d=khEco.read(ch)){
+    if(!ch||ch!==CH||!d?.gather||G?.kind!=='dungeon'||!usable(ch))return false;
+    const w=d.gather.work,at=clock(ch,w);
+    if(paused(at))return false;
+    if(id==='banquet4')return !left(w?.buffs['餐食'],at);
+    return id==='pot4'&&!pendingPots.has(d)&&!(present(medicine)&&medicine.until>at&&medicine.users.size)
+  }
+  const pendingPots=new WeakSet();
+  function prepareShare(ch,id,d){
+    if(!d||d===ch?.khEco||!canShare(ch,id,d))return null;
+    const w=d.gather.work??=empty(),at=clock(ch,w),where=anchor(ch);
+    clean(w,at);
+    if(id==='banquet4')w.buffs['餐食']={id,start:at};
+    else pendingPots.add(d);
+    w.seq++;
+    let ready=true;
+    return ()=>{
+      if(!ready||!present(where))return false;
+      ready=false;
+      if(id==='pot4')placePot(ch,at);
+      return true
+    }
+  }
+  function serve(ch,id,d,after){
+    if(!Array.isArray(after))return false;
+    const effect=prepareShare(ch,id,d);
+    if(!effect)return false;
+    after.push(effect);
+    return true
+  }
   function use(ch,w,r,a,at,after){
     if(useReason(ch,w,r,at)||!spend(w,r.id,1))return false;
     if(r.slot==='背包'){w.bag=r.id==='satchel3'?4:r.t;return true}
@@ -70,7 +106,7 @@
       case 'wax3':w.buffs['兵刃'].wax=1;return true;
       case 'membrane4':w.kit.faces++;return true;
       case 'peg3':after.push(()=>{tableSite={...anchor(ch),until:at+300000,count:5}});return true;
-      case 'pot4':after.push(()=>{medicine={...anchor(ch),until:at+1200000,users:new Set([u,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i).slice(0,5))}});return true;
+      case 'pot4':after.push(()=>placePot(ch,at));return true;
       case 'dry1':after.push(()=>{meal={...anchor(ch),x:u.x,y:u.y,t:5,hp:u.hp}});return true;
       case 'heal1':case 'wake2':{
         const hp=r.id==='heal1';

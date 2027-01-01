@@ -150,13 +150,13 @@
     const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换主修':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选主修入场，临时补至装等 46';
     const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
       button('kspick',m.id??'',!available?'请换主修':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
-    return '<section class="ms-info ms-ksinfo ks-bio"><div class="ms-kshead">'+face(q,m)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+khBotOrangeTag({...m,eq,path},LV_CAP)+'</span><span>'+rank+'</span></div></div>'+
+    return '<section class="ms-info ms-ksinfo ks-bio"><div class="ks-read scroll"><div class="ms-kshead '+offerView(k.dg)+'">'+face(q,m,true)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+khBotOrangeTag({...m,eq,path},LV_CAP)+'</span><span>'+rank+'</span></div></div>'+
       '<div class="ks-xp">'+button('ksjourney','','成长','ms-tale')+'　熟练 · '+aff+'</div><div class="ms-spec">'+specs+'</div><div class="ms-gear">'+gear+'</div>'+
-      '<div class="ksq">'+info+'</div><div class="ms-action">'+action+'</div></section>';
+      '<div class="ksq">'+info+'</div></div><div class="ms-action">'+action+'</div></section>';
   }
   function ksHead(){
     const k=ksOpen(CH)&&CH.keystone,wb=CH.ksWeekBest,chest=CH.ksChest;
-    const key=k?'<span class="ms-dg ms-kskey"><b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg,k.lv))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
+    const key=k?'<span class="ms-dg ms-kskey">'+vista(k.dg)+'<b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg,k.lv))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
       '<span class="ms-dg ms-kskey"><small>'+(ksOpen(CH)?'还没有镇石':'40 级开放')+'</small></span>';
     return key+'<div class="ms-ksstat">'+(ksOpen(CH)?ksMedalHeader(CH,button)+'<span>本周最好 <b>'+(wb?wb.lv+' 层':'—')+'</b></span>'+
       (chest?button('kschest','','周宝箱','btn ms-ks',false,'待领 '+ksChests(CH).length+' 箱 · '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
@@ -170,10 +170,10 @@
   const ksBossLine=k=>'<span>首领生命 · '+(k.lv===KS_MIN?'2 层基准':'约为 2 层的 '+ksBossHpRatio(k.dg,k.lv).toFixed(2)+' 倍')+'</span>';
   function ksInfo(q){
     const x=ksPicked(q),k=CH.keystone,mine=roleOfChar(CH),sec=h=>'<section class="ms-info ms-ksinfo">'+h+'</section>';
-    if(!x&&q.ksTab==='find')return sec('<div class="ms-kshead"><b>加入别人的队伍</b></div><div class="ms-note">从中间选择一支队伍。使用对方的镇石，你的镇石和固定队不变。</div>');
+    if(!x&&q.ksTab==='find')return emptyParty('<b>加入别人的队伍</b>从中间选择队伍。<br>使用对方的镇石，你的镇石和固定队不变。');
     if(!x||x.self){
       const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN),orange=x?khBotOrangeTag(x):'';
-      return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span>'+(k?ksBossLine(k):'')+(orange?'<span>你的橙装'+orange+'</span>':'')+'</div></div>'+
+      return sec('<div class="ms-kshead '+offerView(k?.dg)+'">'+face(q,me(),true)+'<div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span>'+(k?ksBossLine(k):'')+(orange?'<span>你的橙装'+orange+'</span>':'')+'</div></div>'+
         '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
         // 只说下一个奖励是什么，全部奖励在顶上的「秘境分」里
         '<div class="ms-note">'+(!k?'没有镇石也可以在「找队伍」上别人的车。':'限时过升 1 到 3 层，没过降 1 层<br>'+
@@ -183,12 +183,12 @@
       const gr=x.gr,L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],fit=gr.miss.includes(mine);
       const tank=gr.mem.find(m=>m.r==='tank'),p=tank&&ksWP(tank.i);
       const act=a?(a.ok?button('ksjoin','','进本 · '+gr.lv+' 层','big'):button('ksnone','','没收','btn',true)):fit?button('ksapply','','申请','big'):button('ksnone','','不缺'+ROLE_N[mine],'btn',true);
-      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span>'+ksBossLine(gr)+
+      return sec('<div class="ks-read scroll"><div class="ms-kshead '+offerView(gr.dg)+'">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span>'+ksBossLine(gr)+
         (p?'<span>'+fcol('tank','拉怪 · '+ksTankStyle(p)+'型')+'　'+esc(p.n)+'</span>':'')+'</div></div>'+
         '<div class="ksa">'+gr.aff.map(af=>ksAffChip(af,true)).join('')+'</div>'+
         '<div class="ms-ksrow">'+gr.mem.map(m=>ksRoleChip(m.r)).join('')+gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'<span>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要会打断':'')+' · 掉落装等 '+ksIl(ksLootLv(gr.lv,false))+'</span></div>'+
         (a?'<div class="ksq '+(a.ok?'ok':'no')+'">「'+esc(a.line)+'」</div>':'<div class="ms-note">用'+esc(L.n)+'的镇石，你的镇石不变；掉落和秘境分照常算你的。</div>')+
-        '<div class="ms-action">'+act+'</div>');
+        '</div><div class="ms-action">'+act+'</div>');
     }
     return ksDossier(q,x);
   }
@@ -233,8 +233,8 @@
     q.paint=[];ksCss();q.ksWeek=weekKey(Date.now());
     if(q.ksSel?.startsWith('c')&&!ksPicked(q)){ksResetPick(q,'find');q.hint='队伍已换批，请重新选择'}
     if(q.ksSel?.startsWith('a')&&!ksPicked(q)){ksSelect(q,null);q.hint='申请名单已刷新，请重新选择'}
-    const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):'<section class="ms-none ms-kslock">山海秘境 40 级开放<br><small>满级就送一块 2 层镇石</small></section>';
-    q.el.innerHTML='<div class="ms-frame ks-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
+    const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):emptyParty('山海秘境 40 级开放<br><small>满级就送一块 2 层镇石</small>').replace('ms-none','ms-none ms-kslock');
+    q.el.innerHTML='<div class="ms-frame ks-frame ktFrame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
       '<div class="ms-body">'+body+'</div><footer class="ms-foot">'+ksFoot(q)+'</footer>'+ksPrompt(q)+'</div>';
     drawFaces(q);paintIcons(q.el);if(typeof paintFaces==='function')paintFaces(q.el);
     if(q.ksPrompt==='medals')ksMedalPaint(q.el);

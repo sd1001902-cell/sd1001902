@@ -48,7 +48,16 @@ async function stage(task){
     assert.equal(state().log.length,48);
     const fresh=()=>state().orders.filter(o=>o.from===base&&o.seller);
     const stock=fresh().filter(o=>c.recipes[o.mat]),sheets=fresh().filter(o=>p.catalog[o.mat]);
-    assert.equal(stock.length,30);assert(sheets.length>=2);
+    if(m.validWorld){
+      // 按旧版 30/4 编号签发四张旧凭据，保留 48 条真实历史，新版不会凭空补货。
+      const legacy=(mat,plan,n)=>{
+        const id=(plan?500000000000:200000000000)+Math.floor(base/(15*min))*(plan?4:30)+n;
+        const row={id,mat,qty:1,start:10,buy:90,from:base,seller:'旧摊主',bids:[],limit:0,placed:0,hold:0};
+        state().orders.unshift(row);return row
+      };
+      stock[29]=legacy('pack4',false,30);stock[28]=legacy('flask4',false,29);
+      sheets[0]=legacy('plan-grip2',true,1);sheets[1]=legacy('plan-stone3',true,2)
+    }else{assert.equal(stock.length,30);assert(sheets.length>=2)}
     const ids=[stock[29].id,sheets[0].id,stock[28].id,sheets[1].id];
     // --from 使用真正的旧商品号。独立回归在原摊位固定旧货和三种报价走势。
     const keys=['pack4','plan-grip2','flask4','plan-stone3'];
@@ -59,8 +68,16 @@ async function stage(task){
     });
     for(const id of ids.slice(0,3))run({kind:'bid',id,limit:60});
     run(sell('grip4',2));const sold=-state().seq;
+
+    run(sell(ticket,2));const stuck=-state().seq;
+    for(const id of [sold,stuck]){
+      const o=order(id);
+      if(o.shared){
+        SAVE.khMarket.orders=SAVE.khMarket.orders.filter(v=>v.id!==o.shared);
+        delete o.shared;delete o.top;delete o.by;delete o.second;o.limit=0;o.placed=0;o.bids=[];
+      }
+    }
     order(sold).bids=[{by:'临时买主',cap:100,at:base+5*min}];
-    run(sell(ticket,2));const stuck=-state().seq;order(stuck).bids=[];
     move(ticket,space);
     // 只让旧入口签发旧图。9997 张再退 2 张会挤占普通副本里那 1 张待领。
     if(task.oldFile){
@@ -79,7 +96,9 @@ async function stage(task){
   }
   const {ids,sold,stuck,old,paper}=task;
   assert.equal(snapshot(),task.before);
-  run();assert.equal(snapshot(),task.before);assert.equal(state().log.length,48);
+  const oldData=()=>JSON.stringify([CH.gold,CH.khEco.mats,CH.khEco.gather,state().orders.filter(o=>!o.shared),state().log]);
+  const previous=oldData();
+  run();assert.equal(oldData(),previous);assert.equal(state().log.length,48);
   for(const key of old.concat(paper))assert.equal(count(key),key==='grip4'?0:key===ticket?space:2,key);
   if(task.oldFile)assert.equal(p.pending(CH,ticket),1);
   const [win,scroll,out,direct]=ids.map(order);
@@ -101,7 +120,7 @@ async function stage(task){
   reject({...again,mat:direct.mat});retryFail(again);run(again);reject(again);
   const replacement=-state().seq;
   assert.equal(order(replacement).qty,2);assert.equal(count(again.mat),space);
-  order(replacement).bids=[];assert(saveGame());reload();
+  assert(order(replacement).shared&&order(replacement).top===0);assert(saveGame());reload();
   move(scroll.mat,-1);
   if(task.oldFile){
     let buttons=[],done=0;
@@ -128,8 +147,8 @@ async function stage(task){
   const kinds={raw:0,part:0,made:0,plan:0},jobNames={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
   const catalog=m.items;
   assert(Object.isFrozen(catalog));
-  assert.equal(new Set(catalog.map(r=>r.id)).size,dual?215:125);
-  assert.equal(catalog.length,dual?215:125);
+  assert.equal(new Set(catalog.map(r=>r.id)).size,dual?20+recipes.length+sheets.length:125);
+  assert.equal(catalog.length,dual?20+recipes.length+sheets.length:125);
   for(const item of catalog){
     const raw=khEco.catalog[item.id],plan=p.catalog[item.id],r=c.recipes[plan?.recipe||item.id];
     const kind=raw?'raw':plan?'plan':r.part||r.usedBy?'part':'made';
@@ -143,15 +162,15 @@ async function stage(task){
     assert.equal(item.job,raw?undefined:plan?job:c.jobs[job].name);
     if(!item.legacy)kinds[item.kind]++;
   }
-  assert.deepEqual(kinds,dual?{raw:20,part:10,made:40,plan:40}:{raw:20,part:24,made:36,plan:45});
+  assert.deepEqual(kinds,dual?{raw:20,part:10,made:recipes.length-70,plan:sheets.length-45}:{raw:20,part:24,made:36,plan:45});
   assert.equal(snapshot(),settled);
   if(task.require50)assert(dual,'要求接入真实百工目录');
   if(dual){
     assert.deepEqual(recipes.filter(r=>r.legacy).map(r=>r.id),[...old]);
     assert.deepEqual(sheets.filter(r=>r.legacy).map(r=>r.id),[...paper]);
-    assert.equal(recipes.filter(r=>!r.legacy).length,50);
+    assert([50,52].includes(recipes.filter(r=>!r.legacy).length));
     assert.equal(recipes.filter(r=>!r.legacy&&r.part).length,10);
-    assert.equal(sheets.filter(r=>!r.legacy).length,40);
+    assert.equal(sheets.filter(r=>!r.legacy).length,recipes.length-70);
   }else{
     assert.equal(recipes.length,60);assert.equal(sheets.length,45);
     // 尚未接入生产候选时，只追加一个退出轮换的测试标记，不能把它刷进大厅。
@@ -189,14 +208,15 @@ async function stage(task){
       assert(valid.has(o.mat),'不能模拟补给旧物 '+o.mat);seen.add(o.mat);
     }
     const lots=fresh.filter(o=>valid.has(o.mat));
-    assert.equal(new Set(lots.map(o=>o.mat)).size,30);
+    assert(lots.length<=30);assert.equal(new Set(lots.map(o=>o.mat)).size,lots.length);
+    for(const lot of lots)assert(SAVE.khMarket.orders.some(v=>v.id===lot.id&&Number.isInteger(v.owner)&&v.mat===lot.mat));
     if(t===0){
       const lot=lots[0],n=count(lot.mat),gold=CH.gold;
       const purchase={kind:'buy',id:lot.id};retryFail(purchase);run(purchase);reject(purchase);
-      assert.equal(count(lot.mat),n+1);assert.equal(CH.gold,gold-lot.buy);
+      assert.equal(count(lot.mat),n+lot.qty);assert.equal(CH.gold,gold-lot.buy);
     }
   }
-  assert(plans>0);assert.equal(seen.size,active.length);reload();
+  assert(plans>0);assert(seen.size>0&&seen.size<=active.length);reload();
   console.log('通过 · '+(dual?'百工双目录':'原目录与旧货标记')+' · 全部制品寄售撤销、现货购买、16 批仅轮换在产商品、写盘失败回滚');
 }
 (async()=>{

@@ -3,8 +3,10 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const meetOpen=require('./meet-fill.cjs');
 const file=process.argv[2]||'index.html';
+process.env.TZ='UTC';
 function check(){
   const {ok,equal:eq,deepEqual:de}=assert;
+  Date.now=()=>Date.UTC(2026,11,29,21);
   const hero=(ti,lv=40,fac='seal')=>{const c=newChar(fac,FAC[fac].races[0],'warlock','试魂'+ti);c.lv=lv;
     for(const j of botTrees('warlock',ti))for(const t of TREE.warlock[j].t)while(talAdd(c,t.id)){}
     if(talSpent(c,ti)>=5)ok(khMainSet(c,ti));return c};
@@ -149,10 +151,22 @@ function check(){
     // 升英雄保留这一件的绿字
     c.khShards=12;c.khHeroBook={[ITEM.set3_warlock_head.from]:{wins:1}};const roll=p.roll.join();ok(khHeroUp(c,'set3_warlock_head',p.uid));
     eq(c.khGear.eq.head.id,'set3_warlock_head_hero');eq(c.khGear.eq.head.roll.join(),roll);
-    // 寄售行按职业上货：术士看到的都是自己能穿的
-    socWorld();const M=khEco.get('market');eq(M.gearTrade(c).ok,true);ok(c.khGearMarket.offers.length&&c.khGearMarket.offers.every(o=>mine(o.piece.id)));
-    const first=c.khGearMarket.offers[0],n=c.bag.length;eq(M.gearTrade(c,{kind:'buy',uid:first.piece.uid,seq:c.khGearMarket.seq}).ok,true);eq(c.bag.length,n+1);
-    eq(M.gearTrade(c,{kind:'sell',uid:first.piece.uid,price:50,seq:c.khGearMarket.seq}).ok,true);ok(M.validGearSave(SAVE));
+    // 旧摊位按职业上货。共享摊位是居民的实际掉落，术士从在售实物中挑一件能穿的。
+    socWorld();const M=khEco.get('market'),shared=typeof M.gearSnapshot==='function';
+    const book=()=>shared?M.gearSnapshot(c):c.khGearMarket;
+    eq(M.gearTrade(c).ok,true);
+    const offers=book().offers;ok(offers.length);
+    if(!shared)ok(offers.every(o=>mine(o.piece.id)));
+    const first=offers.find(o=>mine(o.piece.id));ok(first,'术士没有可穿的在售装备');
+    const {uid}=first.piece,n=c.bag.length,balance=c.gold;
+    eq(M.gearTrade(c,{kind:'buy',uid,seq:book().seq}).ok,true);
+    eq(c.bag.length,n+1);eq(c.gold,balance-first.price);
+    de(c.khGear.bag.filter(p=>p.uid===uid),[first.piece]);ok(!book().offers.some(o=>o.piece.uid===uid));
+    eq(M.gearTrade(c,{kind:'sell',uid,price:50,seq:book().seq}).ok,true);
+    eq(c.bag.length,n);eq(c.gold,balance-first.price);ok(!c.khGear.bag.some(p=>p.uid===uid));
+    const row=book().orders.find(o=>o.piece.uid===uid);ok(row);de(row.piece,first.piece);eq(row.price,50);
+    if(shared){ok(row.shared);ok(M.validWorld(SAVE))}
+    ok(M.validGearSave(SAVE));
     ok(khGearTrade.list(c).every(x=>!ITEM[x.id].setCls));
   }
   // —— 七、竞技场和战场 ——

@@ -1,6 +1,8 @@
   // 32 格商品小图。品阶边色和工坊页签沿用装备面板的旧金、青玉与铁色。
   const hue=['#c7bba4','#99d491','#83c6ec','#d7a1ef'];
   const art={
+    repairkit:['#9b6336','M3 10H29V26H3Z','M10 10V6H22V10M3 16H29M7 11V25M25 11V25M13 15H19V20H13Z'],
+    repairbot:['#8a9994','M8 5H24L26 12L24 17L28 24L23 28H9L4 24L8 17L6 12Z','M10 10H13M19 10H22M8 16H24M8 18L3 14V10M24 18L29 14V10M12 22H20M16 19V25'],
     case:['#849989','M4 11Q4 6 10 6H22Q28 6 28 11V26Q16 29 4 26Z','M10 6V3H22V6M16 7V27M4 13H28M7 20H13M10 17V23M19 19H25M22 16V22'],
     drum:['#b25b39','M3 10C3 3 29 3 29 10L27 24Q16 31 5 24Z','M3 10C5 17 27 17 29 10M6 13 10 24 16 16 22 24 26 13M5 22Q16 29 27 22M9 9H23'],
     box:['#ba743f','M4 10 16 5 28 10V24L16 29 4 24Z','M4 10 16 15 28 10M4 17 16 22 28 17M16 15V29M9 11V6L16 3 23 6V11M7 15V18M25 15V18'],
@@ -28,7 +30,21 @@
     dish:['#e79959','M3 15Q16 6 29 15Q28 26 16 27Q4 26 3 15Z','M4 15Q16 22 28 15M10 13 15 10 20 14M10 8Q7 5 11 2M18 8Q15 6 18 2'],
     feast:['#d48543','M2 21H30L25 27H7ZM5 17Q5 7 17 8Q24 8 27 19H5Z','M3 22 29 22M15 8V4H19V8M11 12 9 16M21 12 23 16']
   };
+  // 铜耳三足鼎，药叶与药汤在背包小图上也能和宴席的餐罩区分。
+  function herbPot(){
+    return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+
+      '<g stroke="#2b1a0d" stroke-width="1.6" fill="#bf8740"><path d="M7 15 5 8Q1 8 2 13L6 18M25 15 27 8Q31 8 30 13L26 18M9 22 6 29H10L13 24H19L22 29H26L23 22M14 24V30H18V24"/>'+
+      '<path fill="#39776a" d="M7 12Q1 23 11 26Q16 28 21 26Q31 23 25 12Z"/>'+
+      '<path fill="#1e4b45" stroke="none" d="M6 20Q16 27 24 16L26 16Q29 25 17 26Q7 26 6 20"/>'+
+      '<path fill="#d7a751" d="M5 10Q16 7 27 10L26 14Q16 17 6 14Z"/>'+
+      '<path fill="#213e29" stroke="#fff1a1" stroke-width="1.2" d="M6 11Q16 8 26 11Q16 14 6 11Z"/>'+
+      '<path fill="#8ebe59" stroke="#23432d" stroke-width="1.3" d="M16 11Q8 12 8 4Q15 4 16 10Q16 2 24 2Q24 10 16 11Z"/></g>'+
+      '<path stroke="#f4d17b" stroke-width="1.4" fill="none" d="M3 12 4 10M29 12 28 10M8 17Q6 22 11 23M24 17Q26 22 21 23M8 28 9 26M24 28 23 26"/>'+
+      '<path fill="#ffe5a3" stroke="#6d4217" stroke-width=".8" d="M14.5 16H17.5V18.5H20V21.5H17.5V24H14.5V21.5H12V18.5H14.5Z"/>'+
+      '<path fill="none" stroke="#e6f794" stroke-width="1.1" d="M16 11 11 7M16 11 21 5"/></svg>'
+  }
   function icon(r){
+    if(r.key==='pot')return herbPot();
     const [col,body,edge]=art[r.key]||art[r.art];
     return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style="color:'+hue[r.t-1]+'"><path fill="'+col+'" stroke="#372719" stroke-width="2" stroke-linejoin="round" d="'+body+'"/><path d="'+edge+'" fill="none" stroke="#543523" stroke-linejoin="round" stroke-width="2.4"/><path d="'+edge+'" fill="none" stroke="#ffe6aa" stroke-linejoin="round" stroke-width="1.1" transform="translate(0 -.65)"/></svg>'
   }

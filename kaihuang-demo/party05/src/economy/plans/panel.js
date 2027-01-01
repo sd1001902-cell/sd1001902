@@ -47,7 +47,7 @@
       const place=tutor?tutor.area+' · '+tutor.who:'本职业导师';
       let body='';
       if(task){
-        const basic=craft.recipes[task.item],have=d.gather.work?.stock[task.item]||0;
+        const basic=craft.recipes[task.item],have=craft.freeStock(ch,d,task.item);
         body=offer('buy',tutor&&G?.pine?'':item.icon(),'导师售图 · '+item.price+' 金<small>'+place+'　每张限购一次</small>',q.bought?'已购买':'购买一张',!near||!taught||q.bought||ch.gold<item.price)+
           offer('quest',craft.icon(basic),'职业任务 · '+task.name+'<small>交付初级'+basic.name+' '+have+' / '+task.qty+'，奖励本图纸 1 张</small>',q.done?'已完成':'交付成品',!near||!taught||q.done||have<task.qty)
       }else{

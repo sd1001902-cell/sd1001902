@@ -71,7 +71,7 @@ async function suite(){
   assert.match(root.innerHTML,/高级磨刀石图纸/);assert.doesNotMatch(root.innerHTML,/铜矿石/);
   if(modern&&m.items){
     const all=m.items;
-    assert.equal(all.length,215);
+    assert([215,219].includes(all.length));
     assert(khEco.tx(ch,d=>all.every(i=>i.kind==='raw'?khEco.change(d,i.id,1):
       i.kind==='plan'?p.change(d,i.id,1):c.changeStock(d,i.id,1))));
     m.open(()=>{},{sell:true});
@@ -79,7 +79,7 @@ async function suite(){
     assert.equal(visible(),all.length);
     for(const state of ['old','new']){
       tap('act','clear');choose('legacy',state);
-      assert.equal(visible(),state==='old'?105:110);
+      assert.equal(visible(),state==='old'?105:all.length-105);
       for(const group of ['raw','part','made','plan']){
         choose('skill',group);
         assert.equal(visible(),all.filter(i=>i.kind===group&&i.legacy===(state==='old')).length)
@@ -90,7 +90,7 @@ async function suite(){
       choose('job',job);
       assert.equal(visible(),all.filter(i=>i.jobKey===job).length)
     }
-    console.log('通过 · 215 项出售库存，110 常规和 105 旧物、四类商品及所有职业和原料来源')
+    console.log('通过 · '+all.length+' 项出售库存，'+(all.length-105)+' 常规和 105 旧物、四类商品及所有职业和原料来源')
   }
   console.log('通过 · 输入法组词、空格与局部、组合筛选、无结果、重置、直达、只读切页和记录 · '+(modern?'百工':'原目录'))
 }

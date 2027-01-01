@@ -514,8 +514,8 @@ function metaEvents() {
       if(r.pending||!dg&&e.elite)storeDrops=true;
       if(e.landKey||e.courtKey)khEco.get('loot')?.trace(G,e);
       const nm = e.landName||e.courtName||MOB[e.mob].n.split(' · ').pop(); dirty = true;
-      if((e.courtKey||e.landKey)&&(r.items.length||r.khFind))feed(nm+'　金币 +'+r.gold,'#e8c860');
-      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp + (r.bonus?'（含休息 +'+r.bonus+'）':'') : '') + (r.pending?'　待拾取':'　金币 +' + r.gold), '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
+      if(r.gold&&(e.courtKey||e.landKey)&&(r.items.length||r.khFind))feed(nm+'　金币 +'+r.gold,'#e8c860');
+      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp + (r.bonus?'（含休息 +'+r.bonus+'）':'') : '') + (r.pending?'　待拾取':r.gold?'　金币 +' + r.gold:''), '#c8b8f0'); else if (e.boss&&r.gold) feed(nm + '　金币 +' + r.gold, '#e8c860');
       for (const id of r.items) { const up = isUp(CH, id); feed('得到 【' + ITEM[id].n + '】' + (up ? ' ↑ 比身上的好' : ''), QCOL[ITEM[id].q]); khChime('gear',ITEM[id].q) }
       if(r.sold)feed('背包已满，自动出售 +'+r.sold+' 金币','#dcbe84');
       if(r.khFind){
@@ -645,11 +645,25 @@ function frame(now){
   requestAnimationFrame(frame);
   try{khFrame(now)}catch(e){khFault('frame',e)}
 }
+// 市场自行分帧推进。按帧时钟判断间隔，系统时间回拨不会反复触发。
+const khMarketChecks=new WeakMap();
+function khPrepareEconomy(now){
+  if(!CH||SAVE.chars[SAVE.cur]!==CH||!Array.isArray(SAVE.soc?.P)||!SAVE.soc.P.length)return;
+  const last=khMarketChecks.get(SAVE);
+  if(last?.id===CH.id&&now>=last.at&&now-last.at<60000)return;
+  const market=khEco.get('market');
+  if(!market?.prepare||khBadEconomy.has(SAVE)||khLostFocus||khDiskFailed||khWorking||khDraft||khOffering||
+     KH_AUTO_BUSY||KC.leaving||KC.review||KC.checking||KC.applying||KH_FAULT.open)return;
+  khMarketChecks.set(SAVE,{id:CH.id,at:now});
+  const failed=e=>khFault('市场结算',e,1);
+  try{market.prepare()?.catch?.(failed)}catch(e){failed(e)}
+}
 function khFrame(now) {
   if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
   const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
   if(khPilotScene&&(!G||SCREEN==='home'||SCREEN==='transfer'))khPilotRelease();
   if(SCREEN==='home'||SCREEN==='transfer')return;
+  khPrepareEconomy(now);
   // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
   const roll=khRollWindow();khRollHurt(roll,now);
   if(G&&!roll&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
@@ -823,7 +837,13 @@ function boot() {
   if(live()&&G.crownTransfer?.kind&&k!=='escape'&&k!=='b')return;
   if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
-  $('#tgo').onclick = () => { sndInit(); sfx('click'); if(!SAVE.chars[SEL])openCreate();else if(!khHasSex(SAVE.chars[SEL]))khChooseSex(SEL);else{pickChar(SEL);khReturnFromRest()} };
+  $('#tgo').onclick = () => {
+    if(khBadEconomy.has(SAVE)){
+      khPortalOpen();khVaultNotice('本机交易或物品记录异常，已暂停写入。请先导出备份，再导入正常存档。',true);return
+    }
+    sndInit();sfx('click');
+    if(!SAVE.chars[SEL])openCreate();else if(!khHasSex(SAVE.chars[SEL]))khChooseSex(SEL);else{pickChar(SEL);khReturnFromRest()}
+  };
   $('#tdel').onclick = khAskDelete;
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
   $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, khBodyRace(NEW.fac), NEW.cls, nm); ch.sex=NEW.sex; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };

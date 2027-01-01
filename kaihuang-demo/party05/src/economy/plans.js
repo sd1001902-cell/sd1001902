@@ -18,7 +18,7 @@ khEco.add('plans',(()=>{
     if(r.t===1)continue;
     const job=craft.jobs[r.job],id='plan-'+r.id,index=craft.atTier(r.job,r.t,r.legacy).indexOf(r);
     const item={id,legacy:r.legacy,recipe:r.id,job:r.job,tier:r.t,name:craft.grades[r.t-1]+r.name+'图纸',
-      skill:'plan',price:[0,0,100,500,1500][r.t],source:r.legacy?'旧版留存或拍卖行':sources[r.t],
+      skill:'plan',...(!r.legacy?{marketPrice:r.planPrice}:{}),price:[0,0,100,500,1500][r.t],source:r.legacy?'旧版留存或拍卖行':sources[r.t],
       detail:job.name+'熟练度 '+r.need+' · 学习消耗 1 张',icon:()=>scroll(r.t)};
     if(r.t===2)item.quest=Object.freeze({name:names[r.job],item:craft.atTier(r.job,1,r.legacy)[index].id,qty:r.legacy?[4,3,1][index]:[6,3][index]});
     catalog[id]=Object.freeze(item);if(!r.legacy)byTier[r.t].push(id)

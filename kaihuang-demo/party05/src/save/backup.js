@@ -208,8 +208,15 @@ function khStoreMain(raw,allowGuard){
   }
   try{localStorage.setItem(KH_GUARD_KEY,raw)}catch{} // 主档已落盘，副本不足不撤销进度。
 }
+// 中转站可能没收到删除请求。本机只保留最近 32 份已接收密文的摘要，不存码或密钥。
+const KH_RECEIVED=SAVE_KEY+'_received05';
+function khReceived(){
+  const rows=JSON.parse(localStorage.getItem(KH_RECEIVED)||'[]');
+  if(!Array.isArray(rows))throw Error('换机接收记录异常，请改用本地备份文件');
+  return rows;
+}
 // 同步校验原始结构，异步写备份后再校对本机主档、云绑定和内存快照。
-function khInstallSave(save,cloudMeta=null,automatic=false){
+function khInstallSave(save,cloudMeta=null,automatic=false,receipt=null){
   const next=khCheckImport(JSON.parse(JSON.stringify(save)),true);
   if(khOtherSave())throw Error('另一页有新进度，请刷新后再导入');
   const old=khReadDisk(),bound=localStorage.getItem(KC_META),start=khSerialize(SAVE);
@@ -226,7 +233,10 @@ function khInstallSave(save,cloudMeta=null,automatic=false){
   function commit(){
     if(khOtherSave()||old!==khDiskRaw||start!==khSerialize(SAVE)||localStorage.getItem(KC_META)!==bound||
       automatic&&(kcScene()||document.hidden||khWorking||KC.review||KH_AUTO_BUSY||khDraft||khOffering))throw Error('进度刚刚有变化，请重新核对');
+    const received=receipt&&khReceived();
+    if(received&&received.includes(receipt))throw Error('本机已取回这份存档，请在原设备重新生成换机码');
     try{
+      if(received)write(KH_RECEIVED,JSON.stringify([receipt,...received.slice(0,31)]));
       if(backup&&!khUseArchive()){
         write(KH_PRIOR,backup);
         if(!automatic)write(KC_MANUAL,backup);
@@ -248,10 +258,16 @@ function khInstallSave(save,cloudMeta=null,automatic=false){
   return (async()=>{
     await khMigrateArchives();
     // 先追加，避免在导入失败时挤掉上一个恢复点。手动替换和自动接档分别保留。
-    const prefix=automatic?'auto:':'manual:',k=prefix+Date.now()+':'+Math.random().toString(36).slice(2);
+    const prefix=automatic?'auto:':'manual:',k=prefix+'r'+next.khRev+':'+Date.now()+':'+Math.random().toString(36).slice(2);
+    // 只轮换操作开始时已存在的备份。以本机递增的安装版本排序，保留真实时间供玩家核对。
+    const previous=await khArchiveList(prefix);
+    const version=r=>Number(/^[a-z]+:r(\d+):/.exec(r.k)?.[1]||0);
+    previous.sort((a,b)=>version(b)-version(a)||b.t-a.t);
     await khArchivePut(k,backup,true);
-    const result=commit();
-    khArchiveList(prefix).then(rows=>Promise.all(rows.slice(2).map(r=>khArchiveRemove(r.k)))).catch(()=>{});
+    let result;
+    try{result=commit()}
+    catch(e){await khArchiveRemove(k).catch(()=>{});throw e}
+    Promise.all(previous.slice(1).map(r=>khArchiveRemove(r.k))).catch(()=>{});
     return result;
   })();
 }

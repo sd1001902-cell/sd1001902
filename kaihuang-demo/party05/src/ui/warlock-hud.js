@@ -134,6 +134,21 @@ function khWlKey(c,G,P,id,x,y,r,t,ready,ink){
     return
   }
   const k=id==='wl_zheng'?'zheng':id==='wl_bifang'?'bi':'';
+  if(k||id==='wl_pounce'){
+    const a=khReady(G,id,P);
+    if(a?.data?.wlEcho||a?.data?.wlRush){
+      // 变招借用原键，仍占公共冷却。外圈显示触发倒计时，副兽在场秒数移到左侧。
+      if(P.gcd>0){
+        c.save();c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-PI/2,-PI/2+TAU*Math.min(1,P.gcd/GCD));c.closePath();
+        c.fillStyle='rgba(0,0,0,.34)';c.fill();c.restore()
+      }
+      const hint=k==='zheng'?'单体':k==='bi'?'群攻':'追击',left=a.until-G.t;
+      WL_TOP.push([hint+' '+Math.ceil(left),x,y-r+1,a.info.color,ink,left<=2,true]);
+      const b=k&&khWlHas(P,k);
+      if(b?.left>0)WL_TOP.push([String(Math.ceil(b.left)),x-r*.96,y-r*.27,col,ink,b.left<=4]);
+      return
+    }
+  }
   if(k){
     const b=khWlHas(P,k);if(!(b?.left>0))return;
     const late=b.left<=4;

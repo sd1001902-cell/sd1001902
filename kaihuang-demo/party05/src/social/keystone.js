@@ -406,7 +406,7 @@ function ksTeamApply(G, team) {
 }
 
 /* ================= 打完以后：带人、人情、故交、公会、频道 =================
-   带「秘境分明显比自己低」的人通关算一次带人：被带的人送点金币或者记一个人情（下次组人他先来申请），故交录里记一笔，过一会儿在频道里提起；
+   带「秘境分明显比自己低」的人通关算一次带人：被带的人记一个人情（下次组人他先来申请），故交录里记一笔，过一会儿在频道里提起；
    带的是公会成员就涨公会活跃，公会频道里报一声。带人五十次拿到称号「镇石领路人」。 */
 function ksCarryOf(W, ids, ps, t) {
   const out = [];
@@ -426,8 +426,7 @@ function ksSocialAfter(ch, G, out, rnd = SOC.rnd) {
     ch.ksCarry = Math.min(1e6, (ch.ksCarry | 0) + 1); res.n = ch.ksCarry; if (ch.ksCarry === KS_GUIDE_N) res.title = KS_GUIDE;
     carried.forEach((p, k) => {
       res.carry.push(p.n);
-      if (rnd() < .5) { const gd = 20 + 4 * K.lv; ch.gold = (ch.gold || 0) + gd; res.gold += gd }
-      else { S.fav[p.i] = wk; res.fav.push(p.n) }
+      S.fav[p.i] = wk; res.fav.push(p.n);
       if (p.f === ch.fac) khRelChange(ch, p, [3, 2, 4], 'carry', '你带我打通了 ' + K.lv + ' 层' + dgN + (out.inTime ? '，还在时限内。' : '。'), t);
       q(p, KS_T.thanks, o, 40 + k * 20 + rnd() * 90);
     });

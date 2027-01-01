@@ -7,6 +7,7 @@
    挂进旧流程的地方（每处单独一行）：60_ui.js buildCity → socialCity()；60_ui.js showRoll → socialLoot(rolls, boss)；
    70_main.js enterDungeon → socialParty(G)；70_main.js onDown → chatDown(p)；70_main.js frame → drawChatHud(CX, G)；32_city.js paintCity → cityFolk(c, fac, t)。
    样式、页面元素都是这里用代码加进去的，没动 index.tpl.html。 */
+/* @include social/panels/hall.js */
 const SOCU = { css: false, tab: 'w', gv: '', emb: { e: 0, c: 0 }, face: {}, card: -9, hud: null, arOpen: false, folk: null, folkHit: [], lineC: {}, saveT: 0, warm: {} };
 const EMB_COL = ['#a23a2c', '#3f6a5b', '#2a4470', '#8f6c47', '#4a3a6a', '#2e2a26'];
 const EMB_N = ['日', '月', '星', '山', '水', '火', '云', '剑', '弓', '羽', '角', '树'];
@@ -76,6 +77,7 @@ function socCss() {
 #soc-card .gd{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfc6b2;margin-top:4px}
 #soc-card .x{position:absolute;right:2px;top:0;width:32px;height:30px;font:300 22px/1 var(--serif);color:#a89f8c}
 `;
+  st.textContent += khSocHall.style;
   document.head.appendChild(st);
 }
 /* —— 小图标：聊天气泡、公会旗（照 drawUiIcon 的线条画法） —— */
@@ -130,13 +132,13 @@ const khLookOf=(p,lv)=>p.c+'|'+p.r+'|'+p.f+'|b'+lv+':'+esc(p.n);      // 别的�
 const socFaceCv = (s, lv, w) => '<canvas data-sf="' + s + '|' + (lv || 1) + '" width="' + w * 2 + '" height="' + w * 2 + '" style="width:' + w + 'px;height:' + w + 'px"></canvas>';
 /* ================= 一条消息怎么显示 ================= */
 function socWho(m) { const W = SAVE.soc; if (m.s === -1) return { n: CH ? CH.name : '你', lv: CH ? CH.lv : 1 }; if (m.s === -2) return { n: '系统', lv: 0 }; const p = W.P[m.s]; return p ? { n: p.n, lv: socLv(W, p, m.t), p } : { n: '？', lv: 1 } }
-function socTxt(x) {
+function socTxt(x,rich=false) {
   // 只在原文中着色，不能把名字替入 HTML 标记或已转义的字符。
   const own=CH?.name, text=t=>own?t.split(own).map(esc).join('<span class="at">'+esc(own)+'</span>'):esc(t);
   return String(x).split(/(【[^】]+】)/g).map(t=>{
     if(t.startsWith('【')&&t.endsWith('】')){
       const it=Object.values(ITEM).find(i=>i.n===t.slice(1,-1));
-      if(it)return '<span class="sit q'+it.q+'">'+text(t)+'</span>';
+      if(it)return '<span class="sit q'+it.q+'">'+(rich?cvs('data-it="'+esc(it.id)+'"',18):'')+text(t)+'</span>';
     }
     return text(t);
   }).join('');
@@ -144,7 +146,7 @@ function socTxt(x) {
 function socClock(t) { const d = new Date(t), n = new Date(socNow()), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); return socDayN(t) === socDayN(+n) ? hm : socDayN(t) === socDayN(+n) - 1 ? '昨天 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() }
 function socRow(m, gk) {
   const w = socWho(m), sys = m.s === -2, g = gk && m.s >= 0 && CH && CH.guild;
-  return '<div class="sm' + (m.s === -1 ? ' me' : sys ? ' sys' : '') + (g ? ' gm' : '') + '"' + (m.s >= 0 ? ' data-who="' + m.s + '"' : '') + '>' + socFaceCv(sys && gk ? -3 : m.s, w.lv, 20) + '<div class="tx">' + (sys ? '' : '<b>' + esc(w.n) + '</b><em>' + w.lv + '</em>') + socTxt(m.x) + '</div><span class="tm">' + socClock(m.t) + '</span></div>';
+  return '<div class="sm' + (m.s === -1 ? ' me' : sys ? ' sys' : '') + (g ? ' gm' : '') + '"' + (m.s >= 0 ? ' data-who="' + m.s + '"' : '') + '>' + socFaceCv(sys && gk ? -3 : m.s, w.lv, 28) + '<div class="tx">' + (sys ? '' : '<b>' + esc(w.n) + '</b><em>' + w.lv + '</em>') + socTxt(m.x,true) + '</div><span class="tm">' + socClock(m.t) + '</span></div>';
 }
 function socLastLine(m, gk) { const w = socWho(m); return '<div class="ln' + (gk ? ' g' : '') + (m.s === -2 ? ' s' : '') + '">' + (gk ? '[会] ' : '') + (m.s === -2 ? '' : '<b>' + esc(w.n) + '</b>：') + socTxt(m.x) + '</div>' }
 /* 最新两条（世界 + 公会，按时间） */
@@ -179,7 +181,7 @@ function socEnsure(){
 }
 /* ================= 聊天页 ================= */
 function socScr() {
-  let e = $('#s-soc'); if (e) return e; e = document.createElement('div'); e.className = 'scr'; e.id = 's-soc'; e.innerHTML = '<div class="pop wide"><div id="stabs"></div><button id="sx">×</button><div id="sbody"></div></div>'; $('#ui').appendChild(e);
+  let e = $('#s-soc'); if (e) return e; e = document.createElement('div'); e.className = 'scr'; e.id = 's-soc'; e.innerHTML = '<div class="pop wide"><div id="stabs"></div><button id="sx" aria-label="关闭频道">×</button><div id="sbody"></div></div>'; $('#ui').appendChild(e);
   $('#sx').onclick = () => { sfx('click'); closeSoc() }; return e;
 }
 let SOC_BACK = '';
@@ -196,12 +198,12 @@ function buildSoc() {
   for (const b of $$('#stabs .tab')) b.onclick = () => { sfx('click'); SOCU.pendingMember=null; SOCU.tab = b.dataset.k; SOCU.gv = ''; buildSoc() };
   if(!G){
     const b=document.createElement('button');
-    b.className='tab'+(khRelUnread()?' dot':'');b.id='kh-knows';b.textContent='好友';
+    b.className='tab'+(khRelUnread()?' dot':'');b.id='kh-knows';b.innerHTML=khMenuArt.icon('char')+'好友';
     b.onclick=()=>{sfx('click');khBondsOpen(null,'',()=>{uiShow('soc');buildSoc()})};
     $('#stabs').insertBefore(b,$('#stabs .on2'));
   }
   const B = $('#sbody'); let h = '';
-  if (SOCU.tab === 'w') h = '<div class="slog" id="slog"></div>' + socLfgHtml() + socQuickHtml('w') + socInHtml();
+  if (SOCU.tab === 'w') h = khSocHall.log(false) + socLfgHtml() + socQuickHtml('w') + socInHtml();
   else if (!g) h = socNewHtml();
   else if (SOCU.gv === 'app') h = socAppHtml();
   else if (SOCU.gv === 'auto') h=khAutoHtml(W,g);
@@ -233,7 +235,7 @@ function socLogFill(all, send=false) {
   const fresh=log.slice(prev.length-removed);
   if(fresh.length){
     const tmp=document.createElement('div');
-    tmp.innerHTML=fresh.map(m=>socRow(m,gk)).join('');paintFaces(tmp);
+    tmp.innerHTML=fresh.map(m=>socRow(m,gk)).join('');paintFaces(tmp);if(tmp.querySelector?.('canvas[data-it]'))paintIcons(tmp);
     for(const row of tmp.querySelectorAll('.sm[data-who]'))row.onclick=()=>{sfx('click');socCard(+row.dataset.who)};
     while(tmp.firstChild)L.appendChild(tmp.firstChild);
   }
@@ -246,9 +248,9 @@ function socQuickHtml(chn) {
   const dg = DUNGEON[socDgPick()].n, it = socBragItem(), g = CH.guild;
   const a = chn === 'g' ? ['大家好', '开' + dg + ' 来人', '谢谢大家', '有人一起吗', socBye(socHour(socNow())), '哈哈哈'] : ['大家好', dg + '来人', '谢谢', '哈哈哈', '有人一起练级吗', g ? '【' + g.n + '】招人' : '求个公会'];
   if (it) a.splice(chn === 'g' ? 3 : 4, 0, '晒一下【' + ITEM[it].n + '】');
-  return '<div class="sq">' + a.map(x => '<button data-q="' + esc(x) + '">' + socTxt(x) + '</button>').join('') + '</div>';
+  return '<div class="sq">' + a.map((x,i) => '<button data-q="' + esc(x) + '">' + (i===1?khMenuArt.icon('skill'):x.startsWith('晒一下')?khMenuArt.icon('gear'):x==='求个公会'||x.endsWith('】招人')?khMenuArt.icon('mine'):'') + socTxt(x) + '</button>').join('') + '</div>';
 }
-const socInHtml = () => '<div class="sin"><input id="sin" aria-label="聊天消息" enterkeyhint="send" maxlength="60" placeholder="说点什么，点头像可 @ 对方" autocomplete="off"><button type="button" class="btn" id="ssend">发送</button></div>';
+const socInHtml = () => '<div class="sin"><input id="sin" aria-label="聊天消息" enterkeyhint="send" maxlength="60" placeholder="说点什么，点头像可 @ 对方" autocomplete="off"><button type="button" class="btn ktRed" id="ssend">发送</button></div>';
 const socLfgHtml=()=>'<div id="soc-ready" class="slfg"></div>';
 function socRefreshParty(){
   const bar=$('#soc-ready');if(!bar)return;
@@ -344,12 +346,12 @@ function socWire(B) {
 /* —— 公会：还没有 → 建一个（起名、选会徽图案和底色） —— */
 const GUILD_NAMES = ['扶摇会', '长风', '星火', '不夜城', '山海客栈', '同舟', '烛照', '归墟', '青萍', '鸣镝'];
 function socNewHtml() {
-  const E = SOCU.emb;
-  return '<div class="gnew"><div class="gpre"><canvas id="gpv" data-emb="' + E.e + '|' + E.c + '|1" width="220" height="220" style="width:110px;height:110px"></canvas><b id="gpn"></b></div><div class="gr">' +
-    '<div class="rws"><span class="dim">名字</span><input id="gname" maxlength="8" autocomplete="off" value="' + GUILD_NAMES[(CH.name.length + CH.lv) % GUILD_NAMES.length] + '"></div>' +
-    '<div class="gembs">' + EMB_N.map((n, i) => '<button data-e="' + i + '"' + (i === E.e ? ' class="on"' : '') + '><canvas data-emb="' + i + '|' + E.c + '|1" width="76" height="76" style="width:38px;height:38px"></canvas></button>').join('') + '</div>' +
-    '<div class="gcols">' + EMB_COL.map((c, i) => '<button data-c="' + i + '"' + (i === E.c ? ' class="on"' : '') + ' style="background:' + c + '"></button>').join('') + '</div>' +
-    '<div class="rws"><button class="big" id="gmk">建公会</button><span class="dim" style="font-size:11.5px">建了以后每天有人来申请</span></div></div></div>';
+  const E = SOCU.emb, name=GUILD_NAMES[(CH.name.length+CH.lv)%GUILD_NAMES.length];
+  return '<div class="gnew">'+khSocHall.scene('hall')+'<div class="gpre"><canvas id="gpv" data-emb="' + E.e + '|' + E.c + '|1" width="220" height="220" style="width:110px;height:110px"></canvas><b id="gpn">' + name + '</b></div><div class="gr">' +
+    '<div class="rws"><label for="gname">公会名</label><input id="gname" maxlength="8" autocomplete="off" value="' + name + '"></div>' +
+    '<div class="gembs">' + EMB_N.map((n, i) => '<button aria-label="会徽 · '+esc(n)+'" data-e="' + i + '"' + (i === E.e ? ' class="on"' : '') + '><canvas data-emb="' + i + '|' + E.c + '|1" width="76" height="76" style="width:38px;height:38px"></canvas></button>').join('') + '</div>' +
+    '<div class="gcols">' + EMB_COL.map((c, i) => '<button aria-label="会徽底色 · '+['赤','青','蓝','棕','紫','墨'][i]+'" data-c="' + i + '"' + (i === E.c ? ' class="on"' : '') + ' style="background:' + c + '"></button>').join('') + '</div>' +
+    '<div class="rws"><button class="big ktRed" id="gmk">建公会</button><span class="dim" style="font-size:12px">建会后，每天都有人来申请</span></div></div></div>';
 }
 function socNewPaint() { const E = SOCU.emb; for (const b of $$('.gembs button')) { b.classList.toggle('on', +b.dataset.e === E.e); const cv = b.querySelector('canvas'); cv.dataset.emb = b.dataset.e + '|' + E.c + '|1' } for (const b of $$('.gcols button')) b.classList.toggle('on', +b.dataset.c === E.c); $('#gpv').dataset.emb = E.e + '|' + E.c + '|1'; paintEmbs($('#sbody')); const n = $('#gname'); if (n) $('#gpn').textContent = n.value.trim() }
 /* —— 公会：会徽、成员、公会频道 —— */
@@ -358,28 +360,38 @@ function socGuildHtml() {
   const W = SAVE.soc, g = CH.guild, now = socNow(), lv = guildLv(g), nx = GUILD_LV[lv] || 0, pv = GUILD_LV[lv - 1] || 0, app = g.app && g.app.d === socDayN(now) ? g.app.list.length : 0;
   const mem = guildMem(W, g).map(p => { const st = socStatus(W, p, now); return { p, lv: socLv(W, p, now), st, on: st[1], t: socLast(W, p, now) } }).sort((a, b) => b.on - a.on || b.t - a.t || b.lv - a.lv);
   const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + '</b>' + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '<em>' + (s >= 0 && typeof botSpecN === 'function' ? botSpecN(cls, nm) + '·' : '') + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
-  return '<div class="ghead"><canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + '/' + guildLimit(g) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
+  return '<div class="ghead">'+khSocHall.scene('hall')+'<canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + '/' + guildLimit(g) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
     khAutoButton(g)+'<button class="btn' + (app ? ' dot' : '') + '" id="gapp">' + socFaceCv(app ? g.app.list[0].i : -2, 1, 18) + ' 申请 ' + app + '</button></div>' +
     '<div class="gmain"><div class="gmem">' + row(-1, CH.name + '（会长）', CH.cls, CH.race, CH.lv, '在线', 1, 1) + mem.map(m => row(m.p.i, m.p.n, m.p.c, m.p.r, m.lv, m.st[0], m.on, 0)).join('') + '</div>' +
-    '<div class="gchat"><div class="slog" id="slog"></div>' + socLfgHtml() + socQuickHtml('g') + socInHtml() + '</div></div>';
+    '<div class="gchat">'+khSocHall.log(true) + socLfgHtml() + socQuickHtml('g') + socInHtml() + '</div></div>';
 }
 /* —— 今天来申请的人：一人一张资料卡，同意或拒绝 —— */
 function socAppHtml() {
   const W = SAVE.soc, g = CH.guild, now = socNow(), list = g.app && g.app.d === socDayN(now) ? g.app.list : [];
-  if(guildFull(g))return '<div class="rws"><button class="btn sm" id="gback">返回</button><span class="dim">公会已满 · 当前 '+(g.mem.length+1)+'/'+guildLimit(g)+' 人，空出位置后再收人</span></div>';
-  return '<div class="rws" style="flex:0 0 auto"><button class="btn sm" id="gback">返回</button><span class="dim">今天来申请的人（每天按日期推荐几个，明天还有）</span></div><div class="gapps">' +
-    (list.length ? list.map(a => { const p = W.P[a.i], lv = socLv(W, p, now); return '<div class="gapp"><canvas data-look="' + p.c + '|' + p.r + '|' + p.f + '|b' + lv + ':' + esc(p.n) + '" data-bust="1" data-glow="1" width="196" height="180" style="width:98px;height:90px"></canvas><b>' + esc(p.n) + '</b><span class="cl">' + lv + ' 级 ' + RACE[p.r].n + clsN(p.c, p.f) + (typeof botSpecN === 'function' ? '·' + botSpecN(p.c, p.n) : '') + '</span><span class="il">装等 ' + socIl(p, lv) + '　<span style="color:' + SOC_REP_COL[socRep(p)] + '">' + socRep(p) + '</span></span><p>「' + esc(a.m) + '」</p><div class="row2"><button class="btn" data-rej="' + a.i + '">拒绝</button><button class="btn ok" data-acc="' + a.i + '">同意</button></div></div>' }).join('') : '<div class="dim" style="margin:auto">今天的申请都处理完了，明天还有人来</div>') + '</div>';
+  const full=guildFull(g),back='<div class="sc-return"><button class="btn ktPlank" id="gback">‹ 返回</button>入会申请'+(!full&&list.length?' · 今日 '+list.length+' 人':'')+'</div>';
+  if(full||!list.length)return back+khSocHall.empty(g,full);
+  return back+'<div class="gapps">'+list.map(a=>{
+    const p=W.P[a.i],lv=socLv(W,p,now),rep=socRep(p);
+    const backdrop=lv>=LV_CAP?'stone':lv>=20?'camp':'arch';
+    return '<div class="gapp">'+khSocHall.scene(backdrop)+cvs('data-look="'+khLookOf(p,lv)+'" data-glow="1"',140,146)+
+      '<div class="sc-app-desc scroll"><b>'+esc(p.n)+'</b><span class="cl">'+lv+' 级 '+RACE[p.r].n+clsN(p.c,p.f)+
+      (typeof botSpecN==='function'?'·'+botSpecN(p.c,p.n):'')+'</span>'+
+      '<span class="il">装等 '+khGuildDisplay(p,lv).il+'　<span style="color:'+SOC_REP_COL[rep]+'">'+rep+'</span></span>'+
+      '<p>「'+esc(a.m)+'」</p></div><div class="row2"><button class="btn ktPlank" data-rej="'+a.i+'">拒绝</button>'+
+      '<button class="btn ok ktRed" data-acc="'+a.i+'">同意</button></div></div>'
+  }).join('')+'</div>';
 }
 /* ================= 资料卡：点频道里的名字、成员、主城里走动的人 ================= */
 function socCard(i) {
-  socCss(); const W = socWorld(), p = W && W.P[i]; if (!p) return; const now = socNow(), lv = socLv(W, p, now), st = socStatus(W, p, now), gd = socGuildOf(p), P = SOC_PERS[p.p];
+  socCss(); const W = socWorld(), p = W && W.P[i]; if (!p) return; const now = socNow(), lv = socLv(W, p, now), st = socStatus(W, p, now), gd = socGuildOf(p), P = SOC_PERS[p.p], outfit=khGuildDisplay(p,lv);
   let e = $('#soc-card'); if (!e) { e = document.createElement('div'); e.id = 'soc-card'; $('#ui').appendChild(e); e.addEventListener('click', ev => { if (ev.target === e || ev.target.classList.contains('x')) { sfx('click'); e.classList.remove('on') } }) }
-  e.innerHTML = '<div class="pc"><button class="x">×</button><canvas data-look="' + p.c + '|' + p.r + '|' + p.f + '|b' + lv + ':' + esc(p.n) + '" data-glow="1" width="220" height="320" style="width:110px;height:160px"></canvas><div>' +
+  e.innerHTML = '<div class="pc ktFrame"><button class="x" aria-label="关闭资料">×</button>'+
+    '<figure class="sc-hero plPic pl-'+KhPlate.side(gd?.me?'hall':'arch')+'">'+cvs('data-look="'+khLookOf(p,lv)+'" data-glow="1"',154,184)+'</figure><div class="sc-info">' +
     '<h3>' + esc(p.n) + '</h3><div class="fc" style="color:' + FAC[p.f].col2 + '">' + FAC[p.f].n + '</div>' +
-    '<div class="rws"><span class="rw">' + cvs('data-ui="char"', 18) + RACE[p.r].n + clsN(p.c, p.f) + (typeof botSpecN === 'function' ? '（' + botSpecN(p.c, p.n) + '系）' : '') + '</span><span class="rw">' + cvs('data-ui="xp"', 18) + lv + ' 级</span><span class="rw">' + cvs('data-ui="il"', 18) + '装等 ' + socIl(p, lv) + '</span></div>' +
+    '<div class="rws"><span class="rw">' + cvs('data-ui="char"', 18) + RACE[p.r].n + clsN(p.c, p.f) + (typeof botSpecN === 'function' ? '（' + botSpecN(p.c, p.n) + '系）' : '') + '</span><span class="rw">' + cvs('data-ui="xp"', 18) + lv + ' 级</span><span class="rw">' + cvs('data-ui="il"', 18) + '装等 ' + outfit.il + '</span></div>' +
     '<div class="gd">' + (gd && gd.me ? cvs('data-emb="' + CH.guild.e + '|' + CH.guild.c + '|' + guildLv(CH.guild) + '"', 22) : '<canvas data-soc="guild" data-col="#a89f8c" width="40" height="40" style="width:20px;height:20px"></canvas>') + (gd ? '【' + esc(gd.n) + '】' + (gd.me ? '<span class="ok">你的公会</span>' : '') : '<span class="dim">没有公会</span>') + '</div>' +
     '<div class="gd"><span class="'+(st[1]?'ok':'dim')+'">● '+(st[1]?'在线':'上次上线 '+st[0])+'</span></div></div></div>';
-  paintIcons(e);paintEmbs(e);paintSocIcons(e);e.classList.add('on');khGuildCard(e,p,lv);
+  paintIcons(e);paintEmbs(e);paintSocIcons(e);e.classList.add('on');khGuildCard(e,p,lv,outfit);
   khInviteCard(e,p);socMention(e,p);
   if(!G&&p.f===CH.fac&&p.n!==CH.name){
     const host=e.querySelector('.pc').lastElementChild,actions=document.createElement('div');
@@ -395,6 +407,7 @@ function socCard(i) {
         {t:'确认离会',fn:()=>{if(CH===ch&&g===ch.guild&&khGuildDismiss(g,p))toast(p.n+' 已离会');refresh()}},{t:'取消',fn:refresh}],'plEven');
     });
   }
+  khSocHall.card(e);
 }
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
 function socSaveQuiet() { if(typeof khWriteDisk==='function')return khWriteDisk() }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，休息经验就没了）

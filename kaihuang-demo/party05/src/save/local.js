@@ -53,6 +53,8 @@ function khDressRestore(old){
 // 保护副本仅覆盖同一设备同一站点，供已打开的旧版页面误写主键时恢复。无配额时仍可用普通存档。
 const KH_GUARD_KEY=SAVE_KEY+'_guard23';
 let khDiskRaw=null,khLostFocus=false;
+// 只隔离未通过核对的这个本地对象，允许导出并用正常的备份替换。
+const khBadEconomy=new WeakSet();
 function khReadDisk(){
   const raw=localStorage.getItem(SAVE_KEY)||null,copy=localStorage.getItem(KH_GUARD_KEY)||null;
   if(!copy||raw===copy)return raw;
@@ -94,7 +96,7 @@ function khRetryAfterMigration(){
   }).catch(()=>{}).finally(()=>{khDiskRetry=null});
 }
 function khWriteDisk(retry=false){
-  if(khOtherSave())return false;
+  if(khBadEconomy.has(SAVE)||khOtherSave())return false;
   const rev=SAVE.khRev,dresses=SAVE.khDresses;
   SAVE.khRev=(Number.isSafeInteger(rev)?rev:0)+1;
   let raw;
@@ -114,8 +116,8 @@ function khWriteDisk(retry=false){
     khDiskStatus(true);
     if(!retry){
       khRetryAfterMigration();
-      // 存储不足也要保留云端通路。实际同步在当前事务完成后读取内存。
-      try{if(first)kcUrgent();kcWritten()}catch{}
+      // 删掉最后一人后写失败，外层还要把角色放回。不能把临时空栏当成已删除并停用同步。
+      if(SAVE.chars.length)try{if(first)kcUrgent();kcWritten()}catch{}
     }
     return false;
   }
@@ -216,27 +218,62 @@ function loadGame() {
   }
   khFixClassLabels(SAVE);
   SAVE.khWardrobe=1;SAVE.khOldSupply=1;
-  CH=SAVE.chars[SAVE.cur]||null;
+  // 本机允许空角色栏。只核对带经济记录的存档，保留原先的旧版读档迁移。
+  if(SAVE.khDeleted!==undefined||SAVE.khMarket!==undefined||SAVE.khAid!==undefined||SAVE.soc?.P?.some?.(p=>p?.khWear!==undefined)||
+    SAVE.chars.some(c=>c.khEco!==undefined||c.khGearMarket!==undefined||c.khKillCarry!==undefined)){
+    try{
+      const ids=new Set();
+      for(const ch of SAVE.chars){
+        if(!ch.id||ids.has(ch.id))throw Error('角色编号异常');
+        ids.add(ch.id);
+        khCheckEconomyChar(ch);
+      }
+      khCheckEconomyWorld(SAVE);
+    }catch{khBadEconomy.add(SAVE)}
+  }
+  CH=khBadEconomy.has(SAVE)?null:SAVE.chars[SAVE.cur]||null;
   return SAVE
 }
 /* 1.0.2 以前的坦克：点了副系的断岳、狂暴、普照、审判，挑衅被顶掉了。读档时放回来一次（13_talents.js 的 tankTaunt：放进坦克用不上的格子，没有这种格子就不动；记 tkFix，以后不再管） */
 function tkFix(c) { if (c.tkFix) return; tankTaunt(c); c.tkFix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof khCollectSync==='function')khCollectSync(CH); return CH }
 function addChar(ch) {
-  if(khFreeCharSlots(SAVE.chars)<=0)return false;
+  if(khBadEconomy.has(SAVE)||!ch?.id||SAVE.chars.some(c=>c.id===ch.id)||
+     SAVE.khDeleted?.some(r=>r.k.startsWith('deleted:'+ch.id+':'))||khFreeCharSlots(SAVE.chars)<=0)return false;
+  const prior=CH,cur=SAVE.cur;
   eachSkillBar(ch,lvLearn);
   if(typeof khCollectSync==='function')khCollectSync(ch,true);
-  SAVE.chars.push(ch);pickChar(SAVE.chars.length-1);saveGame();return true
+  SAVE.chars.push(ch);pickChar(SAVE.chars.length-1);
+  if(saveGame())return true;
+  SAVE.chars.pop();SAVE.cur=cur;CH=prior;
+  if(khDiskFailed)khDiskStatus(true);
+  return false
 }
-function delChar(i){
-  if(!SAVE.chars[i])return false;
-  const priorStable=SAVE.khStable,dresses=SAVE.khDresses;
+function khCanDeleteChar(ch){
+  if(!ch||khBadEconomy.has(SAVE))return false;
+  // 老档首次结算前，角色本人仍可能有寄售、竞价担保和装备托管。
+  if(ch.khGearMarket?.orders?.length||ch.khEco?.market?.orders?.some(o=>!o.seller||o.hold))return false;
+  const market=khEco.get('market');
+  return market?.canDelete?market.canDelete(ch)===true:SAVE.khMarket===undefined
+}
+// 本机归档与同一次删除后写入的存档配对。角色内容仍然只留在本机七日备份里。
+function khSetDeleted(save,rows){
+  if(rows?.length)save.khDeleted=rows;else delete save.khDeleted
+}
+function delChar(i,archive){
+  if(!khCanDeleteChar(SAVE.chars[i]))return false;
+  const priorStable=SAVE.khStable,dresses=SAVE.khDresses,priorDeleted=SAVE.khDeleted;
+  const kept=archive&&[...(priorDeleted||[]).filter(r=>!khArchiveExpired(r)),archive];
   khDressSync();
   khRetireMounts(SAVE,SAVE.chars[i]);
   const before=SAVE.cur,prior=CH,[ch]=SAVE.chars.splice(i,1);
   SAVE.cur=-1;CH=null;
+  if(archive)khSetDeleted(SAVE,kept);
   if(saveGame())return true;
+  khSetDeleted(SAVE,priorDeleted);
   khDressRestore(dresses);
   if(priorStable===undefined)delete SAVE.khStable;else SAVE.khStable=priorStable;
-  SAVE.chars.splice(i,0,ch);SAVE.cur=before;CH=prior;return false;
+  SAVE.chars.splice(i,0,ch);SAVE.cur=before;CH=prior;
+  if(khDiskFailed)khDiskStatus(true);
+  return false;
 }

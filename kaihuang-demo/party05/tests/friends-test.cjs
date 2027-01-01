@@ -68,7 +68,10 @@ run(function actions(){
   }
   check.equal(khRelPerson(ch,p).close,close+1);
   const v=khLetterSend(ch,p,'谢谢带我','share'),before=ch.gold;v.gift=10;
-  act(v,'take');act(v,'take');check.equal(ch.gold,before+10);
+  check.equal(khLetterActions(v).map(a=>a.key).join(','),'pass');
+  act(v,'take');act(v,'take');check.equal(ch.gold,before);check.equal(v.state,undefined);
+  act(v,'pass');act(v,'pass');act(v,'take');check.equal(ch.gold,before);
+  check.equal(v.state,'reply');check.equal(v.x,'谢谢带我');check.equal(v.gift,10);
   const l=khLetterSend(ch,p,'明天去','invite','ruins',now-2*KH_MAIL_DAY);
   khLetterExpire(mail,now);check.equal(l.state,'expired');check.equal(khLetterActions(l).length,0);
   let plan=null;
@@ -182,4 +185,39 @@ run(function rhythm(){
   check.equal(G?.dgId,m.ks.dg);check.equal(G.ks.lv,m.ks.lv);check.ok(G.ks.team.includes(m.i));check.equal(JSON.stringify(ch.keystone),stone);
   out('九天约队（1 是秘境）',kinds.join(''));
 });
-console.log('通过 · 好友名单迁移、旧版回读、分人已读、分享/赠礼、普通本和两种秘境（含换批）、七天消息、一天一晒、秘境轮着约及人数上限');
+// 单独生成旧信，避免挤掉上面满箱迁移的 24 封。已入账的不回扣，未领的不能重读变现。
+disk.clear();clock.now=new Date(2027,0,6,20,30).getTime();
+run(function oldGifts(){
+  loadGame();
+  const ch=newChar('star','zhong','mage','回风');
+  ch.lv=LV_CAP;ch.qd.q11=1;ch.gold=10;addChar(ch);
+  const W=socWorld(),p=ksOnline(W,socNow())[0].p;
+  Object.assign(khLetterSend(ch,p,'上次多谢你','share','',clock.now-2*KH_MAIL_DAY),
+    {gift:10,state:'reply',answer:'收下',reply:'收到就好，下回还找你！',read:true});
+  khLetterSend(ch,p,'谢谢带我！这 10 金币你收着','share','',clock.now-KH_MAIL_DAY).gift=10;
+  check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
+},old);
+run(function legacyAndCarry(){
+  loadGame();
+  const ch=CH,W=socWorld(),[pending,paid]=khRel().mail,p=W.P[pending.i];
+  check.equal(pending.read,false);check.equal(pending.state,undefined);check.equal(pending.gift,10);
+  check.equal(paid.answer,'收下');check.equal(paid.state,'reply');check.equal(khLetterActions(paid).length,0);
+  for(const m of [pending,paid])khLetterAct(m,'take',()=>{});
+  check.equal(pending.state,undefined);check.equal(ch.gold,10);
+  const g={ks:{lv:9,dg:'ruins',own:true},party:[{kind:'bot',soc:p.i}]};
+  // 原先随机数 0 必定发谢礼，现在只记人情，并照常发感谢信。
+  const res=ksSocialAfter(ch,g,{score0:3000,score1:3000,inTime:true},()=>0);
+  check.equal(res.gold,0);check.equal(res.fav[0],p.n);check.equal(ch.gold,10);
+  check.ok(khPalUpdates(W,clock.now,khRel().mail));
+  const m=khRel().mail[0];check.equal(m.i,p.i);check.equal(m.kind,'hello');
+  check.ok(m.x.includes('谢谢带我'));check.equal(m.gift,undefined);check.equal(khRelPerson(ch,p).thanked,clock.now);
+  check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
+});
+run(function readGiftsAgain(){
+  loadGame();
+  const [note,pending,paid]=khRel().mail;
+  check.equal(note.gift,undefined);check.equal(pending.x,'谢谢带我！这 10 金币你收着');
+  check.equal(pending.read,false);check.equal(pending.state,undefined);
+  check.equal(paid.answer,'收下');check.equal(paid.reply,'收到就好，下回还找你！');check.equal(CH.gold,10);
+});
+console.log('通过 · 好友名单迁移、旧版回读、分人已读、旧信拒付与带人记情、普通本和两种秘境（含换批）、七天消息、一天一晒、秘境轮着约及人数上限');

@@ -15,29 +15,48 @@ function khMendRows(list){
 }
 function khRepairPanel(mode,back){
   const ch=CH,g=G,service=khGearRepair,q=service.quote(mode,ch);
-  if(!q||khTownBusy(g))return false;
-  const leave=back||(()=>{buildCity();uiShow('city')});
-  const title=mode==='entry'?'入口维修商人':'主城铁匠';
-  const rows=khMendRows(q.rows);
+  if(!q||!service.canOpen(mode,g))return false;
+  const box=mode==='box',team=mode==='robot',active=team&&service.robot(g),deploy=team&&!active;
+  const leave=back||(box||team?closeMenu:()=>{buildCity();uiShow('city')});
+  const title=box?'个人修理箱':team?'团队修理机器人':mode==='entry'?'入口维修商人':'主城铁匠';
   const btns=[{t:'返回',fn:leave}];
-  if(q.cost&&ch.gold>=q.cost){
-    let pending=true;
-    btns.unshift({t:'全部修复 · '+q.cost+' 金',big:1,fn:()=>{
-      if(!pending||ch!==CH||g!==G)return;
-      pending=false;
-      if(service.repair(mode,q,ch)){
-        const msg='已修复 '+q.count+' 件装备，花费 '+q.cost+' 金';
-        if(mode==='city'&&NPC_ON?.station?.kind==='smith'&&back)back(msg);
-        else{leave();toast(msg)}
-      }else{
-        khRepairPanel(mode,back);toast('未扣费，请核对装备和金币后重试')
+  const count=(box||deploy)&&service.stock(mode,ch);
+  let pending=true;
+  function confirm(action){
+    if(!pending||ch!==CH||g!==G)return;
+    pending=false;
+    if(action()){
+      if(deploy){
+        khRepairPanel('robot',back);
+        toast('已放置 1 台，队友可在 5 分钟内自费修理');
+        return
       }
-    }})
+      const msg='已修复 '+q.count+' 件装备，花费 '+q.cost+' 金'+(box?'和 1 个修理箱':'');
+      if(mode==='city'&&NPC_ON?.station?.kind==='smith'&&back)back(msg);
+      else{leave();toast(msg)}
+    }else{
+      if(!khRepairPanel(mode,back))leave();
+      toast(active&&!service.robot(g)?'机器人已到期，未扣费':'未扣费，请核对装备和库存后重试')
+    }
   }
-  const note=!q.count?'身上装备耐久已满':ch.gold<q.cost?'还差 '+(q.cost-ch.gold)+' 金':'修复后恢复该件绿字';
-  popup(title,khPlateBeside({bg:mode==='entry'?'furnace':'forge',cap:mode==='entry'?'入口炉火':'主城铁匠'},
-    '<div class="khMendTop"><span>'+(mode==='entry'?'入口价已含 20% 加价':'主城基础价')+'</span><span class="gold">持有 '+num(ch.gold)+' 金</span></div>'+
-    (q.count?'<div class="khMendSum">待修 <b>'+q.count+'</b> 件 · 合计 <b>'+num(q.cost)+'</b> 金<small class="'+(ch.gold<q.cost?'bad':'')+'">'+note+'</small></div><div class="ktSilk khMends">'+rows+'</div>':
+  let note=!q.count?'身上装备耐久已满':ch.gold<q.cost?'还差 '+(q.cost-ch.gold)+' 金':'修复后恢复该件绿字';
+  if(deploy){
+    const ok=service.needRobot(g);
+    note=!count?'没有团队修理机器人':ok?'放置后另选修理':'全队装备耐久已满';
+    if(ok&&count)btns.unshift({t:'放置 1 台 · 5 分钟',big:1,fn:()=>confirm(()=>service.placeRobot(g))})
+  }else if(box&&!count)note='没有个人修理箱';
+  else if(q.cost&&ch.gold>=q.cost){
+    btns.unshift({t:(box?'用 1 箱修复':'全部修复')+' · '+q.cost+' 金',big:1,fn:()=>confirm(()=>service.repair(mode,q,ch))})
+  }
+  const fee=box?'个人箱 ×'+count+' · 基础价':deploy?'持有 '+count+' 台 · 放置不扣金':active?
+    (active.owner==='player'?'你':'队友')+'已放置 · 有效至 '+new Date(active.until).toTimeString().slice(0,8):
+    mode==='entry'?'入口价已含 20% 加价':'主城基础价';
+  const tip=deploy?'同场队员共用 5 分钟，离场失效。每人自行确认并支付基础修理费。':
+    active?'本次仅修复你的装备，按基础价收费，不消耗第二台。':'';
+  popup(title,khPlateBeside({bg:mode==='entry'?'furnace':'forge',cap:team?'团队维修':title},
+    '<div class="khMendTop"><span>'+fee+'</span><span class="gold">持有 '+num(ch.gold)+' 金</span></div>'+
+    (tip?'<div class="note">'+tip+'</div>':'')+
+    (q.count?'<div class="khMendSum">待修 <b>'+q.count+'</b> 件 · 合计 <b>'+num(q.cost)+'</b> 金<small class="'+(ch.gold<q.cost?'bad':'')+'">'+note+'</small></div><div class="ktSilk khMends">'+khMendRows(q.rows)+'</div>':
       '<div class="ktLeaf khMendFine">'+note+'</div>')),btns);
   return true
 }

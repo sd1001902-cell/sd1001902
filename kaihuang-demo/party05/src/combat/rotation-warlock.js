@@ -12,6 +12,21 @@ function khWlAI(g,u,tg,foes,still){
   // 还能打多久：短命的小怪不铺满三咒，也不为它单独召兽
   const tough=t.kind==='boss'||t.cls!=='mob'||t.elite, life=t.hp/Math.max(1,u.pow*260);
   if(u.wl.ti===1){
+    // 亮键能越过召唤冷却。只数目标身边已交战的敌人，单只选狰，聚在一起选毕方。
+    const rush=khReady(g,'wl_pounce',u);
+    if(rush?.data.wlRush){
+      // 强化突袭回两魄。仅满魄且窗口充足时先用号令，临期立即追击。
+      // 若等一轮公共冷却会让当前目标的凶威断档，先用突袭续上增伤。
+      const mark=u.wl.prey===t.id?u.wl.preyT-g.t:0;
+      const renew=mark>0&&mark<=GCD*(u.sec?.speed||1)*(g.ks?ksSwift(g):1);
+      if(!renew&&u.res>=u.resMax&&u.res>=khSkillCost(g,u,'wl_order')&&rush.until-g.t>2&&go('wl_order'))return true;
+      if(go('wl_pounce'))return true;
+    }
+    const z=khReady(g,'wl_zheng',u),b=khReady(g,'wl_bifang',u);
+    if(z||b){
+      const area=b&&(!z||foes.some(e=>e!==t&&e.combat&&khWlFoe(g,u,e)&&dist(e,t)-e.r<=KH_WL.echo.r));
+      if(castSk(g,u,area?'wl_bifang':'wl_zheng')==='ok')return true;
+    }
     const long=tough||life>7||foes.length>2;
     // 还在场就先不补，长契会一直续着它们
     const gone=k=>!((khWlHas(u,k)?.left||0)>4);

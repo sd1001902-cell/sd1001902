@@ -32,14 +32,14 @@ async function suite(){
     G.player.x=d.p.x*d.K;G.player.y=d.p.y*d.KY;
     assert(Capital.tap(n.x,n.y-12));assert.equal(SCREEN,'pop')
   }
-  assert.equal(all.filter(r=>r.legacy).length,45);assert.equal(all.filter(r=>!r.legacy).length,40);assert.equal(p.stockMax,9999);assert.equal(c.limit,200);
+  assert.equal(all.filter(r=>r.legacy).length,45);assert.equal(all.filter(r=>!r.legacy).length,42);assert.equal(p.stockMax,9999);assert.equal(c.limit,200);
   for(const [source,chance] of Object.entries(p.chances)){
     const t=['elite','normal'].includes(source)?3:4,items=new Set();
-    for(let i=0;i<15;i++)items.add(p.roll(t,(i+.5)*chance/15,source));
-    assert.equal(items.size,15);
+    for(let i=0;i<16;i++)items.add(p.roll(t,(i+.5)*chance/16,source));
+    assert.equal(items.size,16);
     const hits={};
-    for(let i=0;i<15000;i++){
-      const key=p.roll(t,(i+.5)/15000,source);
+    for(let i=0;i<16000;i++){
+      const key=p.roll(t,(i+.5)/16000,source);
       if(key)hits[key]=(hits[key]||0)+1
     }
     for(const key of items)assert.equal(hits[key],Math.round(chance*1000));
@@ -143,7 +143,7 @@ async function suite(){
     }
     footer('告辞')
   }
-  console.log('通过 · 五门升阶配方逐张核对、同档 15 张掉落覆盖、重进与学习前后库存')
+  console.log('通过 · 五门升阶配方逐张核对、同档 16 张掉落覆盖、重进与学习前后库存')
 }
 // 三组整合后另开一个内存角色。只固定掉落的编号，走真实野外、分装、交易和重试。
 async function reservation(){

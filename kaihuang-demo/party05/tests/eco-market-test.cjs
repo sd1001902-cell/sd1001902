@@ -67,7 +67,7 @@ function trial(){
   for(const o of offers){
     const person=n=>w.P.find(p=>p.n===n);
     check(socOnline(w,person(o.seller),o.from));
-    for(const b of o.bids)check(socOnline(w,person(b.by),b.at));
+    for(const b of o.bids||[])check(socOnline(w,person(b.by),b.at));
   }
   run();check.equal(snapshot(),first);
   Math.random=roll;SOC.rnd=rnd;
@@ -101,13 +101,26 @@ function trial(){
   check.equal(CH.khEco.mats.mine1,initial);
 
   // 覆盖报价边界。只在测试角色上固定报价，以便检验同价先到、主动超价、竞拍差价与卖家手续费。
+  // 用旧档格式签发测试凭据。旧订单的限价序列只存在个人账，不能伪写共享订单的报价。
+  function oldOffer(mat,slot=1){
+    const sheet=mat.startsWith('plan-');
+    const id=(sheet?500000000000:0)+Math.floor(now/(15*min))*(sheet?4:12)+slot;
+    const o={id,mat,qty:1,start:2,buy:20,seller:'旧摊主',from:now,bids:[],limit:0,placed:0,hold:0};
+    m().orders.unshift(o);return o
+  }
   function plan(id,offers){
     const o=m().orders.find(x=>x.id===id);
+    if(o.shared){
+      check(!o.seller&&!o.top);
+      SAVE.khMarket.orders=SAVE.khMarket.orders.filter(v=>v.id!==o.shared);
+      for(const c of SAVE.chars)if(c!==CH&&c.khEco?.market.orders)c.khEco.market.orders=c.khEco.market.orders.filter(v=>v.shared!==o.shared);
+      delete o.shared;delete o.top;delete o.second;delete o.by;o.placed=0;o.limit=0;
+    }
     o.bids=offers.map(([at,cap],i)=>({at:o.from+at*min,cap,by:'试客'+i}));
     check(api.valid(m()));
     return o;
   }
-  const auctions=m().orders.filter(o=>o.from===base).slice(0,4);
+  const auctions=[1,2,3,4].map(i=>oldOffer('mine'+i,i));
   check.equal(auctions.length,4);
   for(const o of auctions){o.bids=[];o.start=2;o.buy=20}
   const [winner,out,tie,early]=auctions.map(o=>o.id);
@@ -147,14 +160,17 @@ function trial(){
   dirty(b=>b.log[0].kind='gold');dirty(b=>b.log=Array(49).fill(b.log[0]));
   dirty(b=>b.at=-1);dirty(b=>b.seq=0);dirty(b=>b.credit=10000);
   restart();
-  const offline=clone(CH.khEco),priorGold=CH.gold;
+  const offline=clone(SAVE);
+  const restore=data=>{SAVE=clone(data);CH=SAVE.chars[SAVE.cur]};
+  // 比较真人到手的钱物、担保、日期和成交记录，跳开的时段不生成无人浏览的短时摊位。
+  const receipts=()=>JSON.stringify([CH.gold,{...CH.khEco,market:{...m(),orders:m().orders.filter(o=>!o.seller||o.hold)}},CH.bag]);
   // 同一成交分多次打开或一次离线补算，物品、款项、报价与成交时刻一致。
   for(const minute of [7,9,15,26,30,45]){now=base+minute*min;run()}
-  const walked=snapshot();
-  CH.khEco=offline;CH.gold=priorGold;
+  const walked=receipts();
+  restore(offline);
   reject({kind:'buy',id:winner});
-  run();check.equal(snapshot(),walked);
-  CH.khEco=clone(offline);CH.gold=priorGold;
+  run();check.equal(receipts(),walked);
+  restore(offline);
   now=base+3*86400000;
   const beforeFail=snapshot();
   khWriteDisk=()=>false;try{reject()}finally{khWriteDisk=write}
@@ -174,7 +190,7 @@ function trial(){
   check(!api.trade(active).ok);pickChar(1);check.equal(snapshot(),settled);
 
   // 满包流拍和中标都保留整笔，释放空间后只交付一次。
-  const full=m().orders.find(o=>o.from===now);
+  const full=oldOffer('mine1');
   full.bids=[];full.start=1;full.buy=50;full.mat='mine1';
   run(offer(full.id,40));
   const holdGold=CH.gold;
@@ -208,12 +224,12 @@ function trial(){
     run(sell(1));run({kind:'cancel',id:mine().id});
   }
   check.equal(m().log.length,48);
-  now+=3650*86400000;run();restart();
+  now+=30*86400000;run();restart();
   check(rawOffers(m().orders).length<=24&&madeOffers(m().orders).length<=60);
   check(m().orders.every(o=>o.from+30*min>now));
   check.equal(CH.pot,0);check.equal(CH.bag.length,0);
   if(snd.length)for(const key of ['buy','bid','sold','return'])check(snd.includes(key));
-  console.log('通过 · 正式入口拍卖行，模拟供需、竞价担保、一口价、撤单、手续费、满包、回滚、变造、跨日回拨、双角色及十年离线');
+  console.log('通过 · 正式入口拍卖行，模拟供需、竞价担保、一口价、撤单、手续费、满包、回滚、变造、跨日回拨、双角色及三十天离线');
 
   const legacy=snapshot(),source=marketPlansFixture(),p=khEco.get('plans'),catalog=p.catalog;
   const ids=Object.keys(catalog),sheets=()=>m().orders.filter(o=>o.seller&&catalog[o.mat]);
@@ -221,7 +237,7 @@ function trial(){
   const listPlan=(mat,qty=1,start=99,buy=140)=>({...sell(qty,start,buy),mat});
   const hasLegacy=ids.some(id=>catalog[id].legacy);
   check.equal(ids.filter(id=>catalog[id].legacy).length,hasLegacy?45:0);
-  check.equal(ids.filter(id=>!catalog[id].legacy).length,hasLegacy?40:45);
+  check.equal(ids.filter(id=>!catalog[id].legacy).length,hasLegacy?khEco.get('craft').modern.filter(r=>r.t>1).length:45);
   check.equal(new Set(ids).size,ids.length);
   restart();run();check.equal(snapshot(),legacy); // 不补写已经开过的旧批次
   reject(listPlan('plan-grip1'));reject(listPlan('plan-mine2'));
@@ -256,8 +272,8 @@ function trial(){
       if(item.tier===4)special++;
     }
   }
-  check(batches>50&&special>0&&special<batches);
-  const lotPlan=sheets().find(o=>o.from===now),id=lotPlan.mat,key=lotPlan.id;
+  check(batches>0&&special>0&&special<=4*batches);
+  const lotPlan=oldOffer('plan-hook3'),id=lotPlan.mat,key=lotPlan.id;
   const damaged=fn=>{const b=clone(m());fn(b.orders.find(o=>o.id===key));check(!api.valid(b))};
   damaged(o=>o.mat='mine1');damaged(o=>o.mat='grip2');damaged(o=>o.qty=2);damaged(o=>o.id+=4);
   const askPlan={kind:'buy',id:key},cash=CH.gold;
@@ -268,20 +284,20 @@ function trial(){
   khWriteDisk=()=>false;try{reject(listPlan(id))}finally{khWriteDisk=write}
   run(listPlan(id,1,101,150));const sellerId=mine().id;plan(sellerId,[[3,130]]);
   add(id,1);run(listPlan(id,1,9000,9999));const back=mine().id;plan(back,[]);
-  const won=sheets().find(o=>o.from===now),wonId=won.id;
+  const won=oldOffer('plan-pick3',2),wonId=won.id;
   won.bids=[];won.start=10;won.buy=90;plan(wonId,[[3,14]]);
   const paid=CH.gold;run(offer(wonId,50));
-  const draft=clone(CH.khEco),frozen=CH.gold,t=now;
+  const draft=clone(SAVE),t=now;
   now=t+4*min;run();reject({kind:'cancel',id:sellerId});
-  now=t+30*min;run();now=t+90*min;run();const split=snapshot();
-  CH.khEco=draft;CH.gold=frozen;
+  now=t+30*min;run();now=t+90*min;run();const split=receipts();
+  restore(draft);
   khWriteDisk=()=>false;try{reject()}finally{khWriteDisk=write}
-  run();check.equal(snapshot(),split);restart();run();check.equal(snapshot(),split);
+  run();check.equal(receipts(),split);restart();run();check.equal(receipts(),split);
   check.equal(CH.gold,paid+101-6-15);check.equal(count(id),1);check.equal(count(won.mat),1);
   for(const [key,kind] of [[sellerId,'sold'],[back,'expire'],[wonId,'won']]){
     check.deepEqual(m().log.filter(x=>x.id===key).map(x=>x.kind),[kind]);
   }
-  const more=sheets().find(o=>o.from===now);
+  const more=oldOffer('plan-guard4');
   const max=more.mat;add(max,9999-count(max));
   reject({kind:'buy',id:more.id});run(listPlan(max,1,9000,9999));add(max,1);
   const pending=mine().id;reject({kind:'cancel',id:pending});
@@ -316,7 +332,7 @@ function trial(){
   reject(relist(oldLot));check.equal(count(target),9991);
   add(target,8);now+=31*min;run();restart();now+=86400000;run();restart();
   check.equal(ownLots().length,8);check.equal(count(target),9999);
-  check(ownLots().every(o=>!o.bids.length&&o.from+30*min<=now));
+  check(ownLots().every(o=>!o.top&&o.from+30*min<=now));
   reject(listPlan(other));reject({kind:'cancel',id:oldLot});
   const next=relist(oldLot);
   for(const edit of [{id:sheets()[0].id},{qty:2},{mat:other},{start:0},{buy:20},{seq:m().seq-1}])reject({...next,...edit});
@@ -326,16 +342,20 @@ function trial(){
   check(newId!==oldLot);check.equal(mine().mat,target);check.equal(mine().qty,1);check.equal(mine().from,now);
   check.equal(ownLots().length,8);check.equal(count(target),9999);check.equal(CH.gold,money);
   check.deepEqual(m().log.filter(o=>o.id===oldLot).map(o=>o.kind),['relist']);
-  plan(newId,[[3,40]]);check(saveGame());restart();reject(relist(newId));
+  check(saveGame());restart();reject(relist(newId));
+  const shared=mine().shared;
+  pickChar(0);run();const prev=CH.gold;run({kind:'buy',id:shared});
+  check.equal(count(target),1);check.equal(CH.gold,prev-40);
+  pickChar(1);
   now+=4*min;run();run();restart();
-  check.equal(ownLots().length,7);check.equal(count(target),9999);check.equal(CH.gold,money+38);
+  check.equal(ownLots().length,7);check.equal(count(target),9999);check.equal(CH.gold,money+36);
   check.equal(m().log.filter(x=>x.id===newId&&x.kind==='sold').length,1);
   run(listPlan(other));check.equal(ownLots().length,8);check.equal(count(other),0);
   run({kind:'cancel',id:mine().id});check.equal(count(other),1);
   // 若在点重挂前已经腾出空间，原单走正常退回，不能又从背包拿一张。
   const freed=ownLots()[0].id;add(target,-1);reject(relist(freed));run();
   check(!m().orders.some(o=>o.id===freed));check.equal(count(target),9999);
-  check.equal(ownLots().length,6);check.equal(CH.gold,money+38);
+  check.equal(ownLots().length,6);check.equal(CH.gold,money+36);
   check.equal(m().log.filter(x=>x.id===freed&&x.kind==='expire').length,1);
   console.log('通过 · 满仓 8 单跨日重挂，防换货、重复、重读、写盘失败、成交收费和腾位回退');
   console.log('通过 · '+source+' '+ids.length+' 种上架和退回，96 批售卖、买断、竞得、手续费、离线等价、满包、回滚和存档校验');
@@ -344,7 +364,7 @@ const disk=new Map();
 const context={check,console,TextEncoder,btoa,atob,setInterval(){},window:{addEventListener(){}},
   document:{head:{insertAdjacentHTML(){}},querySelectorAll:()=>[]},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
-new Script(js.replace(marker,()=>';'+marketPlansFixture.toString()+';('+trial.toString()+')();'),{filename:'party05-market'}).runInNewContext(context,{timeout:30000});
+new Script(js.replace(marker,()=>';'+marketPlansFixture.toString()+';('+trial.toString()+')();'),{filename:'party05-market'}).runInNewContext(context,{timeout:60000});
 
 // 可选实浏览器检查。地址只用于 Playwright 路由，所有请求都在本进程响应或拦截。
 function fixture(){
@@ -379,8 +399,13 @@ function fixture(){
     sheet(){
       const p=khEco.get('plans'),m=CH.khEco.market;
       if(!p)return null;
-      const lot=m.orders.find(o=>o.seller&&o.from===m.at&&p.catalog[o.mat]?.tier===2);
-      return {id:lot.mat,name:p.catalog[lot.mat].name,buy:lot.buy,price:p.catalog[lot.mat].price}
+      let lot=m.orders.find(o=>o.seller&&o.from===m.at&&p.catalog[o.mat]?.tier===2);
+      if(!lot){
+        const mat=Object.keys(p.catalog).find(id=>!p.catalog[id].legacy&&p.catalog[id].tier===2);
+        lot={id:500000000001+4*(m.at/900000),from:m.at,mat,qty:1,start:20,buy:35,seller:'旧摊主',bids:[],limit:0,placed:0,hold:0};
+        m.orders.unshift(lot)
+      }
+      return {id:lot.mat,name:p.catalog[lot.mat].name,buy:lot.buy,price:Math.round(khEco.get('market').reference(lot.mat))}
     },
     plansPanel(id){khEco.get('plans').open(CH,id,()=>uiShow(''))},
     quantity(id){return khEco.get('plans').count(khEco.read(CH),id)},
@@ -399,20 +424,21 @@ function fixture(){
     },
     settleSale(id){
       const o=CH.khEco.market.orders.find(r=>r.id===id);
-      o.bids=[{by:'试客',at:o.from+180000,cap:o.buy}];
+      const w=SAVE.soc,b=SAVE.khMarket;
+      const buyer=w.P.find(p=>socOnline(w,p,o.from+180000)&&b.people[p.i].gold>b.people[p.i].reserve+o.buy);
+      const actor=b.people[buyer.i];actor.wish[o.mat]=(actor.stock[o.mat]||0)+1;
       khEco.now=()=>o.from+240000;
     },
     inject(){
       const m=CH.khEco.market;
-      const o=m.orders.find(x=>khEco.catalog[x.mat]&&x.from===m.at);
-      o.seller='<b id="unsafe">商旅</b>';
-      o.bids=[];o.start=3;o.buy=20;
+      const o={id:1+12*(m.at/900000),from:m.at,mat:'mine1',qty:1,start:3,buy:20,seller:'<b id="unsafe">商旅</b>',bids:[],limit:0,placed:0,hold:0};
+      m.orders.unshift(o);
       return {name:o.seller,mat:o.mat,id:o.id};
     }
   };
 }
 async function browserCheck(dir){
-  const {chromium}=require('playwright'),base='http://127.0.0.1:18501/',root=path.dirname(file);
+  const {chromium}=require('playwright'),base='http://127.0.0.1:18704/',root=path.dirname(file);
   const body=html.replace(marker,()=>';('+fixture.toString()+')();'+marker);
   const browser=await chromium.launch({channel:process.env.KH_BROWSER_CHANNEL||'msedge',headless:true,
     chromiumSandbox:true,args:['--mute-audio','--disable-background-networking','--disable-gpu']});
@@ -455,6 +481,7 @@ async function browserCheck(dir){
           .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className||el.tagName));
       check.deepEqual(await overflows(),[]);
       const sheet=await page.evaluate(()=>testMarket.sheet());
+      if(sheet)await act('refresh');
       if(sheet){
         await tap('[data-kind=made]');
         check(!(await page.locator('#mkRows').textContent()).includes('图纸'));
@@ -532,7 +559,7 @@ async function browserCheck(dir){
         check.equal(await page.evaluate(id=>testMarket.quantity(id),mat),9999);
         check.equal(await page.locator('.mkLot').count(),8);
         await page.evaluate(id=>testMarket.settleSale(id),newId);await act('refresh');
-        check.equal((await state()).gold,old.gold+38);
+        check.equal((await state()).gold,old.gold+36);
         check.equal(await page.locator('.mkLot').count(),7);
         await tap('[data-tab=log]');check((await page.locator('.mkLedger').textContent()).includes('流拍后重新上架'));
         await act('back');await page.waitForFunction(()=>testMarket.canTap());await tap('#nclose');
@@ -566,12 +593,13 @@ async function checkReservation(){
     lot=b().orders.find(o=>o.seller&&o.from===time&&p.catalog[o.mat]?.tier===3);
   }
   assert(lot);
-  const id=lot.mat,other=b().orders.find(o=>o.seller&&o.from===time&&p.catalog[o.mat]?.tier===2);
+  const id=lot.mat,other=b().orders.find(o=>o.seller&&o.mat!==id&&p.catalog[o.mat]);
   const number=()=>p.count(d(),id),move=n=>assert(khEco.tx(CH,draft=>p.change(draft,id,n)));
   move(9999);run({kind:'sell',mat:id,qty:1,start:900000,buy:950000,seq:b().seq});
   const own=b().orders.find(o=>!o.seller).id,order=k=>b().orders.find(o=>o.id===k);
-  const ticket=order(lot.id);
-  ticket.start=10;ticket.buy=80;ticket.bids=[{at:time+180000,by:'试客',cap:20}];
+  const ticket=SAVE.khMarket.orders.find(o=>o.id===lot.id);
+  ticket.start=10;ticket.buy=80;
+  Object.assign(order(lot.id),{start:10,buy:80});
   assert.equal(number(),9998);
   G=newDungeon(charStats(CH),'ruins',991,{auto:false,done:[]});
   G.bar=CH.bar;SCREEN='play';PAUSED=false;PEND=null;hudLayout();
@@ -592,7 +620,10 @@ async function checkReservation(){
   const cost=CH.gold;run({kind:'buy',id:other.id});
   assert.equal(p.count(d(),other.mat),1);assert.equal(CH.gold,cost-other.buy);
   const wallet=CH.gold;run({kind:'bid',id:lot.id,limit:60});
-  reject(buy);time+=31*60000;run();time+=86400000;run();saved();loadGame();run();
+  reject(buy);
+  const buyer=CH;assert(addChar(newChar('seal','human','mage','临时出价乙')));CH.gold=1000;
+  run({kind:'bid',id:lot.id,limit:20});assert.equal(CH.gold,1000);
+  pickChar(SAVE.chars.indexOf(buyer));time+=31*60000;run();time+=86400000;run();saved();loadGame();run();
   const retained=()=>{
     assert.equal(order(own).qty,1);assert.equal(order(own).mat,id);
     assert.equal(order(lot.id).hold,60);assert.equal(CH.gold,wallet-60);

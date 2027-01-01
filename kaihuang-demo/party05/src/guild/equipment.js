@@ -96,6 +96,7 @@ function khGuildOutfit(m,L,ks=false,raid=false){
   if(ks||raid){
     if(ranks.core||ranks.common)eq=khPartyChar({cls:m.c,lv:L,race:m.r,fac:CH?.fac,name:m.n},ti,{...kit,eq},profile?.lv??L).eq;
   }
+  eq=khEco.get('market')?.dress?.(profile?.p,eq,L)?.eq||eq;
   return {eq:{...eq},il:khGuildIl(eq),path:kit.path,ranks};
 }
 // 实战和集合石跟随这一次上场的主修。旧掷点记录只有职责，用同名队员的惯用主修补足。
@@ -109,22 +110,23 @@ function khGuildSpecIndex(p,role,u){
   return fallback>=0?fallback:0;
 }
 /* 仅供装备评分与掉落比较。实战与公会远征统一通过 khPartyChar → charStats。 */
-function khGuildEffect(p,lv,eq,role,ti){
+function khGuildEffect(p,lv,eq,role,ti,pieces){
   ti=khGuildSpecIndex(p,role,{tree:ti});
-  function values(kit){
+  function values(kit,instances){
     let force=0,life=0,armor=0,crit=0;
     for(const slot of SLOTS){
       const it=ITEM[kit[slot]];if(!it)continue;
       if(it.setTier&&(p.c!==it.setCls||slot!==it.slot||lv<(it.minLv||it.lv)))continue;
       // 只换本次折算所用的绿字，不回写装备，也不再叠一份玩家的 sec。
-      const x=(it.setTier?khSuitFormView(it,ti):it).green||{};
+      const v=instances?.[slot];
+      const x=(v?.id===it.id?khGearPieceView(null,v,ti):it.setTier?khSuitFormView(it,ti):it).green||{};
       force+=it.pow+.32*((x.haste||0)+(x.vers||0)+(x.mastery||0)+(role==='heal'?(x.mana||0):(x.pen||0)));
       life+=it.sta+.32*((x.leech||0)+(x.dodge||0)+(x.parry||0)+(x.block||0));
       armor+=it.arm;crit+=x.crit||0;
     }
     return {force,life,armor,crit};
   }
-  const a=values(khGuildStarter(p,lv)), b=values(eq);
+  const a=values(khGuildStarter(p,lv)), b=values(eq,pieces);
   const blend=(v,k)=>k*Math.tanh(v/k);
   // 以同级绿装为基准，按主属性和对应绿字的实际差额折算。装等只用于展示和入场。
   const counts=khSuitCounts({cls:p.c,lv,eq}),two=khSuitRank(counts,2),four=khSuitRank(counts,4),six=khSuitRank(counts,6);
@@ -167,7 +169,10 @@ function khPartyEquip(ch,ti,kit,lv){
   return ch;
 }
 function khPartyBind(u,kit,ti,lv,member,p){
-  const ch=khPartyChar(u,ti,khFitKit(p,u.lv,kit),lv), ps=charStats(ch);
+  const ch=khPartyChar(u,ti,khFitKit(p,u.lv,kit),lv);
+  const fit=khEco.get('market')?.dress?.(p,ch.eq,u.lv);
+  if(fit){ch.eq=fit.eq;ch.khGear={eq:fit.pieces}}
+  const ps=charStats(ch);
   const old=u.gear?.guildBase, changed=!old||old.member!==member||old.ti!==ti;
   // 换人沿用席位和单位编号，不能沿用前一人的特效、强化技能、契兽或放在地上的法术。
   if(changed){
@@ -298,34 +303,52 @@ function khGuildGivePanel(q,r,panel,back,next){
     ]);
   });
 }
-function khGuildCard(el,p,lv){
-  const kit={...p.kit,eq:socEq(p,lv),log:p.kit?.log||[]}, pc=el.querySelector('.pc');
-  if(!kit||!pc)return;
+// 只读展示。先沿用会员本人的主修及备用套装，再取同一槽位的市场实物，不回写个人或借用装备。
+function khGuildDisplay(p,lv){
+  const kit={...p.kit,eq:socEq(p,lv),log:p.kit?.log||[]};
+  const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c&&u.name===p.n);
+  const role=live?roleOf(live):TREE[p.c][botTree(p.c,p.n)].role||'dps',ti=khGuildSpecIndex(p,role,live);
+  if(lv>=LV_CAP){
+    const eq=khCrewDress(p,kit,role,ti);
+    if(eq!==kit.eq){kit.reserve=khCrewKeep(p,kit,eq);kit.eq=eq}
+  }
+  const fit=khEco.get('market')?.dress?.(p,kit.eq,lv);
+  if(fit)kit.eq=fit.eq;
+  return {kit,role,ti,pieces:fit?.pieces||{},il:khGuildIl(kit.eq)}
+}
+function khGuildCard(el,p,lv,view=khGuildDisplay(p,lv)){
+  const pc=el.querySelector('.pc');
+  if(!pc)return;
   const hero=pc.querySelector('canvas[data-look]');
-  if(hero)paintLook(hero,KH_FUSION.companion(WEAR.look(p.c,p.r,p.f,kit.eq),p.n),false);
+  if(hero)paintLook(hero,KH_FUSION.companion(WEAR.look(p.c,p.r,p.f,view.kit.eq),p.n),false);
   const b=document.createElement('button');b.className='btn sm';b.textContent='看装备';
   b.style.cssText='margin-top:9px;min-height:32px';pc.lastElementChild.appendChild(b);
   b.onclick=()=>{
-    const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c);
-    const role=live?roleOf(live):TREE[p.c][botTree(p.c,p.n)].role||'dps',ti=khGuildSpecIndex(p,role,live);
-    if(lv>=LV_CAP){
-      const eq=khCrewDress(p,kit,role,ti);
-      if(eq!==kit.eq){kit.reserve=khCrewKeep(p,kit,eq);kit.eq=eq}
-    }
+    const {kit,role,ti,pieces}=khGuildDisplay(p,lv);
     const row=SLOTS.map(s=>{
-      const it=ITEM[kit.eq[s]];
-      return '<div style="display:flex;gap:6px;align-items:center;padding:3px;border-bottom:1px solid #493d2e;font-size:12px">'+(it?cvs('data-it="'+it.id+'"',27):'')+'<div><small class="dim">'+SLOT_N[s]+(it?' · '+it.il:'')+'</small><br>'+(it?itName(it.id):'空位')+'</div></div>';
+      const it=ITEM[kit.eq[s]],piece=pieces[s];
+      let note='';
+      if(it&&piece?.uid&&piece.id===it.id){
+        const stats=khGearPieceView(null,piece,ti).khRolledGreen;
+        const lines=Object.entries(stats).map(([k,v],i)=>KH_GREEN_N[k]+' +'+v+(khGearDual(it)?' · '+piece.roll[i]+'%':''));
+        note='<span class="dim" style="display:block">耐久 '+piece.dur+'/100</span>'+
+          '<span class="'+(piece.dur?'ok':'dim')+'">'+(piece.dur?'':'绿字暂停<br>')+lines.join('<br>')+'</span>';
+      }
+      return '<div><small>'+SLOT_N[s]+'</small>'+(it?khSocHall.kitIcon(it.id)+'<span style="min-width:0">'+itName(it.id)+note+'</span><em>'+it.il+'</em>':'<span class="dim">空位</span>')+'</div>';
     }).join('');
-    const log=kit.log.concat((p.train?.gear||[]).map(a=>({...a,by:'solo'}))).sort((a,b)=>b.t-a.t).map(v=>'<div style="font-size:12px;line-height:1.8">'+esc((MOB[v.boss]?.n||(v.by==='solo'?'野外':'副本')).split('·').pop())+(v.kills?' · 第 '+v.kills+' 次':'')+'　'+(v.by==='pity'?'本周套装补缺':v.by==='gift'?'队长赠予':v.by==='solo'?'自行刷取':v.by==='auto'?'公会出团':v.by==='ks'?'秘境 '+v.layer+' 层':'掷点获得')+'　'+itName(v.id)+(v.stored?' · 存为备用':'')+'</div>').join('');
-    const effect=khGuildEffect(p,lv,kit.eq,role,ti),suit=khSuitActive(effect.counts);
+    const log=kit.log.concat((p.train?.gear||[]).map(a=>({...a,by:'solo'}))).sort((a,b)=>b.t-a.t).map(v=>'<div style="font-size:12px;line-height:1.8">'+khSocHall.kitIcon(v.id)+esc((MOB[v.boss]?.n||(v.by==='solo'?'野外':'副本')).split('·').pop())+(v.kills?' · 第 '+v.kills+' 次':'')+'　'+(v.by==='pity'?'本周套装补缺':v.by==='gift'?'队长赠予':v.by==='solo'?'自行刷取':v.by==='auto'?'公会出团':v.by==='ks'?'秘境 '+v.layer+' 层':'掷点获得')+'　'+itName(v.id)+(v.stored?' · 存为备用':'')+'</div>').join('');
+    const effect=khGuildEffect(p,lv,kit.eq,role,ti,pieces),suit=khSuitActive(effect.counts);
     const {core,common,runs,best,hero,clears}=khCrewProgress(kit,lv);
-    const kitLine=(id,rank)=>rank&&ITEM[id]?'<div style="font-size:12px;color:'+QCOL[4]+'">'+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
+    const kitLine=(id,rank)=>rank&&ITEM[id]?'<div style="font-size:12px;color:'+QCOL[4]+'">'+khSocHall.kitIcon(id)+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
     const journey=lv<LV_CAP?'':'<div class="dim">满级五人及秘境 '+runs+' 次 · 最高限时 '+best+' 层<br>团本击杀 '+clears.join(' / ')+' · 英雄 '+hero+' 位</div>'+
       kitLine(khOrangeId(p.c,ti),core)+kitLine(khOrangeComId(p.c),common)+
       '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心随主修生效。累计通关 5 次满级五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。<br>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层且击败 8 位不同的英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
-      (kit.reserve||[]).map(id=>'<div>'+itName(id)+'</div>').join('')+'</details>';
-    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+journey+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
-    paintIcons(el);el.querySelector('[data-goback]').onclick=()=>socCard(p.i);
+      (kit.reserve||[]).map(id=>'<div>'+khSocHall.kitIcon(id)+itName(id)+'</div>').join('')+'</details>';
+    el.innerHTML=khSocHall.wardrobe(p,lv,khGuildIl(kit.eq),khGuildChanges(effect),suit,journey,row,log);
+    paintIcons(el);
+    const portrait=el.querySelector('.sc-hero canvas[data-look]');
+    if(portrait)paintLook(portrait,KH_FUSION.companion(WEAR.look(p.c,p.r,p.f,kit.eq),p.n),false);
+    el.querySelector('[data-goback]').onclick=()=>socCard(p.i);
   };
 }
 

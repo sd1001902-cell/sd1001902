@@ -22,9 +22,9 @@
   // 与材料共用一个窗口和筛选状态，行标使用单件 UID，绝不按模板号操作。
   function openGear(back){return open(back,{gear:true})}
   function gearRows(ch,tab,query,api){
-    const m=ch.khGearMarket;
+    const m=gearSnapshot(ch);
     if(!m||tab==='log')return [];
-    const lots=tab==='sell'?api.list(ch).map(info=>({info,price:info.price})):
+    const lots=tab==='sell'?api.list(ch).map(info=>({info,price:piecePrice(api.find(ch,info.uid))})):
       (tab==='mine'?m.orders:m.offers).map(o=>({...o,info:api.info(o.piece)}));
     return lots.filter(o=>{
       if(tab==='mine')return true;
@@ -43,7 +43,7 @@
   }
   function gearDetail(ch,row,tab,t){
     let h=gearSheet(ch,row,gearService())+'<div class="geDeal">';
-    if(tab==='sell')h+='<label>一口价（金币）<input id="khGearAsk" data-field="price" value="'+Math.min(MAX_PRICE,Math.max(1,row.info.price))+'" inputmode="numeric" maxlength="6"></label><small id="khGearNet"></small>';
+    if(tab==='sell')h+='<label>一口价（金币）<input id="khGearAsk" data-field="price" value="'+Math.min(MAX_PRICE,Math.max(1,row.price))+'" inputmode="numeric" maxlength="6"></label><small id="khGearNet"></small>';
     else h+='<div class="geQuote">一口价 '+gearGold(row.price)+'</div>';
     if(tab==='mine'&&t>=row.at+LIFE)h+='<p>装备已保留。腾出一个背包格后刷新领取。</p>';
     else h+='<button type="button" class="big" data-act="piece">'+(tab==='browse'?'购买此件':tab==='sell'?'上架 30 分钟':'撤回此件')+'</button>';
@@ -52,7 +52,7 @@
   function gearRecord(r){
     return '<div class="mkLine">'+khMarketPieceArt(r.id,36)+'<span class="mkWide" data-grade="'+(ITEM[r.id].q+1)+'"><b>'+
       esc(ITEM[r.id].n)+'</b>　'+gearKinds[r.kind]+'<small>'+stamp(r.at,true)+' '+esc(r.who)+'</small></span><span class="mkEnd">'+
-      (r.kind==='sold'?'实收 '+gearGold(r.price-fee(r.price)):r.kind==='buy'?'支出 '+gearGold(r.price):'已退回背包')+'</span></div>'
+      (r.kind==='sold'?'实收 '+gearGold(r.price-fee(r.price,r)):r.kind==='buy'?'支出 '+gearGold(r.price):'已退回背包')+'</span></div>'
   }
   const khGearDisplayCSS=`
   #khMarket.khGE .mkBody{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}

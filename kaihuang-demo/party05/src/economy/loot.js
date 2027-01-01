@@ -9,6 +9,14 @@ khEco.add('loot',(()=>{
   const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
   const keys=(o,list)=>Object.keys(o).every(k=>list.includes(k));
   const int=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+  // 原整数金币 × 9/20。余数随击杀归属者保存，首笔补半金，实现累计四舍五入。
+  // 只在签发或直接入账前调用，已签发的尸体（包括旧档）按票面领取，不再动余数。
+  function killGold(raw,ch){
+    const carry=int(ch?.khKillCarry,19)?ch.khKillCarry:10;
+    const units=raw*9+carry;
+    if(ch)ch.khKillCarry=units%20;
+    return Math.floor(units/20)
+  }
   const coord=e=>Number.isFinite(e?.x)&&Number.isFinite(e?.y);
   const current=ch=>ch&&ch===CH&&SAVE.chars.includes(ch);
   const title=mob=>khFieldNames[mob]||MOB[mob]?.n?.split(' · ').pop()||'猎物';
@@ -84,8 +92,9 @@ khEco.add('loot',(()=>{
     for(const r of data.rows){
       if(!plain(r)||!keys(r,props)||!int(r.n,data.seq)||r.n<=prev||
         typeof r.mob!=='string'||r.mob.length>64||!Object.hasOwn(MOB,r.mob)||MOB[r.mob].boss||
-        !int(r.gold,1000)||!r.gold||!int(r.kills,Number.MAX_SAFE_INTEGER)||
-        !Array.isArray(r.items)||r.items.length>(r.kills?3:1))return false;
+        !int(r.gold,1000)||!int(r.kills,Number.MAX_SAFE_INTEGER)||
+        !Array.isArray(r.items)||r.items.length>(r.kills?3:1)||
+        !(r.gold||r.items.length||r.ride||r.plan))return false;
       prev=r.n;
       const elite=!!MOB[r.mob].elite;
       if(r.kills&&!elite)return false;
@@ -174,6 +183,11 @@ khEco.add('loot',(()=>{
     if(g.kind==='field'&&beasts.has(e.mob)){
       b.skin={id:'loot-'+ch.id.slice(0,24)+'-'+row.n,tier:g.ridge?(g.zone?.id==='youshan'?3:4):g.ql?2:1,x:b.x,y:b.y}
     }
+    // 没有整金也没有实物的击杀仍可剥皮。保留尸体编号，不签发空的待领凭据。
+    if(!row.gold&&!row.items.length&&!row.ride&&!row.plan){
+      if(b.skin&&khEco.get('gather')?.skin)b.end=s.t+LIFE;
+      return
+    }
     if(automatic(ch,g)&&!row.plan){
       deliver(ch,row);
       if(b.skin&&khEco.get('gather')?.skin)b.end=s.t+LIFE;
@@ -201,7 +215,8 @@ khEco.add('loot',(()=>{
       const held=ids.filter(id=>CH.khStash?.some(x=>x.id===id)).length;
       const names=rows.filter(r=>r.plan).map(r=>planLabel(planItem(r.plan))).concat(ids.map(id=>ITEM[id].n));
       for(const r of rows)if(r.ride)names.push(KH_MOUNTS[r.ride].n);
-      toast((auto?'自动拾取':'拾取')+' · '+rows.reduce((n,r)=>n+r.gold,0)+' 金币'+
+      const gold=rows.reduce((n,r)=>n+r.gold,0);
+      toast((auto?'自动拾取':'拾取')+(gold?' · '+gold+' 金币':'')+
         (names.length?' · '+names.slice(0,2).join('、')+(names.length>2?'等 '+names.length+' 件':''):'')+
         (held?' · 满包转待领取':''))
     }
@@ -460,7 +475,7 @@ khEco.add('loot',(()=>{
     const plan=item?entry('plan','kpLine q'+(item.tier-1),item.icon()+'<span>'+esc(planLabel(item))+'</span><small>×1</small>',()=>planInfo(ch,item)):'';
     const hint=failed?'保存失败，请检查库存和存储空间':hold?'满包物品将转入待领取':'';
     node.style.setProperty('--kp-height',Math.max(78,LH-parseFloat(node.style.top)-SAFE.b-(hint?132:96))+'px');
-    const gold=entry('gold',compact?'kpCoin':'kpLine gold',compact?row.gold+cvs('data-ui="gold" aria-label="金币"',17):
+    const gold=!row.gold?'':entry('gold',compact?'kpCoin':'kpLine gold',compact?row.gold+cvs('data-ui="gold" aria-label="金币"',17):
       cvs('data-ui="gold"',28)+'<span>'+row.gold+' 金币</span>',()=>
       '<div class="khFHeading"><b>'+row.gold+' 金币</b><small>货币</small></div>'+
       '<div>拾取后直接入账，不占背包格子。</div><div class="khFSource">已有　'+ch.gold+' 金币</div>');
@@ -566,5 +581,5 @@ khEco.add('loot',(()=>{
       c.restore()
     }
   }
-  return {valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,planLabel,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap,skinSpots}
+  return {killGold,valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,planLabel,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap,skinSpots}
 })());

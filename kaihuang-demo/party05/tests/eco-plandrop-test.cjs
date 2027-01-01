@@ -53,6 +53,12 @@ async function suite(){
     return result
   },change(...args){const ok=p.change(...args);return !refuse&&ok}};
   khEco.get=k=>k==='plans'?wired:get(k);
+  // 满包与清包是测试预置。新版同步实物账本，旧版沿用装备编号数组。
+  const gear=khEco.get('gearTrade');
+  function setBag(ids){
+    CH.bag=ids;
+    if(gear){gear.ensure(CH);assert(gear.validChar(CH))}
+  }
   const count=(who=CH,id=high)=>p.count(khEco.read(who),id);
   const saved=()=>{const d=JSON.parse(khReadDisk());khCheckImport(d);return d.chars[d.cur]};
   const write=localStorage.setItem;
@@ -86,7 +92,7 @@ async function suite(){
   button('拾取附近 · 2')();stale();assert.equal(count(saved()),2);assert.equal(rows().length,0);
   assert(!CH.bag.includes(result)&&!CH.khStash?.some(x=>x.id===result));
   // 自动、满包、失败恢复。重载和再次领取不重抽。
-  CH.bag=Array(khBagCap(CH)).fill('w_staff');CH.khCorpses.auto=true;
+  setBag(Array(khBagCap(CH)).fill('w_staff'));CH.khCorpses.auto=true;
   const held=CH.khStash?.length||0;
   fail(()=>settle(at('greymane')));assert.equal(count(),2);assert.equal(rows().length,1);
   assert.equal(CH.khStash?.length||0,held);assert(saveGame());G=null;loadGame();field();
@@ -115,7 +121,7 @@ async function suite(){
   assert(khEco.tx(CH,d=>p.change(d,result,4-count())));CH.khCorpses.auto=true;
   assert.throws(()=>khCheckImport(atLimit));delete copy.khCorpses.rows[1].plan;khCheckImport(atLimit);
   // 涿鹿最后一个据点的雷兕。伪造身份和重复派发均不能抽第二次。
-  MRND=mkRng(544);result=top;CH.bag=[];
+  MRND=mkRng(544);result=top;setBag([]);
   resetPlay();assert(await Ridge.QL.enter('zhuolu'));
   const list=KhPosts.chain('zhuolu',CH),step=list.findIndex(p=>p.waves.some(w=>w.jobs.some(j=>j.mob==='leisi')));
   const w=list[step].waves.findIndex(w=>w.jobs.some(j=>j.mob==='leisi')),job=list[step].waves[w].jobs.find(j=>j.mob==='leisi');
@@ -161,7 +167,7 @@ async function suite(){
   const old=queue('ruins','badger');delete old.plan;assert(saveGame());G=null;loadGame();
   field();loot.link(G,CH.khLoot[0]);assert(!CH.khLoot[0].plan);G=null;
   pass();press('继续');assert.equal(count(saved()),first+1);assert.equal(rolls.length,initial+2);
-  CH.bag=Array(khBagCap(CH)).fill('w_staff');
+  setBag(Array(khBagCap(CH)).fill('w_staff'));
   queue('ruins','badger',false,true);khRunLoot(()=>done++,'badger');
   assert.equal(count(saved()),first+2);assert(!CH.khLoot);assert(khFiveLootSummary(G.five).includes(p.catalog[result].name));
   assert(khEco.tx(CH,d=>p.change(d,result,p.stockMax-count())));
@@ -236,13 +242,27 @@ async function suite(){
     assert(lot);result=lot.mat;
     const room=()=>count(CH,result),sell=()=>trade({kind:'sell',mat:result,qty:1,start:900000,buy:950000,seq:book().seq});
     assert(khEco.tx(CH,d=>p.change(d,result,p.stockMax-room())));assert(sell().ok);
-    const own=book().orders.find(o=>!o.seller);assert(own&&!own.bids.length);assert.equal(room(),9998);
+    const own=book().orders.find(o=>!o.seller&&o.mat===result);assert(own);assert.equal(room(),9998);
+    // 旧摊位在本单记 bids。共享市场按 shared 查实单，角色页的负数 id 只用于本人的操作和记录。
+    const shared=typeof market.validWorld==='function';
+    const escrow=()=>SAVE.khMarket.orders.find(o=>o.id===own.shared);
+    if(shared){
+      assert(market.validWorld(SAVE));assert(own.shared&&own.top===0&&own.by===null);
+      const order=escrow();assert(order&&order.owner===CH.id&&order.mat===result&&order.qty===1);
+      assert.equal(order.leader,null);assert.equal(order.top,0);
+    }else assert(!own.bids.length);
     field();settle(at('greymane'));G=null;
-    assert.equal(p.pending(CH,result),1);const waiting=snap();
+    assert.equal(p.pending(CH,result),1);const waiting=snap(),ledger=JSON.stringify(SAVE.khMarket),disk=khReadDisk();
     const buy=trade({kind:'buy',id:lot.id});assert(!buy.ok&&buy.rejected);assert.match(buy.error,/空间|上限/);
-    assert.equal(snap(),waiting);assert(!trade({kind:'cancel',id:own.id}).ok);
+    assert.equal(snap(),waiting);
+    const cancel=trade({kind:'cancel',id:own.id});assert(!cancel.ok&&cancel.rejected);assert.match(cancel.error,/空间|上限/);
+    assert.equal(snap(),waiting);assert.equal(JSON.stringify(SAVE.khMarket),ledger);assert.equal(khReadDisk(),disk);
     time+=31*60000;
-    const retained=()=>book().orders.some(o=>o.id===own.id);
+    const retained=()=>{
+      const found=book().orders.some(o=>o.id===own.id);
+      if(shared)assert.equal(!!escrow(),found);
+      return found
+    };
     assert(trade().ok&&retained());assert.equal(room(),9998);saved();
     const extras=rows()[0].items.length,items=()=>CH.bag.length+(CH.khStash?.length||0);
     const before=items(),cash=CH.gold,gain=rows()[0].gold;
@@ -252,6 +272,8 @@ async function suite(){
     assert(trade().ok&&!retained());assert(trade().ok);assert.equal(room(),9999);
     assert.equal(book().log.filter(e=>e.id===own.id&&e.kind==='expire').length,1);
     loadGame();assert(!p.pending(CH,result));assert.equal(count(saved(),result),9999);
+    assert(!retained());assert.equal(book().log.filter(e=>e.id===own.id&&e.kind==='expire').length,1);
+    if(shared)assert(market.validWorld(SAVE));
     console.log('真实摊位买入与撤回拒绝占位、流拍保留、同尸装备收取、腾位后一次性退回通过')
   }
   console.log('图纸掉落、附近拾取、自动、回滚、重进、伏雷原雷兕、首领周锁和背包学习通过 · '+(actual?'正式图纸模块':'独立接口夹具'))

@@ -77,5 +77,10 @@
   cook('cold4','赤尾鲤冷盘','dish','fish4*3 herb3',2,'餐食',20,'站定 3 秒后远程伤害提高 4%',{still:4});
   cook('soup4','百味暖锅','feast','fish4*3 strap2 hoop2',1,'餐食',30,'全队受到的治疗提高 5%',{welcome:5});
   cook('banquet4','山海大宴','feast','fish4*3 haft1 dew1 glue2',1,'餐食',30,'全队伤害和治疗 +3%',{party:3});
+  // 追加工具，不挪用旧商品、图纸、待领取凭据的编号或委托轮换位置。
+  forge('repairkit3','个人修理箱','repairkit','mine3*12 frame2*4 strap2*4',2,'维修',0,'脱战后修理自己的装备，另付本人修理费');
+  wood('repairbot4','团队修理机器人','repairbot','wood4*12 mine4*7 hoop2*2 oil2 glue2',1,'维修',0,'放置 5 分钟，每人自付修理费，不重复收取工具价');
+  recipes.repairkit3.repairMode='box';
+  recipes.repairbot4.repairMode='robot';
   for(const r of modern)if(r.part)r.description='可制'+r.uses.map(k=>recipes[k].name).join('、');
   const atTier=(j,t,old=false)=>(old?oldLevels:levels)[j][t];

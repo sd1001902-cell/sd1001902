@@ -22,10 +22,10 @@
     }
     return due
   }
-  function change(d,id,n){
+  function change(d,id,n,ch=CH){
     if(!validId(id)||!Number.isSafeInteger(n)||!n||!d?.gather)return false;
     const sum=count(d,id)+n;
-    if(sum<0||sum>stockMax||n>0&&sum+pending(CH,id)>stockMax)return false;
+    if(sum<0||sum>stockMax||n>0&&sum+pending(ch,id)>stockMax)return false;
     const p=d.gather.plans??=empty();
     if(sum)p.stock[id]=sum;
     else delete p.stock[id];
@@ -53,7 +53,7 @@
   function learn(ch,id){
     if(!validId(id))return false;
     return khEco.tx(ch,d=>{
-      if(reason(ch,d,catalog[id])||!change(d,id,-1))return false;
+      if(reason(ch,d,catalog[id])||!change(d,id,-1,ch)||!craft.consumed(ch,d,id,1))return false;
       d.gather.plans.known[id]=1;
       d.gather.work.seq++;
       return true
@@ -72,7 +72,7 @@
       if(kind==='buy'){
         if(wallet.gold<item.price)return false;
         wallet.gold-=item.price
-      }else if(!craft.changeStock(d,q.item,-q.qty))return false;
+      }else if(craft.freeStock(ch,d,q.item)<q.qty||!craft.changeStock(d,q.item,-q.qty))return false;
       if(!change(d,id,1))return false;
       b.plans[field][id]=1;
       return true

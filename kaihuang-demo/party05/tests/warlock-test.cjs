@@ -110,14 +110,17 @@ function run(){
     const t0=WL_IDS.reduce((n,id)=>n+T(o.e,id).t,0);step(o,6);const t1=WL_IDS.reduce((n,id)=>n+T(o.e,id).t,0);near(t1-t0,-18+6,3.2,'每 3 秒给最短的续 3 秒');
     for(const id of WL_IDS)ok(T(o.e,id),'咒全留着');
   }
-  { // 传染：最多 5 个、已交战的先占名额、不缩短也不续时
+  { // 传染：范围内全部有效敌人都能接到，不缩短也不续时
+    for(const d of [SK.wl_plague.d,TAL.k15.d]){
+      ok(d.includes(KH_WL.spread.r+' 码')&&d.includes('所有敌人')&&!/最多\s*[5五]/.test(d),'技能和天赋应说明范围与全部传染');
+    }
     const o=scene(hero(0),8);o.es[7].x+=900;const idle=mkMob(o.g,'wolf',40,o.e.x+30,o.e.y,{});idle.hp=idle.hpMax=1e9;idle.aggro=0;
     eq(castSk(o.g,o.p,'wl_plague',true),'nocurse');
     for(const id of WL_IDS)cast(o,id);step(o,5);T(o.e,'wl_pain').g=8;
-    const near5=o.es[1];addBuff(near5,'wl_rot',17.5,{by:o.p.id,dur:18,acc:0,g:0,cnt:0});
+    const longer=o.es[1];addBuff(longer,'wl_rot',17.5,{by:o.p.id,dur:18,acc:0,g:0,cnt:0});
     const left=T(o.e,'wl_rot').t;cast(o,'wl_plague');
-    const got=o.es.slice(1).filter(e=>T(e,'wl_pain'));eq(got.length,5);ok(!T(idle,'wl_pain'));ok(!T(o.es[7],'wl_pain'));
-    near(T(near5,'wl_rot').t,17.5,.01);for(const e of got){near(T(e,'wl_soul').t,T(o.e,'wl_soul').t,.01);eq(T(e,'wl_pain').g,8);ok(!T(e,'wl_husk'))}
+    const got=o.es.slice(1).concat(idle).filter(e=>T(e,'wl_pain',o.p.id));eq(got.length,7);ok(idle.combat);ok(!T(o.es[7],'wl_pain'));
+    near(T(longer,'wl_rot').t,17.5,.01);for(const e of got){near(T(e,'wl_soul').t,T(o.e,'wl_soul').t,.01);eq(T(e,'wl_pain').g,8);ok(!T(e,'wl_husk'))}
     near(T(o.e,'wl_rot').t,left,.01);
     // 来回传不能延长
     const end=T(o.e,'wl_soul').t;o.p.target=got[1].id;o.p.cds.wl_plague=0;cast(o,'wl_plague');ok(T(o.e,'wl_soul').t<=end+1e-9);
@@ -128,7 +131,7 @@ function run(){
     const mate=mkHero(s.g,{...charStats(hero(0)),name:'队友术士'},s.p.x+20,s.p.y,false);mate.target=s.e.id;castSk(s.g,mate,'wl_rot',true);khWlSpread(s.g,mate,s.e);
     ok(hasBuff(s.es[1],'wl_rot',mate.id)&&!hasBuff(lone,'wl_rot',mate.id)&&!lone.combat,'队友替玩家拉怪了');
     cast(s,'wl_plague');for(const id of WL_IDS)ok(T(lone,id),'没交战的没传到');ok(lone.combat,'传到了没开打');ok(!far.combat&&!T(far,'wl_rot'),'太远的也传了');
-    // 副目标回魄少，六个人一起跳也不会每秒都满
+    // 副目标回魄少，多目标一起跳也保留原来每跳的回魄量
     o.p.target=o.e.id;o.p.res=0;step(o,1);ok(o.p.res>0&&o.p.res<3,'一秒回魄 '+o.p.res);
     // 没有恶咒传承就从头涨
     const q=scene(hero(0,40,'k19'),3);for(const id of WL_IDS)cast(q,id);step(q,5);cast(q,'wl_plague');eq(T(q.es[1],'wl_pain').g,0);

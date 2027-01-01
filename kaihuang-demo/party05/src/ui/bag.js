@@ -7,6 +7,15 @@ const khBag=(()=>{
   const colors=['#d2c9b1','#8cd392','#80bafa','#d89bf8'];
   const recipeName=(c,r)=>(r.legacy?'旧 · ':'')+c.grades[r.t-1]+r.name;
   const material=r=>!!r.part&&!r.legacy;
+  const repairTool=id=>id==='repairkit3'?'box':id==='repairbot4'?'robot':'';
+  const activeRobot=()=>!!(G&&khEco.get('repair')?.robot?.(G));
+  function repairReason(mode){
+    const service=khEco.get('repair');
+    if(!service?.open)return '维修服务暂不可用';
+    if(service.canOpen?.(mode,G)!==false)return '';
+    return khGearLocked(CH)?'脱战后维修':mode==='robot'?'组队后在场景内使用':'当前无法维修'
+  }
+  const restricted=(v,id)=>khEco.get('aid')?.restricted?.(v.ch,id,v.data)||0;
   const selection=(tab,id='',filter='')=>tab==='gear'?null:['life',tab,id,filter].join(':');
   function selected(){
     const [kind,tab,id,filter]=(ITEM_SEL||'').split(':');
@@ -30,15 +39,17 @@ const khBag=(()=>{
     const {w,craft,count,ch}=v;
     const q=craft.inspect?.(ch,r.id),level=q?.xp??w?.xp[r.job]??0;
     const missing=q?q.input.some(k=>k.missing):r.input.some(([id,n])=>count(id)<n);
-    const locked=q?.planId&&!q.learnedPlan;
+    const locked=q?.planId&&!q.learnedPlan,fee=(q?.workFee||0)*(r.out||1);
     const why=q&&!q.learned?'未学'+craft.jobs[r.job].name:level<r.need?'需熟练度 '+r.need:
       locked?(q.canLearn?'可学习':q.planCount?'未学习':'缺图纸'):
-      r.legacy&&q?.learnedPlan===false?'未传承':missing?'缺料':count(r.id)+(r.out||1)>9999?'存放已满':'';
+      r.legacy&&q?.learnedPlan===false?'未传承':missing?'缺料':count(r.id)+(r.out||1)>9999?'存放已满':fee>ch.gold?'工费不足':'';
     const make=q?q.canMake:!why&&!khTownBusy(G);
-    return {q,locked,level,why:why||(!make?'回城制作':''),make,ready:make}
+    return {q,locked,level,fee,why:why||(!make?'回城制作':''),make,ready:make}
   }
   function useState(v,r){
     const {ch,w,now}=v,bag=r.key==='pack';
+    // 便携维修打开报价，不走普通制品的使用交易。
+    if(repairTool(r.id))return {why:repairReason(repairTool(r.id))};
     const q=v.craft.inspect?.(ch,r.id);
     if(material(r))return {why:q?.useReason||'生产材料，可加工或上架'};
     if(q)return {bound:q.bound,replace:v.craft.recipes[q.replace],why:q.canUse?'':q.useReason||
@@ -109,19 +120,24 @@ const khBag=(()=>{
     const kind=plan?(q.learnedPlan?'已学会':'未学习'):r?.legacy?(q?.learnedPlan?'已传承':'未传承'):v.plans?'导师亲授':'制作配方';
     const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?kind:r.usedBy?'半成品 · '+r.slot:r.slot);
     const amount=plan?'图纸 '+q.planCount+' 张':(book?'成品 ':'持有 ')+count(id);
+    const personal=restricted(v,plan?plan.id:id);
     let html='<div class="scroll kbDetail"><div class="kbHero" style="--tone:'+colors[tier-1]+'">'+(m?rawIcon(id):plan?scrollIcon(plan,r):icon(r))+
       '<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+amount+'</strong></div>';
     let foot='';
+    if(personal){
+      const free=Math.max(0,(plan?q.planCount:count(id))-personal);
+      html+='<div class="kbPlan">受助自用 '+personal+' · 可转让 '+free+'<br>受助部分不可出售或转赠。</div>'
+    }
     if(m){
       const skill=khEco.get('gather')?.progress?.(v.ch,m.skill);
       const source=skill?(skill.learned?skill.grade+skill.name+' · 熟练度 '+skill.xp:'未学'+skill.name)+'。':'';
-      html+='<div class="kbHint">'+source+'可在主城拍卖行交易。</div><div class="kbSection">相关配方</div>'+
+      html+='<div class="kbHint">'+source+(personal?'可用于制作。':'可在主城拍卖行交易。')+'</div><div class="kbSection">相关配方</div>'+
         all.filter(row=>row.input.some(([k])=>k===id)).map(row=>link(v,row,'')).join('');
     }else{
       if(plan){
         html+='<div class="kbHint">来源 · '+esc(q.source)+'</div>'+
           '<div class="kbPlan '+(q.canLearn?'ok':'')+'">'+(q.learnedPlan?
-            (q.planCount?'多余图纸可在主城拍卖行交易。':'已掌握配方，无需再次学习。'):
+            (q.planCount&&!personal?'多余图纸可在主城拍卖行交易。':'已掌握配方，无需再次学习。'):
             q.canLearn?'学习消耗 1 张，学会后可反复制作。':esc(q.learnReason))+'</div>'
       }
       html+='<p>'+(plan?(material(r)?'半成品 · ':'成品 · '):'')+describe(r)+'</p>';
@@ -129,12 +145,14 @@ const khBag=(()=>{
       if(q?.kitNote)html+='<div class="kbPlan ok">'+(installed?'已安装 · ':'')+esc(q.kitNote)+'</div>';
       if(book){
         const town=!khTownBusy(G)||state.make;
+        if(state.fee)html+='<div class="kbPlan">每批工费 '+num(state.fee)+' 金'+
+          (state.fee>v.ch.gold?' · 还差 '+num(state.fee-v.ch.gold)+' 金':' · 制作成功时支付')+'</div>';
         html+='<div class="kbHint">'+(r.out?'每批 '+r.out+' 件 · ':'')+c.jobs[r.job].name+'熟练度 '+state.level+(r.need?' · 需要 '+r.need:'')+
           '　<span class="'+(state.ready||q?.canLearn?'ok':'bad')+'">'+(state.why||'可制作')+'</span></div>';
         for(const [k,n] of r.input){
-          const part=c.recipes[k],q=count(k),show=part&&all.includes(part),tag=show?'button':'div';
+          const part=c.recipes[k],q=count(k),show=part&&all.includes(part),tag=show?'button':'div',aid=restricted(v,k);
           html+='<'+tag+' class="kbLink"'+(show?' data-recipe="'+k+'"':'')+'>'+(part?icon(part):rawIcon(k))+
-            '<span>'+esc(part?recipeName(c,part)+(show?' ›':''):khEco.catalog[k].name)+'</span><strong class="'+(q<n?'bad':'ok')+'">'+q+' / '+n+'</strong></'+tag+'>'
+            '<span>'+esc(part?recipeName(c,part)+(show?' ›':''):khEco.catalog[k].name)+(aid?' · 受助 '+aid:'')+'</span><strong class="'+(q<n?'bad':'ok')+'">'+q+' / '+n+'</strong></'+tag+'>'
         }
         if(!v.plans)html+='<div class="kbInfo">配方目录 · 暂无实体图纸'+(c.inspect?'':'<br>当前工坊按熟练度开放配方')+'</div>';
         if(state.locked)foot='<button class="btn sm" data-learn-plan="'+plan.id+'"'+(q.canLearn?'':' disabled')+'>'+
@@ -148,7 +166,14 @@ const khBag=(()=>{
         if(hint&&!installed)html+='<div class="kbHint">'+esc(hint)+'</div>';
         const uses=r.uses||(r.usedBy?[r.usedBy]:[]);
         html+=link(v,r,'配方 · ')+uses.map(k=>link(v,c.recipes[k],'可制 · ')).join('');
-        if(installed)foot='<button class="btn sm" data-open-kit>管理常备品</button>';
+        const tool=repairTool(id);
+        if(tool){
+          const deployed=tool==='robot'&&activeRobot();
+          html+='<div class="kbHint">'+(tool==='box'?'修复成功才消耗 1 箱。':
+            deployed?'队内机器人已就位，不再消耗库存。':'放置消耗 1 台，队友可自行维修。')+'</div>';
+          foot='<button class="btn sm" data-repair-stock="'+(deployed?'active':id)+'"'+(why?' disabled':'')+'>'+
+            (tool==='box'?'个人维修':deployed?'使用队内机器人':'放置机器人')+'</button>'
+        }else if(installed)foot='<button class="btn sm" data-open-kit>管理常备品</button>';
         else if(!material(r))foot='<button class="btn sm" data-supply="use" data-stock-id="'+id+'"'+(why?' disabled':'')+'>'+
           (why?(why.length>11?'暂不可用':esc(why)):r.slot==='常备'?'安装 1 件':'使用 1 件')+'</button>'
       }
@@ -170,10 +195,12 @@ const khBag=(()=>{
       const old=!raw&&rows.some(r=>r.legacy),kit=!raw&&(v.w||c.hasKit?.(v.ch));
       if(old&&filter==='old')rows=rows.filter(r=>r.legacy);
       const total=rows.reduce((n,r)=>n+count(r.id),0);
+      const robot=!raw&&activeRobot();
       tools='<div class="kbTools kbSummary">'+(raw?'原料':'制品')+' '+rows.length+' 种 · 共 '+total+' 件<i></i>'+
         (old?'<button class="btn sm" data-old-goods aria-pressed="'+(filter==='old')+'">旧物</button>':'')+
+        (robot?'<button class="btn sm" data-repair-stock="active"'+(repairReason('robot')?' disabled':'')+'>队内维修</button>':'')+
         (kit?'<button class="btn sm" data-open-kit>随身工坊</button>':'')+
-        (raw?'不占装备格':!old&&!kit?'含半成品与消耗品':'')+'</div>'
+        (raw?'不占装备格':!old&&!kit&&!robot?'含半成品与消耗品':'')+'</div>'
     }
     id=rows.some(r=>r.id===id)?id:rows[0]?.id;
     const held=book&&filter==='plans';
@@ -225,15 +252,30 @@ const khBag=(()=>{
     }
     function actions(box){
       const snap=view(owner),seq=snap.w?.seq||0;
-      wire(box,'[data-open-kit]',()=>{
-        const c=khEco.get('craft');
-        if(!snap.w&&!c.hasKit?.(owner))return redraw(ITEM_SEL,true);
+      function serviceBack(){
         const value=ITEM_SEL,top=root.querySelector('.kbGrid').scrollTop;
-        c.open(()=>{
+        return ()=>{
           if(!same()||MENU_TAB!=='bag')return;
           ITEM_SEL=value;buildMenu();uiShow('menu');
           root.querySelector('.kbGrid').scrollTop=top
-        },{bag:true})
+        }
+      }
+      wire(box,'[data-open-kit]',()=>{
+        const c=khEco.get('craft');
+        if(!snap.w&&!c.hasKit?.(owner))return redraw(ITEM_SEL,true);
+        c.open(serviceBack(),{bag:true})
+      });
+      wire(box,'[data-repair-stock]',b=>{
+        const id=b.dataset.repairStock,shared=id==='active',mode=shared?'robot':repairTool(id);
+        const service=khEco.get('repair');
+        // 机器人到期不能把“使用”变成“放置”。已部署时也无需再扣自己的库存。
+        if(shared&&!activeRobot()){
+          redraw(ITEM_SEL,true);return toast('队内机器人已到期')
+        }
+        if(!mode||!service?.open||!shared&&!view(owner).count(id))return redraw(ITEM_SEL,true);
+        const why=repairReason(mode);
+        if(why){redraw(ITEM_SEL,true);return toast(why)}
+        if(service.open(mode,serviceBack())===false){redraw(ITEM_SEL,true);toast('请核对当前维修条件')}
       });
       wire(box,'[data-recipe]',b=>redraw(selection('book',b.dataset.recipe)));
       wire(box,'[data-learn-plan]',b=>{
@@ -258,7 +300,8 @@ const khBag=(()=>{
         const {supply:kind,stockId:id}=b.dataset;
         const {craft:c}=snap,r=c.recipes[id],value=ITEM_SEL;
         const use=kind==='use',replace=use&&useState(snap,r).replace;
-        if(use?useState(snap,r).why:!status(snap,r).make)return;
+        const state=use?null:status(snap,r);
+        if(use?repairTool(id)||useState(snap,r).why:!state.make)return;
         let once=true;
         function submit(){
           if(!once||!same()||MENU_TAB!=='bag'||ITEM_SEL!==value)return;
@@ -272,6 +315,15 @@ const khBag=(()=>{
             setTimeout(()=>{if(next.isConnected)next.disabled=false},360)
           }
           toast(ok?(use?'已使用 ':'已制作 ')+recipeName(c,r)+(!use&&r.out>1?' × '+r.out:''):'未完成，请核对条件和库存。')
+        }
+        if(state?.fee){
+          const fee=state.fee;
+          return KhPlate.page('确认制作',{bg:'bench',cap:c.jobs[r.job].name,seal:'制作'},khPlateOn(icon(r))+
+            '<div class="note">'+esc(recipeName(c,r))+' × '+(r.out||1)+' · 成功才收工费</div>'+
+            '<div class="plLine">工费<em>'+num(fee)+' 金</em></div><div class="plLine">制作后余款<em>'+num(owner.gold-fee)+' 金</em></div>',[
+            {t:'支付并制作',big:true,fn:submit},
+            {t:'取消',fn:()=>{if(once&&same()){once=false;uiShow('menu')}}}
+          ])
         }
         if(!replace)return submit();
         KhPlate.page('替换'+r.slot+'效果？',{bg:khReplaceBg(r.slot),cap:r.slot,seal:'替换'},khPlateSwap(icon(replace),icon(r))+

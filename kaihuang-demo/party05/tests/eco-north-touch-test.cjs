@@ -157,7 +157,8 @@ run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),functi
 run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),function touchOffset(){
  loadGame();SND_ON=false;SCREEN='play';PAUSED=false;
  sceneFiveMap=buildCity=paintLook=()=>{};
- const ch=outfit('T3','mage',0);ch.name='北巡';ch.sex='female';lvLearn(ch);khMainBarRefresh(ch);assert.ok(addChar(ch));
+ // 两段沙盒共享内存档，固定时钟、初始随机数相同。第二名临时角色必须有独立编号。
+ const ch=outfit('T3','mage',0);ch.id+='-mage';ch.name='北巡';ch.sex='female';lvLearn(ch);khMainBarRefresh(ch);assert.ok(addChar(ch));
  // 用原始近景倍率复现历史上正好压在技能圆周内外的三个像素位置。
  // 此处限定独立沙盒，正式三档在上方同一组落脚点分别实测。
  const ps=charStats(ch),z=.95,errors=[];

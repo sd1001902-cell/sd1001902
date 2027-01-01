@@ -94,10 +94,12 @@ const khWlCanvas=(()=>{
   const footR=t=>Math.max(t.r+9,t.kind==='boss'?Math.min(khBossWidth(t,1)*.32,t.r*1.9):0);
   const pos=(u,al)=>[lerp(u.px??u.x,u.x,al),lerp(u.py??u.y,u.y,al)];
   /* 号令里这只兽该在哪。返回 [x,y,高度,动作,相位] 或 null */
-  const BITE=[.45,.62,.79],SPOT=[[-1,.22],[1,-.12],[-.55,.5]];
+  const BITE=[.45,.62,.79],SPOT=[[-1,.22],[1,-.12],[-.55,.5],[.92,.32],[-.83,-.22]];
   function staged(G,u,b,al,v){
     const now=G.t+(al-1)*TICK;
     for(const o of u.wl.combo){
+      // 共鸣只编排选中的副兽和穷奇，另一只继续自己的动作。
+      if(o.echo&&b.k!=='qi'&&WL_ECHO_KEYS[o.echo].k!==b.k)continue;
       const t=G.byId[o.tid];if(!t)continue;
       const T=o.t+(al-1)*TICK,[tx,ty]=pos(t,al),R=t.r+16;
       if(b.k==='bi'&&T<.62){
@@ -108,16 +110,17 @@ const khWlCanvas=(()=>{
         const e=(T-.15)/.47;return [tx+v.side*(R+92)*ease(cl(e)),ty-20*e,8+52*ease(cl(e)),'move',null,v.side];
       }
       if(b.k==='zheng'){
+        const beats=o.echo?WL_ECHO_BITES:BITE,last=beats.length-1,span=o.echo?.13:.15;
         const n=o.row.filter(r=>r[0]==='zheng').length;
         const at=i=>[tx+SPOT[i][0]*R*v.side,ty+SPOT[i][1]*R];
         if(v.o!==o){v.o=o;v.fx=v.x??b.x;v.fy=v.y??b.y;v.side=v.fx<=tx?1:-1}
         if(n){
-          const i=3-n,h=BITE[i],p=cl((T-h+.15)/.15);
+          const i=beats.length-n,h=beats[i],p=cl((T-h+span)/span);
           if(!i&&p<=0)return null;
           const a=i?at(i-1):[v.fx,v.fy],z=at(i),e=p*p*(3-2*p);
           return [lerp(a[0],z[0],e),lerp(a[1],z[1],e),sin(p*Math.PI)*22,'attack',.42+.2*p,z[0]<tx?1:-1];
         }
-        if(T<.98){const a=at(2);return [a[0],a[1],0,'attack',.62+.36*cl((T-.79)/.19),a[0]<tx?1:-1]}
+        if(T<beats[last]+.19){const a=at(last);return [a[0],a[1],0,'attack',.62+.36*cl((T-beats[last])/.19),a[0]<tx?1:-1]}
       }
       if(b.k==='qi'){
         const q=o.row.find(r=>r[0]==='qi');if(!q)continue;
@@ -458,7 +461,7 @@ const khWlCanvas=(()=>{
         if(own)ring(u.x,u.y,12,60,.36,'255,196,107',4);break;
       case 'wlSlam':{
         if(quiet)break;
-        const all=e.all,r=e.quake?KH_WL.order.r:all?96:56;
+        const all=e.all||e.rush,r=e.echo==='wl_bifang'?KH_WL.echo.r:e.quake?KH_WL.order.r:all?96:56;
         add({k:'slam',x:e.x,y:e.y,r,life:all?.46:.34,a,s:all?1.3:.8});
         if(all||own)add({k:'crack',x:e.x,y:e.y,r:e.quake?92:all?72:44,life:all?1.5:.8,a:own?.9:.35});
         if(e.quake&&own)add({k:'slam',t0:G.t+.13,x:e.x,y:e.y,r:r*1.12,life:.5,s:1.1});

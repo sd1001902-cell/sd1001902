@@ -51,6 +51,8 @@ async function exercise(browser,width,height){
       }
       await trace('touchEnd');await page.waitForTimeout(380)
     };
+    // 首次进入可能仍在分帧核账。等第一行行情可见，再比对筛选和滚动前后的只读状态。
+    await list.locator('.mkLot').first().waitFor({timeout:30000});
     await shot('browse');
     const disk=await page.evaluate(()=>JSON.stringify(testMarket.state().eco));
     for(const k of ['','raw','gear','plan']){

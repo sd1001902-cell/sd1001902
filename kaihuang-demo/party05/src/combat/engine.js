@@ -413,7 +413,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
 function wardEnd(G, u) { u.shield = 0; if (u.wardBy) { const s = G.byId[u.wardBy]; u.wardBy = 0; if (s && u.alive) healU(G, s, u, 300) } }
 function kill(G, u, src) {
   // 只采样一次真正的存活 → 倒地。团灭、复活及事件回放不会再次计费。
-  const wearDeath=u===G.player&&u.alive;
+  const wearDeath=u.alive&&(u===G.player||u.kind==='bot'&&u.team===0);
   if (u.team === 1 && u.def.twin && twinDown(G, u)) return;      // 同命：先垂死，另一只也倒了才真死（第二个副本）
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
@@ -431,7 +431,7 @@ function kill(G, u, src) {
   if(src?.wl&&src.team!==u.team)khWlKill(G,src);
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
-  if(wearDeath)khGearRepair.death(G);
+  if(wearDeath)khGearRepair.death(G,u);
   ev(G, { k: 'die', u: u.id });
   if (G.ks||G.tk) ksKill(G, u);      /* 山海秘境：镇压度、倒人加时、毒池、饕餮 */
   if(G.bp?.boss===u)bpEnd(G,true);

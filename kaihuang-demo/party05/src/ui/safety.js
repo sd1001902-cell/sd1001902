@@ -122,6 +122,15 @@ function khSlotInfo(c){return esc(c.name)+' · '+c.lv+' 级 · 装等 '+Number(c
 function khAskDelete(){
   const i=SEL,c=SAVE.chars[i];
   if(!c||khOtherSave())return;
+  $('#khToast')?.classList?.remove('visible');
+  if(!khCanDeleteChar(c)){
+    const tip=khBadEconomy.has(SAVE)?'交易或物品记录异常，请到「存档与换机」导出备份，恢复正常存档。':
+      '请先用这个角色到拍卖行处理挂单、待领物品或冻结款，再回来删除。';
+    KhPlate.page('暂时无法删除角色',{bg:'arch-'+c.fac,look:khPlateLook(c),cap:c.name,seal:'暂留'},
+      '<div class="note"><b>'+khSlotInfo(c)+'</b><br>'+tip+'</div>',[{t:'返回选角',big:1,fn:khBackToSlots}]);
+    khPlateHero(c);
+    return
+  }
   let token=0,holding=false,busy=false;
   const stop=()=>{
     if(!holding)return;
@@ -136,6 +145,8 @@ function khAskDelete(){
   b.onblur=stop;
   document.addEventListener('visibilitychange',stop,{once:true});
   b.style.touchAction='none';
+  // 长按完成后会在松手前切回角色栏，阻止这次触摸再合成点击落到下层空位。
+  b.addEventListener('touchstart',e=>{if(holding&&e.cancelable)e.preventDefault()},{passive:false});
   b.onpointerdown=e=>{
     if(busy||holding||e.button!==0||e.isPrimary===false)return;
     e.preventDefault();const stamp=++token;
@@ -144,13 +155,23 @@ function khAskDelete(){
       if(!holding||token!==stamp||!b.isConnected||SCREEN!=='pop'||document.hidden)return;
       stop();busy=true;b.disabled=true;b.textContent='正在备份…';
       const raw=khDiskRaw;
+      let archive;
       try{
-        if(khOtherSave()||c!==SAVE.chars[i])throw Error();
-        await khArchivePut('deleted:'+c.id,c);
+        if(khOtherSave()||c!==SAVE.chars[i]||!khCanDeleteChar(c))throw Error();
+        const tag=globalThis.crypto?.getRandomValues?kcRandom():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+        // 空角色栏无法作为整档导入。最后一人改存删除前的完整进度，仍只保留七天。
+        const key='deleted:'+c.id+':';
+        if(SAVE.chars.length===1){
+          const original=khSerialize(SAVE);
+          khCheckImport(JSON.parse(original),true);
+          archive=await khArchivePut(key+'last-'+tag,original,true);
+        }else archive=await khArchivePut(key+tag,c);
         if(khOtherSave()||khDiskRaw!==raw||SAVE.chars[i]!==c||KC.leaving||!b.isConnected||document.hidden)throw Error();
-        if(!delChar(i))throw Error();
+        if(!delChar(i,archive))throw Error();
+        archive=null;
         khBackToSlots();toast('已删除，7 天内可以在本机找回');
       }catch{
+        if(archive)await khArchiveRemove(archive.k).catch(()=>{});
         if(b.isConnected){khBackToSlots();toast('备份或保存未完成，角色已保留')}
       }
     },1500);
@@ -161,30 +182,59 @@ function khAskDelete(){
   };
 }
 let khRestoreEpoch=0;
+const khLastArchive=k=>/^deleted:[a-zA-Z0-9_-]+:last-[a-zA-Z0-9_-]+$/.test(k);
+function khRestoreMatches(row){
+  if(khBadEconomy.has(SAVE))return false;
+  const [,id,tag]=row.k.split(':');
+  if(!id||khArchiveExpired(row)||SAVE.chars.some(c=>c.id===id))return false;
+  // 旧版只用角色编号。带有删除标识的新归档不能被更早的整档或其他存档领走。
+  if(!tag)return row.k==='deleted:'+id&&!SAVE.khDeleted?.some(r=>r.k.startsWith(row.k+':'));
+  return SAVE.khDeleted?.some(r=>r.k===row.k&&r.t===row.t)===true
+}
 async function khRestoreButton(){
   const b=$('#khRecoverChar'),epoch=++khRestoreEpoch;
   if(!b||typeof khArchiveList!=='function')return;
   b.hidden=true;
   try{
     const rows=await khArchiveList('deleted:');
-    const row=rows.find(r=>!SAVE.chars.some(c=>'deleted:'+c.id===r.k));
+    const row=rows.find(khRestoreMatches);
     if(!row)return;
-    const ch=await khArchiveRead(row.k);
-    if(!ch||epoch!==khRestoreEpoch||'deleted:'+ch.id!==row.k)return;
+    const data=await khArchiveRead(row.k);
+    const ch=khLastArchive(row.k)?data?.chars?.[0]:data;
+    if(!ch||epoch!==khRestoreEpoch||ch.id!==row.k.split(':')[1]||!khRestoreMatches(row))return;
     b.textContent='找回 '+ch.name;b.hidden=false;
     const fits=()=>khFreeCharSlots(SAVE.chars)>0;
     b.onclick=()=>{
       if(!fits())return toast('角色栏已满，请先腾出一个空位');
       const raw=khDiskRaw;
+      // 连续删除、找回时，上一页的通知不能盖住确认按钮。
+      $('#khToast')?.classList?.remove('visible');
       KhPlate.page('找回角色',{bg:'arch-'+ch.fac,look:khPlateLook(ch),cap:ch.name,seal:'归来'},
         '<div class="note"><b>'+khSlotInfo(ch)+'</b><br>删除于 '+new Date(row.t).toLocaleString('zh-CN')+'</div>',
         [{t:'找回',big:1,fn:async()=>{
           try{
-            if(khOtherSave()||khDiskRaw!==raw||KC.leaving||!fits()||SAVE.chars.some(c=>c.id===ch.id))throw Error();
-            const draft=JSON.parse(JSON.stringify(SAVE));draft.chars.push(ch);
-            const repaired=khRepair(draft)||draft;khCheckImport(repaired);
-            SEL=SAVE.chars.length;khMigrateXp(repaired.chars[SEL]);SAVE.chars.push(repaired.chars[SEL]);
-            if(!saveGame()){SAVE.chars.pop();throw Error()}
+            if(khOtherSave()||khDiskRaw!==raw||KC.leaving||!fits()||!khRestoreMatches(row))throw Error();
+            const prior=SAVE.khDeleted,idx=SAVE.chars.length;
+            const draft=JSON.parse(JSON.stringify({...SAVE,chars:[...SAVE.chars,ch]}));
+            khSetDeleted(draft,draft.khDeleted?.filter(r=>r.k!==row.k));
+            const returning=draft.chars[idx],market=khEco.get('market');
+            if(draft.khMarket&&market?.restoreView&&!market.restoreView(returning,draft))throw Error();
+            khCheckImport(draft,true);
+            khMigrateXp(returning);
+            // 已补回仓库的旧物要和人一起销账，暂时不能识别的物品也要保留，其他角色不受影响。
+            const lost=SAVE.khLost;
+            if(Array.isArray(draft.khLost)){
+              const belongs=r=>typeof r?.path==='string'&&r.path.startsWith(returning.id+'.');
+              SAVE.khLost=[...(lost||[]).filter(r=>!belongs(r)),...draft.khLost.filter(belongs)];
+            }
+            SAVE.chars.push(returning);khSetDeleted(SAVE,draft.khDeleted);
+            if(!saveGame()){
+              SAVE.chars.pop();khSetDeleted(SAVE,prior);
+              if(lost===undefined)delete SAVE.khLost;else SAVE.khLost=lost;
+              if(khDiskFailed)khDiskStatus(true);
+              throw Error()
+            }
+            SEL=idx;
             khBackToSlots();toast('角色已找回');await khArchiveRemove(row.k).catch(()=>{});
           }catch{khBackToSlots();toast('当前存档无法合并，角色备份已保留')}
         }},{t:'取消',fn:khBackToSlots}]);

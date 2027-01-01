@@ -12,8 +12,8 @@
       (!query.text||item.name.toLowerCase().includes(query.text))
   }
   function suggested(item,n){
-    const price=item.price*n;
-    return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.ceil(price*1.25)];
+    const price=bounded(Math.round(reference(item.id)*n),2,MAX_PRICE-1);
+    return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.min(MAX_PRICE,Math.ceil(price*1.25))];
   }
   function icon(id){
     const row=goods[id];
@@ -26,13 +26,13 @@
     return (date?(d.getMonth()+1)+'月'+d.getDate()+'日 ':'')+pad(d.getHours())+':'+pad(d.getMinutes());
   }
   function ledger(log,gear){
-    const records=[...log,...gear.map(r=>({...r,gear:true}))].sort((a,b)=>b.at-a.at);
+    const records=[...log,...gear.map(r=>({...r,gear:true}))].sort((a,b)=>b.at-a.at).slice(0,HISTORY);
     const kinds={out:'被超价',sold:'售出',buy:'一口价购入',won:'拍得',cancel:'已撤回',expire:'流拍退回',relist:'流拍后重新上架'};
     return '<div class="scroll mkLedger">'+(records.map(r=>{
       if(r.gear)return gearRecord(r);
       let money='商品已退回';
       if(r.kind==='relist')money='原物转新单';
-      else if(r.kind==='sold')money='实收 '+num(r.amount-fee(r.amount))+' 金 · 手续费 '+num(fee(r.amount))+' 金';
+      else if(r.kind==='sold')money='实收 '+num(r.amount-fee(r.amount,r))+' 金 · 手续费 '+num(fee(r.amount,r))+' 金';
       else if(r.kind==='out')money='已退 '+num(r.refund)+' 金';
       else if(r.amount)money='支出 '+num(r.amount)+' 金'+(r.refund?' · 退差价 '+num(r.refund)+' 金':'');
       return '<div class="mkLine">'+icon(r.mat)+'<span class="mkWide"><b>'+titleOf(goods[r.mat])+' × '+r.qty+'</b>　'+kinds[r.kind]+
@@ -136,7 +136,7 @@
     const due=(o,t)=>canRelist(o,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
     function lot(o,t){
       if(tab==='sell')return '<span class="mkWide"><b>'+titleOf(goods[o.mat])+'</b><small>'+category(goods[o.mat])+' · '+goods[o.mat].tier+' 阶</small></span>'+
-        '<span class="mkEnd">持有 '+num(o.qty)+'<small>参考 '+goods[o.mat].price+' 金 / '+unit(goods[o.mat])+'</small></span>';
+        '<span class="mkEnd">可售 '+num(o.qty)+'<small>参考 '+reference(o.mat)+' 金 / '+unit(goods[o.mat])+'</small></span>';
       const q=quote(o,t);
       return '<span class="mkWide"><b>'+titleOf(goods[o.mat])+' × '+o.qty+'</b><small>'+
         (o.hold?'你领先':o.seller?esc(o.seller):q.by?'有人竞价':'我的寄售')+' · '+due(o,t)+'</small></span>'+
@@ -145,7 +145,7 @@
     function detail(o,t){
       const item=goods[o.mat];
       let h='<div class="mkLine">'+icon(o.mat)+'<span class="mkWide"><b>'+titleOf(item)+(tab==='sell'?'':' × '+o.qty)+'</b><small>'+
-        category(item)+' · '+item.tier+' 阶 · 参考 '+item.price+' 金 / '+unit(item)+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
+        category(item)+' · '+item.tier+' 阶 · 参考 '+reference(item.id)+' 金 / '+unit(item)+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
       if(isPlan(item)){
         const p=khEco.get('plans'),reserved=p?.pending?.(ch,item.id)||0;
         if(tab==='browse')h+='<p>持有 '+num(quantity(khEco.read(ch),item.id))+' 张 · '+
@@ -160,14 +160,14 @@
         return h+field('start','整组起拍价',start)+
           field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
           '<div class="mkActions">'+button(again?'relist':'sell',again?'重新上架 · 30 分钟':'确认上架 · 30 分钟',true)+'</div>'+
-          (again?'<p>沿用原卖位，不再扣货。仅成交收取 5% 手续费。</p>':'<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>');
+          (again?'<p>沿用原卖位，不再扣货。仅成交收取 10% 手续费。</p>':'<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>');
       }
       const q=quote(o,t),min=minimum(q);
       if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
       h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+stamp(o.from+LIFE)+' 截拍</p>'+
         '<div class="mkLine mkPrice"><span>整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'</span><span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
         '<p>'+(q.by===null?'暂无出价':'领先者　'+(o.hold?'你':esc(q.by)))+'　·　一口单价 '+(o.buy/o.qty).toFixed(2)+' 金</p>';
-      if(!o.seller)return h+'<p>按当前价格成交，扣 '+fee(price(q))+' 金手续费，实收 '+num(price(q)-fee(price(q)))+' 金。</p>'+
+      if(!o.seller)return h+'<p>按当前价格成交，扣 '+fee(price(q),o)+' 金手续费，实收 '+num(price(q)-fee(price(q),o))+' 金。</p>'+
         (q.top?'<p>已有出价，不能撤回。</p>':'<div class="mkActions">'+button('cancel','撤回商品')+'</div>');
       if(o.hold)h+='<p class="gold">已冻结 '+num(o.hold)+' 金。一口价还需支付 '+num(o.buy-o.hold)+' 金。</p>';
       else if(min<o.buy)h+=field('limit','最高出价（金）',min);
@@ -180,11 +180,19 @@
 
     function update(a){
       if(!active())return;
+      if(!a&&(job?.save===SAVE||SAVE.khMarket&&khEco.now()/PERIOD-SAVE.khMarket.tick>120)){
+        ready=false;notice='正在核对离线交易，完成后自动刷新';draw();
+        prepare().then(ok=>{
+          if(!active())return;
+          if(ok)update();
+          else {notice='核账中断，钱物已保留，请重新刷新';draw()}
+        });
+        return
+      }
       const result=trade(ch,a);
       // 同一入口只在初开和手动刷新时结算两类行情。切分类和搜索只读。
       if(!a&&result.ok&&gearService()){
-        const status=gearTrade(ch);
-        gearReady=status.ok;gearError=status.error||'';
+        gearReady=!khGearLocked(ch);gearError=gearReady?'':'请脱战后再交易装备';
       }
       ready=result.ok;
       if(!result.ok){
@@ -220,10 +228,10 @@
       const {sort}=query;
       const orders=ready?m.orders:[],mine=orders.filter(o=>!o.seller||o.hold);
       const held=mine.reduce((s,o)=>s+o.hold,0);
-      const gm=gearReady?ch.khGearMarket:null,gearSeq=gm?.seq;
+      const gm=ready&&gearReady?gearSnapshot(ch):null,gearSeq=gm?.seq;
       function collect(q){
         let result=[];
-        if(tab==='sell')result=items.filter(i=>quantity(d,i.id)).map(i=>({id:i.id,mat:i.id,qty:quantity(d,i.id)}));
+        if(tab==='sell')result=items.filter(i=>available(ch,i.id,d)).map(i=>({id:i.id,mat:i.id,qty:available(ch,i.id,d)}));
         if(tab==='mine')result=mine;
         if(tab==='browse')result=orders.filter(o=>o.seller&&o.from+LIFE>t);
         if(tab==='browse'||tab==='sell')result=result.filter(o=>target?o.mat===target.id:matches(goods[o.mat],q));
@@ -247,9 +255,9 @@
       const guidance=tab==='mine'?'出售后可在这里管理挂单<br>也可查看领先的竞拍':
         filtered?'更改条件后再选择商品':tab==='sell'?'绑定装备不可寄售':'生活物品每 15 分钟补货<br>装备每 30 分钟补货';
       const side=o?.gear?gearDetail(ch,o,tab,gm.at):o?detail(o,t):'<p class="mkEmpty">'+guidance+'</p>';
-      const tips={browse:'生活物品整组竞拍 · 装备一口价 · 刷新查看最新行情',sell:'每组 1–99 件 · 成交收 5% 手续费，向上取整，卖家至少得 1 金',
+      const tips={browse:'生活物品整组竞拍 · 装备一口价 · 刷新查看最新行情',sell:'每组 1–99 件 · 成交收 10% 手续费，向上取整，卖家至少得 1 金',
         mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'按时间查看装备与生活物品的成交、退回与撤单'};
-      const hint=notice||clock||gearError||(o?.gear||query.skill==='gear'?'装备按件一口价 · 寄售 30 分钟 · 成交收 5% · 流拍原物退回':tips[tab]);
+      const hint=notice||clock||gearError||(tab==='mine'&&o&&!o.shared?'原有寄售按 5% 结算，新单和重新上架按 10%':o?.gear||query.skill==='gear'?'装备按件一口价 · 寄售 30 分钟 · 成交收 10% · 流拍原物退回':tips[tab]);
       // 输入时保留正在组词的节点、光标和软键盘。商品与操作区整体换新，旧确认不可复用。
       if(typing||choice){
         const list=root.querySelector('#mkRows'),aside=root.querySelector('aside'),footer=root.querySelector('footer');

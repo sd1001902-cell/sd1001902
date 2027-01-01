@@ -20,13 +20,13 @@ async function suite(){
     assert.equal(JSON.stringify(data.chars[data.cur].khEco),JSON.stringify(ch.khEco))
   }
   const rows=c.modern,legacy=Object.values(c.recipes).filter(r=>r.legacy);
-  assert.equal(legacy.length,60);assert.equal(c.list(ch).length,50);
-  assert.equal(rows.length,50);assert.equal(new Set(rows.map(x=>x.name)).size,50);
+  assert.equal(legacy.length,60);assert.equal(c.list(ch).length,52);
+  assert.equal(rows.length,52);assert.equal(new Set(rows.map(x=>x.name)).size,52);
   assert.equal(rows.filter(r=>r.part).length,10);
-  assert.equal(Object.values(p.catalog).filter(r=>!r.legacy).length,40);
+  assert.equal(Object.values(p.catalog).filter(r=>!r.legacy).length,42);
   const jobs=Object.keys(c.jobs);
   for(const j of jobs){
-    assert.equal([1,2,3,4].map(t=>c.atTier(j,t).length).join(','),'2,2,3,3');
+    assert.equal([1,2,3,4].map(t=>c.atTier(j,t).length).join(','),j==='forge'?'2,2,4,3':j==='joinery'?'2,2,3,4':'2,2,3,3');
     for(let t=1;t<=4;t++)assert(c.atTier(j,t).some(r=>!r.part&&r.input.every(([k])=>khEco.catalog[k])))
   }
   for(const row of rows.filter(r=>r.part)){
@@ -34,7 +34,7 @@ async function suite(){
     assert(new Set(row.uses.map(id=>c.recipes[id].job).filter(k=>k!==row.job)).size>=2,row.name)
   }
   for(const [i,a] of jobs.entries())for(const b of jobs.slice(i+1)){
-    const pair=[a,b],top=rows.filter(r=>pair.includes(r.job)&&r.t===4);
+    const pair=[a,b],top=rows.filter(r=>pair.includes(r.job)&&r.t===4&&!r.repairMode);
     assert.equal(top.length,6);assert.equal(top.filter(r=>r.input.every(([k])=>!c.recipes[k]||pair.includes(c.recipes[k].job))).length,2)
   }
   assert(tx(d=>{
@@ -62,8 +62,8 @@ async function suite(){
       reimport()
     }
   }
-  assert.equal(c.list(ch).length,50);
-  console.log('通过 · 50 个配方、40 张图纸、每批产量与扣料、十对职业互赖、半成品无环、上限和回滚');
+  assert.equal(c.list(ch).length,52);
+  console.log('通过 · 52 个配方、42 张图纸、每批产量与扣料、十对职业互赖、半成品无环、上限和回滚');
   const trade=a=>m.trade(ch,a).ok;
   assert(trade());
   for(const r of rows){
@@ -130,7 +130,7 @@ async function suite(){
   assert(harvest('fish'));assert.equal(info('glove1').remaining,9);assert.equal(info('pole4').remaining,11);
   assert.equal(info('hook3').remaining,7);assert(harvest('fish',7));
   assert(!c.toolBonus('钓钩'));assert(!c.toolBonus('护腕'));reimport();
-  console.log('通过 · 50 种上架互斥、自动用药、食物、五批野外工台、鼓面与采集装备次数');
+  console.log('通过 · 52 种上架互斥、自动用药、食物、五批野外工台、鼓面与采集装备次数');
   const gather=khEco.get('gather'),ore=khEco.nodes(G).find(n=>n.skill==='mine'&&n.tier===1);
   assert(ore);assert(tx(d=>{d.gather.skills=['mine','herb'];return true}));
   assert(use('pick3'));G.pine.p.x=ore.x/G.pine.K;G.pine.p.y=ore.y/G.pine.KY;

@@ -141,7 +141,8 @@ function khLetterActions(m){
     const card=khAffCards().find(a=>a.i===m.i&&a.id===m.issue);
     return card?card.actions.map(a=>btn(a.key,({explain:'一起复盘',wait:'下次优先',stay:'挽留',review:'好走',leave:'确认转会'})[a.key]||a.label,a.primary)):[];
   }
-  if(m.gift)return [btn('take','收下',true),btn('pass','不用啦')];
+  // 旧信保留原文和回话。未领的私赠只允许婉拒，旧版收下按钮也不能再入金。
+  if(m.gift)return [btn('pass','心意领了，钱留着吧',true)];
   if(m.dg&&!khLetterPact(m)&&now-m.t>=KH_MAIL_DAY)return [];
   if(m.ks||m.dg&&!m.topic&&['invite','raid','help','wish','chat'].includes(m.kind))
     return khLetterPact(m)?now<=m.until?[btn('go','走，现在就打',true),btn('cancel','今天不了')]:[]:
@@ -175,9 +176,8 @@ function khLetterAct(m,key,back){
   if(m.gift||m.kind==='share'&&!m.topic&&!m.dg){
     const a=khLetterActions(m).find(a=>a.key===key);
     khRelTxn(()=>{
-      if(m.gift&&key==='take')CH.gold+=m.gift;
       m.state='reply';m.read=true;m.answer=a.label;
-      m.reply=({reply:'嘿嘿，多谢！',envy:'下次一起刷！',guide:'行呀，上线喊我',take:'收到就好，下回还找你！',pass:'那我留着买药啦'})[key];
+      m.reply=({reply:'嘿嘿，多谢！',envy:'下次一起刷！',guide:'行呀，上线喊我',pass:'那我留着买药啦'})[key];
       const r=khRelPerson(CH,p,true),d=socDayN(now);
       if(!m.gift&&r.shareDay!==d){r.shareDay=d;khRelChange(CH,p,[1,0,0],'answer','',now)}
     });back();return;
@@ -409,7 +409,7 @@ function khPalUpdates(W,now,mail){
     const m=khPalPost(CH,p,x,'hello','',now);
     if(m){m.issue=a.id;return true}
   }
-  // 上面的急事和下面带人的谢礼不受一天一晒的限制
+  // 上面的急事和下面带人的感谢信不受一天一晒的限制
   const shared=khPalShared(mail,now);
   const friends=new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)]);
   for(const i of friends){
@@ -418,8 +418,8 @@ function khPalUpdates(W,now,mail){
     const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
     const carry=r?.mem.find(v=>v.k==='carry'&&fresh(v.t));
     if(carry&&CH.ksSoc?.fav?.[i]===ksWeekN(carry.t)&&r.thanked!==carry.t){
-      const m=khPalPost(CH,p,'谢谢带我！这 10 金币你收着','share','',now);
-      if(m){m.gift=10;r.thanked=carry.t;return true}
+      const m=khPalPost(CH,p,'谢谢带我！下回缺人喊我，一起打。','hello','',now);
+      if(m){r.thanked=carry.t;return true}
     }
     if(shared)continue;
     const got=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t);

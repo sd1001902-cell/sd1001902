@@ -170,7 +170,7 @@
       if(portable&&!canBench(ch)&&tab==='make')tab='kit';
       if(portable&&t>2)t=1;
       const group=atTier(job,t,old),r=group.find(row=>row.key===key)||group[0];key=r.key;
-      const rank=tier(job,p),next=skill.need[rank]||limit,cap=batchLimit(ch),max=Math.min(cap,available(d,r));
+      const rank=tier(job,p),next=skill.need[rank]||limit,cap=batchLimit(ch),max=Math.min(cap,available(d,r,ch.gold));
       const inTown=!khTownBusy(scene),learned=trained(d,job),teacher=khEco.get('profession').find(job);
       const total=d.gather.trades?.length||0,plans=khEco.get('plans');
       let content='',actions='',hint='',pageStyle='';
@@ -183,9 +183,9 @@
         }).join('');
         const tabs=grades.slice(0,portable?2:4).map((s,i)=>btn('tier-'+(i+1),s,i+1===t)).join('');
         const list=group.map(row=>{
-          const k=row.key,n=Math.min(cap,available(d,row));
+          const k=row.key,n=Math.min(cap,available(d,row,ch.gold));
           const book=t>1&&!d.gather.plans?.known['plan-'+row.id];
-          const info=book?(plans.count(d,'plan-'+row.id)?'持有图纸':'图纸未学'):!learned?'需拜师':n?'可做 '+n+' 批':p<row.need?'需 '+row.need+' 点':stock(w,row.id)+row.out>stockLimit?'已满':'缺料';
+          const info=book?(plans.count(d,'plan-'+row.id)?'持有图纸':'图纸未学'):!learned?'需拜师':n?'可做 '+n+' 批':p<row.need?'需 '+row.need+' 点':stock(w,row.id)+row.out>stockLimit?'已满':workFee(row)>ch.gold?'工费不足':'缺料';
           return btn('item-'+k,icon(row)+'<span>'+row.name+'<small>'+info+' · 有 '+stock(w,row.id)+'</small></span>',k===key)
         }).join('');
         const needs=r.input.map(([k,n])=>{
@@ -207,16 +207,17 @@
         content='<div class="kcSheet"><nav class="kcTrades">'+nav+'</nav>'+
           '<div class="kcBook">'+cost+'<div class="kcFlex">'+tabs+'</div><div class="kcList scroll">'+list+'</div><div class="kcGoal">'+goal+'</div></div>'+
           '<div class="kcDetail"><div class="kcLead">'+sceneArt+'<div class="kcItem">'+icon(r)+'</div><div>'+
-          '<div class="kcTitle"><b>'+label(r)+'</b><small>'+period(r)+'　每批 '+r.out+' 件</small></div><p>'+describe(r)+'</p></div></div>'+
+          '<div class="kcTitle"><b>'+label(r)+'</b><small>'+period(r)+(workFee(r)?' · 工费 '+workFee(r)*batch+' 金':'　每批 '+r.out+' 件')+'</small></div><p>'+describe(r)+'</p></div></div>'+
           '<div class="kcBill"><b>所需材料</b><span>'+batch+' 批 · 产 '+batch*r.out+' 件　持有 / 所需</span></div>'+
           '<div class="kcNeeds'+(guide?' kcFew':'')+'">'+needs+'</div>'+guide+'</div></div>';
         const sheet=t>1?plans.inspect(ch,'plan-'+r.id):null;
-        const lock=!qualified(d,r),part=r.input.find(([k])=>recipes[k]&&stock(w,k)<batch);
+        const lock=!qualified(d,r),part=r.input.find(([k,n])=>recipes[k]&&stock(w,k)<n*batch);
         const missing=part||r.input.find(([k,n])=>!recipes[k]&&(d.mats[k]||0)<n*batch);
         const external=part&&!trained(d,recipes[part[0]].job);
         hint=old&&t===1&&!inherited(d.gather,r)?'此旧配方仅原学徒保留。':!learned?(teacher?teacher.area+' · '+teacher.who+' 可传授'+skill.name:'回主城拜师后可制作'):
           sheet&&!sheet.learnedPlan?(sheet.canLearn?'图纸已持有，学习后才能制作。':sheet.learnReason+' · '+sheet.source):
-          external?'缺少'+title(part[0])+'，可向其他工匠购买。':lock?'需'+skill.name+'熟练度 '+r.need:part?'还缺 '+(batch-stock(w,part[0]))+' 件，点选「'+title(part[0])+'」制作。':
+          external?'缺少'+title(part[0])+'，可向其他工匠购买。':lock?'需'+skill.name+'熟练度 '+r.need:part?'还缺 '+(batch*part[1]-stock(w,part[0]))+' 件，点选「'+title(part[0])+'」制作。':
+          ch.gold<workFee(r)*batch?'工费还差 '+(workFee(r)*batch-ch.gold)+' 金。':
           max<batch?(stock(w,r.id)+batch*r.out>stockLimit?'成品已达存放上限。':'原料不足，可在拍卖行补齐。'):
           (p<limit?'每批熟练度 +'+Math.min(limit-p,r.xp)+'。':'熟练度已满。')+(r.usedBy?'还可用于制作'+title(r.usedBy)+'。':'做好后存入制品包。');
         const shop=!portable&&khEco.get('market')?.open;
@@ -246,8 +247,8 @@
       }else{
         const tabs=grades.map((s,i)=>btn('tier-'+(i+1),s,i+1===t)).join('');
         const rows=jobsList.filter(j=>trained(d,j)).map(j=>{
-          const q=order(j,t,at),row=recipes[q.id],n=stock(w,q.id),done=w?.orders[j]===q.day;
-          return `<div class="kcLine">${icon(row)}<span><b>${label(row)}</b>　× 1<small>${jobs[j].buyer} · 持有 ${n}</small></span>
+          const q=order(j,t,at),row=recipes[q.id],n=freeStock(ch,d,q.id),done=w?.orders[j]===q.day;
+          return `<div class="kcLine">${icon(row)}<span><b>${label(row)}</b>　× 1<small>${jobs[j].buyer} · 可交付 ${n}</small></span>
             <strong>${q.pay} 金</strong>${btn('part-'+q.id,'配方')}${btn('order-'+q.id,done?'已交付':'交付',false,done||!n,!done&&!!n)}</div>`
         }).join('');
         content=`<div class="kcFlex">${tabs}</div><div class="kcScroll scroll">${rows||'<div class="kcEmpty">'+khMenuArt.icon('quest')+'向主城导师学习生产职业后，即可接取该门委托。</div>'}</div>`;
@@ -305,6 +306,13 @@
         if(op==='bench'){tab='make';t=1;old=false;key='';batch=1;return draw()}
         if(op==='use'){
           const row=recipes[k],old=w.buffs[row.slot],replace=old&&left(old,at)?old.id:null;
+          if(row.repairMode){
+            const live=read(ch);
+            if(seq!==live?.seq||useReason(ch,live,row,clock(ch,live)))return draw('当前无法维修。',true);
+            version++;
+            const top=list?.scrollTop||0;
+            return khEco.get('repair').open(row.repairMode,()=>{if(CH===ch&&scene===G)draw('',false,top)})
+          }
           const use=()=>submit({kind:'use',id:k,replace},label(row)+'已生效 · '+period(row));
           if(!replace)return use();
           const top=list?.scrollTop||0;
@@ -316,7 +324,19 @@
           ]);
           return
         }
-        if(op==='make'&&canMakeHere(ch,r))return submit({kind:op,id:r.id,count:batch},label(r)+' × '+(batch*r.out)+' 已收入制品包');
+        if(op==='make'&&canMakeHere(ch,r)){
+          const count=batch,fee=workFee(r)*count;
+          const make=()=>submit({kind:op,id:r.id,count},label(r)+' × '+(count*r.out)+' 已收入制品包'+(fee?' · 工费 '+fee+' 金':''));
+          if(!fee)return make();
+          const top=list?.scrollTop||0;
+          let asked=true;
+          KhPlate.page('确认制作',{bg:'bench',cap:skill.name,seal:'制作'},khPlateOn(icon(r))+
+            '<div class="note">'+label(r)+' × '+count*r.out+' · 成功才收工费</div>'+
+            '<div class="plLine">工费<em>'+fee+' 金</em></div><div class="plLine">制作后余款<em>'+(ch.gold-fee)+' 金</em></div>',[
+            {t:'支付并制作',big:true,fn:()=>{if(asked&&active()){asked=false;make()}}},
+            {t:'取消',fn:()=>{if(asked&&active()){asked=false;draw('',false,top)}}}
+          ]);return
+        }
         if(!portable&&inTown){
           if(op==='tutor')return khEco.get('profession').visit(job);
           if(op==='plan'){

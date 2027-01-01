@@ -330,8 +330,15 @@ const MEET = (() => {
     }
     render(q);
   }
+  const captions={invite:'char',refresh:'browse',ksrefresh:'browse',ksapply:'char',
+    save:'book',kssave:'book',auto:'char',go:'mine',ksgo:'mine',ksjoin:'mine'};
   const button = (cmd,val,html,cls='',disabled=false,title='') =>
-    '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+(title?' title="'+esc(title)+'"':'')+'>'+html+'</button>';
+    '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+
+    (title?' title="'+esc(title)+'"':'')+'>'+(captions[cmd]?khMenuArt.icon(captions[cmd]):'')+html+'</button>';
+  const offerView=id=>'ms-offer plPic pl-'+(id?'dg-'+id:KhPlate.side('stone'));
+  const vista=id=>'<i class="ms-vista plPic pl-dg-'+id+'" aria-hidden="true"></i>';
+  const emptyParty=text=>'<section class="ms-none ms-blank ktSilk"><i class="plPic pl-'+KhPlate.side('stone')+'"></i>'+text+'</section>';
+  const roleIcon=r=>cvs('data-ui="'+({tank:'arm',heal:'hp',dps:'pow'})[r]+'" data-col="'+clr[r]+'"',17,17,'ms-icon');
   const fcol = (r,s) => '<span style="color:'+clr[r]+'">'+s+'</span>';
   const face = (q,m,large=false) => {
     if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv,q.kind==='ks',q.D.raid));
@@ -354,7 +361,7 @@ const MEET = (() => {
   function memberRows(q) {
     const count=roles.map(r=>{
       const total=q.S.filter(s=>s.r===r).length,n=q.B.filter(m=>m&&role(m)===r).length;
-      return fcol(r,ROLE_N[r]+' '+n+'/'+total);
+      return fcol(r,roleIcon(r)+ROLE_N[r]+' '+n+'/'+total);
     }).join('');
     const cards=q.S.map((s,i)=>{
       const m=q.B[i],mark=marker(s,q.size);
@@ -407,12 +414,12 @@ const MEET = (() => {
   }
   function dossier(q) {
     const i=q.slot,m=q.pick||q.B[i];
-    if(!m)return '<section class="ms-none">点选一名候选人<br>可更换主修、查看装备</section>';
+    if(!m)return emptyParty('点选一名候选人<br>可更换主修、查看装备');
     const h=career(m),r=role(m),rep=m.self?'队长':crewRep(m);
     const next=q.D.raid&&!m.self?q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss:null;
     const prof=m.self?'由你亲自操作':next?raidCrewStyle(m.n,m.c,r)[0]:crewRaidProfile({...m,role:r});
     const exp=next?'熟练 '+crewMasterLabel(crewRaidXP(m,next))+' · '+crewBossName(next):'';
-    const title='<div class="ms-title">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+(m.self?khSexLabel(CH):RACE[m.r].n)+' · '+classShort(m)+'</span>'+
+    const title='<div class="ms-title '+offerView(q.id)+'">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+(m.self?khSexLabel(CH):RACE[m.r].n)+' · '+classShort(m)+'</span>'+
       '<span>'+fcol(r,ROLE_N[r])+' · 装等 '+m.il+'</span><span style="color:'+(CREW_REP_COL[rep]||'#d8b472')+'">'+(m.self?'队长':esc(from(m))+' · '+esc(rep))+'</span></div></div>';
     const gear=gearSlots.map((k,j)=>{
       const it=ITEM[m.eq[k]];
@@ -496,8 +503,8 @@ const MEET = (() => {
       else if(q.heroic)note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':'下个首领 · 无全程狂暴，留意机制';
     }
     const hint=esc(q.hint||note);
-    q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+
-      button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small><i style="flex:none;font-style:normal">▾</i>','ms-dg')+
+    q.el.innerHTML='<div class="ms-frame ktFrame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+
+      button('modal','dg',vista(q.id)+q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small><i style="flex:none;font-style:normal">▾</i>','ms-dg')+
       (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
@@ -536,7 +543,7 @@ const MEET = (() => {
   }
   const css=`
 #s-meet{background:radial-gradient(ellipse at 50% 16%,#281e13bf,#060608eb);isolation:isolate}
-.ms-frame{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) 53px;margin:auto;width:100%;max-width:932px;height:calc(100% - 14px);max-height:480px;min-height:0;border:1px solid #96754a;border-radius:4px;background:linear-gradient(112deg,#231f1a,#12100f 54%,#211c16);box-shadow:0 9px 36px #000b,inset 0 0 0 3px #0c0b09,inset 0 0 0 4px #463822;font-size:13px;color:#d9cbb5}
+.ms-frame{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) 53px;margin:auto;width:100%;max-width:932px;height:calc(100% - 14px);max-height:480px;min-height:0;border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim);font-size:13px;color:#d9cbb5}
 .ms-frame button{line-height:1.24;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;touch-action:manipulation}
 .ms-frame button:active{filter:brightness(1.4)}
 .ms-frame button:disabled{opacity:.44;cursor:default}
@@ -586,13 +593,13 @@ const MEET = (() => {
 .ms-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.98fr);gap:10px;padding:8px 13px;min-height:0}
 .ms-body section{min-width:0;min-height:0}
 .ms-team,.ms-recruit{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:33px minmax(0,1fr);gap:4px}
-.ms-count{background:#120f0d;border-block:1px solid #544531;justify-content:space-evenly;font-weight:600;font-size:12px;white-space:nowrap}
+.ms-count{background:var(--kt-silk);border-block:1px solid #795938;justify-content:space-evenly;font-weight:600;font-size:12px;white-space:nowrap}
 .ms-slots,.ms-list{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));grid-template-columns:minmax(0,1fr);gap:4px}
 .ms-ten{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ms-row{display:flex;position:relative;align-items:center;gap:5px;width:100%;height:100%;padding:2px 6px;border:1px solid #50412d;border-radius:2px;background:linear-gradient(98deg,#30271f,#1d1a17);box-shadow:inset 0 1px #ffffff08,0 1px #000b;text-align:left}
+.ms-row{display:flex;position:relative;align-items:center;gap:5px;width:100%;height:100%;padding:2px 6px;border:1px solid #50412d;border-radius:2px;background:var(--kt-plank);box-shadow:inset 0 1px #ffffff08,0 1px #000b;text-align:left}
 .ms-row>i{position:absolute;top:3px;bottom:3px;left:1px;width:2px;opacity:.8}
 .ms-row>span,.ms-title>div{display:block;min-width:0;flex:1}
-.ms-row b,.ms-row small,.ms-title b,.ms-title>div>span,.ms-foot small,.ms-note,.ms-record{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row b,.ms-row small,.ms-title b,.ms-title>div>span,.ms-foot small,.ms-note{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-row b{font-size:13px;color:#efe1c6}
 .ms-row small,.ms-foot small{font-size:11px;color:#bcafa0;margin-top:2px}
 .ms-row em{margin-left:auto;text-align:right;font:12px var(--num)}
@@ -607,20 +614,20 @@ const MEET = (() => {
 .ms-filter .ms-class{flex:1.65;color:#d9bd81}
 .ms-list{gap:2px}
 .ms-list .ms-row{padding:1px 6px 1px 2px;background-color:#171410}
-.ms-list .ms-row:not(.ms-sel){border-color:#413729;background:linear-gradient(96deg,#221e1a,#181614)}
+.ms-list .ms-row:not(.ms-sel){border-color:#413729;background:var(--kt-silk)}
 .ms-list .ms-row small{margin-top:1px}
 .ms-page {justify-content:space-between;color:#c3b195}
 .ms-page span{width:23%;text-align:center;font:12px var(--num)}
 .ms-page button{height:30px;font:22px/1 var(--serif)}
 .ms-page .ms-refresh{font:13px var(--serif);flex:1.95;color:#e0c996;margin-left:4px}
 .ms-none{display:grid;place-content:center;text-align:center;color:#b5a285;grid-row:1/-1}
-.ms-body .ms-info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(66px,1fr) 25px 38px 25px 33px 42px;gap:1px;position:relative;padding:0 7px 4px;background:radial-gradient(ellipse at 22% 4%,#47382488,transparent 45%),#15120fe0;border:1px solid #57482e;box-shadow:inset 0 0 5px #0007}
+.ms-body .ms-info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(76px,1fr) 29px 38px 28px 32px 42px;gap:1px;position:relative;padding:0 7px 4px;background:var(--kt-silk);border:1px solid #7a5c38;border-radius:4px;box-shadow:inset 0 0 5px #0007}
 .ms-title{gap:4px;min-height:0}
 .ms-hero{max-width:45%;max-height:100%;object-fit:contain}
 .ms-title b{font-size:16px;margin-bottom:3px}
 .ms-title>div>span{font-size:12px;line-height:1.5}
 .ms-record{display:flex;justify-content:space-between;gap:2px;font-size:12px;color:#c7af82;border-top:1px solid #4d412b}
-.ms-record span{color:#b8ab97}
+.ms-record span{color:#d6c49f}
 .ms-record .ms-trait,.ms-trait b{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ms-trait:has(b){font-size:11px;line-height:12px}
 .ms-trait b{display:block;color:#ebcf91;font-weight:500}
@@ -734,7 +741,6 @@ const MEET = (() => {
 .ks-frame .ms-ksinfo .ms-note{white-space:normal}
 .ks-frame .ks-xp{color:#a1e0d2;font-size:12px;line-height:1.4;border-block:1px solid #3d544e;padding:4px 0}
 .ks-frame .ms-kshead .ms-face{flex:none;object-fit:contain;height:38px;width:38px}
-.ks-frame .ks-bio .ms-action{position:sticky;bottom:0;background:#15120f}
 .ks-frame .ms-page small{font-size:11px;white-space:nowrap;color:#b8aa91}
 .ks-frame .ms-page .ms-refresh{flex:2.6}
 .ks-frame .ms-bar .ms-kskey b{overflow:hidden;text-overflow:ellipsis}
@@ -754,7 +760,7 @@ const MEET = (() => {
   .ms-ten small{font-size:11px}
   .ms-row b{font-size:12px}
   .ms-filter button,.ms-count,.ms-record{font-size:11px}
-  .ms-trait:has(b)+span{display:none}
+  .ms-record .ms-trait+span{display:none}
   .ms-foot button{padding:8px}
   .ms-foot .big{padding:6px 18px}
   .ms-body .ms-info{padding:0 4px 4px}
@@ -788,6 +794,84 @@ const MEET = (() => {
   .ms-bar .ms-mode button{min-width:40px;padding:0 4px}
   .ms-mask header{gap:7px}
 }
+/* 集合石的主窗与弹出的行记共用乌木、暗绢和铜角。紧凑布局保留点击区。 */
+.ms-frame .ms-kind button,.ms-frame .ms-mode button,.ms-frame .ms-filter button,
+.ms-frame .ms-page button,.ms-frame .ms-bar .btn,.ms-frame .ms-spec button,
+.ms-frame .ms-action .btn,.ms-frame .ms-foot .btn,.ms-frame .ms-bar>div:not(.ms-kind,.ms-mode) button{
+  background:var(--kt-plank);border-color:#806044;border-radius:4px;text-shadow:0 1px 2px #120d09
+}
+.ms-frame .ms-kind button,.ms-frame .ms-mode button,.ms-frame .ms-filter button,.ms-frame .ms-spec button{font-family:var(--serif)}
+.ms-frame .big{background:var(--kt-lacquer);color:#ffeac0;border:1px solid #d9a45a;border-radius:4px;text-shadow:0 1px 2px #2a0a04;box-shadow:0 2px 0 #1a0a08,inset 0 1px #ffe0a04d,inset 0 0 0 2px #5b1d1166}
+.ms-frame button>.kaGlyph,.ms-frame .ms-icon{display:inline-block;vertical-align:middle;margin:-3px 4px 0 0;width:18px;height:18px;filter:drop-shadow(0 1px 1px #1a0b06)}
+.ms-frame .ms-icon{margin-right:3px}
+.ms-frame .ms-list .ms-row em{flex:none}
+.ms-frame .ms-face{border-radius:50%;background:radial-gradient(#766043,#18100c);box-shadow:0 0 0 1px #986e42}
+.ms-frame .ms-offer{position:relative;min-width:0;isolation:isolate;overflow:hidden;background-position:50% 36%;background-size:cover;
+  border-radius:3px;border:1px solid #936b3c;color:#f1ddbb;text-shadow:0 1px 2px #000,0 0 4px #130b07}
+.ms-frame .ms-offer:before{position:absolute;z-index:-1;inset:0;content:"";background:linear-gradient(93deg,#150f0b27,#130d09b5 43%,#130e0bd9),linear-gradient(transparent,#10090550)}
+.ms-frame .ms-offer canvas{filter:drop-shadow(0 3px 3px #0c0906a8)}
+.ms-frame .ms-offer>div{padding-right:4px}
+.ms-frame .ms-title{margin:2px -3px 1px}
+.ms-frame .ms-title .ms-hero{flex:none;width:40%!important;height:100%!important;object-position:center bottom}
+.ms-frame .ms-title>div>span{line-height:1.37}
+.ms-frame .ms-title b,.ms-frame .ms-kshead b{font-size:16px;color:#ffe2a9}
+.ms-frame .ms-record{display:flex;gap:5px;width:100%;border:0}
+.ms-frame .ms-record .ms-trait{flex:1;font-size:12px}
+.ms-frame .ms-record .ms-trait b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s-meet .ms-record .kh-ms-join,.ms-frame .ms-tale{min-height:26px;background:var(--kt-plank);color:#ffe0a4;border-color:#8d6a41}
+.ms-frame .ms-gear button{height:100%;min-width:0}
+.ms-frame .ms-gear span{box-shadow:inset 0 0 8px #c2985736,0 1px 1px #080503}
+.ms-frame .ms-gear button:is(:hover,:focus-visible) span{outline:1px solid #efc174}
+.ms-frame .ms-action{min-width:0;line-height:1.3}
+.ms-frame .ms-action button{min-height:34px}
+.ms-frame .ms-action button.big{min-height:37px}
+.ms-frame .ms-note{line-height:1.2;align-content:center}
+.ms-frame .ms-note:has(.ms-desc){overflow:visible;white-space:normal;display:grid;place-content:center}
+.ms-frame .ms-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ms-frame .ms-blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;line-height:1.7;font:14px/1.6 var(--serif);color:#ebd4aa}
+.ms-frame .ms-blank>i{width:min(180px,88%);height:122px;display:grid;place-items:center;border-radius:3px;border:1px solid #8e6b42;background-size:cover;background-position:50% 54%;box-shadow:inset 0 0 25px #100b06ad,0 2px 6px #0b0705}
+.ms-frame .ms-kshead.ms-offer{padding:4px 6px;min-height:64px}
+.ms-frame .ms-kshead.ms-offer:before{background:linear-gradient(110deg,#1b1008a6,#0d0906c2)}
+.ms-frame .ms-kshead.ms-offer span{color:#f1e2c7;line-height:1.4}
+.ms-frame .ms-kshead .ms-hero{width:32%!important;height:69px!important;flex:none}
+.ks-frame .ms-kshead>div>*{white-space:normal;overflow-wrap:anywhere}
+.ks-frame .ms-ksinfo{overscroll-behavior:contain;touch-action:pan-x pan-y}
+.ks-frame .ms-ksinfo:has(>.ks-read){overflow:hidden}
+.ks-frame .ms-ksinfo .ks-read{display:flex;flex:1 1 auto;flex-direction:column;gap:5px;min-height:0;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.ks-frame .ms-ksinfo .ks-read>*{flex:none}
+.ks-frame .ms-ksinfo .ms-action{padding-top:4px;box-shadow:0 -1px #765434}
+.ks-frame .ms-ksinfo .ksq{white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:12px}
+.ks-frame .ks-bio .ms-gear{grid-auto-rows:26px}
+.ks-frame .ms-ksinfo .ms-ksrow{line-height:1.45}
+.ms-frame .ms-dg>i.ms-vista{display:block;height:25px;width:46px;border-radius:3px;border:1px solid #997244;background-size:cover;background-position:center;flex:none}
+/* 窄屏优先留全镇石名称与层数，周宝箱占位时收起缩略图和装饰标题。 */
+@container(max-width:960px){
+ .ks-frame .ms-bar .ms-kskey>i.ms-vista{display:none}
+ .ks-frame .ms-bar .ms-kskey{padding-inline:7px;gap:5px!important}
+ .ks-frame .ms-bar:has([data-ms-act=kschest])>b,
+ .ks-frame .ms-bar:has([data-ms-act=kschest]) .ms-kskey small{display:none}
+}
+@container(max-width:820px){
+ .ms-frame .ms-dg>i.ms-vista{display:none}
+ .ms-frame .ms-bar .ms-kind button{padding-inline:6px}
+ .ms-frame .ms-foot button>.kaGlyph,.ms-frame .ms-foot .ms-icon{display:none}
+ .ms-frame .ms-title .ms-hero{width:36%!important}
+ .ms-frame .ms-title b,.ms-frame .ms-kshead b{font-size:14px}
+ .ms-frame .ms-title>div>span{font-size:11.5px}
+ .ms-frame .ms-action button>.kaGlyph,.ms-frame .ms-action button>.ms-icon{display:none}
+ .ms-frame .ms-kshead{gap:4px}
+ .ms-frame .ms-spec b{font-size:12px}
+}
+@container(max-width:710px){
+ .ms-frame .ms-bar>b{display:none}
+ .ms-frame .ms-dg small{display:none}
+ .ms-frame .ms-filter .ms-class{font-size:11px}
+ .ms-frame .ms-record .ms-trait{font-size:11px}
+ .ms-frame .ms-record .ms-tale{padding-inline:4px}
+ .ms-frame .ms-ksstat button{padding:3px 5px}
+ .ms-frame .ms-page .ms-refresh svg{display:none}
+}
+
 `;
   function chatSlots(id,requested){
     const n=sizeOf(id),a=readPlans(),ix=requested??(a['pick'+n]===1?1:0);

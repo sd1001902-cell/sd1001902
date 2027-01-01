@@ -138,6 +138,16 @@ function kcTravelFree(save){
 }
 function kcProgressText(save){
   const {khRev,t,cur,soc,chars,...data}=save;
+  // 仍忽略聊天和作息。只在居民有真实磨损或计时时附加身份和槽位，旧档进度摘要保持原样。
+  const wear=[];
+  for(const p of soc?.P||[]){
+    if(!p.khWear)continue;
+    for(const slot of Object.keys(p.khWear).sort()){
+      const {id,dur,wearMs}=p.khWear[slot];
+      if(dur<100||wearMs>0)wear.push([p.i,slot,id,dur,wearMs]);
+    }
+  }
+  if(wear.length)data.soc={wear};
   return JSON.stringify({...data,chars:chars.map(c=>{
     const {last,khRestFence,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=kcChapterProfile(c);
     if(guild){
@@ -146,7 +156,15 @@ function kcProgressText(save){
         rep:aff?.rep,cases:aff?.cases};
     }
     if(khRel)profile.people=khRel.people;
-    if(ksSoc){const {whispers,dm,...social}=ksSoc;profile.ksSoc=social}
+    if(ksSoc){
+      // 只读页面也会初始化人情和组队空表。只在比较副本忽略这些空表，保留实际记录和扩展字段。
+      const {whispers,dm,...social}=ksSoc;
+      for(const k of ['fav','kick']){
+        const v=social[k];
+        if(v&&typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)delete social[k];
+      }
+      if(Object.keys(social).length)profile.ksSoc=social;
+    }
     return profile;
   })});
 }
@@ -185,6 +203,11 @@ function kcContinues(list,base){
   return !!base&&list.heads.length===1&&list.heads[0].id>base&&list.rows.some(r=>r.parents.includes(base));
 }
 function kcCurrent(){return khDiskFailed?khSerialize(SAVE):khDiskRaw}
+// 只有发起补传的当前页面仍持有未落盘的进度。重开后不能因旧档又存了一次就认作其后继。
+function kcRescueConflict(state){
+  const m=KC.meta;
+  return !!m?.stale&&m.sig!==KC.liveRescue&&state.sig!==m.sig&&state.sig!==m.stale
+}
 function kcAlert(msg='两边进度不同，已暂停同步'){
   KC.prompt=!KC.block&&!!KC.meta&&!!SAVE.chars.length;
   KC.block=true;if(KC.timer)clearTimeout(KC.timer);KC.timer=0;
@@ -218,6 +241,13 @@ function kcWritten(){
     kcAlert('本机暂无角色，原云档已保留');return;
   }
   if(!KC.meta)kcSave(kcNew(kcRandom()));
+  // 同一页面腾出空间后已把补传的进度写回本机。下次离线启动可继续这份主档。
+  if(!khDiskFailed&&KC.liveRescue){
+    const m=KC.meta;
+    if(m.stale&&m.sig===KC.liveRescue||m.sending?.stale&&m.sending.sig===KC.liveRescue){
+      kcSave({...m,stale:null,sending:m.sending?{...m.sending,stale:null}:null});
+    }
+  }
   if(!KC.busy&&!KC.delay)kcMessage(khDiskFailed?'手机存不下了，正在尝试上传云端':'本机已保存 · 等待同步');
   const gap=khTownBusy(G)?90000:30000,left=KC.putAt+gap-Date.now();
   kcQueue(KC.urgent?0:Math.max(1600,Math.min(gap,left)),KC.urgent||!!KC.idleWait);
@@ -234,6 +264,7 @@ async function kcPut(keys,list,save,state,raw,keep){
   const stale=khDiskFailed&&khDiskRaw?await kcSig(JSON.parse(khDiskRaw)):null;
   if(raw!==kcCurrent()){KC.pending=true;return}
   kcSave({...KC.meta,sending:{op,...state,stale}});
+  if(stale)KC.liveRescue=state.sig;
   KC.putAt=Date.now();KC.urgent=false;
   const response=await kcRpc('cs_put',{p_code:keys.addr,p_dev:KC.meta.dev,p_data:data,
     p_meta:{game:'kh05',ver:khVer(),op,parents,t:Date.now(),sz:data.length}},keep);
@@ -241,7 +272,7 @@ async function kcPut(keys,list,save,state,raw,keep){
   kcValid();
   const mine=after.rows.find(x=>x.op===op);
   if(!mine||response?.id&&mine.id!==Number(response.id))throw Error('尚未确认写入，稍后自动复查');
-  kcSave({...KC.meta,...state,stale,base:mine.id,at:Date.now(),sending:null});
+  kcSave({...KC.meta,...state,stale:KC.meta.sending.stale,base:mine.id,at:Date.now(),sending:null});
   if(after.heads.length!==1||after.heads[0].id!==mine.id)return kcAlert();
   if(raw!==kcCurrent()){KC.pending=true;kcMessage('本机有新进度 · 继续同步');return}
   kcClean();
@@ -294,7 +325,9 @@ async function kcSyncRound(keep,automatic=false){
   const head=list.heads[0];
   if(list.heads.length>1)return kcAlert('云端有多份进度，请核对后选择');
   if(!head&&base)return kcAlert('未找到原云档，已暂停上传');
-  const rescue=!khDiskFailed&&KC.meta.stale===state.sig&&prior!==state.sig;
+  if(kcRescueConflict(state))return kcAlert('本机曾未能保存，重开后又有新操作，请核对两端进度');
+  // 重新打开后本机可能依旧写满。旧档没有别的进度时，只尝试接回新档，写不下就继续重试。
+  const rescue=KC.meta.stale===state.sig&&prior!==state.sig&&KC.liveRescue!==prior;
   const changed=!rescue&&kcChanged(state,KC.meta);
   if(head&&(head.id!==base||rescue)){
     if(head.id!==base&&!kcContinues(list,base))

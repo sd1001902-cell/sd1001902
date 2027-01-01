@@ -24,10 +24,14 @@ async function suite(){
   const snapshot=()=>JSON.stringify([CH.khEco,CH.gold,CH.pot,CH.bag,CH.eq,CH.khStash]);
   const craft=khEco.get('craft'),market=khEco.get('market'),recipes=Object.values(craft.recipes);
   const modern=!!craft.list;
-  assert.equal(recipes.length,modern?110:60);
+  const tools=['repairkit3','repairbot4'].filter(id=>craft.recipes[id]);
+  if(tools.length)assert.equal(tools.length,2);
+  const modernCount=50+tools.length;
+  assert.equal(recipes.length,modern?60+modernCount:60);
   const before=snapshot();
   assert.match(html(),/0\/48/);assert.match(page('raw'),/暂无原材料/);assert.match(page('goods'),/暂无生活制品/);
-  assert.equal((page('book').match(/data-bitem=/g)||[]).length,modern?50:recipes.length);
+  assert.equal((page('book').match(/data-bitem=/g)||[]).length,modern?modernCount:recipes.length);
+  for(const id of tools)assert(html().includes('data-bitem="'+id+'"'));
   assert.match(page('book',modern?'bolt4':'stone4'),/需熟练度|未学锻造/);
   assert.match(page('book',modern?'edge1':'stone1'),craft.inspect?/未学锻造/:/缺料/);
   assert.equal(snapshot(),before);assert(!CH.khEco);
@@ -99,7 +103,7 @@ async function suite(){
       d.mats={mine1:6,wood1:3};
       return craft.changeStock(d,'case3',2)&&craft.changeStock(d,'pick3',2)
     }));
-    assert.equal((page('book').match(/data-bitem=/g)||[]).length,50);
+    assert.equal((page('book').match(/data-bitem=/g)||[]).length,modernCount);
     assert.doesNotMatch(html(),/data-bjob="old"|data-bitem="stone1"/);
     // 配方所需原料齐全时，地点限制与整批容量须分别判断。
     const prev=G;

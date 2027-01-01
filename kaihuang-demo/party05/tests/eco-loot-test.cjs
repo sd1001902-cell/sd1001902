@@ -51,8 +51,11 @@ async function run(){
   G.ev.length=0;kill(G,b,p);d.fight.field(TICK);metaEvents();G.ev.length=0;
   assert.equal(rows().length,0);
   const base=ch.kills;
+  // 本段测归属和打开窗口，固定第一笔原始金额至少 2 金。零金空尸与物品另见 eco31-loot。
+  const previous=MRND;MRND=()=>.95;
   G.ev.push({k:'dmg',s:p.id,t:a.id,v:a.hp});
   kill(G,a,p);d.fight.field(TICK);metaEvents();G.ev.length=0;
+  MRND=previous;
   assert.equal(ch.kills,base+1);assert.equal(rows().length,1);
   assert.equal(saved().khCorpses.rows.length,1);
   const [body]=draw(),[sx,sy]=W2S(a.x,a.y);

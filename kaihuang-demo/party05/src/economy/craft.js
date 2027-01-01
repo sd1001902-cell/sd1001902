@@ -47,6 +47,7 @@ khEco.add('craft',(()=>{
   product('joinery','camp','营地用品',4,2,'patch','营地',20,t=>({rest:t+1}));
   product('cook','feast','团队宴席',4,3,'tonic','餐食',20,t=>({party:t}));
 /* @include economy/craft50/catalog.js */
+/* @include economy/craft50/prices.js */
   const all=Object.values(recipes);
   for(const job of jobsList)jobs[job].items=atTier(job,1,true).map(r=>r.key);
   // 旧配方按原职业传承，不因新拜师赠送旧配方。图纸、成品和挂单始终可按原编号查询。
@@ -69,7 +70,7 @@ khEco.add('craft',(()=>{
 /* @include economy/craft/panel.js */
   // 共享制品编号。拍卖行不另建一份物品库存。
   khEco.get('market')?.addCraft?.(all.map(r=>({
-    id:r.id,name:label(r),tier:r.t,price:r.cost,skill:r.job,job:jobs[r.job].name,legacy:r.legacy,out:r.out,part:r.part||!!r.usedBy,
+    id:r.id,name:label(r),tier:r.t,price:r.cost,...(!r.legacy?{marketPrice:r.marketPrice}:{}),skill:r.job,job:jobs[r.job].name,legacy:r.legacy,out:r.out,part:r.part||!!r.usedBy,
     detail:describe(r)+(r.charges?' · '+period(r):'')+(r.usedBy?' · 可制'+recipes[r.usedBy].name:''),icon:()=>icon(r)
   })));
   // 背包和工坊共用同一份资格、材料、库存和使用规则。查询不补档。
@@ -81,15 +82,15 @@ khEco.add('craft',(()=>{
       const have=recipes[k]?stock(w,k):d.mats[k]||0;
       return {id:k,need,have,missing:Math.max(0,need-have)}
     });
-    const count=stock(w,id),at=clock(ch,w),current=w?.buffs[r.slot],max=Math.min(canMakeHere(ch,r)?batchLimit(ch):0,available(d,r));
+    const count=stock(w,id),at=clock(ch,w),current=w?.buffs[r.slot],max=Math.min(canMakeHere(ch,r)?batchLimit(ch):0,available(d,r,ch.gold));
     const why=useReason(ch,w,r,at),canUse=!why;
     const plan=r.t===1?{planId:null,planCount:0,learnedPlan:learned&&(!r.legacy||inherited(d.gather,r)),canLearn:false,
       learnReason:r.legacy&&!inherited(d.gather,r)?'此旧配方仅原学徒保留':learned?'已由导师传授':'拜师后由导师传授',source:'导师亲授'}:khEco.get('plans').inspect(ch,'plan-'+id);
     return {id,name:label(r),job:r.job,learned,xp:skill,need:r.need,unlocked:qualified(d,r),...plan,
-      input,count,max,canMake:!!(max&&canMakeHere(ch,r)),canUse,seq:w?.seq||0,
+      input,count,max,repairMode:r.repairMode,workFee:r.workFee||0,marketPrice:r.marketPrice??r.cost,canMake:!!(max&&canMakeHere(ch,r)),canUse,seq:w?.seq||0,
       ...kitInfo(ch,r,w,at),period:period(r),part:r.part,out:r.out,legacy:r.legacy,useReason:why,
       replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
   }
-  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,inspect,limit,atTier,list,modern,priorTrades,icon,hasKit,configure,consume,tick,toolBonus,harvestExtra}
+  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,hasKit,configure,consume,tick,toolBonus,harvestExtra}
 })());
 /* @include economy/plans.js */

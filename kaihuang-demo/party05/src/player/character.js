@@ -634,12 +634,13 @@ function khFieldPrize(boss,cls){
 }
 function onKill(ch, e, inDg, scene) {
   // 只有正式场景的归属方传 scene。模拟玩家、旧奖励和队友继续走原来的即时结算。
-  const loot=scene&&khEco.get('loot'),drop=loot?.begin(ch,scene,e,inDg);
+  const loot=khEco.get('loot'),drop=scene?loot.begin(ch,scene,e,inDg):null;
   if(drop===false)return null;
   if(!inDg&&e.elite&&!e.sum&&khFieldSource[e.mob])e={...e,mob:khFieldSource[e.mob]};
   const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
   if (!inDg && !e.quest) { const g = (e.sum?gainXp:gainKillXp)(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up; if(g.bonus)out.bonus=g.bonus }
-  out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6)));
+  out.rawGold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6)));
+  out.gold=loot.killGold(out.rawGold,ch);
   if(drop){drop.mob=e.mob;drop.gold=out.gold}else ch.gold+=out.gold;
   if (!inDg && !e.sum) {
     const owned=id=>hasItem(ch,id)||drop&&(drop.items.includes(id)||ch.khCorpses?.rows?.some(r=>r.items.includes(id)));

@@ -71,7 +71,7 @@ async function suite(){
   const trade=a=>market.trade(ch,a).ok;
   const sell=(mat,qty=1,start=1000,buy=1200)=>({kind:'sell',mat,qty,start,buy,seq:book().seq});
   const reject=fn=>{
-    const read=()=>JSON.stringify([ch.khEco,ch.gold,ch.pot,khReadDisk()]);
+    const read=()=>JSON.stringify([SAVE.chars.map(c=>[c.khEco,c.gold,c.pot]),SAVE.khMarket,khReadDisk()]);
     const prev=read();assert(!fn());assert.equal(read(),prev)
   };
   function failure(fn){
@@ -89,16 +89,40 @@ async function suite(){
   assert.equal(khEco.get('gather').progress(ch,'mine').next.level,10);
   reject(()=>make('grip1'));reject(()=>make('fitting1'));
   assert(trade());
-  let grip=book().orders.find(o=>o.mat==='grip1');
-  if(!grip){
-    // 供货换代后，模拟曾经上架且尚未成交的原商品。
-    grip=book().orders.find(o=>o.seller&&craft.recipes[o.mat]);assert(grip);
-    grip.mat='grip1';grip.qty=1;grip.bids=[]
+
+  // 旧制品仍可经真人寄售流通。另建一名临时工匠，以真实库存交易，不改公共挂单的角色视图。
+  const peer=Object.assign(newChar('seal','human','warrior','临时工匠'),{lv:40,gold:10000});
+  assert(addChar(peer));assert(market.trade(peer).ok);pickChar(0);
+  const peerQty=id=>khEco.read(peer).gather.work?.stock[id]||0;
+  function other(fn){
+    assert.equal(CH,ch);
+    pickChar(1);
+    try{return fn()}finally{pickChar(0)}
   }
-  assert(grip);
+  function offer(id){
+    const before=peerQty(id);
+    const shared=other(()=>{
+      assert(khEco.tx(peer,d=>craft.changeStock(d,id,1)));
+      const m=peer.khEco.market;
+      assert(market.trade(peer,{kind:'sell',mat:id,qty:1,start:10,buy:100,seq:m.seq}).ok);
+      return peer.khEco.market.orders.find(o=>o.id===-peer.khEco.market.seq).shared
+    });
+    assert.equal(peerQty(id),before);
+    const row=book().orders.find(o=>o.id===shared);
+    assert(row&&row.mat===id&&row.seller===peer.name&&row.qty===1);
+    return row
+  }
+  function bid(row,limit){
+    const funds=peer.gold;
+    assert(other(()=>market.trade(peer,{kind:'bid',id:row.shared,limit}).ok));
+    assert.equal(peer.gold,funds-limit);
+    const real=SAVE.khMarket.orders.find(x=>x.id===row.shared);
+    assert(real&&real.owner===ch.id&&real.leader===peer.id&&real.top===limit)
+  }
+  const grip=offer('grip1'),sellerGold=peer.gold;
   const pay={kind:'buy',id:grip.id},balance=ch.gold;
   failure(()=>trade(pay));assert(trade(pay));reject(()=>trade(pay));
-  assert.equal(qty('grip1'),1);assert.equal(ch.gold,balance-grip.buy);assert(!work().xp.joinery);
+  assert.equal(peer.gold,sellerGold+90);assert.equal(qty('grip1'),1);assert.equal(ch.gold,balance-grip.buy);assert(!work().xp.joinery);
   assert(info('fitting1').canMake&&info('grip1').canUse);
   assert(make('fitting1'));assert.equal(qty('grip1'),0);assert.equal(qty('fitting1'),1);
   reject(()=>trade(sell('grip1')));
@@ -109,9 +133,11 @@ async function suite(){
   assert(use('fitting1'));assert.equal(info('stone1').replace,'fitting1');reject(()=>trade(sell('fitting1')));
   assert(make('ration1'));assert(trade(sell('ration1')));const expired=-book().seq;
   assert(make('ration1'));assert(trade(sell('ration1',1,10,100)));const sold=-book().seq;
-  const o=book().orders.find(x=>x.id===sold),gold=ch.gold;o.bids=[{by:'临时买家',cap:80,at:time+60000}];
+  const o=book().orders.find(x=>x.id===sold),gold=ch.gold,peerGold=peer.gold;
+  bid(o,80);
   assert(saveGame());disk();time+=31*60000;failure(()=>trade());assert(trade());disk();assert(trade());
   assert.equal(qty('ration1'),1);assert.equal(ch.gold,gold+9);
+  assert.equal(peerQty('ration1'),1);assert.equal(peer.gold,peerGold-10);
   assert.equal(book().log.filter(r=>r.id===sold&&r.kind==='sold').length,1);
   assert.equal(book().log.filter(r=>r.id===expired&&r.kind==='expire').length,1);
   assert(!Object.keys(ch.khEco.mats).some(k=>craft.recipes[k]));
@@ -128,22 +154,28 @@ async function suite(){
     assert.throws(()=>khCheckImport(data))
   }
   // 对在售制品竞拍。包满时只保留冻结，腾位后补发且只发一次。
-  const award=book().orders.find(o=>o.seller&&craft.recipes[o.mat]&&o.from+1800000>time);
-  assert(award);award.bids=[];award.start=10;award.buy=100;
+  const award=offer('grip1'),peerBefore=peer.gold;
   const item=award.mat,initial=qty(item),funds=ch.gold;
   assert(trade({kind:'bid',id:award.id,limit:37}));
   assert(khEco.tx(ch,d=>craft.changeStock(d,item,9999-initial)));
   time+=31*60000;assert(trade());disk();assert(trade());
-  assert.equal(qty(item),9999);assert.equal(ch.gold,funds-37);assert(book().orders.some(o=>o.id===award.id));
+  assert.equal(qty(item),9999);assert.equal(ch.gold,funds-37);assert.equal(peer.gold,peerBefore);assert(book().orders.some(o=>o.id===award.id));
   assert(khEco.tx(ch,d=>craft.changeStock(d,item,-1)));assert(trade());disk();assert(trade());
-  assert.equal(qty(item),9999);assert.equal(ch.gold,funds-10);
+  assert.equal(qty(item),9999);assert.equal(ch.gold,funds-10);assert.equal(peer.gold,peerBefore+9);
   assert.equal(book().log.filter(r=>r.id===award.id&&r.kind==='won').length,1);
   assert(khEco.tx(ch,d=>craft.changeStock(d,item,initial-9999)));
   assert(trade(sell('ration1',1,12,16)));
   const owner=book().orders.find(o=>o.id===-book().seq);
-  owner.bids=[{by:'临时收货人',cap:15,at:time+50000}];
-  const normalGold=ch.gold;ch.gold=Number.MAX_SAFE_INTEGER;time+=32*60000;
-  reject(()=>trade());ch.gold=normalGold;assert(trade());assert.equal(ch.gold,normalGold+11);
+  const normalGold=ch.gold,lastFunds=peer.gold;
+  ch.gold=Number.MAX_SAFE_INTEGER;
+  reject(()=>other(()=>market.trade(peer,{kind:'buy',id:owner.shared}).ok));
+  bid(owner,15);time+=32*60000;
+  // 新挂单卖家金币已满时保留实物与担保。恢复可收款后刷新一次，按新单 10% 整单向上取整。
+  assert(trade());assert.equal(ch.gold,Number.MAX_SAFE_INTEGER);assert.equal(peer.gold,lastFunds-15);
+  assert(book().orders.some(o=>o.id===owner.id));assert.equal(peerQty('ration1'),1);
+  ch.gold=normalGold;assert(trade());assert(trade());disk();
+  assert.equal(ch.gold,normalGold+10);assert.equal(peer.gold,lastFunds-12);assert.equal(peerQty('ration1'),2);
+  assert.equal(book().log.filter(r=>r.id===owner.id&&r.kind==='sold'&&r.tax===10).length,1);
   const cursor=book().at;time-=2*86400000;assert(trade());assert.equal(book().at,cursor);time=cursor;
   console.log('通过 · 制品满包竞拍与退差、金币上限和时钟回拨');
   const old=work().xp.forge;
@@ -153,7 +185,7 @@ async function suite(){
   reject(()=>make('stone1'));assert(make('grip1'));assert.equal(work().xp.forge,old);
   time+=86400000;walk('joinery');press('放弃木工');press('确认放弃');press('告辞');
   walk('forge');press('学习锻造');press('告辞');assert.equal(work().xp.forge,old);assert(make('stone1'));
-  console.log('通过 · 110 个商品号可上架与撤单，三门坏档拦截，转行保留熟练度、重学和限时检查');
+  console.log('通过 · '+Object.keys(craft.recipes).length+' 个制品可上架与撤单，三门坏档拦截，转行保留熟练度、重学和限时检查');
 
   // 中、高、特各档都同时核对角色等级和实采次数，旧版已解锁品阶保留。
   const thresholds={mine:[20,60,120],herb:[24,72,144],skin:[16,48,96],wood:[22,66,132],fish:[14,42,84]};

@@ -17,7 +17,9 @@ function setup(){
   k.ks={dg:'xuangong',lv:5,own:true};
   khLetterSend(ch,q,'来一趟星陨遗迹？','invite','ruins',t-300e3);
   khLetterSend(ch,r,'昨晚 8 层限时过了！','share','',t-3000e3).read=true;
-  khPals();saveGame();buildCity();uiShow('city');khBondsOpen();
+  khPals();saveGame();buildCity();uiShow('city');
+  // 可走动主城有现场 G，走主城服务入口，沿用原好友页禁止在战斗中开启的限制。
+  if(khTownField(G))Capital.service('friends');else khBondsOpen();
   window.checkFriends=()=>{
     const first=khRel().mail[0];return {i:first.i,read:first.read,unread:khRel().mail.filter(a=>!a.read).length,
       dg:G?.dgId,lv:G?.ks?.lv,team:G?.ks?.team};
@@ -34,10 +36,12 @@ function setup(){
 }
 (async()=>{
   const body=fs.readFileSync(file,'utf8').replace('/* party05-end */',()=> 'window.testPals=('+setup.toString()+');');
-  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
+  const executablePath=process.env.CHROMIUM||['/usr/bin/chromium',...['ProgramFiles(x86)','ProgramFiles','LOCALAPPDATA']
+    .flatMap(k=>process.env[k]?['Microsoft/Edge/Application/msedge.exe','Google/Chrome/Application/chrome.exe'].map(p=>path.join(process.env[k],p)):[])].find(p=>fs.existsSync(p));
+  const browser=await chromium.launch({headless:true,executablePath,args:['--disable-background-networking']});
   try{
     if(dir)fs.mkdirSync(dir,{recursive:true});
-    for(const [width,height] of [[844,390],[667,375],[1180,820]]){
+    for(const [width,height] of [[568,320],[844,390],[667,375],[1180,820]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:true,serviceWorkers:'block'});
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
       page.on('console',e=>{if(e.type()==='error'&&!e.text().includes('ERR_FAILED'))errors.push(e.text())});
@@ -45,7 +49,7 @@ function setup(){
         const u=new URL(r.request().url());
         if(u.href==='http://friends.test/')return r.fulfill({body,contentType:'text/html;charset=utf-8'});
         const local=path.resolve(path.dirname(file),'.'+u.pathname);
-        if(u.hostname==='friends.test'&&local.startsWith(path.dirname(file)+'/')&&/\.(png|webp|jpg)$/.test(local)&&fs.existsSync(local))return r.fulfill({path:local});
+        if(u.hostname==='friends.test'&&local.startsWith(path.dirname(file)+path.sep)&&/\.(png|webp|jpg)$/.test(local)&&fs.existsSync(local))return r.fulfill({path:local});
         return r.abort();
       });
       await page.goto('http://friends.test/');await page.evaluate(()=>window.testPals());

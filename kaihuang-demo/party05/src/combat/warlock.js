@@ -12,14 +12,14 @@ function KH_PROCS_WL(){
       steps:['抽魂会点亮蚀骨咒，攒齐三道生魂点亮噬魂咒，苦痛涨满点亮苦痛咒。哪个亮按哪个，顺带把那道咒续满。',
         '可以点绵延不绝，抽魂给最短的一道咒续时间。','可以点恶咒传承，苦痛咒传染、搬走时带着已经涨上去的层数。',
         '可以点三魂俱裂和三项强化。强化一共最多 8 点。'] },
-    { name:'号令',id:'wl_order',color:'#ffc46b',skills:['wl_bolt','wl_zheng','wl_bifang','wl_order'],
-      steps:['穷奇常驻，狰和毕方召来待 20 秒。摄魂弹和异兽的攻击攒七魄，满 7 魄下令合击。',
+    { name:'异兽共鸣',id:'wl_order',color:'#ffc46b',skills:['wl_bolt','wl_zheng','wl_bifang','wl_order','wl_pounce'],
+      steps:['三兽合击后共鸣，8 秒内选狰打单体或毕方打群怪，再接强化突袭。万兽之王期间首次三兽合击必亮。',
         '可以点长契，每次号令让副兽多待 3 秒。','可以点凶威，突袭过的目标多挨异兽 15% 伤害。',
         '可以点上古凶神和三项强化。强化一共最多 8 点。'] }
   ]);
 }
 /* 给伤害事件带的标记，只给画面用：诅咒是咒的编号，异兽是哪一只，号令里的前面加 order: */
-const khWlMark=o=>o.khWlLit?'lit:'+o.khWlLit:o.khBeast?(o.khFrom==='wl_order'?'order:':'')+o.khBeast:WL_CURSE[o.khPeriodic]||o.khPeriodic==='wl_husk'?o.khPeriodic:'';
+const khWlMark=o=>o.khWlLit?'lit:'+o.khWlLit:o.khBeast?(o.khFrom==='wl_order'||o.khWlFollow?'order:':'')+o.khBeast:WL_CURSE[o.khPeriodic]||o.khPeriodic==='wl_husk'?o.khPeriodic:'';
 const khWlFrom=(u,ti)=>!!u?.wl&&u.wl.ti===ti;
 const khWlN=(u,key)=>u.flags?.[key]||0;
 function khWlInit(G,u){
@@ -116,13 +116,12 @@ function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>
 function khWlSpread(G,u,t){
   khWlHaul(G,u,t);if(!t.alive)return;
   const src=khWlSpreadOf(u,t),heir=khWlN(u,'wl_heir');
-  // 用户 2026-12-31 定：没交战的也传，传到就开打。已交战的先占名额，再按远近。
+  // 用户 2026-12-31 定：没交战的也传，传到就开打。已交战的先处理，再按远近。
   // 走正常开怪那条路，隔着墙的、没解封的、团本里没开打的首领传不到。电脑队友只传已交战的，免得替玩家多拉怪。
   const war=e=>e.combat||khPvpG(G)?1:0,near=[];
   const all=G.units.filter(e=>e!==t&&khWlFoe(G,u,e)&&dist(e,t)-e.r<=KH_WL.spread.r&&(!G.pine||G.pine.fight.canHit(u,e)))
     .sort((a,b)=>war(b)-war(a)||dist(a,t)-dist(b,t));
   for(const e of all){
-    if(near.length>=KH_WL.spread.max)break;
     if(!war(e)){if(u!==G.player)continue;engage(G,e,u,null,true);if(!e.combat)continue}
     near.push(e)
   }
@@ -164,6 +163,7 @@ function khWlDrain(G,u,c,t){
   c.t=0;c.dur=khWlBeat(G,u);u.act='cast';u.actId='wl_drain';
 }
 /* ---------- 召唤 ---------- */
+/* @include combat/warlock-resonance.js */
 const WL_SEAT={qi:[-38,20],zheng:[-30,-26],bi:[-54,-4]},WL_SPD={qi:225,zheng:265,bi:250};
 function khWlSeat(u,b){
   const [f,s]=WL_SEAT[b.k],c=dcos(u.face),n=dsin(u.face);
@@ -183,9 +183,12 @@ function khWlHit(G,u,b,t,amt,kind,all,quake){
   else k*=(1+.06*khWlN(u,'wl_pack'))*(1+.05*khWlN(u,'wl_twin'));
   if(kind==='order')k*=(1+.08*khWlN(u,'wl_rule'))*(all?1+.05*khWlN(u,'wl_choir'):1);
   if(u.wl.prey===t.id&&u.wl.preyT>G.t)k*=1.15;
-  if(G.led)G.led.at(u.id,kind==='order'?'wl_order':kind==='pounce'?'wl_pounce':kind==='enter'?b.k==='bi'?'wl_bifang':'wl_zheng':'wl_beast');
+  const follow=kind==='wl_zheng'||kind==='wl_bifang'||kind==='rush';
+  const from=kind==='order'?'wl_order':kind==='pounce'||kind==='rush'?'wl_pounce':
+    kind==='enter'?(b.k==='bi'?'wl_bifang':'wl_zheng'):follow?kind:'wl_beast';
+  if(G.led)G.led.at(u.id,from);
   const was=u.dmg;
-  dealDmg(G,u,t,amt*k,{khBeast:b.k,khFrom:kind==='order'?'wl_order':kind==='pounce'?'wl_pounce':kind==='enter'?b.k==='bi'?'wl_bifang':'wl_zheng':'wl_beast',khWlAll:all,khWlQuake:quake});
+  dealDmg(G,u,t,amt*k,{khBeast:b.k,khFrom:from,khWlFollow:follow,khWlAll:all,khWlQuake:quake});
   return u.dmg>was;
 }
 function khWlFire(G,u,b,t,amt,kind,all){
@@ -224,7 +227,8 @@ function khWlOrder(G,u,t){
   if(khWlHas(u,'bi'))row.push(['bi',.15]);
   if(khWlHas(u,'zheng'))row.push(['zheng',.45],['zheng',.62],['zheng',.79]);
   row.push(['qi',row.length?1.15:.35]);
-  s.combo.push({t:0,tid:t.id,row,all,x:t.x,y:t.y});
+  const king=all&&khBurstKey(G,u)==='wl_king'?khBurstState(G,u):null;
+  s.combo.push({t:0,tid:t.id,row,all,king,x:t.x,y:t.y});
   khV2Call(G,u,'order',t);khOrCall(G,u,'order',t,all);
   ev(G,{k:'wlOrder',u:u.id,t:t.id,all});
 }
@@ -242,25 +246,33 @@ function khWlCombo(G,u,dt){
       let t=G.byId[o.tid];
       if(!khWlFoe(G,u,t)){t=khWlNext(G,u,b,o.x,o.y);if(!t)continue;o.tid=t.id}
       o.x=t.x;o.y=t.y;khWlLeap(G,b,t);
-      if(k==='bi')khWlFire(G,u,b,t,O.bi,'order',o.all);
+      if(o.echo)khWlEchoStep(G,u,b,t,o.echo);
+      else if(k==='bi')khWlFire(G,u,b,t,O.bi,'order',o.all);
       else if(k==='zheng')khWlHit(G,u,b,t,O.zheng,'order',o.all);
       else{
         khWlHit(G,u,b,t,O.qi,'order',o.all);
         const quake=o.all&&khWlN(u,'wl_elder');
         if(quake)for(const e of G.units.filter(e=>t2ok(u,e)&&(e.combat||khPvpG(G))&&len2(e.x-o.x,e.y-o.y)-e.r<=O.r))khWlHit(G,u,b,e,O.quake,'order',true,true);
         ev(G,{k:'wlSlam',u:u.id,x:o.x,y:o.y,all:o.all,quake:!!quake});
+        if(o.all)khWlResonate(G,u,o.king);
       }
     }
     if(!o.row.length)s.combo.splice(i,1);
   }
 }
-function khWlPounce(G,u,t){
+function khWlPounce(G,u,t,rush){
   const s=u.wl,b=khWlHas(u,'qi');if(!b)return;
   engage(G,t,u);
   if(khWlN(u,'wl_dread')){s.prey=t.id;s.preyT=G.t+6}
   for(const x of s.beasts){x.tid=t.id;if(x!==b)x.t=Math.min(x.t,.25)}
-  khWlLeap(G,b,t);khWlHit(G,u,b,t,KH_WL.pounce,'pounce');
-  ev(G,{k:'wlSlam',u:u.id,x:t.x,y:t.y});
+  khWlLeap(G,b,t);khWlHit(G,u,b,t,KH_WL.pounce*(rush?KH_WL.echo.rush:1),'pounce');
+  if(rush){
+    khWlGain(u,KH_WL.echo.gain);
+    for(const x of s.beasts)if(x!==b&&khWlFoe(G,u,t)){
+      khWlLeap(G,x,t);khWlHit(G,u,x,t,KH_WL[x.k].dmg,'rush');
+    }
+  }
+  ev(G,{k:'wlSlam',u:u.id,x:t.x,y:t.y,rush});
 }
 function khWlKing(G,u){
   const t=G.byId[u.target],on=khWlFoe(G,u,t)&&t.combat&&dist(u,t)-t.r<=SK.wl_zheng.range+60?t:null;
@@ -294,7 +306,10 @@ function khWlBeasts(G,u,dt){
   for(let i=s.beasts.length-1;i>=0;i--){
     const b=s.beasts[i];
     b.px=b.x;b.py=b.y;b.actT+=dt;
-    if(b.left>0&&(b.left-=dt)<=0){ev(G,{k:'wlGone',u:u.id,b:b.k,x:b.x,y:b.y});s.beasts.splice(i,1);continue}
+    if(b.left>0&&(b.left-=dt)<=0){
+      khClear(G,b.k==='bi'?'wl_bifang':'wl_zheng',u);
+      ev(G,{k:'wlGone',u:u.id,b:b.k,x:b.x,y:b.y});s.beasts.splice(i,1);continue
+    }
     let t=G.byId[u.target];
     if(!khWlOn(G,u,t)){t=G.byId[b.tid];if(!khWlOn(G,u,t)||dist(u,t)>560)t=null}
     if(!t&&s.beasts.length&&u.alive){const e=khWlNext(G,u,b,b.x,b.y);t=khWlOn(G,u,e)?e:null}
@@ -340,6 +355,7 @@ function khWlPause(G,u,id){
 }
 function khWlDo(G,u,id,t,m,lit){
   if(lit&&WL_LIT[id]&&khWlReap(G,u,id,t))return true;
+  if(lit?.data?.wlEcho){khWlEchoStart(G,u,t,id);return true}
   switch(id){
     case 'wl_rot': case 'wl_pain': case 'wl_soul': khWlCurse(G,u,t,id);break;
     case 'wl_plague': khWlSpread(G,u,t);break;
@@ -355,7 +371,7 @@ function khWlDo(G,u,id,t,m,lit){
     case 'wl_zheng': khWlSummon(G,u,'zheng',t);break;
     case 'wl_bifang': khWlSummon(G,u,'bi',t);break;
     case 'wl_order': khWlOrder(G,u,t);break;
-    case 'wl_pounce': khWlPounce(G,u,t);break;
+    case 'wl_pounce': khWlPounce(G,u,t,lit?.data?.wlRush);break;
     default: return false;
   }
   return true;
@@ -363,6 +379,7 @@ function khWlDo(G,u,id,t,m,lit){
 /* 放之前的检查，返回失败原因 */
 function khWlBlock(G,u,id,t){
   if(SK[id].wl!==undefined&&SK[id].wl!==u.wl?.ti)return 'unknown';
+  if(WL_ECHO_KEYS[id]&&khReady(G,id,u)?.data.wlEcho&&!khWlHas(u,WL_ECHO_KEYS[id].k))return 'cd';
   if(id==='wl_plague'&&!khWlSpreadOf(u,t).length&&!khWlCarry(G,u,t))return 'nocurse';
   return '';
 }
