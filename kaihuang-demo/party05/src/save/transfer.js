@@ -15,18 +15,20 @@ async function khKeys(code){
   const key=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['encrypt','decrypt']);
   return {id:hex(id),revoke:hex(revoke),key};
 }
+// 临时换机传文字。云存档传压缩好的字节，少转一次字。
 async function khSealSave(packed,keys){
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:khBytes(keys.id)},keys.key,khBytes(packed));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:khBytes(keys.id)},keys.key,typeof packed==='string'?khBytes(packed):packed);
   const bytes=new Uint8Array(12+data.byteLength);
   bytes.set(iv);bytes.set(new Uint8Array(data),12);
   return kh64(bytes);
 }
-async function khOpenBox(box,keys){
+async function khOpenBox(box,keys,max=1500000){
   try{
-    if(typeof box!=='string'||box.length>1500000)throw Error();
+    if(typeof box!=='string'||box.length>max)throw Error();
     const bytes=khBin(box);
-    return khText(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:khBytes(keys.id)},keys.key,bytes.slice(12)));
+    const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:khBytes(keys.id)},keys.key,bytes.slice(12)));
+    return khText(raw[0]===31&&raw[1]===139?await khCompressed(raw,true):raw);
   }catch(e){throw Error('解密失败，请重新生成换机码')}
 }
 async function khPost(op,keys,box){
