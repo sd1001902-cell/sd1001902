@@ -351,6 +351,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
   u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   const focus=u.khBasicAct?khBasicFocus(G,u,id,tg):1;
   if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
+  if(id==='w_taunt'||id==='pl_taunt'){khTauntCast(G,u,tg);khBindPress(G,u)}
   if (u.wl && khWlDo(G, u, id, tg, m, empowered)) { ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 术士（combat/warlock.js） */
   if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered,focus)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
   switch (id) {

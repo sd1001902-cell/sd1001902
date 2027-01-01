@@ -76,6 +76,7 @@ function mobAbil(G, e, ab, tg, reach) {
     } break;
     case 'cast':
       if (a.eff === 'heal') { let need = false; for (const m of (e.landKey?e.pk.team:G.units)) if (m.team === 1 && m.alive && m.hp < m.hpMax * .7) need = true; if (!need) { ab.t = 1.5; return false } }
+      if (khCastWait(G, e, a)) { ab.t = .35 + G.rnd() * .5; return false }
       e.bc = { id: 'cast', n: a.n, t: 0, dur: a.cast, intr: a.intr || (G.big && e.mob === 'tq_chao') ? 1 : 0, ab: a, tid: tg.id };
       if (e.bc.intr) setIntrDuty(G, e); e.act = 'cast'; break;
     case 'dot': { const pool = G.party.filter(p => p.alive && p.id !== e.target && !hasBuff(p, 'dot')); if (!pool.length) return false; const p = pool[Math.floor(G.rnd() * pool.length)]; addBuff(p, 'dot', a.t, { pct: a.pct, acc: 0 }); ev(G, { k: 'dot', t: p.id, n: a.n }); return true }

@@ -157,10 +157,17 @@ function khMeterButton(G) {
   for (let i = 0; i < G.party.length; i++) {
     const f = HUD.frames[i]; if (f) bottom = Math.max(bottom, f.y + f.h);
   }
-  return { x: SAFE.l + 8, y: bottom + 6, w: 88, h: 28 };
+  return { x: SAFE.l + 8, y: bottom + 6, w: HUD.dock ? HUD.dock.cut : 88, h: 28 };
 }
 function khMeterBadge(c, b, waiting) {
   const {x,y,w,h} = b, on = MET.open, gold = on ? '#ffdc89' : '#e7c689';
+  if (HUD.dock) {
+    khDockHalf(c,x+.5,y+.5,w-.5,h-1,false,on?'rgba(150,98,24,.34)':'');
+    const my=y+h/2;
+    if(!waiting){c.fillStyle=gold;c.fillRect(x+7,my+1,2.6,4.5);c.fillRect(x+11,my-5,2.6,10.5);c.fillRect(x+15,my-2,2.6,7.5)}
+    txt(c,waiting?'待展开':on?'收起':'统计',waiting?x+w/2:x+32,my+4.2,'600 '+(waiting?10.8:11.5)+'px '+FONT,'#f6e4c1','center',2);
+    return
+  }
   rr(c, x, y, w, h, 6);
   const g = c.createLinearGradient(0, y, 0, y+h);
   g.addColorStop(0, on ? '#674723' : '#38312a'); g.addColorStop(1, on ? '#302315' : '#151412');
@@ -178,7 +185,7 @@ function khMeterBadge(c, b, waiting) {
 /* 给右下技能的打断提示、增益列、副本操作按钮和右上地图留出空间。
    窄屏的十人团分两页，各显示五位，点排名范围切换。 */
 function khMeterLayout(G) {
-  const x = SAFE.l + 172;
+  const x = SAFE.l + (HUD.dock ? 127 : 172);
   let w = Math.min(222, HUD.map.x - x - 10);
   let end = HUD.ctx.y - 9;
   for (const b of HUD.btn) if (b.y-b.r-24 < end) w = Math.min(w, b.x-b.r-9-x);
