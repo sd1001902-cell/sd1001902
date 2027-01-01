@@ -83,10 +83,13 @@ const khBag=(()=>{
       btn('best',lock?'脱战再换装':'换上更好的',!up||lock)+btn('junk','卖掉杂物',!hasJunk)+'</div>';
     const order=ch.bag.map((_,i)=>i);
     if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
+    const pieces=khGearEnsure(ch).bag;
     const tiles=order.map(j=>{
-      const x=ch.bag[j],item=khGearView(ITEM[x],ch),protect=khFitProtected(ch,x)&&!khFitSpares(ch,x);
-      return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
-        cvs('data-it="'+x+'"',46)+(protect?'<span>藏</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
+      const x=ch.bag[j],item=khGearView(ITEM[x],ch),p=pieces[j],protect=khFitProtected(ch,x)&&!khFitSpares(ch,x,j);
+      const bind=khGearBindLabel(p,protect),title=esc(item.n+(bind?' · '+bind:''));
+      const tag=p.pending?'待':protect?'藏':!p.bound?'拍':p.source==='legacy'||p.template===p.id?'绑':'拾';
+      return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+title+'" title="'+title+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
+        cvs('data-it="'+x+'"',46)+(bind?'<span class="kbBind" data-bind="'+tag+'">'+tag+'</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
     }).join('')+'<div class="khFItem e"></div>'.repeat(Math.max(0,khBagCap(ch)-order.length));
     return body(tools,tiles,khFitBagDetails(),'gear')
   }

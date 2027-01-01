@@ -41,6 +41,10 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   // 副本还没到进门等级。同一轮有别的能做就先指别的。
   const gated=(ch,j)=>j.k==='dungeon'&&ch.lv<DUNGEON[j.dg].min?DUNGEON[j.dg].min:0;
+  // 新版在原轮末尾补上沿途目标。已接任务的老存档仍以当时的委托结算。
+  function currentJobs(s,wave){
+    return s.on&&s.route!==1?wave.jobs.filter(j=>!j.route):wave.jobs
+  }
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
     // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
@@ -52,10 +56,10 @@ const KhPosts=(()=>{
       }
     }
     // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
-    const gate=post&&post.waves[s.w].jobs.every(j=>j.k==='dungeon');
+    const wave=post?.waves[s.w],assigned=post&&currentJobs(s,wave);
+    const gate=assigned&&assigned.every(j=>j.k==='dungeon');
     if(!post||past&&(s.on?gate&&!Object.values(s.n).some(n=>n>0):s.w===0||gate))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
-    const wave=post.waves[s.w];
-    const jobs=wave.jobs.map(j=>{
+    const jobs=assigned.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
       return {...j,have,need:all,ok:s.on===1&&(have>=all||j.k==='dungeon'&&have>0&&past),worth:worth(chap,j,post)}
     });
@@ -65,7 +69,7 @@ const KhPosts=(()=>{
   // 该往哪走：{who:NPC} 或 {job}
   function goal(v){return v.phase==='offer'||v.phase==='turnin'?{post:v.post,npc:v.post.npc,zone:v.post.zone,at:v.post.npc.at}:v.phase==='work'?{post:v.post,job:v.at,zone:v.at.zone||v.post.zone,at:v.at.at}:null}
   const mark=v=>v.phase==='offer'?'!':v.phase==='turnin'?'?':v.phase==='work'?'…':'';
-  function accept(chap,ch){const s=state(chap,ch);if(s.on)return false;s.on=1;s.n={};delete s.at;return true}
+  function accept(chap,ch){const s=state(chap,ch);if(s.on)return false;s.on=1;s.route=1;s.n={};delete s.at;return true}
   // 加计数。返回这一下有没有算上，刚好做满时 full 为真，整轮做满时 all 为真。
   function hit(chap,ch,id,n=1){
     const v=view(chap,ch),j=v.jobs.find(j=>j.id===id);
@@ -103,7 +107,7 @@ const KhPosts=(()=>{
   function turnin(chap,ch){
     const v=view(chap,ch);if(v.phase!=='turnin')return null;
     const s=state(chap,ch),r=prize(v,ch);
-    s.on=0;s.n={};delete s.at;
+    s.on=0;s.n={};delete s.at;delete s.route;
     if(s.w+1<v.post.waves.length)s.w++;else{s.w=0;s.i++;r.left=v.post}
     r.next=view(chap,ch);return r
   }
@@ -239,7 +243,7 @@ const KhPosts=(()=>{
   function check(p){
     if(p===undefined)return true;
     if(!plain(p))return false;
-    return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
+    return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&(s.route===undefined||s.route===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
   return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth}

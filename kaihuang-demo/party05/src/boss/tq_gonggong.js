@@ -205,8 +205,7 @@
      }
      for(const q of s.cols){
        circle(c,q,q.alive?29:58,q.alive?'#c6a77a':'#78e0f1','#283242bd');
-       const [x,y]=W2S(q.x,q.y);const h=q.alive?53:10;
-       c.fillStyle='#514d58';c.fillRect(x-12,y-h,24,h);c.fillStyle='#b5a384';c.fillRect(x-15,y-h-4,30,6)
+       // 天倾墟的立柱与断面在 khCragDetails 中按脚点遮挡，保留冲撞及避浪圈。
      }
    },
    draw(c,g,b,s){

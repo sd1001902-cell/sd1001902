@@ -34,12 +34,12 @@ function khSuitStrip(ch,it,set){
     next.map(x=>'<div class="'+(x.to?'gold':'dim')+'"><b>'+name(x)+'</b>　'+x.text+'</div>').join('');
 }
 // 详情按真实槽位取件。图鉴、未领取箱子继续展示模板。
-function khPieceNote(ch,p){
+function khPieceNote(ch,p,preview=false){
   if(!p)return '';
   const usable=khGearCanRoll(ch,p),tone=p.dur===0?'bad':p.dur<=20?'gold':'ok';
-  const btn=usable?'<button class="btn sm" style="margin-left:auto;min-width:54px;padding:4px 8px" data-khf="piece" data-piece="'+esc(p.uid)+'">'+(p.pending?'去选结果 ›':'去洗练 ›')+'</button>':'';
+  const btn=usable&&!preview?'<button class="btn sm" style="margin-left:auto;min-width:54px;padding:4px 8px" data-khf="piece" data-piece="'+esc(p.uid)+'">'+(p.pending?'去选结果 ›':'去洗练 ›')+'</button>':'';
   return '<div class="khFSource" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0">'+
-    '<span>'+(p.bound?'已绑定':'装备后绑定')+'</span><span class="'+tone+'">耐久 '+p.dur+'/100</span>'+btn+'</div>';
+    '<span>'+khGearBindFor(ch,p)+'</span><span class="'+tone+'">耐久 '+p.dur+'/100</span>'+btn+'</div>';
 }
 function khGearInfo(ch,it,opt={}) {
   if(!it)return '';
@@ -55,7 +55,7 @@ function khGearInfo(ch,it,opt={}) {
     [...new Set([it.effect,it.legendText])].filter(v=>typeof v==='string'&&v.trim()).map(v=>'<div class="khFEff">'+esc(v)+'</div>').join('');
   const sub=[khOrangeKind(it)||QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
   let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(it.khOrange?' · '+KH_ORANGE_STEP[khOrTier(ch,it.id)-1]:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
-  h+=khPieceNote(ch,opt.piece)+'<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
+  h+=khPieceNote(ch,opt.piece,opt.preview)+'<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
   if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · '+(khSealed(it)?'外观随主修切换':'随主修切换，三系共用升阶进度')+'</div>';
   if(set){
     if(opt.short)h+='<div class="khFSet">'+khSuitStrip(ch,it,set)+'</div>';
@@ -193,13 +193,17 @@ function khFitBagDetails(){
     h+='<div class="scroll khFEmptyBag"><div class="kaJourney">'+khBagVignette()+
       '<b>行囊</b><strong>余 '+Math.max(0,khBagCap(CH)-CH.bag.length)+' 格</strong>'+
       '<i><u style="width:'+Math.min(100,100*CH.bag.length/khBagCap(CH))+'%"></u></i></div>'+
-      '<p>点选装备，查看属性和试穿效果。</p><p class="kaLegend"><span class="ok">↑</span> 可提升　<span class="gold">藏</span> 换装保护</p>'+
-      '<p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗装备和橙装。</p></div>'+khFitActions();
+      '<p class="kaLegend" style="display:grid;grid-template-columns:repeat(2,20px minmax(0,1fr))">'+
+      '<span class="ok">拍</span>可拍卖<span class="gold">拾</span>拾取绑定'+
+      '<span class="gold">绑</span>已绑定<span class="gold">藏</span>方案保护'+
+      '<span class="gold">待</span>洗练待选<span class="ok">↑</span>可提升</p>'+
+      '<p>点装备看详情、试穿。仅标「拍」可上架。</p>'+
+      '<p>换装保护指定装备，卖杂物保留紫装和橙装。</p></div>'+khFitActions();
   }else{
     // 同类橙装穿在别的格子：能替下来就算能穿，背包放不下另外写明
     const piece=khGearTrade.bagAt(CH,i),worn=khGearTrade.equipped(CH,slot);
     const from=khOrangeClash(CH,it,slot),plan=from?khOrangePlan(CH,id,slot,i):null;
-    const use=mayEquip(CH,it),dupe=old?.id===id&&(!piece||piece.uid===worn?.uid),can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
+    const use=mayEquip(CH,it),dupe=old?.id===id&&(!piece||piece.uid===worn?.uid),can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id,i),protect=khFitProtected(CH,id)&&!spare;
     const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
     const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,khBagItem(CH,i),khWornItem(CH,slot));
     const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
@@ -207,11 +211,11 @@ function khFitBagDetails(){
     const sealed=khSealed(it);
     const compare=use?'<div class="khFCompare">'+
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-        (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
+        (old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
     h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare,piece})+
-      (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
+      (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':piece?.pending?'<div class="khFSeal">选定洗练结果后才能出售</div>':protect?'<div class="khFSeal">换装方案已保护这件装备，不能出售</div>':spare?'<div class="khFSeal">换装有同款可用，这件可卖给商人。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
-      '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
+      '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange||piece?.pending?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
   }
   return h
 }
@@ -235,7 +239,7 @@ function khFitPreview(wearer,it,slot){
   for(const k of Object.keys(KH_GREEN_N))line(KH_GREEN_N[k],before.sec[k],after.sec[k],true);
   return diffs.length?'<div class="khFPreview"><b>换上后</b>　'+diffs.join('　')+'</div>':''
 }
-function khFitTry(it,slot){
+function khFitTry(it,slot,piece){
   // 试穿只在局部副本替换槽位，跨职业物品换用相符的纸娃娃。
   const mine=canUse(CH.cls,it),cls=mine?CH.cls:CLS_ALL.find(c=>canUse(c,it))||CH.cls;
   // 同类橙装穿在别的格子时，照真换上以后的样子算
@@ -245,11 +249,11 @@ function khFitTry(it,slot){
   eq[slot]=it.id;
   const wearer={...CH,eq,cls}, a=khSetInfo(wearer,it);
   const h=khPlateBeside(khPlateFig('stage',cvs('id="khTrialGear"',150,212),mine?'试穿':clsN(cls,CH.fac)+'试穿'),
-    '<div class="ktSilk khFTry"><div class="khFTryIt" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',44)+'</div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+
+    '<div class="ktSilk khFTry"><div class="khFTryIt" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',44)+'</div>'+khGearInfo(CH,it,{allSet:true,piece,preview:true})+khFitPreview(wearer,it,slot)+
     '<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div>');
   const buttons=[];
-  if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot,!!it.heroic)});
-  if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
+  if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot,piece),it.setTier,cls,it.slot,!!it.heroic)});
+  if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot,piece),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
   buttons.push({t:'返回',fn:khFitBack});
   popup('试穿',h,buttons);
   const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq,mine?CH:{sex:CH.sex}))
@@ -429,7 +433,7 @@ function khFitBind(B,scope=B){
         ]);
         break
       }
-      case 'try':khFitTry(khBagItem(CH,i),slot);break;
+      case 'try':khFitTry(khBagItem(CH,i),slot,khGearTrade.bagAt(CH,i));break;
       case 'sell':{
         let pending=true;
         const sell=()=>{

@@ -389,6 +389,8 @@ const khLandAmbience=(()=>{
         const sx=x+q*VIEW.z,sy=y+v*VIEW.z,pad=190*VIEW.z;
         if(sx+pad<0||sx-pad>LW||sy+pad<0||sy-pad>LH)continue
       }
+      // 这两座团本已有各区自己的陈设。保留环境光和天气，不在可行走的地坪上再摆一排立体物。
+      if(g.ydRaid||g.map.cragWays)continue;
       c.save();c.translate(q,v);c.scale(-side,1);
       const dx=Math.abs((g.player.x-z.x)-(q+(l+r)/2)),dy=(g.player.y-z.y-(n+b)/2)*KY-v;
       c.globalAlpha=dx<92&&dy>-151&&dy<72 ? .26:combat ? .62:.92;
@@ -436,7 +438,7 @@ const khLandAmbience=(()=>{
          Math.abs(z.y-CAM.y)>hh+Math.max(-box[1],box[3])+260)continue;
       room(c,g,z,book[i],i)
     }
-    beacons(c,g,hw,hh);
+    if(!g.ydRaid)beacons(c,g,hw,hh); // 幽都桥边已有独立火盆。
     khFloorWash.pack=khFloorWash.gong=false
   }
 })();

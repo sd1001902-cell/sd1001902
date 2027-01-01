@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5b057fcac802">
+<meta name="kh-ver" content="4c81a0f707b8">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -281,6 +281,9 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-menu .kbGrid .khFItem u{color:#a4ff9b;font-size:15px;font-weight:900;border-radius:0 0 0 4px;background:#10311dba}
 #s-menu .kbGrid .khFItem em{background:#0d0c0ad9;color:#fff2cd;font-size:11px;padding:0 3px}
 #s-menu .kbGrid .khFItem span{color:#ffe6ad;background:#853b1f;border-radius:2px}
+#s-menu .kbGrid .khFItem .kbBind{z-index:1;line-height:14px;top:0;background:#251f19e8;color:#eadabb}
+#s-menu .kbGrid .khFItem .kbBind[data-bind=拍]{background:#11453ef5;color:#afffe7}
+#s-menu .kbGrid .khFItem :is([data-bind=藏],[data-bind=待]){background:#853b1f;color:#ffe6ad}
 #s-menu .kbBody .khFEmptyBag{padding:0 0 6px}
 .kaJourney{position:relative;isolation:isolate;height:40%;min-height:78px;max-height:112px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding-left:18px;border-bottom:1px solid #ad8d56}
 .kaJourney svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
@@ -9814,7 +9817,21 @@ g.proj.length=g.zones.length=g.fz.length=g.traps.length=0;
 return true;
 }};
 }
+function khCragPetFoot(m,u){
+const p=u.pet,r=12;
+if(!cragCell(m,p.x,p.y,r)){
+cragProject(m,p,r);
+if(!cragCell(m,p.x,p.y,r)){p.x=u.x;p.y=u.y}
+}
+if((p.x-p.px)**2+(p.y-p.py)**2>400||!cragCell(m,p.px,p.py,r)||
+!cragCell(m,(p.px+p.x)/2,(p.py+p.y)/2,r)){
+p.px=p.x;p.py=p.y
+}
+}
 function khLandTick(g){
+if(g.dgId==='tianqing'&&g.map.cragWays){
+for(const u of g.party)if(u.alive&&u.pet)khCragPetFoot(g.map,u)
+}
 khLandDistrict(g);
 const {flags,groups,calls}=g.khLand;
 let cleared=false;
@@ -14562,7 +14579,7 @@ function ntCourtReady(g,e,own){
 if(e.combat)return true;
 if(e.courtReserve&&!own&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
 if(!g.courtMarch||!e.courtKey)return true;
-if(g.rideQuest?.phase==='crypt'&&e.pk.life==='crypt')return false;
+if(g.rideQuest&&e.pk.life==='crypt')return false;
 if(g.courtPace!=='bold'&&!own&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
 (g.courtPace==='careful'||e.pk.courtKind==='elite'||v.pk.courtKind==='elite')))return false;
 return true;
@@ -15349,10 +15366,10 @@ const pad=mini?.65:1.3;
 const poly=(p,fill,edge,z)=>{
 c.beginPath();for(const [x,y] of p)c.lineTo(X(x),Y(y));c.closePath();
 c.fillStyle=fill;c.fill();
-const art=!mini&&z?.box&&khCragSource(g,z,true);
+const art=z?.box&&(mini?pr.ground?.(z):khCragSource(g,z,true));
 if(art){
 const [l,t,r,d]=z.box,{img,sx:left,sy:top,sw,sh,cut}=art;
-c.save();c.clip();c.globalAlpha=ntAtlasLock(g,z)?.27:.63;
+c.save();c.clip();c.globalAlpha=ntAtlasLock(g,z)?.27:mini?.92:.63;
 c.drawImage(img,left,top+cut,sw,sh-cut,X(z.x+l),Y(z.y+t),(r-l)*sx,(d-t)*sy);c.restore()
 }
 c.lineWidth=pad;c.strokeStyle=edge;c.stroke()
@@ -15528,6 +15545,7 @@ c.fillStyle=open?fill[r.id]:'#222537';c.fill();stroke(open?'#a08569':'#4c4b5e',m
 for(const z of M.zones){
 if(z.reg!==r.id||X(z.x+z.w/2)<b.x||X(z.x-z.w/2)>b.x+b.w)continue;
 const left=X(z.x-z.w/2),top=Y(r.y0),locked=ntAtlasLock(g,z);
+if(mini)pr.ground?.(z,left,top,locked);
 const img=!mini&&khVistaPic(g,Math.ceil(z.id/4));
 if(img){
 const [u,v,w,h]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(h*KH_SPIRE_TOP[z.id-1]);
@@ -15831,7 +15849,25 @@ const q=g.rideQuest;
 if(q.phase==='run')return rqRun(g,b,n,dt);
 if(q.phase==='grave')return rqGrave(g,b,n,dt);
 const wave=n.cast?.wave;
-if(wave&&g.t>=wave.end)return rqLaunch(g,b,n);
+if(wave&&g.t>=wave.end){
+if(!g.crown)return rqLaunch(g,b,n);
+if(n.tr?.list.includes(wave.terror))return;
+ntDrop(g);q.swept=true;
+}
+if(q.warn){
+if(g.t>=q.warn-1e-6)rqLaunch(g,b,n);
+return;
+}
+if(q.swept&&b.hp<=b.hpMax*.65&&!n.cast){
+const s=n.court;
+if(s.trial||s.crush||b.bc||g.khDuty?.wave||g.khDuty?.bolt||n.tr?.list.length)return;
+q.warn=g.t+2;n.next=q.warn;
+s.next=Math.max(s.next,q.warn);
+if(s.clock)s.clock.cool=Math.max(s.clock.cool,q.warn);
+for(const a of b.abil)a.t=Math.max(a.t,2.1);
+n.title='即将破门';ntSay(g,'骑士即将破门 · 松开摇杆跟骑',q.warn);
+return;
+}
 NT_CHAPEL.tick(g,b,n,dt);
 }
 const RQ_BREAK_TIME=2.4,RQ_DROP_TIME=1.20;
@@ -15839,6 +15875,9 @@ const RQ_LANDINGS=[[-155,-123],[-211,61],[-128,136],[-32,179],[85,148],
 [185,92],[219,-28],[135,-134],[45,-14],[-63,15]];
 function rqPlaceParty(g){
 const n=g.party.length,full=(1<<RQ_LANDINGS.length)-1;
+const guards=g.courtMarch&&Array.isArray(g.rideQuest?.reserved)?g.rideQuest.reserved:[];
+const safe=RQ_LANDINGS.map(([x,y])=>!guards.some(e=>e?.alive&&len2(e.x-4720-x,e.y-1000-y)<e.aggro));
+const protect=safe.some(Boolean);
 const pick=[],cost=[];
 function assign(i,mask){
 if(i===n)return 0;
@@ -15846,6 +15885,7 @@ if(cost[mask]!=null)return cost[mask];
 const u=g.party[i];
 let best=Infinity;
 for(let j=0;j<RQ_LANDINGS.length;j++)if(mask&(1<<j)){
+if(u===g.player&&protect&&!safe[j])continue;
 const [x,y]=RQ_LANDINGS[j],dx=u.x-4720-x,dy=(u.y-1000-y)*KY;
 const d=dx*dx+dy*dy+assign(i+1,mask^(1<<j));
 if(d<best){best=d;pick[mask]=j}
@@ -15876,7 +15916,12 @@ u.mx=dx/step;u.my=dy/step;u.togo=d;
 function rqAfterTick(g){
 const q=g.rideQuest,b=g.byId[q.b];
 if(q.phase==='crypt'){
-if(g.player.x<4140||g.player.x>5600||g.player.y<0)rqReset(g);
+const out=g.player.x<4140||g.player.x>5600||g.player.y<0;
+if(out||g.t-q.at>=2-1e-6){
+rqReset(g);
+if(!out&&g.courtMarch&&g.player.alive&&q.reserved.some(e=>e.alive&&e.x>g.player.x))
+ntLifeNotice(g,'安息堂守卫在东侧 →');
+}
 return;
 }
 if(b?.alive&&b.reset){rqReset(g);return}
@@ -24493,7 +24538,7 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   const open=id=>active()&&khReforgeOpen(ch,id,back);
   const view=p=>khGearPieceView(ch,p);
   const name=(p,where,it)=>cvs('data-it="'+esc(p.id)+'"',32)+
-    '<span class="rfName"><b class="q'+it.q+'">'+esc(it.n)+'</b><small>'+esc(where)+' · 装等 '+it.il+' · '+(p.bound?'已绑定':'未绑定')+'</small></span>';
+    '<span class="rfName"><b class="q'+it.q+'">'+esc(it.n)+'</b><small>'+esc(where)+' · 装等 '+it.il+' · '+khGearBindFor(ch,p)+'</small></span>';
   const pair=(p,it)=>Object.entries(it.khRolledGreen||it.green).map(([k,value],i)=>
     [KH_GREEN_N[k],value,p.roll[i]]);
   if(!uid){
@@ -24561,6 +24606,19 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   };
   render(-1);return true
 }
+function khGearBindLabel(p,protectedFlag=false){
+if(!p?.id||typeof p.bound!=='boolean')return '';
+if(p.source==='legacy')return '旧装已绑定 · 不可拍卖';
+if(p.bound)return p.template===p.id?'装备绑定 · 已绑定 · 不可拍卖':'拾取绑定 · 不可拍卖';
+if(p.template!==p.id||!khGearTransferable(ITEM[p.id]))return '不可拍卖';
+if(p.pending)return '装备绑定 · 洗练待选，暂不可拍卖';
+if(protectedFlag)return '装备绑定 · 方案保护，暂不可拍卖';
+return '装备绑定 · 可拍卖'
+}
+function khGearBindFor(ch,p){
+const i=p&&!p.bound&&khFitProtected(ch,p.id)?ch.khGear?.bag.findIndex(v=>v.uid===p.uid):-1;
+return khGearBindLabel(p,i>=0&&!khFitSpares(ch,p.id,i))
+}
 const khGearTrade=(()=>{
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const pair=a=>Array.isArray(a)&&a.length===2&&[0,1].every(i=>Number.isInteger(a[i])&&a[i]>=60&&a[i]<=100);
@@ -24608,8 +24666,8 @@ if(!p)return '';
 const it=khGearPieceView(ch,p);
 if(!it)return '';
 const labels=Object.entries(it.khRolledGreen).map(([k,v],i)=>KH_GREEN_N[k]+' +'+v+(khGearDual(it)?'（'+p.roll[i]+'%）':''));
-return ['装等 '+it.il,p.bound?'已绑定':'装备后绑定','耐久 '+p.dur+'/100',...labels,
-p.dur===0&&labels.length?'绿字暂停':'',p.pending?'洗练待选择':''].filter(Boolean).join(' · ')
+return ['装等 '+it.il,khGearBindFor(ch,p),'耐久 '+p.dur+'/100',...labels,
+p.dur===0&&labels.length?'绿字暂停':'',p.pending&&p.bound?'洗练待选':''].filter(Boolean).join(' · ')
 }
 function info(p){
 if(!valid(p))return null;
@@ -29517,8 +29575,8 @@ for(const s of SLOTS)if(ch.eq[s]===id)rows.push({p:gear.eq[s],s});
 for(const [i,p] of gear.bag.entries())if(p.id===id)rows.push({p,i});
 return rows;
 }
-function khWorkPieceText(p){
-return (p.bound?'已绑定':'未绑定')+(khGearDual(ITEM[p.id])?' · 绿字 '+p.roll.join('% / ')+'%':'')+(p.dur?'':' · 已损坏');
+function khWorkPieceText(p,ch=CH){
+return khGearBindFor(ch,p)+(khGearDual(ITEM[p.id])?' · 绿字 '+p.roll.join('% / ')+'%':'')+(p.dur?'':' · 已损坏');
 }
 function khHeroUpWhy(ch,id,uid){
 const it=ITEM[id],next=khHeroItemId(id);
@@ -29681,7 +29739,7 @@ function khWorkPanel(kind,back){
       const head='<div class="kwLine"><span>'+khMenuArt.icon(sale?'sell':'raw')+owned+'</span><b data-work-total class="gold">'+summary(selected())+'</b></div>';
       const hint='<div class="kwHint">只列闲置紫装。方案、心愿和待选洗练受保护。自用旧套装、未绑定或损坏的装备需手选。</div>';
       const list=rows.map(x=>'<label class="kwCard"><input type="checkbox" data-scrap="'+x.i+'"'+(chosen.has(x.uid)?' checked':'')+'>'+
-        icon(x.id)+'<span class="kwName"><b>'+itName(x.id)+'</b><small>背包 '+(x.i+1)+' · 装等 '+ITEM[x.id].il+' · '+khWorkPieceText(gear.bag[x.i])+'</small></span>'+
+        icon(x.id)+'<span class="kwName"><b>'+itName(x.id)+'</b><small>背包 '+(x.i+1)+' · 装等 '+ITEM[x.id].il+' · '+khWorkPieceText(gear.bag[x.i],ch)+'</small></span>'+
         '<span class="kwAction">+'+num(amount(x))+unit+'</span></label>').join('');
       const empty='<div class="kwEmpty">'+khMenuArt.icon('gear')+'暂无可'+verb+'的闲置紫装</div>';
       const actions=[];
@@ -29729,12 +29787,12 @@ function khWorkPanel(kind,back){
     for(const s of KH_WEAVE_PARTS.filter(Boolean)){
       const id='set'+tier+'_'+ch.cls+'_'+s,it=ITEM[id];
       if(!hero){
-        cards.push({id,why:missing||!mayEquip(ch,it),label:SLOT_N[s]+' · 装等 '+it.il,action:hasItem(ch,id)?'已有':'兑换'});
+        cards.push({id,why:missing||!mayEquip(ch,it),label:SLOT_N[s]+' · 装等 '+it.il+' · '+khDropBindLabel(it,'reward'),action:hasItem(ch,id)?'已有':'兑换'});
       }else{
         const copies=khHeroCopies(ch,id),next=ITEM[khHeroItemId(id)];
-        if(!copies.length)cards.push({id,why:khHeroUpWhy(ch,id),label:SLOT_N[s]+' · 装等 '+it.il+' → '+next.il});
+        if(!copies.length)cards.push({id,why:khHeroUpWhy(ch,id),label:SLOT_N[s]+' · 装等 '+it.il+' → '+next.il+' · '+khDropBindLabel(next,'reward')});
         for(const {p,i} of copies){
-          const label=(i===undefined?'已穿戴':'背包 '+(i+1))+' · '+khWorkPieceText(p);
+          const label=(i===undefined?'已穿戴':'背包 '+(i+1))+' · '+khWorkPieceText(p,ch);
           cards.push({id,uid:p.uid,why:khHeroUpWhy(ch,id,p.uid),label,action:'装等 '+it.il+' → '+next.il})
         }
       }
@@ -46257,7 +46315,7 @@ const edge=clamp((SAFE.b||0)/z-8,0,13);
 const maxK=Math.min((W-(SAFE.l+SAFE.r)/z-72)/(1640-267),(H-180-edge)/400);
 const choice=khSampleChoice();
 k=Math.min(k,maxK/1.05);
-k=Math.min(maxK,k*(choice==='close'?.95/.85:choice==='wide'?.68/.85:1));
+k=Math.min(maxK,k*KH_RAID_ZOOM[choice]/.85);
 const x=clamp((W-aw*k)/2,SAFE.l/z+36-267*k,W-SAFE.r/z-36-1640*k);
 return {x,y:Math.min((H-ah*k)*.4,H-89-edge-694*k),k};
 }
@@ -52109,14 +52167,15 @@ if(!f.mask)add('illusion',11,306,-159,-1);
 }else{
 add('graver',1,368,-196,-1);
 if(f.ferry)add('porter',3,-345,-360);
-if(!f.volley)add('empty',13,580-t*36%1160,382,-1,1);
-if(f.sluice)add('graver',11,-439,244);
+if(!f.volley){add('empty',13,478,296,-1);add('porter',13,401,305,-1)}
+if(f.sluice)add('graver',11,-348,244);
 }
 }
 function khLandProp(c,g,s,Z){
 const [x,y]=W2S(s.x,s.y),done=khLandFlags(g)[s.key],t=NOW,
 held=s.guards.some(id=>g.khLand.groups[id]?.some(u=>u.alive)),
 near=dist(g.player,s)<520,available=!held&&!done&&!khLandLock(g,g.map.zones[s.id-1]);
+if(g.dgId==='tianqing')return khCragStation(c,g,s,Z,done,held,near,available);
 const ink='#211c20',wood='#74432e',edge='#bc8651',brass='#d1a563',iron='#535867';
 const box=(x,y,w,h,fill)=>{
 c.fillStyle=fill;c.fillRect(x,y,w,h);c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(x,y,w,h);
@@ -52274,6 +52333,14 @@ if(!cv){
 cv=mkCv(img.naturalWidth,img.naturalHeight);
 const g=cv.getContext('2d');if(!g)return null;
 g.drawImage(img,0,0);g.fillStyle='rgba(5,14,28,.34)';g.fillRect(0,0,cv.width,cv.height);
+for(const axis of [0,1]){
+const mist=g.createLinearGradient(0,0,axis?cv.width:0,axis?0:cv.height);
+for(const p of [0,1]){
+mist.addColorStop(p,'#192e41');
+mist.addColorStop(p ? .85:.15,'#1b334700')
+}
+g.fillStyle=mist;g.fillRect(0,0,cv.width,cv.height)
+}
 khVistaNight.set(img,cv)
 }
 return cv
@@ -52283,11 +52350,9 @@ const img=khVistaPic(g,'void'),dusk=img&&khVistaDusk(img);
 if(!dusk){c.fillStyle='#102233';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)}
 if(!img)return;
 const k=VIEW.z*.35+.64,w=1240*k,h=img.naturalHeight/img.naturalWidth*w;
-const X=LW/2-CAM.x*k*.37,Y=LH/2-CAM.y*k*KY*.37;
+const X=LW/2-CAM.x*k*.37-w*.43,Y=LH/2-CAM.y*k*KY*.37-h*.47;
 for(let i=Math.floor((-X-padX)/w);X+i*w<LW+padX;i++)for(let j=Math.floor((-Y-padY)/h);Y+j*h<LH+padY;j++){
-c.save();c.translate(X+(i+(i&1))*w,Y+(j+(j&1))*h);
-c.scale((i&1)?-1:1,(j&1)?-1:1);
-c.drawImage(dusk||img,-.5,-.5,w+1,h+1);c.restore();
+c.drawImage(dusk||img,X+i*w-.5,Y+j*h-.5,w+1,h+1);
 }
 if(!dusk){c.fillStyle='rgba(5,14,28,.34)';c.fillRect(-padX,-padY,LW+2*padX,LH+2*padY)}
 }
@@ -52320,20 +52385,371 @@ c.fillStyle=pal.brass+'66';c.fillRect(x+5,b+33,3,55)
 khVistaOutline(c,z,10,-17);c.fillStyle=pal.stone;c.fill();khVistaLine(c,'#121a22',5);
 khVistaOutline(c,z,0,-17);khVistaLine(c,pal.brass,3);
 }
+function khCragWall(c,z,pal,source){
+const {img,sx,sy,sw,sh,cut}=source,[l,t,r,b]=z.box;
+const rand=mkRng(3807+z.id),blocks=z.rim;
+c.save();
+khVistaOutline(c,z,0,-3);c.fillStyle=pal.wall;c.fill();
+for(let j=3;j<=5;j++){
+const [x,y]=blocks[j],[X,Y]=blocks[j+1],n=Math.ceil(Math.hypot(X-x,Y-y)/92);
+c.save();c.transform((X-x)/n,(Y-y)/n,0,1,x,y);
+c.fillStyle='#121a24';c.fillRect(-.01,1,n+.02,109);
+for(let row=0;row<3;row++){
+const d=row*36+1;
+for(let a=row%2?-.48:0;a<n;a++){
+const u=Math.max(0,a),w=Math.min(n,a+1)-u;
+c.drawImage(img,sx+sw*(.05+.74*rand()),sy+cut+(sh-cut)*(.24+.55*rand()),sw*.095,48,u,d,w,36);
+c.fillStyle=row===0?'#211d2170':'#11182792';c.fillRect(u,d,w,36);
+c.fillStyle='#100f1899';c.fillRect(u,d,w,3);c.fillRect(u,d,.026,36);
+c.fillStyle=pal.brass+'42';c.fillRect(u+.028,d+3,w-.028,2)
+}
+}
+c.fillStyle=khVistaBand(c,0,10,0,112,'#13152420','#101827e6');c.fillRect(0,5,n,105);
+c.restore()
+}
+c.restore()
+}
+function khCragCoping(c,z,pal,source){
+const rand=mkRng(6103+z.id),{img,sx,sy,sw,sh,cut}=source;
+for(let j=2;j<=6;j++){
+const [x,y]=z.rim[j],[X,Y]=z.rim[(j+1)%8],len=Math.hypot(X-x,Y-y);
+c.save();c.translate(x,y);c.rotate(Math.atan2(Y-y,X-x));
+const n=Math.ceil(len/84),size=len/n;
+c.fillStyle='#191921';c.fillRect(-7,-19,len+14,25);
+for(let i=0;i<n;i++){
+const u=i*size-(i?0:6),w=size+(i?0:6)+(i===n-1?6:0),h=4+rand()*3;
+c.drawImage(img,sx+sw*(.02+rand()*.84),sy+cut+(sh-cut)*(.26+rand()*.59),sw*.075,32,u,-18,w-1,h+18);
+c.fillStyle=pal.wall+'61';c.fillRect(u,-18,w-1,h+18);
+c.fillStyle=pal.brass+'95';c.fillRect(u+1,h-2,w-3,1.65);
+c.fillStyle='#090d16ac';c.fillRect(u+1,-17,w-2,4);
+c.fillStyle=pal.brass+'64';c.fillRect(u+3,-12,w-5,1.8);
+c.fillStyle='#111720a1';c.fillRect(u+2,-7,2+rand()*7,5);
+if(rand()<.29){c.fillStyle=pal.brass+'8f';c.fillRect(u+6,-6,3,3)}
+}
+c.restore()
+}
+}
+function khCragLandings(c,z,pal,source){
+const {img,sx,sy,sw,sh,cut}=source,rand=mkRng(986+z.id);
+c.save();khVistaOutline(c,z);c.clip();
+for(const w of z.bridges){
+const start=z.id===w.a,sign=start?1:-1;
+const ux=sign*w.dx/w.l,uy=sign*w.dy/w.l;
+c.save();c.translate((start?w.x:w.X)-z.x,(start?w.y:w.Y)-z.y);c.transform(ux,uy,-uy,ux,0,0);
+const rect=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(x,y,b,h)};
+for(let row=2;row>=0;row--){
+const n=5+row%2,edge=w.r+row*12,depth=uy?28:24;
+const t=-12-(row+1)*depth;
+const h=edge*2/n;
+for(let i=0;i<n;i++){
+const side=!i||i===n-1,step=row===2&&side?8:0;
+const a=t+step,b=-edge+h*i,d=depth-step+1;
+rect(a+ux*3,b-uy*4,d+3,h+2,'#10151c73');
+rect(a,b,d,h,'#191a20');
+const W=Math.max(14,Math.round((ux?d:h)*sw/(2*z.box[2]))),H=Math.max(13,Math.round((ux?h:d)*(sh-cut)/(2*z.box[3])));
+c.save();c.translate(a+d*.5,b+h*.5);c.transform(ux,-uy,uy,ux,0,0);
+const dw=(ux?d:h)-2,dh=(ux?h:d)-2;
+c.drawImage(img,sx+(.14+rand()*.63)*sw,sy+cut+(.35+rand()*.41)*(sh-cut),W,H,-dw/2,-dh/2,dw,dh);
+rect(-dw/2,-dh/2,dw,dh,pal.stone+(side?'86':'51'));
+rect(-dw/2,-dh/2,dw,2,'#e8d3a974');
+rect(-dw/2,dh/2-4,dw,4,'#11131b86');
+rect(-dw/2,-dh/2,1.7,dh,'#d6c8a234');
+c.restore()
+}
+}
+for(const dir of [-1,1]){
+c.save();c.scale(1,dir);c.translate(-9,w.r-7);
+c.beginPath();c.moveTo(9,0);c.lineTo(-53,21);c.lineTo(-62,37);c.lineTo(-40,37);c.lineTo(9,17);c.closePath();
+c.fillStyle=khVistaBand(c,0,0,0,33,pal.stone,pal.wall);c.fill();khVistaLine(c,'#161a1f',2.4);
+c.beginPath();c.moveTo(5,5);c.lineTo(-49,24);c.lineTo(-53,32);khVistaLine(c,pal.brass+'8a',2);
+c.restore()
+}
+c.restore()
+}
+c.restore()
+}
+function khCragDeck(c,g,w,pal,wood){
+const id=wood?3:w.a<=8?7:w.a<=12?11:15;
+const cache=SCENE.tiles.cragDecks||(SCENE.tiles.cragDecks=new Map());
+let deck=cache.get(w);
+const img=!deck?.ready&&khVistaPic(g,'plate'+id);
+if(!deck||img){
+if(deck)khPilotFree(deck.cv);
+const cv=mkCv(Math.ceil(w.l)+52,2*w.r+124),q=cv.getContext('2d');
+q.translate(26,w.r+62);
+khCragFloor(q,w,pal,wood,img,id);
+deck={cv,ready:!!img}
+}
+cache.delete(w);cache.set(w,deck);
+while(cache.size>3){
+const key=cache.keys().next().value;
+khPilotFree(cache.get(key).cv);cache.delete(key)
+}
+c.save();c.translate(w.x,w.y);c.rotate(Math.atan2(w.dy,w.dx));
+c.drawImage(deck.cv,-26,-w.r-62);c.restore()
+}
+function khCragFloor(c,w,pal,wood,img,id){
+const r=w.r,L=w.l,rnd=mkRng(w.a*91+w.b),gold=pal.brass;
+const box=(x,y,a,b,col)=>{c.fillStyle=col;c.fillRect(x,y,a,b)};
+const line=(x,y,X,Y,width,color)=>{
+c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);khVistaLine(c,color,width)
+};
+const bolt=(x,y,size)=>{
+c.fillStyle='#101118';c.beginPath();c.arc(x,y,size+1.2,0,TAU);c.fill();
+c.fillStyle=gold;c.beginPath();c.arc(x-.6,y-.9,size,0,TAU);c.fill()
+};
+if(w.dx){
+const y=w.dx>0?r:-r-49;
+box(-4,y,L+8,49,pal.wall);
+for(let a=1;a<L;a+=58){box(a,y,4,49,'#141521b0');box(a+4,y,1.8,49,gold+'50')}
+box(-4,y,L+8,49,khVistaBand(c,0,y,0,y+49,w.dx>0?'#10111b22':'#10111bdd',w.dx>0?'#10111bdd':'#10111b22'))
+}
+box(-18,-r-11,L+36,r*2+22,'#12141b');
+box(-13,-r,L+26,r*2,wood?'#754e36':pal.stone);
+if(img){
+const W=img.naturalWidth,H=img.naturalHeight;
+if(wood){
+c.save();c.translate(0,r);c.rotate(-Math.PI/2);
+c.drawImage(img,W*.34,H*.50,2*r*1.12,L*.73,0,0,2*r,L);c.restore()
+}else{
+const z=RAID_MAP.tianqing.zones[id-1];
+const a=w.dx?L:2*r,b=w.dx?2*r:L;
+const u=a*W/(z.box[2]*2),v=b*(H-KH_CRAG_HORIZON[id-1])/(z.box[3]*2);
+c.save();c.translate(L/2,0);c.rotate(-Math.atan2(w.dy,w.dx));
+c.drawImage(img,(W-u)*.5,H*.68-v*.5,u,v,-a/2,-b/2,a,b);c.restore()
+}
+box(0,-r,L,2*r,pal.wall+'48')
+}
+const n=Math.max(3,Math.round(L/(wood?28:68)));
+for(let j=0;j<n;j++){
+const x=j*L/n,s=L/n;
+box(x,-r,s,2*r,rnd()<.5?'#2114221e':'#ffeabe0b');
+if(wood||!img){
+line(x,-r,x,r,2.5,'#110e15b2');line(x+1.6,-r,x+1.6,r,1,'#f9dc8b88');
+for(const side of [-1,1])bolt(x+s*.51,side*(r-21),2.1)
+}
+}
+for(const side of [-1,1]){
+const y=r*side;
+box(-12,Math.min(y,y*.58),L+24,r*.42,khVistaBand(c,0,y,0,y*.58,'#0d0d19b0','#0d101900'));
+const metal=khVistaBand(c,0,y-10,0,y+10,gold,'#332728');
+box(-12,y-9,L+24,18,'#19181e');box(-12,y-8,L+24,12,metal);
+box(-12,y-5,L+24,6,wood?'#674530':pal.wall);
+const count=Math.ceil(L/129);
+for(let i=0;i<=count;i++){
+const x=i*L/count;
+if(i<count){
+const rope=offset=>{
+c.beginPath();c.moveTo(x,y+offset);c.quadraticCurveTo(x+L/count/2,y+offset+24*side,x+L/count,y+offset)
+};
+rope(side*5);khVistaLine(c,'#14151b',7);
+rope(side*5-1);khVistaLine(c,wood?'#be9761':gold,2.2)
+}
+box(x-10,y-13,20,26,'#171820');box(x-8,y-11,16,22,metal);box(x-6,y-8,12,16,pal.wall);bolt(x,y,3)
+}
+}
+for(const x of [0,L]){
+c.save();c.translate(x,0);if(x)c.scale(-1,1);
+box(-23,-r+6,42,2*r-12,khVistaBand(c,-23,0,19,0,'#11162300','#11162399'));
+box(-16,-r+5,30,2*r-10,'#1c1920');
+for(let a=-r+7;a<r-7;a+=61){
+const h=Math.min(r-7-a,59);
+box(-14,a,26,h,khVistaBand(c,-14,0,12,0,pal.stone,pal.wall));
+box(-13,a,2,h,gold+'a8');box(-10,a+1,20,2,gold+'60');
+if(h>21)bolt(-1,a+11,2.7)
+}
+c.restore()
+}
+}
+const KH_CRAG_DRESS=[
+[[327,1,10,113,1]],
+[[-352,1,1,154],[417,-1,1,96,1]],
+[[349,1,3,117]],
+[[-351,-1,3,101,1]],
+[[-365,1,4,128]],
+[[345,1,5,133,1]],
+[[391,-1,6,106]],
+[[-327,1,6,114]],
+[[311,1,8,106,1]],
+[],
+[[-249,-1,10,98,1]],
+[[342,-1,11,116]],
+[[-537,1,10,127]],
+[[436,1,11,122]],
+[[375,1,6,92]],
+[[-536,1,1,174],[570,-1,11,131,1]]
+];
+function khCragDetails(g,list,vis){
+if(g.bp?.id==='tq_gonggong')for(const q of g.bp.cols){
+if(vis(q.x,q.y,185))list.push([q.y,37,{x:q.x,y:q.y,prop:'pillar',q}])
+}
+for(const z of g.map.zones){
+for(const [dx,side,prop,width,flip] of KH_CRAG_DRESS[z.id-1]){
+if(z.id===13&&g.khLand?.flags.volley)continue;
+const x=z.x+dx,y=z.y+side*(z.box[3]-5);
+if(vis(x,y,width+45))list.push([y,37,{x,y,prop,width,flip,r:width*.33}])
+}
+}
+}
+function khCragDim(g,x,y,w){
+let alpha=g.seal?.closed ? .48:1;
+for(const u of g.units){
+if(!u.alive||Math.abs(u.x-x)>w*.49+21||u.y>y+9||u.y<y-w/KY-22)continue;
+const edge=Math.max(0,Math.abs(u.x-x)-w*.37);
+alpha=Math.min(alpha,.18+.82*Math.min(1,edge/(w*.12+21)))
+}
+return alpha
+}
+function khCragProp(c,g,o,Z){
+if(o.prop==='pillar')return khCragPillar(c,g,o.q,Z);
+const img=khVistaPic(g,'props');if(!img)return;
+const [x,y]=W2S(o.x,o.y),w=o.width,i=o.prop;
+c.save();c.translate(x,y);c.scale(o.flip?-Z:Z,Z);
+c.globalAlpha*=khCragDim(g,o.x,o.y,w);
+const shadow=c.createRadialGradient(0,0,0,0,0,w*.51);
+shadow.addColorStop(0,'#10121bdc');shadow.addColorStop(1,'#10111b00');
+c.save();c.scale(1,.24);c.fillStyle=shadow;c.fillRect(-w*.52,-w*.53,w*1.04,w*1.06);c.restore();
+const a=img.naturalWidth/4,b=img.naturalHeight/3;
+c.drawImage(img,i%4*a+2,Math.floor(i/4)*b+2,a-4,b-4,-w*.5,-w*.923,w,w);
+c.restore()
+}
+function khCragSluice(c,img,river,open){
+c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';c.globalAlpha*=.94;
+const line=(x,y,X,Y,w,tint)=>{
+c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);khVistaLine(c,tint,w)
+};
+const trim=(verts,fill,edge)=>{
+c.beginPath();for(const p of verts)c.lineTo(...p);c.closePath();
+if(fill){c.fillStyle=fill;c.fill()}if(edge)khVistaLine(c,edge,1.4)
+};
+const art=(vertices,...coords)=>{
+c.save();trim(vertices);c.clip();c.drawImage(img,...coords);c.restore()
+};
+if(river){
+c.drawImage(img,136,201,73,32,-37,1,69,26);
+c.drawImage(img,59,130,100,39,-47,-10,94,26);
+art([[-45,-7],[-45,-26],[-40,-40],[-32,-52],[-17,-61],[6,-63],[24,-57],[36,-47],[44,-32],[46,-9]],
+33,21,178,120,-45,-65,93,60);
+c.drawImage(img,65,88,63,78,-30,-43,43,54);
+c.drawImage(img,64,130,73,29,-34,-8,53,20);
+line(-17,-14,4,-14,3,open?'#90f0db':'#b88040');
+if(open)for(let i=0;i<4;i++)line(-12+i*6,13,-13+i*6,20+Math.sin(i+NOW*3)*2,2,'#75e4dad9');
+return
+}
+trim([[-80,-4],[-25,-4],[-25,9],[-84,9]],'#122126','#536866');
+if(open)line(-81,3,-26,3,7,'#2e7c83');
+for(let i=0;i<7;i++)line(-77+7*i,-4,-80+7*i,9,3,'#51635f');
+trim([[-41,-9],[41,-9],[52,10],[46,17],[-46,17],[-52,10]],'#193437','#112326');
+c.drawImage(img,55,554,93,51,-50,-8,100,27);
+trim([[-30,-12],[30,-12],[36,10],[-36,10]],'#0b1f20','#6b7c67');
+art([[-58,-50],[-53,-68],[-37,-74],[-22,-73],[-14,-82],[13,-82],[23,-73],[40,-74],[55,-65],[58,-49],[46,-47],[38,-38],[36,-2],[-36,-2],[-39,-38],[-47,-47]],
+634,0,505,228,-59,-82,118,84);
+for(const sign of [-1,1])c.drawImage(img,1418,0,90,162,sign*40-10,-42,21,47);
+if(open){
+c.drawImage(img,813,156,147,73,-21,-19,42,26);
+for(let i=0;i<6;i++)line(i*6-15,-10,i*6-16,5+2*Math.sin(NOW*5+i),1.3,'#d0ffff8c')
+}else{
+c.drawImage(img,292,82,57,69,-21,-37,42,40);
+c.drawImage(img,72,383,76,36,-22,-24,44,20)
+}
+for(let i=-4;i<=4;i++)line(i*7,5,i*8,12,2.8,'#677669');
+line(-35,12,35,12,2.6,'#172929')
+}
+function khCragStation(c,g,s,Z,done,held,near,available){
+const [x,y]=W2S(s.x,s.y),key=s.key,dim=Math.max(.35,khCragDim(g,s.x,s.y,94));
+const wheel=key==='sluice'||key==='flood',open=key==='sluice'?done:!done;
+const img=khVistaPic(g,wheel?'plate'+s.id:key==='volley'?'props':'plate3');
+c.save();c.translate(x,y);c.scale(Z,Z);c.globalAlpha*=dim;
+c.fillStyle='#0a0e1985';c.beginPath();c.ellipse(0,2,51,14,0,0,TAU);c.fill();
+if(wheel&&img){
+khCragSluice(c,img,key==='sluice',open)
+}else if(key==='volley'&&img){
+const a=img.naturalWidth/4,b=img.naturalHeight/3;
+c.scale(done?-1:1,1);c.drawImage(img,a+2,b*2+2,a-4,b-4,-58,-107,116,116)
+}else{
+const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+const metal=(x,w)=>khVistaBand(c,x,0,x+w,0,'#d1ac72','#40342b');
+rect(-43,-10,86,14,'#271e20');rect(-42,-10,84,2,'#b79665');
+for(const sign of [-1,1]){
+const x=sign*32;
+rect(x-9,-52,18,51,'#211c23');rect(x-7,-51,14,49,metal(x-7,14));
+for(const y of [-50,-15])rect(x-9,y,18,5,'#443d39')
+}
+if(!wheel){
+if(img)c.drawImage(img,297,81,65,50,-30,-48,60,37);
+else rect(-29,-46,58,32,'#8d704e');
+for(const sign of [-1,1]){
+c.save();c.scale(sign,1);c.beginPath();c.moveTo(10,-31);
+c.quadraticCurveTo(29,-9,done?74:31,done?0:-36);
+khVistaLine(c,'#241811',5);khVistaLine(c,'#c49e62',2);c.restore()
+}
+}else{
+rect(-27,-47,54,37,'#19282d');
+for(let i=0;i<6;i++){
+const a=8*i-24;
+rect(a,-46,6,open?13:35,metal(a,6));
+if(open)rect(a,-33,6,26+4*Math.sin(NOW*4+i),'#80dce6b8')
+}
+c.translate(0,-55);c.fillStyle='#2d2b27';c.beginPath();c.arc(0,0,25,0,TAU);c.fill();
+c.strokeStyle='#a88951';c.lineWidth=4;c.stroke();
+for(let i=0;i<8;i++){c.rotate(TAU/8);rect(-2,-29,4,29,metal(-2,4))}
+c.fillStyle='#c59a56';c.beginPath();c.arc(0,0,7,0,TAU);c.fill()
+}
+}
+c.restore();
+if(!near||g.seal||raidFighting(g))return;
+txt(c,done?'已'+s.label:available?s.label:'清除守卫',x,y-(key==='volley'?114:96)*Z-3*Math.sin(NOW*2),
+'700 12px '+FONT,done?'#a3dbbd':available?'#ffdb87':'#c5bcad','center',3)
+}
+function khCragPillar(c,g,q,Z){
+const [x,y]=W2S(q.x,q.y);
+c.save();c.translate(x,y);c.scale(Z,Z);
+c.globalAlpha*=khCragDim(g,q.x,q.y,62);
+const poly=(points,fill,line='#171c28')=>{
+c.beginPath();for(const [a,b] of points)c.lineTo(a,b);
+c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=line;c.lineWidth=1.7;c.stroke()
+};
+const stone=khVistaBand(c,-19,0,19,0,'#a4a09a','#373d52');
+const bronze=khVistaBand(c,-21,0,21,0,'#f5d391','#735239');
+function band(d,w,h,tint){
+poly([[-w,d-h],[-w,d],[-w*.57,d+5],[w*.57,d+5],[w,d],[w,d-h]],tint);
+poly([[-w,d-h],[-w*.57,d-h-5],[w*.57,d-h-5],[w,d-h],[w*.57,d-h+5],[-w*.57,d-h+5]],tint)
+}
+band(-2,23,10,stone);band(-12,21,5,bronze);
+if(q.alive){
+poly([[-17,-17],[-17,-94],[-11,-100],[9,-99],[17,-93],[17,-17],[9,-13],[-9,-13]],stone);
+poly([[-9,-14],[-9,-91],[9,-91],[9,-14]],'#354757','#b89b66');
+c.beginPath();c.moveTo(0,-28);c.lineTo(0,-78);
+khVistaLine(c,'#c79e58',2);
+for(const i of [0,1,2]){
+const a=i===1?7:4,d=-33-i*20;
+poly([[0,d-a-2],[-a,d],[0,d+a+2],[a,d]],bronze)
+}
+poly([[-17,-79],[-7,-72],[-13,-57],[-10,-71]],'#201f28');
+band(-86,20,6,bronze);band(-94,23,9,stone);
+poly([[-18,-103],[-16,-112],[-9,-108],[0,-116],[6,-111],[11,-113],[17,-103],[8,-100],[-11,-100]],stone);
+poly([[-15,-108],[0,-116],[-5,-110],[9,-109],[3,-103],[-10,-104]],'#c1b29b')
+}else{
+for(const [a,d,w] of [[-10,-15,10],[10,-13,12],[-18,7,7],[17,10,5],[-1,12,5]]){
+poly([[a-w,d],[a-w*.52,d-w],[a+w*.45,d-w*.72],[a+w,d],[a,d+w*.36]],stone)
+}
+}
+c.restore()
+}
 const KH_CRAG_PAL=[
 {stone:'#645848',wall:'#3e3530',brass:'#c8ad7b',floor:'#5c5441',glow:'#ffcb74'},
 {stone:'#465f60',wall:'#223f47',brass:'#a3ba93',floor:'#334b47',glow:'#7dffdd'},
 {stone:'#5d4945',wall:'#382a2a',brass:'#d19865',floor:'#51413b',glow:'#ff962d'},
 {stone:'#48525d',wall:'#243445',brass:'#d6b37e',floor:'#344457',glow:'#8fe8ff'}
 ];
-const KH_CRAG_TOP=[.294,.277,.263,.244,.30,.29,.28,.30,.30,.29,.30,.29,.29,.263,.29,.254];
-const KH_CRAG_HORIZON=[151,146,187,141,162,155,141,145,290,270,258,267,238,216,236,183];
-function khCragSource(g,z,atlas=false){
+const KH_CRAG_TOP=[.276,.266,.314,.233,.298,.295,.264,.245,.240,.230,.233,.26,.297,.264,.274,.231];
+const KH_CRAG_HORIZON=[170,164,194,144,184,182,163,151,301,288,292,282,263,234,243,205];
+function khCragSource(g,z,atlas=false,read=khVistaPic){
 const id=z.id,key='plate'+id,bank=khVistaBooks.get(g);
-const img=(!atlas||bank?.[key])&&khVistaPic(g,key);
+const img=(!atlas||bank?.[key])&&read(g,key);
 if(img)return {img,sx:0,sy:0,sw:img.naturalWidth,sh:img.naturalHeight,cut:KH_CRAG_HORIZON[id-1]};
 if(!atlas&&!bank?.[z.reg]&&bank?.[key]&&!bank[key].retry)return null;
-const sheet=khVistaPic(g,z.reg);
+const sheet=read(g,z.reg);
 if(!sheet)return null;
 const j=(id-1)%4,w=sheet.naturalWidth/2,h=sheet.naturalHeight/2;
 return {img:sheet,sx:j%2*w+4,sy:(j>>1)*h+4,sw:w-8,sh:h-8,cut:Math.floor((h-8)*KH_CRAG_TOP[id-1])}
@@ -52359,13 +52775,14 @@ const w=r-l+2*margin,h=b-t+front+roof+2+top;
 const cv=mkCv(Math.ceil(w*scale),Math.ceil(h*scaleY)),c=cv.getContext('2d');
 c.scale(scale,scaleY);c.translate(margin-l,roof-t+1+top);
 c.lineJoin='round';
-khVistaFoot(c,z,pal);
+khCragWall(c,z,pal,source);
 c.save();
 const a=z.cut||0;
 c.beginPath();c.moveTo(l+a,t-roof);
 c.lineTo(r-a,t-roof);c.lineTo(r,t+a);c.lineTo(r,b-a);
 c.lineTo(r-a,b);c.lineTo(l+a,b);c.lineTo(l,b-a);c.lineTo(l,t+a);c.closePath();c.clip();
-c.drawImage(img,sx,sy,sw,cut,l,t-roof,r-l,roof+1);
+const band=Math.min(cut,Math.max(1,Math.ceil(roof*KY*scale*1.12)));
+c.drawImage(img,sx,sy+cut-band,sw,band,l,t-roof,r-l,roof+1);
 c.drawImage(img,sx,sy+cut,sw,sh-cut,l,t,r-l,b-t);
 c.fillStyle=khVistaBand(c,0,t,0,b,'#070c1718','#0c10232d');c.fillRect(l,t,r-l,b-t);
 c.globalCompositeOperation='destination-out';
@@ -52376,14 +52793,8 @@ c.fillStyle=khVistaBand(c,sign*r,t,sign*r*.79,t,'#000','#0000');
 c.fillRect(l,t-roof,r-l,roof);
 }
 c.restore();
-khVistaOutline(c,z,0,2);khVistaLine(c,'#0e1821a6',7);khVistaLine(c,pal.brass+'bb',2.3);
-khVistaOutline(c,z,0,9);khVistaLine(c,pal.wall+'bb',3);
-khVistaOutline(c,z,0,15);khVistaLine(c,pal.brass+'70',1.5,[34,7,5,7]);
-for(const [x,y] of z.rim){
-c.save();c.translate(x,y);c.rotate(Math.PI/4);
-c.fillStyle=pal.wall;c.fillRect(-10,-10,20,20);c.strokeStyle=pal.brass;c.lineWidth=2;
-c.strokeRect(-10,-10,20,20);c.fillStyle=pal.brass;c.fillRect(-4,-4,8,8);c.restore();
-}
+khCragCoping(c,z,pal,source);
+khCragLandings(c,z,pal,source);
 if(lit)khFloorWash.plate(c,z);
 return {cv,img,x:l-margin,y:t-roof-1-top,w:cv.width/scale,h:cv.height/scaleY}
 }
@@ -52451,96 +52862,6 @@ c.strokeStyle='#f7ebce25';c.lineWidth=1;c.strokeRect(x+2,y+2,116,50);
 c.restore();khVistaOutline(c,z);khVistaLine(c,pal.brass,3)
 }
 c.restore();
-}
-function khVistaSpan(c,w,pal,wood){
-const r=w.r,len=w.l,along=!!w.dx;
-c.save();c.translate(w.x,w.y);c.rotate(Math.atan2(w.dy,w.dx));
-c.lineCap='round';c.lineJoin='round';
-const rect=(x,y,a,b,f)=>{c.fillStyle=f;c.fillRect(x,y,a,b)};
-const stroke=(pts,col,thick)=>{
-c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
-khVistaLine(c,col,thick);
-};
-const ink='#0a111c',metal=pal.brass,grain=wood?'#865335':pal.stone;
-if(along)rect(0,w.dx>0?r:-r-50,len,50,pal.wall);
-rect(-15,-r-14,len+30,r*2+28,ink);
-const n=Math.ceil(len/(wood?23:along?51:46)),size=len/n;
-rect(0,-r,len,2*r,grain);
-if(typeof Path2D==='function'&&Path2D.prototype.rect){
-const cache=khVistaSpan.surfaces||(khVistaSpan.surfaces=new WeakMap());
-let face=cache.get(w);
-if(!face){
-const rand=mkRng(7039+257*w.a+w.b);
-const warm=new Path2D(),cool=new Path2D(),joint=new Path2D(),lip=new Path2D();
-const dark=new Path2D(),light=new Path2D();
-for(let i=0,x=0;i<n;i++){
-const end=i===n-1?len:(i+1+.22*(rand()-.5))*size,width=end-x;
-const rows=wood?1:3+(i%2);
-for(let j=0,y=-r;j<rows;j++){
-const bottom=j===rows-1?r:-r+2*r*(j+1+.26*(rand()-.5))/rows,h=bottom-y;
-const tone=rand();
-if(tone<.72)(tone<.34?warm:cool).rect(x,y,width,h);
-if(j){
-joint.rect(x,y,width,1.9);lip.rect(x+2,y+2,width-3,1.3)
-}
-if(wood){
-for(let k=0;k<7;k++){
-const path=k%2?light:dark,u=x+width*(.16+.11*k);
-const span=(.1+.28*rand())*h,v=y+6+(h-span-12)*rand();
-path.moveTo(u,v);path.quadraticCurveTo(u+rand()*5-2.5,v+span*.55,u,v+span)
-}
-for(const v of [-r+33,r-33]){
-const u=x+width*.5;
-joint.rect(u-2.5,v-2.5,5,5);lip.rect(u-1.5,v-1.5,3,2)
-}
-}else{
-const u=x+width*(.2+.44*rand()),v=y+h*(.18+.55*rand());
-light.moveTo(u,v);light.lineTo(u+width*.19,v-2);
-if(rand()<.52){
-dark.moveTo(x+1,v);dark.lineTo(x+width*.18,v+4);
-dark.lineTo(x+width*.24,v+2);dark.lineTo(x+width*.32,v+7)
-}
-}
-y=bottom
-}
-joint.rect(x,-r,wood?2.4:1.9,2*r);lip.rect(x+2.4,-r,1.5,2*r);
-x=end
-}
-face={warm,cool,joint,lip,dark,light};cache.set(w,face)
-}
-c.fillStyle='#e1c19426';c.fill(face.warm);c.fillStyle='#070f192a';c.fill(face.cool);
-c.fillStyle=wood?'#211719ca':'#1016239e';c.fill(face.joint);
-c.fillStyle=wood?'#ffe2b744':'#fff2d340';c.fill(face.lip);
-c.lineWidth=1.35;c.strokeStyle=wood?'#1d130f59':'#11172269';c.stroke(face.dark);
-c.strokeStyle='#ffe6c331';c.stroke(face.light)
-}else{
-for(let i=0;i<n;i++)rect(i*size,-r,2,2*r,'#1016239e')
-}
-rect(0,-r,len,r*2,khVistaBand(c,0,-r,0,0,'#0b0f1b7c','#0b0f1b00'));
-rect(0,0,len,r,khVistaBand(c,0,0,0,r,'#0b0f1b00','#0b0f1b85'));
-for(const d of [-1,1]){
-const y=r*d;
-rect(-12,y-9,len+24,18,pal.wall);
-rect(-12,y-5,len+24,10,wood?'#a77648':metal);
-stroke([0,y-d*21,len,y-d*21],ink,7);stroke([0,y-d*21,len,y-d*21],metal,2);
-for(let x=12;x<len;x+=38){c.fillStyle=metal;c.beginPath();c.arc(x,y-21*d,2.6,0,TAU);c.fill()}
-const k=Math.ceil(len/168);
-for(let i=0;i<=k;i++){
-const x=len*i/k;
-if(i<k){
-c.beginPath();c.moveTo(x,y+d*6);c.quadraticCurveTo(x+len/k*.5,y+d*26,x+len/k,y+d*6);
-khVistaLine(c,ink,8);khVistaLine(c,metal,3)
-}
-rect(x-10,y-13,20,26,ink);rect(x-8,y-11,16,22,metal);
-rect(x-5,y-8,10,16,pal.wall);rect(x-3,y-5,6,10,metal)
-}
-}
-for(const x of [0,len]){
-rect(x-16,-r,32,2*r,ink);rect(x-14,-r,28,2*r,pal.wall);
-for(const d of [-11,11])rect(x+d-1.5,-r,3,2*r,metal);
-for(let j=-2;j<=2;j++)stroke([x,j*r*.33-7,x+5,j*r*.33,x,j*r*.33+7,x-5,j*r*.33,x,j*r*.33-7],metal,2)
-}
-c.restore()
 }
 function khVistaGate(c,x,y,r,horizontal,open,pal){
 const glow=open?'#7ad8ca':'#ff8353',color=pal.brass;
@@ -52613,7 +52934,11 @@ c.save();c.translate(ox,oy);c.scale(Z,Z*KY);c.lineJoin='round';
 const S=SCENE.tiles,layers=S.cragLayers||(S.cragLayers=khCragLayers(m));
 let count=0,visible=0;
 for(const {z,sky} of layers){
-if(Math.abs(z.x-CAM.x)>hw+z.box[2]+40||z.y+z.box[1]-CAM.y>hh+sky+8||CAM.y-z.y>hh+z.box[3]+163)continue;
+const gap=Math.max(Math.abs(z.x-CAM.x)-hw-z.box[2]-40,z.y+z.box[1]-CAM.y-hh-sky-8,CAM.y-z.y-hh-z.box[3]-163);
+if(gap>0){
+if(gap<108){khVistaPic(g,'plate'+z.id);visible|=1<<z.id}
+continue
+}
 const pal=KH_CRAG_PAL[z.reg-1];
 khVistaRoom(c,g,z,pal,khCragSource(g,z),sky,windowBox);
 khVistaAir(c,g,z,pal);
@@ -52634,12 +52959,12 @@ for(const w of m.cragWays){
 if(Math.abs((w.x+w.X)/2-CAM.x)>hw+Math.abs(w.dx)/2+w.r+45||
 Math.abs((w.y+w.Y)/2-CAM.y)>hh+Math.abs(w.dy)/2+w.r+60)continue;
 if(windowBox&&!w.gate){
-const padx=w.dx?23:w.r+60,pady=w.dy?23:w.r+60;
+const padx=w.dx?26:w.r+60,pady=w.dy?26:w.r+60;
 if(Math.max(w.x,w.X)+padx<windowBox[0]||Math.min(w.x,w.X)-padx>windowBox[2]||
 Math.max(w.y,w.Y)+pady<windowBox[1]||Math.min(w.y,w.Y)-pady>windowBox[3])continue
 }
 const pal=KH_CRAG_PAL[m.zones[w.a-1].reg-1];
-khVistaSpan(c,w,pal,w.a<=3||w.a===11);
+khCragDeck(c,g,w,pal,w.a<=3||w.a===11);
 if(w.gate){
 const d=m.walls.find(d=>d.gate?.r===w.gate);
 const h=d.a==='h';
@@ -52651,6 +52976,7 @@ if(g.dgId==='tianqing')khLandAmbience(c,g,hw,hh);
 khLandSigns(c,g)
 }
 function khVistaDetail(c,g,o,Z){
+if(g.dgId==='tianqing')return khCragProp(c,g,o,Z);
 const img=khVistaPic(g,'props'),[x,y]=W2S(o.x,o.y),R=o.r;
 const i=o.prop,night=g.dgId==='night',w=o.width||(night&&[0,5,7,10,11].includes(i)?3.2:2.75)*R;
 c.save();c.translate(x,y);c.scale(Z*(o.flip?-1:1),Z);
@@ -52699,17 +53025,7 @@ const d=m.decks[0];
 for(const x of [d.x0+328,d.x1-328])for(const y of [-1,1])add(x,d.y+y*(d.half+49),43,1,x>d.x0+500,155);
 return
 }
-const pieces=[[0,1],[1,1],[2,1],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[8,8],[9,10],[10,9],[10,10],[10,10],[11,11],[1,11]];
-for(const z of m.zones){
-if(!vis(z.x,z.y,z.box[2]+360))continue;
-const [a,b]=pieces[z.id-1],u=z.box[2],h=z.box[3];
-for(const side of [-1,1]){
-const x=z.x+side*(u-14),y=z.y-h+12;
-add(x,y,42,side===1?b:a,side===1,z.boss?157:189);
-add(x,z.y+h-8,37,side===1?a:b,side===1,125);
-}
-if(z.id===1)add(z.x+u+31,z.y-64,52,0,true,207);
-}
+if(g.dgId==='tianqing')khCragDetails(g,list,vis)
 }
 const RM_TW = 320;
 const RM_THEME = {
@@ -53127,6 +53443,7 @@ if(lite){
 const sx=x+q*VIEW.z,sy=y+v*VIEW.z,pad=190*VIEW.z;
 if(sx+pad<0||sx-pad>LW||sy+pad<0||sy-pad>LH)continue
 }
+if(g.ydRaid||g.map.cragWays)continue;
 c.save();c.translate(q,v);c.scale(-side,1);
 const dx=Math.abs((g.player.x-z.x)-(q+(l+r)/2)),dy=(g.player.y-z.y-(n+b)/2)*KY-v;
 c.globalAlpha=dx<92&&dy>-151&&dy<72 ? .26:combat ? .62:.92;
@@ -53173,7 +53490,7 @@ if(!book[i]||Math.abs(z.x-CAM.x)>hw+Math.max(-box[0],box[2])+110||
 Math.abs(z.y-CAM.y)>hh+Math.max(-box[1],box[3])+260)continue;
 room(c,g,z,book[i],i)
 }
-beacons(c,g,hw,hh);
+if(!g.ydRaid)beacons(c,g,hw,hh);
 khFloorWash.pack=khFloorWash.gong=false
 }
 })();
@@ -53230,8 +53547,126 @@ const [x, y] = W2S(P.x, P.y), Z = VIEW.z, k = .7 * (1 - clamp(gap / SEAL_NEAR, 0
 g.addColorStop(0, 'rgba(255,190,120,' + k + ')'); g.addColorStop(.45, 'rgba(255,190,120,' + k * .8 + ')'); g.addColorStop(1, 'rgba(255,190,120,0)');
 c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = g; c.lineWidth = 4; arenaPath(c, fightBox(G)); c.stroke(); c.restore();
 }
+function khRaidTile(g,key){
+const pic=khVistaBooks.get(g)?.[key]?.img;
+return pic?.complete&&pic.naturalWidth?pic:null
+}
+function khRaidJailMini(c,g,{X,Y,sx,sy},m){
+c.save();c.translate(X(0),Y(0));c.scale(sx,sy);
+const lit=r=>r>=(g.ydStartReg||1)&&ydUnlocked(g,r);
+ydDeckPath(c,1/sx);c.fillStyle='#977e62';c.fill();
+ydDeckPath(c);c.fillStyle='#49525d';c.fill();
+for(const h of ydRooms){
+const [l,t,r,b]=h.box,x=h.x+l,y=h.y+t,w=r-l,d=b-t;
+if(X(x)>m.x+m.w||Y(y)>m.y+m.h||X(x+w)<m.x||Y(y+d)<m.y)continue;
+const img=ydArt[h.key],uv=ydPaving[h.key];
+if(img?.width&&uv){
+const [u,v,U,V]=uv;
+c.drawImage(img,u*img.width,v*img.height,(U-u)*img.width,(V-v)*img.height,x,y,w,d)
+}
+if(!lit(h.reg)){c.fillStyle='#0a1026ad';c.fillRect(x,y,w,d)}
+}
+c.restore();
+for(const gate of ydLocks)if(!lit(gate.reg+1)){
+const x=X(gate.x),y=Y(gate.y),h=gate.reg===2;
+c.fillStyle='#ed8c65';c.fillRect(x-(h?1:8),y-(h?6:1),h?2:16,h?12:2)
+}
+}
+function khRaidMapBase(c,g,m,pr,dot){
+if(g.ydRaid)return khRaidJailMini(c,g,pr,m);
+const {X,Y,sx,sy}=pr;
+if(g.khLand){
+pr.ground=z=>khCragSource(g,z,true,khRaidTile);
+return khCragTerrain(c,g,m,pr,0,true,dot)
+}
+const q=g.rideQuest;
+if(q?.phase==='crypt'||q?.phase==='fall'){
+const img=khRaidTile(g,'crypt');
+if(img)c.drawImage(img,X(3770),Y(150),1900*sx,1540*sy);
+else{c.fillStyle='#393447';c.fillRect(X(3770),Y(150),1900*sx,1540*sy)}
+return
+}
+pr.ground=(z,left,top,locked)=>{
+const spec=NT_SPIRE_PANELS[z.id];
+const img=(g.crown&&spec&&khRaidTile(g,spec[0]))||khRaidTile(g,Math.ceil(z.id/4));
+if(!img)return;
+const [u,v,w,h,cut]=ntSpireLayer(g,z,img);
+c.save();c.globalAlpha=locked?.4:.9;
+c.drawImage(img,u,v+cut,w,h-cut,left,top,z.w*sx,z.h*sy);c.restore()
+};
+khSpireTerrain(c,g,m,pr,0,true,dot);
+if(q&&q.phase!=='yard'&&SCENE.tiles?.rqBank)c.drawImage(SCENE.tiles.rqBank,X(2685),Y(-100),3220*sx,2260*sy)
+}
+function khRaidFieldMap(c,g,m){
+if(g.ydRaid){
+if(!HUD.mapBig&&g.ydAtlas){g.ydAtlas=null;g.ydMapMode=g.ydMapReg=g.ydMapHint=null}
+}else if(!HUD.miniStill)ntAtlasGuide(c,g);
+const {x,y,w,h}=m,p=g.player,here=g.ydRaid?null:ntAtlasHere(g),q=g.rideQuest;
+const sx=Math.min(w/2120,h/1390),sy=sx*KY;
+const room=g.ydRaid&&ydRooms.find(a=>Math.abs(a.x-p.x)<230&&Math.abs(a.y-p.y)<230);
+const ease=d=>d*clamp((230-Math.abs(d))/160,0,1);
+const pad=(v,len,k)=>clamp(Math.abs(v)-(len/2-640),0,380)*Math.sign(v)*k;
+const px=x+w/2+(g.ydRaid?(room?ease(p.x-room.x)*sx:0):pad(p.x,g.map.w,sx));
+const py=y+(h-10)/2+(g.ydRaid?(room?ease(p.y-room.y)*sy:clamp(p.y-1530,0,450)*sy):pad(p.y,g.map.h,sy));
+const X=v=>px+(v-p.x)*sx,Y=v=>py+(v-p.y)*sy;
+const inside=(a,b)=>a>x+2&&a<x+w-2&&b>y+2&&b<y+h-11;
+const dot=(a,b,r,color,edge='#11232b',width=.9)=>{
+c.beginPath();c.arc(a,b,r,0,TAU);c.fillStyle=color;c.fill();c.lineWidth=width;c.strokeStyle=edge;c.stroke()
+};
+c.save();c.lineJoin=c.lineCap='round';c.textBaseline='middle';
+rr(c,x,y,w,h,6);c.clip();c.fillStyle='#111f2b';c.fillRect(x,y,w,h);
+const voidArt=g.ydRaid?ydArt.abyss:khRaidTile(g,g.khLand?'void':'sky');
+if(voidArt?.width){c.save();c.globalAlpha=.56;c.drawImage(voidArt,x,y,w,h);c.restore()}
+if(g.dgId==='night'&&g.crown){
+const wall=khRaidTile(g,'gateWall'),z=g.map.zones[0];
+if(wall&&X(z.x-z.w/2)>x)c.drawImage(wall,0,0,462,941,X(z.x-z.w/2-610),Y(z.y-z.h/2),611*sx,z.h*sy)
+}
+khRaidMapBase(c,g,m,{X,Y,sx,sy},dot);
+c.fillStyle='rgba(6,23,26,.26)';c.fillRect(x,y,w,h);
+const dest=g.ntRoute,trail=g.ydPath||[];
+if(dest||trail.length||q?.phase==='run'){
+let a=px,b=py;
+c.beginPath();c.moveTo(a,b);
+const to=(u,v)=>c.lineTo(a=X(u),b=Y(v));
+if(q?.phase==='run'){
+for(let u=Math.max(2350,p.x);u<4720;u+=42)to(u,rqRoadY(u));
+to(4720,1000)
+}else if(trail.length){for(const k of trail)to(...ydNodes[k])}
+else to(dest.x,dest.y);
+c.lineWidth=2.7;c.strokeStyle='#3e321b';c.stroke();c.lineWidth=1.4;c.strokeStyle='#ffdc86';c.stroke();
+if(inside(a,b))dot(a,b,3,'#ffe49e')
+}
+const marks=[];
+const unit=(u,party)=>{
+const a=X(u.x),b=Y(u.y);
+if(!inside(a,b)||(a-px)**2+(b-py)**2<49||marks.some(v=>(v[0]-a)**2+(v[1]-b)**2<12))return;
+marks.push([a,b]);dot(a,b,party?1.75:1.85,party?'#a3ede4':'#ff756b',party?'#193949':'#512f28')
+};
+for(const e of g.units)if(e.alive&&e.team===1&&!e.arena&&e.kind!=='boss'&&!e.reset&&!e.m7dd){
+if(g.ntLife&&e.pk?.after&&!g.ntLife.flags[e.pk.after])continue;
+if(g.ydRaid&&ydLockedMob(g,e))continue;
+unit(e,false)
+}
+for(const u of g.party)if(u.alive&&u!==p)unit(u,true);
+for(const e of g.bossU)if(e.alive){
+const a=X(e.x),b=Y(e.y);
+if(!inside(a,b))continue;
+c.beginPath();c.moveTo(a,b-5);c.lineTo(a+5,b);c.lineTo(a,b+5);c.lineTo(a-5,b);c.closePath();
+c.fillStyle='#261e1d';c.fill();c.strokeStyle='#ffce75';c.lineWidth=1.6;c.stroke()
+}
+const face=p.face||0,angle=Math.atan2(Math.sin(face)*KY,Math.cos(face)),u=Math.cos(angle),v=Math.sin(angle);
+c.beginPath();c.moveTo(px+10*u,py+10*v);c.lineTo(px+3*u-4*v,py+3*v+4*u);c.lineTo(px+3*u+4*v,py+3*v-4*u);c.closePath();
+c.lineWidth=2;c.strokeStyle='#11232b';c.stroke();c.fillStyle='#fffde2';c.fill();
+dot(px,py,5.3,'#11232b');dot(px,py,4.5,'#56ece7','#fffde2',1.4);
+let name=g.ydRaid?(g.heroic?'英雄 · ':'')+ydRoomName(p):here?.n||g.region.n;
+if(q)name=q.phase==='run'?(p.x<2770?'马厩东门':p.x<3650?'王庭长街':p.x<4180?'渡魂石桥':'王室墓园'):
+({yard:'马厩与演武场',crypt:'地下安息堂',fall:'墓园塌陷'}[q.phase]||'王室墓园');
+txt(c,name,x+w/2,y+h-7,'600 '+(name.length>8?9.5:11)+'px '+FONTS,'#fff5d3','center',3.5);
+c.restore();c.save();rr(c,x,y,w,h,6);c.strokeStyle='#cfba8c';c.lineWidth=1.25;c.stroke();c.restore()
+}
 function drawRaidMap(c, G, m, big, t) {
 if(G.crownTransfer&&!big)return crownTransitMap(c,G,m);
+if(!big&&(G.ydRaid||khAtlasSheet(G))&&(!G.rideDemo||G.crown))return khRaidFieldMap(c,G,m);
 if(G.rideDemo&&!big&&rqHere(G))return rqMap(c,G,m);
 if(G.ydRaid)return ydAtlasDraw(c,G,m,big,t);
 if(khHasAtlas(G))return ntAtlasDraw(c,G,m,big);
@@ -62259,7 +62694,7 @@ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(shade,0,0);c.restore();
 }
 function bakeVignette() { VIG = mkCv(256, 128); const g = VIG.getContext('2d'), gr = g.createRadialGradient(128, 60, 30, 128, 64, 150); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.55, 'rgba(0,0,0,.12)'); gr.addColorStop(1, 'rgba(0,0,0,.72)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128) }
 const KH_SAMPLE_CHOICES={standard:'标准',close:'沉浸',wide:'战术'};
-const KH_RAID_ZOOM={standard:.85,close:.95,wide:.68};
+const KH_RAID_ZOOM={standard:.68,close:.85,wide:.60};
 let khSamplePref=null,khSampleLoaded=false;
 function khSampleChoice(g){
 if(!khSampleLoaded){
@@ -79989,7 +80424,7 @@ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,l,t);c.restore()
 }
 function khRaidMini(c,g,t){
 const m=HUD.map,d=khPilotHudScale(c,g);
-if(!d||g.crownTransfer||g.rideDemo)return drawRaidMap(c,g,m,false,t);
+if(!d||g.crownTransfer||g.rideDemo&&!g.crown)return drawRaidMap(c,g,m,false,t);
 if(khHasAtlas(g)&&!g.ydRaid)ntAtlasGuide(c,g);
 khPilotHudStamp(c,'raidMini',d,m.x-5,1,m.w+10,m.y+m.h+(g.ntRoute?28:4),g.dgId,'',g.region?.id||0,Math.floor(NOW*8),q=>{
 HUD.miniStill=1;try{drawRaidMap(q,g,m,false,t)}finally{HUD.miniStill=0}
@@ -86594,7 +87029,7 @@ function drawArenaHud(c, G, t) {
 const BGUI = { css: false, sel: '', feed: [], map: null, cells: [], flags: null, pt: null, lab: {}, list: null, listT: 0 };
 const BG_SPOT = { seal: [.19, .29], star: [.83, .71] };      // 主城画面上「战场」热点的位置（按画面宽高的比例）：钟塔城左上的空墙，扶桑营右下的空地
 const BG_COL = { me: '#5fd0b4', meR: '95,208,180', foe: '#e0553e', foeR: '224,85,62', none: '#b8b0a0', noneR: '200,192,170' };
-const BGE = 150;                                              // 场地外面多画一圈（世界坐标）
+const BGE = 180;                                              // 场地外面多画一圈（世界坐标）
 const BG_RD = [[[-1400, 0], [-1060, -190], [-700, -300], [-360, -60], [0, 140], [360, -60], [700, -300], [1060, -190], [1400, 0]],      // 北路：出生点 → 自家门口的点 → 正中 → 对面门口的点 → 对面出生点
   [[-1400, 0], [-980, 300], [-480, 420], [0, 140], [480, 420], [980, 300], [1400, 0]]];                                                // 南路：绕开两边的点，直通正中
 const BG_TOWER = { que: [[-92, -112], [92, -112]], xing: [0, -128], feng: [0, -150] };      // 据点上的景物（相对据点中心）：石阙一对、星骸、烽燧台
@@ -91960,7 +92395,7 @@ const cmp=attrs.map(([k,n])=>delta(n,(it[k]||0)-(was?.[k]||0))).filter(Boolean).
 const secondary=Object.keys(KH_GREEN_N).map(k=>delta(KH_GREEN_N[k],(it.green?.[k]||0)-(was?.green?.[k]||0))).filter(Boolean).join('　');
 const tip=!usable?'暂时无法穿戴':(was?'对比 '+esc(was.n):'原部位为空')+'　'+(cmp||secondary?'':'属性相同')+cmp+(secondary?'<br>'+secondary:'');
 const title=it.legend&&!khSealed(it)?'传说入藏':it.khOrange?khOrangeKind(it)+'入藏':r.firstEpic?'首件史诗':r.worn?'已换上':'新入手';
-return '<div class="khPrize"><div class="khMedal">'+cvs('data-it="'+it.id+'"',52)+'</div><div><div style="color:#d0b781;font-size:12px">'+title+'　<b class="q'+it.q+'" style="font-size:16px">'+esc(it.n)+'</b></div><div class="khDelta">'+tip+'</div></div>'+(usable&&!['neck','wrist','ring','trinket'].includes(it.slot)?cvs('data-wear="'+it.id+'"',65,70):'')+'</div>'
+return '<div class="khPrize"><div class="khMedal">'+cvs('data-it="'+it.id+'"',52)+'</div><div><div style="color:#d0b781;font-size:12px">'+title+' · '+khDropBindLabel(it,'dungeon')+'　<b class="q'+it.q+'" style="font-size:16px">'+esc(it.n)+'</b></div><div class="khDelta">'+tip+'</div></div>'+(usable&&!['neck','wrist','ring','trinket'].includes(it.slot)?cvs('data-wear="'+it.id+'"',65,70):'')+'</div>'
 }
 const khMixIcon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+({
 music:'<path d="M9 18V5l11-2v12.5"/><ellipse cx="6.5" cy="18" rx="3" ry="2.4"/><ellipse cx="17.5" cy="15.8" rx="3" ry="2.4"/>',
@@ -92027,6 +92462,9 @@ $('#khListen').textContent=tell();
 khSoundTick(.2);khNowPlaying()
 }
 };draw()
+}
+function khDropBindLabel(it,source){
+return source==='wild'&&khGearTransferable(it)?'装备绑定 · 可拍卖':'拾取绑定 · 不可拍卖'
 }
 const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
 const khLootUnsaved=new WeakSet();
@@ -92118,7 +92556,7 @@ if (!list.length) {back();return}
 const room=Math.max(0,khBagCap(ch)-ch.bag.length);
 const rows=list.map((r,i)=>{
 const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||ch.khFinds?.[r.id]?.source||'旧藏';
-return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+'</b><small>装等 '+it.il+'</small>'+
+return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+'</b><small>装等 '+it.il+' · '+khDropBindLabel(it,khStashSource(r))+'</small>'+
 '<span>'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
 '<button class="ktPlank" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
 }).join('');
@@ -92211,7 +92649,7 @@ khSetUp(CH,it.id)?['可凑齐 T'+it.setTier+' 六件','good']:isUp(CH,it.id)?['�
 const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
 const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
 const glow=['#d8d0c0','#8fe08a','#7fb4ff','#d79cff','#ffb45c','#8ff5e6'][it.q]||'#ffe2a0';
-const leaf='<div class="ktLeaf lrLeaf"><div class="lrName"><div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type].filter(Boolean).join(' · ')+prev+'</small></div>'+
+const leaf='<div class="ktLeaf lrLeaf"><div class="lrName"><div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,khDropBindLabel(it,'dungeon')].filter(Boolean).join(' · ')+prev+'</small></div>'+
 (label?'<i class="lrTag '+mood+'">'+label+'</i>':'')+'</div>'+
 '<div class="lrSide"><div>'+(swap?'<div class="khl-hint">'+swap+'</div>':'')+khLootCompare(it,old)+'</div>'+tryOn+'</div>'+
 (tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
@@ -92236,10 +92674,10 @@ return w ? (w.me?'你':esc(w.n)+' ')+'以'+KH_CHOICE[w.choice]+' '+w.v+' 点获�
 function khLootRecap(q) {
 const rows=q.rolls.map((r,i)=>{
 const w=!r.personal&&r.rolls[r.win];
-return '<button class="khl-log'+(r.won?' mine':'')+'" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',34)+'<span class="lrGot">'+itName(r.id)+'<small>'+[SLOT_N[ITEM[r.id].slot],'装等 '+ITEM[r.id].il].filter(Boolean).join(' · ')+'</small></span>'+
+return '<button class="khl-log'+(r.won?' mine':'')+'" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',34)+'<span class="lrGot">'+itName(r.id)+'<small>'+[SLOT_N[ITEM[r.id].slot],'装等 '+ITEM[r.id].il,khDropBindLabel(ITEM[r.id],'dungeon')].filter(Boolean).join(' · ')+'</small></span>'+
 '<span class="lrTo '+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+
 (w?cvs('data-khl="'+r.win+'"'+(w.me?' data-khl-me="1"':''),32,30)+khLootDie(w,0,true):'')+(r.personal?'':'<span class="lrMore">点数 ›</span>')+'</button>'+
-(ITEM[r.orGift]?'<div class="khl-log mine">'+cvs('data-it="'+r.orGift+'"',34)+'<span class="lrGot">'+itName(r.orGift)+'</span><span class="lrTo ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'');
+(ITEM[r.orGift]?'<div class="khl-log mine">'+cvs('data-it="'+r.orGift+'"',34)+'<span class="lrGot">'+itName(r.orGift)+'<small>'+khDropBindLabel(ITEM[r.orGift],'reward')+'</small></span><span class="lrTo ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'');
 }).join('');
 const kept=q.rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold'&&r.claim!=='guild');
 const ride=q.rolls[0]?.mount,m=KH_MOUNTS[ride];
@@ -92275,7 +92713,7 @@ if(r.claim==='bag')bag++;
 if(r.claim==='hold')held++;
 const out=r.claim==='hold'?'背包待领取':r.claim==='bag'?'已入包':
 esc(r.who)+' '+KH_CHOICE[r.winChoice]+' '+r.winPoints+' 点获得';
-return '<div class="pbRoll">'+cvs('data-it="'+r.id+'"',22)+itName(r.id)+'<span>'+KH_CHOICE[r.choice]+' '+r.points+' 点</span><span>'+out+'</span></div>';
+return '<div class="pbRoll">'+cvs('data-it="'+r.id+'"',22)+'<span>'+itName(r.id)+'<br><small>'+khDropBindLabel(ITEM[r.id],'dungeon')+'</small></span><span>'+KH_CHOICE[r.choice]+' '+r.points+' 点</span><span>'+out+'</span></div>';
 });
 if(q.mount)lines.push('<div class="gold">坐骑入藏 · '+esc(KH_MOUNTS[q.mount].n)+'</div>');
 if(q.plan)lines.push('<div class="ok">已收取 · '+esc(q.plan)+' ×1</div>');
@@ -92369,16 +92807,16 @@ const wing=$('#pbody [data-wing]');if(wing)wing.onclick=guard(()=>wingPanel(q.ro
 for (const b of $('#pbody').querySelectorAll('[data-review]')) b.onclick=guard(()=>panel(khRollPanel(q,+b.dataset.review),[{t:'返回分配结果',fn:recap}]));
 }
 function manage() {
-const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khSealed(id)?'<span class="dim">封存中</span>':khIsOrange(id)?'<button class="btn" disabled>橙装不能卖</button>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
+const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+'<div>'+itName(id)+'<br><small class="dim">装等 '+ITEM[id].il+' · '+khGearBindFor(CH,khGearTrade.bagAt(CH,i))+'</small></div>'+(khSealed(id)?'<span class="dim">封存中</span>':khIsOrange(id)?'<button class="btn" disabled>橙装不能卖</button>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
 const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
 for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
 const idx=+b.dataset.sell, id=CH.bag[idx];
-confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); commit(draw) },()=>manage());
+confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); commit(draw) },()=>manage(),khGearTrade.bagAt(CH,idx));
 });
 }
-function confirmSale(id,fn,cancel) {
+function confirmSale(id,fn,cancel,piece) {
 const it=ITEM[id];
-panel('<div class="khl"><div class="khl-itemhead">'+cvs('data-it="'+id+'"',52)+'<div>'+itDesc(it)+'</div></div><div class="note">确认出售 '+itName(id)+'，获得 '+it.price+' 金币？</div></div>',
+panel('<div class="khl"><div class="khl-itemhead">'+cvs('data-it="'+id+'"',52)+'<div>'+(piece?khGearInfo(CH,it,{piece,preview:true}):itDesc(it)+khDropBindLabel(it,'dungeon'))+'</div></div><div class="note">确认出售 '+itName(id)+'，获得 '+it.price+' 金币？</div></div>',
 [{t:'返回',fn:cancel},{t:'确认出售',big:1,fn}]);
 }
 function draw() {
@@ -94852,12 +95290,12 @@ return '<button class="khSuitRow" data-goset="'+it.setTier+'" data-setcls="'+it.
 (done.length?'<div class="ok">'+done.map(x=>'<nobr>✓ '+(same?x.n+' 件':x.name)+'</nobr>').join('　')+'</div>':'')+
 next.map(x=>'<div class="'+(x.to?'gold':'dim')+'"><b>'+name(x)+'</b>　'+x.text+'</div>').join('');
 }
-function khPieceNote(ch,p){
+function khPieceNote(ch,p,preview=false){
 if(!p)return '';
 const usable=khGearCanRoll(ch,p),tone=p.dur===0?'bad':p.dur<=20?'gold':'ok';
-const btn=usable?'<button class="btn sm" style="margin-left:auto;min-width:54px;padding:4px 8px" data-khf="piece" data-piece="'+esc(p.uid)+'">'+(p.pending?'去选结果 ›':'去洗练 ›')+'</button>':'';
+const btn=usable&&!preview?'<button class="btn sm" style="margin-left:auto;min-width:54px;padding:4px 8px" data-khf="piece" data-piece="'+esc(p.uid)+'">'+(p.pending?'去选结果 ›':'去洗练 ›')+'</button>':'';
 return '<div class="khFSource" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0">'+
-'<span>'+(p.bound?'已绑定':'装备后绑定')+'</span><span class="'+tone+'">耐久 '+p.dur+'/100</span>'+btn+'</div>';
+'<span>'+khGearBindFor(ch,p)+'</span><span class="'+tone+'">耐久 '+p.dur+'/100</span>'+btn+'</div>';
 }
 function khGearInfo(ch,it,opt={}) {
 if(!it)return '';
@@ -94872,7 +95310,7 @@ const extra=it.khOrange?opt.ranks===false?'':khOrangeSteps(ch,it):
 [...new Set([it.effect,it.legendText])].filter(v=>typeof v==='string'&&v.trim()).map(v=>'<div class="khFEff">'+esc(v)+'</div>').join('');
 const sub=[khOrangeKind(it)||QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
 let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(it.khOrange?' · '+KH_ORANGE_STEP[khOrTier(ch,it.id)-1]:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
-h+=khPieceNote(ch,opt.piece)+'<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
+h+=khPieceNote(ch,opt.piece,opt.preview)+'<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
 if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · '+(khSealed(it)?'外观随主修切换':'随主修切换，三系共用升阶进度')+'</div>';
 if(set){
 if(opt.short)h+='<div class="khFSet">'+khSuitStrip(ch,it,set)+'</div>';
@@ -95179,10 +95617,13 @@ btn('tidy','批卖紫装',lock)+btn('expand','去扩容 ›',lock)+
 btn('best',lock?'脱战再换装':'换上更好的',!up||lock)+btn('junk','卖掉杂物',!hasJunk)+'</div>';
 const order=ch.bag.map((_,i)=>i);
 if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
+const pieces=khGearEnsure(ch).bag;
 const tiles=order.map(j=>{
-const x=ch.bag[j],item=khGearView(ITEM[x],ch),protect=khFitProtected(ch,x)&&!khFitSpares(ch,x);
-return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
-cvs('data-it="'+x+'"',46)+(protect?'<span>藏</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
+const x=ch.bag[j],item=khGearView(ITEM[x],ch),p=pieces[j],protect=khFitProtected(ch,x)&&!khFitSpares(ch,x,j);
+const bind=khGearBindLabel(p,protect),title=esc(item.n+(bind?' · '+bind:''));
+const tag=p.pending?'待':protect?'藏':!p.bound?'拍':p.source==='legacy'||p.template===p.id?'绑':'拾';
+return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+title+'" title="'+title+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
+cvs('data-it="'+x+'"',46)+(bind?'<span class="kbBind" data-bind="'+tag+'">'+tag+'</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
 }).join('')+'<div class="khFItem e"></div>'.repeat(Math.max(0,khBagCap(ch)-order.length));
 return body(tools,tiles,khFitBagDetails(),'gear')
 }
@@ -95477,12 +95918,16 @@ if(!it){
 h+='<div class="scroll khFEmptyBag"><div class="kaJourney">'+khBagVignette()+
 '<b>行囊</b><strong>余 '+Math.max(0,khBagCap(CH)-CH.bag.length)+' 格</strong>'+
 '<i><u style="width:'+Math.min(100,100*CH.bag.length/khBagCap(CH))+'%"></u></i></div>'+
-'<p>点选装备，查看属性和试穿效果。</p><p class="kaLegend"><span class="ok">↑</span> 可提升　<span class="gold">藏</span> 换装保护</p>'+
-'<p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗装备和橙装。</p></div>'+khFitActions();
+'<p class="kaLegend" style="display:grid;grid-template-columns:repeat(2,20px minmax(0,1fr))">'+
+'<span class="ok">拍</span>可拍卖<span class="gold">拾</span>拾取绑定'+
+'<span class="gold">绑</span>已绑定<span class="gold">藏</span>方案保护'+
+'<span class="gold">待</span>洗练待选<span class="ok">↑</span>可提升</p>'+
+'<p>点装备看详情、试穿。仅标「拍」可上架。</p>'+
+'<p>换装保护指定装备，卖杂物保留紫装和橙装。</p></div>'+khFitActions();
 }else{
 const piece=khGearTrade.bagAt(CH,i),worn=khGearTrade.equipped(CH,slot);
 const from=khOrangeClash(CH,it,slot),plan=from?khOrangePlan(CH,id,slot,i):null;
-const use=mayEquip(CH,it),dupe=old?.id===id&&(!piece||piece.uid===worn?.uid),can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
+const use=mayEquip(CH,it),dupe=old?.id===id&&(!piece||piece.uid===worn?.uid),can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id,i),protect=khFitProtected(CH,id)&&!spare;
 const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
 const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,khBagItem(CH,i),khWornItem(CH,slot));
 const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
@@ -95490,11 +95935,11 @@ const together=khSetUp(CH,id)?'<div class="ok">T'+it.setTier+' 已凑齐，点�
 const sealed=khSealed(it);
 const compare=use?'<div class="khFCompare">'+
 (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-(old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
+(old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
 h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare,piece})+
-(sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
+(sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':piece?.pending?'<div class="khFSeal">选定洗练结果后才能出售</div>':protect?'<div class="khFSeal">换装方案已保护这件装备，不能出售</div>':spare?'<div class="khFSeal">换装有同款可用，这件可卖给商人。</div>':'')+'</div>'+
 '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
-'<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
+'<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange||piece?.pending?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
 }
 return h
 }
@@ -95518,7 +95963,7 @@ line('物理减伤',before.armor,after.armor,true);
 for(const k of Object.keys(KH_GREEN_N))line(KH_GREEN_N[k],before.sec[k],after.sec[k],true);
 return diffs.length?'<div class="khFPreview"><b>换上后</b>　'+diffs.join('　')+'</div>':''
 }
-function khFitTry(it,slot){
+function khFitTry(it,slot,piece){
 const mine=canUse(CH.cls,it),cls=mine?CH.cls:CLS_ALL.find(c=>canUse(c,it))||CH.cls;
 const from=mine&&khOrangeClash(CH,it,slot),plan=from&&khOrangePlan(CH,it.id,slot);
 const eq=mine?{...(plan||CH).eq}:{};
@@ -95526,11 +95971,11 @@ if(from&&!plan)delete eq[from];
 eq[slot]=it.id;
 const wearer={...CH,eq,cls}, a=khSetInfo(wearer,it);
 const h=khPlateBeside(khPlateFig('stage',cvs('id="khTrialGear"',150,212),mine?'试穿':clsN(cls,CH.fac)+'试穿'),
-'<div class="ktSilk khFTry"><div class="khFTryIt" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',44)+'</div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+
+'<div class="ktSilk khFTry"><div class="khFTryIt" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',44)+'</div>'+khGearInfo(CH,it,{allSet:true,piece,preview:true})+khFitPreview(wearer,it,slot)+
 '<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div>');
 const buttons=[];
-if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot,!!it.heroic)});
-if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
+if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot,piece),it.setTier,cls,it.slot,!!it.heroic)});
+if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot,piece),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
 buttons.push({t:'返回',fn:khFitBack});
 popup('试穿',h,buttons);
 const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq,mine?CH:{sex:CH.sex}))
@@ -95707,7 +96152,7 @@ sellJunk(CH);uiShow('menu');update('coin')
 ]);
 break
 }
-case 'try':khFitTry(khBagItem(CH,i),slot);break;
+case 'try':khFitTry(khBagItem(CH,i),slot,khGearTrade.bagAt(CH,i));break;
 case 'sell':{
 let pending=true;
 const sell=()=>{
@@ -107053,8 +107498,6 @@ line(c,pt(p,t+PI/2,a.r),pt(p,t-PI/2,a.r),'#95e9ffb0',12)
 }
 for(const q of s.cols){
 circle(c,q,q.alive?29:58,q.alive?'#c6a77a':'#78e0f1','#283242bd');
-const [x,y]=W2S(q.x,q.y);const h=q.alive?53:10;
-c.fillStyle='#514d58';c.fillRect(x-12,y-h,24,h);c.fillStyle='#b5a384';c.fillRect(x-15,y-h-4,30,6)
 }
 },
 draw(c,g,b,s){
@@ -112893,7 +113336,7 @@ function khMarketPieceArt(id,size){
     return '<div class="gePiece mkLine" data-grade="'+g.tier+'">'+khMarketPieceArt(g.id,64)+
       '<span class="mkWide" data-grade="'+g.tier+'"><b>'+esc(g.name)+'</b>'+
       '<small>'+QN[it.q]+' · '+kind+' · 装等 '+it.il+'</small><small class="'+(usable?'':'geWarn')+'">'+
-      (usable?'':'本职业不可用 · ')+(p.bound?'已绑定':'装备后绑定')+'</small></span></div>'+
+      (usable?'':'本职业不可用 · ')+khGearBindLabel(p)+'</small></span></div>'+
       '<div class="geStats">'+
       (it.wspd?'<div class="geWeapon">'+stat('伤害',it.wmin+'–'+it.wmax)+stat('速度',it.wspd.toFixed(2))+'</div>':'')+
       (main.length?'<div>'+main.join('')+'</div>':'')+
@@ -112918,7 +113361,8 @@ function khMarketPieceArt(id,size){
   function gearLine(o,tab,t){
     const due=o.at+LIFE<=t?'满仓待退':stamp(o.at+LIFE)+' 截止';
     return khMarketPieceArt(o.info.id,40)+'<span class="mkWide" data-grade="'+o.info.tier+'"><b>'+esc(o.info.name)+'</b><small>'+
-      (tab==='sell'?'背包 · 未绑定':(tab==='browse'?esc(o.who)+' · ':'')+due)+'</small></span>'+
+      khGearBindLabel(o.piece||gearService().find(CH,o.info.uid))+'</small>'+
+      (tab==='sell'?'':'<small>'+(tab==='browse'?esc(o.who)+' · ':'')+due+'</small>')+'</span>'+
       '<span class="mkEnd">'+(tab==='sell'?'参考 ':'')+gearGold(o.price)+'</span>'
   }
   function gearDetail(ch,row,tab,t){
@@ -112949,7 +113393,7 @@ function khMarketPieceArt(id,size){
   #khMarket.khGE .gePiece.mkLine{padding:13px 16px;gap:14px;margin:0;background:var(--ka-silk),linear-gradient(105deg,#4f683f22,#0e181693);border-bottom:1px solid #b1995a77;position:relative}
   #khMarket .gePiece::after{position:absolute;content:"";width:6px;height:6px;left:50%;bottom:-4px;background:#c0a66f;border:1px solid #241b12;transform:rotate(45deg)}
   #khMarket.khGE .gePiece b{font:700 20px/1.4 var(--serif);letter-spacing:1px;text-shadow:0 1px 2px #0b0907}
-  #khMarket.khGE .gePiece small{font-size:13px;color:#dcd1bb}
+  #khMarket.khGE .gePiece small{font-size:13px;color:#dcd1bb;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
   #khMarket .geStats{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;gap:4px;padding:8px 16px;line-height:1.5;color:#e2d6bb;font-variant-numeric:tabular-nums}
   #khMarket .geStats>div{display:flex;gap:2px 14px;flex-wrap:wrap;align-items:center}
   #khMarket .geStats strong{color:#fff0cc}
@@ -115488,6 +115932,9 @@ khEco.add('loot',(()=>{
     .khPick .kpLine canvas{box-sizing:content-box;flex:none;border:1px solid currentColor;border-radius:3px;
       background:#302a21;box-shadow:0 0 0 1px #060504}
     .khPick .kpLine span{font-weight:600;line-height:1.2}
+    .khPick .kpGear{flex:1;min-width:0;overflow-wrap:anywhere}
+    .khPick .kpGear small{display:block;font-weight:400;white-space:normal}
+    .khPick .kpGear .kpGrade{float:right;margin-left:3px;white-space:nowrap}
     .khPick .kpLine svg{flex:none;width:28px;height:28px}
     .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
     .khPick .kpRows button{touch-action:pan-x pan-y}
@@ -115532,8 +115979,8 @@ khEco.add('loot',(()=>{
       return '<button type="button" data-k="'+key+'" class="'+cls+'" aria-controls="kpInfo" aria-expanded="false">'+html+'</button>'
     }
     const lines=row.items.map((id,i)=>{
-      const it=ITEM[id];
-      return entry('item'+i,'kpLine q'+it.q,cvs('data-it="'+id+'"',28)+itName(id)+'<small>装等 '+it.il+'</small>',()=>khGearInfo(ch,it))
+      const it=ITEM[id],bind=khDropBindLabel(it,'wild');
+      return entry('item'+i,'kpLine q'+it.q,cvs('data-it="'+id+'"',28)+'<span class="kpGear"><small class="kpGrade">装等 '+it.il+'</small>'+itName(id)+'<small>'+bind+'</small></span>',()=>'<div class="gold">'+bind+'</div>'+khGearInfo(ch,it))
     }).join('');
     const ride=row.ride?entry('ride','kpLine gold',cvs('data-kp-ride',28)+'<span>'+esc(KH_MOUNTS[row.ride].n)+'</span><small>坐骑</small>',()=>rideInfo(row.ride)):'';
     const hold=ch.bag.length+row.items.length>khBagCap(ch);
@@ -116524,7 +116971,7 @@ spot('bamboo','herb',2,215,286,-14,8);
 spot('fog','wood',2,256,112,-13,-10);
 spot('fog','mine',2,694,294,14,7);
 spot('gate','fish',2,205,168,-4,-61);
-spot('snake','mine',2,573,148,-46,-42);
+spot('snake','mine',2,573,148,-38,-44);
 spot('snake','herb',2,296,340,-10,10);
 spot('pass','mine',2,691,166,20,-13);
 spot('east','wood',1,231,144,-19,-10);
@@ -116534,7 +116981,7 @@ spot('bridge','wood',1,-194,95,-40,-10);
 spot('star','mine',1,-280,698,-51,-19);
 spot('pass','herb',2,846,558,15,-10);
 spot('east','herb',2,-284,479,-15,-10);
-spot('bamboo','mine',2,401,-170,15,-10);
+spot('bamboo','mine',2,401,-170,60,-24);
 habitat('bridge',['shoal',514,58],['lotus',190,349,.83],['fly',655,73]);
 habitat('seal',['chips',253,123],['lotus',803,285],['shoal',786,65]);
 habitat('star',['shoal',78,339],['fly',136,72],['leaves',291,321,.85]);
@@ -116585,7 +117032,7 @@ spot('s12','herb',3,201,279,-11,13);
 spot('s13','herb',1,253,224,-27,-47);
 spot('s14','wood',3,281,226,-17,-10);
 spot('s14','herb',3,454,332,14,11);
-spot('s15','mine',3,675,300,16,9);
+spot('s15','mine',3,675,300,35.5,63.75);
 spot('s16','herb',3,665,292,17,10);
 spot('s18','wood',3,218,304,-16,-8);
 spot('s01','mine',1,177,-53,15,-10);
@@ -116626,7 +117073,7 @@ habitat('s13',['chips',-3000,-424],['finch',-3287,-388],['rime',-2736,-346]);
 spot('street','herb',3,-1584,1119,15,9);
 habitat('street',['finch',-1830,1111],['chips',-1963,1017],['winter',-1972,1193,.78]);
 }else if(key==='forge'){
-spot('forge','mine',3,-540,1018,-18,-9);
+spot('forge','mine',3,-540,1018,59,-7);
 habitat('forge',['ember',-428,941],['chips',-286,986],['rime',-70,1177]);
 }else if(key==='wharf'){
 spot('wharf','herb',3,1074,1018,6,-13);
@@ -121158,6 +121605,10 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   // 副本还没到进门等级。同一轮有别的能做就先指别的。
   const gated=(ch,j)=>j.k==='dungeon'&&ch.lv<DUNGEON[j.dg].min?DUNGEON[j.dg].min:0;
+  // 新版在原轮末尾补上沿途目标。已接任务的老存档仍以当时的委托结算。
+  function currentJobs(s,wave){
+    return s.on&&s.route!==1?wave.jobs.filter(j=>!j.route):wave.jobs
+  }
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
     // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
@@ -121169,10 +121620,10 @@ const KhPosts=(()=>{
       }
     }
     // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
-    const gate=post&&post.waves[s.w].jobs.every(j=>j.k==='dungeon');
+    const wave=post?.waves[s.w],assigned=post&&currentJobs(s,wave);
+    const gate=assigned&&assigned.every(j=>j.k==='dungeon');
     if(!post||past&&(s.on?gate&&!Object.values(s.n).some(n=>n>0):s.w===0||gate))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
-    const wave=post.waves[s.w];
-    const jobs=wave.jobs.map(j=>{
+    const jobs=assigned.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
       return {...j,have,need:all,ok:s.on===1&&(have>=all||j.k==='dungeon'&&have>0&&past),worth:worth(chap,j,post)}
     });
@@ -121182,7 +121633,7 @@ const KhPosts=(()=>{
   // 该往哪走：{who:NPC} 或 {job}
   function goal(v){return v.phase==='offer'||v.phase==='turnin'?{post:v.post,npc:v.post.npc,zone:v.post.zone,at:v.post.npc.at}:v.phase==='work'?{post:v.post,job:v.at,zone:v.at.zone||v.post.zone,at:v.at.at}:null}
   const mark=v=>v.phase==='offer'?'!':v.phase==='turnin'?'?':v.phase==='work'?'…':'';
-  function accept(chap,ch){const s=state(chap,ch);if(s.on)return false;s.on=1;s.n={};delete s.at;return true}
+  function accept(chap,ch){const s=state(chap,ch);if(s.on)return false;s.on=1;s.route=1;s.n={};delete s.at;return true}
   // 加计数。返回这一下有没有算上，刚好做满时 full 为真，整轮做满时 all 为真。
   function hit(chap,ch,id,n=1){
     const v=view(chap,ch),j=v.jobs.find(j=>j.id===id);
@@ -121220,7 +121671,7 @@ const KhPosts=(()=>{
   function turnin(chap,ch){
     const v=view(chap,ch);if(v.phase!=='turnin')return null;
     const s=state(chap,ch),r=prize(v,ch);
-    s.on=0;s.n={};delete s.at;
+    s.on=0;s.n={};delete s.at;delete s.route;
     if(s.w+1<v.post.waves.length)s.w++;else{s.w=0;s.i++;r.left=v.post}
     r.next=view(chap,ch);return r
   }
@@ -121356,7 +121807,7 @@ const KhPosts=(()=>{
   function check(p){
     if(p===undefined)return true;
     if(!plain(p))return false;
-    return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
+    return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&(s.route===undefined||s.route===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
   return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth}
@@ -121677,7 +122128,7 @@ Object.assign(KhPosts,(()=>{
 /* 第一章：1–10 级。村子一处，陨星荒原三处，最后去星陨遗迹。两个阵营只有出生的村子不同。
    写法见 README.md。改字和数量就改这里，不用动别的。
    packs 是怪窝，spots 是采集点，都是 [x,y] 脚底坐标，核对过走得到、不被树和屋顶挡住。at 的地点名在 south/posts.js 的 SouthPlaces。
-   x 按实跑调过：村子出来 3 级多，落星驿 5 级半，枯河床 7 级半，进副本前 9.3 级上下。改了数量记得跑 tests/posts-south.cjs。 */
+   各阵营战士实跑：村子出来约 3 级，落星驿 4 级半，枯河床 6 级多，进副本前约 9 级。改了数量记得跑 tests/posts-south.cjs。 */
 KhPosts.define('south',(()=>{
   const waste=scout=>[
     {id:'camp',name:'落星驿',zone:'waste',lv:[3,5],npc:{name:scout.name,title:'斥候',cls:'hunter',race:scout.race,at:'npcCamp'},bg:'camp',
@@ -121723,11 +122174,13 @@ KhPosts.define('south',(()=>{
         {id:'arch2',k:'kill',mobs:['xingxing','yonghe','bibi'],n:12,t:'赶走拦路山精',lv:8,x:1.8,
          packs:[[1649,615],[1705,643],[1656,678],[1698,580],[1712,706],[1600,650],[1754,608],[1761,671],[1593,587]]}],
        gift:{gold:60,gear:'g_trk_2'}},
-      {say:'东北边北汊的水怪在啃桥墩。清完它们，再去北桥看一眼路通了没有。',done:'桥墩保住了。披上这件，进遗迹能挡风。',
+      {say:'北汊的水怪在啃桥墩。清完去北桥探路，沿河往西，捡两块旧河碑的残片回来。',done:'桥墩保住了。披上这件，进遗迹能挡风。',
        jobs:[
         {id:'arch3',k:'kill',mobs:['xuangui','shengyu','d_shuima','qitu'],n:12,t:'清理北汊水怪',lv:9,x:1.8,
          packs:[[1787,362],[1731,348],[1773,306],[1675,334],[1829,313],[1689,390],[1745,404],[1885,313],[1626,362]]},
-        {id:'arch4',k:'look',t:'去北桥看看路',at:'north',lv:9,x:.9}],
+        {id:'arch4',k:'look',t:'去北桥看看路',at:'north',lv:9,x:.9},
+        {id:'archPier',route:1,k:'pick',icon:'ore',thing:'河碑残片',n:2,t:'拾取旧河碑残片',lv:9,x:.45,
+         spots:[[1129,80],[1094,101],[1157,108],[1122,129]]}],
        gift:{gold:60,gear:'back',pot:2}},
       {say:'信徒的头领晶母还守在西边营地。它倒了，路上就太平了。',done:'好！这枚戒指是桥上几代人传下来的，你当得起。',
        jobs:[{id:'arch5',k:'boss',mob:'shardmom',name:'晶母',t:'击败晶母',at:'cult',lv:9,x:5,dmgK:.8}],
@@ -121738,8 +122191,10 @@ KhPosts.define('south',(()=>{
         {id:'arch7',k:'look',trip:'well',zone:'hollow',t:'到千灯埠看看',at:'port',lv:7,x:2},
         {id:'arch8',k:'boss',trip:'well',zone:'hollow',mob:'hollow_shell',name:'盐镜珠蟞',t:'打退盐镜珠蟞',at:'shell',lv:7,x:2.5,hpK:1.3}],
        gift:{gold:120,gear:'hands',t:4,pot:3}},
-      {say:'井底最北边的星下庭，趴着照渊负星龟。下去打倒它，再上来找我。',done:'连它都倒了！这顶盔是桥上最好的，归你。',
-       jobs:[{id:'arch9',k:'boss',trip:'well',zone:'hollow',mob:'hollow_guard',name:'照渊 · 负星龟',t:'击败照渊负星龟',at:'guard',lv:8,x:6.5,hpK:2}],
+      {say:'打倒星下庭的负星龟。回程查查倒骨林的骨桥和缺尾湾的系船石，别让它断了水路。',done:'连它都倒了！这顶盔是桥上最好的，归你。',
+       jobs:[{id:'arch9',k:'boss',trip:'well',zone:'hollow',mob:'hollow_guard',name:'照渊 · 负星龟',t:'击败照渊负星龟',at:'guard',lv:8,x:6.5,hpK:2},
+        {id:'archBones',route:1,k:'look',trip:'well',zone:'hollow',t:'查探倒骨林骨桥',at:'bones',lv:8,x:.4},
+        {id:'archBay',route:1,k:'look',trip:'well',zone:'hollow',t:'查看缺尾湾系船石',at:'bay',lv:8,x:.4}],
        gift:{gold:200,gear:'head',t:4,pot:3}}]},
     {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'dg-ruins',
      next:'你已经能独当一面了。过了北桥就是青岚泽，那边更热闹。',
@@ -121751,34 +122206,40 @@ KhPosts.define('south',(()=>{
     seal:[{id:'pine',name:'松风村',zone:'pine',lv:[1,3],npc:{name:'海因',title:'守望',cls:'warrior',race:'human',at:'npcHome'},bg:'hall',
       next:'村里太平了。往东出村就是落星驿，找老乔，他那边缺人。',
       waves:[
-       {say:'猲狙钻进西边麦田咬人了！去赶走它们，再替朵拉采点止血草。',done:'干得好！这副手套给你，打起来顺手。',
+       {say:'猲狙钻进西边麦田咬人了！赶走它们，采些止血草，再去水车坊看看水渠通不通。',done:'干得好！这副手套给你，打起来顺手。',
         jobs:[
          {id:'pine1',k:'kill',mobs:['wolf'],n:8,t:'猎杀猲狙',lv:1,x:.35,
          packs:[[266,392],[217,371],[224,427],[168,350],[259,336],[315,371],[273,448],[210,315]]},
          {id:'pine2',k:'pick',icon:'herb',thing:'止血草',n:4,t:'采止血草',lv:1,x:.5,
-         spots:[[692,793],[643,786],[608,751],[671,744],[559,758],[636,709],[552,814]]}],
+         spots:[[692,793],[643,786],[608,751],[671,744],[559,758],[636,709],[552,814]]},
+         {id:'pineMill',route:1,k:'look',t:'查看水车坊水渠',at:[624,546],lv:1,x:.14}],
         gift:{gold:5,gear:'hands',pot:3}},
-       {say:'过了东边木桥，狼踪坡上全是狙如。领头那只独眼朱獳最凶，一起收拾了。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
+       {say:'过东边木桥，收拾狼踪坡的狙如和独眼朱獳。回村路上赶跑偷粮的山膏。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
         jobs:[
          {id:'pine3',k:'kill',mobs:['juru'],n:8,t:'猎杀狙如',lv:2,x:.35,
          packs:[[1216,193],[1188,235],[1139,235],[1111,193],[1230,144],[1097,144],[1265,179],[1083,235]]},
-         {id:'pine4',k:'boss',mob:'zhuru',name:'独眼朱獳',t:'击败独眼朱獳',at:'zhuru',lv:3,x:.7}],
+         {id:'pine4',k:'boss',mob:'zhuru',name:'独眼朱獳',t:'击败独眼朱獳',at:'zhuru',lv:3,x:.7},
+         {id:'pineBarn',route:1,k:'kill',mobs:['boar'],n:4,t:'赶走麦仓山膏',lv:2,x:.2,
+          packs:[[753,303],[725,275],[781,275],[781,331],[739,345],[809,303]]}],
         gift:{gold:8,gear:'feet',pot:2}}]},...waste({name:'老乔',race:'human'})],
     star:[{id:'peach',name:'桃溪村',zone:'peach',lv:[1,3],npc:{name:'姜离',title:'听潮楼',cls:'warrior',race:'zhong',at:'npcHome'},bg:'hall',
       next:'村里太平了。往西出村就是落星驿，找石肩，他那边缺人。',
       waves:[
-       {say:'狙如跳上船咬断了缆绳！去西边桃花渡赶走它们，再替细枝采点桃花。',done:'干得好！这副手套给你，打起来顺手。',
+       {say:'狙如咬断了桃花渡的缆绳！赶走它们，采些桃花，再替百草堂赶走偷药的山膏。',done:'干得好！这副手套给你，打起来顺手。',
         jobs:[
          {id:'peach1',k:'kill',mobs:['juru'],n:8,t:'猎杀狙如',lv:1,x:.35,
          packs:[[799,651],[813,609],[792,567],[914,620],[771,686],[750,581],[764,532],[848,756]]},
          {id:'peach2',k:'pick',icon:'peach',thing:'桃花',n:4,t:'采桃花',lv:1,x:.5,
-         spots:[[1071,671],[1085,622],[1043,594],[1085,573],[1127,545],[1176,545],[1197,594]]}],
+         spots:[[1071,671],[1085,622],[1043,594],[1085,573],[1127,545],[1176,545],[1197,594]]},
+         {id:'peachHall',route:1,k:'kill',mobs:['boar'],n:4,t:'赶走百草堂山膏',lv:1,x:.2,
+          packs:[[598,841],[563,820],[577,876],[598,799],[619,876],[640,834]]}],
         gift:{gold:5,gear:'hands',pot:3}},
-       {say:'过了河，狐鸣林的獙獙学人哭，骗走了两个孩子。领头的赤尾狌狌最坏。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
+       {say:'过河去狐鸣林，打跑学人哭的獙獙和赤尾狌狌。回来查查分水堰，可别让它们堵了水。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
         jobs:[
          {id:'peach3',k:'kill',mobs:['bibi'],n:8,t:'赶走獙獙',lv:2,x:.35,
          packs:[[350,311],[301,290],[355,186],[315,206],[266,227],[217,248],[168,269],[224,192]]},
-         {id:'peach4',k:'boss',mob:'xingxing',name:'赤尾狌狌',t:'击败赤尾狌狌',at:'chiwei',lv:3,x:.7}],
+         {id:'peach4',k:'boss',mob:'xingxing',name:'赤尾狌狌',t:'击败赤尾狌狌',at:'chiwei',lv:3,x:.7},
+         {id:'peachDam',route:1,k:'look',t:'查看分水堰水口',at:[769,232],lv:2,x:.14}],
         gift:{gold:8,gear:'feet',pot:2}}]},...waste({name:'石肩',race:'kuafu'})]
   }}
 })());
@@ -121792,10 +122253,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
   {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'paladin',race:'human',at:['bridge',236,190]},bg:'boat',
    next:'渡口清静了。往东北走就是听雨村，村里的阿蘅正缺帮手。',
    waves:[
-    {say:'桥西的草坡让灌灌和羬羊占了，过路的车都翻了。打退它们，把掉在路边的货箱捡回来。',done:'车又能走了。这双靴子耐水，你穿着正好。',
+    {say:'桥西翻了车。打退灌灌和羬羊，捡回货箱，再去封星水寨取两根修车的木料。',done:'车又能走了。这双靴子耐水，你穿着正好。',
      jobs:[
       {id:'ferry1',k:'kill',mobs:['guanguan','xianyang'],n:8,t:'猎杀灌灌、羬羊',at:['bridge',-477,441],r:[470,360],wet:0,lv:10},
-      {id:'ferry2',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',at:['bridge',-180,335],r:[260,170],wet:0,lv:10}],
+      {id:'ferry2',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',at:['bridge',-180,335],r:[260,170],wet:0,lv:10},
+      {id:'ferryTimber',route:1,k:'pick',icon:'wood',thing:'修车木料',n:2,t:'去封星水寨取木料',at:['seal',530,120],r:[120,140],wet:0,lv:10,x:.6}],
      gift:{gold:80,gear:'feet',pot:2}},
     {say:'北边芦荡里全是赤鱬和蠃鱼，见船就撞。清掉它们，割几把芦根，顺路看看那条空船。',done:'航道通了。戴上这顶盔，再往湖里走。',
      jobs:[
@@ -121803,10 +122265,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'ferry4',k:'pick',icon:'reed',thing:'芦根',n:5,t:'割芦根',at:['reed',400,215],r:[400,270],wet:0,lv:11},
       {id:'ferry5',k:'look',t:'查看搁浅的空船',at:['reed',571,135],lv:11}],
      gift:{gold:90,gear:'head',pot:2}},
-    {say:'镜湖浅滩还有一群鮯鮯鱼，领头的是老龟判木。它一喊，满湖的鱼都来。去把它打倒。',done:'判木也倒了！这把家伙是渡口最好的，归你。',
+    {say:'镜湖浅滩的鱼听老龟判木号令。清掉鱼群和判木，再赶走白鹿坡踩坏纤道的鹿蜀。',done:'水路和岸上的纤道都通了！这把家伙归你。',
      jobs:[
       {id:'ferry6',k:'kill',mobs:['geyu','ranyi'],n:10,t:'猎杀鮯鮯鱼、冉遗鱼',at:['shoal',470,215],r:[430,330],wet:1,lv:12},
-      {id:'ferry7',k:'boss',mob:'panmu',name:'判木',t:'击败判木',at:['shoal',700,-10],hp:.7,pow:.85,lv:12}],
+      {id:'ferry7',k:'boss',mob:'panmu',name:'判木',t:'击败判木',at:['shoal',700,-10],hp:.7,pow:.85,lv:12},
+      {id:'ferryDeer',route:1,k:'kill',mobs:['lushu'],n:6,t:'驱赶白鹿坡的鹿蜀',at:['deer',412,210],r:[305,218],wet:0,lv:12,x:.9}],
      gift:{gold:120,gear:'weapon',pot:2}},
     {say:'桥下水里也不太平。从北边芦荡西南角的潜口下去，进芦根暗渠，打倒赤鱬，把漂流瓶捞上来。',done:'水下你也敢去，好胆量！这条项链算渡口谢你的。',
      jobs:[
@@ -121821,10 +122284,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'rain1',k:'kill',mobs:['fuzhu','xianyang'],n:10,t:'赶走夫诸、羬羊',at:['village',1540,215],r:[430,360],wet:0,lv:12},
       {id:'rain2',k:'pick',icon:'herb',thing:'灵芝',n:5,t:'采灵芝',at:['village',1080,470],r:[320,230],wet:0,lv:12}],
      gift:{gold:100,gear:'hands',pot:2}},
-    {say:'南边水湾里，鱼群把渔网全咬破了。清一清，再去逐星渡口看看船到了没有。',done:'网能下水了。这件胸甲换你一身力气，值。',
+    {say:'南湾的鱼咬破了渔网。清掉鱼群，去逐星渡口看船，再打下那只叼走新网的絜钩。',done:'网能下水了。这件胸甲换你一身力气，值。',
      jobs:[
       {id:'rain3',k:'kill',mobs:['ranyi','geyu'],n:12,t:'清理水湾鱼群',at:['village',700,585],r:[470,190],wet:1,lv:13},
-      {id:'rain4',k:'look',t:'去逐星渡口看船',at:['star',432,120],lv:13}],
+      {id:'rain4',k:'look',t:'去逐星渡口看船',at:['star',432,120],lv:13},
+      {id:'rainNet',route:1,k:'boss',mob:'jiegou',name:'衔网絜钩',t:'击败衔网絜钩',at:['star',182,206],hp:1.8,pow:.85,lv:13,x:.8}],
      gift:{gold:110,gear:'chest',pot:2}},
     {say:'村南山路上鹿蜀成群，领头那头四角夫诸最凶，已经顶伤三个人了。去把它们打退。',done:'路太平了。这枚戒指是我娘的，你戴着走远路。',
      jobs:[
@@ -121844,10 +122308,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'grove1',k:'kill',mobs:['lei','jufu'],n:10,t:'猎杀类、举父',at:['bamboo',560,545],r:[450,210],wet:0,lv:14},
       {id:'grove2',k:'pick',icon:'bamboo',thing:'青竹',n:5,t:'捡回青竹',at:['bamboo',520,240],r:[330,190],wet:0,lv:14}],
      gift:{gold:130,gear:'legs',pot:2}},
-    {say:'北坡的诸犍和幽鴳夜里下山偷粮。打掉它们，再往前走走，看看蛇谷口有没有动静。',done:'粮仓保住了。这件披风挡风又挡雨。',
+    {say:'北坡的诸犍和幽鴳夜里下山偷粮。打掉它们，去蛇谷口探路，再除掉溜到东境古道的玄蛇。',done:'粮仓保住了，古道也通了。这件披风挡风又挡雨。',
      jobs:[
       {id:'grove3',k:'kill',mobs:['zhujian','youyan'],n:12,t:'猎杀诸犍、幽鴳',at:['bamboo',690,-185],r:[430,320],wet:0,lv:15},
-      {id:'grove4',k:'look',t:'去蛇谷口探路',at:['snake',400,392],lv:15}],
+      {id:'grove4',k:'look',t:'去蛇谷口探路',at:['snake',400,392],lv:15},
+      {id:'groveRoad',route:1,k:'boss',mob:'xuanshe',name:'拦路玄蛇',t:'击败东境古道的玄蛇',at:['east',508,196],hp:1.7,pow:.8,lv:15,x:1}],
      gift:{gold:140,gear:'back',pot:2}},
     {say:'蛇谷里的长蛇和肥遗往外爬，白蓑又在竹林北口横冲直撞。两边都收拾了。',done:'白蓑都让你放倒了！这把家伙配得上你。',
      jobs:[
@@ -121867,10 +122332,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'heishui1',k:'kill',mobs:['xuanshe','xuangui'],n:10,t:'猎杀玄蛇、旋龟',at:['pass',-420,130],r:[420,360],wet:0,lv:17},
       {id:'heishui2',k:'pick',icon:'paper',thing:'军报',n:5,t:'捡回军报',at:['pass',1130,290],r:[270,300],wet:0,lv:17}],
      gift:{gold:160,gear:'shoulder',pot:2}},
-    {say:'珠蟞湾的水马把渡船撞沉了两条。清掉它们，再去雾隐岛看看岛上的灯亮着没有。',done:'渡船又开了。这条项链，水里的东西见了都怕。',
+    {say:'珠蟞湾的水马撞沉了两条渡船。清掉它们，去雾隐岛看灯，赶走盘踞在灯下的旋龟。',done:'灯亮了，渡船又开了。这条项链，水里的东西见了都怕。',
      jobs:[
       {id:'heishui3',k:'kill',mobs:['shuima','heluo','zhubie'],n:12,t:'清理珠蟞湾',at:['bay',440,245],r:[430,300],wet:1,lv:17},
-      {id:'heishui4',k:'look',t:'去雾隐岛看灯',at:['fog',610,205],lv:17}],
+      {id:'heishui4',k:'look',t:'去雾隐岛看灯',at:['fog',610,205],lv:17},
+      {id:'passLamp',route:1,k:'boss',mob:'xuangui',name:'锯甲旋龟',t:'击败锯甲旋龟',at:['fog',430,252],hp:1.75,pow:.8,lv:17,x:.8}],
      gift:{gold:180,gear:'neck',pot:2}},
     {say:'最后一处，龙眠潭。陵鱼守着潭口，镇渊就沉在里头。打倒它，黑水关就太平了。',done:'连镇渊都倒了！拿着，这是全关上下凑给你的。',
      jobs:[
@@ -121913,12 +122379,13 @@ KhPosts.define('youshan',(()=>{
     {id:'songxue',name:'松雪驿',zone:'youshan',lv:[20,22.5],npc:{name:'陆伯',title:'驿丞',cls:'warrior',race:'zhong',at:['s01',330,214]},bg:'camp',
      next:'山脚太平了。往西一直走就是风炉镇，找铁匠石锐，他那边闹得更凶。',
      waves:[
-      {say:'耳鼠占了黑水滩，邮包也丢在滩上。去打掉十四只，把邮包捡回来。',done:'一封没少！这副手套你戴着，手别冻着。',
+      {say:'黑水滩的耳鼠咬破了邮包。打掉十四只，捡回邮包，再打下叼走急信的鴖。',done:'急信也在，一封没少！这副手套你戴着，手别冻着。',
        jobs:[
         {id:'songxue1',k:'kill',mobs:['ershu'],n:14,t:'猎杀耳鼠',at:['s02',432,250],lv:20,x:12,
          packs:at('s02',[330,226],[440,196],[560,212],[250,290],[370,300],[490,276],[658,245],[420,362],[560,356])},
         {id:'songxue2',k:'pick',icon:'paper',thing:'邮包',n:5,t:'捡回邮包',at:['s02',432,250],lv:20,x:8,
-         spots:at('s02',[290,170],[390,146],[510,166],[650,200],[190,240],[310,350],[640,340],[500,330])}],
+         spots:at('s02',[290,170],[390,146],[510,166],[650,200],[190,240],[310,350],[640,340],[500,330])},
+        {id:'songxueLetter',route:1,k:'boss',mob:'min',name:'衔信鴖',t:'打下衔信鴖',at:['s02',140,245],lv:20,hurt:.7,hp:.7,x:5}],
        gift:{gold:60,gear:'hands'}},
       {say:'玄狐堵着寒松岭的路，送信的过不去。打掉十四只，路上在试风崖采几朵雪莲。',done:'路通了。雪莲泡酒，护腿归你。',
        jobs:[
@@ -121927,11 +122394,12 @@ KhPosts.define('youshan',(()=>{
         {id:'songxue4',k:'kill',mobs:['xuanhu'],n:14,t:'猎杀玄狐',at:['s04',432,220],lv:21,x:12,
          packs:at('s04',[250,120],[337,201],[640,196],[540,170],[640,110],[319,306],[400,260],[520,260],[160,300])}],
        gift:{gold:60,gear:'legs'}},
-      {say:'白首蹲在寒松岭后坡，它不走，鴖就成群跟着。先打鴖，再收拾它。',done:'白首倒了！这把兵器给你，往上走用得着。',
+      {say:'白首引来一群鴖。打掉鴖和白首，回程去冰镜湖看看，听说冰面上有片风叶在转。',done:'那片风叶是云上山街的倒影。带上兵器往山上走吧。',
        jobs:[
         {id:'songxue5',k:'kill',mobs:['min'],n:14,t:'猎杀鴖',at:['s03',330,200],lv:22,x:12,
          packs:at('s03',[330,70],[440,60],[230,150],[360,150],[160,230],[290,240],[420,230],[340,320],[477,360])},
-        {id:'songxue6',k:'boss',mob:'baishou',name:'白首',t:'击败白首',at:['s04',590,190],lv:22,x:20}],
+        {id:'songxue6',k:'boss',mob:'baishou',name:'白首',t:'击败白首',at:['s04',590,190],lv:22,x:20},
+        {id:'songxueLake',route:1,k:'look',t:'察看冰镜湖的倒影',at:['s10',432,217],lv:22,x:4}],
        gift:{gold:80,gear:'weapon',pot:2}}]},
     {id:'fenglu',name:'风炉镇',zone:'youshan',lv:[22.5,24.5],npc:{name:'石锐',title:'铁匠',cls:'warrior',race:'dwarf',at:['s08',330,176]},bg:'furnace',
      next:'炉子稳了。从镇东大路往上走，过岩蜜栈就是云梯村，找岑远。',
@@ -121943,12 +122411,14 @@ KhPosts.define('youshan',(()=>{
         {id:'fenglu2',k:'pick',icon:'ore',thing:'火石',n:5,t:'敲下火石',at:['s07',420,220],lv:22,x:8,
          spots:at('s07',[140,190],[160,260],[210,330],[300,360],[640,190],[660,330],[520,350],[700,130])}],
        gift:{gold:70,gear:'chest'}},
-      {say:'鹿蹄溪里全是鳛鳛鱼，翻车坳那边㺔即见人就喷火。两条运煤的路都给我打通。',done:'煤车进镇了。这双靴子底厚，走石头不硌脚。',
+      {say:'清掉鹿蹄溪的鳛鳛鱼和翻车坳喷火的㺔即。回镇前到溪心灌两囊水，给炉边淬火用。',done:'煤车和淬火的水都到了。这双靴子底厚，走石头不硌脚。',
        jobs:[
         {id:'fenglu3',k:'kill',mobs:['xixi'],n:12,t:'猎杀鳛鳛鱼',at:['s06',400,190],lv:22,x:12,
          packs:at('s06',[76,170],[190,170],[297,194],[390,170],[490,190],[590,170],[690,190],[430,240])},
         {id:'fenglu4',k:'kill',mobs:['yiji'],n:14,t:'猎杀㺔即',at:['s05',430,220],lv:23,hurt:.85,x:12,
-         packs:at('s05',[260,150],[380,140],[500,150],[620,140],[210,220],[330,230],[450,230],[570,230],[420,310])}],
+         packs:at('s05',[260,150],[380,140],[500,150],[620,140],[210,220],[330,230],[450,230],[570,230],[420,310])},
+        {id:'fengluWater',route:1,k:'pick',icon:'water',thing:'淬火水',n:2,t:'取鹿蹄溪水',at:['s06',408,210],lv:22,x:4,
+         spots:at('s06',[265,201],[405,236],[505,212],[624,191])}],
        gift:{gold:70,gear:'feet'}},
       {say:'最凶的是地火谷的乌鬣，三个徒弟都让它咬伤了。连它手下那群蚩鼠一起打。',done:'好样的！这枚戒指我留了十年，给你正合适。',
        jobs:[
@@ -121966,12 +122436,14 @@ KhPosts.define('youshan',(()=>{
     {id:'yunti',name:'云梯村',zone:'youshan',lv:[24.5,26.5],npc:{name:'岑远',title:'猎户',cls:'hunter',race:'zhong',at:['s13',330,206]},bg:'camp',
      next:'村里能睡安稳觉了。顺着石阶往上，山顶雪驿的桑榆在等人帮忙。',
      waves:[
-      {say:'骄虫把岩蜜栈占了，采蜜人扔下蜜罐就跑。打掉十四只，把蜜罐捡回来。',done:'蜜还是甜的！这副护腕拿去。',
+      {say:'岩蜜栈的骄虫吓跑了采蜜人。打掉十四只，捡起蜜罐，赶走栈口偷蜜的耳鼠。',done:'蜜还是甜的！这副护腕拿去。',
        jobs:[
         {id:'yunti1',k:'kill',mobs:['jiaochong'],n:14,t:'猎杀骄虫',at:['s11',430,200],lv:25,x:12,
          packs:at('s11',[260,170],[380,150],[500,150],[620,160],[180,230],[300,230],[420,230],[540,230],[680,230])},
         {id:'yunti2',k:'pick',icon:'crate',thing:'蜜罐',n:5,t:'捡回蜜罐',at:['s11',430,200],lv:25,x:8,
-         spots:at('s11',[120,220],[330,130],[560,130],[740,200],[250,280],[460,290],[600,290],[760,240])}],
+         spots:at('s11',[120,220],[330,130],[560,130],[740,200],[250,280],[460,290],[600,290],[760,240])},
+        {id:'yuntiHoney',route:1,k:'kill',mobs:['ershu'],n:6,t:'驱赶偷蜜的耳鼠',at:['s11',790,228],lv:25,hurt:.7,x:6,
+         packs:at('s11',[722,140],[808,136],[896,168],[799,218],[930,231],[858,296],[733,314])}],
        gift:{gold:80,gear:'wrist'}},
       {say:'玄豹岭的讙学人哭，专骗过路的。悬冰桥那头鴖也多，见人就啄。两边都去打一趟。',done:'山里总算清静了。这顶皮帽你戴着。',
        jobs:[
@@ -121995,11 +122467,12 @@ KhPosts.define('youshan',(()=>{
     {id:'xueyi',name:'山顶雪驿',zone:'youshan',lv:[26.5,28.4],npc:{name:'桑榆',title:'驿医',cls:'priest',race:'elf',at:['s17',340,206]},bg:'camp',
      next:'山顶守住了。黑水之门就在东边山腰，守门的夸山正缺人手，你去找他。',
      waves:[
-      {say:'鬿雀专抓落单的人，悬冰桥那头全是。打掉十四只，路过飞雪台看看灯还亮不亮。',done:'灯都亮着，那就好。这副手套里子是羊毛的。',
+      {say:'悬冰桥的鬿雀专抓落单的人。打掉十四只，去飞雪台看灯，再赶走东天口学人呼救的讙。',done:'原来是讙在叫，送药的人没事就好。这副手套里子是羊毛的。',
        jobs:[
         {id:'xueyi1',k:'kill',mobs:['qique'],n:14,t:'猎杀鬿雀',at:['s15',740,200],lv:27,x:12,
          packs:at('s15',[690,90],[800,100],[700,160],[810,180],[740,230],[840,250],[634,359],[793,308])},
-        {id:'xueyi2',k:'look',t:'去飞雪台看灯',at:['s16',432,200],lv:27,x:8}],
+        {id:'xueyi2',k:'look',t:'去飞雪台看灯',at:['s16',432,200],lv:27,x:8},
+        {id:'xueyiGate',route:1,k:'boss',mob:'huan',name:'啼哭讙',t:'击败东天口的啼哭讙',at:['s18',506,218],lv:27,hurt:.8,hp:.8,x:7}],
        gift:{gold:90,gear:'hands'}},
       {say:'玄豹下山叼走了三头驮牛。去玄豹岭打掉十六只，再捡些松枝回来烧。',done:'今晚屋里暖和了。这条护腿你穿。',
        jobs:[
@@ -122040,40 +122513,48 @@ KhPosts.define('zhuolu',(()=>{
     {id:'zhushui',name:'逐水营',zone:'zhuolu',lv:[30,32.5],npc:{name:'阿岚',title:'牧人',cls:'hunter',race:'elf',at:['g02',262,171]},bg:'camp',
      next:'营里没事了。顺着大路往东南走，到饮马滩找阿骆。',
      waves:[
-      {say:'猲狙天天来叼羊，就在营地南边草坡上。去打掉十二只，回来路上顺手采几把甘草。',done:'羊群安稳了。这副手套给你，抓得牢。',
+      {say:'营南猲狙又来叼羊了。打掉十二只，采几把甘草，再去南风坡查查狼群从哪儿来的。',done:'羊群安稳了。这副手套给你，抓得牢。',
        jobs:[
         {id:'zhushui1',k:'kill',mobs:['wolf'],n:12,t:'猎杀猲狙',at:['g02',420,620],lv:30,x:14,
          packs:at('g02',[362,622],[506,610],[426,706],[410,526],[266,550],[570,694],[666,622],[490,790],[314,454])},
         {id:'zhushui2',k:'pick',icon:'reed',thing:'甘草',n:5,t:'采甘草',at:['g02',470,390],lv:30,x:9,
-         spots:at('g02',[464,376],[416,436],[576,388],[368,352],[492,298],[416,292],[624,328],[272,388])}],
+         spots:at('g02',[464,376],[416,436],[576,388],[368,352],[492,298],[416,292],[624,328],[272,388])},
+        {id:'zhushuiTracks',route:1,k:'look',t:'查探南风坡狼踪',at:['g01',428,197],lv:30,x:2}],
        gift:{gold:80,gear:'hands'}},
-      {say:'北坡来了披甲狡，水塘东边是刺鬃豪彘，两边都堵着放羊的路。各打十二只。',done:'路通了，羊能放远些了。这件衣甲你穿着。',
+      {say:'北坡的狡和塘东的豪彘堵了牧道。各打十二只，去塘北金穗海割三把草籽回来。',done:'路通了，羊能放远些了。这件衣甲你穿着。',
        jobs:[
         {id:'zhushui3',k:'kill',mobs:['jiajiao'],n:12,t:'猎杀披甲狡',at:['g02',200,-330],lv:31,x:14,
          packs:at('g02',[174,-332],[270,-260],[238,-416],[78,-404],[-18,-308],[382,-428],[142,-488],[462,-332],[414,-236])},
         {id:'zhushui4',k:'kill',mobs:['cihao'],n:12,t:'猎杀刺鬃豪彘',at:['g02',1090,-30],lv:31,x:14,
-         packs:at('g02',[1086,-14],[1182,-86],[1022,-98],[942,-2],[1214,34],[1182,-182],[1022,-194],[1070,142])}],
+         packs:at('g02',[1086,-14],[1182,-86],[1022,-98],[942,-2],[1214,34],[1182,-182],[1022,-194],[1070,142])},
+        {id:'zhushuiGrain',route:1,k:'pick',icon:'reed',thing:'草籽',n:3,t:'采金穗海草籽',at:['g10',428,197],lv:31,x:3,
+         spots:at('g10',[338,280],[458,298],[290,232],[570,166],[458,148],[514,214])}],
        gift:{gold:80,gear:'chest'}},
-      {say:'东南草坡上全是四角土蝼，叼羊的狼头子灰耳也躲在那边。一起收拾了。',done:'灰耳也倒了！换上这把兵器，往东走用得着。',
+      {say:'东南草坡有四角土蝼和狼头子灰耳。收拾了它们，再去裂蹄谷打掉惊羊的鸣蛇。',done:'灰耳也倒了！换上这把兵器，往东走用得着。',
        jobs:[
         {id:'zhushui5',k:'kill',mobs:['silou'],n:12,t:'猎杀四角土蝼',at:['g02',1180,470],lv:32,x:14,
          packs:at('g02',[1176,474],[1288,414],[1032,462],[1288,534],[1112,558],[1208,330],[1016,366],[1432,438],[1112,654])},
-        {id:'zhushui6',k:'boss',mob:'huier',name:'灰耳',t:'击败灰耳',at:['g02',1450,342],lv:32,x:22}],
+        {id:'zhushui6',k:'boss',mob:'huier',name:'灰耳',t:'击败灰耳',at:['g02',1450,342],lv:32,x:22},
+        {id:'zhushuiFang',route:1,k:'kill',mobs:['mingdi'],n:5,t:'猎杀裂蹄谷鸣蛇',at:['g03',428,197],lv:32,x:5,
+         packs:at('g03',[290,154],[338,280],[458,298],[538,274],[354,118],[458,106],[570,220])}],
        gift:{gold:100,gear:'weapon',pot:2}},
-      {say:'北边坡上豪彘排成一大片，挨个打太慢。点「化身巨犀」，朝它们冲过去，撞翻二十只。',done:'一冲一排，真痛快！这面旧战旗披在身上，归你了。',wait:'点「化身巨犀」变了身再撞，不变身打倒的不算。',
+      {say:'点「化身巨犀」，撞翻北坡二十只豪彘，再冲上巨骨坡，撞倒带头的长牙豪彘。',done:'一冲一排，真痛快！这面旧战旗披在身上，归你了。',wait:'点「化身巨犀」变了身再撞，不变身打倒的不算。',
        jobs:[
         {id:'zhushui7',k:'kill',trip:'rhino',mood:'row',mobs:['cihao'],n:20,t:'撞翻刺鬃豪彘',at:['g02',694,-421],lv:32,hp:.45,hurt:.8,x:52,
-         packs:at('g02',[497,-448],[554,-448],[610,-448],[666,-448],[722,-448],[778,-448],[834,-448],[890,-448],[520,-421],[576,-421],[632,-421],[688,-421],[744,-421],[800,-421],[856,-421],[912,-421],[497,-394],[554,-394],[610,-394],[666,-394],[722,-394],[778,-394],[834,-394],[890,-394])}],
+         packs:at('g02',[497,-448],[554,-448],[610,-448],[666,-448],[722,-448],[778,-448],[834,-448],[890,-448],[520,-421],[576,-421],[632,-421],[688,-421],[744,-421],[800,-421],[856,-421],[912,-421],[497,-394],[554,-394],[610,-394],[666,-394],[722,-394],[778,-394],[834,-394],[890,-394])},
+        {id:'zhushuiTusk',route:1,k:'boss',trip:'rhino',mob:'cihao',name:'长牙豪彘',t:'撞倒巨骨坡长牙豪彘',at:['g08',428,197],lv:32,hp:1.4,hurt:.8,x:6}],
        gift:{gold:200,gear:'rare6_e_shukui',pot:3}}]},
     {id:'yinma',name:'饮马滩',zone:'zhuolu',lv:[32.5,34.5],npc:{name:'阿骆',title:'马倌',cls:'hunter',race:'human',at:['g05',560,190]},bg:'camp',
      next:'滩上稳了。顺着东边大路一直往北，到猿栖涧找青藤。',
      waves:[
-      {say:'商队在河滩上掉了盐袋，赤鬣孟槐守着南边草地。先打退它们，再把盐袋捡回来。',done:'盐一袋没少。这条护腿给你。',
+      {say:'商队在河滩掉了盐袋。赶走南边的孟槐，捡回盐袋，再去西北风蚀林清掉砸车的举父。',done:'盐一袋没少。这条护腿给你。',
        jobs:[
         {id:'yinma1',k:'kill',mobs:['chimeng'],n:14,t:'猎杀赤鬣孟槐',at:['g05',330,800],lv:32,x:14,
          packs:at('g05',[336,802],[192,790],[400,718],[272,886],[432,874],[224,694],[128,874],[576,802],[368,958])},
         {id:'yinma2',k:'pick',icon:'sack',thing:'盐袋',n:5,t:'捡回盐袋',at:['g05',420,270],lv:32,x:9,
-         spots:at('g05',[420,272],[324,248],[516,296],[420,200],[276,308],[482,374],[324,176],[612,272])}],
+         spots:at('g05',[420,272],[324,248],[516,296],[420,200],[276,308],[482,374],[324,176],[612,272])},
+        {id:'yinmaCaravan',route:1,k:'kill',mobs:['toujufu'],n:5,t:'击退风蚀林举父',at:['g07',428,197],lv:32,x:5,
+         packs:at('g07',[290,154],[338,280],[458,298],[482,106],[538,274],[554,136],[290,232])}],
        gift:{gold:90,gear:'legs'}},
       {say:'东边草坡的号角诸犍、北边沙地的浪头鮯鮯，都来抢水。打完再去白瀑湾看看水源。',done:'水源没断，马都喝上了。这条项链拿着。',
        jobs:[
@@ -122083,11 +122564,13 @@ KhPosts.define('zhuolu',(()=>{
          packs:at('g05',[322,-196],[434,-136],[258,-112],[450,-244],[322,-292],[370,-52],[114,-124],[82,-220],[578,-148])},
         {id:'yinma5',k:'look',t:'去白瀑湾看水源',at:['g06',432,208],lv:33,x:5}],
        gift:{gold:90,gear:'neck'}},
-      {say:'东南草地里鸣镝鸣蛇成窝，领头的洪彘一脚就能踩塌水槽。都打掉。',done:'洪彘倒了，滩上清净了。这顶盔结实，戴上。',
+      {say:'东南草地里的鸣蛇和洪彘在砸水槽。收拾完，往西去长角原，赶走冲散马群的并封。',done:'洪彘倒了，滩上清净了。这顶盔结实，戴上。',
        jobs:[
         {id:'yinma6',k:'kill',mobs:['mingdi'],n:14,t:'猎杀鸣镝鸣蛇',at:['g05',1050,760],lv:34,x:14,
          packs:at('g05',[1050,762],[1194,774],[1034,666],[1050,858],[874,666],[1258,690],[1226,870],[778,762],[938,918])},
-        {id:'yinma7',k:'boss',mob:'e_heyu',name:'洪彘',t:'击败洪彘',at:['g05',768,964],lv:34,x:22}],
+        {id:'yinma7',k:'boss',mob:'e_heyu',name:'洪彘',t:'击败洪彘',at:['g05',768,964],lv:34,x:22},
+        {id:'yinmaHerd',route:1,k:'kill',mobs:['chebing'],n:5,t:'赶走长角原并封',at:['g04',435,205],lv:33,x:5,
+         packs:at('g04',[290,154],[338,280],[458,298],[538,274],[362,112],[290,232],[410,250])}],
        gift:{gold:110,gear:'head',pot:2}},
       {say:'猲狙见人就跑，两条腿追不上。点「化身猛虎」扑它们十二只，再扑倒领头的诸犍王。',done:'跑得再快也没你扑得快！这件宝贝里有雷声，你带着。',wait:'点「化身猛虎」变了身再扑，不变身打倒的不算。',
        jobs:[
@@ -122098,12 +122581,13 @@ KhPosts.define('zhuolu',(()=>{
     {id:'yuanqi',name:'猿栖涧',zone:'zhuolu',lv:[34.5,36.5],npc:{name:'青藤',title:'采药人',cls:'priest',race:'elf',at:['g14',392,214]},bg:'camp',
      next:'涧里太平了。顺着大路往西走，到归牧谷找老柯。',
      waves:[
-      {say:'投石举父占了南边林子，披甲狌狌占了西边路口，采药的都不敢出门。各打十五只。',done:'路能走了。换双新鞋，前面石头多。',
+      {say:'南边举父和西边狌狌各打十五只。沿西路走到万蹄渡，打掉拦住药商的独角诸犍。',done:'路能走了。换双新鞋，前面石头多。',
        jobs:[
         {id:'yuanqi1',k:'kill',mobs:['toujufu'],n:15,t:'猎杀投石举父',at:['g14',420,640],lv:34,x:14,
          packs:at('g14',[330,644],[522,692],[394,740],[330,548],[586,608],[250,728],[170,644],[522,788],[666,524])},
         {id:'yuanqi2',k:'kill',mobs:['jiaxing'],n:15,t:'猎杀披甲狌狌',at:['g14',-330,250],lv:35,x:14,
-         packs:at('g14',[-358,248],[-326,344],[-326,152],[-134,320],[-534,332],[-150,128],[-38,248],[-390,428],[-262,68])}],
+         packs:at('g14',[-358,248],[-326,344],[-326,152],[-134,320],[-534,332],[-150,128],[-38,248],[-390,428],[-262,68])},
+        {id:'yuanqiFord',route:1,k:'boss',mob:'haozhu',name:'独角诸犍',t:'击败万蹄渡独角诸犍',at:['g15',428,197],lv:35,hp:.9,x:6}],
        gift:{gold:100,gear:'feet'}},
       {say:'西边红石滩闹旱魃肥遗。打完去南边鸣石峡看一眼，回来再帮我采几株石斛。',done:'石斛够用了。这枚戒指是谢礼。',
        jobs:[
@@ -122128,19 +122612,22 @@ KhPosts.define('zhuolu',(()=>{
     {id:'guimu',name:'归牧谷',zone:'zhuolu',lv:[36.5,38.5],npc:{name:'老柯',title:'牧长',cls:'warrior',race:'dwarf',at:['g18',175,212]},bg:'camp',
      next:'谷里没事了。顺着大路往西走到断戟门，石磬在门口等人组队。',
      waves:[
-      {say:'战车并封在南边草地上乱冲，刺鬃豪彘和狡堵着东边的路。各打十五只，羊群才能回谷。',done:'羊都回来了。这件披风挡风，你披着。',
+      {say:'赶走南边的并封和东边的豪彘、狡，再到独木丘打退拦着羊群的戍卒凿齿。',done:'羊都回来了。这件披风挡风，你披着。',
        jobs:[
         {id:'guimu1',k:'kill',mobs:['chebing'],n:15,t:'猎杀战车并封',at:['g18',200,520],lv:37,x:14,
          packs:at('g18',[196,522],[324,486],[116,450],[52,534],[244,414],[-28,462],[452,522],[-92,546])},
         {id:'guimu2',k:'kill',mobs:['cihao','jiajiao'],n:15,t:'猎杀豪彘、狡',at:['g18',1190,250],lv:37,x:14,
-         packs:at('g18',[1194,252],[1050,264],[1258,168],[1338,264],[1194,348],[1114,132],[1338,360],[986,180],[1402,180])}],
+         packs:at('g18',[1194,252],[1050,264],[1258,168],[1338,264],[1194,348],[1114,132],[1338,360],[986,180],[1402,180])},
+        {id:'guimuTree',route:1,k:'kill',mobs:['shuzao'],n:5,t:'击退独木丘戍卒',at:['g11',428,197],lv:37,x:5,
+         packs:at('g11',[482,106],[370,286],[570,202],[394,130],[522,154],[498,244],[442,178])}],
        gift:{gold:120,gear:'back'}},
-      {say:'西边伏雷原上，吐雷珠蟞到处放电。打掉它们，再敲五块雷石回来，我给你打副护腕。',done:'护腕打好了，正合你的手。',
+      {say:'去伏雷原收拾吐雷珠蟞，敲五块雷石。再往西南去虎踞岩，打倒劫道的断尾虎。',done:'护腕打好了，正合你的手。',
        jobs:[
         {id:'guimu3',k:'kill',mobs:['leibie'],n:15,t:'猎杀吐雷珠蟞',at:['g17',1060,150],lv:37,x:14,
          packs:at('g17',[1066,148],[941,160],[1210,160],[1066,244],[1130,64],[922,256],[1242,256],[1322,100],[874,16])},
         {id:'guimu4',k:'pick',icon:'ore',thing:'雷石',n:5,t:'敲下雷石',at:['g17',430,470],lv:37,x:9,
-         spots:at('g17',[364,464],[524,464],[364,536],[522,404],[524,536],[268,488],[620,488],[604,416])}],
+         spots:at('g17',[364,464],[524,464],[364,536],[522,404],[524,536],[268,488],[620,488],[604,416])},
+        {id:'guimuTiger',route:1,k:'boss',mob:'e_mafu',name:'断尾虎',t:'击败虎踞岩断尾虎',at:['g09',449,197],lv:37,hp:.85,hurt:.9,x:6}],
        gift:{gold:120,gear:'wrist'}},
       {say:'伏雷原深处有戍卒凿齿，头领戍魁守着断旗。最凶的雷兕在南边。三样都得打下来。',done:'连雷兕都倒了！这把兵器归你，草原上数你最能打。',
        jobs:[
@@ -130136,6 +130623,8 @@ const QPosts=(()=>{
  };
  // 只列岸上的活。水下的没有岸上位置，另外算。
  const all=posts.flatMap((post,i)=>post.waves.flatMap(w=>w.jobs.filter(j=>!j.trip).map(job=>({job,post,i}))));
+ // 排布使用名册索引作随机种子。补充路线排在最后，不改变老怪窝与采集物的落点。
+ all.sort((a,b)=>(a.job.route||0)-(b.job.route||0));
  const lead0=p=>(p.npc.title?p.npc.title+' ':'')+p.npc.name;
  const wild=all.filter(a=>a.job.k==='boss'&&MOB[a.job.mob].elite);
 
@@ -133383,6 +133872,15 @@ const QLand=(()=>{
           if(!room(x,y,X,Y,true))continue;
           prev[n]=-1;g[n]=Math.hypot(x-X,y-Y);f[n]=g[n]+1.06*Math.hypot(tx-X,ty-Y);insert(n);
         }
+    // 雪山狭缝允许直走，但起步时未必留得出接入网格所需的余量。
+    // 仅在没有起点时沿可走直线退到最近落脚点，再接原路网。
+    if(!count&&!painted&&!landing(x,y)){
+      const p=snap(x,y,sub);
+      if(landing(p.x,p.y)&&clear(x,y,p.x,p.y,sub)){
+        const road=path(p.x,p.y,tx,ty,sub);
+        if(road.length||p.x===tx&&p.y===ty)return [p,...road];
+      }
+    }
     while(count>0){
       const n=take(),X=wx(n),Y=wy(n),col=n%cols;
       closed[n]=tag;

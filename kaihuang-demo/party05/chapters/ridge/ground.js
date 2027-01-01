@@ -296,6 +296,15 @@ const QLand=(()=>{
           if(!room(x,y,X,Y,true))continue;
           prev[n]=-1;g[n]=Math.hypot(x-X,y-Y);f[n]=g[n]+1.06*Math.hypot(tx-X,ty-Y);insert(n);
         }
+    // 雪山狭缝允许直走，但起步时未必留得出接入网格所需的余量。
+    // 仅在没有起点时沿可走直线退到最近落脚点，再接原路网。
+    if(!count&&!painted&&!landing(x,y)){
+      const p=snap(x,y,sub);
+      if(landing(p.x,p.y)&&clear(x,y,p.x,p.y,sub)){
+        const road=path(p.x,p.y,tx,ty,sub);
+        if(road.length||p.x===tx&&p.y===ty)return [p,...road];
+      }
+    }
     while(count>0){
       const n=take(),X=wx(n),Y=wy(n),col=n%cols;
       closed[n]=tag;

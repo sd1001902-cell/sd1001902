@@ -134,7 +134,8 @@ function ntCourtReady(g,e,own){
   if(e.combat)return true;
   if(e.courtReserve&&!own&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
   if(!g.courtMarch||!e.courtKey)return true;
-  if(g.rideQuest?.phase==='crypt'&&e.pk.life==='crypt')return false;
+  // 追击到落尘期间守卫虽不在场，行军仍会遍历 groups，不能隔层拉怪。
+  if(g.rideQuest&&e.pk.life==='crypt')return false;
   // 标准行军可以合拉常规小队，精英和随从保持独立。激进路线自行承担邻组加入的风险。
   if(g.courtPace!=='bold'&&!own&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
       (g.courtPace==='careful'||e.pk.courtKind==='elite'||v.pk.courtKind==='elite')))return false;

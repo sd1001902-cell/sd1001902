@@ -1246,7 +1246,7 @@ function bakeVignette() { VIG = mkCv(256, 128); const g = VIG.getContext('2d'), 
 
 // 全图共用原有本机视角偏好。沿用旧键，角色数据和云档不变。
 const KH_SAMPLE_CHOICES={standard:'标准',close:'沉浸',wide:'战术'};
-const KH_RAID_ZOOM={standard:.85,close:.95,wide:.68};
+const KH_RAID_ZOOM={standard:.68,close:.85,wide:.60};
 let khSamplePref=null,khSampleLoaded=false;
 function khSampleChoice(g){
   if(!khSampleLoaded){

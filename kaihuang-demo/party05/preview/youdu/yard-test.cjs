@@ -9,7 +9,7 @@ const {values:args}=require('node:util').parseArgs({options:{
 }});
 const [width,height]=args.size.split('x').map(Number);
 assert.ok(Number.isInteger(width)&&Number.isInteger(height)&&width>height&&height>=320,'请使用横屏尺寸');
-const zoom={standard:.85,close:.95,wide:.68}[args.view];
+const zoom={standard:.68,close:.85,wide:.60}[args.view];
 assert.ok(zoom,'请使用 standard、wide 或 close');
 const dir=path.resolve(args.shots||path.join(__dirname,'dist/yard'));
 const source=fs.readFileSync(path.join(__dirname,'dist/youdu.html'),'utf8');

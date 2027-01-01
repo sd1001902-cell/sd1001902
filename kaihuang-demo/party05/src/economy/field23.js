@@ -59,7 +59,7 @@ khEco.add('field23',(()=>{
       spot('fog','mine',2,694,294,14,7);
       spot('gate','fish',2,205,168,-4,-61);
       // 蛇首压住旧矿像，下颌正逢玄蛇巡逻。矿露在西北碎石带，保留原站位。
-      spot('snake','mine',2,573,148,-46,-42);
+      spot('snake','mine',2,573,148,-38,-44);
       spot('snake','herb',2,296,340,-10,10);
       spot('pass','mine',2,691,166,20,-13);
       spot('east','wood',1,231,144,-19,-10);
@@ -71,7 +71,7 @@ khEco.add('field23',(()=>{
       spot('star','mine',1,-280,698,-51,-19);
       spot('pass','herb',2,846,558,15,-10);
       spot('east','herb',2,-284,479,-15,-10);
-      spot('bamboo','mine',2,401,-170,15,-10);
+      spot('bamboo','mine',2,401,-170,60,-24);
 
       habitat('bridge',['shoal',514,58],['lotus',190,349,.83],['fly',655,73]);
       habitat('seal',['chips',253,123],['lotus',803,285],['shoal',786,65]);
@@ -124,7 +124,7 @@ khEco.add('field23',(()=>{
       spot('s13','herb',1,253,224,-27,-47);
       spot('s14','wood',3,281,226,-17,-10);
       spot('s14','herb',3,454,332,14,11);
-      spot('s15','mine',3,675,300,16,9);
+      spot('s15','mine',3,675,300,35.5,63.75);
       spot('s16','herb',3,665,292,17,10);
       spot('s18','wood',3,218,304,-16,-8);
 
@@ -168,7 +168,7 @@ khEco.add('field23',(()=>{
       spot('street','herb',3,-1584,1119,15,9);
       habitat('street',['finch',-1830,1111],['chips',-1963,1017],['winter',-1972,1193,.78]);
     }else if(key==='forge'){
-      spot('forge','mine',3,-540,1018,-18,-9);
+      spot('forge','mine',3,-540,1018,59,-7);
       habitat('forge',['ember',-428,941],['chips',-286,986],['rime',-70,1177]);
     }else if(key==='wharf'){
       spot('wharf','herb',3,1074,1018,6,-13);

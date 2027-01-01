@@ -1,23 +1,24 @@
 'use strict';
 // node tests/rider-pursuit-test.cjs index.html。只在内存中走发布包的真实路线。
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const fs=require('node:fs'),assert=require('node:assert/strict');
 const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(raw);
-function test(){
-for(const which of ['normal','retry','delay','bankN','bankS','off','rollback','honor','honorLag','honorHit']){
+function test(which){
 const release=which.startsWith('honor'),pts=[],checks=[];
 let locks=0,settled=false;
 let maxStep=0,banks=0,crossed=false,locked=false,maxLag=0,retried=false,brk=0;
 
 // 首次吃锁魂的反例用能开金钟的牧师，靠实际技能撑过紧随其后的亡军战鼓。
 const c=which==='honorHit'?'priest':'hunter';
-const ch=newChar('star','zhong',c,'听弦');ch.lv=40;ch.qd.q11=1;ch.eq=khGuildStarter({c},40);khTalTop(ch,c==='priest'?1:2);khMountGrant(ch,'jukun');khMountChoose(ch,'jukun');
+const ch=newChar('star','zhong',c,'听弦');ch.lv=40;ch.qd.q11=1;ch.eq=release?outfit('T3',c,c==='priest'?1:2).eq:khGuildStarter({c},40);khTalTop(ch,c==='priest'?1:2);khMountGrant(ch,'jukun');khMountChoose(ch,'jukun');
 const opts={heroic:false,done:raidBosses('night').slice(0,2)};
 // 原有路线用预览血量回归。荣誉用例走默认正式入口，不手动打开骑士追击。
 if(!release)opts.crown=false;
+else {riderRoster(ch,'T3',false);opts.from=0;reseed(8001)}
 // 十个场景要同一个种子全过，很挑种子：近战距离 52 改 76 前后各跑 12 个，原版过 4 个，新版过 2 个，单王胜率没降。517 换成 8333。
 // 打怪必须下马以后进场节奏变了一点，前后各跑 14 个，原版过 5 个，新版过 6 个。8333 换成 8001。
 const g=newDungeon(charStats(ch),'night',8001,opts);
+if(release)riderTeam(g);
 g.bar=ch.bar;g.khBasic=true;
 khMountSync(g,ch);
 for(let i=0;i<Math.round(2.15/TICK);i++){tickG(g);g.ev.length=0}
@@ -46,7 +47,7 @@ if(release){
 }
 assert.equal(raidPullTarget(g),b);
 g.input.pull=1;
-for(let i=0;i<3300;i++){
+for(let i=0;i<(release?7200:3300);i++){
   const q=g.rideQuest;
   const phase=q?.phase;
   const danger=q?.danger;
@@ -69,12 +70,14 @@ for(let i=0;i<3300;i++){
     if(phase==='run'&&which.startsWith('bank')&&p.x>=3780&&banks<45){g.input.my=which==='bankN'?-1:1;banks++}
     // 第二次锁魂反向操作，验证只有首次命中结果计入荣誉。
     const dodge=!release||(locks===0)!==(which==='honorHit');
-    if(which==='honorHit'&&!locks&&danger&&!p.cds.p_bell){
+    if(which==='honorHit'&&!locks&&danger&&!(p.cds.p_bell>0)){
       if(p.ftarget!==p.id)g.input.ftarget=p.id;
       g.input.press.unshift(p.sk.indexOf('p_bell'));
     }
     if(danger&&dodge&&dist(danger,p)<=135)g.input.my=-1;
-    if(phase==='yard'&&NT_TERROR.danger(g.night,p.x,p.y,p.id,p.r+6))g.input.my=1;
+    if(release&&phase==='yard'){
+      botAI(g,p,TICK);g.input.mx=p.mx;g.input.my=p.my;
+    }else if(phase==='yard'&&NT_TERROR.danger(g.night,p.x,p.y,p.id,p.r+6))g.input.my=1;
   }
   tickG(g);
   if(which==='off'){
@@ -186,6 +189,5 @@ console.log(which,pts.join(' '),'maxStep',maxStep.toFixed(2),'maxLag',maxLag.toF
 if(release)assert(settled,'未验证无头马结算 '+which);
 else if(which!=='off'&&which!=='rollback')assert.equal(g.rideQuest?.phase,'crypt');
 }
-}
-const env={console,assert,window:{addEventListener(){}},setInterval(){},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
-vm.runInNewContext(raw.replace('/* party05-end */',()=> '('+test+')()'),env,{timeout:90000});
+const run=require('./rider-phase-test.cjs');
+for(const which of ['normal','retry','delay','bankN','bankS','off','rollback','honor','honorLag','honorHit'])run(raw,test,which);

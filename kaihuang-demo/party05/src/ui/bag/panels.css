@@ -15,6 +15,9 @@
 #s-menu .kbGrid .khFItem u{color:#a4ff9b;font-size:15px;font-weight:900;border-radius:0 0 0 4px;background:#10311dba}
 #s-menu .kbGrid .khFItem em{background:#0d0c0ad9;color:#fff2cd;font-size:11px;padding:0 3px}
 #s-menu .kbGrid .khFItem span{color:#ffe6ad;background:#853b1f;border-radius:2px}
+#s-menu .kbGrid .khFItem .kbBind{z-index:1;line-height:14px;top:0;background:#251f19e8;color:#eadabb}
+#s-menu .kbGrid .khFItem .kbBind[data-bind=拍]{background:#11453ef5;color:#afffe7}
+#s-menu .kbGrid .khFItem :is([data-bind=藏],[data-bind=待]){background:#853b1f;color:#ffe6ad}
 #s-menu .kbBody .khFEmptyBag{padding:0 0 6px}
 .kaJourney{position:relative;isolation:isolate;height:40%;min-height:78px;max-height:112px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding-left:18px;border-bottom:1px solid #ad8d56}
 .kaJourney svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}

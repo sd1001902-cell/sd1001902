@@ -174,7 +174,23 @@ function khLandAction(g){
     return true;
   }};
 }
+// 猎宠走完当前步再收回桥内。只校正天倾墟的契兽，不移动主人，不改碰撞、索敌和技能。
+function khCragPetFoot(m,u){
+  const p=u.pet,r=12;
+  if(!cragCell(m,p.x,p.y,r)){
+    cragProject(m,p,r);
+    if(!cragCell(m,p.x,p.y,r)){p.x=u.x;p.y=u.y}
+  }
+  // 沿栏杆的小步继续插值。召回、旧点在崖外或转角连线穿空时，不从虚空滑回。
+  if((p.x-p.px)**2+(p.y-p.py)**2>400||!cragCell(m,p.px,p.py,r)||
+      !cragCell(m,(p.px+p.x)/2,(p.py+p.y)/2,r)){
+    p.px=p.x;p.py=p.y
+  }
+}
 function khLandTick(g){
+  if(g.dgId==='tianqing'&&g.map.cragWays){
+    for(const u of g.party)if(u.alive&&u.pet)khCragPetFoot(g.map,u)
+  }
   khLandDistrict(g);
   const {flags,groups,calls}=g.khLand;
   let cleared=false;

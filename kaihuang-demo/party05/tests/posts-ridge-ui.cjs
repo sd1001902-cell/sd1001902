@@ -103,7 +103,7 @@ run(async()=>{
       const n=P.at(list[i].npc.at);
       for(const j of list[i].waves[w].jobs)if(j.k==='kill'&&j.trip!=='cloud')for(const o of P.brood(j))assert(gap(o.home,n)>300,list[i].id+' 的人离怪窝太近 '+j.id);
       const boss=list[i].waves[w].jobs.find(j=>j.k==='boss'&&j.trip!=='cloud');if(!boss)continue;
-      CH.lv=list[i].lv[0]|0;syncHero();CH.posts[zone]={i,w,on:1,n:Object.fromEntries(list[i].waves[w].jobs.filter(j=>j!==boss).map(j=>[j.id,j.n||1]))};
+      CH.lv=list[i].lv[0]|0;syncHero();CH.posts[zone]={i,w,on:1,route:1,n:Object.fromEntries(list[i].waves[w].jobs.filter(j=>j!==boss).map(j=>[j.id,j.n||1]))};
       P.host().after();khSetMode(2);const at=P.at(boss.at);stand(Ridge.QGeo.snap(at.x+20,at.y));tick(20);assert(G.units.some(e=>e.postJob===boss.id));
       dealDmg(G,G.units.find(e=>e.postJob===boss.id),G.player,1e9,{raw:1});tick(1);assert(!G.player.alive);
       for(let t=0;t<200&&!G.player.alive;t++)tick();
@@ -117,7 +117,7 @@ run(async()=>{
     }
     // 替玩家锁的那只，任务换了就松开；玩家亲手点的先打完
     { const i=list.findIndex(p=>p.waves.some(w=>w.jobs.some(j=>j.k==='boss')&&w.jobs.length>1)),w=list[i].waves.findIndex(w=>w.jobs.some(j=>j.k==='boss')),b=list[i].waves[w].jobs.find(j=>j.k==='boss'),o=list[i].waves[w].jobs.find(j=>j!==b);
-      CH.lv=list[i].lv[1]|0;CH.xp=0;syncHero();CH.posts[zone]={i,w,on:1,n:{},at:b.id};khSetMode(2);const at=P.at(b.at);stand(Ridge.QGeo.snap(at.x+300,at.y));
+      CH.lv=list[i].lv[1]|0;CH.xp=0;syncHero();CH.posts[zone]={i,w,on:1,route:1,n:{},at:b.id};khSetMode(2);const at=P.at(b.at);stand(Ridge.QGeo.snap(at.x+300,at.y));
       P.go();for(let t=0;t<200&&!G.player.pick;t++){G.player.hp=G.player.hpMax;tick()}
       assert.equal(G.byId[G.player.pick]?.postJob,b.id,'没锁上精英');
       assert.equal(P.hunt().length,0,'找精英的时候还在招惹旁边的怪');

@@ -49,6 +49,7 @@ function khSpireTerrain(c,g,b,pr,reg,mini,dot){
     for(const z of M.zones){
       if(z.reg!==r.id||X(z.x+z.w/2)<b.x||X(z.x-z.w/2)>b.x+b.w)continue;
       const left=X(z.x-z.w/2),top=Y(r.y0),locked=ntAtlasLock(g,z);
+      if(mini)pr.ground?.(z,left,top,locked);
       const img=!mini&&khVistaPic(g,Math.ceil(z.id/4));
       if(img){
         const [u,v,w,h]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(h*KH_SPIRE_TOP[z.id-1]);

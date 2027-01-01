@@ -85,8 +85,8 @@ function khHeroCopies(ch,id){
   for(const [i,p] of gear.bag.entries())if(p.id===id)rows.push({p,i});
   return rows;
 }
-function khWorkPieceText(p){
-  return (p.bound?'已绑定':'未绑定')+(khGearDual(ITEM[p.id])?' · 绿字 '+p.roll.join('% / ')+'%':'')+(p.dur?'':' · 已损坏');
+function khWorkPieceText(p,ch=CH){
+  return khGearBindFor(ch,p)+(khGearDual(ITEM[p.id])?' · 绿字 '+p.roll.join('% / ')+'%':'')+(p.dur?'':' · 已损坏');
 }
 // 不能升的原因，能升返回空
 function khHeroUpWhy(ch,id,uid){

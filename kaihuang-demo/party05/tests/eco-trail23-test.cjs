@@ -103,12 +103,13 @@ async function route(mode,patrol){
    }
    const before=ch.khEco.mats[k]||0,xp=ch.khEco.gather.xp?.[n.skill]||0;
    if(patrol&&sweep){
+     frame();
      // 角色留在现场让巡逻实际运行，每 6 个逻辑帧按正式触点半径复查。
      for(let j=0;j<900;j++){
        tick();if(j%6)continue;
        samples++;
        const e=G.units.find(u=>u.team===1&&u.alive&&!u.reset&&!u.def.sunk&&
-         Math.hypot((n.x+n.dx-u.x)*.85,(n.y+n.dy-u.y)*.527+uz(u)*.85)<52);
+         Math.hypot(n.x+n.dx-u.x,(n.y+n.dy-u.y)*KY+uz(u))*VIEW.z<52);
        if(e)overlap++
      }
    }
@@ -270,6 +271,11 @@ async function apprentice(mode){
  localStorage.setItem('kh_party05_tut_field','1');
  const ch=newChar('seal','human','hunter','初行');
  ch.lv=snow?20:10;eachSkillBar(ch,lvLearn);
+ // 断船岸边的钓点和矿点有据点耳鼠。保留新建角色装备，临时角色出发前按原价备两瓶药。
+ if(snow){
+   ch.gold=2*POT_PRICE;
+   assert.equal(buyPot(ch,2),2);assert.equal(ch.gold,0)
+ }
  assert(addChar(ch));enterCity();
  const gather=khEco.get('gather'),skills=work?['wood','mine']:['fish','herb'];
  const job=work?(snow?'joinery':'forge'):(snow?'alchemy':'cook');
@@ -297,7 +303,7 @@ async function apprentice(mode){
    const items=$('#s-region').querySelector('.ra-sites').querySelectorAll('[data-site]');
    items.find(t=>t.dataset.site===n.id).onclick();
    for(let i=0;i<2400&&d.trip;i++)advance(1);
-   assert(dDist(n,d.p)<=29,'到达导师 '+key);renderHere();
+   assert(dDist({x:n.x+n.dx,y:n.y+n.dy},d.p)<1,'到达导师 '+key);assert.equal(HUD.ctxOn?.s,n.name);renderHere();
    const [x,y]=W2S(n.x*d.K,(n.y-12)*d.KY);
    PineField.tap(G,{x,y},true);assert.equal(SCREEN,'pop');
    button('学习'+n.name.slice(0,2));button('告辞')
@@ -319,6 +325,19 @@ async function apprentice(mode){
  }
  const snowFish=[];
  function collect(skill){
+   // 遇敌先原地清怪，使用不带位移的前两个技能，再等施法收尾。仍从同一站位点原采集键。
+   if(snow&&Ridge.QL.locked()){
+     for(let i=0;i<1800&&Ridge.QL.locked();i++){
+       if(i%6===0){
+         const e=G.units.find(u=>u.team===1&&u.alive&&u.combat&&!u.reset);
+         if(e)G.input.target=e.id;
+         G.input.press.push(i/6%2)
+       }
+       if(G.player.hp<G.player.hpMax*.6)G.input.pot=1;
+       advance(1)
+     }
+     assert(!Ridge.QL.locked(),'采集前未脱战 '+skill);advance(45)
+   }
    renderHere();
    const before=gather.progress(ch,skill);assert(before.learned);
    assert.equal(before.tier,1);

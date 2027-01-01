@@ -141,7 +141,8 @@ function probe(){
       assert(by>10&&by<LH&&bx>SAFE.l&&bx<LW-SAFE.r,job+' boss '+b.mob+' '+by);
       if(gap===80){taps(b);guide(null)}
     }
-    run(b.x,b.y+700,42);guide('目标');
+    // 同样远的首领在平板战术档仍可能清楚可见。维持固定屏幕间距，验证离屏后的指路。
+    run(b.x,b.y+700*Math.max(1,.68/zoom),42);guide('目标');
     const x=p.x,y=p.y;
     g.pads=[{x:x+1150,y:y+20,r:42,on:12,by:p.id}];
     run(x,y,65,false);assert(VIEW.z<zoom,job);
@@ -154,7 +155,7 @@ function probe(){
   for(const [w,h,l,r,b] of [[852,393,38,38,18],[667,375,0,0,0],[1024,768,0,0,10]]){
     CSSW=w;CSSH=h;const scale=Math.min(w/640,h/400);
     LW=w/scale;LH=h/scale;Object.assign(SAFE,{l,r,b});
-    for(const [key,z] of Object.entries({standard:.85,close:.95,wide:.68})){
+    for(const [key,z] of Object.entries({standard:.68,close:.85,wide:.60})){
       khSampleSet(key);zoom=z;
       assert.equal(localStorage.getItem('kh05.raidView'),key);
       const menu=khSampleSelect();

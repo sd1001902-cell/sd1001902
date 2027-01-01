@@ -38,7 +38,7 @@ const khCityArt = (() => {
       const maxK=Math.min((W-(SAFE.l+SAFE.r)/z-72)/(1640-267),(H-180-edge)/400);
       const choice=khSampleChoice();
       k=Math.min(k,maxK/1.05);
-      k=Math.min(maxK,k*(choice==='close'?.95/.85:choice==='wide'?.68/.85:1));
+      k=Math.min(maxK,k*KH_RAID_ZOOM[choice]/.85);
       const x=clamp((W-aw*k)/2,SAFE.l/z+36-267*k,W-SAFE.r/z-36-1640*k);
       return {x,y:Math.min((H-ah*k)*.4,H-89-edge-694*k),k};
     }

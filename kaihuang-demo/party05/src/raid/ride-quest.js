@@ -161,7 +161,27 @@ function rqTick(g,b,n,dt){
   if(q.phase==='run')return rqRun(g,b,n,dt);
   if(q.phase==='grave')return rqGrave(g,b,n,dt);
   const wave=n.cast?.wave;
-  if(wave&&g.t>=wave.end)return rqLaunch(g,b,n);
+  if(wave&&g.t>=wave.end){
+    if(!g.crown)return rqLaunch(g,b,n);
+    // 正式王庭等整轮骑阵结算失误，再收掉本次读条。不要接入旧演武场撞柱。
+    if(n.tr?.list.includes(wave.terror))return;
+    ntDrop(g);q.swept=true;
+  }
+  if(q.warn){
+    if(g.t>=q.warn-1e-6)rqLaunch(g,b,n);
+    return;
+  }
+  // 庭院打到王庭第二阶段，收完已出的骑阵、换坦、斩魂，再给全队两秒跟骑预告。
+  if(q.swept&&b.hp<=b.hpMax*.65&&!n.cast){
+    const s=n.court;
+    if(s.trial||s.crush||b.bc||g.khDuty?.wave||g.khDuty?.bolt||n.tr?.list.length)return;
+    q.warn=g.t+2;n.next=q.warn;
+    s.next=Math.max(s.next,q.warn);
+    if(s.clock)s.clock.cool=Math.max(s.clock.cool,q.warn);
+    for(const a of b.abil)a.t=Math.max(a.t,2.1);
+    n.title='即将破门';ntSay(g,'骑士即将破门 · 松开摇杆跟骑',q.warn);
+    return;
+  }
   NT_CHAPEL.tick(g,b,n,dt);
 }
 const RQ_BREAK_TIME=2.4,RQ_DROP_TIME=1.20;
@@ -171,6 +191,10 @@ const RQ_LANDINGS=[[-155,-123],[-211,61],[-128,136],[-32,179],[85,148],
   [185,92],[219,-28],[135,-134],[45,-14],[-63,15]];
 function rqPlaceParty(g){
   const n=g.party.length,full=(1<<RQ_LANDINGS.length)-1;
+  // 守军只看领队脚点。警戒线内留给同伴，没有安全点时沿用原配位。
+  const guards=g.courtMarch&&Array.isArray(g.rideQuest?.reserved)?g.rideQuest.reserved:[];
+  const safe=RQ_LANDINGS.map(([x,y])=>!guards.some(e=>e?.alive&&len2(e.x-4720-x,e.y-1000-y)<e.aggro));
+  const protect=safe.some(Boolean);
   const pick=[],cost=[];
   function assign(i,mask){
     if(i===n)return 0;
@@ -178,6 +202,7 @@ function rqPlaceParty(g){
     const u=g.party[i];
     let best=Infinity;
     for(let j=0;j<RQ_LANDINGS.length;j++)if(mask&(1<<j)){
+      if(u===g.player&&protect&&!safe[j])continue;
       const [x,y]=RQ_LANDINGS[j],dx=u.x-4720-x,dy=(u.y-1000-y)*KY;
       const d=dx*dx+dy*dy+assign(i+1,mask^(1<<j));
       if(d<best){best=d;pick[mask]=j}
@@ -209,7 +234,13 @@ function rqStep(g,u,x,y){
 function rqAfterTick(g){
   const q=g.rideQuest,b=g.byId[q.b];
   if(q.phase==='crypt'){
-    if(g.player.x<4140||g.player.x>5600||g.player.y<0)rqReset(g);
+    // 落尘散尽即交还安息堂，站在祭坛等队友也能看见原守军。
+    const out=g.player.x<4140||g.player.x>5600||g.player.y<0;
+    if(out||g.t-q.at>=2-1e-6){
+      rqReset(g);
+      if(!out&&g.courtMarch&&g.player.alive&&q.reserved.some(e=>e.alive&&e.x>g.player.x))
+        ntLifeNotice(g,'安息堂守卫在东侧 →');
+    }
     return;
   }
   if(b?.alive&&b.reset){rqReset(g);return}

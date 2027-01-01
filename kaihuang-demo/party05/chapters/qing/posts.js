@@ -9,6 +9,8 @@ const QPosts=(()=>{
  };
  // 只列岸上的活。水下的没有岸上位置，另外算。
  const all=posts.flatMap((post,i)=>post.waves.flatMap(w=>w.jobs.filter(j=>!j.trip).map(job=>({job,post,i}))));
+ // 排布使用名册索引作随机种子。补充路线排在最后，不改变老怪窝与采集物的落点。
+ all.sort((a,b)=>(a.job.route||0)-(b.job.route||0));
  const lead0=p=>(p.npc.title?p.npc.title+' ':'')+p.npc.name;
  const wild=all.filter(a=>a.job.k==='boss'&&MOB[a.job.mob].elite);
 

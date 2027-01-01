@@ -98,10 +98,10 @@ function khCragTerrain(c,g,b,pr,reg,mini,dot){
   const poly=(p,fill,edge,z)=>{
     c.beginPath();for(const [x,y] of p)c.lineTo(X(x),Y(y));c.closePath();
     c.fillStyle=fill;c.fill();
-    const art=!mini&&z?.box&&khCragSource(g,z,true);
+    const art=z?.box&&(mini?pr.ground?.(z):khCragSource(g,z,true));
     if(art){
       const [l,t,r,d]=z.box,{img,sx:left,sy:top,sw,sh,cut}=art;
-      c.save();c.clip();c.globalAlpha=ntAtlasLock(g,z)?.27:.63;
+      c.save();c.clip();c.globalAlpha=ntAtlasLock(g,z)?.27:mini?.92:.63;
       c.drawImage(img,left,top+cut,sw,sh-cut,X(z.x+l),Y(z.y+t),(r-l)*sx,(d-t)*sy);c.restore()
     }
     c.lineWidth=pad;c.strokeStyle=edge;c.stroke()

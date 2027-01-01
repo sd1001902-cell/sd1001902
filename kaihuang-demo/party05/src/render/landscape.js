@@ -130,8 +130,8 @@ function khLandProps(g,list,vis){
   }else{
     add('graver',1,368,-196,-1);
     if(f.ferry)add('porter',3,-345,-360);
-    if(!f.volley)add('empty',13,580-t*36%1160,382,-1,1);
-    if(f.sluice)add('graver',11,-439,244);
+    if(!f.volley){add('empty',13,478,296,-1);add('porter',13,401,305,-1)}
+    if(f.sluice)add('graver',11,-348,244);
   }
 }
 // 八处地标随同一份周进度改变外观。守兵在场时不显示可用的金色提示。
@@ -139,6 +139,7 @@ function khLandProp(c,g,s,Z){
   const [x,y]=W2S(s.x,s.y),done=khLandFlags(g)[s.key],t=NOW,
     held=s.guards.some(id=>g.khLand.groups[id]?.some(u=>u.alive)),
     near=dist(g.player,s)<520,available=!held&&!done&&!khLandLock(g,g.map.zones[s.id-1]);
+  if(g.dgId==='tianqing')return khCragStation(c,g,s,Z,done,held,near,available);
   const ink='#211c20',wood='#74432e',edge='#bc8651',brass='#d1a563',iron='#535867';
   const box=(x,y,w,h,fill)=>{
     c.fillStyle=fill;c.fillRect(x,y,w,h);c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(x,y,w,h);

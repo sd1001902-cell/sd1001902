@@ -192,7 +192,7 @@ function revive(){
     for(const mode of j===w.jobs[0]?[2,1,0]:[2]){
       Math.random=MRND=mkRng(31+n);SAVE.chars.length=0;
       const ch=newChar(fac,FAC[fac].races[0],'warrior','复活');ch.lv=[2,4,6,8,9][i];equipBest(ch);eachSkillBar(ch,lvLearn);assert(addChar(ch));CH=ch;KhPosts.state('south',ch);
-      ch.posts.south={i,w:k,on:1,n:Object.fromEntries(w.jobs.filter(q=>q!==j).map(q=>[q.id,q.n||1]))};
+      ch.posts.south={i,w:k,on:1,route:1,n:Object.fromEntries(w.jobs.filter(q=>q!==j).map(q=>[q.id,q.n||1]))};
       South.enter(P.zone);khSetMode(mode);
       const d=G.pine,p=G.player;p.hp=0;kill(G,p,null);
       for(let q=0;!p.alive&&q<20;q++)step(.5);
@@ -286,7 +286,7 @@ function walk(count){
     let talked=0;popup=(t,b,btns)=>{talked++;(btns.find(q=>q.t==='稍后'||q.t==='关闭')||btns[0]).fn()};
     const ch=newChar(fac,FAC[fac].races[0],'warrior','带路');ch.lv=8;assert(addChar(ch));CH=ch;KhPosts.state('south',ch);South.enter(z);khSetMode(1);
     const d=G.pine,M=DT.maps[z],goals=[];
-    KhPosts.chain('south',ch).forEach((P,i)=>{if(P.zone===z)P.waves.forEach((w,k)=>{if(!k)goals.push({i,w:0,on:0,n:{},kind:'npc'});for(const j of w.jobs)if(j.k!=='dungeon'&&!j.trip)goals.push({i,w:k,on:1,n:{},at:j.id,kind:j.k})})});
+    KhPosts.chain('south',ch).forEach((P,i)=>{if(P.zone===z)P.waves.forEach((w,k)=>{if(!k)goals.push({i,w:0,on:0,n:{},kind:'npc'});for(const j of w.jobs)if(j.k!=='dungeon'&&!j.trip)goals.push({i,w:k,on:1,route:1,n:{},at:j.id,kind:j.k})})});
     let far=0,secs=0;
     for(let q=0;q<count;q++){
       let x,y;do{x=rnd()*M.w;y=rnd()*M.h}while(!DT.free(z,x,y));

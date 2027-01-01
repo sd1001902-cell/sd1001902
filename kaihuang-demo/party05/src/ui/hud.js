@@ -367,7 +367,7 @@ function khPilotHudStamp(c,owner,d,x,y,w,h,pic,label,tone,state,paint){
 // 团本右上角的小地图一秒换八次画面，中间贴同一张：几十笔线和点每帧重画，团本发烫有它一份（用户 2027-01-01）。
 function khRaidMini(c,g,t){
   const m=HUD.map,d=khPilotHudScale(c,g);
-  if(!d||g.crownTransfer||g.rideDemo)return drawRaidMap(c,g,m,false,t);
+  if(!d||g.crownTransfer||g.rideDemo&&!g.crown)return drawRaidMap(c,g,m,false,t);
   if(khHasAtlas(g)&&!g.ydRaid)ntAtlasGuide(c,g);
   khPilotHudStamp(c,'raidMini',d,m.x-5,1,m.w+10,m.y+m.h+(g.ntRoute?28:4),g.dgId,'',g.region?.id||0,Math.floor(NOW*8),q=>{
     HUD.miniStill=1;try{drawRaidMap(q,g,m,false,t)}finally{HUD.miniStill=0}

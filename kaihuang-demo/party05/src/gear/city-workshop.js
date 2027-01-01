@@ -107,7 +107,7 @@ function khWorkPanel(kind,back){
       const head='<div class="kwLine"><span>'+khMenuArt.icon(sale?'sell':'raw')+owned+'</span><b data-work-total class="gold">'+summary(selected())+'</b></div>';
       const hint='<div class="kwHint">只列闲置紫装。方案、心愿和待选洗练受保护。自用旧套装、未绑定或损坏的装备需手选。</div>';
       const list=rows.map(x=>'<label class="kwCard"><input type="checkbox" data-scrap="'+x.i+'"'+(chosen.has(x.uid)?' checked':'')+'>'+
-        icon(x.id)+'<span class="kwName"><b>'+itName(x.id)+'</b><small>背包 '+(x.i+1)+' · 装等 '+ITEM[x.id].il+' · '+khWorkPieceText(gear.bag[x.i])+'</small></span>'+
+        icon(x.id)+'<span class="kwName"><b>'+itName(x.id)+'</b><small>背包 '+(x.i+1)+' · 装等 '+ITEM[x.id].il+' · '+khWorkPieceText(gear.bag[x.i],ch)+'</small></span>'+
         '<span class="kwAction">+'+num(amount(x))+unit+'</span></label>').join('');
       const empty='<div class="kwEmpty">'+khMenuArt.icon('gear')+'暂无可'+verb+'的闲置紫装</div>';
       const actions=[];
@@ -155,12 +155,12 @@ function khWorkPanel(kind,back){
     for(const s of KH_WEAVE_PARTS.filter(Boolean)){
       const id='set'+tier+'_'+ch.cls+'_'+s,it=ITEM[id];
       if(!hero){
-        cards.push({id,why:missing||!mayEquip(ch,it),label:SLOT_N[s]+' · 装等 '+it.il,action:hasItem(ch,id)?'已有':'兑换'});
+        cards.push({id,why:missing||!mayEquip(ch,it),label:SLOT_N[s]+' · 装等 '+it.il+' · '+khDropBindLabel(it,'reward'),action:hasItem(ch,id)?'已有':'兑换'});
       }else{
         const copies=khHeroCopies(ch,id),next=ITEM[khHeroItemId(id)];
-        if(!copies.length)cards.push({id,why:khHeroUpWhy(ch,id),label:SLOT_N[s]+' · 装等 '+it.il+' → '+next.il});
+        if(!copies.length)cards.push({id,why:khHeroUpWhy(ch,id),label:SLOT_N[s]+' · 装等 '+it.il+' → '+next.il+' · '+khDropBindLabel(next,'reward')});
         for(const {p,i} of copies){
-          const label=(i===undefined?'已穿戴':'背包 '+(i+1))+' · '+khWorkPieceText(p);
+          const label=(i===undefined?'已穿戴':'背包 '+(i+1))+' · '+khWorkPieceText(p,ch);
           cards.push({id,uid:p.uid,why:khHeroUpWhy(ch,id,p.uid),label,action:'装等 '+it.il+' → '+next.il})
         }
       }

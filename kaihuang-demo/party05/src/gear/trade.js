@@ -1,3 +1,19 @@
+// 绑定方式由这件装备签发时的记录决定。试穿和图鉴的纯模板没有交易状态。
+function khGearBindLabel(p,protectedFlag=false){
+  if(!p?.id||typeof p.bound!=='boolean')return '';
+  if(p.source==='legacy')return '旧装已绑定 · 不可拍卖';
+  // 穿过、脱下仍保留原始装备绑定模板。
+  if(p.bound)return p.template===p.id?'装备绑定 · 已绑定 · 不可拍卖':'拾取绑定 · 不可拍卖';
+  if(p.template!==p.id||!khGearTransferable(ITEM[p.id]))return '不可拍卖';
+  if(p.pending)return '装备绑定 · 洗练待选，暂不可拍卖';
+  if(protectedFlag)return '装备绑定 · 方案保护，暂不可拍卖';
+  return '装备绑定 · 可拍卖'
+}
+// 换装按实物编号保护。旧方案按模板至少保留一件，其他同款仍可上架。
+function khGearBindFor(ch,p){
+  const i=p&&!p.bound&&khFitProtected(ch,p.id)?ch.khGear?.bag.findIndex(v=>v.uid===p.uid):-1;
+  return khGearBindLabel(p,i>=0&&!khFitSpares(ch,p.id,i))
+}
 // 市场只在完整角色草稿上交割。这里既不切换 CH，也不注册或写盘。
 const khGearTrade=(()=>{
   const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -48,8 +64,8 @@ const khGearTrade=(()=>{
     const it=khGearPieceView(ch,p);
     if(!it)return '';
     const labels=Object.entries(it.khRolledGreen).map(([k,v],i)=>KH_GREEN_N[k]+' +'+v+(khGearDual(it)?'（'+p.roll[i]+'%）':''));
-    return ['装等 '+it.il,p.bound?'已绑定':'装备后绑定','耐久 '+p.dur+'/100',...labels,
-      p.dur===0&&labels.length?'绿字暂停':'',p.pending?'洗练待选择':''].filter(Boolean).join(' · ')
+    return ['装等 '+it.il,khGearBindFor(ch,p),'耐久 '+p.dur+'/100',...labels,
+      p.dur===0&&labels.length?'绿字暂停':'',p.pending&&p.bound?'洗练待选':''].filter(Boolean).join(' · ')
   }
   function info(p){
     if(!valid(p))return null;

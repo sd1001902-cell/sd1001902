@@ -45,7 +45,7 @@ run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),functi
   assert.ok(khReforgeStart(ch,a.uid));const next=a.pending.next.slice();
   assert.ok(khReforgeFinish(ch,a.uid,true));assert.ok(!khReforgeFinish(ch,a.uid,true));
   assert.equal(ch.gold,start-800);assert.deepEqual(a.roll,next);assert.ok(!a.bound);
-  assert.ok(api.detail(ch,a.uid).includes('装备后绑定'));assert.ok(api.valid(a));
+  assert.ok(api.detail(ch,a.uid).includes('装备绑定 · 可拍卖'));assert.ok(api.valid(a));
   const token=api.take(ch,a.uid);assert.equal(token.uid,a.uid);assert.ok(!api.take(ch,a.uid));
   const buyer={...old,eq:{},bag:[]};delete buyer.khGear;
   assert.ok(api.put(buyer,copy(token)));assert.ok(!api.put(buyer,token));assert.deepEqual(api.bagAt(buyer,0),a);

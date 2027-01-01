@@ -44,7 +44,7 @@ const pageURL=pathToFileURL(path.join(root,'youdu.html')).href+'#cloud';
    await page.goto(pageURL);
    await until('入场',s=>s.screen==='play',18000);await wait(2300);
    await snap('lake');
-   for(const [key,z] of [['close',.95],['wide',.68],['standard',.85]]){
+   for(const [key,z] of [['close',.85],['wide',.60],['standard',.68]]){
      await click(78,154);await wait(240);
      await page.locator('#pbtns button').filter({hasText:'视野'}).click({timeout:2200});
      const s=await until('切换镜头 '+key,s=>s.view===key&&Math.abs(s.zoom-z)<.001);

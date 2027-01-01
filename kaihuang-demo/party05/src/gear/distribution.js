@@ -1,5 +1,9 @@
 /* 首领战利品。保存物品、意向和每一轮点数，切页或重进不会重掷。
    五人本全自动可收进背包或暂存。换装和出售仍需手动，存档不引用战斗对象。 */
+// 未签发的装备没有单件编号。只预告本次获得方式，不创建装备或消耗绿字随机序列。
+function khDropBindLabel(it,source){
+  return source==='wild'&&khGearTransferable(it)?'装备绑定 · 可拍卖':'拾取绑定 · 不可拍卖'
+}
 const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
 // 写盘失败的队列按当前页面跟踪。仅当队友的装备需要补发时，在本轮记录待处理标记。
 const khLootUnsaved=new WeakSet();
@@ -96,7 +100,7 @@ function khStashOpen(back) {
     const room=Math.max(0,khBagCap(ch)-ch.bag.length);
     const rows=list.map((r,i)=>{
       const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||ch.khFinds?.[r.id]?.source||'旧藏';
-      return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+'</b><small>装等 '+it.il+'</small>'+
+      return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+'</b><small>装等 '+it.il+' · '+khDropBindLabel(it,khStashSource(r))+'</small>'+
         '<span>'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
         '<button class="ktPlank" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
     }).join('');
@@ -193,7 +197,7 @@ function khRollPanel(q,view,fresh) {
   const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
   const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
   const glow=['#d8d0c0','#8fe08a','#7fb4ff','#d79cff','#ffb45c','#8ff5e6'][it.q]||'#ffe2a0';
-  const leaf='<div class="ktLeaf lrLeaf"><div class="lrName"><div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type].filter(Boolean).join(' · ')+prev+'</small></div>'+
+  const leaf='<div class="ktLeaf lrLeaf"><div class="lrName"><div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,khDropBindLabel(it,'dungeon')].filter(Boolean).join(' · ')+prev+'</small></div>'+
     (label?'<i class="lrTag '+mood+'">'+label+'</i>':'')+'</div>'+
     '<div class="lrSide"><div>'+(swap?'<div class="khl-hint">'+swap+'</div>':'')+khLootCompare(it,old)+'</div>'+tryOn+'</div>'+
     (tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
@@ -218,10 +222,10 @@ function khLootOutcome(r) {
 function khLootRecap(q) {
   const rows=q.rolls.map((r,i)=>{
     const w=!r.personal&&r.rolls[r.win];
-    return '<button class="khl-log'+(r.won?' mine':'')+'" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',34)+'<span class="lrGot">'+itName(r.id)+'<small>'+[SLOT_N[ITEM[r.id].slot],'装等 '+ITEM[r.id].il].filter(Boolean).join(' · ')+'</small></span>'+
+    return '<button class="khl-log'+(r.won?' mine':'')+'" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',34)+'<span class="lrGot">'+itName(r.id)+'<small>'+[SLOT_N[ITEM[r.id].slot],'装等 '+ITEM[r.id].il,khDropBindLabel(ITEM[r.id],'dungeon')].filter(Boolean).join(' · ')+'</small></span>'+
       '<span class="lrTo '+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+
       (w?cvs('data-khl="'+r.win+'"'+(w.me?' data-khl-me="1"':''),32,30)+khLootDie(w,0,true):'')+(r.personal?'':'<span class="lrMore">点数 ›</span>')+'</button>'+
-      (ITEM[r.orGift]?'<div class="khl-log mine">'+cvs('data-it="'+r.orGift+'"',34)+'<span class="lrGot">'+itName(r.orGift)+'</span><span class="lrTo ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'');
+      (ITEM[r.orGift]?'<div class="khl-log mine">'+cvs('data-it="'+r.orGift+'"',34)+'<span class="lrGot">'+itName(r.orGift)+'<small>'+khDropBindLabel(ITEM[r.orGift],'reward')+'</small></span><span class="lrTo ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'');
   }).join('');
   const kept=q.rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold'&&r.claim!=='guild');
   const ride=q.rolls[0]?.mount,m=KH_MOUNTS[ride];
@@ -258,7 +262,7 @@ function khFiveLootSummary(five){
       if(r.claim==='hold')held++;
       const out=r.claim==='hold'?'背包待领取':r.claim==='bag'?'已入包':
         esc(r.who)+' '+KH_CHOICE[r.winChoice]+' '+r.winPoints+' 点获得';
-      return '<div class="pbRoll">'+cvs('data-it="'+r.id+'"',22)+itName(r.id)+'<span>'+KH_CHOICE[r.choice]+' '+r.points+' 点</span><span>'+out+'</span></div>';
+      return '<div class="pbRoll">'+cvs('data-it="'+r.id+'"',22)+'<span>'+itName(r.id)+'<br><small>'+khDropBindLabel(ITEM[r.id],'dungeon')+'</small></span><span>'+KH_CHOICE[r.choice]+' '+r.points+' 点</span><span>'+out+'</span></div>';
     });
     if(q.mount)lines.push('<div class="gold">坐骑入藏 · '+esc(KH_MOUNTS[q.mount].n)+'</div>');
     if(q.plan)lines.push('<div class="ok">已收取 · '+esc(q.plan)+' ×1</div>');
@@ -358,16 +362,16 @@ function khRunLoot(done,boss) {
     for (const b of $('#pbody').querySelectorAll('[data-review]')) b.onclick=guard(()=>panel(khRollPanel(q,+b.dataset.review),[{t:'返回分配结果',fn:recap}]));
   }
   function manage() {
-    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khSealed(id)?'<span class="dim">封存中</span>':khIsOrange(id)?'<button class="btn" disabled>橙装不能卖</button>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
+    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+'<div>'+itName(id)+'<br><small class="dim">装等 '+ITEM[id].il+' · '+khGearBindFor(CH,khGearTrade.bagAt(CH,i))+'</small></div>'+(khSealed(id)?'<span class="dim">封存中</span>':khIsOrange(id)?'<button class="btn" disabled>橙装不能卖</button>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
     const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
     for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
       const idx=+b.dataset.sell, id=CH.bag[idx];
-      confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); commit(draw) },()=>manage());
+      confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); commit(draw) },()=>manage(),khGearTrade.bagAt(CH,idx));
     });
   }
-  function confirmSale(id,fn,cancel) {
+  function confirmSale(id,fn,cancel,piece) {
     const it=ITEM[id];
-    panel('<div class="khl"><div class="khl-itemhead">'+cvs('data-it="'+id+'"',52)+'<div>'+itDesc(it)+'</div></div><div class="note">确认出售 '+itName(id)+'，获得 '+it.price+' 金币？</div></div>',
+    panel('<div class="khl"><div class="khl-itemhead">'+cvs('data-it="'+id+'"',52)+'<div>'+(piece?khGearInfo(CH,it,{piece,preview:true}):itDesc(it)+khDropBindLabel(it,'dungeon'))+'</div></div><div class="note">确认出售 '+itName(id)+'，获得 '+it.price+' 金币？</div></div>',
       [{t:'返回',fn:cancel},{t:'确认出售',big:1,fn}]);
   }
   function draw() {

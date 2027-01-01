@@ -96,7 +96,7 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   const open=id=>active()&&khReforgeOpen(ch,id,back);
   const view=p=>khGearPieceView(ch,p);
   const name=(p,where,it)=>cvs('data-it="'+esc(p.id)+'"',32)+
-    '<span class="rfName"><b class="q'+it.q+'">'+esc(it.n)+'</b><small>'+esc(where)+' · 装等 '+it.il+' · '+(p.bound?'已绑定':'未绑定')+'</small></span>';
+    '<span class="rfName"><b class="q'+it.q+'">'+esc(it.n)+'</b><small>'+esc(where)+' · 装等 '+it.il+' · '+khGearBindFor(ch,p)+'</small></span>';
   const pair=(p,it)=>Object.entries(it.khRolledGreen||it.green).map(([k,value],i)=>
     [KH_GREEN_N[k],value,p.roll[i]]);
   if(!uid){

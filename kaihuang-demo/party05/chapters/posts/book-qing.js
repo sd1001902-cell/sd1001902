@@ -6,10 +6,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
   {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'paladin',race:'human',at:['bridge',236,190]},bg:'boat',
    next:'渡口清静了。往东北走就是听雨村，村里的阿蘅正缺帮手。',
    waves:[
-    {say:'桥西的草坡让灌灌和羬羊占了，过路的车都翻了。打退它们，把掉在路边的货箱捡回来。',done:'车又能走了。这双靴子耐水，你穿着正好。',
+    {say:'桥西翻了车。打退灌灌和羬羊，捡回货箱，再去封星水寨取两根修车的木料。',done:'车又能走了。这双靴子耐水，你穿着正好。',
      jobs:[
       {id:'ferry1',k:'kill',mobs:['guanguan','xianyang'],n:8,t:'猎杀灌灌、羬羊',at:['bridge',-477,441],r:[470,360],wet:0,lv:10},
-      {id:'ferry2',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',at:['bridge',-180,335],r:[260,170],wet:0,lv:10}],
+      {id:'ferry2',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',at:['bridge',-180,335],r:[260,170],wet:0,lv:10},
+      {id:'ferryTimber',route:1,k:'pick',icon:'wood',thing:'修车木料',n:2,t:'去封星水寨取木料',at:['seal',530,120],r:[120,140],wet:0,lv:10,x:.6}],
      gift:{gold:80,gear:'feet',pot:2}},
     {say:'北边芦荡里全是赤鱬和蠃鱼，见船就撞。清掉它们，割几把芦根，顺路看看那条空船。',done:'航道通了。戴上这顶盔，再往湖里走。',
      jobs:[
@@ -17,10 +18,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'ferry4',k:'pick',icon:'reed',thing:'芦根',n:5,t:'割芦根',at:['reed',400,215],r:[400,270],wet:0,lv:11},
       {id:'ferry5',k:'look',t:'查看搁浅的空船',at:['reed',571,135],lv:11}],
      gift:{gold:90,gear:'head',pot:2}},
-    {say:'镜湖浅滩还有一群鮯鮯鱼，领头的是老龟判木。它一喊，满湖的鱼都来。去把它打倒。',done:'判木也倒了！这把家伙是渡口最好的，归你。',
+    {say:'镜湖浅滩的鱼听老龟判木号令。清掉鱼群和判木，再赶走白鹿坡踩坏纤道的鹿蜀。',done:'水路和岸上的纤道都通了！这把家伙归你。',
      jobs:[
       {id:'ferry6',k:'kill',mobs:['geyu','ranyi'],n:10,t:'猎杀鮯鮯鱼、冉遗鱼',at:['shoal',470,215],r:[430,330],wet:1,lv:12},
-      {id:'ferry7',k:'boss',mob:'panmu',name:'判木',t:'击败判木',at:['shoal',700,-10],hp:.7,pow:.85,lv:12}],
+      {id:'ferry7',k:'boss',mob:'panmu',name:'判木',t:'击败判木',at:['shoal',700,-10],hp:.7,pow:.85,lv:12},
+      {id:'ferryDeer',route:1,k:'kill',mobs:['lushu'],n:6,t:'驱赶白鹿坡的鹿蜀',at:['deer',412,210],r:[305,218],wet:0,lv:12,x:.9}],
      gift:{gold:120,gear:'weapon',pot:2}},
     {say:'桥下水里也不太平。从北边芦荡西南角的潜口下去，进芦根暗渠，打倒赤鱬，把漂流瓶捞上来。',done:'水下你也敢去，好胆量！这条项链算渡口谢你的。',
      jobs:[
@@ -35,10 +37,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'rain1',k:'kill',mobs:['fuzhu','xianyang'],n:10,t:'赶走夫诸、羬羊',at:['village',1540,215],r:[430,360],wet:0,lv:12},
       {id:'rain2',k:'pick',icon:'herb',thing:'灵芝',n:5,t:'采灵芝',at:['village',1080,470],r:[320,230],wet:0,lv:12}],
      gift:{gold:100,gear:'hands',pot:2}},
-    {say:'南边水湾里，鱼群把渔网全咬破了。清一清，再去逐星渡口看看船到了没有。',done:'网能下水了。这件胸甲换你一身力气，值。',
+    {say:'南湾的鱼咬破了渔网。清掉鱼群，去逐星渡口看船，再打下那只叼走新网的絜钩。',done:'网能下水了。这件胸甲换你一身力气，值。',
      jobs:[
       {id:'rain3',k:'kill',mobs:['ranyi','geyu'],n:12,t:'清理水湾鱼群',at:['village',700,585],r:[470,190],wet:1,lv:13},
-      {id:'rain4',k:'look',t:'去逐星渡口看船',at:['star',432,120],lv:13}],
+      {id:'rain4',k:'look',t:'去逐星渡口看船',at:['star',432,120],lv:13},
+      {id:'rainNet',route:1,k:'boss',mob:'jiegou',name:'衔网絜钩',t:'击败衔网絜钩',at:['star',182,206],hp:1.8,pow:.85,lv:13,x:.8}],
      gift:{gold:110,gear:'chest',pot:2}},
     {say:'村南山路上鹿蜀成群，领头那头四角夫诸最凶，已经顶伤三个人了。去把它们打退。',done:'路太平了。这枚戒指是我娘的，你戴着走远路。',
      jobs:[
@@ -58,10 +61,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'grove1',k:'kill',mobs:['lei','jufu'],n:10,t:'猎杀类、举父',at:['bamboo',560,545],r:[450,210],wet:0,lv:14},
       {id:'grove2',k:'pick',icon:'bamboo',thing:'青竹',n:5,t:'捡回青竹',at:['bamboo',520,240],r:[330,190],wet:0,lv:14}],
      gift:{gold:130,gear:'legs',pot:2}},
-    {say:'北坡的诸犍和幽鴳夜里下山偷粮。打掉它们，再往前走走，看看蛇谷口有没有动静。',done:'粮仓保住了。这件披风挡风又挡雨。',
+    {say:'北坡的诸犍和幽鴳夜里下山偷粮。打掉它们，去蛇谷口探路，再除掉溜到东境古道的玄蛇。',done:'粮仓保住了，古道也通了。这件披风挡风又挡雨。',
      jobs:[
       {id:'grove3',k:'kill',mobs:['zhujian','youyan'],n:12,t:'猎杀诸犍、幽鴳',at:['bamboo',690,-185],r:[430,320],wet:0,lv:15},
-      {id:'grove4',k:'look',t:'去蛇谷口探路',at:['snake',400,392],lv:15}],
+      {id:'grove4',k:'look',t:'去蛇谷口探路',at:['snake',400,392],lv:15},
+      {id:'groveRoad',route:1,k:'boss',mob:'xuanshe',name:'拦路玄蛇',t:'击败东境古道的玄蛇',at:['east',508,196],hp:1.7,pow:.8,lv:15,x:1}],
      gift:{gold:140,gear:'back',pot:2}},
     {say:'蛇谷里的长蛇和肥遗往外爬，白蓑又在竹林北口横冲直撞。两边都收拾了。',done:'白蓑都让你放倒了！这把家伙配得上你。',
      jobs:[
@@ -81,10 +85,11 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'heishui1',k:'kill',mobs:['xuanshe','xuangui'],n:10,t:'猎杀玄蛇、旋龟',at:['pass',-420,130],r:[420,360],wet:0,lv:17},
       {id:'heishui2',k:'pick',icon:'paper',thing:'军报',n:5,t:'捡回军报',at:['pass',1130,290],r:[270,300],wet:0,lv:17}],
      gift:{gold:160,gear:'shoulder',pot:2}},
-    {say:'珠蟞湾的水马把渡船撞沉了两条。清掉它们，再去雾隐岛看看岛上的灯亮着没有。',done:'渡船又开了。这条项链，水里的东西见了都怕。',
+    {say:'珠蟞湾的水马撞沉了两条渡船。清掉它们，去雾隐岛看灯，赶走盘踞在灯下的旋龟。',done:'灯亮了，渡船又开了。这条项链，水里的东西见了都怕。',
      jobs:[
       {id:'heishui3',k:'kill',mobs:['shuima','heluo','zhubie'],n:12,t:'清理珠蟞湾',at:['bay',440,245],r:[430,300],wet:1,lv:17},
-      {id:'heishui4',k:'look',t:'去雾隐岛看灯',at:['fog',610,205],lv:17}],
+      {id:'heishui4',k:'look',t:'去雾隐岛看灯',at:['fog',610,205],lv:17},
+      {id:'passLamp',route:1,k:'boss',mob:'xuangui',name:'锯甲旋龟',t:'击败锯甲旋龟',at:['fog',430,252],hp:1.75,pow:.8,lv:17,x:.8}],
      gift:{gold:180,gear:'neck',pot:2}},
     {say:'最后一处，龙眠潭。陵鱼守着潭口，镇渊就沉在里头。打倒它，黑水关就太平了。',done:'连镇渊都倒了！拿着，这是全关上下凑给你的。',
      jobs:[

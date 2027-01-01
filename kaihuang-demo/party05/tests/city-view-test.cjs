@@ -38,7 +38,9 @@ function test(){
      function paint(){NOW+=FDT;assert(khCityArt.draw(c,fac,NOW,CH,V))}
      paint();
      const S=khPlaza.state,r=S.frame;
-     assert(r.k>prev);prev=r.k;
+     assert(r.k>prev);
+     if(prev)assert(Math.abs(r.k/prev-(choice==='standard'?.68/.60:.85/.68))<1e-6,'街景档距错误');
+     prev=r.k;
      assert.equal(S.left,267);assert.equal(S.right,1640);
      assert(r.y+694*r.k<=H-89+1e-6);
      assert(r.x+S.left*r.k>=SAFE.l/z+35.9&&r.x+S.right*r.k<=W-SAFE.r/z-35.9);

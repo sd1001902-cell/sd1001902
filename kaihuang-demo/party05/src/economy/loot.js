@@ -404,6 +404,9 @@ khEco.add('loot',(()=>{
     .khPick .kpLine canvas{box-sizing:content-box;flex:none;border:1px solid currentColor;border-radius:3px;
       background:#302a21;box-shadow:0 0 0 1px #060504}
     .khPick .kpLine span{font-weight:600;line-height:1.2}
+    .khPick .kpGear{flex:1;min-width:0;overflow-wrap:anywhere}
+    .khPick .kpGear small{display:block;font-weight:400;white-space:normal}
+    .khPick .kpGear .kpGrade{float:right;margin-left:3px;white-space:nowrap}
     .khPick .kpLine svg{flex:none;width:28px;height:28px}
     .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
     .khPick .kpRows button{touch-action:pan-x pan-y}
@@ -448,8 +451,8 @@ khEco.add('loot',(()=>{
       return '<button type="button" data-k="'+key+'" class="'+cls+'" aria-controls="kpInfo" aria-expanded="false">'+html+'</button>'
     }
     const lines=row.items.map((id,i)=>{
-      const it=ITEM[id];
-      return entry('item'+i,'kpLine q'+it.q,cvs('data-it="'+id+'"',28)+itName(id)+'<small>装等 '+it.il+'</small>',()=>khGearInfo(ch,it))
+      const it=ITEM[id],bind=khDropBindLabel(it,'wild');
+      return entry('item'+i,'kpLine q'+it.q,cvs('data-it="'+id+'"',28)+'<span class="kpGear"><small class="kpGrade">装等 '+it.il+'</small>'+itName(id)+'<small>'+bind+'</small></span>',()=>'<div class="gold">'+bind+'</div>'+khGearInfo(ch,it))
     }).join('');
     const ride=row.ride?entry('ride','kpLine gold',cvs('data-kp-ride',28)+'<span>'+esc(KH_MOUNTS[row.ride].n)+'</span><small>坐骑</small>',()=>rideInfo(row.ride)):'';
     const hold=ch.bag.length+row.items.length>khBagCap(ch);

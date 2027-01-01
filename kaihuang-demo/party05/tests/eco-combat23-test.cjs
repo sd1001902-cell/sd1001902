@@ -26,7 +26,7 @@ async function runBattle(mode,shot,low=false){
  const p=()=>G.player,q=()=>G.ql||G.ridge,api=()=>G.ql?QL:Ridge.QL;
  const geo=()=>G.ql?QGeo:Summit.QGeo,valid=u=>geo().free(u.x,u.y,!!G.ql?.sub);
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),xy=a=>[Math.round(a.x),Math.round(a.y)];
- const adds=new Set(),engaged=new WeakSet(),records=[],seen=new Set();
+ const receipts=new WeakMap(),adds=new Set(),engaged=new WeakSet(),records=[],seen=new Set();
  let frames=0,steps=0,hits=0,loot=0,skins=0,moves=0,extra=0,shaded=0;
  Date.now=()=>1798500000000+Math.round(frames*TICK*1000);
  Math.random=mkRng(32854);
@@ -50,7 +50,19 @@ async function runBattle(mode,shot,low=false){
  ensure(snow?await Ridge.QL.enter(area):await QL.enter('bridge'),'入图');khSetMode(0);
  function tick(){
    if(p().hp<p().hpMax*.57&&p().potCd<=0)G.input.pot=1;
-   frames++;NOW+=TICK;khEcoScene.tick(G,TICK);tickG(G);metaEvents();drainEvents(G);G.ev.length=0;
+   frames++;NOW+=TICK;khEcoScene.tick(G,TICK);tickG(G);
+   // 途中可能另杀同名怪。死亡、掉落按这一帧的事件顺序对号，不用进场后的第一张同名凭据。
+   const dead=G.ev.filter(e=>e.k==='die').map(e=>G.byId[e.u]).filter(u=>u?.team===1&&!u.sumBy);
+   const seq=ch.khCorpses?.seq||0;
+   metaEvents();
+   if(dead.length){
+     const issued=rows().filter(r=>r.n>seq);
+     for(const u of dead){
+       const i=issued.findIndex(r=>r.mob===u.mob);
+       if(i>=0)receipts.set(u,issued.splice(i,1)[0])
+     }
+   }
+   drainEvents(G);G.ev.length=0;
    if(!(G.tick%6))slowTick();
    if(shot&&G.tick%18===0){
      FDT=.1;render(G,1);drawHud(CX,G);drawChatHud(CX,G)
@@ -169,8 +181,8 @@ async function runBattle(mode,shot,low=false){
    // 等级压得多时一箭就倒，来不及进入交战，那就看这一杀算没算到自己头上。
    ensure(!e.alive&&(aggro&&engaged.has(e)||ch.kills>slain),'击杀',key,e.hp,e.hpMax,xy(p()),xy(e),p().hp,G.input.target,aggro);
    const c={x:e.x,y:e.y};wait(5);
-   const row=rows().find(v=>v.n>was&&v.mob===e.mob);
-   ensure(row,'无凭据',key,e.mob,rows().length,G.auto);
+   const row=receipts.get(e);
+   ensure(row&&row.n>was&&rows().includes(row),'无凭据',key,e.mob,rows().length,G.auto);
    walk(c,32);for(let i=0;i<460&&(p().combat||api().locked());i++)tick();
    let gold=ch.gold;frame();touch(c);
    let b=btn();
@@ -195,7 +207,10 @@ async function runBattle(mode,shot,low=false){
      console.log('邻近掉落先拾',key,ch.gold-gold);
      gold=ch.gold;frame();touch(c);btn()?.onclick()
    }
-   ensure(!rows().includes(row)&&ch.gold-gold===row.gold,'拾取',key);loot++;
+   ensure(!rows().includes(row)&&ch.gold-gold===row.gold,'拾取',key);
+   const stored=JSON.parse(localStorage.getItem('kh_party05_save_v2')).chars.find(v=>v.id===ch.id);
+   ensure(stored.gold===ch.gold&&!stored.khCorpses.rows.some(v=>v.n===row.n),'读回拾取',key,row.n);
+   loot++;
    const skin=beasts.has(e.mob);
    if(skin){
      const n=ch.khEco.mats[mat]||0;

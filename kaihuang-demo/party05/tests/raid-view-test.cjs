@@ -26,7 +26,7 @@ function probe(){
   let frames=0,rooms=0,fights=0,dragon=0;
   for(const ratio of [852/393,16/9]){
     LH=400; LW=ratio*LH;HUD.vitals={y:354};
-    for(const heroic of [false,true])for(const id of ['youdu','tianqing','night'])for(const [choice,target] of Object.entries({standard:.85,close:.95,wide:.68})){
+    for(const heroic of [false,true])for(const id of ['youdu','tianqing','night'])for(const [choice,target] of Object.entries({standard:.68,close:.85,wide:.60})){
       khSampleSet(choice);assert.equal(khSampleChoice(),choice);
       const g=newDungeon(ps,id,517,{heroic}),p=g.player;
       const job=id+' '+choice+' '+ratio.toFixed(2)+' '+heroic;

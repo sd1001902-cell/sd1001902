@@ -19,7 +19,7 @@ run(async count=>{
       else do{x=(rnd()-.5)*w;y=(rnd()-.5)*8160}while(!geo.free(x,y)||tight&&geo.landing(x,y));
       if(tight)corner++;
       const i=n%chain.length,waves=chain[i].waves,k=rnd()*waves.length|0,job=n%2?waves[k].jobs.find(j=>['kill','boss','pick','look'].includes(j.k)&&j.trip!=='cloud'):null;      // 云上的不在这张图里
-      CH.posts[zone]={i,w:k,on:job?1:0,n:{},...(job?{at:job.id}:{})};
+      CH.posts[zone]={i,w:k,on:job?1:0,route:1,n:{},...(job?{at:job.id}:{})};
       const p=G.player;Object.assign(p,{x,y,px:x,py:y,hp:p.hpMax,mx:0,my:0});
       L.cancel();G.ridge.packKey='';let goal;
       if(job){nest++;goal=job.k==='kill'?P.brood(P.view().at)[0].home:P.at(job.at)}else{npc++;goal=P.at(chain[i].npc.at)}

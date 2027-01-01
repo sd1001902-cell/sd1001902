@@ -12,7 +12,7 @@
     return '<div class="gePiece mkLine" data-grade="'+g.tier+'">'+khMarketPieceArt(g.id,64)+
       '<span class="mkWide" data-grade="'+g.tier+'"><b>'+esc(g.name)+'</b>'+
       '<small>'+QN[it.q]+' · '+kind+' · 装等 '+it.il+'</small><small class="'+(usable?'':'geWarn')+'">'+
-      (usable?'':'本职业不可用 · ')+(p.bound?'已绑定':'装备后绑定')+'</small></span></div>'+
+      (usable?'':'本职业不可用 · ')+khGearBindLabel(p)+'</small></span></div>'+
       '<div class="geStats">'+
       (it.wspd?'<div class="geWeapon">'+stat('伤害',it.wmin+'–'+it.wmax)+stat('速度',it.wspd.toFixed(2))+'</div>':'')+
       (main.length?'<div>'+main.join('')+'</div>':'')+
@@ -37,7 +37,8 @@
   function gearLine(o,tab,t){
     const due=o.at+LIFE<=t?'满仓待退':stamp(o.at+LIFE)+' 截止';
     return khMarketPieceArt(o.info.id,40)+'<span class="mkWide" data-grade="'+o.info.tier+'"><b>'+esc(o.info.name)+'</b><small>'+
-      (tab==='sell'?'背包 · 未绑定':(tab==='browse'?esc(o.who)+' · ':'')+due)+'</small></span>'+
+      khGearBindLabel(o.piece||gearService().find(CH,o.info.uid))+'</small>'+
+      (tab==='sell'?'':'<small>'+(tab==='browse'?esc(o.who)+' · ':'')+due+'</small>')+'</span>'+
       '<span class="mkEnd">'+(tab==='sell'?'参考 ':'')+gearGold(o.price)+'</span>'
   }
   function gearDetail(ch,row,tab,t){
@@ -68,7 +69,7 @@
   #khMarket.khGE .gePiece.mkLine{padding:13px 16px;gap:14px;margin:0;background:var(--ka-silk),linear-gradient(105deg,#4f683f22,#0e181693);border-bottom:1px solid #b1995a77;position:relative}
   #khMarket .gePiece::after{position:absolute;content:"";width:6px;height:6px;left:50%;bottom:-4px;background:#c0a66f;border:1px solid #241b12;transform:rotate(45deg)}
   #khMarket.khGE .gePiece b{font:700 20px/1.4 var(--serif);letter-spacing:1px;text-shadow:0 1px 2px #0b0907}
-  #khMarket.khGE .gePiece small{font-size:13px;color:#dcd1bb}
+  #khMarket.khGE .gePiece small{font-size:13px;color:#dcd1bb;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
   #khMarket .geStats{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;gap:4px;padding:8px 16px;line-height:1.5;color:#e2d6bb;font-variant-numeric:tabular-nums}
   #khMarket .geStats>div{display:flex;gap:2px 14px;flex-wrap:wrap;align-items:center}
   #khMarket .geStats strong{color:#fff0cc}

@@ -280,7 +280,7 @@ async function routes(setupSrc,total){
   const P=G.player;G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;G.zones.length=0;G.ql.taken={};pop='';SCREEN='play';PAUSED=false;ch.qlV1.extras={};
   host.stop();P.x=P.px=x;P.y=P.py=y;P.hp=P.hpMax;P.combat=false;
   const others=j?Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,o.n||1])):{};
-  ch.posts.qing={i,w:k,on:j?1:0,n:others};G.ql.view=null;
+  ch.posts.qing={i,w:k,on:j?1:0,route:1,n:others};G.ql.view=null;
   const mode=n%2?2:1;if(khMode(G)!==mode)khSetMode(mode);G.ql.wasAuto=G.auto;
   ch.khMounted=n%4>1?1:0;khMountSync(G,ch);G.calm=9;P.qfloat=undefined;      // 一半骑着跑
   let foe=null;
@@ -303,7 +303,7 @@ async function routes(setupSrc,total){
   const [i,k,j]=wet[n%wet.length],mode=n%4>1?2:1;let p;
   do p=QDeep.point(Math.floor(rnd()*6),(rnd()-.5)*1300,(rnd()-.5)*1100);while(!QGeo.free(p.x,p.y,true));
   pop='';SCREEN='play';PAUSED=false;QL.setup('sub',p);G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;ch.qlV1.extras={};
-  ch.posts.qing={i,w:k,on:1,n:Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,1]))};G.ql.view=null;khSetMode(mode);G.ql.wasAuto=G.auto;
+  ch.posts.qing={i,w:k,on:1,route:1,n:Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,1]))};G.ql.view=null;khSetMode(mode);G.ql.wasAuto=G.auto;
   host.go(j.id);let t=0,ok=false;
   for(;t<6000&&!ok;t++){step();ok=j.k==='look'?(ch.posts.qing.n[j.id]|0)>0:mode===2?QTide.active(G)===j.key:/^开打/.test(HUD.ctxOn?.s)&&!G.ql.road;if(t%30===0&&t>60&&!G.ql.road&&!G.ql.chase&&!ok)break}
   kinds.deep=(kinds.deep||0)+1;longest=Math.max(longest,Math.round(t*TICK));QTide.stop(G);
@@ -320,7 +320,7 @@ async function routes(setupSrc,total){
   if(!QGeo.free(x,y))continue;
   const P=G.player;G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;G.zones.length=0;G.ql.taken={};pop='';SCREEN='play';PAUSED=false;
   host.stop();G.ql.pick=null;G.ql.leadAt=0;P.x=P.px=x;P.y=P.py=y;P.hp=P.hpMax;
-  ch.posts.qing={i,w:k,on:1,n:Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,o.n||1]))};G.ql.view=null;
+  ch.posts.qing={i,w:k,on:1,route:1,n:Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,o.n||1]))};G.ql.view=null;
   if(khMode(G)!==mode)khSetMode(mode);G.ql.wasAuto=G.auto;host.go(j.id);
   let t=0;while(t<120&&!(ch.posts.qing.n[j.id]>0)){step();t++;if(t%9===0)host.go(j.id)}      // 中途不停地再点任务，圈也要转得满
   beside++;if(!(ch.posts.qing.n[j.id]>0))slow.push([j.id,Math.round(x),Math.round(y),mode,'停在',Math.round(P.x),Math.round(P.y),'离最近',Math.round(Math.min(...QPosts.spots(j).map(s=>Math.hypot(s.x-P.x,s.y-P.y))))].join(' '))
