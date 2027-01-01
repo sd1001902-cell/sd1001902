@@ -1,19 +1,19 @@
 {
-"title": "全面测试 cloudsz4",
+"title": "全面测试 auctab1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"cloudsz4_me": {
-"ref": "0adef0b6f75eeabf5039a7af8417e440107c092e"
+"auctab1_me": {
+"ref": "0fd8cdda25b1de08ab31ba025a749bf3dbe3d501"
 }
 },
 "tasks": [
 {
-"name": "cloudsz4__all",
+"name": "auctab1__all",
 "kind": "test",
-"ver": "cloudsz4_me",
+"ver": "auctab1_me",
 "sec": 11000
 }
 ]
