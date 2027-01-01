@@ -1,19 +1,19 @@
 {
-"title": "全面测试 witch1",
+"title": "全面测试 cloudsz1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"witch1_me": {
-"ref": "8be784d66b82b4ecbdec6a17723cf44d14130e62"
+"cloudsz1_me": {
+"ref": "db01a888e801458e137f8d14a8cf0031d3dc1840"
 }
 },
 "tasks": [
 {
-"name": "witch1__all",
+"name": "cloudsz1__all",
 "kind": "test",
-"ver": "witch1_me",
+"ver": "cloudsz1_me",
 "sec": 11000
 }
 ]
