@@ -1,19 +1,19 @@
 {
-"title": "全面测试 tank1",
+"title": "全面测试 tank2",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"tank1_me": {
-"ref": "566f8d77b782587127a1ddb313446eb67820524a"
+"tank2_me": {
+"ref": "93a47344728c2cf6eeefdfba17e5e36835e7e3dd"
 }
 },
 "tasks": [
 {
-"name": "tank1__all",
+"name": "tank2__all",
 "kind": "test",
-"ver": "tank1_me",
+"ver": "tank2_me",
 "sec": 11000
 }
 ]
