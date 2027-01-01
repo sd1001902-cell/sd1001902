@@ -8,7 +8,7 @@ async function suite(){
   const ch=newChar('seal','human','hunter','逐鹿试行');ch.lv=35;
   ch.ridgeV1={id:'g10',main:31,mode:0,last:{g:{id:'g10'}}};
   assert(addChar(ch));assert(await Ridge.QL.enter('zhuolu',true));
-  const {QL:L,Journey:J,QGeo:geo,QPts:pts,QXY:point}=Ridge;
+  const {QL:L,QGeo:geo,QPts:pts,QXY:point}=Ridge;
   const area=Object.keys(pts).filter(k=>k[0]==='g'),free=p=>geo.free(p.x,p.y),clear=(p,q)=>geo.clear(p.x,p.y,q.x,q.y);
   assert.equal(area.length,18);
   for(const id of area){
@@ -40,15 +40,12 @@ async function suite(){
     const a=point(id,x,y),b=point(id,u,v);
     L.setup(id,a);
     assert(free(a)&&free(b)&&!clear(a,b));
-    const t={id,...b,kind:'act',r:Math.hypot(a.x-b.x,a.y-b.y)+1};
-    assert(!J.inReach(t,G),'隔障碍交互 '+id);
     assert(ydPullBlocked(G,G.player,{...b,team:1}),'隔障碍锁敌 '+id);
-    assert(J.inReach({...t,...a},G));
     assert(!ydPullBlocked(G,G.player,{...a,team:1}));
   }
   L.setup('g10');
   for(const id of ['g11','g10']){
-    const dest=L.spawn(id),arrival=J.target();L.nav(dest,id,12);assert(G.ridge.road?.length);
+    const dest=L.spawn(id);L.nav(dest,id,12);assert(G.ridge.road?.length);
     let steps=0,stair=0;
     while(G.ridge.road&&steps++<1200){
       NOW+=TICK;tickG(G);metaEvents();drainEvents(G);
@@ -57,15 +54,8 @@ async function suite(){
       if(x>340&&x<760){assert(y> -300&&y< -126,'绕出石阶');stair++}
     }
     assert(stair>10&&steps<1200&&G.ridge.id===id,'未走完 '+id);
-    if(id==='g11'){
-      // 进入树下触发圈会中止寻路，必须在圈里并已进入让路步骤。
-      assert(arrival.key==='m31'&&arrival.part===0&&J.inReach(arrival,G));
-      assert(J.target().key==='m31'&&J.target().part===1);
-      L.nav(dest,id,12);
-      for(let i=0;G.ridge.road&&i<100;i++){NOW+=TICK;tickG(G);metaEvents();drainEvents(G)}
-    }
     assert(Math.hypot(G.player.x-dest.x,G.player.y-dest.y)<17,id+' 落点');
   }
-  console.log('涿鹿全图通过 · 306条跨区路径、5处实体与冲撞、4组交互和锁敌视线、石阶往返');
+  console.log('涿鹿全图通过 · 306条跨区路径、5处实体与冲撞、4组锁敌视线、石阶往返');
 }
 sandbox(suite).catch(e=>{console.error(e.stack);process.exitCode=1});

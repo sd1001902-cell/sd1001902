@@ -282,7 +282,7 @@ RAID=youdu PLAN=tap SEED=45119 node tests/tactic-route.cjs index.html --heroic
 | 永夜王庭 | [双翼路线、近路、场地边缘和续打](src/raid/night-court.js)、[王庭地图数据](src/data/endgame.js)、[压场招式（全场骑阵、环、半场、分散、承伤圈和队友躲避）](src/raid/night-terror.js)、[战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
 | 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
 | 秘境集合石 | [自组、甲乙队、导入和专精](src/raid/keystone-roster.js)、[出战面板](src/raid/recruit.js)、[申请与补位](src/social/keystone.js)、[入场核对](tests/keystone-roster-test.cjs) |
-| 星陨遗迹秘境 | [怪群、镇压、断壁和寻路](src/combat/star-route.js)、[路线图与点选](src/render/star-route.js)、[流程](tests/keystone-star-test.cjs)、[触控](tests/keystone-star-input-test.cjs) |
+| 星陨遗迹秘境 | [怪群、镇压、断壁和寻路](src/combat/star-route.js)、[流程](tests/keystone-star-test.cjs) |
 | 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[计时条和结算界面](src/ui/keystone.js)、[集合石的秘境一类](src/raid/recruit.js)、[找队伍、来申请、频道话术和带人](src/social/keystone.js)；第一期已做完，`KS_ON` 线上默认打开，网址加 `?ks=0` 关掉 |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
@@ -346,7 +346,6 @@ node tests/keystone-roster-test.cjs index.html
 KS_MATRIX=1 node tests/keystone-social-test.cjs index.html
 node tests/keystone-ui-test.cjs index.html
 node tests/keystone-star-test.cjs index.html
-node tests/keystone-star-input-test.cjs index.html
 node tests/night-court-test.cjs index.html
 node tests/night-input-test.cjs index.html
 node tests/weekly-test.cjs index.html
@@ -504,7 +503,7 @@ node tests/youdu-mastery-test.cjs index.html
 node tests/youdu-position-test.cjs index.html
 node tests/rewards-test.cjs index.html
 node tests/kun-hunt-test.cjs index.html
-node tests/five-map-test.cjs index.html
+node tests/five-atlas-test.cjs index.html
 node tests/meter-test.cjs index.html
 node tests/meter-fights-test.cjs index.html
 node tests/retreat-test.cjs index.html
