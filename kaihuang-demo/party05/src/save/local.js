@@ -102,7 +102,7 @@ function khWriteDisk(retry=false){
   let raw;
   try{
     khDressSync();
-    raw=khSerialize(SAVE);
+    raw=khDiskText(SAVE);
     const old=()=>khUseArchive()&&khArchiveKeys().some(k=>localStorage.getItem(k));
     try{khStoreMain(raw,false)}
     catch(e){

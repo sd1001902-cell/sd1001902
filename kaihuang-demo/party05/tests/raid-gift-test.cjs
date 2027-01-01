@@ -45,7 +45,7 @@ async function trial(){
     check.ok((await redeem()).confirm(key).error);
     localStorage.fail=false;
     check.equal(JSON.stringify(SAVE),initial,'写失败保留原进度和使用资格');
-    check.equal(khReadDisk(),initial);
+    check.equal(JSON.stringify(JSON.parse(khReadDisk())),initial);
   }
   const [plan,repeated]=await Promise.all([redeem('  rr-'+code.slice(2).toLowerCase()+'  '),redeem()]);
   check.equal(JSON.stringify(SAVE),initial,'预览不能修改进度');

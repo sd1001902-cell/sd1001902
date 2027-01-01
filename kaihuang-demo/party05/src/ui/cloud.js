@@ -178,14 +178,12 @@ async function kcChoose(local){
       const archive=row.id===d.row.id?d.save:await kcRead(d.keys,row);
       await khArchivePut('cloud:'+row.id+':'+row.op,archive);
     }
-    const op=kcRandom(),parents=kcParents(latest),pack=await khPackSave(save);
-    const data=KC_TAG+await khSealSave(JSON.stringify({op,parents,pack}),d.keys);
-    if(data.length>600000)throw Error('存档过大，请先导出本地文件');
+    const op=kcRandom(),parents=kcParents(latest),box=await kcSeal(save,op,parents,d.keys);
     kcValid();
     const again=await kcList(d.keys);
     kcValid();
     if(again.key!==latest.key||d.raw!==kcCurrent()||KC.review!==d){kcReset();throw Error('云端刚刚更新，请重新预览')}
-    await kcRpc('cs_put',{p_code:d.keys.addr,p_dev:meta.dev,p_data:data,p_meta:{game:'kh05',ver:khVer(),op,parents,t:Date.now(),sz:data.length}});
+    await kcSend(d.keys,box,op,parents,meta.dev);
     const after=await kcList(d.keys);
     kcValid();
     if(after.heads.length!==1||after.heads[0].op!==op){

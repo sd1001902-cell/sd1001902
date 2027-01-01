@@ -146,7 +146,7 @@ async function run(){
 // 存档忽长忽短，副本会停在上一份。主档是最新时它也要让位，不然从此再也存不进去。
 async function quota(){
   const main=()=>localStorage.getItem(SAVE_KEY),copy=()=>localStorage.getItem(KH_GUARD_KEY);
-  const grow=n=>{SAVE.khTest='存'.repeat(n);return saveGame()};
+  const grow=n=>{SAVE.khTest='x'.repeat(n);return saveGame()};
   localStorage.cap=Infinity;assert.ok(grow(0));
   localStorage.cap=main().length*2+600;
   assert.ok(grow(400));assert.ok(copy()&&copy()!==main(),'副本写不下，停在上一份');
