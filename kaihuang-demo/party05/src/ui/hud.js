@@ -176,6 +176,7 @@ function drawMap(c, G, m, big, t) {
 // 显示当前技能实际生效的变体，沿用原来的槽位、冷却和输入。
 function khBarName(id,sk,f={},target){
   if(id==='pl_blade'&&khHammerPhase(target))return '天罚之锤';
+  if((id==='w_taunt'||id==='pl_taunt')&&khBindArmed(G))return KH_BIND_NAME[G.player.cls];
   if(id==='w_taunt'&&f.t_throwtaunt)return '回旋盾';
   if(id==='w_cleave'&&f.t_sweep)return '横岳';
   if(id==='p_bloom'&&f.t_grove)return '灵木';
@@ -200,6 +201,7 @@ function khBarArt(id,sk,f={},target){
   if(id==='pl_ground'&&f.t_holyspring)return {ic:'holyspring',col:'#91f4f5'};
   if(id==='r_cut'&&f.t_windblade)return {ic:'windblade',col:'#c3e6ff'};
   if(id==='m_counter'&&f.t_thunderlock)return {ic:'thunderlock',col:'#c6a3ff'};
+  if((id==='w_taunt'||id==='pl_taunt')&&khBindArmed(G))return G.player.cls==='paladin'?{ic:'pl_bind',col:'#ffd873'}:{ic:'w_bind',col:'#f0b36a'};
   if(id==='w_taunt'&&f.t_throwtaunt)return {ic:'tx_w19',col:'#edac64'};
   if(id==='w_cleave'&&f.t_sweep)return {ic:'tx_w29',col:'#ff9847'};
   return sk

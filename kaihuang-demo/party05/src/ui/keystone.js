@@ -325,6 +325,28 @@ function ksDrawPullCue(c,g){
   c.textAlign='center';c.fillText(msg,x+w/2,y+4,w-8);c.restore();
 }
 
+/* —— 坦克一次拉几组：三格，点哪格就是哪个数。电脑坦克才有 —— */
+function khHaulDraw(c,g){
+  HUD.haul=null;
+  // 伤害统计展开时让给它。
+  if(!khLeadOn(g)||HUD.mapBig||MET.open)return;
+  const B=HUD.basic,x=B.x+B.w+6,y=B.y,w=132,h=B.h,n=khLeadCount(),tw=36,cw=(w-tw)/3;
+  rr(c,x,y,w,h,5);c.fillStyle='rgba(14,13,12,.84)';c.fill();c.strokeStyle='#4f6f6a';c.lineWidth=1;c.stroke();
+  txt(c,'拉怪',x+tw/2+1,y+18,'600 12px '+FONT,'#bfe0d8','center',2);
+  for(let i=0;i<3;i++){
+    const X=x+tw+i*cw,on=n===i+1;
+    if(on){rr(c,X+1,y+3,cw-4,h-6,4);c.fillStyle='#8a3024';c.fill();c.strokeStyle='#e8c882';c.lineWidth=1;c.stroke()}
+    txt(c,String(i+1),X+cw/2-1,y+19,'700 14px '+FONTN,on?'#fff0cc':'#8fa39e','center',2)
+  }
+  HUD.haul={x:x+tw,y,w:w-tw,h,cw}
+}
+function khHaulTap(p){
+  const b=HUD.haul;
+  if(!b||p.x<b.x-2||p.x>b.x+b.w+6||p.y<b.y-5||p.y>b.y+b.h+9)return false;
+  const n=clamp(1+Math.floor((p.x-b.x)/b.cw),1,3);
+  khLeadSet(n);sfx('click');toast(n>1?'坦克一次拉 '+n+' 组，拉齐了再开爆发':'坦克一组一组打','khhaul');
+  return true
+}
 /* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
 function ksHud(c, G, m) {
   const K = G.ks; if (!K) return;
@@ -338,6 +360,7 @@ function ksHud(c, G, m) {
   const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
   c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
   txt(c, K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' : '开怪或出区计时', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
+  khHaulDraw(c,G);
   let ax = x + w - 10;
   for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
 }

@@ -16,12 +16,17 @@ function khEnterAtlas(g){
     a.game=g;a.restore=restore;
     khActiveAtlas=a;
     twBind(g);
+    khLeadHook(g);
     if(g.tk.lite){
       // 普通五人本只换三处界面：小地图下面的牌子、顶上一句话、场上的「自动寻路」。
       twLevelPick(g);
       const context=twContext;
       ksHud=khLevelHud;twHint=khLevelHint;
       twContext=g=>{context(g);khLevelContext(g)}
+    }else{
+      // 秘境手动时，用同一个位置的按钮叫坦克带头去拉。
+      const context=twContext;
+      twContext=g=>{context(g);if(khLeadOn(g))khLevelContext(g)}
     }
   }catch(e){khActiveAtlas=null;restore();throw e}
 }
@@ -96,10 +101,13 @@ function khLevelContext(g){
   // 起手技能还在读条、箭还在飞，这时再点会把目标换掉，那一下就白打了。等命中开打再说。
   if(p.cast||g.proj.some(a=>a.s===p.id))g.tk.busy=g.t+.7;
   if(g.t<(g.tk.busy||0))return;
-  HUD.ctxOn={s:'自动寻路',fn(){
+  const lead=khLeadOn(g);
+  if(lead&&q.chain?.wild)return;
+  HUD.ctxOn={s:!lead?'自动寻路':khLeadMany(g)>1?'T 去拉 '+khLeadMany(g)+' 组':'T 去开怪',fn(){
     HUD.ctxOn=null;
     if(khAtlas(G)!==a||g.pull||g.state!=='play')return;
     const e=a.plan(g);
+    if(e&&khLeadStart(g,e,khLeadMany(g),true))return;
     if(e)a.target(e);else toast('附近没有能打的，点小地图选个地方')
   }}
 }
@@ -115,7 +123,7 @@ function khAtlasGuide(){
   if(lite)return KhPlate.page(g.dg.n+' · 怎么走',{bg:'dg-'+g.dgId,mob:heads[2],cap:'五人本',seal:'路线'},way+'</div>'+
     '<div class="note">点小地图或地面就走过去，点怪就开打。点「自动寻路」去下一处。<br>切到「全自动」会自己走、自己打，推摇杆随时接手。路上的小怪可以绕开。</div>',go);
   KhPlate.page(ksDgN(g.dgId)+' · 秘境路线',{bg:'dg-'+g.dgId,mob:heads[2],cap:g.ks.lv+' 层',seal:'路线'},way+'<i>›</i><div><span>'+cvs('data-ui="zone"',44)+'<b>镇压 100%</b></span><small>满了通关</small></div></div>'+
-    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',go);
+    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。'+(khLeadOn(g)?'<br>左边「拉怪 1 2 3」定坦克一次拉几组，喊「聚好了」再开爆发。你先开怪，坦克会马上接走。':'')+'<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',go);
 }
 window.addEventListener('keydown',e=>{
   if(!khSuspended&&!document.hidden&&e.target?.tagName!=='INPUT')khAtlas(G)?.key(e)

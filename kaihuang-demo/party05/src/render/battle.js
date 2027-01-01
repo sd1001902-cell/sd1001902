@@ -1066,6 +1066,22 @@ function render(G, al) {
     const k=1-b.t/b.life,a=khFxEndpoint(G,b.a,al),v=khFxEndpoint(G,b.b,al);
     const p0=W2S(a[0],a[1]),p1=W2S(v[0],v[1]);
     const y0=p0[1]-a[2]*Z,y1=p1[1]-v[2]*Z;
+    if(b.chain){      // 锁链：深色描底，亮环一节一节往坦克这头流
+      const al=Math.min(1,k*2.2);
+      c.beginPath();c.moveTo(p0[0],y0);c.lineTo(p1[0],y1);
+      if(b.chain===2){      // 守誓是两股金光
+        c.strokeStyle='rgba(120,70,10,'+al*.5+')';c.lineWidth=7;c.stroke();
+        c.strokeStyle='rgba('+b.col+','+al+')';c.lineWidth=3.6;c.stroke();
+        c.setLineDash([14,10]);c.lineDashOffset=b.t*190;c.strokeStyle='rgba(255,252,232,'+al+')';c.lineWidth=2;c.stroke()
+      }else{
+        c.strokeStyle='rgba(34,18,8,'+al*.9+')';c.lineWidth=3;c.stroke();
+        c.lineDashOffset=b.t*120;
+        c.setLineDash([10,5]);c.strokeStyle='rgba(34,18,8,'+al+')';c.lineWidth=9;c.stroke();
+        c.strokeStyle='rgba(222,158,88,'+al+')';c.lineWidth=6.4;c.stroke();
+        c.lineDashOffset=b.t*120-2.5;c.setLineDash([5,10]);c.strokeStyle='rgba(60,30,12,'+al+')';c.lineWidth=2.4;c.stroke()
+      }
+      c.setLineDash([]);c.lineDashOffset=0;continue
+    }
     c.strokeStyle='rgba('+b.col+','+k*.8+')';c.lineWidth=3*k+1;
     c.beginPath();c.moveTo(p0[0],y0);
     const mid=(p0[1]+p1[1])*.5-70*Z;
