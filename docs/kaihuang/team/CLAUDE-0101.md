@@ -89,6 +89,6 @@
 
 ## 补 · 2027-01-01 晚：云存档过大
 
-经济版上线后，用户四个角色的云端包超过 60 万字，云同步停住。修法在 `save/cloud.js` 的 `kcSeal`、`kcRead` 和 `save/backup.js` 的 `khShrink`、`khExpand`，`save/transfer.js` 的封包函数可收压缩好的字节。只改打包方式，没有动经济数值、账本字段和导出文件格式。用户 21:08 定：经济系统暂时不改，除非是 bug。
+经济版上线后，用户四个角色的云端包超过 60 万字，云同步停住。修法在 `save/cloud.js` 的 `kcSeal`、`kcRead` 和 `save/backup.js` 的 `khShrink`、`khExpand`，`save/transfer.js` 的封包函数可收压缩好的字节。放不下一份时 `kcSend` 自动拆开。本机主档改存 `khDiskText`，占地减半。只改存放方式，没有动经济数值、账本字段和导出文件格式。用户 21:08 定：经济系统暂时不改，除非是 bug。
 
 要注意的两件事：往存档里加大批记录前先跑 `tests/cloud-size-test.cjs` 看字数；改云端包格式时，旧格式必须照样能读，旧页面读到新格式要给出「换上新版」。

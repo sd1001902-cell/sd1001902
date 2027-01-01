@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6d4fb6969bd4">
+<meta name="kh-ver" content="ede4bbf82e01">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -25690,7 +25690,7 @@ SAVE.khRev=(Number.isSafeInteger(rev)?rev:0)+1;
 let raw;
 try{
 khDressSync();
-raw=khSerialize(SAVE);
+raw=khDiskText(SAVE);
 const old=()=>khUseArchive()&&khArchiveKeys().some(k=>localStorage.getItem(k));
 try{khStoreMain(raw,false)}
 catch(e){
@@ -95476,6 +95476,9 @@ localStorage.removeItem(KH_GUARD_KEY);return true;
 }
 return false;
 }
+function khDiskText(save){
+return khSerialize(save).replace(/[^\x00-\xff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
+}
 function khStoreMain(raw,allowGuard){
 try{localStorage.setItem(SAVE_KEY,raw)}
 catch(e){
@@ -95499,12 +95502,12 @@ const prior=old?JSON.parse(old):null;
 const rev=Math.max(next.khRev||0,prior?.khRev||0);
 if(!Number.isSafeInteger(rev+1))throw Error('版本号异常，未导入');
 next.khRev=rev+1;
-const raw=khSerialize(next),undo=[];
+const raw=khDiskText(next),undo=[];
 function write(k,v){
 const previous=localStorage.getItem(k);
 localStorage.setItem(k,v);undo.push([k,previous]);
 }
-const backup=khDiskFailed&&SAVE.chars.length?start:prior?.chars?.length?old:null;
+const backup=khDiskFailed&&SAVE.chars.length?khDiskText(SAVE):prior?.chars?.length?old:null;
 function commit(){
 if(khOtherSave()||old!==khDiskRaw||start!==khSerialize(SAVE)||localStorage.getItem(KC_META)!==bound||
 automatic&&(kcScene()||document.hidden||khWorking||KC.review||KH_AUTO_BUSY||khDraft||khOffering))throw Error('进度刚刚有变化，请重新核对');
@@ -95568,9 +95571,9 @@ const bytes=new Uint8Array(12+data.byteLength);
 bytes.set(iv);bytes.set(new Uint8Array(data),12);
 return kh64(bytes);
 }
-async function khOpenBox(box,keys){
+async function khOpenBox(box,keys,max=1500000){
 try{
-if(typeof box!=='string'||box.length>1500000)throw Error();
+if(typeof box!=='string'||box.length>max)throw Error();
 const bytes=khBin(box);
 const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:khBytes(keys.id)},keys.key,bytes.slice(12)));
 return khText(raw[0]===31&&raw[1]===139?await khCompressed(raw,true):raw);
@@ -95594,7 +95597,7 @@ if(!response.ok||v?.ok!==true)throw Error('中转站暂时不可用，请稍后�
 return v;
 }
 const KC_URL = 'https://ttmvtftgncavnocfvwrk.supabase.co/rest/v1/rpc/', KC_PUBLIC = 'sb_publishable_Nbnc5vsX9YwHxRucF5Xo0A_sZxe7XvD';
-const KC_META=SAVE_KEY+'_cloud05',KC_ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',KC_TAG='JY2.KH05.';
+const KC_META=SAVE_KEY+'_cloud05',KC_ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',KC_TAG='JY2.KH05.',KC_SIZE=600000,KC_PARTS=6;
 const KC_ORIG=SAVE_KEY+'_before_cloud05',KC_MANUAL=SAVE_KEY+'_before_binding05';
 const KC={active:false,meta:null,source:null,busy:null,pending:false,leaving:false,delay:0,
 timer:0,flush:false,review:null,block:false,notice:'',mode:'',putAt:0,urgent:false,prompt:false,checking:false};
@@ -95609,8 +95612,9 @@ return s;
 }
 async function kcKeys(code){
 const keys=await khKeys('cloud/05/'+code);
-const addr=await khDigest(khBytes('cloud/05/address/'+code));
-keys.addr=Array.from(addr.slice(0,16),x=>KC_ALPH[x&31]).join('');
+const addr=async v=>Array.from((await khDigest(khBytes('cloud/05/'+v+'/'+code))).slice(0,16),x=>KC_ALPH[x&31]).join('');
+keys.addr=await addr('address');
+keys.part=n=>addr('part'+n);
 return keys;
 }
 async function kcSig(save){
@@ -95649,7 +95653,9 @@ const id=Number(row?.id),m=row?.meta;
 if(!Number.isSafeInteger(id)||id<1||m?.game!=='kh05'||!Array.isArray(m.parents)||
 !m.parents.every(p=>Number.isSafeInteger(p)&&p>0&&p<id)||!/^[A-HJ-NP-Z2-9]{16}$/.test(m.op))
 throw Error('这份云档不兼容，未改动进度');
-return {id,op:m.op,parents:m.parents,stamp:row.t||m.t,ver:typeof m.ver==='string'?m.ver:''};
+const parts=m.parts||0;
+if(!Number.isInteger(parts)||parts<0||parts>KC_PARTS)throw Error('这份云档不兼容，未改动进度');
+return {id,op:m.op,parents:m.parents,parts,stamp:row.t||m.t,ver:typeof m.ver==='string'?m.ver:''};
 }).sort((a,b)=>b.id-a.id);
 const parents=new Set(rows.flatMap(v=>v.parents));
 const heads=rows.filter(r=>!parents.has(r.id));
@@ -95658,13 +95664,23 @@ return {rows,heads,ids:rows.map(v=>v.id),key:heads.map(x=>x.id).join(',')};
 async function kcList(keys,keep){
 return kcHistory(await kcRpc('cs_list',{p_code:keys.addr},keep));
 }
-async function kcRead(keys,row){
-const d=await kcRpc('cs_get',{p_code:keys.addr,p_id:row.id});
-const packet=typeof d==='string'?d:d?.data||d?.p_data;
-if(typeof packet!=='string'||!packet.startsWith(KC_TAG)||packet.length>600000)
+async function kcPiece(code,id){
+const d=await kcRpc('cs_get',{p_code:code,p_id:id});
+const piece=typeof d==='string'?d:d?.data||d?.p_data;
+if(typeof piece!=='string'||!piece.startsWith(KC_TAG)||piece.length>KC_SIZE)
 throw Error('云端版本已变化或损坏，请重新查看');
+return piece.slice(KC_TAG.length);
+}
+async function kcRead(keys,row){
+let box=await kcPiece(keys.addr,row.id);
+for(let n=1;n<=(row.parts||0);n++){
+const code=await keys.part(n),list=await kcRpc('cs_list',{p_code:code});
+const mine=Array.isArray(list)&&list.find(x=>x?.meta?.op===row.op&&x.meta.part===n);
+if(!mine)throw Error('云端这份还缺一部分，已保留本机存档');
+box+=await kcPiece(code,mine.id);
+}
 try{
-const text=await khOpenBox(packet.slice(KC_TAG.length),keys),cut=text.indexOf('\n');
+const text=await khOpenBox(box,keys,KC_SIZE*(KC_PARTS+1)),cut=text.indexOf('\n');
 const v=JSON.parse(cut<0?text:text.slice(0,cut));
 if(v.op!==row.op||JSON.stringify(v.parents)!==JSON.stringify(row.parents))throw Error();
 const restored=cut<0?await khUnpackSave(v.pack):khCheckImport(JSON.parse(khExpand(text.slice(cut+1))),true);
@@ -95836,13 +95852,23 @@ const json=khPackText(save),thin=khShrink(json),zip=s=>khCompressed(khBytes(body
 const packed=await zip(thin);
 body=khExpand(thin)===json?packed:await zip('-\n'+json);
 }else body=JSON.stringify({op,parents,pack:await khPackSave(save)});
-const data=KC_TAG+await khSealSave(body,keys);
-if(data.length>600000)throw Error('存档过大，请先导出本地文件');
-return data;
+return khSealSave(body,keys);
+}
+async function kcSend(keys,box,op,parents,dev,keep){
+const room=KC_SIZE-KC_TAG.length,parts=Math.ceil(box.length/room)-1,t=Date.now();
+if(parts>KC_PARTS)throw Error('存档过大，请先导出本地文件');
+const put=(code,n,meta)=>{
+const data=KC_TAG+box.slice(n*room,(n+1)*room);
+return kcRpc('cs_put',{p_code:code,p_dev:dev,p_data:data,
+p_meta:{game:'kh05',ver:khVer(),op,...meta,t,sz:data.length}},keep);
+};
+for(let n=1;n<=parts;n++)await put(await keys.part(n),n,{part:n});
+kcValid();
+return put(keys.addr,0,{parents,...(parts?{parts}:{})});
 }
 async function kcPut(keys,list,save,state,raw,keep){
 const op=kcRandom(),parents=kcParents(list);
-const data=await kcSeal(save,op,parents,keys);
+const box=await kcSeal(save,op,parents,keys);
 kcValid();
 if(raw!==kcCurrent()||KC.review||khWorking){KC.pending=true;return}
 const stale=khDiskFailed&&khDiskRaw?await kcSig(JSON.parse(khDiskRaw)):null;
@@ -95850,8 +95876,7 @@ if(raw!==kcCurrent()){KC.pending=true;return}
 kcSave({...KC.meta,sending:{op,...state,stale}});
 if(stale)KC.liveRescue=state.sig;
 KC.putAt=Date.now();KC.urgent=false;
-const response=await kcRpc('cs_put',{p_code:keys.addr,p_dev:KC.meta.dev,p_data:data,
-p_meta:{game:'kh05',ver:khVer(),op,parents,t:Date.now(),sz:data.length}},keep);
+const response=await kcSend(keys,box,op,parents,KC.meta.dev,keep);
 const after=await kcList(keys,keep);
 kcValid();
 const mine=after.rows.find(x=>x.op===op);
@@ -96140,12 +96165,12 @@ if(!local&&row.id===d.row.id)continue;
 const archive=row.id===d.row.id?d.save:await kcRead(d.keys,row);
 await khArchivePut('cloud:'+row.id+':'+row.op,archive);
 }
-const op=kcRandom(),parents=kcParents(latest),data=await kcSeal(save,op,parents,d.keys);
+const op=kcRandom(),parents=kcParents(latest),box=await kcSeal(save,op,parents,d.keys);
 kcValid();
 const again=await kcList(d.keys);
 kcValid();
 if(again.key!==latest.key||d.raw!==kcCurrent()||KC.review!==d){kcReset();throw Error('云端刚刚更新，请重新预览')}
-await kcRpc('cs_put',{p_code:d.keys.addr,p_dev:meta.dev,p_data:data,p_meta:{game:'kh05',ver:khVer(),op,parents,t:Date.now(),sz:data.length}});
+await kcSend(d.keys,box,op,parents,meta.dev);
 const after=await kcList(d.keys);
 kcValid();
 if(after.heads.length!==1||after.heads[0].op!==op){
@@ -130912,7 +130937,7 @@ document.addEventListener('pointerdown',()=>{PERF.active=performance.now()},true
 document.addEventListener('visibilitychange',()=>{if(document.hidden)khSuspendGame();else khResumeGame()});
 window.addEventListener('pagehide',()=>{
 if(!khSuspended){khSuspendGame();return}
-if(khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
+if(khDiskRaw&&khDiskText(SAVE)===khDiskRaw)return;
 if(KH_AUTO_BUSY||CH)khWriteDisk()
 });
 window.addEventListener('pageshow',khResumeGame);

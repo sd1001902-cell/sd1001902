@@ -1,7 +1,7 @@
 // 05 云存档。复用旧版公开 RPC，设备号、配对码与玩家数据分别保存。
 // 旧 KH 的 kh_cloud、kh_dev 和 JY2.KH1 记录都不参与读写。
 const KC_URL = 'https://ttmvtftgncavnocfvwrk.supabase.co/rest/v1/rpc/', KC_PUBLIC = 'sb_publishable_Nbnc5vsX9YwHxRucF5Xo0A_sZxe7XvD';
-const KC_META=SAVE_KEY+'_cloud05',KC_ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',KC_TAG='JY2.KH05.';
+const KC_META=SAVE_KEY+'_cloud05',KC_ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',KC_TAG='JY2.KH05.',KC_SIZE=600000,KC_PARTS=6;
 const KC_ORIG=SAVE_KEY+'_before_cloud05',KC_MANUAL=SAVE_KEY+'_before_binding05';
 const KC={active:false,meta:null,source:null,busy:null,pending:false,leaving:false,delay:0,
   timer:0,flush:false,review:null,block:false,notice:'',mode:'',putAt:0,urgent:false,prompt:false,checking:false};
@@ -17,8 +17,10 @@ function kcParse(v){
 async function kcKeys(code){
   // 云端查询码不能用来解密角色。使用与临时换机码不同的密钥域。
   const keys=await khKeys('cloud/05/'+code);
-  const addr=await khDigest(khBytes('cloud/05/address/'+code));
-  keys.addr=Array.from(addr.slice(0,16),x=>KC_ALPH[x&31]).join('');
+  const addr=async v=>Array.from((await khDigest(khBytes('cloud/05/'+v+'/'+code))).slice(0,16),x=>KC_ALPH[x&31]).join('');
+  keys.addr=await addr('address');
+  // 超出一份的部分按次序放在各自的查询码下。服务器对每个码各自轮换，与主份留存的份数一致。
+  keys.part=n=>addr('part'+n);
   return keys;
 }
 async function kcSig(save){
@@ -59,7 +61,9 @@ function kcHistory(list){
     if(!Number.isSafeInteger(id)||id<1||m?.game!=='kh05'||!Array.isArray(m.parents)||
        !m.parents.every(p=>Number.isSafeInteger(p)&&p>0&&p<id)||!/^[A-HJ-NP-Z2-9]{16}$/.test(m.op))
       throw Error('这份云档不兼容，未改动进度');
-    return {id,op:m.op,parents:m.parents,stamp:row.t||m.t,ver:typeof m.ver==='string'?m.ver:''};
+    const parts=m.parts||0;
+    if(!Number.isInteger(parts)||parts<0||parts>KC_PARTS)throw Error('这份云档不兼容，未改动进度');
+    return {id,op:m.op,parents:m.parents,parts,stamp:row.t||m.t,ver:typeof m.ver==='string'?m.ver:''};
   }).sort((a,b)=>b.id-a.id);
   // RPC 只追加快照，不提供条件更新。父列表记录写前见过的版本，两个同时写入者会留下两个分支。
   const parents=new Set(rows.flatMap(v=>v.parents));
@@ -69,14 +73,24 @@ function kcHistory(list){
 async function kcList(keys,keep){
   return kcHistory(await kcRpc('cs_list',{p_code:keys.addr},keep));
 }
-async function kcRead(keys,row){
-  const d=await kcRpc('cs_get',{p_code:keys.addr,p_id:row.id});
-  const packet=typeof d==='string'?d:d?.data||d?.p_data;
-  if(typeof packet!=='string'||!packet.startsWith(KC_TAG)||packet.length>600000)
+async function kcPiece(code,id){
+  const d=await kcRpc('cs_get',{p_code:code,p_id:id});
+  const piece=typeof d==='string'?d:d?.data||d?.p_data;
+  if(typeof piece!=='string'||!piece.startsWith(KC_TAG)||piece.length>KC_SIZE)
     throw Error('云端版本已变化或损坏，请重新查看');
+  return piece.slice(KC_TAG.length);
+}
+async function kcRead(keys,row){
+  let box=await kcPiece(keys.addr,row.id);
+  for(let n=1;n<=(row.parts||0);n++){
+    const code=await keys.part(n),list=await kcRpc('cs_list',{p_code:code});
+    const mine=Array.isArray(list)&&list.find(x=>x?.meta?.op===row.op&&x.meta.part===n);
+    if(!mine)throw Error('云端这份还缺一部分，已保留本机存档');
+    box+=await kcPiece(code,mine.id);
+  }
   try{
     // 新云档首行是编号，次行起是存档本身。旧云档只有一行，打包文字放在 pack。
-    const text=await khOpenBox(packet.slice(KC_TAG.length),keys),cut=text.indexOf('\n');
+    const text=await khOpenBox(box,keys,KC_SIZE*(KC_PARTS+1)),cut=text.indexOf('\n');
     const v=JSON.parse(cut<0?text:text.slice(0,cut));
     if(v.op!==row.op||JSON.stringify(v.parents)!==JSON.stringify(row.parents))throw Error();
     const restored=cut<0?await khUnpackSave(v.pack):khCheckImport(JSON.parse(khExpand(text.slice(cut+1))),true);
@@ -254,7 +268,7 @@ function kcWritten(){
   const gap=khTownBusy(G)?90000:30000,left=KC.putAt+gap-Date.now();
   kcQueue(KC.urgent?0:Math.max(1600,Math.min(gap,left)),KC.urgent||!!KC.idleWait);
 }
-// 服务器一份最多收 60 万字。整份只压一次、只转一次字，同一份存档比原来小四成左右。
+// 整份只压一次、只转一次字，同一份存档比原来小四成左右。
 async function kcSeal(save,op,parents,keys){
   let body=JSON.stringify({op,parents});
   if(khCanZip()){
@@ -263,13 +277,25 @@ async function kcSeal(save,op,parents,keys){
     // 在本机先还原核对，有一个字对不上就按原文放。
     body=khExpand(thin)===json?packed:await zip('-\n'+json);
   }else body=JSON.stringify({op,parents,pack:await khPackSave(save)});
-  const data=KC_TAG+await khSealSave(body,keys);
-  if(data.length>600000)throw Error('存档过大，请先导出本地文件');
-  return data;
+  return khSealSave(body,keys);
+}
+// 服务器一份最多收 60 万字，放不下就拆开。先传后面各份，全部收妥才写主份。
+// 中途断线时云端仍是上一份完整进度，不会留下半份主档。
+async function kcSend(keys,box,op,parents,dev,keep){
+  const room=KC_SIZE-KC_TAG.length,parts=Math.ceil(box.length/room)-1,t=Date.now();
+  if(parts>KC_PARTS)throw Error('存档过大，请先导出本地文件');
+  const put=(code,n,meta)=>{
+    const data=KC_TAG+box.slice(n*room,(n+1)*room);
+    return kcRpc('cs_put',{p_code:code,p_dev:dev,p_data:data,
+      p_meta:{game:'kh05',ver:khVer(),op,...meta,t,sz:data.length}},keep);
+  };
+  for(let n=1;n<=parts;n++)await put(await keys.part(n),n,{part:n});
+  kcValid();
+  return put(keys.addr,0,{parents,...(parts?{parts}:{})});
 }
 async function kcPut(keys,list,save,state,raw,keep){
   const op=kcRandom(),parents=kcParents(list);
-  const data=await kcSeal(save,op,parents,keys);
+  const box=await kcSeal(save,op,parents,keys);
   kcValid();
   if(raw!==kcCurrent()||KC.review||khWorking){KC.pending=true;return}
   // 写前记录确认号与当时的小结，丢失回执后不能把下一次的本机改变当成已同步。
@@ -279,8 +305,7 @@ async function kcPut(keys,list,save,state,raw,keep){
   kcSave({...KC.meta,sending:{op,...state,stale}});
   if(stale)KC.liveRescue=state.sig;
   KC.putAt=Date.now();KC.urgent=false;
-  const response=await kcRpc('cs_put',{p_code:keys.addr,p_dev:KC.meta.dev,p_data:data,
-    p_meta:{game:'kh05',ver:khVer(),op,parents,t:Date.now(),sz:data.length}},keep);
+  const response=await kcSend(keys,box,op,parents,KC.meta.dev,keep);
   const after=await kcList(keys,keep);
   kcValid();
   const mine=after.rows.find(x=>x.op===op);

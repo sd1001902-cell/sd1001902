@@ -862,7 +862,7 @@ function boot() {
   window.addEventListener('pagehide',()=>{
     // 部分浏览器只派发 pagehide。已经存过同一帧时不再推进修订号。
     if(!khSuspended){khSuspendGame();return}
-    if(khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
+    if(khDiskRaw&&khDiskText(SAVE)===khDiskRaw)return;
     if(KH_AUTO_BUSY||CH)khWriteDisk() // 上次在线停在切到后台那一刻，挂几小时再关页也不丢休息经验。
   });
   window.addEventListener('pageshow',khResumeGame);

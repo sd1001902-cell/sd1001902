@@ -23,9 +23,9 @@ async function khSealSave(packed,keys){
   bytes.set(iv);bytes.set(new Uint8Array(data),12);
   return kh64(bytes);
 }
-async function khOpenBox(box,keys){
+async function khOpenBox(box,keys,max=1500000){
   try{
-    if(typeof box!=='string'||box.length>1500000)throw Error();
+    if(typeof box!=='string'||box.length>max)throw Error();
     const bytes=khBin(box);
     const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:khBytes(keys.id)},keys.key,bytes.slice(12)));
     return khText(raw[0]===31&&raw[1]===139?await khCompressed(raw,true):raw);

@@ -250,6 +250,11 @@ function khGuardSpace(){
   }
   return false;
 }
+// 苹果浏览器一个网址约给 5MB。存档里只要有一个汉字，整份就按双倍占地方（实测 261 万字对 523 万字）。
+// 写本机前把汉字换成 JSON 的编码写法，读回内容不变，旧版页面也照常能读。
+function khDiskText(save){
+  return khSerialize(save).replace(/[^\x00-\xff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
+}
 function khStoreMain(raw,allowGuard){
   try{localStorage.setItem(SAVE_KEY,raw)}
   catch(e){
@@ -275,12 +280,12 @@ function khInstallSave(save,cloudMeta=null,automatic=false,receipt=null){
   const rev=Math.max(next.khRev||0,prior?.khRev||0);
   if(!Number.isSafeInteger(rev+1))throw Error('版本号异常，未导入');
   next.khRev=rev+1;
-  const raw=khSerialize(next),undo=[];
+  const raw=khDiskText(next),undo=[];
   function write(k,v){
     const previous=localStorage.getItem(k);
     localStorage.setItem(k,v);undo.push([k,previous]);
   }
-  const backup=khDiskFailed&&SAVE.chars.length?start:prior?.chars?.length?old:null;
+  const backup=khDiskFailed&&SAVE.chars.length?khDiskText(SAVE):prior?.chars?.length?old:null;
   function commit(){
     if(khOtherSave()||old!==khDiskRaw||start!==khSerialize(SAVE)||localStorage.getItem(KC_META)!==bound||
       automatic&&(kcScene()||document.hidden||khWorking||KC.review||KH_AUTO_BUSY||khDraft||khOffering))throw Error('进度刚刚有变化，请重新核对');
