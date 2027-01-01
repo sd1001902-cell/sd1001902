@@ -28,13 +28,13 @@ Codex 和 Claude 在提方案、评审及验收时都以此为准。涉及玩家
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-01 · [`63ea7243`](https://github.com/sd1001902-cell/sd1001902/commit/63ea7243e1d2b0d918a676c8ee2e30352fe20754)。05 入口最近改动 [`63ea7243`](https://github.com/sd1001902-cell/sd1001902/commit/63ea7243e1d2b0d918a676c8ee2e30352fe20754)，文件哈希 `30dfa8da12731a820607790d378a0636a6ed27d9`。
+最近游戏提交 2027-01-02 · [`882d06c4`](https://github.com/sd1001902-cell/sd1001902/commit/882d06c447f8fb98af33bd236387abec91b54dae)。05 入口最近改动 [`882d06c4`](https://github.com/sd1001902-cell/sd1001902/commit/882d06c447f8fb98af33bd236387abec91b54dae)，文件哈希 `fcea6b315bfe74f678f124f49c9d904083be3633`。
 
-05 源码共 704 个文件（含图片），按目录列出数量。
+05 源码共 705 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 276](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 44](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 64](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 64](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 18](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 276](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 44](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 64](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 64](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 18](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 22](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 底栏六键变七键，拍卖行用摊棚金币图标，与工坊的锤子区分。拍卖师对话、市场规则与价格不变。
+本次设计记录 · 秘境改回坦克带头，拉几组由玩家定；新增疏属锁和羲和引；玩家先开怪时坦克马上接走；混战时法术轮着念；交战小怪跟着队伍不回原位；五人左栏合成一条并对齐
 <!-- /kh:auto -->
 
 ## 集合石队员资料排版
