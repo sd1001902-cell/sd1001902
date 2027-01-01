@@ -1459,6 +1459,83 @@ function khNorthPackView(g,x,y,z,dx,dy){
   }
   return [bestX,bestY]
 }
+// 天倾墟小怪。以未加避让的构图估计落脚点，不让镜头挪开后立即判成没有遮挡。
+function khCragPackView(g,x,y,z,dx,dy,v,enabled){
+  let state=v.crag;
+  if(!enabled&&!state)return [dx,dy];
+  if(!state||g.t<state.last||g.t-state.last>.35||state.w!==LW)
+    state=v.crag={last:g.t,w:LW,scan:-1,sx:0,sy:0,x:0,y:0};
+  state.last=g.t;
+  const moving=Math.hypot(x-state.px,y-state.py)>FDT*15;
+  state.px=x;state.py=y;
+  const k=1-Math.exp(-5*FDT),panX=(x-CAM.x)*z-state.sx,panY=(y-CAM.y)*z*KY-state.sy;
+  // 取当前视野与跟随终点的中间位置。只在临近技能圈时搜索附近空隙。
+  const px=LW/2+panX+(dx-panX)*.6,py=LH/2+panY+(dy-panY)*.6;
+  if(!enabled){
+    // 进房、重整及展开地图时只释放存量偏移，沿用正常跟随的衰减，仍遵守限速。
+    state.x=state.y=0;state.scan=-1;
+    if(Math.hypot(state.sx,state.sy)<.01){v.crag=null;return [dx,dy]}
+  }else if(g.t>=state.scan){
+    state.scan=g.t+.066;
+    const targets=[],buttons=[...HUD.btn,HUD.cyc,HUD.buff,HUD.pot];
+    // 限制本人左右余量及读条空间，锁定的交战目标优先于远端守军。
+    let loX=Math.max(-125,SAFE.l+172-px),hiX=Math.min(12,LW-SAFE.r-185-px),loY=Math.max(-55,93+75*z-py),hiY=Math.min(16,HUD.vitals.y-53-py),need=false;
+    loX=Math.min(0,loX);hiX=Math.max(0,hiX);loY=Math.min(0,loY);hiY=Math.max(0,hiY);
+    for(const e of g.units){
+      if(e.team!==1||!e.alive||e.reset||e.def?.sunk||e.kind==='boss'||e.fly||e.swal>0||e.m7down)continue;
+      let a=px+(e.x-x)*z,b=py+((e.y-y)*KY-uz(e))*z;
+      // 换目标键紧贴底边。怪物刚入画时缩短预判，避免提前平移反而将其推到该键上。
+      if(b>HUD.cyc.y-32&&Math.abs(a-HUD.cyc.x)<80){
+        a-=(dx-panX)*.4;b-=(dy-panY)*.4
+      }
+      // 屏幕边缘的守军也在取景内。保留少许入画余量，不能靠推出屏幕躲开技能。
+      if(a>=-36&&a<=LW+36&&b>=-36&&b<=LH+36){
+        loX=Math.max(loX,Math.min(0,24-a));hiX=Math.min(hiX,Math.max(0,LW-24-a));
+        loY=Math.max(loY,Math.min(0,24-b));hiY=Math.min(hiY,Math.max(0,LH-24-b))
+      }
+      if(e.combat&&e.id===g.player.target){
+        loX=Math.max(loX,Math.min(0,SAFE.l+141-a));hiX=Math.min(hiX,Math.max(0,LW-SAFE.r-64-a));
+        loY=Math.max(loY,Math.min(0,95-b));hiY=Math.min(hiY,Math.max(0,HUD.vitals.y-43-b))
+      }
+      if(a<LW-320||b<LH-280||a>LW+160||b>LH+76)continue;
+      targets.push({a,b,m:e.combat?6:1});
+      if(a<=LW+8&&b<LH+16&&HUD.btn.some(q=>(q.x-a)**2+(q.y-b)**2<(q.r+45)**2))need=true
+    }
+    let X=0,Y=0,cost=Infinity;
+    if(need){
+      // 沉浸档视野更窄，优先稳定已有构图。底边刚入画的目标提前留出走动余量。
+      const close=z>.75;
+      // 近处粗选后只在最佳位置旁细调。惩罚换向、出屏和交战中被挡。
+      function check(u,r){
+        let c=(u*u+r*r*1.6)*.02+((u-state.x)**2+(r-state.y)**2)*(close ? .7 : .5);
+        for(const {a,b,m} of targets){
+          const xx=a+u,yy=b+r;
+          const edge=Math.max(0,xx-Math.max(a,LW-16),yy-Math.max(b,LH-24));
+          c+=edge*edge*18*m;
+          for(const q of buttons){
+            const vx=xx-q.x,vy=yy-q.y,rr=q.r+(q===HUD.cyc||q===HUD.buff||q===HUD.pot?9:close&&b<HUD.cyc.y-32?10:16);
+            if(Math.abs(vx)>=rr||Math.abs(vy)>=rr)continue;
+            const d=rr-Math.sqrt(vx*vx+vy*vy);
+            if(d>0)c+=d*d*16*m
+          }
+          if(c>=cost)return
+        }
+        if(c<cost){cost=c;X=u;Y=r}
+      }
+      check(0,0);check(clamp(state.x,loX,hiX),clamp(state.y,loY,hiY));
+      for(let u=loX;u<=hiX;u+=10)for(let r=loY;r<=hiY;r+=10)check(u,r);
+      const a=X,b=Y;
+      for(let u=Math.max(loX,a-8);u<=Math.min(hiX,a+8);u+=3)for(let r=Math.max(loY,b-8);r<=Math.min(hiY,b+8);r+=3)check(u,r)
+    }
+    state.x=X;state.y=Y
+  }
+  // 只约束额外平移，每秒最多 180 逻辑像素，停步避让减至 18。主角的正常跟随仍走外层缓动。
+  const a=state.x-state.sx,b=state.y-state.sy;
+  const s=Math.min(enabled?1-Math.exp(-14*FDT):k,FDT*(enabled&&!moving?18:180)/(Math.sqrt(a*a+b*b)||1));
+  const u=state.sx,r=state.sy;
+  state.sx+=a*s;state.sy+=b*s;
+  return [dx+u+a*s/(k||1),dy+r+b*s/(k||1)]
+}
 function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
   if (!mode||khRaidCut(g)||mode==='dragon'&&khSampleChoice(g)==='wide')return [fx,fy];
   const v=khSampleRecord(g), w=LW*.5, h=LH*.5;
@@ -1517,6 +1594,11 @@ function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
   if(mode==='ks'&&g.tw&&g.tw.activeBoss==null&&!focus&&!v.point&&
      (g.dgId==='ruins'||g.dgId==='tiangui')&&typeof khAtlas==='function'&&khAtlas(g))
     [dx,dy]=khNorthPackView(g,x,y,z,dx,dy);
+  if(mode==='raid'&&g.dgId==='tianqing'&&g.map?.cragWays&&!focus){
+    const enabled=!g.seal&&!g.boss?.combat&&!v.point&&!g.khRegrouping&&!HUD.mapBig&&
+      HUD.btn?.length&&HUD.cyc&&HUD.pot&&HUD.buff&&HUD.vitals;
+    [dx,dy]=khCragPackView(g,x,y,z,dx,dy,v,enabled);
+  }else if(v.crag)v.crag=null;
   // 冲锋、击退、换边浪的瞬时位移会越过缓动跟随。仅在画面即将遮住
   // 玩家时纠正缓动起点，避免落点被读条或技能栏遮住。保留正常的追随惯性。
   const pad=Math.abs(g.bp?.tilt||0)*LW*.20;
