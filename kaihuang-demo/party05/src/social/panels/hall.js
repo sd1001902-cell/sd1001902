@@ -84,6 +84,16 @@ const khSocHall=(()=>{
 #sbody .gmr.off{opacity:.8}
 #sbody .gmr .st:not(.on){color:#d5c7b0}
 #sbody .gmr canvas{box-shadow:0 0 0 1px #98774c}
+#sbody .gmr{display:grid;grid-template-columns:26px minmax(0,1fr) 20px 20px;grid-template-rows:auto auto;column-gap:5px;line-height:1.15}
+#sbody button.gmr{row-gap:0}
+#sbody .gmr canvas{grid-area:1/1/3/2}
+#sbody .gmr b{grid-area:1/2;white-space:normal;overflow-wrap:anywhere}
+#sbody .gmr.me b{grid-column:2/4}
+#sbody .gmr em{grid-area:2/2}
+#sbody .gmr .rp{grid-area:1/3;justify-self:end;margin:0}
+#sbody .gmr u{grid-area:1/4}
+#sbody .gmr .st{grid-area:2/3/3/5;justify-self:end}
+#sbody .gapp .il span{display:inline-block;white-space:nowrap}
 #sbody .gmem{gap:0}
 #sbody .gnew{justify-content:space-evenly;gap:6px;padding:10px 3%;border:1px solid #82613c;border-radius:4px;overflow:auto}
 #sbody .gnew .sc-art{right:34%}
@@ -142,7 +152,7 @@ const khSocHall=(()=>{
  #sbody .ghead canvas[data-emb]{width:41px!important;height:41px!important}
  #sbody .ghead .gp{max-width:58px}
  #sbody .ghead h3{font-size:16px}
- #sbody .gmr{min-height:33px;gap:4px;padding:2px 4px}
+ #sbody .gmr{min-height:33px;column-gap:4px;padding:2px 4px}
  #sbody .gmr .rp{margin:0}
  #sbody .gmr .st{flex-basis:auto}
  #sbody .gchat .sq button{padding:2px 6px}
@@ -155,7 +165,7 @@ const khSocHall=(()=>{
  #sbody .gapp{gap:2px;padding-bottom:4px}
  #sbody .gapp .sc-app-desc{gap:2px}
  #sbody .gapp b{font-size:14px}
- #sbody .gapp p{font-size:11.5px;margin:2px 0}
+ #sbody .gapp p{font-size:11.5px;margin:1px 0}
  #sbody .gapp .cl{font-size:11px}
  #ui #sbody .row2 button{min-height:30px;font-size:12.5px}
  #soc-card .pc.ktFrame{width:474px}

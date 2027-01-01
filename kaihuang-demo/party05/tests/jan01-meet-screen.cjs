@@ -45,7 +45,9 @@ function fixture(){
       p.n=CH.meetStone.ks_0[0].n='不加班的包子';
       CH.crewMem[p.n]={n:99,ksm:Object.fromEntries(ksAffixes(20).map(id=>['ruins_'+id,12]))};
     }
-    MEET.open(kind==='five'?'tiangui':key?'ruins':'night',()=>{},null,kind==='raid'||kind==='early',key?'ks':'');
+    const map=kind==='five'?'tiangui':key?'ruins':kind==='spire'?'tianqing':kind==='prison'?'youdu':'night';
+    if(kind==='spire')CH.raid={wk:weekKey(t),done:raidBosses(map).slice(0,1)};
+    MEET.open(map,()=>{},null,kind==='raid'||kind==='early',key?'ks':'');
   };
 }
 const html=fs.readFileSync(file,'utf8').replace('/* party05-end */',()=>';('+fixture.toString()+')();/* party05-end */');
@@ -64,7 +66,7 @@ async function run(browser,width,height){
     page.setDefaultTimeout(4000);
     await page.goto(base,{waitUntil:'domcontentloaded'});
     const act=(a,v)=>page.locator('#s-meet [data-ms-act="'+a+'"][data-v="'+v+'"]');
-    for(const kind of ['five','raid','key','early','chest']){
+    for(const kind of ['five','raid','key','early','spire','prison','chest']){
       const key=kind==='key'||kind==='chest';
       await page.evaluate(k=>window.openParty(k),kind);
       await act(key?'kssel':'row',key?'m0':kind==='five'?'4':'0').tap();
@@ -72,7 +74,7 @@ async function run(browser,width,height){
       const label=width+'-'+kind;
       const info=await page.locator('.ms-info').evaluate(el=>{
         const issues=[];
-        for(const s of ['.ms-info','.ms-about','.ks-read','.ms-title>div>*','.ms-kshead>div>*','.ms-trait','.ms-oranges','.ms-record','.ms-spec','.ms-note','.ms-action','.ms-gear','.ks-xp','.ms-bar','.ms-dg','.ms-kskey>b','.ms-ksstat','.ks-record-btn small','.ms-foot','.ms-info button','.ms-foot small','.ms-row>span>small','.ms-gear button span','.ms-bar button','.ms-filter button']){
+        for(const s of ['.ms-info','.ms-about','.ks-read','.ms-kshead>div>*','.ms-trait','.ms-oranges','.ms-record','.ms-spec','.ms-note','.ms-action','.ms-gear','.ks-xp','.ms-bar','.ms-dg','.ms-kskey>b','.ms-ksstat','.ks-record-btn small','.ms-foot','.ms-info button','.ms-foot small','.ms-row>span>small','.ms-gear button span','.ms-bar button','.ms-filter button']){
           for(const e of document.querySelectorAll('#s-meet '+s)){
             if(e.clientHeight&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1))
               issues.push([s,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight,e.textContent.slice(0,25)]);
@@ -85,19 +87,24 @@ async function run(browser,width,height){
             issues.push(['挡装备',e.title]);break;
           }
         }
+        const slots=Array.from(el.querySelectorAll('.ms-gear>*'));
+        for(const row of [slots.slice(0,7),slots.slice(7)]){
+          if(row.length!==7||new Set(row.map(s=>s.offsetTop)).size!==1)issues.push(['装备行错位']);
+        }
+        if(slots.length!==14||slots[7].offsetTop<=slots[0].offsetTop)issues.push(['装备栏未分两排']);
         return {text:el.innerText.replaceAll('\n',' '),gear:gear.length,issues};
       });
       console.log(label,info.gear,JSON.stringify(info.issues),width===844?info.text:'');
       if(out&&[568,844].includes(width))await page.screenshot({path:path.join(out,label+'.png')});
       if(!before){
-        assert.equal(info.gear,key?14:8);
+        assert.equal(info.gear,14);
         assert.deepEqual(info.issues,[],label);
         assert.ok(info.text.includes(kind==='chest'?'不加班的包子':key?'一刀':kind==='five'?'夜川':'老吴哥'));
         if(kind!=='five')assert.equal(info.text.match(/3阶/g)?.length,2);
         if(key)assert.match(info.text,/拉怪 · (稳健|均衡|激进)型/);
         if(key)assert.equal(await page.locator('.ks-xp').evaluate(e=>e.offsetHeight<=32),true,'熟练度应在同一行');
         if(kind==='chest')assert.equal(await page.locator('.ms-kskey>b').innerText(),'星陨遗迹 20 层');
-        if([568,844,390].includes(width)&&!['early','chest'].includes(kind)){
+        if([568,844,390].includes(width)&&['five','raid','key','spire'].includes(kind)){
           const gear=page.locator('.ms-gear button');
           for(let i=0;i<info.gear;i++){
             const b=gear.nth(i),title=await b.getAttribute('title');
@@ -114,6 +121,7 @@ async function run(browser,width,height){
             await act('replace','').tap();
             await screen.locator('.ms-list .ms-row').first().tap();
             assert.equal(await screen.locator('.ms-info .ms-spec button').count(),3);
+            assert.equal(await screen.locator('.ms-gear>*').count(),14);
             await act('modal','class').tap();
             await screen.locator('.ms-mask header button').last().tap();
           }

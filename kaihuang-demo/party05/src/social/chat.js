@@ -36,7 +36,13 @@ function socCss() {
 .sin{display:flex;gap:6px;padding-top:5px;flex:0 0 auto}.sin input{flex:1;width:auto;min-width:0;font-size:16px;padding:5px 8px}.sin .btn{padding:5px 16px;min-height:36px}
 #slog{overflow-anchor:none}#slog .sm{flex-shrink:0}#slog [data-who]{cursor:pointer}
 #sbody .sin button{flex:none;touch-action:manipulation}
-#sbody .slfg span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbody .slfg span{display:flex;flex-wrap:wrap;column-gap:8px;min-width:0;line-height:1.5;max-height:4.5em;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#sbody .slfg span i{font-style:normal;overflow-wrap:anywhere}
+#sbody .slfg span b{color:#f7d895}
+#sbody .slfg span em{margin-left:3px;color:#efa189;font-style:normal}
+#sbody .slfg .tank{color:#94bbea}
+#sbody .slfg .heal{color:#93d6ab}
+#sbody .slfg small{white-space:nowrap}
 #sbody .slfg button{flex:none;min-height:30px;padding:3px 10px;font-size:13px}
 #sbody .gchat .slfg canvas{display:none}
 #sbody .gchat .slfg span{font-size:11px}
@@ -261,7 +267,7 @@ function socRefreshParty(){
   const list=$('#slog'),near=list&&list.scrollHeight-list.scrollTop-list.clientHeight<40;
   if(!L){bar.innerHTML='';return}
   bar.innerHTML=L.ids.slice(0,3).map(i=>socFaceCv(i,socLv(W,W.P[i],socNow()),22)).join('')+
-    '<span>'+(L.ks?'秘境 +'+L.ks.lv+' ':'')+DUNGEON[L.dg].n+' · '+L.ids.map((i,j)=>esc(W.P[i].n)+'（'+ROLE_N[L.roles[j]]+'）').join('、')+'</span>'+
+    '<span><b>'+(L.ks?'秘境 +'+L.ks.lv+' ':'')+DUNGEON[L.dg].n+' · 应约 '+L.ids.length+' 人</b>'+L.ids.map((i,j)=>'<i>'+esc(W.P[i].n)+'<em class="'+esc(L.roles[j])+'">'+ROLE_N[L.roles[j]]+'</em></i>').join('')+'</span>'+
     (G?'<small>回城组队</small>':'<button class="btn" id="slgo">去组队</button>');
   paintFaces(bar);
   const go=bar.querySelector('#slgo');if(go)go.onclick=()=>khChatGo(chn);

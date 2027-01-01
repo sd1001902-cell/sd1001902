@@ -128,7 +128,7 @@ function khBondsOpen(i=null,tab='',back=null){
       return '<button style="--tone:'+QCOL[it.q]+'"'+bind(()=>info(id,pieces[s]?.uid&&pieces[s].id===id?pieces[s]:null,owner))+'>'+cvs('data-it="'+id+'"',32)+
         '<span><small>'+esc(khFitLabel(s))+' · 装等 '+it.il+'</small><b class="q'+it.q+'">'+esc(it.n)+'</b></span></button>';
     });
-    return '<div class="kp-gear scroll" data-kp-scroll="gear">'+button('‹ 返回聊天',()=>{mode='';draw()})+slots.join('')+'</div>'
+    return '<div class="kp-gear scroll" data-kp-scroll="gear">'+slots.join('')+'</div>'
   }
   function thread({p,msgs,online}){
     const n=esc(p.n),pal=khPals().includes(p.i),aid=khEco.get('aid'),help=pal&&aid;
@@ -142,7 +142,8 @@ function khBondsOpen(i=null,tab='',back=null){
     const top='<div class="kp-head"><div class="kp-land plPic pl-'+(mode==='gear'?'wear':KhPlate.side('hall'))+'">'+portrait(p,true)+'</div>'+
       '<div class="kp-name"><b title="'+n+'">'+n+'</b><i class="'+(online?'kp-live':'')+'">'+(online?'在线':'离线')+'</i>'+
       '<span>'+esc(clsN(p.c,p.f))+' · '+lv(p)+' 级 · 装等 '+outfit.il+'</span></div>'+
-      button('看装备',()=>{mode='gear';draw()},'kp-look','gear')+button('一起打本',()=>group(p,msgs),'kp-red','skill')+
+      (mode==='gear'?button('返回聊天',()=>{mode='';draw()},'kp-look'):button('看装备',()=>{mode='gear';draw()},'kp-look','gear'))+
+      button('一起打本',()=>group(p,msgs),'kp-red','skill')+
       button('···',()=>{mode=more?'':'menu';draw()},'kp-more','',' aria-label="更多操作" aria-expanded="'+more+'"')+menu+'</div>';
     if(mode==='gear')return top+equipment(p,outfit);
     const chats=msgs.slice().reverse().map((m,j,list)=>{

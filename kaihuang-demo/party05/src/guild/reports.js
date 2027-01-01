@@ -316,7 +316,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-grid :is(.ao-hall,.ao-start) .plHero canvas{width:100%!important;height:100%!important;object-position:50% 100%}
 .ao-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,100%),1fr));column-gap:9px}
 .ao-people button{min-width:0}
-.ao-people b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ao-people b,.ao-members b{display:block;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .ao-duo{display:flex;align-items:center;gap:8px;min-height:40px;padding:3px 2px;border-bottom:1px solid #62503b63}
 .ao-duo>span:first-child{display:flex}
 .ao-duo canvas+canvas{margin-left:-5px}
@@ -342,9 +342,8 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-members{grid-template-columns:minmax(0,1fr)}
 .ao-members button{text-align:left;border-color:transparent;border-bottom-color:#53432e;background:none;gap:6px;padding:4px}
 .ao-members button[aria-pressed=true]{box-shadow:inset 2px 0 #d5ac61}
-.ao-members b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ao-members small{flex:none}
-.ao-select.ao-office{grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0}
+.ao-select.ao-office{grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0;gap:3px}
 .ao-office button,.ao-nav button{display:flex;gap:4px;align-items:center;justify-content:center;background:none;border-color:transparent;border-bottom-color:#715735}
 .ao-office button[aria-pressed=true],.ao-nav button[aria-pressed=true]{box-shadow:inset 0 -2px #e6bc77}
 .ao-grid .btn:disabled{opacity:.54;filter:saturate(.4);box-shadow:none}
@@ -363,6 +362,11 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-talk b{color:#9acf95}
 .ao-value{min-width:27%;text-align:right;color:#edce96;font:600 13px var(--num)}
 .ao-value i{display:block;margin:2px 0 0 auto;height:4px}
+@media(max-width:720px),(max-height:410px){
+  .ao-who .ktPic{width:60px;height:62px}
+  .ao-who .ktPic canvas{width:51px!important;height:60px!important}
+  .ao-apt{padding:4px 2px}
+}
 @media(max-width:670px){
   .ao-grid>aside,.ao-grid>article{padding:5px 6px 12px}
   .ao-row,.ao-entry,.ao-boss,.ao-try,.ao-members button{gap:5px}
@@ -375,8 +379,6 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
   .ao-start b{font-size:15px}
   .ao-people{column-gap:6px}
   .ao-office button{gap:2px}
-  .ao-select.ao-office{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ao-apt{padding:5px 2px}
   .ao-members [data-ao=item]{flex-wrap:wrap}
   .ao-members [data-ao=item] small{margin-left:33px}
 }

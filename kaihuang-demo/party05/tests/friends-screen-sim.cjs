@@ -71,8 +71,10 @@ function setup(){
       const now=await page.evaluate(()=>window.checkFriends());assert.equal(now.unread,initial.unread-1);assert(now.read);
       await click('.kp-item');assert((await page.locator('#pbody').innerText()).includes('装等'));
       await click('#s-pop button:visible');
-      await click('.kp-head .kp-btn');assert.equal(await page.locator('.kp-gear button').count(),15);assert.deepEqual(await inspect(),[]);
-      await click('.kp-gear button');await click('.kp-actions .kp-red');
+      await click('.kp-head .kp-look');assert.equal(await page.locator('.kp-gear button').count(),14);assert.deepEqual(await inspect(),[]);
+      await page.locator('.kp-gear').evaluate(el=>el.scrollTop=el.scrollHeight);
+      assert.match(await page.locator('.kp-head .kp-look').innerText(),/返回聊天/);
+      await click('.kp-head .kp-look');await click('.kp-actions .kp-red');
       assert.match(await page.locator('#s-pop').innerText(),/黑水玄宫.*5 层/);
       await click('#s-pop button.big');
       const after=await page.evaluate(()=>window.checkFriends());

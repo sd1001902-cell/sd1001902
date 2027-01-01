@@ -2,7 +2,7 @@
    副本继续用原有的单位/位置、掉落、周进度和战斗 AI，队员的职业、天赋、装备和反应会真正带进场。
    编辑后返回和出发都会保存，野外同规模入口也沿用已排满的那套。 */
 const MEET = (() => {
-  const roles = ['tank','heal','dps'], gearSlots = ['weapon','head','shoulder','chest','hands','legs','feet','back'];
+  const roles = ['tank','heal','dps'];
   const clr = {tank:'#94bbea',heal:'#93d6ab',dps:'#efa189'};
   const jobs = {tank:['warrior','paladin'], heal:['priest','paladin'], dps:['mage','hunter','rogue','warrior','priest','paladin','warlock']};
   let session=null, launch=null;
@@ -327,7 +327,7 @@ const MEET = (() => {
       case 'page':page(q,q.page+(+v),true);break;
       case 'refresh':q.faces.clear();pool(q,true);page(q,0,true);break;
       case 'gear':{
-        const m=q.pick||q.B[q.slot],it=m&&ITEM[m.eq[gearSlots[+v]]];
+        const m=q.pick||q.B[q.slot],it=m&&ITEM[m.eq[SLOTS[+v]]];
         if(it){const note=q.el.querySelector('.ms-note .ms-desc');note.textContent=it.n+' · 装等 '+it.il;note.style.color=QCOL[it.q]}
         return;
       }
@@ -432,6 +432,18 @@ const MEET = (() => {
     const tags=khBotOrangeTag(m,lv);
     return tags?'<div class="ms-oranges">'+tags.replace(/^ · /,'')+'</div>':'';
   }
+  // 名册只决定各自显示的履历和操作。人物和实穿槽位从同一份配装读取，空位也保留原序。
+  function memberHead(q,m,id,il,roleText,rank){
+    return '<div class="ms-kshead ms-portrait '+offerView(id)+'">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b>'+
+      '<span>'+classShort(m)+' · 装等 '+il+'</span><span>'+roleText+'</span><span>'+rank+'</span></div></div>';
+  }
+  function memberGear(eq,act){
+    return '<div class="ms-gear">'+SLOTS.map((slot,i)=>{
+      const it=ITEM[eq[slot]];
+      return it?button(act,i,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',24)+'</span>','',false,it.n+' · 装等 '+it.il):
+        '<i title="'+esc(khFitLabel(slot))+' · 未装备"></i>';
+    }).join('')+'</div>';
+  }
   function dossier(q) {
     const i=q.slot,m=q.pick||q.B[i];
     if(!m)return emptyParty('点选一名候选人<br>可更换主修、查看装备');
@@ -439,12 +451,8 @@ const MEET = (() => {
     const next=q.D.raid&&!m.self?q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss:null;
     const prof=m.self?'由你亲自操作':next?raidCrewStyle(m.n,m.c,r)[0]:crewRaidProfile({...m,role:r});
     const exp=next?'熟练 '+crewMasterLabel(crewRaidXP(m,next))+' · '+crewBossName(next):'';
-    const title='<div class="ms-title '+offerView(q.id)+'">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+(m.self?khSexLabel(CH):RACE[m.r].n)+' · '+classShort(m)+'</span>'+
-      '<span>'+fcol(r,ROLE_N[r])+' · 装等 '+m.il+'</span><span style="color:'+(CREW_REP_COL[rep]||'#d8b472')+'">'+(m.self?'队长':esc(from(m))+' · '+esc(rep))+'</span></div></div>';
-    const gear=gearSlots.map((k,j)=>{
-      const it=ITEM[m.eq[k]];
-      return it?button('gear',j,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',25)+'</span>','',false,it.n+' · 装等 '+it.il):'<i></i>';
-    }).join('');
+    const rank='<span style="color:'+(CREW_REP_COL[rep]||'#d8b472')+'">'+(m.self?'队长':esc(from(m))+' · '+esc(rep))+'</span>';
+    const title=memberHead(q,m,q.id,m.il,fcol(r,ROLE_N[r])+' · '+(m.self?khSexLabel(CH):RACE[m.r].n),rank);
     const specs=m.self?'<div class="ms-own">'+specName(m)+' · 队长主修请在天赋页调整</div>':
       TREE[m.c].map((t,j)=>button('spec',j,'<b>'+t.n+'</b>'+fcol(specRole(m.c,j),ROLE_N[specRole(m.c,j)]),m.sp===j?'ms-on':'',false,t.d)).join('');
     let action='';
@@ -456,8 +464,9 @@ const MEET = (() => {
     return '<section class="ms-info ms-member"><div class="ms-about scroll">'+title+
       '<div class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+'<span>'+esc(prof)+'</span></div>'+
       meetOranges(m,q.D.lv)+record+'</div>'+
-      '<div class="ms-spec">'+specs+'</div><div class="ms-note"><span class="ms-desc">'+(m.sp<0?(m.self?CLS[m.c].roleN:RACE[m.r].trait):TREE[m.c][m.sp].d.split(' · ').pop())+'</span>'+'</div>'+
-      '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
+      '<div class="ms-spec">'+specs+'</div>'+memberGear(m.eq,'gear')+
+      '<div class="ms-note"><span class="ms-desc">'+(m.sp<0?(m.self?CLS[m.c].roleN:RACE[m.r].trait):TREE[m.c][m.sp].d.split(' · ').pop())+'</span></div>'+
+      '<div class="ms-action">'+action+'</div></section>';
   }
   // 两个难度共用甲乙队，切换难度不换候选人，也不改角色存档。
   function difficulty(q){
@@ -570,10 +579,10 @@ const MEET = (() => {
 .ms-frame button:active{filter:brightness(1.4)}
 .ms-frame button:disabled{opacity:.44;cursor:default}
 .ms-frame button:focus-visible{outline:1px solid #f0c477;outline-offset:-2px}
-.ms-frame header,.ms-foot,.ms-count,.ms-filter,.ms-page,.ms-title,.ms-record,.ms-spec,.ms-gear,.ms-action{display:flex;align-items:center}
+.ms-frame header,.ms-foot,.ms-count,.ms-filter,.ms-page,.ms-record,.ms-spec,.ms-action{display:flex;align-items:center}
 .ms-bar,.ms-foot{margin:0 10px;gap:8px;padding:0 4px}
 .ms-bar{border-bottom:1px solid #5a482e}
-.ms-frame header>b,.ms-dg,.ms-grid b,.ms-title b{font:600 16px/1.25 var(--serif);letter-spacing:1px;color:#eed79b;text-shadow:0 2px 1px #070500}
+.ms-frame header>b,.ms-dg,.ms-grid b{font:600 16px/1.25 var(--serif);letter-spacing:1px;color:#eed79b;text-shadow:0 2px 1px #070500}
 .ms-bar>b,.ms-bar>div{display:flex;align-items:center;gap:4px}
 .ms-bar>b{font-size:19px!important;letter-spacing:3px!important;margin-right:6px}
 .ms-dg{display:flex;align-items:center;gap:10px;padding:5px 13px;border:1px solid #625238;border-radius:2px;box-shadow:inset 0 1px 6px #0009;background:#15120e}
@@ -620,8 +629,8 @@ const MEET = (() => {
 .ms-ten{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ms-row{display:flex;position:relative;align-items:center;gap:5px;width:100%;height:100%;padding:2px 6px;border:1px solid #50412d;border-radius:2px;background:var(--kt-plank);box-shadow:inset 0 1px #ffffff08,0 1px #000b;text-align:left}
 .ms-row>i{position:absolute;top:3px;bottom:3px;left:1px;width:2px;opacity:.8}
-.ms-row>span,.ms-title>div{display:block;min-width:0;flex:1}
-.ms-row b,.ms-row small,.ms-title b,.ms-title>div>span,.ms-foot small,.ms-note{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row>span{display:block;min-width:0;flex:1}
+.ms-row b,.ms-row small,.ms-foot small,.ms-note{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-row b{font-size:13px;color:#efe1c6}
 .ms-row small,.ms-foot small{font-size:11px;color:#bcafa0;margin-top:2px}
 .ms-row em{margin-left:auto;text-align:right;font:12px var(--num)}
@@ -644,19 +653,15 @@ const MEET = (() => {
 .ms-page .ms-refresh{font:13px var(--serif);flex:1.95;color:#e0c996;margin-left:4px}
 .ms-none{display:grid;place-content:center;text-align:center;color:#b5a285}
 .ms-list>.ms-none{grid-row:1/-1}
-.ms-body .ms-info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 35px auto 28px 38px;gap:2px;position:relative;padding:0 7px 4px;background:var(--kt-silk);border:1px solid #7a5c38;border-radius:4px;box-shadow:inset 0 0 5px #0007}
+.ms-body .ms-info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 34px auto auto 37px;gap:2px;position:relative;padding:0 7px 4px;background:var(--kt-silk);border:1px solid #7a5c38;border-radius:4px;box-shadow:inset 0 0 5px #0007}
 .ms-member .ms-note{min-height:16px}
 .ms-about{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .ms-about>*{flex:none}
-.ms-about .ms-title{flex:1 0 67px}
-.ms-title{gap:4px;min-height:0}
 .ms-hero{max-width:45%;max-height:100%;object-fit:contain}
-.ms-title b{font-size:16px;margin-bottom:3px}
-.ms-title>div>span{font-size:12px;line-height:1.5}
 .ms-record{justify-content:space-between;gap:4px;font-size:12px;color:#d6c49f;height:28px}
 .ms-record>span{flex:1!important;text-align:center}
 .ms-trait,.ms-oranges{text-align:center;font-size:12px;line-height:16px;color:#dbc8a9}
-.ms-trait{display:flex;justify-content:center;flex-wrap:wrap;column-gap:8px}
+.ms-trait{display:flex;justify-content:center;flex-wrap:wrap;column-gap:4px}
 .ms-trait b{color:#a9d8cb;font-weight:500}
 .ms-trait:has(b){font-size:11px;line-height:14px}
 .ms-oranges{color:#bd854a;background:linear-gradient(90deg,transparent,#974b1729,transparent)}
@@ -665,9 +670,9 @@ const MEET = (() => {
 .ms-spec b{color:#f4dfb2}
 .ms-spec span,.ms-own{font-size:11px}
 .ms-note,.ms-own{color:#c5b89e;text-align:center;font-size:11.5px}
-.ms-gear{justify-content:space-evenly;gap:2px}
-.ms-gear>*{flex:1}
-.ms-gear span{display:block;margin:auto;width:24px;height:24px;border:1px solid;border-radius:3px;padding:1px;background:#0d0b09}
+.ms-gear{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:25px;gap:2px}
+.ms-gear button{padding:0;min-width:0}
+.ms-gear span,.ms-gear i{display:block;margin:auto;width:21px;height:21px;border:1px solid #5b4834;border-radius:3px;padding:1px;background:#0d0b09}
 .ms-gear canvas{display:block;max-width:100%;max-height:100%}
 .ms-action{gap:5px;justify-content:center;font-size:12px}
 .ms-action button{width:100%;padding:7px 4px}
@@ -756,9 +761,6 @@ const MEET = (() => {
 .ks-frame .ms-kshead>div>span span{display:inline}
 .ks-frame .ms-body .ms-info.ks-bio{gap:3px;padding:3px 6px 4px}
 .ks-frame .ks-bio>:not(.ks-read){flex:none}
-.ks-frame .ks-bio .ms-gear{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.ks-frame .ks-bio .ms-gear button{padding:0}
-.ks-frame .ks-bio .ms-gear span{width:21px;height:21px}
 .ks-frame .ks-bio .ms-spec button{min-width:0;height:33px}
 .ks-frame .ks-bio .ms-action button{min-width:0;padding-inline:2px}
 .ks-frame .ms-list .ms-row em{flex-shrink:0}
@@ -779,8 +781,8 @@ const MEET = (() => {
   .ks-frame .ms-bar .ms-kskey small{display:none}
   .ks-frame .ks-xp{font-size:11px}
   .ks-frame .ms-page small{font-size:11px}
-  .ks-frame .ms-ksinfo .ms-gear span{width:19px;height:19px}
-  .ks-frame .ms-ksinfo .ms-gear{gap:0}
+  .ms-gear span,.ms-gear i{width:19px;height:19px}
+  .ms-gear{gap:0}
   .ks-frame .ms-foot button{padding-inline:6px}
   .ks-frame .ms-bar>b{display:none}
 
@@ -813,9 +815,7 @@ const MEET = (() => {
   .ms-jobs button{gap:5px;padding:0 4px}
   .ms-jobs button>:is(canvas,.ms-all){width:42px!important;height:42px!important}
   .ms-filter button{font-size:11px;padding:0 1px}
-  .ms-gear{gap:1px}
-  .ms-gear span{width:20px;height:20px}
-  .ms-count,.ms-note,.ms-title>div>span,.ms-foot small,.ms-grid small{font-size:11px}
+  .ms-count,.ms-note,.ms-foot small,.ms-grid small{font-size:11px}
   .ms-foot>div{font-size:11px}
   .ms-foot .big{padding:7px 9px;font-size:14px}
 }
@@ -841,14 +841,9 @@ const MEET = (() => {
 .ms-frame .ms-offer:before{position:absolute;z-index:-1;inset:0;content:"";background:linear-gradient(93deg,#150f0b27,#130d09b5 43%,#130e0bd9),linear-gradient(transparent,#10090550)}
 .ms-frame .ms-offer canvas{filter:drop-shadow(0 3px 3px #0c0906a8)}
 .ms-frame .ms-offer>div{padding-right:4px}
-.ms-frame .ms-title{margin:2px 0 1px}
-.ms-frame .ms-title .ms-hero{flex:none;width:40%!important;height:100%!important;object-position:center bottom}
-.ms-frame .ms-title>div>span{line-height:1.25}
-.ms-frame .ms-title b,.ms-frame .ms-kshead b{font-size:16px;color:#ffe2a9}
+.ms-frame .ms-kshead b{font-size:16px;color:#ffe2a9}
 #s-meet .ms-record .kh-ms-join,.ms-frame .ms-tale{min-height:26px;background:var(--kt-plank);color:#ffe0a4;border-color:#8d6a41}
 .ms-frame .ms-gear button{height:100%;min-width:0}
-.ms-member .ms-gear span{max-width:100%;height:auto;aspect-ratio:1}
-.ms-member .ms-gear canvas{width:100%;height:100%}
 .ms-frame .ms-gear span{box-shadow:inset 0 0 8px #c2985736,0 1px 1px #080503}
 .ms-frame .ms-gear button:is(:hover,:focus-visible) span{outline:1px solid #efc174}
 .ms-frame .ms-action{min-width:0;line-height:1.3}
@@ -870,12 +865,21 @@ const MEET = (() => {
 .ks-frame .ms-ksinfo .ks-read>*{flex:none}
 .ks-frame .ms-ksinfo .ms-action{padding-top:4px;box-shadow:0 -1px #765434}
 .ks-frame .ms-ksinfo .ksq{white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:12px}
-.ks-frame .ks-bio .ms-gear{grid-auto-rows:25px}
+/* 团本另有首领熟练度和公会入口，给小屏的双橙队员留出两行战斗特点。 */
+.ms-frame:not(.ks-frame){grid-template-rows:43px minmax(0,1fr) 45px}
+.ms-frame:not(.ks-frame) .ms-body{padding-block:4px}
+.ms-member .ms-gear{grid-auto-rows:23px}
+.ms-member .ms-record{border-block:1px solid #3d544e}
+.ms-frame .ms-member .ms-portrait.ms-offer{padding-block:0}
+.ms-member .ms-oranges{line-height:15px}
 .ks-frame .ks-bio .ks-read{gap:2px}
-.ks-frame .ks-bio .ms-kshead.ms-offer{flex:1 0 auto;min-height:65px;padding:2px 4px}
-.ks-frame .ks-bio .ms-kshead.ms-offer span{line-height:1.22}
-.ks-frame .ks-bio .ms-kshead .ms-hero{height:64px!important}
-.ks-frame .ks-bio .ms-kshead b{font-size:14px;line-height:1.2}
+.ms-frame .ms-portrait.ms-offer{flex:1 0 auto;min-height:65px;padding:2px 4px}
+.ms-frame .ms-portrait.ms-offer span{line-height:1.22}
+.ms-frame .ms-portrait .ms-hero{height:64px!important}
+.ms-frame .ms-portrait b{font-size:14px;line-height:1.2}
+.ms-frame .ms-portrait>div{flex:1}
+.ms-frame .ms-portrait>div>*{white-space:normal;overflow-wrap:anywhere}
+.ms-frame .ms-portrait>div>span span{display:inline}
 .ks-frame .ks-bio .ks-xp{display:flex;gap:3px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1px 0;line-height:1.2}
 .ks-frame .ks-bio .ks-xp span{white-space:nowrap}
 .ks-frame .ks-bio .ks-xp span:first-of-type{color:#b9a98c}
@@ -898,9 +902,7 @@ const MEET = (() => {
  .ms-frame .ms-dg>i.ms-vista{display:none}
  .ms-frame .ms-bar .ms-kind button{padding-inline:6px}
  .ms-frame .ms-foot button>.kaGlyph,.ms-frame .ms-foot .ms-icon{display:none}
- .ms-frame .ms-title .ms-hero{width:36%!important}
- .ms-frame .ms-title b,.ms-frame .ms-kshead b{font-size:14px}
- .ms-frame .ms-title>div>span{font-size:11.5px}
+ .ms-frame .ms-kshead b{font-size:14px}
  .ms-frame .ms-action button>.kaGlyph,.ms-frame .ms-action button>.ms-icon{display:none}
  .ms-frame .ms-kshead{gap:4px}
  .ks-frame .ks-bio .ks-xp{font-size:11px}
@@ -910,8 +912,8 @@ const MEET = (() => {
  .ms-frame .ms-bar>b{display:none}
  .ks-frame .ms-ksstat>span{display:none}
  .ks-frame .ms-bar .ms-ksstat .ks-record-btn{font-size:11px}
- .ks-frame .ks-bio .ms-kshead.ms-offer span{font-size:11px}
- .ks-frame .ks-bio .ms-kshead>div{padding-right:0}
+ .ms-frame .ms-portrait.ms-offer span{font-size:11px}
+ .ms-frame .ms-portrait>div{padding-right:0}
  .ks-frame .ks-bio .ms-tale{padding-inline:4px}
  .ks-frame .ms-body .ms-info.ks-bio{padding-inline:4px}
 }

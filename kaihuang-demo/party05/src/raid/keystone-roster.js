@@ -144,16 +144,13 @@
     const xp=career(m).ksm||{},aff=ksAffixes(k.lv).map(id=>'<span>'+KS_AFF[id].n+' '+khCrewLevel(xp[k.dg+'_'+id])+'/'+KH_MASTERY_CAP+'</span>').join('');
     const {il,eq,path}=khGuildOutfit(m,LV_CAP,true);
     const specs=TREE[m.c].map((t,i)=>button('ksspec',i,'<b>'+t.n+'</b>'+fcol(specRole(m.c,i),ROLE_N[specRole(m.c,i)]),m.sp===i?'ms-on':'',false,t.d)).join('');
-    const gear=SLOTS.map((slot,i)=>{
-      const it=ITEM[eq[slot]];return it?button('ksgear',i,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',24)+'</span>','',false,it.n+' · 装等 '+it.il):'<i></i>';
-    }).join('');
     const available=q.K.S.some(s=>s.r===r&&!s.self);
     const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换主修':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选主修入场，临时补至装等 46';
     const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
       button('kspick',m.id??'',!available?'请换主修':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
-    return '<section class="ms-info ms-ksinfo ks-bio"><div class="ks-read scroll"><div class="ms-kshead '+offerView(k.dg)+'">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+classShort(m)+' · 装等 '+il+'</span><span>'+fcol(r,ROLE_N[r]+style)+'</span><span>'+rank+'</span></div></div>'+
+    return '<section class="ms-info ms-ksinfo ks-bio"><div class="ks-read scroll">'+memberHead(q,m,k.dg,il,fcol(r,ROLE_N[r]+style),rank)+
       meetOranges({...m,eq,path},LV_CAP)+'<div class="ks-xp">'+button('ksjourney','','成长','ms-tale')+'<span>熟练</span>'+aff+'</div></div>'+
-      '<div class="ms-spec">'+specs+'</div><div class="ms-gear">'+gear+'</div>'+
+      '<div class="ms-spec">'+specs+'</div>'+memberGear(eq,'ksgear')+
       '<div class="ksq">'+info+'</div><div class="ms-action">'+action+'</div></section>';
   }
   function ksHead(){
