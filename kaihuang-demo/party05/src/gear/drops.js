@@ -85,7 +85,7 @@ const KH_RELIC_TXT={
   };
   for(const id of ZONE_LIST){
     const z=ZONES[id];
-    for(const e of z.elites)build(e.mob,id,e.lv,e.lv+2,.01,0,'elite',z.n+' · '+MOB[e.mob].n);
+    for(const e of z.elites)build(e.mob,id,e.lv,({e_shukui:38,e_heyu:42,e_mafu:44})[e.mob]??e.lv+2,.01,0,'elite',z.n+' · '+MOB[e.mob].n);
   }
   for(const id of DG_LIST){
     const dg=DUNGEON[id],list=dg.stages.filter(x=>x.boss);

@@ -31,7 +31,7 @@ function marketPlansFixture(){
   khEco.get('market').addPlans(Object.values(catalog));
   return '图纸接口替身';
 }
-function trial(){
+function* trial(){
   const base=new Date(2026,11,29,21,0,0).getTime(),min=60000;
   let now=base;
   Date.now=()=>now;
@@ -213,6 +213,7 @@ function trial(){
   run();
   check(!m().orders.some(o=>o.id===stale.id));
 
+  yield '担保与结算';
   // 真实作息和真实报价，玩家给低价会吸引模拟买家，反复跨批不留无限历史。
   now=base+4*86400000;
   run();for(let i=0;i<8;i++)run({...sell(1,1,2),mat: 'mine1'});
@@ -231,6 +232,7 @@ function trial(){
   if(snd.length)for(const key of ['buy','bid','sold','return'])check(snd.includes(key));
   console.log('通过 · 正式入口拍卖行，模拟供需、竞价担保、一口价、撤单、手续费、满包、回滚、变造、跨日回拨、双角色及三十天离线');
 
+  yield '交易与离线';
   const legacy=snapshot(),source=marketPlansFixture(),p=khEco.get('plans'),catalog=p.catalog;
   const ids=Object.keys(catalog),sheets=()=>m().orders.filter(o=>o.seller&&catalog[o.mat]);
   const count=id=>p.count(khEco.read(CH),id),add=(id,n)=>check(khEco.tx(CH,d=>p.change(d,id,n)));
@@ -242,6 +244,7 @@ function trial(){
   restart();run();check.equal(snapshot(),legacy); // 不补写已经开过的旧批次
   reject(listPlan('plan-grip1'));reject(listPlan('plan-mine2'));
   const priorMats=clone(CH.khEco.mats),priorWork=JSON.stringify(CH.khEco.gather.work);
+  let checkedPlans=0;
   for(const id of ids){
     const r=catalog[id];
     check.equal(id,'plan-'+r.recipe);check.equal(r.tier,khEco.get('craft').recipes[r.recipe].t);
@@ -252,7 +255,10 @@ function trial(){
     const cancel={kind:'cancel',id:mine().id};
     run(cancel);check.equal(count(id),2);reject(cancel);
     add(id,-2);
+    if(++checkedPlans%20===0)yield '图纸 '+checkedPlans;
   }
+  check.equal(checkedPlans,ids.length);
+  yield '图纸合计 '+checkedPlans;
   check.deepEqual(CH.khEco.mats,priorMats);check.equal(JSON.stringify(CH.khEco.gather.work),priorWork);
 
   // 每一批只抽有限的在产图纸，不能混进制品摊位。
@@ -273,6 +279,7 @@ function trial(){
     }
   }
   check(batches>0&&special>0&&special<=4*batches);
+  yield '在售批次';
   const lotPlan=oldOffer('plan-hook3'),id=lotPlan.mat,key=lotPlan.id;
   const damaged=fn=>{const b=clone(m());fn(b.orders.find(o=>o.id===key));check(!api.valid(b))};
   damaged(o=>o.mat='mine1');damaged(o=>o.mat='grip2');damaged(o=>o.qty=2);damaged(o=>o.id+=4);
@@ -364,7 +371,17 @@ const disk=new Map();
 const context={check,console,TextEncoder,btoa,atob,setInterval(){},window:{addEventListener(){}},
   document:{head:{insertAdjacentHTML(){}},querySelectorAll:()=>[]},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
-new Script(js.replace(marker,()=>';'+marketPlansFixture.toString()+';('+trial.toString()+')();'),{filename:'party05-market'}).runInNewContext(context,{timeout:60000});
+// 同一批角色、时钟和账本贯穿所有交易。逐段限制执行时间，不让整套图纸累计抢占单次 VM 的时间预算。
+const vmContext=require('node:vm').createContext(context);
+const script=js.replace(marker,()=>';'+marketPlansFixture.toString()+';globalThis.marketSteps=('+trial.toString()+')();');
+new Script(script,{filename:'party05-market'}).runInContext(vmContext,{timeout:60000});
+const next=new Script('marketSteps.next()',{filename:'party05-market-step'});
+for(let block=0;;block++){
+  check(block<32,'拍卖测试分段数异常');
+  const step=next.runInContext(vmContext,{timeout:60000});
+  if(step.done)break;
+  console.log('核验 · '+step.value);
+}
 
 // 可选实浏览器检查。地址只用于 Playwright 路由，所有请求都在本进程响应或拦截。
 function fixture(){

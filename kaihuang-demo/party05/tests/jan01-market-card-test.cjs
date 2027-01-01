@@ -48,7 +48,10 @@ async function test(){
     assert(html.includes(khMainName(p.c,CLS[p.c].role)+' +'),'白字必须按装备穿戴者展示')
     for(const v of target.roll)assert(html.includes(v+'%'))
     assert.equal(html.includes('绿字暂停'),!target.dur)
-    assert.equal(socEq(p,lv)[slot],old);assert.equal(unchanged(),before)
+    assert.equal(socEq(p,lv)[slot],id)
+    assert.equal(SAVE.khMarket.people[i].out.eq[slot],id)
+    assert.equal(target.uid,piece.uid)
+    assert.equal(unchanged(),before)
   }
   inspect()
   G=newDungeon(charStats(CH),'ruins',7812,{})

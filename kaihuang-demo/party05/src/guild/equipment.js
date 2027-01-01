@@ -49,6 +49,8 @@ function khBotOrangeTag(m,lv){
 // 满级居民未登记的装备按实绩推算。看名单不建档，实际参战结算、入会才保留提升。
 const KH_WORLD_SETS=new Map();
 function khWorldEq(p,lv,personal,source,loan=false){
+  const actual=typeof khEco!=='undefined'&&khEco.get('market')?.worldGear?.(p,lv,personal);
+  if(actual)return actual;
   const world=Number.isInteger(p.i)&&SAVE.soc?.P[p.i]===p&&!p.khHost;
   const practice=lv===LV_CAP&&world&&KS_ON?ksPeep(SAVE.soc,p)?.practice:null;
   const old=personal?.eq;

@@ -15,7 +15,7 @@ function test(mode){
   const open=()=>openMeetKs(()=>{}), roster=()=>CH.meetStone.ks_0;
   const saved=()=>khCheckImport(JSON.parse(khReadDisk()));
   const view=()=>node.innerHTML;
-  // 空位逐个点开，从旅人里自己挑一位。游戏里没有自动补人。
+  // 空位逐个点开，从旅人里自己挑一位。不点一键补齐，空位仍须手动邀请。
   function hire(){
     for(let j=0;j<5;j++){
       const s=q().K.S[j];
@@ -70,7 +70,11 @@ function test(mode){
     check.ok(j>=0);check.ok(view().includes('已集结 2/5'));
     const kicked=p.kick;press('kskick',a.i);check.equal(p.kick,kicked);
     press('kscancel');check.equal(p.kick,kicked);
-    for(const kind of ['five','raid','ks']){press('kind',kind);check.ok(!/一键补齐|"fill"|"ksfill"/.test(view()),'没有自动补人')}
+    for(const kind of ['five','raid','ks']){
+      press('kind',kind);
+      check.equal(view().includes('一键补齐'),kind!=='five','只有满级团本与自组秘境可手动补位');
+      check.equal(roster().filter(Boolean).length,1,'只切换活动不会替玩家招人')
+    }
     check.match(view(),/data-ms-act="ksgo" data-v="" class="big" disabled/);
     press('ksgo');check.ok(!G&&CH.keystone.lv===11&&view().includes('已集结 2/5')&&view().includes('先选满五人'),'缺人不开、不塞人、不降层');
     hire();check.ok(view().includes('已集结 5/5'));

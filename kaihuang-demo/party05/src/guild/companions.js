@@ -27,11 +27,12 @@ function khFitKit(p,lv,kit){
 // 团本新旅人的初装按身份固定，和玩家装等、目标副本、所选专精无关。
 // 有世界身份或已换过装的人始终读原档，不能用初装覆盖后来的掉落。
 function khNewRaidRecruit(m,lv){
-  if(lv!==LV_CAP||!CH||CH.lv<LV_CAP||m.src!=='gen'||m.id!==undefined||![1,2].includes(m.raidTier))return;
+  if(lv!==LV_CAP||!CH||CH.lv<LV_CAP||m.src!=='gen'||m.id!==undefined||![1,2,3,4,5,6].includes(m.raidTier))return;
   const key=khCrewKey(m.n,m.c,m.r);
   if(!CH.khCrewGear?.[key]&&!khCrewHost(CH,m.n,m.c,m.r))return key;
 }
 function khRaidRecruitEq(m){
+  if(m.raidTier>=3)return khEco.get('market')?.travelerKit?.(m)||khBotStarter(m,LV_CAP).eq;
   const rng=mkRng(skHash('raid-kit|'+khCrewKey(m.n,m.c,m.r)));
   const armor={cloth:0,leather:1,plate:2}[CLS[m.c].at];
   const extra=[null,

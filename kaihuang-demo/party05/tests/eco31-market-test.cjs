@@ -28,7 +28,8 @@ async function run(){
     try{reject(...args)}finally{khWriteDisk=old}
   }
   ok();assert(book().offers.length>0)
-  const lot=copy(book().offers[0]),uid=lot.piece.uid,prior=CH.gold
+  // 本种子的第一单是低级剑，没有符合条件的买家。选当前确有需求的匕首验证成交与税费。
+  const lot=copy(book().offers.find(o=>o.piece.id==='g_dagger_19')),uid=lot.piece.uid,prior=CH.gold
   fail('buy',uid);CH.gold=0;reject('buy',uid);CH.gold=prior
   ok('buy',uid);assert.equal(CH.gold,prior-lot.price);reject('buy',uid)
   reload();assert.deepEqual(g.find(CH,uid),lot.piece);assert(!book().offers.some(o=>o.piece.uid===uid))

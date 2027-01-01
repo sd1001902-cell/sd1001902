@@ -62,6 +62,10 @@ khEco.add('market',(()=>{
   const good=id=>typeof id==='string'&&Object.hasOwn(goods,id);
 /* @include economy/market/validate.js */
 /* @include economy/market/residents.js */
+/* @include economy/market/equipment.js */
+/* @include economy/market/expeditions.js */
+/* @include economy/market/exchange.js */
+/* @include economy/market/match.js */
 /* @include economy/market/world.js */
 /* @include economy/market/auction.js */
 /* @include economy/market/trade.js */
@@ -69,5 +73,5 @@ khEco.add('market',(()=>{
 /* @include economy/market/gear-market.js */
 /* @include economy/market/view.js */
   return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-    resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,get items(){return items}};
+    resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());

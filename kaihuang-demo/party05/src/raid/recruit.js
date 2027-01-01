@@ -21,7 +21,7 @@ const MEET = (() => {
   const same = (a,b) => !!a && !!b && (a.n===b.n || (a.id!==undefined && a.id===b.id));
   const career = m => CH.crewMem&&Object.prototype.hasOwnProperty.call(CH.crewMem,m.n)?CH.crewMem[m.n]:{};
   const readPlans = () => CH.meetStone || {};
-  const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild,raidTier:m.raidTier});
+  const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild,raidTier:m.raidTier,...(m.early?{early:m.early}:null)});
   function clean(m) {
     if(!m || m.self || !CLS_ALL.includes(m.c) || typeof m.n!=='string' || !m.n || m.n===CH.name || !FAC[CH.fac].races.includes(m.r))return null;
     const t=manual(m);
@@ -29,7 +29,8 @@ const MEET = (() => {
     t.sp=Number.isInteger(t.sp)&&TREE[t.c][t.sp]?t.sp:defaultSpec(t.c,t.n);
     t.o=Number.isFinite(t.o)?clamp(Math.round(t.o),-4,4):0;
     if(!Number.isInteger(t.id))delete t.id;
-    if(t.src!=='gen'||t.id!==undefined||![1,2].includes(t.raidTier))delete t.raidTier;
+    if(t.src!=='world'||t.id===undefined||!Array.isArray(t.early)||t.early.length!==2||!t.early.every(Number.isSafeInteger))delete t.early;
+    if(t.src!=='gen'||t.id!==undefined||![1,2,3,4,5,6].includes(t.raidTier))delete t.raidTier;
     if(t.rep && !Object.prototype.hasOwnProperty.call(CREW_REP_COL,t.rep))delete t.rep;
     return t;
   }
@@ -94,6 +95,7 @@ const MEET = (() => {
       if(s.soc!==undefined)social.push(s.soc);
     }
     formation(g);
+    if(!again)khEco.get('market')?.arrive?.(B,size===10);
     if(typeof SOC!=='undefined'){
       SOC.run=social.length?{dg:g.dgId,ids:social,loot:{}}:null;
       if(social.length&&SOC.lfg&&(!SOC.lfg.dg||SOC.lfg.dg===g.dgId))SOC.lfg=null;
@@ -190,6 +192,18 @@ const MEET = (() => {
     q.hint='';q.modal='';q.faces.clear();
     pool(q);
     const i=vacancy(q);selectRow(q,i<0?q.S.findIndex(s=>!s.self):i);
+  }
+  function instantFill(q,ks=false){
+    const seat=ks?q.K:q;
+    if(!seat||(!ks&&!q.D.raid)||ks&&(!CH.keystone||q.ksTab==='find'||q.ksSel?.startsWith('c')))return;
+    const fill=khEco.get('market')?.instantParty?.(seat.S,seat.B,ks?{layer:CH.keystone.lv}:{raid:q.id,heroic:q.heroic});
+    if(!fill){q.hint='队伍有变化，请重新查看';return}
+    const team=fill.team.map((m,i)=>seat.B[i]||clean(m));
+    if(!enough(seat.S,team)){q.hint='队伍有变化，请重新查看';return}
+    seat.B=team;
+    const note='补入 '+fill.live+' 在线 · '+fill.early+' 提前赴约 · '+fill.travel+' 旅人';
+    if(ks){ksResetPick(q,'apps');ksStore(q,note)}
+    else{changed(q);selectRow(q,q.S.findIndex(s=>!s.self));q.hint=note}
   }
   function changed(q) {
     q.drafts[q.key]=q.B.slice();q.preferred[q.size]=q.ix;
@@ -324,6 +338,7 @@ const MEET = (() => {
         const i=q.slot,m=q.B[i];if(!m||m.self)return;
         q.B[i]=null;changed(q);selectRow(q,i);q.hint=m.n+' 已离队';break;
       }
+      case 'quick':instantFill(q);break;
       case 'save':q.hint=save(q,true)?q.size+' 人'+teamN(q.ix)+'已保存':'存档空间不足，阵容仅本次有效';break;
       case 'go':run(q,false);return;
       case 'auto':if(!q.D.raid)run(q,true);return;
@@ -511,7 +526,7 @@ const MEET = (() => {
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
       (KH_MARCH_ITEMS[q.id]?button('modal','marchPace','策略 · '+KH_MARCH_ORDER[ntCourtPace(CH.khMarch?.[q.id])][0],'btn'):'')+
       (q.id==='night'?button('modal','courtPace','策略 · '+NT_COURT_PACES[ntCourtPace(CH.ntCourtPace)][0],'btn'):'')+
-      button('save','','保存阵容','btn')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
+      button('save','','保存阵容','btn')+(q.D.raid&&CH.lv===LV_CAP&&!full?button('quick','','一键补齐','btn'):'')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
   }

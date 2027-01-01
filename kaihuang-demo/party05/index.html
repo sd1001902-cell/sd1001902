@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="66310699cc95">
+<meta name="kh-ver" content="1c0df81ef9e9">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -27931,7 +27931,7 @@ KH_LOOT_RULE[boss]={place,kind,rare:rareP,legend:legP};
 };
 for(const id of ZONE_LIST){
 const z=ZONES[id];
-for(const e of z.elites)build(e.mob,id,e.lv,e.lv+2,.01,0,'elite',z.n+' · '+MOB[e.mob].n);
+for(const e of z.elites)build(e.mob,id,e.lv,({e_shukui:38,e_heyu:42,e_mafu:44})[e.mob]??e.lv+2,.01,0,'elite',z.n+' · '+MOB[e.mob].n);
 }
 for(const id of DG_LIST){
 const dg=DUNGEON[id],list=dg.stages.filter(x=>x.boss);
@@ -30919,7 +30919,11 @@ if (R() < .5) SOC.q.push({ t: now + (15 + R() * 40) * 1000, chn: 'w', f: p.f, s:
 if (R() < .4) socFollow(W, p.f, 'w', SOC_T.kickR, o, 1, by.i, 8);
 }
 function socPush(log, m) { log.push(m); if (log.length > SOC_LOG) log.splice(0, log.length - SOC_LOG); log.sort((a, b) => a.t - b.t); return m }
-function socWin(W, p, d) { const S = SOC_SCHED[p.s], R = socR(W.seed, p.i, d, 7), base = socWeekend(d) ? S.we : S.win; return base.map(([s, e]) => { const a = s + (R() - .5) * 2, b = Math.max(a + .6, e + (R() - .5) * 2 - (R() < .25 ? (e - s) * .4 : 0)); return [a, b] }) }
+function socWin(W, p, d) { const S = SOC_SCHED[p.s], R = socR(W.seed, p.i, d, 7), base = socWeekend(d) ? S.we : S.win; return base.map(([s, e],index) => {
+const a = s + (R() - .5) * 2, b = Math.max(a + .6, e + (R() - .5) * 2 - (R() < .25 ? (e - s) * .4 : 0));
+const offset=p.khEarly?.[0]===d&&p.khEarly[1]===index?p.khEarly[2]/3600000:0;
+return [a-offset,b-offset]
+}) }
 function socOnline(W, p, t) {
 const d = socDayN(t), h = socHour(t); if (p.j > d) return false;
 if (p.a && socWin(W, p, d).some(([s, e]) => h >= s && h < e)) return true;
@@ -94849,6 +94853,10 @@ need(obj(W)&&W.v===1&&list(people,4096)&&people.length&&int(W.seed)&&int(W.d)&&i
 for(const [i,p] of people.entries()){
 need(obj(p)&&p.i===i&&name(p.n)&&!reserved(p.n)&&role(p.f,p.r,p.c)&&num(p.L,1,LV_CAP),'伙伴资料异常');
 need(int(p.p,0,SOC_PERS.length-1)&&int(p.s,0,SOC_SCHED.length-1)&&int(p.j)&&num(p.k)&&num(p.g)&&num(p.act),'伙伴活动记录异常');
+if(p.khEarly!==undefined){
+const a=p.khEarly;
+need(list(a,3)&&a.length===3&&int(a[0])&&int(a[1],0,15)&&int(a[2],1,5400000),'伙伴赴约时段异常');
+}
 if(p.kit!==undefined){
 need(obj(p.kit)&&list(p.kit.log),'伙伴装备记录异常');
 equipment(p.kit.eq,p.c,LV_CAP);
@@ -95049,7 +95057,9 @@ need(obj(r),'开荒记录损坏');
 if(r.roster)need(list(r.roster,10)&&r.roster.every(a=>list(a)&&str(a[0])),'首杀阵容异常');
 if(r.last)need(list(r.last.rows)&&r.last.rows.every(a=>list(a)&&str(a[1],512)),'团灭记录异常');
 }
-const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r);
+const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r)&&
+(m.early===undefined||m.src==='world'&&int(m.id,0,4095)&&list(m.early,2)&&m.early.length===2&&int(m.early[0])&&int(m.early[1],0,15))&&
+(!(m.raidTier>=3)||m.src==='gen'&&m.id===undefined&&int(m.raidTier,3,6)&&CLS_ALL.includes(m.c)&&FAC[ch.fac].races.includes(m.r));
 if(ch.crew!==undefined)need(list(ch.crew)&&ch.crew.every(mate),'固定队成员异常');
 if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,TREE[m.c].length-1)),'集合石队伍异常');
 if(ch.meetStone){
@@ -97074,7 +97084,7 @@ const MEET = (() => {
   const same = (a,b) => !!a && !!b && (a.n===b.n || (a.id!==undefined && a.id===b.id));
   const career = m => CH.crewMem&&Object.prototype.hasOwnProperty.call(CH.crewMem,m.n)?CH.crewMem[m.n]:{};
   const readPlans = () => CH.meetStone || {};
-  const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild,raidTier:m.raidTier});
+  const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild,raidTier:m.raidTier,...(m.early?{early:m.early}:null)});
   function clean(m) {
     if(!m || m.self || !CLS_ALL.includes(m.c) || typeof m.n!=='string' || !m.n || m.n===CH.name || !FAC[CH.fac].races.includes(m.r))return null;
     const t=manual(m);
@@ -97082,7 +97092,8 @@ const MEET = (() => {
     t.sp=Number.isInteger(t.sp)&&TREE[t.c][t.sp]?t.sp:defaultSpec(t.c,t.n);
     t.o=Number.isFinite(t.o)?clamp(Math.round(t.o),-4,4):0;
     if(!Number.isInteger(t.id))delete t.id;
-    if(t.src!=='gen'||t.id!==undefined||![1,2].includes(t.raidTier))delete t.raidTier;
+    if(t.src!=='world'||t.id===undefined||!Array.isArray(t.early)||t.early.length!==2||!t.early.every(Number.isSafeInteger))delete t.early;
+    if(t.src!=='gen'||t.id!==undefined||![1,2,3,4,5,6].includes(t.raidTier))delete t.raidTier;
     if(t.rep && !Object.prototype.hasOwnProperty.call(CREW_REP_COL,t.rep))delete t.rep;
     return t;
   }
@@ -97147,6 +97158,7 @@ const MEET = (() => {
       if(s.soc!==undefined)social.push(s.soc);
     }
     formation(g);
+    if(!again)khEco.get('market')?.arrive?.(B,size===10);
     if(typeof SOC!=='undefined'){
       SOC.run=social.length?{dg:g.dgId,ids:social,loot:{}}:null;
       if(social.length&&SOC.lfg&&(!SOC.lfg.dg||SOC.lfg.dg===g.dgId))SOC.lfg=null;
@@ -97245,6 +97257,18 @@ if(bond&&q.id==='ruins')push(bond);
     q.hint='';q.modal='';q.faces.clear();
     pool(q);
     const i=vacancy(q);selectRow(q,i<0?q.S.findIndex(s=>!s.self):i);
+  }
+  function instantFill(q,ks=false){
+    const seat=ks?q.K:q;
+    if(!seat||(!ks&&!q.D.raid)||ks&&(!CH.keystone||q.ksTab==='find'||q.ksSel?.startsWith('c')))return;
+    const fill=khEco.get('market')?.instantParty?.(seat.S,seat.B,ks?{layer:CH.keystone.lv}:{raid:q.id,heroic:q.heroic});
+    if(!fill){q.hint='队伍有变化，请重新查看';return}
+    const team=fill.team.map((m,i)=>seat.B[i]||clean(m));
+    if(!enough(seat.S,team)){q.hint='队伍有变化，请重新查看';return}
+    seat.B=team;
+    const note='补入 '+fill.live+' 在线 · '+fill.early+' 提前赴约 · '+fill.travel+' 旅人';
+    if(ks){ksResetPick(q,'apps');ksStore(q,note)}
+    else{changed(q);selectRow(q,q.S.findIndex(s=>!s.self));q.hint=note}
   }
   function changed(q) {
     q.drafts[q.key]=q.B.slice();q.preferred[q.size]=q.ix;
@@ -97379,6 +97403,7 @@ if(bond&&q.id==='ruins')push(bond);
         const i=q.slot,m=q.B[i];if(!m||m.self)return;
         q.B[i]=null;changed(q);selectRow(q,i);q.hint=m.n+' 已离队';break;
       }
+      case 'quick':instantFill(q);break;
       case 'save':q.hint=save(q,true)?q.size+' 人'+teamN(q.ix)+'已保存':'存档空间不足，阵容仅本次有效';break;
       case 'go':run(q,false);return;
       case 'auto':if(!q.D.raid)run(q,true);return;
@@ -97696,7 +97721,7 @@ return '<div>加入'+(g?esc(ksWP(g.lead).n)+'的':'其他')+'队伍 · 不消耗
 }
 const hint=q.hint||(n<5?'点空位选人，编辑自动保存':'点左侧队员改主修、换人');
 return '<div>我的镇石 · '+teamN(q.K.ix)+' · 已集结 '+n+'/5<small>'+esc(hint)+'</small></div>'+
-button('kssave','','保存阵容','btn')+
+button('kssave','','保存阵容','btn')+(n<5&&k?button('ksquick','','一键补齐','btn'):'')+
 button('ksgo','',k?'开始 · '+k.lv+' 层':'无镇石','big',!k||!enough(q.K.S,q.K.B));
 }
 function ksPrompt(q){
@@ -97830,6 +97855,7 @@ if(ksKickApp(+v,socNow(),K.B.filter(m=>m&&!m.self))){
 K.B[x.j]=null;ksSelect(q,null);ksStore(q,'已谢绝 '+x.m.n+' 本周的申请');
 }else{q.ksPrompt=null;q.hint='本周已经谢绝过，可直接移出'}break;
 }
+case 'ksquick':instantFill(q,true);break;
 case 'ksgo':{
 if(q.ksTab==='find'||q.ksSel?.startsWith('c')||!CH.keystone)break;
 if(!enough(K.S,K.B)){q.hint='先选满五人再开始';break}
@@ -97909,7 +97935,7 @@ return false;
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
       (KH_MARCH_ITEMS[q.id]?button('modal','marchPace','策略 · '+KH_MARCH_ORDER[ntCourtPace(CH.khMarch?.[q.id])][0],'btn'):'')+
       (q.id==='night'?button('modal','courtPace','策略 · '+NT_COURT_PACES[ntCourtPace(CH.ntCourtPace)][0],'btn'):'')+
-      button('save','','保存阵容','btn')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
+      button('save','','保存阵容','btn')+(q.D.raid&&CH.lv===LV_CAP&&!full?button('quick','','一键补齐','btn'):'')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
   }
@@ -99047,11 +99073,12 @@ eq[s]=[base[s],base[twin]].find(id=>khCanSlot(who,ITEM[id],s))||'';
 return {...kit,eq};
 }
 function khNewRaidRecruit(m,lv){
-if(lv!==LV_CAP||!CH||CH.lv<LV_CAP||m.src!=='gen'||m.id!==undefined||![1,2].includes(m.raidTier))return;
+if(lv!==LV_CAP||!CH||CH.lv<LV_CAP||m.src!=='gen'||m.id!==undefined||![1,2,3,4,5,6].includes(m.raidTier))return;
 const key=khCrewKey(m.n,m.c,m.r);
 if(!CH.khCrewGear?.[key]&&!khCrewHost(CH,m.n,m.c,m.r))return key;
 }
 function khRaidRecruitEq(m){
+if(m.raidTier>=3)return khEco.get('market')?.travelerKit?.(m)||khBotStarter(m,LV_CAP).eq;
 const rng=mkRng(skHash('raid-kit|'+khCrewKey(m.n,m.c,m.r)));
 const armor={cloth:0,leather:1,plate:2}[CLS[m.c].at];
 const extra=[null,
@@ -99210,6 +99237,8 @@ function khBotOrangeTag(m,lv){
 // 满级居民未登记的装备按实绩推算。看名单不建档，实际参战结算、入会才保留提升。
 const KH_WORLD_SETS=new Map();
 function khWorldEq(p,lv,personal,source,loan=false){
+  const actual=typeof khEco!=='undefined'&&khEco.get('market')?.worldGear?.(p,lv,personal);
+  if(actual)return actual;
   const world=Number.isInteger(p.i)&&SAVE.soc?.P[p.i]===p&&!p.khHost;
   const practice=lv===LV_CAP&&world&&KS_ON?ksPeep(SAVE.soc,p)?.practice:null;
   const old=personal?.eq;
@@ -120169,6 +120198,7 @@ if(old&&old.id!==it.id&&(old.setTier||old.legend||old.khOrange||old.q===4))retur
 return khCanSlot({cls:person.c,lv,eq},it,slot)
 }
 function wearing(p,person,eq,lv){
+if(p.out)return actualSet(p,person,lv,person.kit?.eq);
 if(!p.worn)return eq;
 const next={...eq};
 for(const slot in p.worn){
@@ -120185,8 +120215,8 @@ return next
 function dress(person,eq,lv){
 if(!person||!eq||SAVE?.soc?.P?.[person.i]!==person)return null;
 const p=SAVE.khMarket?.people?.[person.i];
-if(!p||p.who!==person.n||(!p.tuned&&!p.worn))return null;
-const next=wearing(p,person,eq,lv),pieces={};
+if(!p||p.who!==person.n||(!p.tuned&&!p.worn&&!p.out))return null;
+const next=p.out?actualSet(p,person,lv,eq):wearing(p,person,eq,lv),pieces={};
 for(const slot in next){
 const id=next[slot],v=p.worn?.[slot],roll=p.tuned?.[id];
 if(v&&v.id===id)pieces[slot]={...v,roll:v.roll.slice()};
@@ -120210,7 +120240,7 @@ return points
 function offerGear(person,p,piece,worth,seed,lv){
 const it=ITEM[piece.id],pref=taste(person,seed),free=p.gold-p.reserve;
 if(free<=0||!mayEquip({cls:person.c,lv},it))return null;
-const eq=wearing(p,person,natural(person,lv),lv),totals=fullStats(person,p,eq,pref);
+const eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=fullStats(person,p,eq,pref);
 const current=scoreFor(it,piece,pref,person.c,totals);
 const name=khSlotBase(it.slot);
 let best=null;
@@ -120248,6 +120278,12 @@ const [v]=p.pieces.splice(i,1);
 if(p.pieceCost)delete p.pieceCost[v.uid];
 v.bound=true;
 if(p.worn?.[slot]?.uid===p.fresh)delete p.fresh;
+if(p.out){
+if(p.tuned)delete p.tuned[p.out.eq[slot]];
+p.out.eq[slot]=v.id;
+p.out.lv=Math.max(p.out.lv,ITEM[v.id].minLv||ITEM[v.id].lv||1);
+kitCache.delete(p);outfitCache.delete(p)
+}
 (p.worn??={})[slot]=v
 }
 const outfitCache=new WeakMap();
@@ -120269,7 +120305,7 @@ function taskList(p,person,lv,b,day){
 let memo=outfitCache.get(p);
 const pref=taste(person,b.seed);
 if(!memo||memo.lv!==lv||memo.kit!==person.kit?.eq||memo.path!==person.kit?.path||memo.log!==person.kit?.log?.[0]){
-const eq=wearing(p,person,natural(person,lv),lv),parts=[],live={};
+const eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),parts=[],live={};
 for(const slot in eq){
 const id=eq[slot],it=ITEM[id],stats=it&&dualStats(it,pref.ti);
 if(!stats)continue;
@@ -120359,7 +120395,7 @@ const rate=restorePrice[tier-1];
 let full=lv===LV_CAP?2500+Math.min(Object.keys(p.tuned||{}).length||p.gear.length,12)*60:14*rate;
 p.wear=Math.min(12000,p.wear+Math.round(battle*24*Math.floor(lv/10)/4)+(death?720:0));
 let cost=0;
-const eq=p.worn&&wearing(p,person,natural(person,lv),lv);
+const eq=p.worn&&wearing(p,person,p.out?.eq||natural(person,lv),lv);
 if(p.worn)for(const slot in p.worn){
 const v=p.worn[slot];
 if(eq[slot]!==v.id)continue;
@@ -120526,7 +120562,10 @@ ensurePeople(b,w);
 return b
 }
 function ensurePeople(b,w){
-if(w.P.length===b.people.length&&b.people.every((p,i)=>p.who===w.P[i].n))return;
+if(w.P.length===b.people.length&&b.people.every((p,i)=>p.who===w.P[i].n)){
+if(b.people.some(p=>!p.out))historyGear(b,w);
+return
+}
 const ranked=w.P.slice(0,230).map(p=>[p.i,socR(w.seed,p.i,8801)()]).sort((a,c)=>a[1]-c[1]);
 const rank=new Map(ranked.map(([id],n)=>[id,n]));
 for(let i=0;i<w.P.length;i++){
@@ -120540,6 +120579,7 @@ const lanes=family.map(k=>[k,R()]).sort((a,c)=>a[1]-c[1]).slice(0,2).map(x=>x[0]
 b.people[i]={who:w.P[i].n,pieces:[],gold:0,held:0,stock:{},origin:role,quest:false,role,job,lanes,goal,reserve:2000+Math.floor(11000*R()),
 upgrades:0,dye:0,wear:0,xp:0,learned:[],kits:[],gear:[],wish:{},profit:0,spent:0,washDay:-1}
 }
+historyGear(b,w)
 }
 const payNpc=(p,cost)=>{
 if(!Number.isSafeInteger(cost)||cost<0||p.gold<cost)return false;
@@ -120554,7 +120594,7 @@ const dayPlans=new WeakMap();
 function hoursFor(w,person,day){
 const prev=dayPlans.get(person);
 if(prev?.day===day&&prev.d===w.d&&prev.a===person.a&&prev.ya===person.ya&&
-prev.s===person.s&&prev.act===person.act&&prev.seed===w.seed)return prev.plan;
+prev.s===person.s&&prev.act===person.act&&prev.early===person.khEarly&&prev.seed===w.seed)return prev.plan;
 const plan=[];
 for(const d of [day-1,day]){
 if(person.j>d)continue;
@@ -120565,7 +120605,7 @@ if(!works)continue;
 const wins=socWin(w,person,d),len=wins.reduce((s,[a,e])=>s+e-a,0),shift=24*(day-d);
 plan.push([shift,wins,len])
 }
-dayPlans.set(person,{day,d:w.d,a:person.a,ya:person.ya,s:person.s,act:person.act,seed:w.seed,plan});
+dayPlans.set(person,{day,d:w.d,a:person.a,ya:person.ya,s:person.s,act:person.act,early:person.khEarly,seed:w.seed,plan});
 return plan
 }
 function workPeriod(b,w,stamp,chars){
@@ -120579,7 +120619,7 @@ if(!committed.has(o.leader))committed.set(o.leader,{});
 const row=committed.get(o.leader);
 row[o.mat]=(row[o.mat]||0)+o.qty
 }
-const active=[],needs=new Map(),offers=new Map(),pressure=new Map();
+const crew=[],active=[],needs=new Map(),offers=new Map(),pressure=new Map();
 const rates=Object.create(null);
 for(const row of items)rates[row.id]=reference(row.id,b);
 const recipes=khEco.get('craft')?.modern||[],costs=new Map(),byJob={};
@@ -120641,8 +120681,8 @@ if(h){hours+=h;duration+=len}
 }
 if(p.intent?p.washDay<day:hours)beginDay(p,day);
 if(!hours||p.actual?.includes(b.tick))continue;
-const R=socR(b.seed,i,b.tick,8804),cap=person.L>=40?(person.fk>=128?30:person.fk>=64?20:10):0;
-const lv=bounded(Math.floor(person.L-Math.max(0,w.d-day-cap)*socRate(person.L)*person.k*person.act*.85),1,40);
+const R=socR(b.seed,i,b.tick,8804);
+const lv=Math.max(p.out.lv,outfitLevel(w,person,day,p.out.days));
 const tier=Math.min(4,1+Math.floor(lv/10));
 const minutes=Math.max(1,Math.round(Math.min(hours*60,(60+100*R())*hours/duration)));
 const poor=p.gold<p.reserve,raid=group.has(i),experience=w.life?.actors?.[i]?.x||0;
@@ -120658,9 +120698,7 @@ const lucrative=p.lanes.some(k=>rates[k+tier]>base(k+tier)*1.18);
 const share=bounded([.8,.58,.19,.30,.24][role]+(R()-.5)*.3+(poor?.12:0)+(raid?.14:0)-(lucrative?.08:0),0,1);
 const battle=Math.round(minutes*share);
 const gather=Math.min(minutes-battle,Math.round(minutes*([.09,.23,.72,.31,.25][role]+(lucrative?.08:0))));
-const itemsBefore=p.pieces.length;
-fieldPiece(p,person,lv,battle,socR(b.seed,i,b.tick,8838));
-if(p.pieces.length>itemsBefore)(p.pieceCost??={})[p.pieces.at(-1).uid]=0;
+crew.push(attend(b,w,person,p,lv,battle,day,hour,stamp,raid));
 const scale=battle/120*(lv/40)**1.6;
 const gross=Math.round(scale*(7852+160+3134+(lv<40&&R()<.58?512:0))*(.91+.18*R()));
 report.earned+=gross;p.gold+=gross;
@@ -120675,6 +120713,7 @@ payNpc(p,30000);p.dye=1;report.other+=30000
 }
 reviewGoal(p,person,b,w,day,raid,friends.get(i),feeling);
 tuneResident(p,person,lv,b,day,raid,feeling,report);
+kitCache.delete(p);
 for(const skill of p.lanes){
 const count=Math.round(gather*(skill==='fish'?.67:1.1));
 const weights=Array.from({length:tier},(_,x)=>{
@@ -120882,11 +120921,556 @@ for(const id of fixedTools)if(countStock(p,id)&&!p.kits.includes(id)){
 consume(p,id,1);p.kits.push(id)
 }
 }
+groupRuns(w,b,crew);
+for(const r of crew)fieldFinds(r);
+gearExchange(b,w,crew,chars,stamp,report);
 report.active=active.length;
 b.turn+=report.turn;b.tax+=report.tax;b.volume+=report.trades;
 b.journal.push(report);if(b.journal.length>120)b.journal.shift();
 if(b.journal.length>USAGE_PERIODS)delete b.journal.at(-USAGE_PERIODS-1).consumed;
 reprice(b,stamp,pressure,costs)
+}
+const kitSlots=['weapon','head','shoulder','chest','hands','legs','feet','neck','back','wrist','ring','ring2','trinket','trinket2']
+const kitCache=new WeakMap()
+const equipOf=(p,s)=>p.worn?.[s]||{id:p.out.eq[s],roll:p.tuned?.[p.out.eq[s]]}
+const keySlot=s=>s==='ring'||s==='trinket'?[s,s+'2']:[s]
+const outfitFields=['eq','lv','team','path','week','locks','days','job','rank']
+const pathLimits={best:20,runs:999999,normal:0xffffff,heroic:0xffffff,wk:3000000000,kills:0xffffff,gifts:7,core:3,common:3,dry:3}
+function kitValid(p,z,size){
+const q=p.out
+if(q===undefined)return true
+if(!keys(q,outfitFields)||!keys(q.eq,kitSlots)||!int(q.lv,1,LV_CAP)||!int(q.days,0,30)||
+!['tank','heal','dps'].includes(q.job)||!int(q.rank,-1,5)||!int(q.week,0,3000000000)||!int(q.locks,0,7)||
+!list(q.team,9)||new Set(q.team).size!==q.team.length||!q.team.every(i=>int(i,0,size-1)&&i!==z.i)||
+!recordLike(q.path)||!Object.entries(q.path).every(([k,n])=>Object.hasOwn(pathLimits,k)&&int(n,0,pathLimits[k])))return false
+const who={cls:z.c,lv:q.lv,eq:q.eq}
+for(const slot of kitSlots){
+const id=q.eq[slot]
+if(id===''&&!p.worn?.[slot]&&['ring2','trinket2'].includes(slot))continue
+if(typeof id!=='string'||!Object.hasOwn(ITEM,id)||p.worn?.[slot]&&p.worn[slot].id!==id)return false
+if(p.who===z.n&&!khCanSlot(who,ITEM[id],slot))return false
+}
+return true
+}
+function outfitLevel(w,z,day,days){
+return bounded(Math.floor(z.L-Math.max(0,w.d-day-days)*socRate(z.L)*z.k*z.act*.85),1,LV_CAP)
+}
+function historyGear(b,w){
+const first=socDayN(Math.max(0,b.tick*PERIOD)),ranks=seniority(w)
+for(const z of w.P){
+const p=b.people[z.i]
+if(p.out||p.who!==z.n)continue
+const a=ranks[z.i],fresh=!b.at&&!b.journal.length
+const lv=fresh?outfitLevel(w,z,first,a.days):socLv(w,z,Math.max(b.at,b.tick*PERIOD))
+const eq=khGuildStarter(z,lv)
+p.out={eq,lv,team:[],path:{},week:0,locks:0,days:a.days,job:a.job,rank:a.rank}
+if(fresh&&lv===LV_CAP&&!z.kit)inheritGear(p,z,w,a)
+if(!fresh||z.kit){
+const current=z.kit?.eq||(!fresh?natural(z,lv):null)
+for(const slot of kitSlots){
+const id=current?.[slot]
+if(id&&khCanSlot({cls:z.c,lv,eq},ITEM[id],slot))eq[slot]=id
+}
+}
+for(const slot in p.worn){
+const it=ITEM[p.worn[slot].id],s=khSlotBase(slot)
+if(s==='ring'||s==='trinket'){
+const other=slot===s?s+'2':s
+if(khSameGear(eq[other],it))eq[other]=greenFor(z.c,other,tierOf(lv))
+}
+p.out.lv=Math.max(p.out.lv,it.minLv||it.lv||1)
+eq[slot]=it.id
+}
+}
+}
+function worldGear(person,lv,personal){
+const save=typeof SAVE==='undefined'?null:SAVE
+if(!person||save?.soc?.P?.[person.i]!==person||person.khHost)return null
+const p=save.khMarket?.people?.[person.i]
+if(!p?.out||p.who!==person.n)return null
+return {...actualSet(p,person,lv,personal?.eq)}
+}
+function actualSet(p,z,lv,owned){
+const set=p.out.eq
+if(lv<p.out.lv)return khFitKit(z,lv,{eq:set}).eq
+if(!owned||owned===set)return set
+let next=set
+const pref=taste(z,SAVE.soc.seed)
+for(const s of kitSlots){
+const id=owned[s]
+if(!id||id===set[s])continue
+const it=ITEM[id],old=ITEM[next[s]]
+if(!it||!khCanSlot({cls:z.c,lv,eq:next},it,s)||old?.q===4&&it.q!==4||old?.setTier&&!it.setTier&&it.q!==4)continue
+if(it.q!==4&&!it.setTier&&scoreFor(it,{roll:p.tuned?.[id]},pref,z.c)<=scoreFor(old,equipOf(p,s),pref,z.c))continue
+if(next===set)next={...set}
+next[s]=id
+}
+return next
+}
+function takePartyLoot(p,z,lv){
+const next=actualSet(p,z,lv,z.kit?.eq)
+if(next===p.out.eq)return
+for(const s of kitSlots)if(p.out.eq[s]!==next[s]){
+const it=ITEM[next[s]]
+const R=socR(SAVE.soc.seed,z.i,skHash(it.id),8852)
+replaceGear(p,s,it,p.tuned?.[it.id]||gearPair(it,R))
+}
+}
+function attend(b,w,z,p,lv,battle,day,hour,stamp,raid){
+const i=z.i,q=p.out,seed=b.seed,R=socR(seed,i,b.tick,19001)
+const pref=taste(z,seed)
+q.lv=Math.max(q.lv,lv)
+takePartyLoot(p,z,lv)
+const spans=[]
+for(const [shift,wins] of hoursFor(w,z,day))for(const [a,e] of wins){
+const start=Math.max(hour-6,a-shift),end=Math.min(hour,e-shift)
+if(end>start)spans.push([start-hour+6,end-hour+6])
+}
+return {i,z,p,q,eq:q.eq,lv,day,stamp,raid,R,left:battle,spans,pref,role:lv===40?q.job:pref.role,skill:socSkill(z)}
+}
+function replaceGear(p,s,it,roll){
+const q=p.out,old=q.eq[s]
+if(p.worn?.[s]){
+if(p.fresh===p.worn[s].uid)delete p.fresh
+delete p.worn[s]
+if(!Object.keys(p.worn).length)delete p.worn
+}
+if(p.tuned)delete p.tuned[old]
+q.eq[s]=it.id
+if(it.q>=2&&khGearDual(it))(p.tuned??={})[it.id]=roll
+outfitCache.delete(p);kitCache.delete(p)
+}
+function seniority(w){
+const histories=[]
+for(const z of w.P){
+const front=z.L>=40&&!z.khHost,pr=front?ksPeep(w,z)?.practice||2:0
+let veteran=front?pr*1.35+socSkill(z)*6+z.act*3+Math.min(29,w.d-z.j-30)*.13+((z.fk&128)?6:(z.fk&64)?4:(z.fk&32)?2:0):0
+histories.push({i:z.i,job:ksRoleP(z),f:z.f,c:z.c,pr,rank:front?0:-1,veteran,age:w.d-z.j})
+}
+const pack=histories.filter(a=>a.rank===0),compare=(a,b)=>b.veteran-a.veteran||a.i-b.i
+const seniors=new Set()
+for(const f of ['seal','star']){
+const local=pack.filter(a=>a.f===f).sort(compare)
+const nr=Math.round(local.length*.45),take=Math.round(nr*2/9)
+for(const role of ['heal','tank','dps']){
+const count=role==='dps'?nr-2*take:take
+const ready=local.filter(a=>!seniors.has(a)&&a.job===role)
+if(role==='heal')ready.push(...local.filter(a=>a.c==='paladin'))
+for(const a of ready.slice(0,count)){seniors.add(a);a.job=role}
+}
+for(const a of local.filter(a=>!seniors.has(a)).slice(0,Math.max(0,nr-[...seniors].filter(a=>a.f===f).length)))seniors.add(a)
+}
+;[...seniors].sort(compare).forEach((a,i)=>{a.rank=i<Math.round(pack.length*.075)?5:i<Math.round(pack.length*.225)?4:3})
+const rest=pack.filter(a=>!seniors.has(a)).sort(compare)
+rest.forEach((a,i)=>{a.rank=i<Math.round(pack.length*.225)?2:i<rest.length-Math.round(pack.length*.15)?1:0})
+for(const a of histories)a.days=a.rank<0?0:a.rank>=2?30:a.rank===1?14+(a.i%10):3+(a.i%7)
+return histories
+}
+const vintage={}
+function inheritGear(p,z,w,a){
+const rank=a.rank
+if(rank<2)return
+const R=socR(w.seed,z.i,71136),eq=p.out.eq
+const who={cls:z.c,lv:40,eq,role:a.job}
+const layer=bounded([0,0,4,8,12,15][rank]+Math.round((a.pr-9)*.18+R()*2-1),2,15)
+const slots=kitSlots.map(s=>({s,x:R()})).sort((a,b)=>a.x-b.x)
+const count=[0,0,9,12,13,14][rank]+(rank===5?0:Math.floor(2*R()))
+const ids=Object.values(KS_BASE).flat()
+p.out.path.best=layer
+for(let j=0;j<count;j++){
+const s=slots[j].s,L=bounded(layer-Math.floor(R()*(rank===5?3:4)),2,15)
+const key=z.c+'-'+L+'-'+khSlotBase(s)
+const pool=vintage[key]??=ids.map(id=>ITEM[ksItemId(id,L)]).filter(it=>it&&it.slot===khSlotBase(s)&&canUse(z.c,it))
+const can=pool.filter(it=>khCanSlot(who,it,s))
+if(!can.length)continue
+const it=socPick(can,R)
+eq[s]=it.id
+if(khGearDual(it))(p.tuned??={})[it.id]=gearPair(it,R)
+}
+}
+function outfitScore(r){
+let v=kitCache.get(r.p)
+if(!v){
+v={tot:fullStats(r.z,r.p,r.eq,r.pref),scores:{}}
+kitCache.set(r.p,v)
+}
+return v
+}
+function betterSlot(r,it,roll){
+if(!it||!mayEquip({cls:r.z.c,lv:r.lv},it))return null
+const k=khSlotBase(it.slot)
+let best
+for(const s of keySlot(k)){
+const id=r.eq[s],old=ITEM[id]
+if(old&&(old.q===4||old.setTier&&!it.setTier||old.id===it.id&&it.q<=1||old.il>it.il+8&&it.q<=old.q))continue
+if(!khCanSlot({cls:r.z.c,lv:r.lv,eq:r.eq},it,s))continue
+if(old&&old.q===1&&it.q===1&&old.il===it.il&&old.slot===it.slot)continue
+const v=outfitScore(r),prev=v.scores[s]??=scoreFor(old,equipOf(r.p,s),r.pref,r.z.c,v.tot)
+const val=scoreFor(it,{roll},r.pref,r.z.c,v.tot)
+let gain=val-prev
+if(it.setTier&&it.setTier!==old?.setTier){
+const n=Object.values(r.eq).filter(id=>ITEM[id]?.setTier===it.setTier).length
+if(n%2===1)gain+=Math.min(16,prev*.32)
+}
+if(gain>.001&&(!best||gain>best.gain))best={s,gain,il:old?.il||0}
+}
+return best
+}
+const gearPair=(it,R)=>it?.q>=2&&khGearDual(it)?[rollStat(R),rollStat(R)]:[90,90]
+function claimField(r,id){
+const it=ITEM[id];if(!it)return
+const {p,R}=r,roll=gearPair(it,R)
+const best=betterSlot(r,it,roll)
+if(best){
+replaceGear(p,best.s,it,roll)
+return
+}
+if(!gearService()||!khGearTransferable(it))return
+const items=p.pieces
+if(items.length>=5){
+let at=-1,low=it.price
+for(let j=0;j<items.length;j++){
+const v=items[j];if(p.pieceCost?.[v.uid]===0&&ITEM[v.id].price<low){at=j;low=ITEM[v.id].price}
+}
+if(at<0)return
+delete p.pieceCost[items[at].uid];items.splice(at,1)
+}
+const v=gearService().create(null,id,{gearSource:'wild'})
+if(!v||!gearService().valid(v))return
+v.roll=roll;items.push(v);(p.pieceCost??={})[v.uid]=0
+}
+const elitesByLevel={}
+function fieldFinds(r){
+const {q,z,lv,left,R}=r
+if(!left)return
+const mobs=Math.floor(left)
+let kills=0
+for(let j=0;j<mobs;j++)if(R()<.11)kills++
+for(let j=0;j<kills;j++)claimField(r,greenFor(z.c,socPick(kitSlots,R),tierOf(lv)))
+const elites=elitesByLevel[lv]??=ZONE_LIST.flatMap(id=>ZONES[id].elites).filter(e=>e.lv<=lv&&e.lv>=lv-7)
+if(!elites.length)return
+const n=Math.floor(left/22+R())
+for(let j=0;j<n;j++){
+const e=socPick(elites,R),boss=e.mob,base=ELITE_DROP[boss]||MOB[boss].drop
+const has=base&&(Object.values(q.eq).includes(base)||r.p.pieces.some(x=>x.id===base))
+claimField(r,base&&!has?base:greenFor(z.c,socPick(kitSlots,R),tierOf(e.lv)))
+const extra=khFieldPrize(boss,z.c)
+if(extra&&!Object.values(q.eq).includes(extra)&&!r.p.pieces.some(x=>x.id===extra)&&R()<.15)claimField(r,extra)
+const rare=KH_RARE_BY_BOSS[boss]
+if(rare&&R()<KH_LOOT_RULE[boss].rare)claimField(r,rare)
+}
+}
+function shareDrop(team,boss,R){
+const loot=khDrawLoot(boss,team.map(x=>({cls:x.z.c})),socPick(team,R).z.c,R)
+for(const it of loot.picks){
+const roll=gearPair(it,R),demands=[]
+for(const r of team){
+const up=betterSlot(r,it,roll)
+if(up)demands.push({r,up})
+}
+if(!demands.length)continue
+const top=demands.reduce((x,y)=>x.up.gain<y.up.gain?y:x)
+let won,s=-1
+for(const cand of demands){
+const {r,up}=cand
+const buddy=r.p.out.team.includes(top.r.i)
+if(up.gain<top.up.gain*.5&&R()<(buddy?.5:r.z.p===1?.35:.07)){
+continue
+}
+const point=1+Math.floor(100*R())
+if(point>s){s=point;won=cand}
+}
+replaceGear(won.r.p,won.up.s,it,roll)
+}
+return loot.picks.map(it=>it.id)
+}
+function progressRun(r,action){
+const {q,lv,pref,z}=r
+if(lv<40)return
+const kit={eq:q.eq,log:[],path:q.path}
+const next=khCrewAdvance(z,kit,{...action,role:pref.role,ti:pref.ti,t:r.stamp-1})
+q.path=next.path||q.path
+if(next.eq!==q.eq)for(const s of kitSlots){
+const it=ITEM[next.eq[s]]
+if(it&&q.eq[s]!==it.id)replaceGear(r.p,s,it,gearPair(it,r.R))
+}
+const rank=khCrewProgress(q)
+for(const id of [rank.core&&khOrangeId(z.c,pref.ti),rank.common&&khOrangeComId(z.c)]){
+const it=ITEM[id];if(!it||Object.values(q.eq).includes(id))continue
+const who={cls:z.c,lv,eq:q.eq,role:pref.role}
+const s=khEquipSlot(who,it)
+if(khCanSlot(who,it,s))replaceGear(r.p,s,it,gearPair(it,r.R))
+}
+}
+function keyReward(r,dg,layer,timed,plusLevels,R){
+const q=r.q,hit=R()<ksCrewChance(timed,plusLevels),pity=(q.path.dry||0)>=3
+let best=null
+if(hit||pity)for(const id of KS_BASE[dg]){
+const it=ITEM[ksItemId(id,layer)]
+if(!it||!canUse(r.z.c,it))continue
+const up=betterSlot(r,it,[90,90])
+if(!up||it.il<=up.il||best&&(up.il>best.il||up.il===best.il&&up.gain<=best.gain))continue
+best={...up,it}
+}
+let changed=false
+if(best){
+const roll=gearPair(best.it,R),up=betterSlot(r,best.it,roll)
+if(up&&best.it.il>up.il){
+replaceGear(r.p,up.s,best.it,roll);changed=true
+}
+}
+progressRun(r,{layer,timed,improved:changed})
+}
+const runChance=[.95,.78,.35,.46,.34]
+function canFill(r,k){return r.role===k||TREE[r.z.c].some(t=>t.role===k)}
+function presentAt(r,t,d){return r.spans.some(([a,e])=>a<=t+.0001&&e>=t+d/60-.0001)}
+function groupRuns(w,b,crew){
+const R=socR(b.seed,b.tick,19002),wk=weekKey((b.tick+1)*PERIOD-1)
+const list=[]
+for(const r of crew){
+if(r.lv<8||r.left<18||r.R()>=Math.min(1,runChance[r.p.role]+(r.raid?.18:0)+(r.lv===40?.08+.06*r.q.rank:0)))continue
+const stance=khGuildIl(r.eq)
+r.il=stance;r.rand=R()
+const peak=r.lv===40?Math.min(15,Math.max(ksPeep(w,r.z)?.practice||2,r.q.path.best||2)):0
+r.layer=r.lv===40?Math.max(2,Math.min(peak,Math.floor(stance-38),(r.q.path.best||0)+2)):0
+if(r.q.week!==wk){r.q.week=wk;r.q.locks=0}
+list.push(r)
+}
+list.sort((x,y)=>y.lv-x.lv||x.rand-y.rand)
+const assigned=new Set()
+function arrange(raid){
+const roles=raid?['tank','tank','heal','heal','dps','dps','dps','dps','dps','dps']:['tank','heal','dps','dps','dps']
+const min=raid?42:18
+for(const leader of list){
+if(assigned.has(leader)||leader.left<min||raid&&(leader.lv!==40||leader.q.locks===7))continue
+const pool=[]
+for(const r of list){
+if(r===leader||assigned.has(r)||r.z.f!==leader.z.f||r.left<min||leader.lv-r.lv>(raid||leader.lv===40?0:5)||r.lv>leader.lv||
+raid&&(r.q.locks===7))continue
+const score=(r.lv===40?Math.max(0,5-Math.abs(r.il-leader.il)*.6):0)+(leader.lv===40&&r.lv===40?12:0)+(leader.q.team.includes(r.i)?7:0)+(r.z.u>=0&&r.z.u===leader.z.u?2:0)+r.rand
+pool.push({r,score})
+}
+if(pool.length<roles.length-1)continue
+pool.sort((a,b)=>b.score-a.score)
+let team,at
+const booked=leader.lv===40
+const times=booked?[0]:new Set([leader,...pool.map(p=>p.r)].flatMap(r=>r.spans.map(x=>x[0])))
+for(const t of times){
+if(!booked&&!presentAt(leader,t,min))continue
+const g=[leader],needs=roles.slice(),start=needs.indexOf(leader.role)
+if(start<0)continue
+needs.splice(start,1)
+for(const role of needs){
+const row=pool.find(({r})=>!g.includes(r)&&r.role===role&&(booked||presentAt(r,t,min)))||pool.find(({r})=>!g.includes(r)&&canFill(r,role)&&(booked||presentAt(r,t,min)))
+if(!row)break
+g.push(row.r)
+}
+if(g.length===roles.length){team=g;at=t;break}
+}
+if(!team)continue
+const lowest=Math.min(...team.map(r=>r.lv)),avg=team.reduce((n,r)=>n+r.il,0)/team.length
+const skill=team.reduce((n,r)=>n+r.skill,0)/team.length
+const familiar=team.filter(r=>leader.q.team.includes(r.i)).length
+let region=0
+if(raid){
+region=[2,1,0].find(j=>avg>=[39,46,51][j]&&team.every(r=>!(r.q.locks&(1<<j))))
+if(region==null)continue
+}
+const layer=!raid&&lowest===40&&team.every(r=>r.layer&&r.left>=24&&(booked||presentAt(r,at,24)))&&R()<.88?
+Math.max(2,Math.floor(team.reduce((s,r)=>s+r.layer,0)/5)):0
+const minutes=raid?42:layer?24:18
+for(const r of team){
+assigned.add(r);r.left-=minutes
+if(raid)r.q.locks|=1<<region
+r.q.team=team.filter(v=>r!==v).map(v=>v.i)
+}
+const trust=Math.min(.06,.015*familiar)
+if(layer){
+const dg=socPick(KS_DG,R),win=R()<bounded(.71+skill*.31+trust+.024*(avg-43-layer),.55,.98)
+if(!win)continue
+const timed=R()<bounded(.35+skill*.59+trust+.025*(avg-42-layer),.25,.95),up=R()<.1?3:R()<.34?2:1
+for(const r of team)keyReward(r,dg,ksLootLv(layer,!timed),timed,up,R)
+if(booked&&team.every(r=>r.left>=24)&&R()<.65){
+const next=timed?Math.min(layer+up,15):Math.max(2,layer-1)
+for(const r of team)r.left-=24
+if(R()<bounded(.71+skill*.31+trust+.024*(avg-43-next),.55,.98)){
+const inTime=R()<bounded(.35+skill*.59+trust+.025*(avg-42-next),.25,.95)
+for(const r of team)keyReward(r,dg,ksLootLv(next,!inTime),inTime,1,R)
+}
+}
+}else{
+const dg=raid?KH_CREW_RAIDS[region]:DG_LIST.filter(id=>!DUNGEON[id].raid&&DUNGEON[id].min<=lowest).at(-1)
+if(!dg)continue
+const bosses=socBosses(dg)
+const clear=bounded((raid?.24:.62)+skill*.45+trust+(raid?.036*(avg-[45,50,54][region]):0),.16,.97)
+const done=R()<clear?bosses.length:Math.floor(R()*bosses.length)
+for(const boss of bosses.slice(0,done)){
+const passed=shareDrop(team,boss,R)
+if(raid||lowest===40)for(const r of team)progressRun(r,{boss,heroic:false,passed})
+}
+}
+}
+}
+arrange(true);arrange(false)
+}
+function postTime(r){
+let n=r.R()*r.spans.reduce((sum,[s,e])=>sum+e-s,0);
+for(const [s,e] of r.spans){
+if(n<=e-s)return s+n;
+n-=e-s
+}
+return r.spans.at(-1)[0]
+}
+function gearExchange(b,w,crew,chars,stamp,report){
+if(!gearService()||!crew.length)return;
+const book={people:b.people,at:stamp,gearSales:b.gearSales,seq:0,orders:[],tax:0,turn:0,volume:0};
+const x={b:book,w,chars,now:stamp,events:[]};
+const R=socR(b.seed,b.tick,19003),count=new Map(),posted=[];
+const selling=new Set(b.orders.filter(o=>o.gear).map(o=>o.owner));
+for(const {r:s} of crew.map(r=>({r,key:R()})).sort((a,c)=>a.key-c.key)){
+const {p}=s;
+if(!p.pieces.length||p.pieces.length>5||selling.has(s.i)||!s.spans.length)continue;
+const time=postTime(s),segment=Math.floor(time*2);
+if((count.get(segment)||0)>=6)continue;
+count.set(segment,(count.get(segment)||0)+1);
+const at=Math.floor(stamp-PERIOD+time*3600000);
+let j=0;
+for(let k=1;k<p.pieces.length;k++)if(p.pieces[k].q>p.pieces[j].q)j=k;
+const gear=p.pieces.splice(j,1)[0],worth=piecePrice(gear,book);
+const ask=bounded(Math.ceil(worth*(1.15+.5*R())),1,MAX_PRICE);
+const o=startOrder(x,s.i,0,at,gearKey,1,ask,ask,gear);
+s.ownOnMarket=gear.id;
+posted.push({o,s,time,worth,seen:new Set()})
+}
+const visitors=crew.filter(r=>{
+const {lv,p}=r,gap=khGuildIl(r.eq)<(lv===40?46:lv+1);
+return p.gold>p.reserve&&r.R()<bounded((gap?.52:.25)+[.07,0,.04,.02,.19][p.role]+.03*r.pref.style,.05,.91)
+});
+const rounds=[];
+for(const lot of posted)for(const minute of [3,13,26]){
+const t=lot.time+minute/60;
+if(t<6)rounds.push({lot,t,minute})
+}
+for(const {lot,t,minute} of rounds.sort((a,c)=>a.t-c.t)){
+if(lot.sold)continue;
+const {o,s,seen,worth}=lot,gear=o.gear,it=ITEM[gear.id];
+const from=Math.floor(R()*visitors.length);
+for(let k=0;k<visitors.length;k++){
+const r=visitors[(k+from)%visitors.length],{p,z,lv}=r;
+if(s===r||seen.has(r.i)||!presentAt(r,t,0)||p.pieces.length>=6||it.il>lv+8||
+p.gold-p.reserve<o.buy||!mayEquip({cls:z.c,lv},it))continue;
+seen.add(r.i);
+if(r.ownOnMarket===it.id||p.pieces.some(g=>g.id===it.id)||!betterSlot(r,it,gear.roll))continue;
+const offer=offerGear(z,p,gear,worth,b.seed,lv);
+if(!offer||offer.cap<o.buy||settle(x,o,o.from+minute*60000,r.i,true))continue;
+bindPurchase(p,gear,offer.slot);
+if(offer.lasting)p.fresh=gear.uid;
+lot.sold=true;s.ownOnMarket=null;break
+}
+}
+for(const {o,sold} of posted)if(!sold&&settle(x,o,Math.min(stamp,o.from+LIFE)))throw Error('寄售装备退回失败');
+report.tax+=book.tax;report.turn+=book.turn;report.trades+=book.volume
+}
+const visitorRanges={3:[50,54],4:[54,58],5:[57,59],6:[46,49]};
+const visitorPool=new Map();
+function travelerKit(m){
+const range=visitorRanges[m.raidTier];
+if(!range||m.id!==undefined||m.src!=='gen'||!CLS[m.c])return null;
+const R=mkRng(skHash('visitor|'+khCrewKey(m.n,m.c,m.r)+'|'+m.raidTier));
+const [low,high]=range,center=low+Math.floor((high-low+1)*R()),eq={},who={cls:m.c,lv:LV_CAP,eq};
+for(const slot of kitSlots){
+const s=khSlotBase(slot),key=m.c+'-'+s;
+if(!visitorPool.has(key))visitorPool.set(key,KS_DG.flatMap(d=>KS_BASE[d]).filter(id=>canUse(m.c,ITEM[id])&&khSlotBase(ITEM[id].slot)===s));
+const layer=bounded(center+Math.floor(R()*5)-2,low,high)-44;
+const valid=visitorPool.get(key).filter(id=>khCanSlot(who,ITEM[ksItemId(id,layer)],slot));
+if(!valid.length)return null;
+eq[slot]=ksItemId(socPick(valid,R),layer)
+}
+return eq
+}
+function fillSeats(need,people){
+const match=Array(need.length).fill(null)
+function add(p,seen){
+for(let j=0;j<4;j++)for(let i=0;i<need.length;i++){
+const job=need[i]
+if(((job===p.job?0:1)+(match[i]?2:0))!==j||seen.has(i)||!TREE[p.c].some(v=>(v.role||'dps')===job))continue
+seen.add(i)
+if(!match[i]||add(match[i],seen)){match[i]=p;return true}
+}
+return false
+}
+for(const p of people){add(p,new Set());if(match.every(Boolean))break}
+return match
+}
+function arrive(team,raid){
+const w=SAVE.soc,t=socNow(),today=socDayN(t),hour=socHour(t);
+if(!w||!Array.isArray(team))return;
+for(const m of team){
+if(m?.src!=='world'||m.early?.[0]!==today)continue;
+const z=w.P[m.id],index=m.early[1];
+if(!z?.a||z.n!==m.n||z.c!==m.c||z.f!==CH.fac||z.khEarly?.[0]===today||socOnline(w,z,t))continue;
+const win=socWin(w,z,today)[index];
+if(!win)continue;
+const [s,e]=win,ms=Math.ceil((s-hour)*3600000);
+if(ms>0&&ms<=5400000&&(e-s)*60>=(raid?40:30)&&socR(w.seed,today,z.i,Math.round(s*60),82013)()<.75)
+z.khEarly=[today,index,ms]
+}
+}
+function instantParty(S,B,{raid='',heroic=false,layer=0}={}){
+const w=SAVE?.soc,t=socNow(),size=raid?10:5;
+if(!CH||CH.lv<LV_CAP||!Array.isArray(S)||S.length!==size||!Array.isArray(B)||B.length!==size||
+(raid?!DUNGEON[raid]?.raid:!int(layer,2,20)))return null;
+const tier=raid?(heroic?5:6):layer>=20?5:layer>=15?4:layer>=10?3:6;
+const limit=raid?(heroic?54:45):visitorRanges[tier][0],minutes=raid?40:30;
+const today=socDayN(t),wk=ksWeekN(t),need=[],seats=[];
+const names=new Set([CH.name]),busy=new Set(),live=[],later=[];
+for(let i=0;i<size;i++){
+if(B[i]){names.add(B[i].n);busy.add(B[i].id);continue}
+if(S[i].self||!['tank','heal','dps'].includes(S[i].r))return null;
+need.push(S[i].r);seats.push(i)
+}
+if(!need.length)return null;
+if(w?.P?.length){
+for(const g of ksGroups(t))for(const m of g.mem)busy.add(m.i);
+for(const z of w.P){
+if(z.khHost||z.f!==CH.fac||names.has(z.n)||busy.has(z.i)||CH.ksSoc?.kick?.[z.i]===wk||socLv(w,z,t)<LV_CAP)continue;
+const il=khGuildIl(socEq(z,LV_CAP));
+if(il<limit)continue;
+const p={id:z.i,c:z.c,r:z.r,n:z.n,x:socSkill(z),o:0,src:'world',job:ksRoleP(z),il};
+if(socOnline(w,z,t)){
+let free=true;
+for(let j=5;j<=minutes;j+=5)if(!socOnline(w,z,t+60000*j)){free=false;break}
+if(free)live.push(p);
+continue
+}
+if(!z.a||z.khEarly?.[0]===today)continue;
+for(const [index,[s,e]] of socWin(w,z,today).entries()){
+const shift=Math.ceil((s-socHour(t))*60);
+if(shift<=0||shift>90||(e-s)*60<minutes)continue;
+if(socR(w.seed,today,z.i,Math.round(s*60),82013)()<.75)later.push({...p,shift,early:[today,index]});
+break
+}
+}
+}
+live.sort((a,b)=>b.il-a.il||a.id-b.id);
+later.sort((a,b)=>a.shift-b.shift||b.il-a.il||a.id-b.id);
+const matched=fillSeats(need,live.concat(later)),team=B.slice();
+for(const z of w?.P||[])names.add(z.n);
+let early=0,travel=0;
+for(let j=0;j<need.length;j++){
+const job=need[j],i=seats[j];
+let m=matched[j];
+if(!m){
+const R=socR(w?.seed||0,wk,skHash([CH.fac,raid||'ks',tier,job,i].join('|')),22180);
+const c=socPick({tank:['warrior','paladin'],heal:['priest','paladin'],dps:['mage','rogue','hunter','warrior','priest','paladin']}[job],R);
+m={...crewPerson(crewName(R,names),c),raidTier:tier};
+travel++
+}else if(m.shift)early++;
+const sp=TREE[m.c].findIndex(x=>(x.role||'dps')===job);
+if(sp<0)return null;
+team[i]={...m,sp}
+}
+return {team,live:need.length-early-travel,early,travel}
 }
 function validOutfits(save){
 if(!save?.khMarket?.people?.some?.(p=>p?.worn))return validGearSave(save);
@@ -121009,7 +121593,7 @@ if(b===undefined)return chars.every(c=>!(c.khEco?.market?.orders||[]).some(o=>o.
 if(!keys(b,['v','seed','at','tick','seq','orders','people','prices','sales','gearSales','journal','turn','tax','volume','slot'])||
 b.v!==1||!Array.isArray(w?.P)||w.seed!==b.seed||!int(b.at,0,MAX_TIME-LIFE)||
 b.tick!==Math.floor(b.at/PERIOD)||!int(b.slot,-1,Math.floor(b.at/STEP))||
-!list(b.people,w.P.length)||!b.people.length||!b.people.every((p,i)=>w.P[i].i===i&&memberValid(p,b.at)&&outfitValid(p,w.P[i]))||
+!list(b.people,w.P.length)||!b.people.length||!b.people.every((p,i)=>w.P[i].i===i&&memberValid(p,b.at)&&outfitValid(p,w.P[i])&&kitValid(p,w.P[i],w.P.length))||
 !funds(b.turn)||!funds(b.tax)||b.tax>b.turn||!funds(b.volume)||!int(b.seq,0,Number.MAX_SAFE_INTEGER-FIRST_SHARED)||
 !list(b.orders,2*(BATCH+CRAFT_BATCH+PLAN_BATCH)+6+SLOTS*2*chars.length)||
 !recordLike(b.prices)||!recordLike(b.sales)||!list(b.journal,120)||b.journal.length!==Math.min(b.tick,120))return false;
@@ -121187,7 +121771,7 @@ const due=old?.orders.some(o=>o.from+LIFE<=now&&(o.from+LIFE>old.at||canRetry(sa
 hero(o.owner)&&o.checked<3&&o.from+[3,13,26][o.checked]*60000<=now);
 const legacy=save.chars.some(c=>oldDue(c,now));
 if(old&&old.tick>=target&&old.people?.length===w.P.length&&!due&&!legacy&&
-old.people.every((p,i)=>p.who===w.P[i].n))return Promise.resolve(true);
+old.people.every((p,i)=>p.out&&p.who===w.P[i].n))return Promise.resolve(true);
 if(!validWorld(save))return Promise.resolve(false);
 let b=old?copy(old):makeBook(w,now);
 ensurePeople(b,w);
@@ -122416,7 +123000,7 @@ update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0});
 update();
 }
 return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,get items(){return items}};
+resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());
 function khCraftBonus(g,u,k){
 return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0

@@ -124,6 +124,7 @@
     return khCanSlot({cls:person.c,lv,eq},it,slot)
   }
   function wearing(p,person,eq,lv){
+    if(p.out)return actualSet(p,person,lv,person.kit?.eq);
     if(!p.worn)return eq;
     const next={...eq};
     for(const slot in p.worn){
@@ -140,8 +141,8 @@
   function dress(person,eq,lv){
     if(!person||!eq||SAVE?.soc?.P?.[person.i]!==person)return null;
     const p=SAVE.khMarket?.people?.[person.i];
-    if(!p||p.who!==person.n||(!p.tuned&&!p.worn))return null;
-    const next=wearing(p,person,eq,lv),pieces={};
+    if(!p||p.who!==person.n||(!p.tuned&&!p.worn&&!p.out))return null;
+    const next=p.out?actualSet(p,person,lv,eq):wearing(p,person,eq,lv),pieces={};
     for(const slot in next){
       const id=next[slot],v=p.worn?.[slot],roll=p.tuned?.[id];
       if(v&&v.id===id)pieces[slot]={...v,roll:v.roll.slice()};
@@ -166,7 +167,7 @@
   function offerGear(person,p,piece,worth,seed,lv){
     const it=ITEM[piece.id],pref=taste(person,seed),free=p.gold-p.reserve;
     if(free<=0||!mayEquip({cls:person.c,lv},it))return null;
-    const eq=wearing(p,person,natural(person,lv),lv),totals=fullStats(person,p,eq,pref);
+    const eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=fullStats(person,p,eq,pref);
     const current=scoreFor(it,piece,pref,person.c,totals);
     const name=khSlotBase(it.slot);
     let best=null;
@@ -206,6 +207,12 @@
     // 首次实穿绑定，换下的旧绑定件退出流通，不返金，也不还原成未绑定模板。
     v.bound=true;
     if(p.worn?.[slot]?.uid===p.fresh)delete p.fresh;
+    if(p.out){
+      if(p.tuned)delete p.tuned[p.out.eq[slot]];
+      p.out.eq[slot]=v.id;
+      p.out.lv=Math.max(p.out.lv,ITEM[v.id].minLv||ITEM[v.id].lv||1);
+      kitCache.delete(p);outfitCache.delete(p)
+    }
     (p.worn??={})[slot]=v
   }
   const outfitCache=new WeakMap();
@@ -229,7 +236,7 @@
     let memo=outfitCache.get(p);
     const pref=taste(person,b.seed);
     if(!memo||memo.lv!==lv||memo.kit!==person.kit?.eq||memo.path!==person.kit?.path||memo.log!==person.kit?.log?.[0]){
-      const eq=wearing(p,person,natural(person,lv),lv),parts=[],live={};
+      const eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),parts=[],live={};
       for(const slot in eq){
         const id=eq[slot],it=ITEM[id],stats=it&&dualStats(it,pref.ti);
         if(!stats)continue;
@@ -323,7 +330,7 @@
     let full=lv===LV_CAP?2500+Math.min(Object.keys(p.tuned||{}).length||p.gear.length,12)*60:14*rate;
     p.wear=Math.min(12000,p.wear+Math.round(battle*24*Math.floor(lv/10)/4)+(death?720:0));
     let cost=0;
-    const eq=p.worn&&wearing(p,person,natural(person,lv),lv);
+    const eq=p.worn&&wearing(p,person,p.out?.eq||natural(person,lv),lv);
     if(p.worn)for(const slot in p.worn){
       const v=p.worn[slot];
       if(eq[slot]!==v.id)continue;
@@ -501,7 +508,10 @@
   }
   function ensurePeople(b,w){
     // 只在新建时分配原始倾向。新人不会改动已有居民的职业和资产。
-    if(w.P.length===b.people.length&&b.people.every((p,i)=>p.who===w.P[i].n))return;
+    if(w.P.length===b.people.length&&b.people.every((p,i)=>p.who===w.P[i].n)){
+      if(b.people.some(p=>!p.out))historyGear(b,w);
+      return
+    }
     const ranked=w.P.slice(0,230).map(p=>[p.i,socR(w.seed,p.i,8801)()]).sort((a,c)=>a[1]-c[1]);
     const rank=new Map(ranked.map(([id],n)=>[id,n]));
     for(let i=0;i<w.P.length;i++){
@@ -515,6 +525,7 @@
       b.people[i]={who:w.P[i].n,pieces:[],gold:0,held:0,stock:{},origin:role,quest:false,role,job,lanes,goal,reserve:2000+Math.floor(11000*R()),
         upgrades:0,dye:0,wear:0,xp:0,learned:[],kits:[],gear:[],wish:{},profit:0,spent:0,washDay:-1}
     }
+    historyGear(b,w)
   }
   const payNpc=(p,cost)=>{
     if(!Number.isSafeInteger(cost)||cost<0||p.gold<cost)return false;
@@ -529,7 +540,7 @@
   function hoursFor(w,person,day){
     const prev=dayPlans.get(person);
     if(prev?.day===day&&prev.d===w.d&&prev.a===person.a&&prev.ya===person.ya&&
-       prev.s===person.s&&prev.act===person.act&&prev.seed===w.seed)return prev.plan;
+       prev.s===person.s&&prev.act===person.act&&prev.early===person.khEarly&&prev.seed===w.seed)return prev.plan;
     const plan=[];
     for(const d of [day-1,day]){
       if(person.j>d)continue;
@@ -540,7 +551,7 @@
       const wins=socWin(w,person,d),len=wins.reduce((s,[a,e])=>s+e-a,0),shift=24*(day-d);
       plan.push([shift,wins,len])
     }
-    dayPlans.set(person,{day,d:w.d,a:person.a,ya:person.ya,s:person.s,act:person.act,seed:w.seed,plan});
+    dayPlans.set(person,{day,d:w.d,a:person.a,ya:person.ya,s:person.s,act:person.act,early:person.khEarly,seed:w.seed,plan});
     return plan
   }
   function workPeriod(b,w,stamp,chars){
@@ -554,7 +565,7 @@
       const row=committed.get(o.leader);
       row[o.mat]=(row[o.mat]||0)+o.qty
     }
-    const active=[],needs=new Map(),offers=new Map(),pressure=new Map();
+    const crew=[],active=[],needs=new Map(),offers=new Map(),pressure=new Map();
     // 同一期只在尾部调价。居民共用当期只读报价，避免反复逐笔扫描同一目录。
     const rates=Object.create(null);
     for(const row of items)rates[row.id]=reference(row.id,b);
@@ -623,8 +634,8 @@
       }
       if(p.intent?p.washDay<day:hours)beginDay(p,day);
       if(!hours||p.actual?.includes(b.tick))continue;
-      const R=socR(b.seed,i,b.tick,8804),cap=person.L>=40?(person.fk>=128?30:person.fk>=64?20:10):0;
-      const lv=bounded(Math.floor(person.L-Math.max(0,w.d-day-cap)*socRate(person.L)*person.k*person.act*.85),1,40);
+      const R=socR(b.seed,i,b.tick,8804);
+      const lv=Math.max(p.out.lv,outfitLevel(w,person,day,p.out.days));
       const tier=Math.min(4,1+Math.floor(lv/10));
       const minutes=Math.max(1,Math.round(Math.min(hours*60,(60+100*R())*hours/duration)));
       const poor=p.gold<p.reserve,raid=group.has(i),experience=w.life?.actors?.[i]?.x||0;
@@ -641,9 +652,7 @@
       const share=bounded([.8,.58,.19,.30,.24][role]+(R()-.5)*.3+(poor?.12:0)+(raid?.14:0)-(lucrative?.08:0),0,1);
       const battle=Math.round(minutes*share);
       const gather=Math.min(minutes-battle,Math.round(minutes*([.09,.23,.72,.31,.25][role]+(lucrative?.08:0))));
-      const itemsBefore=p.pieces.length;
-      fieldPiece(p,person,lv,battle,socR(b.seed,i,b.tick,8838));
-      if(p.pieces.length>itemsBefore)(p.pieceCost??={})[p.pieces.at(-1).uid]=0;
+      crew.push(attend(b,w,person,p,lv,battle,day,hour,stamp,raid));
       const scale=battle/120*(lv/40)**1.6;
       // 击杀金已按原样本的 45% 计入。通关、杂物和低级任务分开核算。
       const gross=Math.round(scale*(7852+160+3134+(lv<40&&R()<.58?512:0))*(.91+.18*R()));
@@ -659,6 +668,7 @@
       }
       reviewGoal(p,person,b,w,day,raid,friends.get(i),feeling);
       tuneResident(p,person,lv,b,day,raid,feeling,report);
+      kitCache.delete(p);
       // 各采集方向使用同一段可支配时间，不接入地图节点。
       for(const skill of p.lanes){
         const count=Math.round(gather*(skill==='fish'?.67:1.1));
@@ -876,6 +886,9 @@
         consume(p,id,1);p.kits.push(id)
       }
     }
+    groupRuns(w,b,crew);
+    for(const r of crew)fieldFinds(r);
+    gearExchange(b,w,crew,chars,stamp,report);
     report.active=active.length;
     b.turn+=report.turn;b.tax+=report.tax;b.volume+=report.trades;
     b.journal.push(report);if(b.journal.length>120)b.journal.shift();

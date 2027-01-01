@@ -287,7 +287,11 @@ function socKickTalk(W, e) {
 }
 function socPush(log, m) { log.push(m); if (log.length > SOC_LOG) log.splice(0, log.length - SOC_LOG); log.sort((a, b) => a.t - b.t); return m }
 /* 这个人第 d 天几点到几点在线 */
-function socWin(W, p, d) { const S = SOC_SCHED[p.s], R = socR(W.seed, p.i, d, 7), base = socWeekend(d) ? S.we : S.win; return base.map(([s, e]) => { const a = s + (R() - .5) * 2, b = Math.max(a + .6, e + (R() - .5) * 2 - (R() < .25 ? (e - s) * .4 : 0)); return [a, b] }) }
+function socWin(W, p, d) { const S = SOC_SCHED[p.s], R = socR(W.seed, p.i, d, 7), base = socWeekend(d) ? S.we : S.win; return base.map(([s, e],index) => {
+  const a = s + (R() - .5) * 2, b = Math.max(a + .6, e + (R() - .5) * 2 - (R() < .25 ? (e - s) * .4 : 0));
+  const offset=p.khEarly?.[0]===d&&p.khEarly[1]===index?p.khEarly[2]/3600000:0;
+  return [a-offset,b-offset]
+}) }
 function socOnline(W, p, t) {
   const d = socDayN(t), h = socHour(t); if (p.j > d) return false;
   if (p.a && socWin(W, p, d).some(([s, e]) => h >= s && h < e)) return true;

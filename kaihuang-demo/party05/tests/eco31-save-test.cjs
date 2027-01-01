@@ -2,7 +2,8 @@
 // 只用内存档和本机 WebCrypto，不访问任何中转站。可选模块的契约替身仅存在于独立用例中。
 const sandbox=require('./world-sandbox.cjs');
 const codecs={crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,btoa,atob};
-async function check({codecs}){
+const streams={Blob,CompressionStream,DecompressionStream};
+async function check({codecs,streams}){
   Object.assign(globalThis,codecs);
   boot();SND_ON=false;SAVE.set.snd=0;
   const openings={mine:[2,5,11,32],herb:[3,6,14,40],skin:[2,6,9,28],wood:[2,6,10,32],fish:[3,7,16,40]};
@@ -137,8 +138,23 @@ async function check({codecs}){
     assert(piece&&khGearTrade.valid(piece));
     gear.khMarket.people[0].pieces=[piece];gear.khMarket.people[1].pieces=[clone(piece)];
     assert(!m.validGearSave(gear));assert.throws(()=>khCheckImport(gear),/装备交易归属/);
-    const pack=await khPackSave(stored),key=await khKeys(khNewCode());
-    const moved=await khUnpackSave(await khOpenBox(await khSealSave(pack,key),key));
+    // 无流压缩时也能用本地文件。换机中转有独立的容量上限，超过上限必须在发送前拒绝。
+    const raw=await khPackSave(stored),key=await khKeys(khNewCode());
+    assert(raw.startsWith('KH05.1.J.'));
+    assert.deepEqual((await khUnpackSave(raw)).khMarket,stored.khMarket);
+    const plainBox=await khSealSave(raw,key);
+    if(plainBox.length<=1500000){
+      assert.deepEqual((await khUnpackSave(await khOpenBox(plainBox,key))).khMarket,stored.khMarket);
+    }else{
+      await assert.rejects(khPost('put',key,plainBox),/存档太大/);
+      await assert.rejects(khOpenBox(plainBox,key),/解密失败/);
+    }
+    // 现代浏览器实际走压缩换机。对同一份完整账本继续执行全套写失败和恢复断言。
+    Object.assign(globalThis,streams);
+    const pack=await khPackSave(stored),box=await khSealSave(pack,key);
+    assert(pack.startsWith('KH05.1.G.'));assert(box.length<=1500000);
+    console.log('换机包字符数 · 未压缩',plainBox.length,'压缩',box.length);
+    const moved=await khUnpackSave(await khOpenBox(box,key));
     assert.deepEqual(moved.khMarket,stored.khMarket);assert.deepEqual(moved.khAid,stored.khAid);
     assert.deepEqual(moved.soc.P[0].khWear,stored.soc.P[0].khWear);
     assert.equal(moved.chars[0].khKillCarry,19);
@@ -280,4 +296,4 @@ async function cloudRecovery(){
   console.log('PASS 模拟双端云档、坏档启动与切后台停传、禁止选用本机、取回正常云档、恢复后再次同步');
 }
 process.exitCode=1;
-sandbox(check,{codecs}).then(cloudRecovery).then(()=>{process.exitCode=0}).catch(e=>console.error(e.stack?.slice(0,1000)));
+sandbox(check,{codecs,streams}).then(cloudRecovery).then(()=>{process.exitCode=0}).catch(e=>console.error(e.stack?.slice(0,1000)));

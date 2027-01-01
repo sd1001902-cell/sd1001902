@@ -201,7 +201,7 @@
     }
     const hint=q.hint||(n<5?'点空位选人，编辑自动保存':'点左侧队员改主修、换人');
     return '<div>我的镇石 · '+teamN(q.K.ix)+' · 已集结 '+n+'/5<small>'+esc(hint)+'</small></div>'+
-      button('kssave','','保存阵容','btn')+
+      button('kssave','','保存阵容','btn')+(n<5&&k?button('ksquick','','一键补齐','btn'):'')+
       button('ksgo','',k?'开始 · '+k.lv+' 层':'无镇石','big',!k||!enough(q.K.S,q.K.B));
   }
   function ksPrompt(q){
@@ -335,6 +335,7 @@
           K.B[x.j]=null;ksSelect(q,null);ksStore(q,'已谢绝 '+x.m.n+' 本周的申请');
         }else{q.ksPrompt=null;q.hint='本周已经谢绝过，可直接移出'}break;
       }
+      case 'ksquick':instantFill(q,true);break;
       case 'ksgo':{
         if(q.ksTab==='find'||q.ksSel?.startsWith('c')||!CH.keystone)break;
         if(!enough(K.S,K.B)){q.hint='先选满五人再开始';break}

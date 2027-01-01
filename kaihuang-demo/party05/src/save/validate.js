@@ -268,6 +268,10 @@ function khCheckImport(save,repair=false){
     for(const [i,p] of people.entries()){
       need(obj(p)&&p.i===i&&name(p.n)&&!reserved(p.n)&&role(p.f,p.r,p.c)&&num(p.L,1,LV_CAP),'伙伴资料异常');
       need(int(p.p,0,SOC_PERS.length-1)&&int(p.s,0,SOC_SCHED.length-1)&&int(p.j)&&num(p.k)&&num(p.g)&&num(p.act),'伙伴活动记录异常');
+      if(p.khEarly!==undefined){
+        const a=p.khEarly;
+        need(list(a,3)&&a.length===3&&int(a[0])&&int(a[1],0,15)&&int(a[2],1,5400000),'伙伴赴约时段异常');
+      }
       if(p.kit!==undefined){
         need(obj(p.kit)&&list(p.kit.log),'伙伴装备记录异常');
         // 当天已穿上的装备可能高于跨日结算前的 p.L。
@@ -471,7 +475,9 @@ function khCheckImport(save,repair=false){
       if(r.roster)need(list(r.roster,10)&&r.roster.every(a=>list(a)&&str(a[0])),'首杀阵容异常');
       if(r.last)need(list(r.last.rows)&&r.last.rows.every(a=>list(a)&&str(a[1],512)),'团灭记录异常');
     }
-    const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r);
+    const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r)&&
+      (m.early===undefined||m.src==='world'&&int(m.id,0,4095)&&list(m.early,2)&&m.early.length===2&&int(m.early[0])&&int(m.early[1],0,15))&&
+      (!(m.raidTier>=3)||m.src==='gen'&&m.id===undefined&&int(m.raidTier,3,6)&&CLS_ALL.includes(m.c)&&FAC[ch.fac].races.includes(m.r));
     if(ch.crew!==undefined)need(list(ch.crew)&&ch.crew.every(mate),'固定队成员异常');
     if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,TREE[m.c].length-1)),'集合石队伍异常');
     if(ch.meetStone){

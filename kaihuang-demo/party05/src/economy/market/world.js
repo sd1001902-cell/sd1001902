@@ -124,7 +124,7 @@
       if(!keys(b,['v','seed','at','tick','seq','orders','people','prices','sales','gearSales','journal','turn','tax','volume','slot'])||
          b.v!==1||!Array.isArray(w?.P)||w.seed!==b.seed||!int(b.at,0,MAX_TIME-LIFE)||
          b.tick!==Math.floor(b.at/PERIOD)||!int(b.slot,-1,Math.floor(b.at/STEP))||
-         !list(b.people,w.P.length)||!b.people.length||!b.people.every((p,i)=>w.P[i].i===i&&memberValid(p,b.at)&&outfitValid(p,w.P[i]))||
+         !list(b.people,w.P.length)||!b.people.length||!b.people.every((p,i)=>w.P[i].i===i&&memberValid(p,b.at)&&outfitValid(p,w.P[i])&&kitValid(p,w.P[i],w.P.length))||
          !funds(b.turn)||!funds(b.tax)||b.tax>b.turn||!funds(b.volume)||!int(b.seq,0,Number.MAX_SAFE_INTEGER-FIRST_SHARED)||
          !list(b.orders,2*(BATCH+CRAFT_BATCH+PLAN_BATCH)+6+SLOTS*2*chars.length)||
          !recordLike(b.prices)||!recordLike(b.sales)||!list(b.journal,120)||b.journal.length!==Math.min(b.tick,120))return false;
@@ -307,7 +307,7 @@
       hero(o.owner)&&o.checked<3&&o.from+[3,13,26][o.checked]*60000<=now);
     const legacy=save.chars.some(c=>oldDue(c,now));
     if(old&&old.tick>=target&&old.people?.length===w.P.length&&!due&&!legacy&&
-      old.people.every((p,i)=>p.who===w.P[i].n))return Promise.resolve(true);
+      old.people.every((p,i)=>p.out&&p.who===w.P[i].n))return Promise.resolve(true);
     if(!validWorld(save))return Promise.resolve(false);
     let b=old?copy(old):makeBook(w,now);
     ensurePeople(b,w);
