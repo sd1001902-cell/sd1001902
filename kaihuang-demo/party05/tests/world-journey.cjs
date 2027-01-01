@@ -131,8 +131,8 @@ async function run(){
   assert(Capital.active());
   assert($('#s-city').classList.contains('capital'),'实体主城的工具栏必须可见');
   assert(DT.free(G.pine.zone,G.pine.p.x,G.pine.p.y));
-  assert.equal($('#cbar').querySelectorAll('.btn').length,6);
-  for(const k of ['chat','social','stone','char','bag','craft']){
+  assert.equal($('#cbar').querySelectorAll('.btn').length,7);
+  for(const k of ['chat','social','stone','char','bag','craft','auction']){
    const items=$('#cbar').querySelectorAll('[data-k="'+k+'"]');
    assert.equal(items.length,1,'主城底栏应只有一个 '+k);
    assert.equal(typeof items[0].onclick,'function','底栏无法点击 '+k)

@@ -82,10 +82,13 @@ const Capital=(()=>{
       }
       case 'mount':
       case 'craft':
+      case 'auction':
       case 'collection': {
         PAUSED=true;
         const resume=()=>{if(G===g){syncHero();PAUSED=false;ACC=0;uiShow('')}};
         if(kind==='craft')return khEco.get('craft').open(resume);
+        // 底栏直接开市，走到拍卖师跟前点他仍是先对话。
+        if(kind==='auction')return khEco.get('market').open(resume);
         return kind==='mount'?khMountPage(resume):khCollectionPage(resume)
       }
       case 'stone':

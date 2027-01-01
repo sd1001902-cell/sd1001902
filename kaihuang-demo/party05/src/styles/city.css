@@ -40,10 +40,10 @@
 #soc-card .pc #kh-friend{display:inline-block;border:1px solid #8a6e42;border-radius:3px;background:#30271b;padding:4px 8px;color:#f0d49c;font:12px var(--serif);margin-left:12px;white-space:nowrap}
 #s-soc #kh-knows{color:#f0d49c}
 
-/* 主城底栏。安全区内按六键的总宽居中，左右空地仍可点地行走。 */
+/* 主城底栏。安全区内按七键的总宽居中，左右空地仍可点地行走。 */
 #ui #s-city:not(.tour) #cbar.khCityDock{
   --dock-top:#273343;--dock-base:#101721;--dock-rim:#be9b62;
-  width: min(100%,432px);max-width:100%;height:calc(56px + var(--sb,0px));
+  width: min(100%,500px);max-width:100%;height:calc(56px + var(--sb,0px));
   display:flex;align-items:center;justify-content:center;align-self:center;
   margin: auto auto 0;gap:2px;padding:3px 7px calc(4px + var(--sb,0px));
   position:relative;z-index:4;pointer-events:auto;
@@ -53,7 +53,7 @@
 }
 #ui #s-city.sun #cbar.khCityDock{--dock-top:#542b25;--dock-base:#221415;--dock-rim:#d7a15a}
 #ui #s-city.capital:not(.tour) #cbar.khCityDock{
-  position:absolute;bottom:0;width:auto;max-width:432px;
+  position:absolute;bottom:0;width:auto;max-width:500px;
   left:calc(var(--sl,0px) + 8px);right:calc(var(--sr,0px) + 8px)
 }
 #ui #s-city:not(.tour) #cbar.khCityDock>.btn{

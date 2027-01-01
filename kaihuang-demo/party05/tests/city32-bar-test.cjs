@@ -20,7 +20,7 @@ async function run(){
   const mount=()=>{
     assert(Capital.active());assert.equal(SCREEN,'play');
     if(!key('social'))khCityBar.mount(Capital.service);
-    assert.deepEqual(bar.querySelectorAll('.btn').map(b=>b.dataset.k).join('/'),'chat/social/stone/char/bag/craft');
+    assert.deepEqual(bar.querySelectorAll('.btn').map(b=>b.dataset.k).join('/'),'chat/social/stone/char/bag/craft/auction');
     assert(!key('tal')&&!key('collection'));
     assert.equal(key('char').classList.contains('dot'),talLeft(CH)>0);
     assert.equal(key('bag').classList.contains('dot'),tabDot('bag'))
@@ -67,12 +67,21 @@ async function run(){
       key(tab).onclick();assert.equal(SCREEN,'menu');assert.equal(MENU_TAB,tab);
       closeMenu();await flush();mount();assert.equal(pos(),home)
     }
+    // 底栏直接开市，不先走到拍卖师跟前。关上回到原地，不花钱、不动挂单。
+    await khEco.get('market').prepare();await flush();
+    // 共用模拟 DOM 只认少数选择器，这里让集市页能取到自己的按钮。
+    const hall=$('#khMarket'),all=hall.querySelectorAll.bind(hall);
+    hall.querySelectorAll=q=>q==='button'?all('.btn').concat(all('.tab')):all(q);
+    key('auction').onclick();assert.equal(SCREEN,'pop');assert($('#khMarket')===hall);assert(G&&PAUSED);
+    hall.querySelectorAll('button').find(b=>b.dataset.act==='back').onclick();
+    await flush();mount();assert(!PAUSED);assert.equal(pos(),home);assert.equal(CH.gold,gold);
+    assert(!CH.khEco?.market?.orders?.some(o=>!o.seller||o.hold));
     const lv=CH.lv;CH.lv=7;      // 8 级前集合石只说明几级开放
     key('stone').onclick();assert.equal(SCREEN,'pop');assert.match($('#ptitle').textContent,/集合石/);
     $('#pbtns').children.find(b=>b.textContent==='稍后').onclick();CH.lv=lv;await flush();mount();
     assert.equal(pos(),home);assert.equal(CH.gold,gold);
     toTitle();await flush()
   }
-  console.log('通过 · 双主城六键、天赋/背包/社交红点、取消防误走、旧按钮、好友公会聊天原位返回、角色背包与集合石')
+  console.log('通过 · 双主城七键、天赋/背包/社交红点、取消防误走、旧按钮、好友公会聊天原位返回、角色背包、拍卖行与集合石')
 }
 sandbox(run).catch(e=>{console.error(e);process.exitCode=1});
