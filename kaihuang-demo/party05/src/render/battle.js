@@ -1468,6 +1468,22 @@ function khCragPackView(g,x,y,z,dx,dy,v,enabled){
   if(!state||g.t<state.last||g.t-state.last>.35||state.w!==LW)
     state=v.crag={last:g.t,w:LW,scan:-1,sx:0,sy:0,x:0,y:0};
   state.last=g.t;
+  // 云幕内为铸火坊和战壕初抵视野留出操作区。队伍没动时复用这一帧，不追逐巡逻怪。
+  if(enabled&&g.crownTransfer?.kind==='cloud'&&g.crownTransfer.arrived&&
+     (g.district===9||g.district===13)){
+    const forge=g.district===9,narrow=LW<800;
+    const left=forge?(narrow?Math.max(-168,56-270*z):Math.min(0,96-228*z)):0;
+    const up=forge?Math.max(-48,93+75*z-LH/2):narrow?-35:-24;
+    state.berth={x,y,z,dx:Math.max(SAFE.l+174-LW*.5,left),dy:up}
+  }
+  if(state.berth){
+    const b=state.berth;
+    if(enabled&&Math.abs(z-b.z)<.01&&Math.hypot(x-b.x,y-b.y)<1&&!raidFighting(g)){
+      state.sx=state.x=b.dx-dx;state.sy=state.y=b.dy-dy;
+      return [b.dx,b.dy]
+    }
+    delete state.berth;state.x=state.y=0;state.scan=-1
+  }
   const moving=Math.hypot(x-state.px,y-state.py)>FDT*15;
   state.px=x;state.py=y;
   const k=1-Math.exp(-5*FDT),panX=(x-CAM.x)*z-state.sx,panY=(y-CAM.y)*z*KY-state.sy;
@@ -1601,6 +1617,29 @@ function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
       HUD.btn?.length&&HUD.cyc&&HUD.pot&&HUD.buff&&HUD.vitals;
     [dx,dy]=khCragPackView(g,x,y,z,dx,dy,v,enabled);
   }else if(v.crag)v.crag=null;
+  // 四柱开场。先尝试在药品键左侧收住右侧两柱；空间不够时利用圆键之间的竖缝。
+  // 用档位判定容纳宽度，不用插值中的倍率来回切槽。仅改跟随终点，实际镜头仍由外层缓动。
+  if(mode==='gong'&&g.dgId==='tianqing'&&g.bp?.id==='tq_gonggong'&&!v.point&&!HUD.mapBig){
+    const s=g.bp,cols=s.cols;
+    if(cols?.length===4&&s.ph===1&&!s.count&&!s.blocked&&!s.ram&&!s.wave&&!s.tilt&&s.cd>3&&s.cd<12){
+      const right=cols.find(q=>q.dx>0&&q.dy>0),left=cols.find(q=>q.dx<0&&q.dy>0);
+      const [main,alt]=HUD.btn,pot=HUD.pot,cycle=HUD.cyc;
+      if(right&&left&&main&&alt&&pot&&cycle){
+        const scale=KH_RAID_ZOOM[khSampleChoice(g)],span=(right.x-left.x)*scale;
+        const clear=pot.x-pot.r-29*scale-6,inner=(cycle.x+cycle.r+alt.x-alt.r)*.5;
+        const at=clear-span>=SAFE.l+141?clear:inner-span>=SAFE.l+141?inner:
+          (alt.x+alt.r+main.x-main.r)*.5;
+        const goalX=at-w-(right.x-x)*z,goalY=LH-18-h-(right.y-y)*KY*z;
+        // 先保留自身、读条与预警视野。开场缓入，首个机制之前平滑交还取景。
+        const a=clamp(Math.min((12-s.cd)/1.1,(s.cd-3)/1.6),0,1),weight=a*a*(3-2*a);
+        const ox=clamp(goalX,Math.max(SAFE.l+170-w,-LW*side),Math.min(w-SAFE.r-205,LW*.155));
+        const oy=clamp(goalY,Math.max(104+86*z-h,-LH*.138),Math.min(floor-h,low));
+        dx+=weight*clamp(ox-dx,-94,94);
+        // 沉浸档的四柱总高超过可视高度。只横向让键，避免把共工面部推到血条下面。
+        if(scale<=.7)dy+=weight*clamp(oy-dy,-68,18)
+      }
+    }
+  }
   // 冲锋、击退、换边浪的瞬时位移会越过缓动跟随。仅在画面即将遮住
   // 玩家时纠正缓动起点，避免落点被读条或技能栏遮住。保留正常的追随惯性。
   const pad=Math.abs(g.bp?.tilt||0)*LW*.20;

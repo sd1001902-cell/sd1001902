@@ -49,55 +49,142 @@ function rqStamp(c,im,id,x,y,w,h=w){
 // 石桥两侧由河岸落入水面，桥脚伸向水中。前景矮墙在人物之后绘制。
 function rqBridge(c,g,water,street){
   const X=3723,W=499,Y=745;
-  c.save();c.beginPath();c.moveTo(3692,-200);
-  c.bezierCurveTo(3790,275,3636,497,X,599);c.lineTo(X,885);c.bezierCurveTo(3610,1210,3821,1530,3550,2070);
-  c.lineTo(4400,2070);c.bezierCurveTo(4227,1550,4315,1320,X+W,893);c.lineTo(X+W,585);c.lineTo(4375,-200);c.closePath();
-  c.clip();c.translate(3965,-200);c.rotate(PI/2);
-  c.drawImage(water,0,-462,2280,920);c.fillStyle='#0418354a';c.fillRect(0,-462,2280,920);c.restore();
-  c.save();c.translate(X,Y);
-  // 基座、拱洞：透过洞口仍可见河水。
-  const pier=c.createLinearGradient(0,145,0,387);
-  pier.addColorStop(0,'#191a29');pier.addColorStop(.22,'#5d5660');pier.addColorStop(1,'#142c43');
-  c.fillStyle=pier;c.beginPath();c.rect(-18,145,W+36,237);for(let i=0;i<3;i++){
-    const x=W/6+i*W/3;
-    c.moveTo(x-64,382);c.lineTo(x-64,336);c.arc(x,336,64,PI,TAU);c.lineTo(x+64,382);c.closePath()
+  const a=street.naturalWidth,b=street.naturalHeight,rng=mkRng(3820);
+  // 原溪水画幅两侧就有石岸和水草。按河段的弯度逐段铺到岸上，保留完整水边。
+  const bank=(side,y)=>side?
+    X+W+Math.min(221,Math.max(0,590-y)*.25+Math.max(0,y-885)*.15):
+    X-12+Math.min(0,1390-y)*.16+Math.sin((y-602)*.008)*20;
+  const bend=(s,y)=>bank(s,y)+(s?1:-1)*(46+5*Math.sin(y*.078)+9*Math.cos(y*.032));
+  c.save();c.beginPath();
+  for(let y=-130;y<=2140;y+=7)c.lineTo(bend(0,y),y);
+  for(let y=2140;y>=-130;y-=7)c.lineTo(bend(1,y),y);
+  c.closePath();c.clip();
+  c.rotate(PI/2);
+  for(let y=-130;y<2140;y+=4){
+    const l=bank(0,y)-62,r=bank(1,y)+62;
+    c.drawImage(water,(y+130)*water.naturalWidth/2276,0,4.45*water.naturalWidth/2276,water.naturalHeight,y,-r,4.95,r-l)
   }
-  c.fill('evenodd');
+  c.fillStyle='#0518305f';c.fillRect(-130,-4710,2270,1620);
+  c.fillStyle=khVistaBand(c,389,0,549,0,'#090e2500','#080d24ad');c.fillRect(389,-4560,167,1110);
+  c.restore();
+  // 临河屋角沿岸折回，柱台压住水边的坡石。两岸阴影落在水面。
+  c.save();c.translate(X,Y);
+  const chip=(x,y,w,h,depth=0)=>{
+    c.drawImage(street,(.36+rng()*.18)*a,(.42+rng()*.05)*b,.049*a,.069*b,x,y,w,h);
+    c.fillStyle=depth?'#1614256b':'#7c665827';c.fillRect(x,y,w,h);
+    c.fillStyle='#b4a39376';c.fillRect(x+1,y,w-2,2);
+    c.fillStyle='#0c0b1dab';c.fillRect(x,y+h-2,w,3);c.fillRect(x,y,1.8,h)
+  };
+  // 挡土墙沿真实河岸落脚，靠水一侧留出原画的睡莲与岩滩。
+  for(const d of [-1,1]){
+    const foot=y=>bank(d===1,y+Y)-(d===1?W:0)-X;
+    c.save();c.translate(d<0?0:W,0);c.scale(d,1);
+    for(let j=-18;j<-4;j++){
+      const t=j*43,x=foot(t)*d,dx=(foot(t+43)*d-x)/43;
+      c.save();c.translate(x,t);c.transform(1,0,dx,1,0,0);
+      chip(12,0,49,44,1);chip(61,-7,22,44);
+      c.fillStyle='#120c2399';c.fillRect(14,0,8,44);
+      c.fillStyle='#b19b7770';c.fillRect(56,1,3,41);c.restore()
+    }
+    c.beginPath();c.moveTo(-75,205);c.lineTo(60,217);c.lineTo(54,371);c.lineTo(-29,427);c.lineTo(-71,402);c.closePath();
+    c.fillStyle=khVistaBand(c,0,271,0,412,'#031021ba','#040e2000');c.fill();
+    for(let i=0;i<5;i++){
+      const x=-49+i*4,y=215+i*31;
+      chip(x,y,98,34,1);
+      chip(x-23,y+2,24,34,1)
+    }
+    c.restore()
+  }
+  // 桥拱与桥面共用街石。拱洞内侧留深度和倒影，在券石背后仍可见流动的河面。
+  function arches(){
+    c.beginPath();c.rect(-8,145,W+16,237);
+    for(let i=0;i<3;i++){
+      const x=W/6+i*W/3;
+      c.moveTo(x-64,382);c.lineTo(x-64,336);c.arc(x,336,64,PI,TAU);c.lineTo(x+64,382);c.closePath()
+    }
+  }
+  c.save();arches();c.clip('evenodd');
+  for(let j=0;j<8;j++)for(let i=-1;i<11;i++)chip(i*51+j%2*25,150+j*31,51,31,1);
+  c.fillStyle=khVistaBand(c,0,225,0,382,'#191125b3','#0b384684');c.fillRect(-8,145,W+16,237);c.restore();
   for(let i=0;i<3;i++){
     const x=W/6+i*W/3;
-    c.strokeStyle='#091a29b8';c.lineWidth=14;c.beginPath();c.arc(x,351,63,PI,TAU);c.stroke();
-    for(let j=0;j<11;j++){
-      const a=PI+j*PI/11;c.beginPath();c.arc(x,336,72,a,a+.27);
-      c.strokeStyle=j%2?'#746b71':'#5e5963';c.lineWidth=14;c.stroke()
+    c.save();c.translate(x,336);
+    for(const d of [-1,1]){
+      for(let j=0;j<2;j++)chip(d<0?-80:63,j*23,17,23,1);
+      chip(d<0?-82:61,-5,21,10)
+    }
+    for(let j=0;j<13;j++){
+      c.save();c.rotate(PI+(j+.5)*PI/13);
+      c.beginPath();c.moveTo(62,-7);c.lineTo(81,-10);c.lineTo(81,10);c.lineTo(62,7);c.closePath();c.clip();
+      chip(62,-10,20,20);c.restore()
+    }
+    c.fillStyle='#0a0c2090';c.beginPath();c.arc(0,0,64,PI,TAU);c.lineTo(64,45);
+    c.lineTo(55,45);c.arc(0,17,56,TAU,PI,true);c.lineTo(-56,45);c.lineTo(-64,45);c.fill();c.restore()
+  }
+  // 拱脚落水后水纹沿墩脚被截开，微光只落在与水面接触的部位。
+  for(let i=0;i<4;i++){
+    const x=i*W/3;
+    for(let j=0;j<13;j++){
+      c.fillStyle=j%2?'#96daca42':'#06162587';
+      c.fillRect(x-30+rng()*46,376+rng()*19,8+rng()*22,1.5+rng()*2)
     }
   }
-  c.save();c.beginPath();c.rect(-19,-167,W+39,332);c.clip();
-  const a=street.naturalWidth,b=street.naturalHeight;
-  c.drawImage(street,.02*a,.338*b,.445*a,.307*b,-40,-180,W+80,368);
-  c.fillStyle=khVistaBand(c,0,-160,0,145,'#141222b0','#030b2240');c.fillRect(-22,-170,W+45,338);
-  for(const x of [-19,W-7]){
-    c.fillStyle='#201e2d';c.fillRect(x,-166,27,333);
-    for(let j=0;j<10;j++){
-      c.fillStyle=j%2?'#535164':'#4b4c60';c.fillRect(x+2,-165+33*j,23,31);
-      c.fillStyle='#99836f';c.fillRect(x+4,-165+33*j,2,31);c.fillRect(x+21,-165+33*j,2,31)
-    }
+  // 西口用原街画面同坐标接进桥面。东口朝墓园落下，石缝、砖面和两侧栏脚共用这一条曲线。
+  const fall=x=>rqRoadY(X+x)-Y;
+  const rim=t=>W+45+87*Math.cos(t*.009);
+  c.save();c.beginPath();c.moveTo(-93,-149);
+  for(let y=-152;y<=160;y+=4)c.lineTo(rim(y),y+fall(rim(y)));
+  c.lineTo(-93,164);c.closePath();c.clip();
+  for(let x=-93;x<170;x+=3){
+    const u=(X+x-2685)/1310;
+    const mid=.585-.16*rqSoft((u-.23)/.49)+.027*rqSoft((u-.79)/.133);
+    const sy=(mid-159/1370)*b;
+    c.save();c.translate(x,fall(x));c.transform(1,(fall(x+3)-fall(x))/3,0,1,0,0);
+    c.drawImage(street,u*a,sy,3.46*a/1310,344*b/1370,0,-159,3.52,344);c.restore()
   }
-  for(let y of [-124,112]){
-    c.fillStyle='#d9b58a99';c.fillRect(-18,y,W+36,3);c.fillStyle='#6e503e92';c.fillRect(-18,y+5,W+36,3)
+  // 让砖缝一直顺到墓园，不在桥心镜像反转。沿竖砖缝错开半砖后换到上游同尺度石料。
+  c.save();c.beginPath();
+  for(let j=0;j<10;j++){
+    const y=-170+j*40,x=140+(j%2?25:0);
+    c.lineTo(x,y);c.lineTo(x,y+40)
+  }
+  c.lineTo(W+154,322);c.lineTo(W+154,-170);c.closePath();c.clip();
+  for(let x=137;x<W+143;x+=3){
+    const u=.415+(x-137)/1310;
+    const mid=.585-.16*rqSoft((u-.23)/.49);
+    c.save();c.translate(x,fall(x));c.transform(1,(fall(x+3)-fall(x))/3,0,1,0,0);
+    c.drawImage(street,u*a,(mid-159/1370)*b,3.46*a/1310,344*b/1370,0,-159,3.52,344);c.restore()
   }
   c.restore();
-  // 石雕栏板在弯街与河桥处连续过渡，随砌石上沿取景。
-  for(const y of [-163,157]){
-    c.save();c.translate(-20,y);
-    c.fillStyle='#151733';c.fillRect(0,-29,W+40,63);
-    const cap=y<0?74:44,face=y<0?102:120;
-    for(let i=0;i<W+40;i+=2){
-      const k=i/(W+40),u=.167+.31*k;
-      const sy=.685+.009*Math.sin(k*4.3)-.062*k*k;
-      c.drawImage(street,u*a,sy*b,.31*2.51*a/(W+40),b*.135,i,-cap,2.8,face);
+  c.fillStyle=khVistaBand(c,-68,0,284,0,'#11142b00','#13132a50');c.fillRect(-69,-167,W+212,451);
+  c.restore();
+  // 墓园旧石与街砖间留一排扇形路肩。
+  for(let i=-4;i<4;i++){
+    const y=i*38,x=rim(y),u=rim(y+38);
+    c.save();c.translate(x,y+fall(x));
+    c.transform(1,(fall(x)-fall(x-18))/18,(u-x)/38,1+(fall(u)-fall(x))/38,0,0);
+    chip(-13,0,22,39);c.restore()
+  }
+  // 沿同一段花栏取样，按栏板实有的曲线校平。两头以完整原柱收口。
+  for(const dir of [-1,1]){
+    const y=dir<0?-158:169;
+    const L=dir<0?-75:-99,R=W+80;
+    for(let x=L;x<R;x+=2){
+      const k=(x-L)/(R-L),u=.256+.31*k;
+      const sy=.683+.010*Math.sin((k+.05)*4.65)-.051*k*k;
+      const f=fall(x)+(x<0&&dir>0?Math.min(81,-x*.84):0);
+      const t=y+f-(dir<0?66:54);
+      c.drawImage(street,u*a,sy*b,.31*2.45*a/(R-L),b*.136,x,t,2.65,106);
+      c.fillStyle='#0d111dbd';c.fillRect(x,t+104,2.5,4);
+      c.fillStyle='#0911215a';c.fillRect(x,t+108,2.5,6)
     }
-    c.fillStyle=khVistaBand(c,0,face-cap-25,0,face-cap+5,'#0b102000','#10162dcc');c.fillRect(0,face-cap-25,W+40,30);
-    c.restore()
+    for(const x of [L+9,(L+R)*.5-3,R-7]){
+      const t=y+fall(x)+(x<0&&dir>0?-x*.84:0)+(dir<0?-7:4);
+      c.save();c.translate(x,t);c.beginPath();
+      for(const [p,h] of [[-22,55],[-22,-27],[-11,-45],[-5,-69],[5,-69],[10,-45],[22,-28],[22,55]])c.lineTo(p,h);
+      c.closePath();c.clip();c.drawImage(street,.244*a,.653*b,.037*a,.173*b,-27,-75,54,145);
+      c.restore()
+    }
   }
   c.restore()
 }
@@ -141,7 +228,10 @@ function rqLandscape(c,g,S,x0,y0,x1,y1){
   c.save();
   if(q?.phase==='crypt'||q?.phase==='fall'){
     c.fillStyle='#121323';c.fillRect(x0,y0,x1-x0,y1-y0);
-    if(crypt){
+    if(crypt&&g.crown){
+      // 坠落与落地共用同一块地坪，不在切换帧把背墙投回地面。
+      c.drawImage(crownTile(crypt,13),3770,0,1900,1920);rqCryptLights(c,g)
+    }else if(crypt){
       const w=1900,h=1540;
       for(const X of [-1,0,1])for(const Y of [-1,0,1]){
         const l=4720-w/2+X*w,t=150+Y*h;
@@ -166,6 +256,37 @@ function rqLandscape(c,g,S,x0,y0,x1,y1){
         if(y>540&&y<1120)continue;
         const x=3804+Math.sin(i*.61+g.t*.8)*14+i*101%364;
         c.strokeStyle='rgba(114,244,255,'+(.24+.15*Math.sin(i+g.t*2))+')';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+5,y-20);c.stroke()
+      }
+    }
+  }else if(g.crown&&q&&x1>2685){
+    // 个别岸景解码失败时仍让人看清原来的跑道和桥栏。备用画面不能进入正式的岸景缓存。
+    const L=Math.max(2685,Math.floor(x0/40)*40),R=Math.min(5905,Math.ceil(x1/40)*40);
+    if(L<R){
+      const edge=(x,side)=>{
+        const half=222+Math.max(0,2800-x)*7.5-57*clamp((x-3660)/140,0,1)+Math.max(0,x-4160)*4.5;
+        return rqRoadY(x)+side*half
+      };
+      const trace=side=>{
+        c.moveTo(L,edge(L,side));
+        for(let x=L+20;x<R;x+=20)c.lineTo(x,edge(x,side));
+        c.lineTo(R,edge(R,side))
+      };
+      if(brook){
+        c.drawImage(brook,L,y0,R-L,y1-y0);
+        c.fillStyle='#0b16336e';c.fillRect(L,y0,R-L,y1-y0)
+      }
+      c.save();c.beginPath();trace(-1);
+      for(let x=R;x>L;x-=20)c.lineTo(x,edge(x,1));
+      c.lineTo(L,edge(L,1));c.closePath();c.clip();
+      c.fillStyle='#344359';c.fillRect(L,y0,R-L,y1-y0);
+      const rock=road||grave;
+      if(rock){
+        for(let x=Math.floor(L/820)*820;x<R;x+=820)
+          c.drawImage(rock,0,rock.naturalHeight*.4,rock.naturalWidth,rock.naturalHeight*.45,x,-70,821,2100)
+      }
+      c.restore();
+      for(const side of [-1,1]){
+        c.beginPath();trace(side);khVistaLine(c,'#141529',18);khVistaLine(c,'#bf9b6b',7)
       }
     }
   }

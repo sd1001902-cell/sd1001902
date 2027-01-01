@@ -146,6 +146,26 @@ function khLandTell(g,text,ok){
 // 上层只读取提示。按下时核实原地标、主角位置、巡逻状态与周进度，防止走开后误触。
 function khLandArrive(g,s){
   khLandMove(g,s,false);
+  // 第三程云渡初抵战壕时，复活点仍在窄桥。趁云幕未散，沿北岸石阶向南展开。
+  // 保留原门点和分区事件。已清一王时仍落在首领场地，重整与续打不走这里。
+  if(g.dgId==='tianqing'&&s.id===4&&g.district===13&&!g.gates[4]){
+    const z=g.map.zones[12],x=z.x+140,y=z.y+z.box[1]+327;
+    const h=datan2(1,0),ch=dcos(h),sh=dsin(h);
+    let i=0;
+    const seats=g.party.map(u=>{
+      const [back,side]=u===g.player?[0,0]:RAID_FORM[i++];
+      return {u,x:x+ch*back-sh*side,y:y+sh*back+ch*side}
+    });
+    // 沿用行军队形，避免收镜后同伴交叉换位。岸上有追兵或脚下不够宽时保留原落点。
+    if(seats.every(p=>ntRoomHas(z,p.x,p.y,p.u.r+12))&&
+       !g.units.some(e=>e.team===1&&e.alive&&e.aggro&&seats.some(p=>dist(p,e)<e.aggro+24))){
+      g.r3.head=h;
+      for(const {u,x,y} of seats){
+        u.x=u.px=x;u.y=u.py=y;u.face=h;u.moving=0;
+        if(u.pet)Object.assign(u.pet,{x,y,px:x,py:y,face:h,mv:0,tid:0});
+      }
+    }
+  }
   g.proj.length=g.zones.length=g.fz.length=g.traps.length=0;
 }
 function khLandOffer(g){

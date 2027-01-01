@@ -48,6 +48,155 @@ function ntSpireLayer(g,z,img){
   return [...box,Math.ceil(box[3]*KH_SPIRE_TOP[z.id-1])]
 }
 // 缓存只烘焙一次原尺寸地面，避免小图先放大、再缩小。图源切换时替换同区旧缓存。
+// 花园盘心对齐金泉，而非画幅中点。原图地面已带透视，复用它的石缝比例，
+// 将多出的纵深留给南北两条苔石步道，避免把蔷薇圆纹拉成立面。
+function ntRoseCourt(c,img,w,h,cy){
+  const u=img.naturalWidth/875,v=img.naturalHeight/583;
+  const pave=(x,y,sw,sh,l,t,a,b)=>c.drawImage(img,x*u,y*v,sw*u,sh*v,l,t,a,b);
+  const scale=w/807,d=scale*1.21,top=cy-150*d,bottom=cy+150*d;
+  const rng=mkRng(7207);
+  {
+    const start=0,end=h,rows=Math.ceil((end-start)/60),dy=(end-start)/rows;
+    for(let j=0;j<rows;j++){
+      const tile=46+Math.round(rng()*18),off=rng()*tile;
+      for(let i=-off;i<w;i+=tile){
+        const y=start+dy*j;
+        const k=rng(),r=rng();
+        if(r<.35)pave(410,495,21,18,i,y,tile+1,dy+1);
+        else if(r<.71)pave(437,477,22,18,i,y,tile+1,dy+1);
+        else pave(459,496,21,14,i,y,tile+1,dy+1);
+        c.fillStyle='rgba(11,15,39,'+(.14+k*.17)+')';c.fillRect(i,y,tile+1,dy+1);
+        c.fillStyle='#0c112679';c.fillRect(i,y,2,dy);c.fillRect(i,y,tile,2.4)
+      }
+    }
+  }
+  // 以同一扇形砌石工法围出花池，周边仍能读成连续的街道，不给地面加矩形边框。
+  const R=scale*169;
+  for(let i=0;i<46;i++){
+    const a=rng()*TAU,r=R+55+rng()*498,x=w/2+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+    for(let j=0;j<18;j++){
+      c.fillStyle=j<10?'#21362385':'#57662a66';
+      c.beginPath();c.ellipse(x+(rng()-.5)*102,y+(rng()-.5)*56,3+rng()*8,3+rng()*5,rng()*3,0,TAU);c.fill()
+    }
+  }
+  // 花瓣独立落在地缝和砖面，避开每次取样都带上一抹重复的红色。
+  const petal=mkRng(2203);
+  for(let i=0;i<31;i++){
+    const x=petal()*w,y=petal()*h;
+    if(Math.hypot(x-w/2,y-cy)<R+57)continue;
+    c.save();c.translate(x,y);c.rotate(petal()*TAU);
+    const s=9+petal()*11;
+    c.beginPath();c.ellipse(0,0,s*.53,s*.44,0,0,TAU);c.clip();
+    if(i%2)pave(464,511,14,13,-s*.55,-s*.47,s*1.1,s);
+    else pave(440,524,13,13,-s*.55,-s*.47,s*1.1,s);
+    c.restore()
+  }
+  c.save();c.translate(w/2,cy);c.fillStyle='#16152268';
+  c.beginPath();c.arc(1,3,R+58,0,TAU);c.fill();
+  for(let i=0;i<48;i++){
+    c.save();c.rotate(i*TAU/48);
+    c.beginPath();c.arc(0,0,R+55+rng()*6,0,.131);c.arc(0,0,R-12,.131,0,true);c.closePath();c.clip();
+    const [l,t]=rng()<.5?[459,494]:[437,477];
+    pave(l,t,21,15,R-15,-2,77,58);
+    c.fillStyle=i%2?'#96837949':'#81625123';c.fillRect(R-15,-2,77,58);
+    c.fillStyle='#141021cc';c.fillRect(R-15,0,77,2);
+    c.restore()
+  }
+  c.beginPath();c.arc(0,0,R,0,TAU);c.clip();
+  pave(33.5,142,807,300,-w/2,top-cy,w,bottom-top);
+  c.fillStyle='#21213525';c.fillRect(-w/2,top-cy,w,bottom-top);c.restore()
+}
+// 直接以原图单块地砖的透视铺开纵深，保留中央完整徽章，不把装饰线拉到门外。
+// 镜匠工坊的边区按斜向木条交错咬合，接缝在山形尖端，整排不再出现亮横线。
+function ntAtelierBoards(c,img,w,h,u,v,rng,top,bottom){
+  const step=w/21,depth=17;
+  c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
+  c.fillStyle='#261b2b';c.fillRect(0,0,w,h);
+  for(let i=0;i<21;i++){
+    const x=i*step,dy=i%2?.87:-.87;
+    c.save();c.transform(1,dy,0,1,x,dy<0?-step*dy:0);
+    for(let j=-5;j<h/depth;j++){
+      const y=j*depth;
+      if(x>204&&x+step<w-204&&y>top&&y+depth+step<bottom)continue;
+      const sx=71+rng()*68,sy=228+rng()*38;
+      c.drawImage(img,sx*u,sy*v,27*u,4*v,0,y,step+.6,depth+.8);
+      c.fillStyle=['#20152e56','#28183461','#17182f70','#5534442e'][Math.floor(rng()*4)];
+      c.fillRect(0,y,step,depth);
+      c.fillStyle='#130e2296';c.fillRect(0,y,step,1.8);
+      c.fillStyle='#b8847129';c.fillRect(0,y+2,step,1);
+      for(let k=0;k<3;k++){
+        c.fillStyle=k%2?'#3d1b262d':'#dab99213';c.fillRect(rng()*step*.5,y+3+rng()*12,rng()*step*.48,1)
+      }
+    }
+    c.restore()
+  }
+  for(const x of [w*.19,w*.26,w*.73,w*.82]){
+    c.save();c.translate(x,-16);c.scale(138,640);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,x>w*.23&&x<w*.78?'#488be679':'#bf599d71');g.addColorStop(1,'#22143b00');
+    c.fillStyle=g;c.fillRect(-1,0,2,1);c.restore()
+  }
+  c.restore()
+}
+function ntSpireFloor(c,img,id,w,h,sx,sy,sw,sh){
+  const v=img.naturalHeight/360,u=img.naturalWidth/540;
+  if(id===5||id===8){
+    const shop=id===8,rng=mkRng(id*841);
+    // 木拼花在转角收口。中部徽章按原画圆纹压入与脚圈相同的投影，远端补实际地板。
+    // 原画 540×360 参考尺寸，徽章外圈 154×125。先还原平面圆，再交给场景 KY 统一投影。
+    const inset=shop?204:112,from=shop?87:95,end=shop?322:307;
+    const dy=shop?(w-inset*2)/498*154/125:w/540*.935;
+    const line=h/2-(shop?192-from:106)*dy,span=(end-from)*dy;
+    if(shop){
+      ntAtelierBoards(c,img,w,h,u,v,rng,line,line+span);
+    }else{
+      // 酒庄外铺料与院内碎石同源。
+      for(let j=0;j<24;j++)for(let i=-1;i<17;i++){
+        const x=(i+(j%2)/2)*94,y=j*82;
+        const turn=rng()>.5;
+        c.save();c.translate(x+(turn?94:0),y);if(turn)c.scale(-1,1);
+        c.drawImage(img,(133+rng()*7)*u,(145+rng()*23)*v,26*u,22*v,0,0,95,83);
+        c.fillStyle='#32253540';c.fillRect(0,0,95,83);c.restore()
+      }
+    }
+    c.drawImage(img,(shop?21:0)*u,from*v,(shop?498:540)*u,(end-from)*v,inset,line,w-inset*2,span);
+    for(const y of [line,line+span]){
+      c.fillStyle='#170f1d';c.fillRect(inset-2,y-6,w-inset*2+4,12);
+      c.fillStyle=shop?'#956545':'#766051';c.fillRect(inset,y-4,w-inset*2,5)
+    }
+    for(const x of [inset,w-inset]){
+      c.fillStyle='#1d1522';c.fillRect(x-7,line,14,span);
+      c.fillStyle='#8f6b50';c.fillRect(x-4,line,4,span)
+    }
+    return
+  }
+  // 石板、苔石、禁卫铁板按原纹理高度接续。南墙换向只取无壁画的地面。
+  if(id===15){
+    // 禁卫区纵向接续的是铆接铁板。原画的火光和指向符号只属于北墙，不能在路中重复。
+    const cols=15,rows=16,dx=w/cols,dy=h/rows,rng=mkRng(1546);
+    const grid=[54,101,148,195,243,296,346,391,439,486];
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const k=j===0&&i===7?4:[0,1,2,3,5,6,7,8][Math.floor(rng()*8)];
+      const src=j===0?89:rng()>.5?138:210;
+      c.drawImage(img,grid[k]*u,src*v,(grid[k+1]-grid[k])*u,(j?72:49)*v,i*dx,j*dy,dx+1,dy+1)
+    }
+    return
+  }
+  const top=sy,body=sh;
+  const H=Math.round(body*w/sw*1.12);
+  c.drawImage(img,sx,top,sw,body,0,0,w,H+1);
+  for(let y=H,j=0;y<h;j++){
+    const size=Math.min(h-y,H*.75);
+    const reflect=j%2===0;
+    c.save();
+    // 翻折的轴位于接缝，不可把下一段反画回上一段内部。
+    c.translate(0,reflect?y+size:y);
+    if(reflect)c.scale(1,-1);
+    const sy=top+(reflect?body*(1-size/H):body*.25);
+    c.drawImage(img,sx,sy,sw,body*size/H,0,-1,w,size+2);
+    c.restore();y+=size
+  }
+}
 function ntSpirePlate(S,g,z,img){
   const hit=S.streets.get(z.id);
   if(hit?.img===img){S.streets.delete(z.id);S.streets.set(z.id,hit);return hit.cv}
@@ -56,13 +205,21 @@ function ntSpirePlate(S,g,z,img){
   const cv=mkCv(sw,sh-cut);
   const c=cv.getContext('2d');
   c.scale(cv.width/w,cv.height/h);
-  c.drawImage(img,sx,sy+cut,sw,sh-cut,0,0,w,h);
+  if(g.crown){c.fillStyle=z.id===8?'#2d2230':'#242939';c.fillRect(0,0,w,h)}
+  const pool=z.id===7&&g.crown&&img===khVistaBooks.get(g)?.roses?.img&&g.map.islands.find(p=>p.reg===2&&p.prop==null);
+  if(pool)ntRoseCourt(c,img,w,h,pool.y-z.y+h/2);
+  else if(g.crown&&sy===0&&NT_SPIRE_PANELS[z.id]&&z.id!==1)ntSpireFloor(c,img,z.id,w,h,sx,sy+cut,sw,sh-cut);
+  else c.drawImage(img,sx,sy+cut,sw,sh-cut,0,0,w,h);
   const shade=c.createLinearGradient(0,0,0,h);
   shade.addColorStop(0,'#08091577');shade.addColorStop(.32,'#050a1c1a');
   shade.addColorStop(.68,'#090a1712');shade.addColorStop(1,'#0b0b1b75');
   c.fillStyle=shade;c.fillRect(0,0,w,h);
   c.globalCompositeOperation='destination-out';
   for(const dir of [1,-1]){
+    // 同一排先画的街面托住后画的渐变边，不能两边都透出底色。
+    // 横跨 x=0 的两排按区域编号先西后东，第二区内部则从东往西画。
+    const edge=z.x-dir*z.w/2;
+    if(g.crown&&(Math.abs(edge)===7000||g.map.zones.some(n=>n.id>z.id&&n.y===z.y&&n.x+dir*n.w/2===edge&&n.id!==2&&n.id!==17)))continue;
     const x=dir>0?0:w;
     c.fillStyle=khVistaBand(c,x,0,x+dir*spread*2,0,'#000','#0000');
     c.fillRect(dir>0?0:w-2*spread,0,2*spread,h)
@@ -90,6 +247,9 @@ function ntSpireFacade(c,g,z,img){
   }
   c.globalAlpha=clamp((CAM.y-edge+60)/(gate?180:60),0,1);
   // 立面与地面采用同一横向采样比例，墙脚灯影不会错开。
+  if(z.id===1&&g.crown&&sy===0){
+    c.drawImage(img,0,0,462,cut,-610,-roof,611,roof+1)
+  }
   const inset=sy===0?74:0;
   c.drawImage(img,sx+sw*inset/(z.w+2*inset),sy,sw*z.w/(z.w+2*inset),cut,0,-roof,z.w,roof+1);
   c.fillStyle=khVistaBand(c,0,-roof,0,-roof*.66,'#111327bb','#11132700');c.fillRect(0,-roof,z.w,roof);
@@ -192,6 +352,15 @@ function ntSpireIsland(c,g,p){
     c.beginPath();c.arc(x,y,rad,0,TAU);c.fillStyle=f;c.fill();
     if(b)khVistaLine(c,b,w)
   };
+  // 王庭墓园使用同一组风化石碑和祭烛。基座与其余墓碑一样落在实体中心。
+  const relic=g.crown&&shrine&&khVistaPic(g,'props');
+  if(relic){
+    const w=r*2.29;
+    circle(2,4,r,'#12111c78');
+    c.scale(1,1/KY);
+    c.drawImage(ntStreetTile(relic,9),-w*.5,-w*.89,w,w);
+    c.restore();return
+  }
   circle(6,11,r+4,'#08091288');
   circle(0,0,r,'#31303b','#0c101b',5);
   circle(0,-4,r-5,shrine?'#252c34':market?'#357280':'#91502e','#d2ad75');
@@ -283,7 +452,8 @@ function ntSpireGround(c,g,S,x0,y0,x1,y1){
       c.drawImage(ntSpirePlate(S,g,z,img),l-74,u,z.w+148,1920);
       if(z.id===1&&g.crown&&x0<l&&img===khVistaBooks.get(g)?.gateWall?.img){
         // 石栏、云塔与门楼固定在同一世界坐标，远景不跟随镜头拉伸。
-        c.drawImage(img,0,0,462,941,l-610,u,611,1920);
+        const cut=NT_SPIRE_PANELS[1][1];
+        c.drawImage(img,0,cut,462,img.naturalHeight-cut,l-610,u,611,1920);
         c.fillStyle='#08132c52';c.fillRect(l-610,u,611,1920)
       }
     }else{
@@ -309,7 +479,7 @@ function ntSpireGround(c,g,S,x0,y0,x1,y1){
   const yard=x1>=950&&x0<=3250&&y1>0&&y0<1920&&ntYardGround(c,g,S);
   for(const z of seen){
     if(z.id===11&&yard)continue;
-    if(z.id!==17&&z.id!==2&&z.y-960>y0&&!(g.crown&&z.y>0&&NT_SPIRE_PANELS[z.id])){
+    if(z.id!==17&&z.id!==2&&z.y-960>y0&&!(g.crown&&(z.y>0&&NT_SPIRE_PANELS[z.id]||CROWN_FACADE_CUT[z.id]&&khVistaPic(g,CROWN_PLATE[z.id])))){
       ntSpireFacade(c,g,z,ntSpirePanel(g,z))
     }
     const a=m.arenas.find(a=>a.zone===z.id);

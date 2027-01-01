@@ -276,13 +276,11 @@ const crownTransitArt=(()=>{
     c.save();c.translate(dx,25+Math.sin(phase)*1.9+Math.sin(phase*.45));
     c.rotate(Math.sin(phase*.63)*(.011+speed*.012));
     boat(c,g,t,dir,speed);c.restore();
-    // 近景经过桥拱，只有边缘掠过视线，中央始终能看见船。
+    // 近景只掠过船篷上方。单块拱券在图集约 358 像素，按原比例悬灯，防止把碎石放大到半屏。
     const x=dir*(.5-p)*2750;
-    if(Math.abs(x)<w+750){
+    if(Math.abs(x)<w+210){
       c.save();c.translate(x,0);
-      rqShaftSprite(c,g,3,-556,-634,1112,597);
-      rqShaftSprite(c,g,6,-378,-314,282,233);
-      lamp(c,g,263,-224,1.6,t);
+      if(rqShaftSprite(c,g,3,-149,-364,320,320))lamp(c,g,0,-151,.78,t);
       c.restore()
     }
   }
@@ -367,53 +365,29 @@ const crownTransitArt=(()=>{
     wheel(c,0,64,19,0);
     c.restore()
   }
-  // 桥座从王宫与龙巢各自的地坪取石材。斜铺石板延伸到门内，
-  // 崩落的边沿露出下方断墙，靠地坪的一侧逐渐融入原图。
+  // 石座沿原通行坡道伸入门廊。只在切片里铺砌，预警与队伍仍按实战顺序绘制。
   const abutments=new WeakMap();
-  function landing(c,g,pier,h,west){
-    const im=khVistaPic(g,west?'royal01':'dome');
-    const height=west?1120*KY:h;
-    if(!im){
-      c.fillStyle='#272538';c.fillRect(0,-h,pier,2*h);return
-    }
+  // 东岸延用钟楼原画的平接石路和低对比度灰缝。桥下由塔基原有的拱廊支撑。
+  function bellLanding(c,im,pier,h){
+    const margin=40;
     let cv=abutments.get(im);
-    const margin=west?114:40;
     if(!cv){
-      cv=mkCv(pier+margin+6,2*height+93);
-      const b=cv.getContext('2d');
-      b.translate(margin,height+7);
-      function edge(){
-        b.beginPath();b.moveTo(-margin,-height);
-        for(let i=0;i<=12;i++){
-          const k=i/12,x=k*pier,y=-height+k*(height-h);
-          b.lineTo(x,y+Math.sin(i*41)*6-3)
-        }
-        for(let i=0;i<=12;i++){
-          const k=i/12,x=pier*(1-k),y=h+k*(height-h);
-          b.lineTo(x,y+Math.sin(i*59)*8)
-        }
-        b.lineTo(-margin,height);b.closePath()
+      cv=mkCv(pier+margin+2,2*h+108);
+      const b=cv.getContext('2d'),W=im.naturalWidth,H=im.naturalHeight;
+      b.translate(margin,h+6);
+      for(let n=0;n<2;n++){
+        b.drawImage(im,0,H*413/948,W*149/1659,H*86/948,pier-157-n*156,h-7,157,98)
       }
-      const W=im.naturalWidth,H=im.naturalHeight;
-      // 近侧边口厚度与桥板木梁相接，下面保留断崖的阴影。
-      b.save();b.translate(0,35);edge();
-      b.fillStyle='#151323';b.fill();
-      b.strokeStyle='#08091975';b.lineWidth=9;b.stroke();b.restore();
-      b.save();edge();b.clip();
-      b.fillStyle='#2d2b38';b.fillRect(-margin,-height,pier+margin,2*height);
-      const step=west?223:126;
-      for(let j=-Math.ceil(height/step);j<Math.ceil(height/step);j++){
-        const y=j*step;
-        b.save();b.translate(0,y);
-        if(west){
-          b.drawImage(im,W*.175,H*.69,W*.137,H*.226,-margin,0,pier+margin+3,step+1)
-        }else{
-          b.transform(1,0,.103,1,0,0);
-          b.drawImage(im,W*.209,H*.32,W*.096,H*.141,-margin-22,0,pier+margin+26,step+1)
-        }
+      b.fillStyle=grad(b,h,h+56,'#0b0924a0','#16172800');
+      b.fillRect(-margin,h,pier+margin,56);
+      b.save();b.beginPath();b.rect(-margin,-h,pier+margin,2*h);b.clip();
+      const step=126;
+      for(let j=-Math.ceil(h/step);j<Math.ceil(h/step);j++){
+        b.save();b.transform(1,0,.103,1,0,j*step);
+        b.drawImage(im,W*.209,H*.32,W*.096,H*.141,-margin-22,0,pier+margin+26,step+1);
         b.restore()
       }
-      for(let j=-Math.ceil(height/53);j<Math.ceil(height/53);j++){
+      for(let j=-Math.ceil(h/53);j<Math.ceil(h/53);j++){
         const y=j*53,x=42+(j%2)*39;
         path(b,'#0b0d2169',2,-margin,y-7,x,y-1,pier,y+5);
         path(b,'#ffe2af35',1,-margin,y-5,x,y+1,pier,y+7);
@@ -421,64 +395,163 @@ const crownTransitArt=(()=>{
       }
       const shadow=b.createLinearGradient(0,0,pier,0);
       shadow.addColorStop(0,'#12101b00');shadow.addColorStop(.61,'#15112421');shadow.addColorStop(1,'#0c0d1e9f');
-      b.fillStyle=shadow;b.fillRect(-margin,-height,pier+margin,2*height);
-      edge();b.strokeStyle='#d4a2627a';b.lineWidth=5;b.stroke();
+      b.fillStyle=shadow;b.fillRect(-margin,-h,pier+margin,2*h);
       b.restore();
       b.globalCompositeOperation='destination-in';
-      const blend=b.createLinearGradient(-margin,0,pier,0);
-      blend.addColorStop(0,'#ffffff00');blend.addColorStop(west?.37:.53,'#fff');
-      b.fillStyle=blend;b.fillRect(-margin,-height-7,cv.width,cv.height);
+      // 钟楼原图止于 4906，向西 44 便是悬空处，拱顶须在那之前完全不透明。
+      const blend=b.createLinearGradient(-margin,0,40,0);
+      blend.addColorStop(0,'#ffffff00');blend.addColorStop(1,'#fff');
+      b.fillStyle=blend;b.fillRect(-margin,-h-6,cv.width,cv.height);
       abutments.set(im,cv)
     }
-    c.drawImage(cv,-margin,-height-7);
+    c.drawImage(cv,-margin,-h-6);
     for(const s of [-1,1]){
       const y=s*(h-13);
       path(c,'#5d452e',6,pier-62,y,pier,y);
-      path(c,'#dcaa66',1.7,pier-62,y-1,pier,y-1);
-      nail(c,pier-58,y,4);
-      if(!west){
-        rqShaftSprite(c,g,8,33,y-10,34,25);
-        rqShaftSprite(c,g,8,58,y+3,15,10)
-      }
+      path(c,'#dcaa66',1.7,pier-62,y-1,pier,y-1);nail(c,pier-58,y,4)
     }
   }
+  function landing(c,g,pier,h,west){
+    const im=khVistaPic(g,west?'royal01':'dome');
+    const height=west?1120*KY:h;
+    if(!im){
+      c.fillStyle='#272538';c.fillRect(0,-h,pier,2*h);return
+    }
+    if(!west){bellLanding(c,im,pier,h);return}
+    let cv=abutments.get(im);
+    const margin=78;
+    if(!cv){
+      // 与 crownGround 的上下两段同投影。王座原画从 1585 延至 3665，桥坡从 3500 起。
+      // 右柱前是烛台的完整底脚，不能再把包边压在它和反光上。
+      cv=mkCv(pier+margin+4,height+h+64);
+      const b=cv.getContext('2d'),u=im.naturalWidth/1774,v=im.naturalHeight/887;
+      const X=x=>x*2080/1774-1915;
+      const Y=y=>(-80+(y-514)*(y<514?880/514:1040/373))*KY;
+      const strip=(x,y,w,t,l,r,top=Y(y),end=Y(y+t))=>{
+        b.drawImage(im,x*u,y*v,w*u,t*v,l,top,r-l,end-top+.5)
+      };
+      b.translate(margin,h+20);
+      b.save();b.beginPath();
+      b.moveTo(-margin,-h-12);b.lineTo(pier+1,-h-12);b.lineTo(pier+1,h);
+      b.lineTo(0,height);b.lineTo(-margin,height);b.closePath();b.clip();
+      // 在原图柱前收住烛台。反光有近宽远窄的轮廓，不用逐列叠画，防止出现竖直暗纹。
+      strip(1560,330,110,184,X(1560),X(1670));
+      strip(1560,514,93,373,X(1560),X(1653));
+      strip(1653,514,17,31,X(1653),X(1670));
+      const fade=(l,r,t,end)=>{
+        const cut=b.createLinearGradient(X(l),0,X(r),0);
+        cut.addColorStop(0,'#fff');cut.addColorStop(1,'#fff0');
+        b.save();b.beginPath();b.rect(-margin,t,cv.width,end-t);b.clip();
+        b.globalCompositeOperation='destination-in';b.fillStyle=cut;
+        b.fillRect(-margin,t,cv.width,end-t);b.restore()
+      };
+      fade(1655,1670,-h-12,Y(545));
+      fade(1631,1653,Y(545),height);
+      // 向外还原被石柱挡去的半边光晕，远端始于下方铜线之后，保留原砖行和横缝。
+      b.globalCompositeOperation='destination-over';
+      for(let i=0;i<12;i++){
+        b.globalAlpha=(i+.5)/12;
+        strip(1629,588+i*2,24,2,X(1629),X(1682))
+      }
+      b.globalAlpha=1;strip(1629,612,24,275,X(1629),X(1682));
+      fade(1641,1682,Y(588),height);
+      // 用远离阶脚灯柱的同排地坪垫实桥口，阶前不重复取到第二道灯影。
+      strip(1159,461,93,53,-9,pier+2,-h-12,Y(514));
+      strip(1159,514,93,373,-9,pier+2);
+      b.fillStyle='#17182a';b.fillRect(-margin,-h-12,pier+margin+2,height+h+12);
+      b.globalCompositeOperation='source-over';
+      b.fillStyle='#15112624';b.fillRect(-margin,-h-12,pier+margin+2,height+h+12);
+      // 三条铜线各自经过原画第 1640 列上的交点，沿左边实测的斜率接到桥轴。
+      const brass=b.createLinearGradient(X(1629),0,pier,0);
+      brass.addColorStop(0,'#cfa26100');brass.addColorStop(.14,'#cfa261d5');brass.addColorStop(1,'#85634286');
+      for(const [y,dy] of [[553.9,-.165],[578.1,.127],[581.5,.154]]){
+        const y0=Y(y-11*dy),y1=Y(y+dy*((pier+1915)*1774/2080-1640));
+        path(b,'#120e1c45',3.8,X(1629),y0,pier,y1);
+        path(b,brass,2.2,X(1629),y0,pier,y1)
+      }
+      // 门楼坐在北面完整的低石阶上，地面只留落影，轴座不再向西铺出尖角。
+      const ledge=-h+32;
+      const cast=b.createRadialGradient(pier-46,ledge,14,pier-46,ledge,114);
+      cast.addColorStop(0,'#060413bd');cast.addColorStop(1,'#08091a00');
+      b.fillStyle=cast;b.fillRect(0,-h-12,pier,165);
+      b.save();b.beginPath();
+      b.moveTo(52,-h-12);b.lineTo(pier,-h-12);b.lineTo(pier,ledge+3);
+      b.lineTo(69,ledge+3);b.lineTo(50,ledge-5);b.closePath();b.clip();
+      strip(154,432,65,45,49,pier,-h-12,ledge+4);
+      b.fillStyle='#1115286b';b.fillRect(48,-h-12,pier,52);
+      b.restore();
+      path(b,'#0b0a17cc',4,51,ledge-5,69,ledge+3,pier,ledge+3);
+      path(b,'#dfbb7e72',1.5,51,ledge-9,69,ledge-1,pier,ledge-1);
+      // 南沿承台与坡道同斜率，暗立面向下垂直投影，木板转轴贴着石面。
+      const shade=b.createLinearGradient(pier-71,0,pier,0);
+      shade.addColorStop(0,'#0a0a1600');shade.addColorStop(1,'#0a0919ba');
+      b.fillStyle=shade;b.fillRect(pier-71,-h,73,height+h);
+      b.restore();
+      b.beginPath();b.moveTo(0,height);b.lineTo(pier,h-.75);b.lineTo(pier,h+28);b.lineTo(0,height+28);b.closePath();
+      b.save();b.clip();
+      strip(160,441,60,32,0,pier,h,height+28);
+      b.fillStyle='#13132480';b.fillRect(0,h-1,pier,height-h+30);b.restore();
+      b.globalCompositeOperation='destination-in';
+      const blend=b.createLinearGradient(-margin,0,-26,0);
+      blend.addColorStop(0,'#ffffff00');blend.addColorStop(1,'#fff');
+      b.fillStyle=blend;b.fillRect(-margin,-h-20,cv.width,cv.height);
+      const back=b.createLinearGradient(0,-h-12,0,-h+16);
+      back.addColorStop(0,'#ffffff00');back.addColorStop(1,'#fff');
+      b.save();b.beginPath();b.rect(-margin,-h-12,margin+49,31);b.clip();
+      b.fillStyle=back;b.fillRect(-margin,-h-12,margin+49,31);b.restore();
+      abutments.set(im,cv)
+    }
+    c.drawImage(cv,-margin,-h-20)
+  }
+  // 两扇沿用原版细木板、铆钉和内收铜线，仅缓存平放时的木面。开合仍绕原来的轴转动。
+  let timber=null;
   function leaf(c,width,h,theta){
+    const W=Math.ceil(width),H=Math.ceil(h*2+40);
+    if(!timber||timber.width!==W||timber.height!==H){
+      const cv=mkCv(W,H),b=cv.getContext('2d');
+      b.translate(0,h);
+      boards(b,0,h-4,width,44,4,true);
+      for(let i=1;i<=8;i++){
+        path(b,'#1e1724',7,(i-1)*width/8,h+36,i*width/8,h+1);
+        path(b,'#956143',2,(i-1)*width/8,h+36,i*width/8,h+1)
+      }
+      b.save();b.translate(0,h);b.rotate(-PI/2);
+      boards(b,0,0,h*2,width,Math.round(width/28),true);
+      b.restore();
+      for(const y of [-h+7,-h+41,h-41,h-7]){
+        path(b,'#151323',13,0,y,width,y);
+        path(b,'#966442',8,0,y,width,y);
+        path(b,'#e5be81',2,0,y-3,width,y-3)
+      }
+      for(let i=0;i<6;i++){
+        const x=i*width/6;
+        for(const y of [-h+8,h-8]){
+          nail(b,x+11,y,5);
+          path(b,'#c89c5c',2,x+4,y>0?y-16:y+16,x+18,y>0?y-25:y+25,x+32,y>0?y-16:y+16)
+        }
+        if(i%2===0){
+          b.fillStyle='#3327386b';b.fillRect(x+10,-h+52,25,h*2-104);
+          for(const y of [-h+68,h-68])nail(b,x+22,y,6)
+        }
+      }
+      timber=cv
+    }
     c.save();c.transform(Math.cos(theta),-Math.sin(theta),0,1,0,0);
-    boards(c,0,h-4,width,44,4,true);
-    for(let i=1;i<=8;i++){
-      path(c,'#1e1724',7,(i-1)*width/8,h+36,i*width/8,h+1);
-      path(c,'#956143',2,(i-1)*width/8,h+36,i*width/8,h+1)
-    }
-    c.save();c.translate(0,h);c.rotate(-PI/2);
-    boards(c,0,0,h*2,width,Math.round(width/28),true);
-    c.restore();
-    for(const y of [-h+7,-h+41,h-41,h-7]){
-      path(c,'#151323',13,0,y,width,y);
-      path(c,'#966442',8,0,y,width,y);
-      path(c,'#e5be81',2,0,y-3,width,y-3)
-    }
-    for(let i=0;i<6;i++){
-      const x=i*width/6;
-      for(const y of [-h+8,h-8]){
-        nail(c,x+11,y,5);
-        path(c,'#c89c5c',2,x+4,y>0?y-16:y+16,x+18,y>0?y-25:y+25,x+32,y>0?y-16:y+16)
-      }
-      if(i%2===0){
-        c.fillStyle='#3327386b';c.fillRect(x+10,-h+52,25,h*2-104);
-        for(const y of [-h+68,h-68])nail(c,x+22,y,6)
-      }
-    }
-    c.restore()
+    c.drawImage(timber,0,-h);c.restore()
   }
   function bridge(c,g){
     const d=g.map.decks[1],z=VIEW.z,[x,y]=W2S(d.x0,d.y),w=d.x1-d.x0,h=d.half*KY;
-    if(x>LW+80||x+w*z<-80||y+h*z<-150||y-(w*.57+160)*z>LH)return;
+    // 西桥座铺满王座东缘，按桥面半宽裁掉会使南边斜坡突然消失。
+    if(x>LW+114*z||x+w*z<-80||y+Math.max(h,1120*KY+86)*z<-8||y-(w*.57+160)*z>LH)return;
     const t=g.ntLower==null?-1:g.t-g.ntLower;
     const pier=d.ramp,span=w*.5-pier;
     sound(g,'release',t,.09,'clang',.46);
     sound(g,'left',t,1.45,'quake',.8);
     sound(g,'right',t,1.75,'smash',.72);
+    // 西桥座伸向王宫台阶。墓园在分区墙以南，跨得过镜头的桥脚不能再压到墓园上。
+    if(CAM.y>0&&g.player.y>0)return;
     c.save();c.translate(x,y);c.scale(z,z);
+    c.beginPath();c.rect(-512,-1800,w+1024,1800-d.y*KY);c.clip();
     for(const s of [1,-1]){
       c.save();if(s<0){c.translate(w,0);c.scale(-1,1)}
       const since=t-(s<0?.28:0),p=ease(since/1.48),theta=(1-p)*1.37;

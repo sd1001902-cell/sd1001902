@@ -113,7 +113,9 @@ const CROWN_PALACE=(()=>{
       for(let y=-338;y<=344;y+=22)line(c,x-5,y,x+5,y+3,'#ab8056aa',3);
       for(const d of [-1,1]){
         const f=unit((t-(r.flip??Infinity)-(s+d+2)*.065)/.86),a=1-(1-f)**3;
-        c.save();c.translate(s*(345+102*a),d*(185+26*a));c.rotate(-s*d*(.064+.58*a));
+        c.save();c.translate(s*(345+102*a),d*(185+26*a));
+        if(typeof ntStreetAlpha==='function')c.globalAlpha*=ntStreetAlpha(g,{x:z.x+s*(345+102*a),y:z.y+d*(185+26*a)+163},67+a*77,218);
+        c.rotate(-s*d*(.064+.58*a));
         disk(c,4,19,75,166,'#0c031978');
         c.translate(0,-sin(f*PI)*93);
         c.scale(Math.max(.07,Math.abs(cos(PI*f)))*(1-.25*a),1);
@@ -227,6 +229,8 @@ const CROWN_PALACE=(()=>{
     }
     spark(c,0,-245,31,'#94f9ff')
   }
+  // 镜中会再画一次人物，穿过无碰撞的幻镜时整层让开，避免两个头像叠加。
+  let mirrorLayer;
   function mirror(c,g,z,b,n,r,t){
     const waiting=!!b&&hidden(g,b),age=n?t-n.t0:waiting?0:9;
     if(waiting||!r.glass)r.glass={x:waiting?b.x-z.x:0,y:waiting?b.y-z.y:0};
@@ -245,6 +249,13 @@ const CROWN_PALACE=(()=>{
       c.save();c.translate(x,y);c.scale(1,1/KY);
       if(open){c.globalAlpha*=unit(1-age/1.1);c.scale(1+age*.36,1+age*.13)}
       if(k){c.scale(.67,.67);c.rotate(.12*k)}
+      const opacity=open||typeof ntStreetAlpha!=='function'?1:ntStreetAlpha(g,{x:z.x+x,y:z.y+y+32},k?103:147,k?201:292);
+      const scene=c;
+      if(opacity<1){
+        if(!mirrorLayer)mirrorLayer=mkCv(480,456);
+        c=mirrorLayer.getContext('2d');c.clearRect(0,0,480,456);
+        c.save();c.scale(1.5,1.5);c.translate(160,280)
+      }
       if(open)mirrorBack(c,true);
       else c.drawImage(tile('镜底',480,456,q=>{q.scale(1.5,1.5);q.translate(0,128);mirrorBack(q)}),-160,-280,320,304);
       if(!open){
@@ -270,7 +281,11 @@ const CROWN_PALACE=(()=>{
         }
         c.globalAlpha*=.52
       }
-      c.drawImage(tile('镜饰',480,456,q=>{q.scale(1.5,1.5);q.translate(0,128);mirrorTrim(q)}),-160,-280,320,304);c.restore()
+      c.drawImage(tile('镜饰',480,456,q=>{q.scale(1.5,1.5);q.translate(0,128);mirrorTrim(q)}),-160,-280,320,304);
+      if(opacity<1){
+        c.restore();c=scene;c.globalAlpha*=opacity;c.drawImage(mirrorLayer,-160,-280,320,304)
+      }
+      c.restore()
     }
     if(!waiting&&age<1.2)burst(c,X,Y-142,age/1.2,1);
     if(n?.cast?.kind==='mirror'){
@@ -325,7 +340,7 @@ const CROWN_PALACE=(()=>{
       }
       // 唱诗席是装饰，真修女的移动、静音区和祷词施法条由战斗层绘制。
       for(let i=0;i<5;i++){
-        c.save();c.translate(s*(459-i*i*5),-148+i*100);c.scale(-s,1/KY);
+        c.save();c.translate(s*(459-i*i*5),[-314,-212,243,345,447][i]);c.scale(-s,1/KY);
         disk(c,0,0,33,8,'#110d27aa');
         const glow=.4+.45*sin(i+4*t);
         c.translate(0,song?4*glow:0);
@@ -535,8 +550,370 @@ const CROWN_PALACE=(()=>{
       burst(c,0,-152,(g.t-n.t0)/.79,1.8);c.restore()
     }
   }
-  return {draw,front,hidden,release(){if(bed)khPilotFree(bed.cv);bed=null}}
+  return {draw,front,hidden,release(){if(bed)khPilotFree(bed.cv);bed=null;crownHallCache.clear()}}
 })();
 function crownWitchHidden(g,u){return CROWN_PALACE.hidden(g,u)}
 function crownPalace(c,g,z,x0,y0,x1,y1){CROWN_PALACE.draw(c,g,z)}
 function crownPalaceFront(c,g){CROWN_PALACE.front(c,g)}
+
+// 侧廊设在两幅底图实际叠合处。砌石接缝随邻区地面错落，只有门槛向路面伸出。
+// 短柱的脚座与门前石共用承托，保留原有道路、碰撞与角色脚点。缓存只留近处两座。
+const crownHallCache=new Map();
+const CROWN_HALL_JOINS=[
+  // 区号、轴心、路面半宽、门槛纵向半长、地面纹理取样（原画 640×317）、基石、金属、高光
+  [6,-1304,82,205,[193,154,119,58],'#552f34','#bf8752','#ffb65a'],
+  [9,-5509,85,185,[235,151,34,18],'#585575','#bdbbea','#9acfff'],
+  [14,5518,86,192,[370,224,28,15],'#343b53','#a69373','#8ccaff']
+];
+// 在王座原画坐标里收起西侧柱基。与殿内采用同一张地表、同一套采样和纵向投影。
+// 同一组殿内端点和向西延伸到画幅左侧的交点，门外的石台继续沿这几条线放样。
+const CROWN_ROYAL_INLAY=[[195,202,175],[165,212.5,243],[165,214.6,253],[136,333.2,450],[137,336,456]];
+function crownRoyalFloor(c,img,w,h){
+  const u=w/1774,v=h/887;
+  const part=(x,y,a,b,l,t,r,d)=>c.drawImage(img,x*u,y*v,a*u,b*v,l,t,r,d);
+  c.save();c.scale(u,v);c.translate(0,360);
+  // 先接续同一排大理石，保留右侧原画烛火和嵌线。
+  part(542,442,160,41,0,70,185,53);
+  part(381,483,138,184,0,123,138,184);
+  part(298,667,83,78,0,307,104,78);
+  part(298,745,104,142,0,385,138,142);
+  part(208,483,80,67,99,123,80,67);
+  part(182,456,38,28,159,95,61,29);
+  part(123,553,54,15,123,101,54,22);
+  part(123,550,20,117,123,190,20,117);
+  for(let i=0;i<36;i++){
+    c.globalAlpha=1-i/36;
+    part(288+i,483,1,67,179+i,123,1,67);
+    part(207-i,483,1,67,98-i,123,1,67);
+    part(123+i*.32,550,.5,117,123-i,190,1,117);
+    part(381+i*.8,667,.8,78,104+i,307,1,78);
+    part(402+i*.75,745,.8,142,138+i,385,1,142)
+  }
+  for(let i=0;i<36;i++){
+    c.globalAlpha=(1-i/36)*.56;
+    part(125+i*.24,667,.5,30,125-i,307,1,30)
+  }
+  for(let i=0;i<15;i++){
+    c.globalAlpha=1-i/15;
+    part(113,549+i*.21,110,1,113,189-i,110,1)
+  }
+  c.globalAlpha=1;
+  // 接续殿内铜嵌线，转角下保留烛光。
+  const streak=c.createRadialGradient(122,272,1,122,272,64);
+  streak.addColorStop(0,'#fa9f4a68');streak.addColorStop(1,'#d08c3800');
+  c.fillStyle=streak;c.fillRect(57,206,130,130);
+  for(const [a,b,n] of CROWN_ROYAL_INLAY){
+    c.beginPath();c.moveTo(a,b);c.lineTo(0,n);
+    c.strokeStyle='#120e1c9f';c.lineWidth=3.3;c.stroke();
+    const ink=c.createLinearGradient(a,b,0,n);
+    ink.addColorStop(0,'#e9b36174');ink.addColorStop(.23,'#ecb966');ink.addColorStop(1,'#856342');
+    c.strokeStyle=ink;c.lineWidth=1.6;c.stroke()
+  }
+  // 仅收短立柱，保持翼兽、烛架和柱基的轮廓，北侧与楼梯首级齐平。
+  c.save();c.translate(0,-85);
+  const shade=c.createRadialGradient(82,163,10,82,163,110);
+  shade.addColorStop(0,'#060517ec');shade.addColorStop(1,'#070b1c00');
+  c.fillStyle=shade;c.fillRect(-32,48,224,224);
+  part(0,0,158,309,0,-275,158,218);
+  part(0,448,104,62,0,-57,104,63);
+  c.save();c.beginPath();
+  for(const [x,y] of [[104,-57],[159,-57],[167,-43],[177,-5],[186,25],[195,46],[191,98],[184,134],[177,151],[174,174],[174,188],[110,188],[110,161],[104,150]])c.lineTo(x,y);
+  c.closePath();c.clip();part(102,303,94,245,102,-57,94,245);c.restore();
+  c.save();c.beginPath();
+  for(const [x,y] of [[0,146],[105,146],[106,161],[111,170],[108,182],[114,200],[121,206],[122,228],[116,230],[116,282],[123,286],[123,298],[103,310],[54,310],[54,316],[0,316]])c.lineTo(x,y-144);
+  c.closePath();c.clip();part(0,504,124,173,0,0,124,173);c.restore();c.restore();
+  const foot=c.createRadialGradient(158,94,4,158,94,49);
+  foot.addColorStop(0,'#130e1da8');foot.addColorStop(1,'#130e1d00');
+  c.fillStyle=foot;c.fillRect(106,42,103,105);
+  const glow=c.createRadialGradient(144,171,1,144,171,53);
+  glow.addColorStop(0,'#ffc65569');glow.addColorStop(1,'#ff8b3100');
+  c.fillStyle=glow;c.fillRect(90,118,110,110);
+  c.restore()
+}
+// 王座西门前的半圆踏台。坐标原点为王座原画左缘，纵向沿地面缓存投影。
+function crownRoyalLanding(c,img,offset){
+  const u=img.naturalWidth/1774,v=img.naturalHeight/887;
+  const tex=(x,y,w,h,X,Y,W,H)=>c.drawImage(img,u*x,v*y,u*w,v*h,X,Y,W,H);
+  c.save();c.translate(offset,0);c.scale(1,1.6);
+  const shape=(a)=>{c.beginPath();for(const p of a)c.lineTo(...p);c.closePath()};
+  const line=(a,col,w)=>{c.beginPath();for(const p of a)c.lineTo(...p);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+  const fill=(col)=>{c.fillStyle=col;c.fill()};
+  const lamp=(x,y,w,h,col)=>{
+    c.save();c.translate(x,y);c.scale(w,h);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+  };
+  const xy=(a,r=0)=>a<-1.16?[55-r*1.46,-119+r*.04]:[154-(290+r)*Math.cos(a),220+(367+r*.62)*Math.sin(a)];
+  const angles=[-1.17,-.96,-.73,-.52,-.32,-.10,.13,.35,.55,.77,1.01,1.22,1.39];
+  const rim=(r,d=0)=>angles.map(a=>{let [x,y]=xy(a,r);return [x,y+d]});
+  // 石台北端承在立柱下。上方铁板吃到沿柱暗部和近处的烛光。
+  const foot=c.createLinearGradient(-72,0,12,0);
+  foot.addColorStop(0,'#07081200');foot.addColorStop(.85,'#09061897');foot.addColorStop(1,'#09061800');
+  c.fillStyle=foot;c.fillRect(-72,-600,84,480);
+  lamp(-138,-40,130,265,'#e890312a');lamp(-135,271,126,298,'#bc7d4037');
+  for(const [r,y,col] of [[49,12,'#04030e33'],[41,12,'#08041450'],[34,9,'#04020dab']]){
+    shape([[0,-110],...rim(r,y),[0,618]]);fill(col)
+  }
+  c.save();shape([[21,-115],...rim(6),[21,618]]);c.clip();
+  c.fillStyle='#181c30';c.fillRect(-252,-180,280,820);
+  const X=2080/1774;
+  // 纵向与 crownGround 的 514 / 373 像素上下两段共用同一个分界。
+  const at=y=>-50+(y-154)*(y<154?550/514:650/373);
+  const row=(y,t,x,dx)=>{
+    tex(x-192*dx,y+360,216*dx,t-y,-192*X,at(y),216*X,at(t)-at(y)+.65)
+  };
+  row(68,123,542,160/185);row(123,154,381,.78);row(154,307,381,.78);
+  row(307,385,298,.74);row(385,527,298,.74);
+  const cast=c.createLinearGradient(-165,0,0,0);
+  cast.addColorStop(0,'#17132487');cast.addColorStop(1,'#15112624');
+  c.fillStyle=cast;c.fillRect(-236,-185,263,817);
+  for(const [a,b,t] of CROWN_ROYAL_INLAY){
+    const k=(b-t)/a;
+    const path=[[25,at(t+25*k/X)],[-204,at(t-204*k/X)]];
+    line(path,'#0e0a17ae',4.8);line(path,'#8d6942',2.5)
+  }
+  // 向原砖内部重采样一小段，亚像素滚动时两幅地坪不能在同一像素同时半透明。
+  c.globalCompositeOperation='destination-in';
+  const lap=c.createLinearGradient(3,0,20,0);
+  lap.addColorStop(0,'#fff');lap.addColorStop(1,'#fff0');
+  c.fillStyle=lap;c.fillRect(-220,-166,255,812);
+  c.restore();
+  // 单块沿弧面取石，顶面受殿内暖光，南边露出台沿的低侧面。
+  const rng=mkRng(16317);
+  for(let j=1;j<angles.length;j++){
+    const a=angles[j-1],b=angles[j],p=xy(a,-6),q=xy(b,-6),r=xy(b,31),s=xy(a,31);
+    const A=[s[0],s[1]+8],B=[r[0],r[1]+8];
+    const l=Math.min(p[0],q[0],r[0],s[0]),t=Math.min(p[1],s[1]);
+    const w=Math.max(p[0],q[0])-l+1,h=Math.max(q[1],r[1])-t+1;
+    shape([s,r,B,A]);fill('#131321');line([A,B],'#07070f',2.4);
+    c.save();shape([p,q,r,s]);c.clip();
+    const [U,V]=[[355,751],[330,685],[677,802],[550,789],[244,681]][Math.floor(rng()*5)];
+    tex(U,V,33,19,l,t,w,h);
+    const tones=['#97794f60','#7569685c','#99846d60','#76696167'];
+    c.fillStyle=tones[j%4];c.fillRect(l,t,w,h);
+    const g=c.createLinearGradient(...xy((a+b)/2,31),...xy((a+b)/2,-6));
+    for(const [d,k] of [[0,'#090811aa'],[.12,'#17111f60'],[.28,'#eeb77212'],[.72,'#fdd9a415'],[.9,'#9273521c'],[1,'#120d127e']])g.addColorStop(d,k);
+    c.fillStyle=g;c.fillRect(l,t,w,h);
+    for(let k=0;k<64;k++){
+      c.fillStyle=k%2?'#ffcc9230':'#0e0b1831';
+      c.fillRect(l+w*rng(),t+h*rng(),.4+rng()*3.5,.4+rng()*.8)
+    }
+    c.restore();
+    line([p,q,r,s,p],'#0e0a13ed',2.8);
+    line([xy(a+.004,29),xy(b-.004,29)],a<0?'#ead4b362':'#d9bd8386',2);
+    line([xy(a+.002,25),xy(b-.002,25)],'#19101eab',2);
+    line([xy(a+.001,-3),xy(b-.002,-3)],'#dfb378b3',2);
+    line([xy(a+.002,3),xy(b-.002,3)],'#18162396',1.8);
+    line([xy(a+.003,5),xy(b-.003,5)],'#ffc98b4f',1);
+    line([xy(a+.005,-3),xy(a+.005,26)],'#f7d6a95e',1.5)
+  }
+  for(const angle of [-.74,-.18,.92]){
+    const [x,y]=xy(angle,12);
+    lamp(x+12,y,85,96,'#ffae4826');
+    c.save();c.translate(x,y);c.rotate(-.79*angle);
+    for(const j of [-1,1]){
+      const t=j*9;
+      c.fillStyle='#271918';c.beginPath();c.ellipse(t,0,3.1,2.9,0,0,Math.PI*2);c.fill();
+      c.fillStyle='#bb8956';c.beginPath();c.ellipse(t,-.6,2.1,1.9,0,0,Math.PI*2);c.fill();
+      c.fillStyle='#fcd78c';c.fillRect(t-1,-1.6,1.8,1.1)
+    }
+    c.restore()
+  }
+  lamp(-70,-97,169,75,'#080815ad');lamp(-178,100,88,192,'#ef973717');
+  lamp(8,132,116,190,'#ec8c322a');
+  c.restore()
+}
+// 西宴会厅门厅。酒庄原画的葡萄纹为门前嵌石，扇面向红石厅里展开。
+function crownWineSill(c,img,cellar){
+  if(!cellar)return;
+  const rng=mkRng(5608);
+  // 原画的大理石与酒庄碎石同层对缝。在酒庄圆章西侧开一个浅弧，南北两端回到原有厅角。
+  const xAt=y=>{
+    const t=Math.abs(y);
+    if(t<=80)return 56-Math.sqrt(104*104-t*t);
+    return -10.45+49*(1-Math.exp((80-t)/42))+8*Math.sin((t-80)*.008)
+  };
+  c.save();c.beginPath();c.moveTo(132,-960);
+  for(let y=-960;y<=960;y+=4)c.lineTo(xAt(y),y);
+  c.lineTo(132,960);c.closePath();c.clip();
+  c.translate(-170,-960);
+  ntSpireFloor(c,cellar,5,1548,1920);
+  c.restore();
+  // 窄铜镶口与两侧酒红石料齐平，延续原有门厅花线。
+  c.save();c.lineJoin='round';
+  for(let j=-12;j<12;j++){
+    const y0=j*80,d=j<0?-1:1;
+    const pts=[];
+    for(const y of [0,80]){
+      const m=y?0:13+rng()*8;
+      for(let i=0;i<=20;i++){
+        const t=y?y0+80-4*i:y0+4*i;
+        pts.push([xAt(t)-m,t])
+      }
+    }
+    c.beginPath();for(const p of pts)c.lineTo(...p);c.closePath();
+    c.fillStyle=j%3?'#573031':'#623838';c.fill();
+    c.strokeStyle='#220f1a';c.lineWidth=2.6;c.stroke();
+    for(const [dx,ink] of [[-3,'#ad7847'],[-12,'#784234']]){
+      c.beginPath();for(let i=0;i<=20;i++){
+        const t=y0+4*i;c.lineTo(xAt(t)+dx,t+d*.5)
+      }
+      c.strokeStyle=ink;c.lineWidth=1.7;c.stroke()
+    }
+  }
+  c.restore()
+}
+function crownHallPave(c,img,spec){
+  const [id,,r,b,[sx,sy,sw,sh],rock,metal,light]=spec;
+  const u=img.naturalWidth/640,v=img.naturalHeight/317,rng=mkRng(497+id);
+  const path=pts=>{c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.closePath()};
+  const fill=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const edge=(col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+  const line=(x,y,x1,y1,col,w=1.5)=>{c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);edge(col,w)};
+  const wash=(x,y,w,h,col)=>{
+    c.save();c.translate(x,y);c.scale(w,h);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');fill(-1,-1,2,2,g);c.restore()
+  };
+  const texture=(x,y,w,h)=>{
+    c.save();const a=rng()<.5,d=rng()<.5;
+    c.translate(x+(a?w:0),y+(d?h:0));c.scale(a?-1:1,d?-1:1);
+    const p=id===9?Math.floor(3*rng()):0;
+    c.drawImage(img,(sx+[0,93,124][p])*u,(sy+[0,0,2][p])*v,sw*u,sh*v,0,0,w,h);c.restore()
+  };
+  c.save();c.lineJoin='round';
+  // 地砖与安息堂按 96 世界单位一排咬合，教堂西门只延续原礼毯。
+  if(id===14){
+    const start=-162;
+    c.save();c.rotate(-Math.PI/2);
+    for(let t=start;t<112;t+=72){
+      c.drawImage(img,(98+rng()*91)*u,175*v,51*u,13*v,-98,t,196,73);
+      crownVelvet(c,t,rng)
+    }
+    for(const s of [-1,1]){
+      c.save();c.scale(s,1);fill(74,start,25,288,'#391c2b');
+      for(const [x,t] of [[73,3],[80,1],[94,3]])fill(x,start,t,288,'#b68a50');
+      for(let y=-160;y<120;y+=32){
+        path([[87,y],[93,y+16],[87,y+32],[81,y+16]]);edge('#c38947',1.4)
+      }
+      c.restore()
+    }
+    c.restore();
+    for(let y=-94;y<96;y+=4)line(start-5-rng()*12,y+2,start+1,y,metal+'ad',2);
+    line(start+5,-99,start+5,99,'#b18454',4);line(start+11,-99,start+11,99,'#d7b47b',1.5);
+    for(const s of [-1,1]){
+      wash(-14,s*212,172,235,'#407dc828');
+      wash(-6,s*199,58,152,'#9acfff25')
+    }
+    c.restore();return
+  }
+  if(id===9){
+    // 门槛是一整座星盘，东边木嵌丝接盘缘，西边接落在镜池上的晶石路。
+    const arc=(r,t)=>{c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle=t;c.fill()};
+    c.save();arc(191,'#100f269e');
+    for(let i=0;i<24;i++){
+      c.save();c.rotate(i*Math.PI/12);
+      c.beginPath();c.arc(0,0,188,0,Math.PI/12);c.arc(0,0,144,Math.PI/12,0,true);c.closePath();
+      edge('#171028',4);c.clip();texture(134,-3,57,58);
+      fill(137,-2,54,56,i%2?'#4a4576a8':'#36345d98');fill(140,2,49,2,'#dad4ff69');
+      c.restore()
+    }
+    arc(149,'#28203e');arc(145,'#9487aa');arc(141,'#272445');
+    c.clip();
+    for(let j=0;j<5;j++)for(let k=-1;k<4;k++){
+      const X=-144+81*k+(j%2)*42,Y=-148+61*j;
+      texture(X,Y,83,63);fill(X,Y,82,62,'#262962bb');
+      fill(X,Y,2,62,'#1a183668');fill(X,Y,81,2,'#1a183665')
+    }
+    wash(0,0,142,142,'#7ed6fc66');
+    for(const r of [93,98,129]){
+      c.beginPath();c.arc(0,0,r,0,TAU);edge('#181634b8',4);edge('#dcc6a0b2',1.6)
+    }
+    for(let k=0;k<8;k++){
+      c.save();c.rotate(k*Math.PI/4);
+      const tip=k%2?83:126;
+      path([[0,0],[34,-18],[tip,0],[34,18]]);c.fillStyle='#514677';c.fill();edge('#161535',4);edge('#cdc6ed',1.3);
+      path([[0,0],[34,-18],[tip,0]]);c.fillStyle='#c2d9ef64';c.fill();
+      c.restore()
+    }
+    arc(26,'#242144');arc(23,'#d5c6ad');arc(20,'#55567a');
+    wash(-5,-6,23,26,'#c2ecff9c');
+    c.save();c.globalAlpha=.21;texture(-146,-146,292,292);c.restore();
+    c.restore()
+  }
+  function pier(x,y){
+    c.save();c.translate(x,y);
+    wash(9,18,146,112,'#040513e8');wash(3,8,91,75,'#030618e8');
+    // 底座与墩身用同一块石料，受光边朝左上，前面留出壁灯暖光或水晶冷光。
+    function cap(Y,w,h,d,tone){
+      const a=w*.65;
+      const outline=z=>path([[-a,z-h],[a,z-h],[w,z-h*.37],[w,z+h*.4],[a,z+h],[-a,z+h],[-w,z+h*.4],[-w,z-h*.37]]);
+      outline(Y+d);c.fillStyle='#090b19';c.fill();edge('#090b16',3);
+      texture(-a,Y+h,2*a,d-2);fill(-a,Y+h,2*a,d-2,rock+'73');
+      fill(-a,Y+h,2*a,Math.min(9,d-2),'#0c0f2197');
+      for(const s of [-1,1]){
+        path([[s*a,Y+h],[s*w,Y+h*.4],[s*w,Y+h*.4+d-1],[s*a,Y+h+d-1]]);
+        c.fillStyle=s===1?'#171526':metal+'7e';c.fill()
+      }
+      c.save();outline(Y);edge('#141321',4);c.clip();
+      texture(-w,Y-h,2*w,2*h);fill(-w,Y-h,2*w,2*h,tone);c.restore();
+      outline(Y);edge('#dec69a87',1.6);
+      line(-a,Y-h,a,Y-h,'#fae6c584',2.7);line(-a,Y+h,a,Y+h,metal+'bd',2.5)
+    }
+    cap(-8,81,64,11,rock+'57');cap(-25,66,51,13,rock+'35');
+    cap(-78,47,37,52,rock+'60');
+    for(let i=-2;i<=2;i++){
+      line(11*i-2,-40,11*i-2,5,'#141320ca',4);line(11*i,-39,11*i,5,metal+'a0',2)
+    }
+    cap(-87,57,42,9,rock+'2f');
+    wash(0,-86,113,124,light+'45');
+    wash(0,-82,40,21,'#0d0e20f5');
+    c.beginPath();c.ellipse(0,-87,32,14,0,0,Math.PI*2);
+    c.fillStyle='#241d2ae8';c.fill();edge(metal,2.8);
+    // 各厅的短柱灯盏，水晶冠、烛簇和铜灯座均不伸入中间的行走带。
+    for(const m of (id===9?[0]:[-1,1,0])){
+      const x=m*20,h=m?26:45;
+      fill(x-5,-89-h,10,h,'#181728');fill(x-4,-89-h,4,h,metal);
+      fill(x-9,-89-h,18,5,'#110c18');fill(x-8,-89-h,16,2,metal);
+      const y=-89-h;
+      wash(x,y-11,46,73,light+'a4');
+      path([[x-6,y-7],[x+(id===9?0:3),y-(id===9?45:24)],[x+6,y-8],[x,y+1]]);
+      c.fillStyle=light;c.fill();line(x,y-4,x+1,y-15,'#fff5d6',4)
+    }
+    c.restore()
+  }
+  for(const s of [-1,1]){
+    const y=s<0?-b-46:b+172;
+    wash(0,y-12,198,320,'#090619a1');
+    for(const x of [-127,117]){
+      wash(x,y-46,71,206,light+'45');
+      for(let j=0;j<(id===9?8:54);j++)fill(x+(rng()+rng()-1)*52,y+rng()*217-166,1+rng()*16,1+rng()*3,j%2?light+'5b':'#fff1c549')
+    }
+    pier(0,y);wash(0,y-175,169,188,light+'21')
+  }
+  c.restore()
+}
+const CROWN_COURT_EDGES=[...CROWN_HALL_JOINS,[16,1510]];
+function crownPalaceJoins(c,g,x0,y0,x1,y1){
+  for(const spec of CROWN_COURT_EDGES){
+    const [id,x]=spec,y=id===14?960:-960;
+    if(y0>=y+960||y1<=y-960||x0>=x+204||x1<=x-204)continue;
+    const img=khVistaPic(g,CROWN_PLATE[id]);if(!img)continue;
+    const cellar=id===6?khVistaPic(g,'cellar'):null;
+    let hit=crownHallCache.get(id);
+    if(hit?.img!==img||hit.cellar!==cellar||hit.ctx.isContextLost?.()){
+      const layer=khTryLayer(408,1200);
+      if(!layer)continue;
+      layer.ctx.scale(1,.625);layer.ctx.translate(204,960);
+      if(id===16)crownRoyalLanding(layer.ctx,img,1585-x);
+      else if(id===6)crownWineSill(layer.ctx,img,cellar);
+      else crownHallPave(layer.ctx,img,spec);
+      hit={...layer,img,cellar};crownHallCache.set(id,hit);
+      if(crownHallCache.size>2){
+        const key=crownHallCache.keys().next().value;
+        khPilotFree(crownHallCache.get(key).cv);crownHallCache.delete(key)
+      }
+    }
+    c.drawImage(hit.cv,x-204,y-960,408,1920)
+  }
+}

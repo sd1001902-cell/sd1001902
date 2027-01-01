@@ -26,24 +26,36 @@ function khSpireTerrain(c,g,b,pr,reg,mini,dot){
   for(const r of M.regions){
     if(!visible(r.id)||X(r.x1)<b.x||X(r.x0)>b.x+b.w||Y(r.y1)<b.y||Y(r.y0)>b.y+b.h)continue;
     const d=M.decks.find(q=>q.reg===r.id),open=ntRegionOpen(g,r.id);
-    const lowered=d?.dome&&!alive('nt_king');
+    const roof=d?.dome&&g.crown;
+    const lowered=d?.dome&&(roof?crownBridgeOpen(g):!alive('nt_king'));
+    const sealed=roof&&(g.seal?.court?.zone===17||g.crownFallen);
+    const landing=roof&&(sealed?crownWalkable(g):CROWN_LANDING);
     c.save();
     c.beginPath();c.rect(X(r.x0),Y(r.y0),(r.x1-r.x0)*sx,(r.y1-r.y0)*sy);c.clip();
     c.beginPath();
     if(!d)c.rect(X(r.x0),Y(r.y0),(r.x1-r.x0)*sx,(r.y1-r.y0)*sy);
     else{
       c.rect(X(r.x0),Y(r.y0),(d.x0-r.x0)*sx,(r.y1-r.y0)*sy);
-      // ntSpan 的收口与斜坡跟随战斗碰撞。东端穹顶只保留桥口以东的椭圆。
-      const ends=d.dome&&!lowered?[d.x0,d.x0+90]:[d.x0,d.x0+d.ramp,...(d.dome?[]:[d.x1-d.ramp]),d.x1];
+      // 实景吊桥接在龙巢折线外侧，桥头已经超出旧椭圆的定义域。落稳后把两段连成一块。
+      const joined=roof&&lowered&&!sealed;
+      const ends=d.dome&&!lowered?[d.x0,d.x0+90]:joined?[d.x0,d.x0+d.ramp]:[d.x0,d.x0+d.ramp,...(d.dome?[]:[d.x1-d.ramp]),d.x1];
       c.moveTo(X(d.x0),Y(d.y-ntSpan(d,d.x0)));
       for(const x of ends)c.lineTo(X(x),Y(d.y-ntSpan(d,x)));
-      for(const x of ends.reverse())c.lineTo(X(x),Y(d.y+ntSpan(d,x)));
+      if(landing){
+        if(!joined){
+          for(let i=ends.length-1;i>=0;i--)c.lineTo(X(ends[i]),Y(d.y+ntSpan(d,ends[i])));
+          c.closePath();
+          c.moveTo(X(landing.x+landing.edges[0].x),Y(landing.y+landing.edges[0].y));
+        }
+        for(const e of landing.edges)c.lineTo(X(landing.x+e.x),Y(landing.y+e.y))
+      }
+      if(!landing||joined)for(const x of ends.reverse())c.lineTo(X(x),Y(d.y+ntSpan(d,x)));
       c.closePath();
-      if(d.dome){
+      if(d.dome&&!roof){
         const a=d.dome,k=Math.acos((d.x1-a.x)/a.w);
         c.moveTo(X(d.x1),Y(d.y-a.h*Math.sin(k)));
         c.ellipse(X(a.x),Y(d.y),a.w*sx,a.h*sy,0,-k,k);c.closePath()
-      }else c.rect(X(d.x1),Y(r.y0),(r.x1-d.x1)*sx,(r.y1-r.y0)*sy)
+      }else if(!d.dome)c.rect(X(d.x1),Y(r.y0),(r.x1-d.x1)*sx,(r.y1-r.y0)*sy)
     }
     c.fillStyle=open?fill[r.id]:'#222537';c.fill();stroke(open?'#a08569':'#4c4b5e',mini?.6:1.4);c.clip();
     for(const z of M.zones){
@@ -73,6 +85,15 @@ function khSpireTerrain(c,g,b,pr,reg,mini,dot){
     for(const a of M.islands)if(a.reg===r.id){
       c.beginPath();c.ellipse(X(a.x),Y(a.y),a.r*sx,a.r*sy,0,0,TAU);
       c.fillStyle='#0a1420';c.fill();stroke('#b3986b',mini?.7:1.3)
+    }
+    if(roof){
+      // 前柱随破坏消失。塌陷后只标出还挡路的翼根，跟随 crownColumnClip。
+      const breach=crownBreach(g),radius=breach?CROWN_JOINT_R:32;
+      const posts=!breach?g.night?.pillars||CROWN_COLUMNS:breach.breakAt&&!breach.fallAt?CROWN_JOINTS:[];
+      for(const p of posts)if(!(breach?breach.broken[p.i]:p.broken)){
+        c.beginPath();c.ellipse(X(p.x),Y(p.y),radius*sx,radius*sy,0,0,TAU);
+        c.fillStyle='#0a1420';c.fill();stroke('#b3986b',mini?.7:1.3)
+      }
     }
     for(const a of M.barriers)if(a.reg===r.id&&alive(a.boss))
       line(a.x,r.y0,a.x,r.y1,'#da826f',mini?1.5:2.8);

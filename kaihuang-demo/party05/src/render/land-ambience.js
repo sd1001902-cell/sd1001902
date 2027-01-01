@@ -415,10 +415,19 @@ const khLandAmbience=(()=>{
       if(g.ydRaid&&ydRooms.some(z=>cx>=z.x+z.box[0]-60&&cx<=z.x+z.box[2]+60&&cy>=z.y+z.box[1]-60&&cy<=z.y+z.box[3]+60))continue;
       const reg=g.ydRaid?ydRegion(cx,cy):g.map.zones[w.a-1].reg;
       const light=(g.ydRaid?youdu:tianqing)[(reg-1)*4+1][4];
-      const k=w.gate ? .27 : .5,span=(w.r-7)/w.l;
+      // 天倾桥灯固定在外挑的灯座上，门桥要让开门闩的中线。
+      const k=w.gate ? .27 : .5,span=(w.r+(g.map.cragWays&&!g.ydRaid?26:-7))/w.l;
       for(const side of [-1,1]){
         const [x,y]=W2S(w.x+w.dx*k+side*w.dy*span,w.y+w.dy*k-side*w.dx*span);
         c.save();c.translate(x,y);c.scale(VIEW.z,VIEW.z);c.globalAlpha=.86;
+        if(g.map.cragWays&&!g.ydRaid&&side*w.dx<0){
+          const bx=w.x+w.dx*k+side*w.dy*span,by=w.y+w.dy*k-side*w.dx*span;
+          // 近岸灯罩投影朝上时，让出经过的队员和猎宠。
+          for(const u of g.party){
+            if(u.alive&&Math.abs(u.x-bx)<44&&u.y<=by&&u.y>by-138||
+              u.pet&&Math.abs(u.pet.x-bx)<36&&u.pet.y<=by&&u.pet.y>by-113){c.globalAlpha=.26;break}
+          }
+        }
         plinth(c,14);c.fillStyle='#211c24';c.fillRect(-5,-37,10,26);
         c.fillStyle='#745638';c.fillRect(-4,-35,3,24);
         form(c,'#191820',-10,-30,-13,-50,0,-66,13,-50,10,-30);

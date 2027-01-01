@@ -181,7 +181,7 @@ function khCragLayers(m){
 }
 function khVistaBake(z,pal,source,sky,lit){
   const [l,t,r,b]=z.box,margin=27,front=155;
-  const {img,sx,sy,sw,sh,cut}=source;
+  const {img,sw,sh,cut}=source;
   const roof=Math.min(sky,Math.round((r-l)*cut/sw/KY));
   // 地面横、纵向各保留原图像素。画质档位只影响最终合成，不改变烘焙精度。
   const scale=sw/(r-l),scaleY=(sh-cut)/(b-t);
@@ -192,25 +192,7 @@ function khVistaBake(z,pal,source,sky,lit){
   c.scale(scale,scaleY);c.translate(margin-l,roof-t+1+top);
   c.lineJoin='round';
   khCragWall(c,z,pal,source);
-  c.save();
-  const a=z.cut||0;
-  c.beginPath();c.moveTo(l+a,t-roof);
-  c.lineTo(r-a,t-roof);c.lineTo(r,t+a);c.lineTo(r,b-a);
-  c.lineTo(r-a,b);c.lineTo(l+a,b);c.lineTo(l,b-a);c.lineTo(l,t+a);c.closePath();c.clip();
-  // 上下两座石台靠得很近时，从墙脚向上取景，不能把建筑压扁来填缝。
-  const band=Math.min(cut,Math.max(1,Math.ceil(roof*KY*scale*1.12)));
-  c.drawImage(img,sx,sy+cut-band,sw,band,l,t-roof,r-l,roof+1);
-  c.drawImage(img,sx,sy+cut,sw,sh-cut,l,t,r-l,b-t);
-  c.fillStyle=khVistaBand(c,0,t,0,b,'#070c1718','#0c10232d');c.fillRect(l,t,r-l,b-t);
-  // 外沿淡出到远景。避免截断屋顶处出现方形贴片。
-  c.globalCompositeOperation='destination-out';
-  c.fillStyle=khVistaBand(c,0,t-roof,0,t-roof*.52,'#000','#0000');
-  c.fillRect(l,t-roof,r-l,roof+2);
-  for(const sign of [-1,1]){
-    c.fillStyle=khVistaBand(c,sign*r,t,sign*r*.79,t,'#000','#0000');
-    c.fillRect(l,t-roof,r-l,roof);
-  }
-  c.restore();
+  khCragSkyline(c,z,source,roof,pal);
   khCragCoping(c,z,pal,source);
   khCragLandings(c,z,pal,source);
   if(lit)khFloorWash.plate(c,z);
@@ -365,13 +347,20 @@ function khVistaGround(c,g,hw,hh){
     const gap=Math.max(Math.abs(z.x-CAM.x)-hw-z.box[2]-40,z.y+z.box[1]-CAM.y-hh-sky-8,CAM.y-z.y-hh-z.box[3]-163);
     if(gap>0){
       // 靠近屏边先解码独图，等入镜才建画布。快速折返仍走原来的六张缓存。
-      if(gap<108){khVistaPic(g,'plate'+z.id);visible|=1<<z.id}
+      if(gap<244){khVistaPic(g,'plate'+z.id);visible|=1<<z.id}
       continue
     }
     const pal=KH_CRAG_PAL[z.reg-1];
     khVistaRoom(c,g,z,pal,khCragSource(g,z),sky,windowBox);
     khVistaAir(c,g,z,pal);
     count++;visible|=1<<z.id
+  }
+  // 桥面取材可能来自相隔数区的石台。提前按画面边界解码，不为它创建整块台面缓存。
+  for(const w of m.cragWays){
+    if(Math.abs((w.x+w.X)*.5-CAM.x)>hw+Math.abs(w.dx)*.5+w.r+220||
+       Math.abs((w.y+w.Y)*.5-CAM.y)>hh+Math.abs(w.dy)*.5+w.r+220)continue;
+    const id=w.a<=3||w.a===11?3:w.a<=8?7:w.a<=12?11:15;
+    if(!S.cragDecks?.get(w)?.ready){visible|=1<<id;khVistaPic(g,'plate'+id)}
   }
   // 移动到下一屏再回收，避免宽屏同时看见多块时逐帧相互淘汰。
   const cache=S.vista,book=khVistaBooks.get(g);

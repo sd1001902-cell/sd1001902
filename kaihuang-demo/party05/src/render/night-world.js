@@ -67,6 +67,12 @@ function ntDistrictCast(g,list,vis){
   ntYardCast(g,list,vis);
   // 实景街巷沿用同一组碰撞与绘制坐标。追骑、塌陷和落地阶段由上面的专用场景接管。
   khVistaDetails(g,list,vis);
+  // 水池的立柱按脚点再合到北侧队员的小腿之前。底座、角色头顶和预警仍在各自图层。
+  if(g.crown)for(const p of g.map.islands){
+    if(p.prop!=null||p.reg===3||!vis(p.x,p.y,390))continue;
+    const behind=u=>u&&u.y<p.y-p.r*.8&&u.y>p.y-2*p.r&&Math.abs(u.x-p.x)<102;
+    if(g.party.some(u=>u.alive&&(behind(u)||behind(u.pet))))list.push([p.y,37,{crest:p}])
+  }
   const f=ntLifeFlags(g),t=g.t;
   function add(id,x,y,dir=1,move=0){
     if(vis(x,y,155))list.push([y,37,{id,x,y,dir,move}]);
@@ -86,8 +92,8 @@ function ntDistrictCast(g,list,vis){
   }
   if(f.wolf){
     add('keeper',-660,1050,-1);
-    if(f.rescued){add('stall',-1250,510);add('clerk',-1260,475)}
-    if(f.tax){add('stall',-1440,1320);add('keeper',-1440,1282)}
+    if(f.rescued){if(!g.crown)add('stall',-1250,510);add('clerk',-1260,452)}
+    if(f.tax){add('stall',-1440,1320);add('keeper',-1440,1262)}
     else if(!f.taxActive)add('sign',-1440,1320);
     if(!f.count){
       const a=(t%22)/22,k=1-Math.abs(2*a-1),x=-1500+1280*k,y=1250+40*Math.sin(PI*k),d=a<.5?1:-1;
@@ -111,10 +117,148 @@ function ntDistrictCast(g,list,vis){
   }
   if(f.witch&&f.siren&&!f.vaultActive)add(f.vault?'chest':'vault',1450,-1610);
 }
+// 在脚点投影里算遮挡。落在景物前的角色已靠排序露出，交界处留出半步给脚圈。
+function ntStreetAlpha(g,o,half,height){
+  let alpha=1;
+  function cover(p,r){
+    const dy=(o.y-p.y)*KY;
+    if(dy < -15||dy>height+8)return;
+    const reach=Math.min(half+r-Math.abs(p.x-o.x),height+8-dy,dy+15);
+    if(reach>0)alpha=Math.min(alpha,1-.81*Math.min(1,reach/15));
+  }
+  for(const p of g.party)if(p.alive){
+    cover(p,Math.max(20,p.r||0));
+    if(p.pet)cover(p.pet,19);
+  }
+  if(alpha>.3&&(g.zones?.length||g.night?.marks?.length)){
+    const h=height/(2*KY),y=o.y-h,r=Math.hypot(half,h);
+    for(const z of g.zones||[])if(z.team===0&&inZone(z,o.x,y,r))return .3;
+    if(g.night?.marks?.some(m=>m.active&&len2(m.x-o.x,m.y-y)<=m.r+r))return .3;
+  }
+  return alpha
+}
+// 王庭 4×3 图集每格 362 像素。按底座、车轮、帐篷下沿取接地点，烛台取毯面中心。
+// 第二列是可见宽度占比，后面给出灯、火盆与玻璃的发光中心。
+const NT_STREET_ART=[
+  [328,.86,82,248,'#ffae41'],null,[333,.89],[315,.88,114,173,'#ffad4e'],
+  [309,.91],[258,.87,181,70,'#ffae44'],[336,.90],[316,.59,181,144,'#bf77ed'],
+  [321,.96],[327,.93,154,263,'#85eaff'],[348,.73,181,175,'#70c2fa'],[344,.78]
+];
+const ntStreetTiles=new WeakMap();
+function ntStreetTile(img,i){
+  let tiles=ntStreetTiles.get(img);
+  if(!tiles)ntStreetTiles.set(img,tiles=[]);
+  if(tiles[i])return tiles[i];
+  const u=img.naturalWidth/4,v=img.naturalHeight/3,cv=mkCv(u,v),ctx=cv.getContext('2d');
+  // 每个可见图块只处理一次。压掉透明区残色，保留枝叶和烛光的软边，缩小时不串入相邻格。
+  const layer=()=>ctx.drawImage(img,i%4*u,Math.floor(i/4)*v,u,v,0,0,u,v);
+  layer();layer();ctx.globalCompositeOperation='destination-in';layer();
+  return tiles[i]=cv
+}
+function ntStreetProp(c,g,o,Z){
+  const i=o.prop,[foot,body,lx,ly,col]=NT_STREET_ART[i],R=o.r;
+  // 追骑结束后，桥头的墓碑恢复实心碰撞。碑身收进原半径，前后都给脚圈留空。
+  const pier=i===9&&o.reg===3&&o.x>3800&&o.x<4160&&Math.abs(rqRoadY(o.x)-o.y)<165;
+  const w=o.width||(pier?2.02:[0,5,7,10,11].includes(i)?3.2:2.75)*R,h=w*foot/362;
+  const img=khVistaPic(g,'props'),[x,y]=W2S(o.x,o.y);
+  c.save();c.translate(x,y);c.scale(Z*(o.flip?-1:1),Z);
+  const alpha=ntStreetAlpha(g,o,pier?R+8:w*body*.5,h);
+  c.globalAlpha*=Math.min(g.seal?.closed?.58:1,alpha);
+  if(i===2){
+    // 树根下是碎岩和土坡，投影贴住根部，不能像独立的圆台。
+    c.save();c.scale(R*1.19,R*.39);
+    const root=c.createRadialGradient(0,0,.18,0,0,1);root.addColorStop(0,'#0e0e1cdf');root.addColorStop(1,'#040b1700');
+    c.fillStyle=root;c.fillRect(-1,-1,2,2);c.restore();c.translate(0,R*.074)
+  }else{
+    c.fillStyle='#07091b67';c.beginPath();c.ellipse(0,1,R*1.05,R*.40,0,0,TAU);c.fill()
+  }
+  if(pier&&img){
+    // 取原碑同一块青石的碎面和根边苔草。底座压低到嵌石内，留出两侧绕行线。
+    const tex=ntStreetTile(img,i),u=tex.width/362,v=tex.height/362;
+    c.save();c.scale(R/48,R*KY/48);
+    for(const y of [3,-2,-7]){
+      c.beginPath();c.moveTo(-47,y-6);c.lineTo(-38,y-24);c.lineTo(-11,y-39);
+      c.lineTo(32,y-30);c.lineTo(46,y-13);c.lineTo(43,y+17);
+      c.lineTo(13,y+36);c.lineTo(-23,y+31);c.lineTo(-41,y+19);c.closePath();
+      c.fillStyle=y===3?'#101023':y===-2?'#6c625b':'#353644';c.fill()
+    }
+    c.clip();c.globalAlpha*=.47;
+    c.drawImage(tex,165*u,222*v,38*u,37*v,-48,-48,96,88);
+    c.restore();c.translate(0,-4)
+  }
+  if(img){
+    if(i!==2){c.fillStyle='#0705128c';c.beginPath();c.ellipse(0,0,R*.9,R*.17,0,0,TAU);c.fill()}
+    c.drawImage(ntStreetTile(img,i),-w*.5,-h,w,w);
+    if(pier){
+      const tex=ntStreetTile(img,i),u=tex.width/362,v=tex.height/362;
+      c.save();c.translate(-4,2);
+      c.save();c.beginPath();c.ellipse(19,8,24,10,-.21,0,TAU);c.clip();
+      c.drawImage(tex,190*u,272*v,167*u,72*v,-2,-7,47,28);c.restore();
+      c.scale(-1,1);c.beginPath();c.ellipse(17,8,23,9,-.18,0,TAU);c.clip();
+      c.drawImage(tex,199*u,277*v,154*u,66*v,-5,-4,45,25);
+      c.restore()
+    }
+    if(col&&!FX.low){
+      const cx=(lx/362-.5)*w,cy=(ly-foot)*w/362,r=w*(.35+.04*Math.sin(g.t*3+o.x));
+      const a=c.createRadialGradient(cx,cy,0,cx,cy,r);
+      a.addColorStop(0,col+'4c');a.addColorStop(1,col+'00');
+      c.fillStyle=a;c.fillRect(cx-r,cy-r,2*r,2*r)
+    }
+  }else{
+    c.strokeStyle='#be9769';c.lineWidth=3;c.stroke();
+  }
+  c.restore()
+}
+// 主角在团队镜头会被额外描一次轮廓。按同一脚点补回泉柱与靴子相交的局部，
+// 留出身体、战斗提示和随后绘制的本人标环。普通队员和猎宠仍由深度队列负责。
+function ntPondFore(c,g){
+  if((g.district!==4&&g.district!==7)||g.crownTransfer||!g.player.alive)return;
+  const u=g.player,p=g.map.islands.find(p=>p.prop==null&&p.reg===(g.district===4?1:2));
+  if(!p)return;
+  const coverage=Math.min(95-Math.abs(u.x-p.x),p.y-u.y-.8*p.r,2*p.r-(p.y-u.y));
+  if(coverage<=0)return;
+  const [x,y]=W2S(u.x,u.y),z=VIEW.z;
+  c.save();c.globalAlpha*=rqSoft(coverage/24);
+  c.beginPath();c.ellipse(x,y+4*z,38*z,29*z,0,0,TAU);c.clip();
+  ntDrawCitizen(c,g,{crest:p},z,g.t);c.restore()
+}
+let ntCitizenLayer;
 function ntDrawCitizen(c,g,o,Z,t){
+  if(o.crest){
+    const p=o.crest,r=p.r,[x,y]=W2S(p.x,p.y);
+    c.save();c.translate(x,y);c.scale(Z,Z*KY);c.globalAlpha*=.78;
+    if(p.reg===1){
+      const img=khVistaPic(g,'market01');
+      if(img){
+        c.scale(r/70,r/39);c.translate(-321,-171);
+        c.beginPath();for(const [a,b] of CROWN_JET)c.lineTo(a,b);
+        c.closePath();c.clip();c.drawImage(img,0,0,640,317)
+      }
+    }else{
+      c.beginPath();c.rect(-r*.395,-r*1.64,r*.79,r*.64);c.clip();
+      c.translate(-p.x,-p.y);ntSpireIsland(c,g,p)
+    }
+    c.restore();return
+  }
   if(o.yard!=null)return ntYardSprite(c,g,o,Z);
-  if(o.prop!=null)return khVistaDetail(c,g,o,Z);
+  if(o.prop!=null)return g.crown&&NT_STREET_ART[o.prop]?ntStreetProp(c,g,o,Z):khVistaDetail(c,g,o,Z);
   const [x,y]=W2S(o.x,o.y),id=o.id;
+  const cart=id==='wine'||id==='empty'||id==='coffin',folk=NT_FOLK[id]||id==='illusion';
+  const half=cart?69:id==='knight'?54:folk?22:id==='stall'?62:42;
+  const alpha=ntStreetAlpha(g,o,half,id==='knight'?99:cart||folk?72:id==='stall'?96:59);
+  if(alpha===1)return ntCitizenBody(c,g,o,Z,t,x,y);
+  // 马车与人物由许多重叠笔画组成。只在发生遮挡时合成一次，避免单笔透明叠回实色。
+  const s=Math.min(PXS,2),W=Math.ceil(192*Z*s),H=Math.ceil(160*Z*s);
+  if(!ntCitizenLayer||ntCitizenLayer.width<W||ntCitizenLayer.height<H)
+    ntCitizenLayer=mkCv(Math.ceil(W/64)*64,Math.ceil(H/64)*64);
+  const a=ntCitizenLayer.getContext('2d');
+  a.clearRect(0,0,W,H);a.save();a.scale(s,s);
+  ntCitizenBody(a,g,o,Z,t,W/(2*s),H/s-22*Z);a.restore();
+  c.save();c.globalAlpha*=alpha;
+  c.drawImage(ntCitizenLayer,0,0,W,H,x-W/(2*s),y-H/s+22*Z,W/s,H/s);c.restore()
+}
+function ntCitizenBody(c,g,o,Z,t,x,y){
+  const id=o.id;
   c.save();
   if(id==='wine'||id==='empty'||id==='coffin'){
     c.translate(x,y);c.scale(Z*.59*o.dir,Z*.59);
@@ -126,13 +270,17 @@ function ntDrawCitizen(c,g,o,Z,t){
     if(id==='knight')khDrawRider(c,x,y,L,pose,'horse');
     else{
       if(id==='illusion')c.globalAlpha=.35+Math.sin(t*2)*.12;
+      c.fillStyle='#07091b78';c.beginPath();c.ellipse(x,y+Z,17*Z,5*Z,0,0,TAU);c.fill();
       FIG.draw(c,x,y,L,pose);
     }
   }else{
     c.translate(x,y);c.scale(Z,Z);
     const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
     c.fillStyle='#08081578';c.beginPath();c.ellipse(0,0,47,12,0,0,TAU);c.fill();
-    if(id==='stone'){
+    const stallArt=g.crown&&id==='stall'&&khVistaPic(g,'props');
+    if(stallArt){
+      c.drawImage(ntStreetTile(stallArt,3),-59,-99,118,118)
+    }else if(id==='stone'){
       box(-29,-65,58,65,'#222035');box(-24,-61,48,56,'#57556a');box(-31,-64,62,7,'#837882');
       box(-35,-6,70,9,'#393749');box(-3,-47,6,29,'#c2aa78');box(-11,-41,22,5,'#c2aa78');
     }else if(id==='sign'){
@@ -308,4 +456,3 @@ function ntWagon(c, x, y, t, full, moving, coffin) {
   wheel(-48,-21); wheel(43,-21);
   c.restore();
 }
-
