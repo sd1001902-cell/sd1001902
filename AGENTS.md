@@ -2,6 +2,8 @@
 
 本规则仅用于 `sd1001902-cell/sd1001902` 仓库里的《开荒》。不要改动同仓库的其他游戏、网站或业务项目。
 
+**开工先读[产品定位](docs/kaihuang/PROJECT.md#产品定位)。** 目标玩家是有家庭、要上班、怀念打本的魔兽老玩家。最终要让他们约上当年的朋友一起开荒。做取舍时保留战术配合，减少等人和重复准备，考虑中途离开后怎样继续。真人组队尚在研究，现有模拟补位与真人联机分开验收。
+
 ## Claude 与 Codex 协作
 
 两个开发工具共用[协作手册](docs/kaihuang/team/README.md)和[整合记录](docs/kaihuang/team/INTEGRATION.md)。Claude 从 [CLAUDE.md](CLAUDE.md) 进入。GitHub 上的登记是提交时快照，开工前先查看远端最新状态。

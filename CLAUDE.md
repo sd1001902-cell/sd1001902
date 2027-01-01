@@ -2,6 +2,8 @@
 
 仅适用于本仓库的《开荒》。不改同仓库的其他游戏、网站或业务。Claude 和 Codex 使用同一份规范，避免各存一份数值表。用户明确下达的本次要求优先。2026-12-29 整合版已发布，授权已用完。后续发布需另有用户授权。
 
+**开工先读[产品定位](docs/kaihuang/PROJECT.md#产品定位)。** 目标玩家是有家庭、要上班、怀念打本的魔兽老玩家。最终要让他们约上当年的朋友一起开荒。做取舍时保留战术配合，减少等人和重复准备，考虑中途离开后怎样继续。真人组队尚在研究，现有模拟补位与真人联机分开验收。
+
 ## 开始前
 
 1. 先读 [AGENTS.md](AGENTS.md) 和 [协作手册](docs/kaihuang/team/README.md)。查看[整合与回归记录](docs/kaihuang/team/INTEGRATION.md)、[分组看板](docs/kaihuang/team/BOARD.md)、[登记快照](docs/kaihuang/team/tasks.json)。
