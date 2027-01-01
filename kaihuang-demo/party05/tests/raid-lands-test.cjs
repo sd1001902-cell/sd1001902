@@ -99,6 +99,9 @@ function test(){
       if(k%2){
         put(p,...ydNodes[ydStarts[r]]);raidMapTick(run,TICK);
         assert.equal(run.ydCP,ydStarts[r]);assert.equal(run.region.id,r+1);
+        assert.equal(run.crownTransfer?.kind,'prison');
+        for(let i=0;i<114;i++)tickG(run);
+        assert(!run.crownTransfer);
       }
       ydStartPath(run,cp);assert(run.ydPath?.length);run.input.ntPullId=b.id;
       run.state='wipe';retryStage(run);
@@ -237,7 +240,9 @@ function test(){
       if(k===7){assert.equal(g.result,'win');continue}
       if(k%2){
         const a=khLandAction(g);assert(a&&a.run());assert(!a.run());
-        assert.equal(g.region.id,r.id+1);
+        assert.equal(g.region.id,r.id);assert.equal(g.crownTransfer?.kind,'cloud');
+        for(let i=0;i<204;i++)tickG(g);
+        assert(!g.crownTransfer);assert.equal(g.region.id,r.id+1);
       }else{
         assert(!khLandAction(g));assert.equal(g.door.x,b.x);assert.equal(g.door.y,b.y);
         const replay=make([...done,b.mob]);

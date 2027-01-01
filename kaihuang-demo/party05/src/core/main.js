@@ -217,6 +217,7 @@ function onDown(e) {
     const d=Math.hypot(p.x-b.x,p.y-b.y);
     return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khMobAtKeyEdge(G,p,b)));
   };
+  if(G.crownTransfer?.kind&&!hit(HUD.menu,10))return;
   if(khQuickUse.down(e,p))return;
   if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;
   if(G.raid&&!HUD.mapBig&&khTacticDown(G,p,e))return;
@@ -719,7 +720,7 @@ function khFrame(now) {
     khEco.get('loot')?.drawSwitch?.(ui,G);
     if(!(khHasAtlas(G)&&HUD.mapBig)){
       if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
-      if(G.ydRaid)ydInfo(ui,G);
+      if(G.ydRaid&&!G.crownTransfer)ydInfo(ui,G);
       if(SCREEN==='play'&&G.raid)khDrawOrders(ui,G);
       if(!khTownField(G))drawChatHud(ui, G);      /* 左边一条很淡的最新消息（66_social.js） */
     }
@@ -816,6 +817,7 @@ function boot() {
   if(k==='m'&&live()&&G.kind==='field'){e.preventDefault();Journey.localMap();return}
   if(SCREEN==='world'){if(k==='escape'||k==='m')WorldAtlas.close();return}
   if(khTownField(G)&&live()&&(k in SKEY||k==='8'||k==='tab'))return;
+  if(live()&&G.crownTransfer?.kind&&k!=='escape'&&k!=='b')return;
   if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(!SAVE.chars[SEL])openCreate();else if(!khHasSex(SAVE.chars[SEL]))khChooseSex(SEL);else{pickChar(SEL);khReturnFromRest()} };

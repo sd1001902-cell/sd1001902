@@ -144,7 +144,12 @@ function khLandTell(g,text,ok){
   ev(g,{k:'khDuty',task:'land',text,u:g.player.id,ok:!!ok,bad:!ok});
 }
 // 上层只读取提示。按下时核实原地标、主角位置、巡逻状态与周进度，防止走开后误触。
+function khLandArrive(g,s){
+  khLandMove(g,s,false);
+  g.proj.length=g.zones.length=g.fz.length=g.traps.length=0;
+}
 function khLandOffer(g){
+  if(g?.crownTransfer)return null;
   if(!g?.khLand||g.state!=='play'||g.seal||g.player.swal>0||!g.player.alive||raidFighting(g))return null;
   if(g.player.cast||g.player.dash||g.player.kb||g.player.stun>0||g.input.pull)return null;
   const z=khLandAt(g.map,g.player.x,g.player.y);
@@ -168,8 +173,8 @@ function khLandAction(g){
       khLandWithdraw(g);
       khLandTell(g,already?s.label+' · 沿途守军已清':s.done,true);
     }else{
-      khLandMove(g,s,false);
-      g.proj.length=g.zones.length=g.fz.length=g.traps.length=0;
+      if(g.dgId==='tianqing')return raidTripStart(g,'cloud',s);
+      khLandArrive(g,s);
     }
     return true;
   }};

@@ -36,7 +36,7 @@ function ntAtlasLock(g,z){
   return '';
 }
 function ntAtlasBusy(g){
-  return !khHasAtlas(g)||g.state!=='play'||!g.player.alive||g.player.swal>0||g.seal||raidFighting(g);
+  return !khHasAtlas(g)||!!g.crownTransfer||g.state!=='play'||!g.player.alive||g.player.swal>0||g.seal||raidFighting(g);
 }
 function ntAtlasClose(){
   HUD.mapBig=false;HUD.ntAtlas=null;

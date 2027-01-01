@@ -332,6 +332,7 @@ function ydRaidTick(g,dt){
   if(g.stage.n!==area)g.stage.n=area;
   const reg=ydRegion(p.x,p.y);
   if(reg>g.ydVisited&&ydUnlocked(g,reg)){
+   if(reg===g.ydVisited+1&&g.gates[reg-1])raidTripStart(g,'prison',g.map.regions[reg-1]);
    g.ydVisited=reg;g.ydCP=ydStarts[reg-1];g.ydCPxy=ydNodes[g.ydCP].slice(0,2);
    g.door={x:g.ydCPxy[0],y:g.ydCPxy[1]}
   }

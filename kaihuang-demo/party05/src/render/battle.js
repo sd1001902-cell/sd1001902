@@ -1145,7 +1145,9 @@ function render(G, al) {
     rqFront(c,G);rqFallFront(c,G,G.rideQuest)
   }
   if(G.crown){crownOuterFront(c,G);crownPalaceFront(c,G)}
-  if(G.crownTransfer)crownTransitDraw(c,G,al);
+  if(G.crownTransfer?.kind==='prison')prisonTripDraw(c,G,al);
+  else if(G.crownTransfer?.kind==='cloud')cloudTripDraw(c,G,al);
+  else if(G.crownTransfer)crownTransitDraw(c,G,al);
   if (VIG) {
     // 野外保留原始暗角小图，避免每次调档重建整屏贴图，给界面留出一层的预算。
     if(pilot&&!(G.kind==='field'&&!khTownField(G)&&khSamplePerf.mode))khPilotShade(c);

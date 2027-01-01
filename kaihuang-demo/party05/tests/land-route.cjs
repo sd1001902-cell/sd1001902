@@ -193,7 +193,7 @@ function run(){
   function dump(){
     console.log('REPORT '+JSON.stringify({dg,key,profile,upgrades,grade,heroic,seed,pace,team,clearAt:rnd(clearAt||g.t),won:drops.length===8,wipes,
       timing:Object.fromEntries(Object.entries(timing).map(([k,v])=>[k,rnd(v)])),districtTime,attempts,bosses,waves,
-      deaths,wiped,drops,visited:[...visited],pulls:[...pulls],groups:[...seenGroups],stages:[...stages],vessels,
+      deaths,wiped,drops,visited:[...visited],pulls:[...pulls],groups:[...seenGroups],stages:[...stages],vessels,transits,
       separation:separation(),stats,warnings,posts:{elite:[...g.landProgress.elite],clear:[...g.landProgress.clear],dead:g.landProgress.dead.size},interrupts:g.st.intr,elapsedMS:wallNow()-clockStart}));
   }
   const jobs=new WeakSet(),visited=new Set(),pulls=new Set(),drops=[],phases=new Set(),stages=new Set(),groups=new Set();
@@ -246,7 +246,15 @@ function run(){
     return [reason,rnd(g.t),g.state,order[drops.length],num(p.x),num(p.y),district(),g.region.id,g.seal?.closed,p.alive,tgt&&[tgt.landKey,num(tgt.x),num(tgt.y)],g.units.filter(v=>v.combat&&v.alive&&v.team===1).map(v=>[v.mob,num(v.x),num(v.y),num(v.hp/v.hpMax*100)])]
   }
   function step(){
-    const clock=g.t,lane=startFrame(),zone=district();tickG(g);
+    const clock=g.t,lane=startFrame(),zone=district(),trip=g.crownTransfer;tickG(g);
+    if(trip?.kind){
+      assert.equal(g.t,clock);
+      if(!g.crownTransfer){
+        assert.equal(g.region,trip.dest);assert.equal(trip.frame,trip.kind==='cloud'?204:114);
+        transits.push([trip.kind,trip.from.id,trip.dest.id,trip.frame]);
+        if(trip.kind==='cloud')vessels.push(g.region.id);
+      }
+    }
     const dt=g.t-clock;countFrame(clock,dt);
     timing[lane]=(timing[lane]||0)+dt;
     districtTime[zone]=(districtTime[zone]||0)+dt;
@@ -272,9 +280,10 @@ function run(){
     if(trace&&g.tick%1800===0)console.log('巡检',JSON.stringify(report('')));
     for(const u of g.party)assert(Number.isFinite(u.x+u.y+u.hp));
   }
-  const vessels=[];
+  const vessels=[],transits=[];
   let waiting=0;
   function instruction(b){
+    if(g.crownTransfer)return;
     const i=g.input;
     i.mx=i.my=p.mx=p.my=0;
     if(raidFighting(g)){
@@ -295,7 +304,7 @@ function run(){
     const foe=khForceNext(g,b),a=b.arena;
     if(!g.ydRaid&&g.region.id<a.reg&&g.gates[g.region.id]){
       const action=khLandAction(g);
-      if(action&&action.label.includes('云渡')&&action.run()){vessels.push(g.region.id);return}
+      if(action&&action.label.includes('云渡')&&action.run())return;
     }
     const target=foe||a,reach=foe?130:155;
     if(dist(p,target)<reach+34){

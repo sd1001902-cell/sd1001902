@@ -12,6 +12,14 @@ function crownTransitStart(g,dest){
   g.crownTransfer={dest,dir:dest.id===2?-1:1,lift,frame:0,t:0,duration:lift?6.8:9.8,arrived:false};
   return true;
 }
+// 幽都狱已靠步行通过闸口，演出期间保留站位和余下路点。天倾墟在靠岸时才迁队。
+function raidTripStart(g,kind,dest){
+  if(g.crownTransfer||g.state!=='play'||!g.player.alive||g.seal||raidFighting(g))return false;
+  const from=g.map.regions[dest.id-2];
+  crownTransitClear(g);
+  g.crownTransfer={kind,from,dest,frame:0,t:0,duration:kind==='prison'?3.8:6.8,arrived:false};
+  return true;
+}
 function crownTransitTick(g){
   const tr=g.crownTransfer;
   if(!tr)return false;
@@ -21,9 +29,13 @@ function crownTransitTick(g){
   // 岸上拱门遮住镜头时只移动一次；复用原入口，目标翼已打过第一位首领时从中点上岸。
   if(!tr.arrived&&tr.t>=tr.duration-.52){
     tr.arrived=true;
-    ntArrive(g,tr.dest);
+    if(tr.kind==='prison')return true;
+    const cloud=tr.kind==='cloud';
+    if(cloud)khLandArrive(g,tr.dest);
+    else ntArrive(g,tr.dest);
     if(typeof CAM!=='undefined'&&typeof G!=='undefined'&&g===G){
-      CAM.x=g.player.x;CAM.y=g.player.y-80;
+      CAM.x=g.player.x;CAM.y=g.player.y-(cloud?60:80);
+      if(cloud)sfx('open');
       fxReset();
     }
   }

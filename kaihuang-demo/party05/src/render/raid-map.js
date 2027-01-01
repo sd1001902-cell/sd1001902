@@ -103,10 +103,17 @@ function drawSeal(c, G) {
 }
 /* @include render/raid-atlas.js */
 /* @include render/raid-mini.js */
+/* @include render/prison-trip.js */
+/* @include render/cloud-trip.js */
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
   if(big&&khDistrict.active(G))return khDistrict.draw(c,G);
-  if(G.crownTransfer&&!big)return crownTransitMap(c,G,m);
+  if(G.crownTransfer&&!big){
+    const {kind}=G.crownTransfer;
+    if(kind==='prison')return prisonTripMap(c,G,m);
+    if(kind==='cloud')return cloudTripMap(c,G,m);
+    return crownTransitMap(c,G,m);
+  }
   if(!big&&(G.ydRaid||khAtlasSheet(G))&&(!G.rideDemo||G.crown))return khRaidFieldMap(c,G,m);
   if(G.rideDemo&&!big&&rqHere(G))return rqMap(c,G,m);
   if(G.ydRaid)return ydAtlasDraw(c,G,m,big,t);
