@@ -19,14 +19,18 @@ function add(test,args=['index.html'],xp='0'){
 }
 for(const t of fs.readdirSync(path.join(game,'tests')).filter(f=>f.endsWith('-test.cjs')).sort()){
   if(t==='youdu-role-test.cjs')add(t,[])
-  else if(t==='youdu-led-test.cjs'||t==='youdu-learning-test.cjs')add(t,['index.html','--heroic'])
   else if(t==='crown-breach-test.cjs'){add(t);add(t,['index.html','--heroic','--real-kit'])}
   else if(t==='youdu-release-test.cjs')continue
   else add(t)
 }
-for(const f of ['world-journey','ridge-quests','hollow-boundaries','south-surface-quality','zhuolu-journey','zhuolu-ride','zhuolu-seams','zhuolu-terrain'])add(f+'.cjs')
-add('ridge-quests.cjs',['index.html','--alt'])
-add('youdu-learning-test.cjs',['index.html','--heroic'],'5')
+// 2026-12-31 旧主线支线换成据点任务，ridge-quests、zhuolu-journey 随之删除，由 posts-* 接替。
+for(const f of ['world-journey','hollow-boundaries','south-surface-quality','zhuolu-ride','zhuolu-seams','zhuolu-terrain',
+  'posts-budget','posts-ridge-ui','posts-ridge-trips','posts-beast'])add(f+'.cjs')
+add('posts-south.cjs',['index.html','map'])
+// 幽都狱两份整场模拟很慢，已改名为不带 -test，只在这份完整清单里跑。
+add('youdu-led.cjs',['index.html','--heroic'])
+add('youdu-learning.cjs',['index.html','--heroic'])
+add('youdu-learning.cjs',['index.html','--heroic'],'5')
 add('crown-breach-test.cjs',['index.html','--real-kit'])
 for(const mode of ['resume','normal','heroic','wipe','heroic-wipe','route','heroic-route'])add('youdu-release-test.cjs',['index.html',mode])
 // 权重取两轮 265 项实测的约数，仅供排程。长场次先分给负荷最低的机器，
@@ -39,9 +43,9 @@ function weight({args,XP}){
   return ({
     'land-bosses':527,build:372,'court-separation':314,'youdu-led':314,'zhuolu-ride':104,
     landscape:97,'gear-parity':91,'core-states':87,'keystone-affix':86,cloud:84,
-    'boss-ui':61,'keystone-star':61,'crown-runs':56,'auto-proc':50,'spire-paths':49,
+    'boss-ui':61,'crown-runs':56,'auto-proc':50,'spire-paths':49,
     'keystone-flow':47,'live-atlas':47,leveling:45,'dragon-tank-swap':35,'keystone-save':35,
-    'south-surface-quality':35,'night-districts':34,'five-map':32,'visual-score':31
+    'south-surface-quality':35,'night-districts':34,'visual-score':31
   })[test]||5
 }
 function suite(shard=0){

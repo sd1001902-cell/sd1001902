@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2027-01-01 · Claude 交接单，修好公共回归清单
+
+新增 `docs/kaihuang/team/CLAUDE-0101.md`，汇总 2026-12-30 晚到 2027-01-01 的 21 次上线。`regression.cjs` 去掉已删的 `ridge-quests`、`zhuolu-journey`，认得改名后的 `youdu-led`、`youdu-learning`，加上五份据点脚本。`zhuolu-terrain` 去掉对旧剧情的断言。README 去掉指向已删文件的几行。游戏文件没有改动。
+
 ## 2027-01-01 · 镜中女巫不再反着走，镜片掉在身边直接踩
 
 `src/boss/nt_witch.js`：`shards` 直接放在本侧，判定 30 码；`image` 只给倒影画面用；去掉 `both`、`n.reverse` 和包在 `applyInput` 外面的反转，改用 `n.outside` 记增伤。`gap` 算点到线段的距离，黑洞从六个候选位里挑不挡路的。`ntPlan` 新增 `ask`，旧招名「倒影」在公会问答里照样认得。

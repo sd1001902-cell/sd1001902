@@ -49,8 +49,8 @@ node .github/scripts/kaihuang-sync.cjs --check
 ```sh
 node build.cjs --check
 node tests/player-sex-test.cjs index.html --motion
-node tests/river-road-run.cjs index.html seal
-node tests/river-road-run.cjs index.html star
+node tests/posts-south.cjs index.html seal
+node tests/posts-south.cjs index.html star
 node tests/star-scenes-browser.cjs index.html
 node tests/leveling-sim.cjs index.html all 5019 seal --check
 node tests/leveling-sim.cjs index.html all 22041 star --check
