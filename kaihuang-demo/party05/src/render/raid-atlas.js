@@ -366,6 +366,14 @@ const khDistrict=(()=>{
     const {sheetBox:b,reg,pr}=m,i=reg-1;
     const src=g.ydRaid?[i%2*.5,(i>>1)*.5,.5,.5]:g.khLand?
       [[0,0,1,.25],[0,.5,.5,.5],[0,.25,1,.25],[.5,.5,.5,.5]][i]:[0,i*.25,1,.25];
+    if(g.dgId==='night'&&(reg===2||reg===3)){
+      const art=relief(g);
+      if(art){
+        const dy=art.naturalHeight/2;
+        ctx.drawImage(art,1,(reg-2)*dy+1,art.naturalWidth-2,dy-2,b.x,b.y,b.w,b.h);
+        return
+      }
+    }
     const [l,t,w,h]=src,W=img.naturalWidth,H=img.naturalHeight;
     if(g.ydRaid&&reg===1){
       // 狱门长桥按真实闸位对齐，左右两翼保留外沿。结合处重叠半像素，避免非整数倍率透底。
