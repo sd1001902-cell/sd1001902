@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3ebe95188e82">
+<meta name="kh-ver" content="d24b16d5f39b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -10783,11 +10783,16 @@ return e?.alive&&e.team===1&&e.combat&&!e.reset&&!e.fly&&!(e.down>0)&&!e.m7down&
 function khOrderNote(g,msg){
 (g.khOrder||={}).note={msg,end:g.t+2.4};
 }
+function khKsOrders(g){
+return !!g?.ks&&!g.ks.done&&g.kind==='dungeon'&&!g.raid&&g.state==='play'&&g.player.alive&&!!khAtlas(g)&&
+g.tank!==g.player&&g.tank?.kind==='bot'
+}
+const khOrderOn=g=>khOrderReady(g)||khKsOrders(g);
 function khOrderTick(g){
 const a=g.khOrder;
-if(!khOrderReady(g)){g.khOrder=g.khWheel=null;return}
+if(!khOrderOn(g)){g.khOrder=g.khWheel=null;return}
 if(!a)return;
-if(raidFighting(g))a.combat=true;
+if(g.ks?g.pull:raidFighting(g))a.combat=true;
 else if(a.combat){g.khOrder=g.khWheel=null;return}
 if(a.focus&&!khOrderFoe(g,g.byId[a.focus.id]))delete a.focus;
 if(a.move&&a.move.inside!==g.player.belly?.mob?.id)delete a.move;
@@ -10891,7 +10896,55 @@ q.cast=id;q.end=g.t+(id==='p_bell'?3:khBurstLeft(g,u));
 khOrderNote(g,SK[id].n+' · 已开启');
 }
 }
+function khKsOrder(g,key,arg){
+if(!khKsOrders(g))return false;
+khOrderTick(g);
+const q=g.tw,c=q.chain,say=m=>{khOrderNote(g,m);return true},fail=m=>{khOrderNote(g,m);return false};
+const pick=g.byId[arg??(g.input.target||q.aim||g.player.target)];
+if(key==='cancel'){
+q.skip?.clear();delete g.khOrder?.focus;
+if(c?.wild){if(c.phase==='gather')twPullStop(g,c);else if(c.phase==='plan')khLeadEnd(g)}
+return say('已撤令，坦克照常')
+}
+const n=+/^pull(\d)/.exec(key)?.[1];
+if(n){
+khLeadSet(n);q.haulCap=0;
+if(!g.tank.alive)return fail('坦克倒了，先等他起来');
+if(g.pull||g.units.some(e=>e.team===1&&e.alive&&e.combat))return say('下波拉 '+n+' 组');
+if(c?.wild)khLeadEnd(g);
+const own=pick?.twIdx!=null&&!pick.combat&&khAtlas(g).canPull(g,pick)?pick:null;
+if(own)q.skip?.delete(own.twIdx);
+const e=own||khLeadPick(g);
+return e&&khLeadStart(g,e,n,true)?say(g.tw.chain.rush?'坦克去开首领':'坦克去拉 '+g.tw.chain.ids.length+' 组'):fail('附近没有能拉的')
+}
+if(key==='skip'){
+let e=pick?.twIdx!=null&&!pick.combat?pick:null;
+if(!e){let best=900;for(const i of q.loaded)if(!khSkipped(g,i)&&!khLeadBoss(q.packs[i]))for(const m of khLeadPack(g,i)){const d=dist(m,g.player);if(!m.combat&&d<best){best=d;e=m}}}
+if(!e)return fail('附近没有能绕的');
+const i=e.twIdx;q.skip??=new Set();
+if(q.skip.delete(i)){q.shun=null;return say('不绕了，这组照打')}
+if(khLeadBoss(q.packs[i]))return fail('首领绕不开');
+let left=g.ks.sup;for(const j of q.loaded)if(j!==i&&!q.beaten[j]&&!khSkipped(g,j))left+=groups[j][3]||0;
+if(left<KS_NEED)return fail('绕掉它，镇压就不够了');
+q.skip.add(i);q.shun=null;
+if(c?.wild&&c.ids.includes(i)&&!khLeadPack(g,i).some(m=>m.combat)){if(c.phase==='plan')khLeadEnd(g);else if(c.phase==='gather'&&c.ids.indexOf(i)>=c.count)c.ids.length=Math.max(c.count,c.ids.indexOf(i))}
+if(q.aim&&g.byId[q.aim]?.twIdx===i)q.aim=q.autoAim=null;
+return say('绕开 '+e.name+' 那组')
+}
+if(key==='focus'){
+if(!khOrderFoe(g,pick))return fail('先选中一只正在打的怪');
+(g.khOrder||={}).focus={id:pick.id,end:g.t+20};g.khOrder.combat=!!g.pull;
+return say('集火 · '+pick.name)
+}
+if(key==='follow'){
+if(c?.wild){if(c.phase==='plan')khLeadEnd(g);else if(c.phase==='gather')twPullStop(g,c)}
+if(g.auto&&!g.manual){setAuto(false);g.khBasic=true;return say('坦克跟着你 · 已转基础自动')}
+return say('坦克跟着你，你说拉才拉')
+}
+return false
+}
 function khRaidOrder(g,key,arg){
+if(g?.ks)return khKsOrder(g,key,arg);
 if(!khOrderReady(g))return false;
 khOrderTick(g);
 const fail=msg=>{khOrderNote(g,msg);return false};
@@ -87691,11 +87744,17 @@ const KH_ORDER_KEYS=[
 ['focus','集火','#ffad87'],['gather','集合','#75eed8'],['spread','分散','#92d6ff'],
 ['guard','团减','#f8dc95'],['hold','留爆发','#dcb3ff'],['burst','爆发','#ff9679']
 ];
+const KS_ORDER_KEYS=[
+['pull1','拉一组','#ffe0a0'],['pull2','拉两组','#ffd08a'],['pull3','拉三组','#ffb877'],
+['skip','绕行','#92d6ff'],['focus','集火','#ffad87'],['follow','跟我走','#75eed8']
+];
 const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',hold:'tx_p22',burst:'m_ignite'};
 function khWheelLayout(g){
 const R=LW-SAFE.r,x=R-233,y=161-Math.max(0,SAFE.b-7);
 const btn={x:R-48,y:122};
-const keys=KH_ORDER_KEYS.map(([key,label,color],i)=>{
+const ks=!!g?.ks;
+if(ks)btn.y=ksInfoSide()?103:130;
+const keys=(ks?KS_ORDER_KEYS:KH_ORDER_KEYS).map(([key,label,color],i)=>{
 const a=(i-1.5)*PI/3;
 return {key,label,color,x:x+dcos(a)*84,y:y+dsin(a)*78};
 });
@@ -87706,7 +87765,7 @@ function khWheelHit(p,layout){
 return layout.keys.find(v=>Math.abs(p.x-v.x)<=34&&Math.abs(p.y-v.y)<=22)?.key;
 }
 function khWheelState(g){
-if(g.khWheel&&(HUD.mapBig||!khOrderReady(g)||g.t>=g.khWheel.end))g.khWheel=null;
+if(g.khWheel&&(HUD.mapBig||!khOrderOn(g)||g.t>=g.khWheel.end))g.khWheel=null;
 return g.khWheel;
 }
 function khWheelPress(g,p,e,phase){
@@ -87716,7 +87775,7 @@ w.pointer=e.pointerId;
 try{CV.setPointerCapture(e.pointerId)}catch{}
 }
 function khOrderDown(g,p,e){
-if(!khOrderReady(g))return false;
+if(!khOrderOn(g))return false;
 const w=khWheelState(g),l=khWheelLayout(g);
 if(Math.abs(p.x-l.btn.x)<=40&&Math.abs(p.y-l.btn.y)<=20){
 if(w){g.khWheel=null;return true}
@@ -87761,7 +87820,7 @@ return;
 }
 const layout=khWheelLayout(g),key=khWheelHit(p,layout);
 if(!key||r.phase==='choose'&&(!tap||key!==khWheelHit(r,layout))||key==='cancel'&&r.phase!=='choose')return;
-if(key==='gather'&&raidFighting(g)){g.khWheel={pick:true,end:g.t+6};return}
+if(!g.ks&&key==='gather'&&raidFighting(g)){g.khWheel={pick:true,end:g.t+6};return}
 khRaidOrder(g,key);
 }
 function khOrderMark(c,g,q,label,col){
@@ -87773,7 +87832,7 @@ txt(c,label,x,y-20,'700 13px '+FONT,col,'center',3);
 }
 function khDrawOrders(c,g){
 const w=khWheelState(g);
-if(!khOrderReady(g)||HUD.mapBig)return;
+if(!khOrderOn(g)||HUD.mapBig)return;
 const a=g.khOrder,l=khWheelLayout(g),b=l.btn;
 const parts=[];
 const add=(o,name)=>{if(o)parts.push(name+Math.max(1,Math.ceil(o.end-g.t))+'s')};
@@ -87782,6 +87841,10 @@ add(a?.move,a?.move?.job?'补位':a?.move?.key==='spread'?'分散':'集合');
 add(a?.rescue,a?.rescue?.key==='tank'?'保T':'群疗');
 add(a?.offense,a?.offense?.key==='hold'?'留':'爆发'+(a?.offense?.used||0)+'人 ');
 add(a?.guard,a?.guard?.cast?'团减':'待命');
+if(g.ks&&g.tw.skip?.size){
+parts.push('绕 '+g.tw.skip.size+' 组');
+for(const i of g.tw.skip){const e=khLeadPack(g,i).sort((a,b)=>dist(a,g.player)-dist(b,g.player))[0];if(e)khOrderMark(c,g,e,'绕行','#92d6ff')}
+}
 c.save();
 if(a?.move?.key==='gather')khOrderMark(c,g,a.move,'集合','#75eed8');
 if(a?.focus&&g.byId[a.focus.id]?.alive)khOrderMark(c,g,g.byId[a.focus.id],'集火','#ffad87');
@@ -87794,7 +87857,9 @@ c.lineWidth=active?2:1.2;c.strokeStyle=active?'#ffe2a0':'#b58c54';c.stroke();
 c.beginPath();c.moveTo(x+5,y+1.6);c.lineTo(x+width-5,y+1.6);c.lineWidth=1;c.strokeStyle='rgba(255,241,190,.2)';c.stroke();
 if(!face){txt(c,label,o.x,o.y+5,'700 14px '+FONT,col,'center',2);return}
 const icon=KH_ORDER_ART[o.key],iy=y+13.5;
-if(icon)drawSkillTile(c,icon,o.x,iy,.86,'#e8d8ac');
+const pull=/^pull(\d)/.exec(o.key)?.[1];
+if(pull||o.key==='skip'||o.key==='follow')ksOrderArt(c,o.key,o.x,iy,+pull);
+else if(icon)drawSkillTile(c,icon,o.x,iy,.86,'#e8d8ac');
 else{
 c.beginPath();c.arc(o.x,iy,10.5,0,TAU);c.fillStyle='#3a1812';c.fill();c.lineWidth=1.3;c.strokeStyle='#e8d8ac';c.stroke();
 c.beginPath();for(const k of [-1,1]){c.moveTo(o.x-4.6*k,iy-4.6);c.lineTo(o.x+4.6*k,iy+4.6)}
@@ -87809,12 +87874,14 @@ silk.addColorStop(0,'rgba(46,34,25,.9)');silk.addColorStop(1,'rgba(16,12,10,.82)
 c.beginPath();c.arc(l.x,l.y,96,0,TAU);
 c.fillStyle=silk;c.fill();c.strokeStyle='#1a100a';c.lineWidth=4;c.stroke();c.strokeStyle='#b58c54';c.lineWidth=1.6;c.stroke();
 c.beginPath();c.arc(l.x,l.y,91,0,TAU);c.strokeStyle='rgba(181,140,84,.35)';c.lineWidth=1;c.stroke();
-for(const k of l.keys)box(k,66,42,k.label,k.color,k.key===w.hover,true);
+for(const k of l.keys)box(k,66,42,k.label,k.color,k.key===w.hover||g.ks&&k.key==='pull'+khLeadCount(),true);
 }else{
-const cells=khTacticCells(g);
+const cells=g.ks?[]:khTacticCells(g);
 for(const o of cells)if(o.pick)khTacticDraw(c,g,o);
 const rows=[];
-if(w?.pick)rows.push('轻点地面 · 标记集合点');
+let tone='#ffe2a6';
+if(g.ks){const n=a?.note?{s:a.note.msg,col:'#ffe2a6'}:ksOrderNote(g);if(n){rows.push(n.s);tone=n.col}}
+else if(w?.pick)rows.push('轻点地面 · 标记集合点');
 else if(a?.note)rows.push(a.note.msg);
 if(parts.length)rows.push(parts.slice(0,2).join('  '));
 if(parts.length>2)rows.push(parts.slice(2,4).join('  '));
@@ -87825,10 +87892,38 @@ c.font='700 12px '+FONT;c.textAlign='right';c.textBaseline='middle';
 rows.forEach((s,i)=>{
 const y=cells.length?156:b.y+(i-(rows.length-1)/2)*17,len=Math.min(148,c.measureText(s).width+10);
 rr(c,x-len,y-8,len,17,3);c.fillStyle='rgba(12,13,18,.86)';c.fill();
-c.fillStyle=i===0?'#ffe2a6':'#ffefd4';c.fillText(s,x-5,y,138);
+c.fillStyle=i===0?tone:'#ffefd4';c.fillText(s,x-5,y,138);
 });
 }
 c.restore();
+}
+function ksOrderArt(c,key,x,y,n){
+c.save();
+c.beginPath();c.arc(x,y,10.5,0,TAU);c.fillStyle=key==='skip'?'#12283a':key==='follow'?'#0f2f2a':'#3a1410';c.fill();c.lineWidth=1.3;c.strokeStyle='#e8d8ac';c.stroke();
+const mob=(a,b,r)=>{c.beginPath();c.arc(a,b,r,0,TAU);c.fillStyle='#ff5a44';c.fill();c.lineWidth=.9;c.strokeStyle='#ffd2b0';c.stroke()};
+c.lineCap='round';c.lineJoin='round';
+if(n){const at=n===1?[[0,0]]:n===2?[[-4,0],[4,0]]:[[0,-3.8],[-4.2,3],[4.2,3]];for(const [a,b] of at)mob(x+a,y+b,n===1?4.2:3.2)}
+else if(key==='skip'){
+mob(x,y+2.4,2.9);
+c.beginPath();c.moveTo(x-7,y+4);c.quadraticCurveTo(x-6,y-6.4,x+.6,y-6);c.quadraticCurveTo(x+6,y-5.4,x+6.6,y+1);c.strokeStyle='#bfe6ff';c.lineWidth=2.2;c.stroke();
+c.beginPath();c.moveTo(x+3.6,y-.6);c.lineTo(x+6.8,y+3.4);c.lineTo(x+9.2,y-1.4);c.closePath();c.fillStyle='#bfe6ff';c.fill()
+}else{
+const man=(a,b,k,col)=>{c.fillStyle=col;c.beginPath();c.arc(x+a,y+b-3.4*k,2*k,0,TAU);c.fill();c.beginPath();c.moveTo(x+a-3*k,y+b+4*k);c.quadraticCurveTo(x+a,y+b-4*k,x+a+3*k,y+b+4*k);c.fill()};
+man(3.4,.6,1.15,'#a8f6e2');man(-4,1.6,.85,'#8fb8ff')
+}
+c.restore()
+}
+function ksOrderNote(g){
+if(g.state!=='play')return null;
+const a=g.tw?.pullCue,n=khLeadCount(),c=g.tw?.chain,boss=g.boss?.alive&&g.boss.combat;
+if(a&&g.t<a.until&&!boss&&a.id===g.tank?.id&&g.tank.alive){
+const s=g.t<a.show?'plan':a.stage,N=a.count===3?'三':'两';
+return s==='plan'?{s:'这波拉'+N+'组，跟上',col:'#b9e2ff'}:s==='gather'?{s:'聚怪中，先留爆发',col:'#ffdc91'}:
+s==='stop'?{s:'不再拉了，原地打',col:'#ffbd97'}:{s:a.burst?'聚好了，开爆发':'聚好了，集火',col:'#a6f2bd'}
+}
+if(!khLeadOn(g)||boss)return null;
+if(c?.wild&&c.rush&&c.phase==='plan')return {s:khLeadAhead(g)?'进度够了，绕开小怪找首领':'去开首领',col:'#b9e2ff'};
+return {s:(g.pull?'下波拉 ':'一次拉 ')+n+' 组',col:'#e9dcbd'}
 }
 const KH_AIM = { dead: 12, k1: 2.1, k2: .016, finger: 115, back: 100, peek: .16, tapT: .14, tapR: 22, slip: .07, keep: .12, roll: 5, near: 20, lit: .3 };
 let khAim = null, khAimLock = null;
@@ -108290,68 +108385,39 @@ function ksPullCue(g,tank,stage,count){
   const life=stage==='gather'?(q.chain?.eta??5)+5:stage==='plan'?4:2;
   q.pullCue={id:tank.id,stage,count,show,burst,until:show+life};
 }
-// 坦克头像旁的气泡。平时写一次拉几组，点一下换；拉怪时换成进度，同一个位置。
-function ksDrawPullCue(c,g){
-  const a=g.tw?.pullCue,tank=g.tank;HUD.haul=null;
-  if(g.state!=='play'||HUD.mapBig||!tank?.alive)return;
-  const cue=a&&g.t<a.until&&tank.id===a.id&&!(g.boss?.alive&&g.boss.combat),pick=khLeadOn(g);
-  if(!cue&&!pick)return;
-  const f=HUD.frames[g.party.indexOf(tank)];
-  if(!f)return;
-  const x=f.x+f.w+8,y=f.y+f.h/2,h=f.h,maxW=LW/2-100-x;
-  if(maxW<36)return;
-  const now=khLeadCount();
-  let col='#e9dcbd',edge='#6f6148',full='一次拉 '+now+' 组',short='拉 '+now+' 组',al=1;
-  if(cue){
-    const stage=g.t<a.show?'plan':a.stage,n=a.count===3?'三':'两';
-    edge=col=stage==='ready'?'#a6f2bd':stage==='stop'?'#ffbd97':stage==='gather'?'#ffdc91':'#b9e2ff';
-    short=stage==='plan'?'拉'+n+'组':stage==='gather'?'聚怪中':stage==='stop'?'原地打':'聚好了';
-    full=stage==='plan'?'这波拉'+n+'组，跟上':stage==='gather'?'聚怪中，先留爆发':
-      stage==='stop'?'不再拉了，原地打':a.burst?'聚好了，开爆发':'聚好了，集火';
-    if(!pick)al=Math.min(1,(a.until-g.t)/.25)
-  }else if(g.pull)full='下波拉 '+now+' 组';
-  c.save();
-  c.font='600 12px '+FONT;
-  const msg=c.measureText(full).width+16<=maxW?full:short;
-  const w=Math.min(maxW,Math.ceil(c.measureText(msg).width)+16);
-  c.globalAlpha=al;
-  // 气泡和尖角一笔画成，边线不断开。
-  const t=y-h/2+.5,b=y+h/2-.5,r=6;
-  c.beginPath();c.moveTo(x+r,t);c.lineTo(x+w-r,t);c.quadraticCurveTo(x+w,t,x+w,t+r);c.lineTo(x+w,b-r);c.quadraticCurveTo(x+w,b,x+w-r,b);
-  c.lineTo(x+r,b);c.quadraticCurveTo(x,b,x,b-r);c.lineTo(x,y+4);c.lineTo(x-5,y);c.lineTo(x,y-4);c.lineTo(x,t+r);c.quadraticCurveTo(x,t,x+r,t);c.closePath();
-  c.fillStyle='rgba(20,18,16,.92)';c.fill();c.strokeStyle=edge;c.lineWidth=1;c.stroke();
-  c.fillStyle=col;c.textAlign='center';c.fillText(msg,x+w/2,y+(pick?2:4),w-8);
-  // 三道短杠跟战斗模式那格一个意思：点一下换下一档。
-  if(pick)for(let i=0;i<3;i++){
-    c.fillStyle=i===now-1?col:'rgba(231,221,188,.25)';
-    rr(c,x+w/2+(i-1)*12-4.5,b-5.2,9,2.3,1);c.fill()
-  }
-  c.restore();
-  if(pick)HUD.haul={x:x-5,y:t,w:w+5,h:h-1}
-}
-function khHaulTap(p){
-  const b=HUD.haul;
-  if(!b||!khLeadOn(G)||p.x<b.x-2||p.x>b.x+b.w+8||p.y<b.y-10||p.y>b.y+b.h+12)return false;
-  const n=khLeadCount()%3+1;
-  khLeadSet(n);sfx('click');
-  toast((G.pull?'下波':'坦克')+(n>1?'一次拉 '+n+' 组，拉齐再开爆发':'一组一组打'),'khhaul');
-  return true
-}
-/* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
+/* —— 队伍栏右边：倒计时、层数、镇压、倒地、词缀 —— */
+// 队伍栏和首领血条之间能留多宽。平板太挤，改成一条贴在小地图下沿。
+function ksInfoWidth(){const f=HUD.frames[0];return Math.min(104,LW/2-157-8-f.x-f.w-6)}
+const ksInfoSide=()=>ksInfoWidth()>=62;
 function ksHud(c, G, m) {
   const K = G.ks; if (!K) return;
-  ksDrawPullCue(c,G);
   if(G.tw){twGuardDraw(c,G);twHighDraw(c,G)}
-  const x = m.x, y = m.y + m.h + 6, w = Math.min(132, LW - SAFE.r - 6 - x), h = 52, left = K.limit - ksTime(G), over = left < 0;
-  rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = over ? '#b84a3a' : '#4f6f6a'; c.lineWidth = 1; c.stroke();
-  txt(c, (over ? '+' : '') + ksMMSS(Math.abs(left)), x + 7, y + 17, '700 15px ' + FONTN, over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec', 'left', 2);
-  txt(c, K.lv + ' 层', x + w - 7, y + 15, '600 11px ' + FONTS, '#9fe0e8', 'right', 2);
-  if (K.deaths) { txt(c, '倒 ' + K.deaths, x + w - 7, y + 27, '600 10px ' + FONT, '#e8907a', 'right', 2) }
-  const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
-  c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
-  txt(c, K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' + (G.tw?.runLog?'  首领 '+G.tw.runLog.length+'/3':'') : khAtlas(G)?(['tiangui','ruins'].includes(G.dgId)?'首战开始计时':'开怪或出区计时'):'开怪或出区计时', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
-  let ax = x + w - 10;
-  for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
+  const left = K.limit - ksTime(G), over = left < 0, time=(over ? '+' : '') + ksMMSS(Math.abs(left));
+  const col=over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec',fr=Math.min(1,K.sup/KS_NEED),pct=Math.min(100,Math.floor(K.sup/100))+'%';
+  const note=K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' + (G.tw?.runLog?'  首领 '+G.tw.runLog.length+'/3':'') : khAtlas(G)?(['tiangui','ruins'].includes(G.dgId)?'首战开始计时':'开怪或出区计时'):'开怪或出区计时';
+  const bar=(x,y,w,h)=>{c.fillStyle='#0a0a0a';c.fillRect(x,y,w,h);c.fillStyle=fr>=1?'#e8c060':'#5ab8a8';c.fillRect(x,y,w*fr,h)};
+  const aff=(x,y,r)=>{for(let i=K.aff.length-1;i>=0;i--){const A=KS_AFF[K.aff[i]];c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=A.col;c.fill();txt(c,A.n[0],x,y+r*.5,'700 '+(r*1.3).toFixed(1)+'px '+FONT,'#140f0a','center');x-=r*2+2}return x};
+  if(!ksInfoSide()){
+    const x=m.x,y=m.y+m.h+4,w=Math.min(132,LW-SAFE.r-6-x),h=26;
+    rr(c,x,y,w,h,4);c.fillStyle='rgba(14,13,12,.84)';c.fill();c.lineWidth=1;c.strokeStyle=over?'#b84a3a':'#4f6f6a';c.stroke();
+    txt(c,time,x+6,y+13.5,'700 13px '+FONTN,col,'left',2);
+    txt(c,K.lv+'层',x+42,y+13,'600 10.5px '+FONTS,'#9fe0e8','left',2);
+    if(K.deaths)txt(c,'倒'+K.deaths,x+70,y+13,'600 9.5px '+FONT,'#e8907a','left',2);
+    aff(x+w-11,y+9.5,6);
+    bar(x+6,y+18,w-42,4);txt(c,pct,x+w-6,y+22.5,'600 8.5px '+FONT,fr>=1?'#f0d488':'#bfe0d8','right',2);
+    return
+  }
+  const f=HUD.frames[0],x=f.x+f.w+6,y=f.y,w=ksInfoWidth(),h=52;
+  rr(c,x,y,w,h,4);c.fillStyle='rgba(14,13,12,.84)';c.fill();c.lineWidth=1;c.strokeStyle=over?'#b84a3a':'#4f6f6a';c.stroke();
+  const tight=w<84;
+  txt(c,time,x+(tight?5:7),y+17,'700 '+(tight?13:15)+'px '+FONTN,col,'left',2);
+  txt(c,K.lv+(tight?'层':' 层'),x+w-(tight?5:7),y+16,'600 '+(tight?9.5:11)+'px '+FONTS,'#9fe0e8','right',2);
+  const px=tight?5:7,cut=K.deaths?(tight?18:24):0;
+  bar(x+px,y+23,w-px*2-cut,6);
+  if(K.deaths)txt(c,(tight?'倒':'倒 ')+K.deaths,x+w-px,y+30,'600 '+(tight?9:10)+'px '+FONT,'#e8907a','right',2);
+  const room=aff(x+w-px-6.5,y+40,6.5)+4-x-px;
+  c.font='600 9.5px '+FONT;
+  txt(c,c.measureText(note).width<=room?note:pct,x+px,y+43,'600 9.5px '+FONT,fr>=1?'#f0d488':'#bfe0d8','left',2)
 }
 
 /* —— 地上：相柳的毒滩、毕方的火圈、刑天狂怒的红光、小鲲和九婴啼的倒计时圈 —— */
@@ -109737,7 +109803,9 @@ if(dir)while(i!==j&&twFree(g,x,y,...way[i+dir]))i+=dir;
 return {tx:X,ty:Y,stop}
 }
 function twMove(g,u,X,Y,stop=12){
+khShun=khShunFor(g,u);
 const step=twStep(g,...plane(u),X,Y,stop);
+khShun=null;
 return moveTo(u,step.tx-SX,(step.ty-SY)/KY,step.stop)
 }
 function twPackPoint(g,i){
@@ -110754,6 +110822,37 @@ if(out.length)return out.sort((a,b)=>dist(u,b)-dist(u,a))[0]
 if(!loose.length)return tg;
 return loose.sort((a,b)=>(a.target===g.player.id?0:200)+dist(u,a)-(b.target===g.player.id?0:200)-dist(u,b))[0]
 }
+let khShun=null;
+const KH_SHUN={r:148,fee:60,quota:[4300,7700,KS_NEED]};
+const khSkipped=(g,i)=>!!g.tw.skip?.has(i);
+function khShunCost(x,y){
+for(const s of khShun.spots){const a=x-s.x,b=(y-s.y)/KY;if(a*a+b*b<s.r*s.r)return KH_SHUN.fee}
+return 0
+}
+function khShunHit(x,y,X,Y){
+const dx=X-x,dy=(Y-y)/KY,len=dx*dx+dy*dy;
+for(const s of khShun.spots){
+const a=s.x-x,b=(s.y-y)/KY,k=len?clamp((a*dx+b*dy)/len,0,1):0,u=a-k*dx,v=b-k*dy;
+if(u*u+v*v<s.r*s.r)return true
+}
+return false
+}
+function khShunFor(g,u){
+const q=g.tw;
+if(!g.ks||!q?.loaded||u!==g.player&&u!==g.tank||!khAtlas(g))return null;
+const c=q.chain,rush=!!(c?.wild&&c.rush&&c.phase==='plan');
+if(!rush&&!q.skip?.size)return null;
+const old=q.shun;
+if(old&&old.rush===rush&&g.t-old.at<.5)return old.spots.length?old:null;
+const goal=rush&&khLeadAim(g,c),spots=[];
+for(const i of q.loaded){
+if(q.beaten[i]||c?.wild&&c.ids.includes(i)||!(khSkipped(g,i)||rush&&!khLeadBoss(q.packs[i])))continue;
+for(const e of khLeadPack(g,i))if(!e.combat&&!(goal&&dist(e,goal)<KH_SHUN.r+40)){const [x,y]=plane(e);spots.push({x,y,r:KH_SHUN.r+e.r})}
+}
+const same=old&&old.spots.length===spots.length&&spots.every((s,i)=>Math.abs(s.x-old.spots[i].x)+Math.abs(s.y-old.spots[i].y)<26);
+q.shun=same?{...old,at:g.t,rush}:{at:g.t,rush,spots,key:(q.shunKey=(q.shunKey||0)+1)};
+return q.shun.spots.length?q.shun:null
+}
 function khLeadWay(g,a,b){
 const line=khAtlas(g).route(...a,...b);
 if(!line||line.length<2)return Infinity;
@@ -110769,7 +110868,7 @@ const q=g.tw,A=khAtlas(g),start=khLeadPack(g,first);
 if(!start.length||khLeadBoss(start)||n<2)return {ids:[first],way:0};
 const heads=n>2?2:1,rows=[];
 for(const i of q.loaded){
-if(i===first||q.beaten[i]||!groups[i][3]||q.avoid?.get?.(i)>g.t)continue;
+if(i===first||q.beaten[i]||!groups[i][3]||q.avoid?.get?.(i)>g.t||khSkipped(g,i))continue;
 const p=khLeadPack(g,i),e=p[0];
 if(e&&!p.some(m=>m.combat)&&!khLeadBoss(p)&&A.canPull(g,e)&&dist(start[0],e)<KH_LEAD.total)rows.push({i,e,head:khLeadHead(p)})
 }
@@ -110800,7 +110899,7 @@ function khLeadNear(g,e){
 if(e.kind!=='boss')return e;
 const q=g.tw;let best=430,near=null;
 for(const i of q.loaded){
-if(i===e.twIdx||q.beaten[i])continue;
+if(i===e.twIdx||q.beaten[i]||khSkipped(g,i))continue;
 for(const m of khLeadPack(g,i)){
 const d=dist(m,e);
 if(m.kind!=='boss'&&d<best&&khAtlas(g).canPull(g,m)&&khLeadWay(g,plane(e),plane(m))<620){best=d;near=m}
@@ -110808,11 +110907,31 @@ if(m.kind!=='boss'&&d<best&&khAtlas(g).canPull(g,m)&&khLeadWay(g,plane(e),plane(
 }
 return near||e
 }
+function khLeadAhead(g){
+const q=g.tw,b=Object.values(q.bossGroups||{}),n=b.filter(i=>q.beaten[i]).length;
+return b.length>0&&n<b.length&&g.ks.sup>=KH_SHUN.quota[Math.min(n,2)]
+}
+function khLeadNext(g,boss){
+const q=g.tw,A=khAtlas(g),from=plane(g.tank);let best=Infinity,pick=null;
+for(const i of q.loaded){
+const pack=khLeadPack(g,i),e=pack[0];
+if(!e||q.beaten[i]||khSkipped(g,i)||khLeadBoss(pack)!==boss||q.avoid?.get?.(i)>g.t||!pack.some(m=>A.canPull(g,m)))continue;
+const to=boss?pack.find(m=>m.kind==='boss'):e,d=khLeadWay(g,from,plane(to));
+if(d<best){best=d;pick=to}
+}
+return pick
+}
+function khLeadPick(g){
+if(khLeadAhead(g)){const e=khLeadNext(g,true);if(e)return e}
+const e=khAtlas(g).plan(g);
+if(!e||!khSkipped(g,e.twIdx))return e;
+return (g.ks.sup<KS_NEED?khLeadNext(g,false):null)||khLeadNext(g,true)
+}
 function khLeadStart(g,e,n,follow){
 const q=g.tw,t=g.tank;
 if(!khLeadOn(g)||g.pull||e?.twIdx==null||!e.alive||!khAtlas(g).canPull(g,e))return false;
 const aim=khLeadNear(g,e),{ids,way}=khLeadIds(g,aim.twIdx,aim===e?n:1);
-q.chain={wild:true,phase:'plan',tank:t.id,ids,count:0,eta:way/t.spd+2,at:g.t,best:Infinity,moved:g.t,minTank:1,minParty:1,follow:!!follow,deaths:g.ks.deaths};
+q.chain={wild:true,phase:'plan',tank:t.id,ids,count:0,eta:way/t.spd+2,at:g.t,best:Infinity,moved:g.t,minTank:1,minParty:1,follow:!!follow,deaths:g.ks.deaths,rush:aim.kind==='boss',spot:{x:t.x,y:t.y}};
 q.aim=q.autoAim=null;
 if(ids.length>1)ksPullCue(g,t,'plan',ids.length);
 return true
@@ -110855,7 +110974,15 @@ for(const e of hot){e.hx=gone?e.khHome.x:p.x;e.hy=gone?e.khHome.y:p.y}
 if(a&&h.ax!=null){a.x=gone?h.ax:p.x;a.y=gone?h.ay:p.y}
 }
 }
+function khSkipTick(g){
+const q=g.tw;if(!q.skip?.size)return;
+for(const i of [...q.skip]){
+const pack=khLeadPack(g,i);
+if(!pack.length||pack.some(e=>e.combat||dist(e,g.player)<=112&&twFree(g,...plane(g.player),...plane(e))))q.skip.delete(i)
+}
+}
 function khLeadTick(g){
+khSkipTick(g);
 const q=g.tw,t=g.tank,fighting=g.units.some(e=>e.team===1&&e.alive&&e.combat);
 khLeash(g);
 if(!fighting&&q.haul){if(q.haul>=(q.haulCap||9))q.haulCap=0;q.haul=0}
@@ -110864,8 +110991,9 @@ if(!c?.wild){
 if(!khLeadOn(g)||fighting||g.pull||!g.auto||g.manual||q.destination||HUD.mapBig||g.t<(q.autoPause||0)||g.t<(q.leadAt||0))return;
 q.leadAt=g.t+.35;
 if(t.hp<t.hpMax*.7||g.party.some(u=>u.hp<u.hpMax*.6))return;
-const e=khAtlas(g).plan(g);
+const e=khLeadPick(g);
 if(e)khLeadStart(g,e,khLeadMany(g));
+else if(q.skip?.size&&g.ks.sup<KS_NEED){q.skip.clear();khOrderNote(g,'镇压不够，绕开的也得打')}
 return
 }
 if(!khLeadOn(g)||c.tank!==t.id)return khLeadEnd(g);
@@ -110874,7 +111002,7 @@ if(fighting||!c.follow&&(!g.auto||g.manual)||q.destination)return khLeadEnd(g);
 const e=khLeadAim(g,c);
 if(!e||!khAtlas(g).canPull(g,e))return khLeadEnd(g);
 const d=dist(t,e);
-if(d<c.best-16){c.best=d;c.moved=g.t}
+if(d<c.best-16||c.rush&&dist(t,c.spot)>70&&g.t-c.at<c.eta+45){c.best=Math.min(c.best,d);c.moved=g.t;c.spot={x:t.x,y:t.y}}
 else if(g.t-c.moved>6){q.avoid?.set?.(e.twIdx,g.t+4);q.leadAt=g.t+1;return khLeadEnd(g)}
 return
 }
@@ -130665,7 +130793,7 @@ return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khMobAtKeyEdge(G,p,b)));
 };
 if(G.crownTransfer?.kind&&!hit(HUD.menu,10))return;
 if(khQuickUse.down(e,p))return;
-if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;
+if((G.raid||G.ks)&&!HUD.mapBig&&khOrderDown(G,p,e))return;
 if(G.raid&&!HUD.mapBig&&khTacticDown(G,p,e))return;
 if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
 if (HUD.mapBig) {
@@ -130701,7 +130829,6 @@ if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x -
 if(khHasAtlas(G))return ntAtlasOpen(G); HUD.mapBig = true; sfx('open'); return } }
 if(G.pine?.ui?.taskTap(p))return;
 if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
-if (khHaulTap(p)) return;
 if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
 if(!inTown){
 for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { if (khAimable(G, i)) return khAimBegin(G, e, p, i); press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
@@ -131249,7 +131376,7 @@ khEco.get('loot')?.drawSwitch?.(ui,G);
 if(!(khHasAtlas(G)&&HUD.mapBig)){
 if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
 if(G.ydRaid&&!G.crownTransfer)ydInfo(ui,G);
-if(SCREEN==='play'&&G.raid)khDrawOrders(ui,G);
+if(SCREEN==='play'&&(G.raid||G.ks))khDrawOrders(ui,G);
 if(!khTownField(G))drawChatHud(ui, G);
 }
 }
@@ -150669,10 +150796,10 @@ function khLevelContext(g){
       if(X>b.x-w&&X<b.x+b.w+w&&Y>b.y-16&&Y-uz(e)*VIEW.z*2<b.y+b.h+16)return
     }
   }
-  HUD.ctxOn={s:!lead?'自动寻路':khLeadMany(g)>1?'T 去拉 '+khLeadMany(g)+' 组':'T 去开怪',fn(){
+  HUD.ctxOn={s:!lead?'自动寻路':khLeadAhead(g)?'T 去开首领':khLeadMany(g)>1?'T 去拉 '+khLeadMany(g)+' 组':'T 去开怪',fn(){
     HUD.ctxOn=null;
     if(khAtlas(G)!==a||g.pull||g.state!=='play')return;
-    const e=a.plan(g);
+    const e=lead?khLeadPick(g):a.plan(g);
     if(e&&khLeadStart(g,e,khLeadMany(g),true))return;
     if(e)a.target(e);else toast('附近没有能打的，点小地图选个地方')
   }}
@@ -150689,7 +150816,7 @@ function khAtlasGuide(){
   if(lite)return KhPlate.page(g.dg.n+' · 怎么走',{bg:'dg-'+g.dgId,mob:heads[2],cap:'五人本',seal:'路线'},way+'</div>'+
     '<div class="note">点小地图或地面就走过去，点怪就开打。点「自动寻路」去下一处。<br>切到「全自动」会自己走、自己打，推摇杆随时接手。路上的小怪可以绕开。</div>',go);
   KhPlate.page(ksDgN(g.dgId)+' · 秘境路线',{bg:'dg-'+g.dgId,mob:heads[2],cap:g.ks.lv+' 层',seal:'路线'},way+'<i>›</i><div><span>'+cvs('data-ui="zone"',44)+'<b>镇压 100%</b></span><small>满了通关</small></div></div>'+
-    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。'+(khLeadOn(g)?'<br>点坦克头像旁的「一次拉 2 组」换数量，喊「聚好了」再开爆发。你先开怪，坦克会马上接走。':'')+'<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',go);
+    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。'+(khLeadOn(g)?'<br>小地图下的「指挥」定坦克拉几组、绕开哪组，看到「聚好了」再开爆发。镇压明显领先时，坦克自己绕开小怪找首领。':'')+'<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',go);
 }
 window.addEventListener('keydown',e=>{
   if(!khSuspended&&!document.hidden&&e.target?.tagName!=='INPUT')khAtlas(G)?.key(e)
@@ -151080,7 +151207,7 @@ function xiongInitNav(){
        const j=i+sides[h],known=seen[j]===epoch;
        if(!mask[j]||known&&!at[j])continue;
        if(h>=4&&(!mask[i+(h<6?1:-1)]||!mask[i+(h%2?-w:w)]))continue;
-       const price=cost[i]+(h<2?10:h<4?16:19);
+       const price=cost[i]+(h<2?10:h<4?16:19)+(khShun?khShunCost(cx(j),cy(j)):0);
        if(known&&cost[j]<=price)continue;
        const a=Math.abs(j%w-col),b=Math.abs(Math.floor(j/w)-row);
        score[j]=price+10*a+16*b-7*Math.min(a,b);
@@ -151092,15 +151219,17 @@ function xiongInitNav(){
    }
    return []
  }
+ // 绕怪时（khShun），直线和抄近都不能穿过怪群。平时与原来完全一样。
+ const opened=(x,y,X,Y)=>clear(x,y,X,Y)&&!(khShun&&khShunHit(x,y,X,Y));
  function route(x,y,X,Y){
    [x,y]=near(x,y);[X,Y]=near(X,Y);
    const line=[[x,y]];
-   if(!clear(x,y,X,Y)){
+   if(!opened(x,y,X,Y)){
      const path=search(cell(x,y),cell(X,Y));
      if(!path.length)return [];
      path.push([X,Y]);
      for(let j=1;j<path.length;j++){
-       if(clear(x,y,...path[j]))continue;
+       if(opened(x,y,...path[j]))continue;
        [x,y]=path[j-1];line.push([x,y]);
      }
    }
@@ -151108,20 +151237,20 @@ function xiongInitNav(){
  }
  twStep=(g,x,y,X,Y,stop=12)=>{
    [X,Y]=near(X,Y);
-   if(clear(x,y,X,Y))return {tx:X,ty:Y,stop};
+   if(opened(x,y,X,Y))return {tx:X,ty:Y,stop};
    // 同一小队连续前进时复用折线，每帧重新验证到拐点的视线。
    const goal=cell(X,Y),here=cell(x,y);
    for(const item of recent){
-     if(goal!==item.goal||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
+     if(goal!==item.goal||item.shun!==(khShun?.key||0)||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
      for(let i=item.line.length-2;i>=item.next;i--){
        const [tx,ty]=item.line[i];
-       if(here===cell(tx,ty)||!clear(x,y,tx,ty))continue;
+       if(here===cell(tx,ty)||!(i===item.next?clear:opened)(x,y,tx,ty))continue;
        item.x=x;item.y=y;item.next=i;return {tx,ty,stop:1}
      }
    }
    const line=route(x,y,X,Y);
    if(!line.length)return {tx:x,ty:y,stop:1};
-   recent.unshift({goal,x,y,line,next:1});if(recent.length>16)recent.pop();
+   recent.unshift({goal,x,y,line,next:1,shun:khShun?.key||0});if(recent.length>16)recent.pop();
    const [tx,ty]=line[1];return {tx,ty,stop:1}
  };
  twClamp=(g,u)=>{
@@ -152447,7 +152576,7 @@ function tgInitNav(){
        const j=i+sides[h],known=seen[j]===epoch;
        if(!mask[j]||known&&!at[j])continue;
        if(h>=4&&(!mask[i+(h<6?1:-1)]||!mask[i+(h%2?-w:w)]))continue;
-       const price=cost[i]+(h<2?10:h<4?16:19);
+       const price=cost[i]+(h<2?10:h<4?16:19)+(khShun?khShunCost(cx(j),cy(j)):0);
        if(known&&cost[j]<=price)continue;
        const a=Math.abs(j%w-col),b=Math.abs(Math.floor(j/w)-row);
        score[j]=price+10*a+16*b-7*Math.min(a,b);
@@ -152459,15 +152588,17 @@ function tgInitNav(){
    }
    return []
  }
+ // 绕怪时（khShun），直线和抄近都不能穿过怪群。平时与原来完全一样。
+ const opened=(x,y,X,Y)=>clear(x,y,X,Y)&&!(khShun&&khShunHit(x,y,X,Y));
  function route(x,y,X,Y){
    [x,y]=near(x,y);[X,Y]=near(X,Y);
    const line=[[x,y]];
-   if(!clear(x,y,X,Y)){
+   if(!opened(x,y,X,Y)){
      const path=search(cell(x,y),cell(X,Y));
      if(!path.length)return [];
      path.push([X,Y]);
      for(let j=1;j<path.length;j++){
-       if(clear(x,y,...path[j]))continue;
+       if(opened(x,y,...path[j]))continue;
        [x,y]=path[j-1];line.push([x,y]);
      }
    }
@@ -152475,20 +152606,20 @@ function tgInitNav(){
  }
  twStep=(g,x,y,X,Y,stop=12)=>{
    [X,Y]=near(X,Y);
-   if(clear(x,y,X,Y))return {tx:X,ty:Y,stop};
+   if(opened(x,y,X,Y))return {tx:X,ty:Y,stop};
    // 同一小队连续前进时复用折线，每帧重新验证到拐点的视线。
    const goal=cell(X,Y),here=cell(x,y);
    for(const item of recent){
-     if(goal!==item.goal||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
+     if(goal!==item.goal||item.shun!==(khShun?.key||0)||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
      for(let i=item.line.length-2;i>=item.next;i--){
        const [tx,ty]=item.line[i];
-       if(here===cell(tx,ty)||!clear(x,y,tx,ty))continue;
+       if(here===cell(tx,ty)||!(i===item.next?clear:opened)(x,y,tx,ty))continue;
        item.x=x;item.y=y;item.next=i;return {tx,ty,stop:1}
      }
    }
    const line=route(x,y,X,Y);
    if(!line.length)return {tx:x,ty:y,stop:1};
-   recent.unshift({goal,x,y,line,next:1});if(recent.length>16)recent.pop();
+   recent.unshift({goal,x,y,line,next:1,shun:khShun?.key||0});if(recent.length>16)recent.pop();
    const [tx,ty]=line[1];return {tx,ty,stop:1}
  };
  twClamp=(g,u)=>{
@@ -153979,7 +154110,7 @@ function tgInitNav(){
        const j=i+sides[h],known=seen[j]===epoch;
        if(!mask[j]||known&&!at[j])continue;
        if(h>=4&&(!mask[i+(h<6?1:-1)]||!mask[i+(h%2?-w:w)]))continue;
-       const price=cost[i]+(h<2?10:h<4?16:19);
+       const price=cost[i]+(h<2?10:h<4?16:19)+(khShun?khShunCost(cx(j),cy(j)):0);
        if(known&&cost[j]<=price)continue;
        const a=Math.abs(j%w-col),b=Math.abs(Math.floor(j/w)-row);
        score[j]=price+10*a+16*b-7*Math.min(a,b);
@@ -153991,15 +154122,17 @@ function tgInitNav(){
    }
    return []
  }
+ // 绕怪时（khShun），直线和抄近都不能穿过怪群。平时与原来完全一样。
+ const opened=(x,y,X,Y)=>clear(x,y,X,Y)&&!(khShun&&khShunHit(x,y,X,Y));
  function route(x,y,X,Y){
    [x,y]=near(x,y);[X,Y]=near(X,Y);
    const line=[[x,y]];
-   if(!clear(x,y,X,Y)){
+   if(!opened(x,y,X,Y)){
      const path=search(cell(x,y),cell(X,Y));
      if(!path.length)return [];
      path.push([X,Y]);
      for(let j=1;j<path.length;j++){
-       if(clear(x,y,...path[j]))continue;
+       if(opened(x,y,...path[j]))continue;
        [x,y]=path[j-1];line.push([x,y]);
      }
    }
@@ -154007,20 +154140,20 @@ function tgInitNav(){
  }
  twStep=(g,x,y,X,Y,stop=12)=>{
    [X,Y]=near(X,Y);
-   if(clear(x,y,X,Y))return {tx:X,ty:Y,stop};
+   if(opened(x,y,X,Y))return {tx:X,ty:Y,stop};
    // 同一小队连续前进时复用折线，每帧重新验证到拐点的视线。
    const goal=cell(X,Y),here=cell(x,y);
    for(const item of recent){
-     if(goal!==item.goal||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
+     if(goal!==item.goal||item.shun!==(khShun?.key||0)||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
      for(let i=item.line.length-2;i>=item.next;i--){
        const [tx,ty]=item.line[i];
-       if(here===cell(tx,ty)||!clear(x,y,tx,ty))continue;
+       if(here===cell(tx,ty)||!(i===item.next?clear:opened)(x,y,tx,ty))continue;
        item.x=x;item.y=y;item.next=i;return {tx,ty,stop:1}
      }
    }
    const line=route(x,y,X,Y);
    if(!line.length)return {tx:x,ty:y,stop:1};
-   recent.unshift({goal,x,y,line,next:1});if(recent.length>16)recent.pop();
+   recent.unshift({goal,x,y,line,next:1,shun:khShun?.key||0});if(recent.length>16)recent.pop();
    const [tx,ty]=line[1];return {tx,ty,stop:1}
  };
  twClamp=(g,u)=>{
@@ -155509,7 +155642,7 @@ function xiongInitNav(){
        const j=i+sides[h],known=seen[j]===epoch;
        if(!mask[j]||known&&!at[j])continue;
        if(h>=4&&(!mask[i+(h<6?1:-1)]||!mask[i+(h%2?-w:w)]))continue;
-       const price=cost[i]+(h<2?10:h<4?16:19);
+       const price=cost[i]+(h<2?10:h<4?16:19)+(khShun?khShunCost(cx(j),cy(j)):0);
        if(known&&cost[j]<=price)continue;
        const a=Math.abs(j%w-col),b=Math.abs(Math.floor(j/w)-row);
        score[j]=price+10*a+16*b-7*Math.min(a,b);
@@ -155521,15 +155654,17 @@ function xiongInitNav(){
    }
    return []
  }
+ // 绕怪时（khShun），直线和抄近都不能穿过怪群。平时与原来完全一样。
+ const opened=(x,y,X,Y)=>clear(x,y,X,Y)&&!(khShun&&khShunHit(x,y,X,Y));
  function route(x,y,X,Y){
    [x,y]=near(x,y);[X,Y]=near(X,Y);
    const line=[[x,y]];
-   if(!clear(x,y,X,Y)){
+   if(!opened(x,y,X,Y)){
      const path=search(cell(x,y),cell(X,Y));
      if(!path.length)return [];
      path.push([X,Y]);
      for(let j=1;j<path.length;j++){
-       if(clear(x,y,...path[j]))continue;
+       if(opened(x,y,...path[j]))continue;
        [x,y]=path[j-1];line.push([x,y]);
      }
    }
@@ -155537,20 +155672,20 @@ function xiongInitNav(){
  }
  twStep=(g,x,y,X,Y,stop=12)=>{
    [X,Y]=near(X,Y);
-   if(clear(x,y,X,Y))return {tx:X,ty:Y,stop};
+   if(opened(x,y,X,Y))return {tx:X,ty:Y,stop};
    // 同一小队连续前进时复用折线，每帧重新验证到拐点的视线。
    const goal=cell(X,Y),here=cell(x,y);
    for(const item of recent){
-     if(goal!==item.goal||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
+     if(goal!==item.goal||item.shun!==(khShun?.key||0)||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
      for(let i=item.line.length-2;i>=item.next;i--){
        const [tx,ty]=item.line[i];
-       if(here===cell(tx,ty)||!clear(x,y,tx,ty))continue;
+       if(here===cell(tx,ty)||!(i===item.next?clear:opened)(x,y,tx,ty))continue;
        item.x=x;item.y=y;item.next=i;return {tx,ty,stop:1}
      }
    }
    const line=route(x,y,X,Y);
    if(!line.length)return {tx:x,ty:y,stop:1};
-   recent.unshift({goal,x,y,line,next:1});if(recent.length>16)recent.pop();
+   recent.unshift({goal,x,y,line,next:1,shun:khShun?.key||0});if(recent.length>16)recent.pop();
    const [tx,ty]=line[1];return {tx,ty,stop:1}
  };
  twClamp=(g,u)=>{
@@ -157070,7 +157205,7 @@ function xiongInitNav(){
        const j=i+sides[h],known=seen[j]===epoch;
        if(!mask[j]||known&&!at[j])continue;
        if(h>=4&&(!mask[i+(h<6?1:-1)]||!mask[i+(h%2?-w:w)]))continue;
-       const price=cost[i]+(h<2?10:h<4?16:19);
+       const price=cost[i]+(h<2?10:h<4?16:19)+(khShun?khShunCost(cx(j),cy(j)):0);
        if(known&&cost[j]<=price)continue;
        const a=Math.abs(j%w-col),b=Math.abs(Math.floor(j/w)-row);
        score[j]=price+10*a+16*b-7*Math.min(a,b);
@@ -157082,15 +157217,17 @@ function xiongInitNav(){
    }
    return []
  }
+ // 绕怪时（khShun），直线和抄近都不能穿过怪群。平时与原来完全一样。
+ const opened=(x,y,X,Y)=>clear(x,y,X,Y)&&!(khShun&&khShunHit(x,y,X,Y));
  function route(x,y,X,Y){
    [x,y]=near(x,y);[X,Y]=near(X,Y);
    const line=[[x,y]];
-   if(!clear(x,y,X,Y)){
+   if(!opened(x,y,X,Y)){
      const path=search(cell(x,y),cell(X,Y));
      if(!path.length)return [];
      path.push([X,Y]);
      for(let j=1;j<path.length;j++){
-       if(clear(x,y,...path[j]))continue;
+       if(opened(x,y,...path[j]))continue;
        [x,y]=path[j-1];line.push([x,y]);
      }
    }
@@ -157098,20 +157235,20 @@ function xiongInitNav(){
  }
  twStep=(g,x,y,X,Y,stop=12)=>{
    [X,Y]=near(X,Y);
-   if(clear(x,y,X,Y))return {tx:X,ty:Y,stop};
+   if(opened(x,y,X,Y))return {tx:X,ty:Y,stop};
    // 同一小队连续前进时复用折线，每帧重新验证到拐点的视线。
    const goal=cell(X,Y),here=cell(x,y);
    for(const item of recent){
-     if(goal!==item.goal||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
+     if(goal!==item.goal||item.shun!==(khShun?.key||0)||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
      for(let i=item.line.length-2;i>=item.next;i--){
        const [tx,ty]=item.line[i];
-       if(here===cell(tx,ty)||!clear(x,y,tx,ty))continue;
+       if(here===cell(tx,ty)||!(i===item.next?clear:opened)(x,y,tx,ty))continue;
        item.x=x;item.y=y;item.next=i;return {tx,ty,stop:1}
      }
    }
    const line=route(x,y,X,Y);
    if(!line.length)return {tx:x,ty:y,stop:1};
-   recent.unshift({goal,x,y,line,next:1});if(recent.length>16)recent.pop();
+   recent.unshift({goal,x,y,line,next:1,shun:khShun?.key||0});if(recent.length>16)recent.pop();
    const [tx,ty]=line[1];return {tx,ty,stop:1}
  };
  twClamp=(g,u)=>{

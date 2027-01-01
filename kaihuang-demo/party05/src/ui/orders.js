@@ -4,12 +4,19 @@ const KH_ORDER_KEYS=[
   ['focus','集火','#ffad87'],['gather','集合','#75eed8'],['spread','分散','#92d6ff'],
   ['guard','团减','#f8dc95'],['hold','留爆发','#dcb3ff'],['burst','爆发','#ff9679']
 ];
+// 秘境沿用同一个盘：拉几组、绕行、集火、跟我走。
+const KS_ORDER_KEYS=[
+  ['pull1','拉一组','#ffe0a0'],['pull2','拉两组','#ffd08a'],['pull3','拉三组','#ffb877'],
+  ['skip','绕行','#92d6ff'],['focus','集火','#ffad87'],['follow','跟我走','#75eed8']
+];
 const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',hold:'tx_p22',burst:'m_ignite'};
 function khWheelLayout(g){
   // 指挥位置固定。减员时撤退仍使用左侧旗帜。
   const R=LW-SAFE.r,x=R-233,y=161-Math.max(0,SAFE.b-7);
   const btn={x:R-48,y:122};
-  const keys=KH_ORDER_KEYS.map(([key,label,color],i)=>{
+  const ks=!!g?.ks;
+  if(ks)btn.y=ksInfoSide()?103:130;      // 贴着小地图。平板上秘境信息在中间，再往下让一格
+  const keys=(ks?KS_ORDER_KEYS:KH_ORDER_KEYS).map(([key,label,color],i)=>{
     const a=(i-1.5)*PI/3;
     return {key,label,color,x:x+dcos(a)*84,y:y+dsin(a)*78};
   });
@@ -20,7 +27,7 @@ function khWheelHit(p,layout){
   return layout.keys.find(v=>Math.abs(p.x-v.x)<=34&&Math.abs(p.y-v.y)<=22)?.key;
 }
 function khWheelState(g){
-  if(g.khWheel&&(HUD.mapBig||!khOrderReady(g)||g.t>=g.khWheel.end))g.khWheel=null;
+  if(g.khWheel&&(HUD.mapBig||!khOrderOn(g)||g.t>=g.khWheel.end))g.khWheel=null;
   return g.khWheel;
 }
 function khWheelPress(g,p,e,phase){
@@ -30,7 +37,7 @@ function khWheelPress(g,p,e,phase){
   try{CV.setPointerCapture(e.pointerId)}catch{}
 }
 function khOrderDown(g,p,e){
-  if(!khOrderReady(g))return false;
+  if(!khOrderOn(g))return false;
   const w=khWheelState(g),l=khWheelLayout(g);
   if(Math.abs(p.x-l.btn.x)<=40&&Math.abs(p.y-l.btn.y)<=20){
     if(w){g.khWheel=null;return true}
@@ -76,7 +83,7 @@ function khOrderPointerUp(g,r,e){
   }
   const layout=khWheelLayout(g),key=khWheelHit(p,layout);
   if(!key||r.phase==='choose'&&(!tap||key!==khWheelHit(r,layout))||key==='cancel'&&r.phase!=='choose')return;
-  if(key==='gather'&&raidFighting(g)){g.khWheel={pick:true,end:g.t+6};return}
+  if(!g.ks&&key==='gather'&&raidFighting(g)){g.khWheel={pick:true,end:g.t+6};return}
   khRaidOrder(g,key);
 }
 function khOrderMark(c,g,q,label,col){
@@ -88,7 +95,7 @@ function khOrderMark(c,g,q,label,col){
 }
 function khDrawOrders(c,g){
   const w=khWheelState(g);
-  if(!khOrderReady(g)||HUD.mapBig)return;
+  if(!khOrderOn(g)||HUD.mapBig)return;
   const a=g.khOrder,l=khWheelLayout(g),b=l.btn;
   const parts=[];
   const add=(o,name)=>{if(o)parts.push(name+Math.max(1,Math.ceil(o.end-g.t))+'s')};
@@ -97,6 +104,10 @@ function khDrawOrders(c,g){
   add(a?.rescue,a?.rescue?.key==='tank'?'保T':'群疗');
   add(a?.offense,a?.offense?.key==='hold'?'留':'爆发'+(a?.offense?.used||0)+'人 ');
   add(a?.guard,a?.guard?.cast?'团减':'待命');
+  if(g.ks&&g.tw.skip?.size){
+    parts.push('绕 '+g.tw.skip.size+' 组');
+    for(const i of g.tw.skip){const e=khLeadPack(g,i).sort((a,b)=>dist(a,g.player)-dist(b,g.player))[0];if(e)khOrderMark(c,g,e,'绕行','#92d6ff')}
+  }
   c.save();
   if(a?.move?.key==='gather')khOrderMark(c,g,a.move,'集合','#75eed8');
   if(a?.focus&&g.byId[a.focus.id]?.alive)khOrderMark(c,g,g.byId[a.focus.id],'集火','#ffad87');
@@ -110,7 +121,9 @@ function khDrawOrders(c,g){
     c.beginPath();c.moveTo(x+5,y+1.6);c.lineTo(x+width-5,y+1.6);c.lineWidth=1;c.strokeStyle='rgba(255,241,190,.2)';c.stroke();
     if(!face){txt(c,label,o.x,o.y+5,'700 14px '+FONT,col,'center',2);return}
     const icon=KH_ORDER_ART[o.key],iy=y+13.5;
-    if(icon)drawSkillTile(c,icon,o.x,iy,.86,'#e8d8ac');
+    const pull=/^pull(\d)/.exec(o.key)?.[1];
+    if(pull||o.key==='skip'||o.key==='follow')ksOrderArt(c,o.key,o.x,iy,+pull);
+    else if(icon)drawSkillTile(c,icon,o.x,iy,.86,'#e8d8ac');
     else{
       // 撤令画一个叉。
       c.beginPath();c.arc(o.x,iy,10.5,0,TAU);c.fillStyle='#3a1812';c.fill();c.lineWidth=1.3;c.strokeStyle='#e8d8ac';c.stroke();
@@ -126,12 +139,14 @@ function khDrawOrders(c,g){
     c.beginPath();c.arc(l.x,l.y,96,0,TAU);
     c.fillStyle=silk;c.fill();c.strokeStyle='#1a100a';c.lineWidth=4;c.stroke();c.strokeStyle='#b58c54';c.lineWidth=1.6;c.stroke();
     c.beginPath();c.arc(l.x,l.y,91,0,TAU);c.strokeStyle='rgba(181,140,84,.35)';c.lineWidth=1;c.stroke();
-    for(const k of l.keys)box(k,66,42,k.label,k.color,k.key===w.hover,true);
+    for(const k of l.keys)box(k,66,42,k.label,k.color,k.key===w.hover||g.ks&&k.key==='pull'+khLeadCount(),true);
   }else{
-    const cells=khTacticCells(g);
+    const cells=g.ks?[]:khTacticCells(g);
     for(const o of cells)if(o.pick)khTacticDraw(c,g,o);
     const rows=[];
-    if(w?.pick)rows.push('轻点地面 · 标记集合点');
+    let tone='#ffe2a6';
+    if(g.ks){const n=a?.note?{s:a.note.msg,col:'#ffe2a6'}:ksOrderNote(g);if(n){rows.push(n.s);tone=n.col}}
+    else if(w?.pick)rows.push('轻点地面 · 标记集合点');
     else if(a?.note)rows.push(a.note.msg);
     if(parts.length)rows.push(parts.slice(0,2).join('  '));
     if(parts.length>2)rows.push(parts.slice(2,4).join('  '));
@@ -142,8 +157,39 @@ function khDrawOrders(c,g){
     rows.forEach((s,i)=>{
       const y=cells.length?156:b.y+(i-(rows.length-1)/2)*17,len=Math.min(148,c.measureText(s).width+10);
       rr(c,x-len,y-8,len,17,3);c.fillStyle='rgba(12,13,18,.86)';c.fill();
-      c.fillStyle=i===0?'#ffe2a6':'#ffefd4';c.fillText(s,x-5,y,138);
+      c.fillStyle=i===0?tone:'#ffefd4';c.fillText(s,x-5,y,138);
     });
   }
   c.restore();
+}
+
+// 秘境盘上的小图：一组怪画成一颗红点团，绕行是绕开红点的箭头，跟我走是脚印后面跟着人。
+function ksOrderArt(c,key,x,y,n){
+  c.save();
+  c.beginPath();c.arc(x,y,10.5,0,TAU);c.fillStyle=key==='skip'?'#12283a':key==='follow'?'#0f2f2a':'#3a1410';c.fill();c.lineWidth=1.3;c.strokeStyle='#e8d8ac';c.stroke();
+  const mob=(a,b,r)=>{c.beginPath();c.arc(a,b,r,0,TAU);c.fillStyle='#ff5a44';c.fill();c.lineWidth=.9;c.strokeStyle='#ffd2b0';c.stroke()};
+  c.lineCap='round';c.lineJoin='round';
+  if(n){const at=n===1?[[0,0]]:n===2?[[-4,0],[4,0]]:[[0,-3.8],[-4.2,3],[4.2,3]];for(const [a,b] of at)mob(x+a,y+b,n===1?4.2:3.2)}
+  else if(key==='skip'){
+    mob(x,y+2.4,2.9);
+    c.beginPath();c.moveTo(x-7,y+4);c.quadraticCurveTo(x-6,y-6.4,x+.6,y-6);c.quadraticCurveTo(x+6,y-5.4,x+6.6,y+1);c.strokeStyle='#bfe6ff';c.lineWidth=2.2;c.stroke();
+    c.beginPath();c.moveTo(x+3.6,y-.6);c.lineTo(x+6.8,y+3.4);c.lineTo(x+9.2,y-1.4);c.closePath();c.fillStyle='#bfe6ff';c.fill()
+  }else{
+    const man=(a,b,k,col)=>{c.fillStyle=col;c.beginPath();c.arc(x+a,y+b-3.4*k,2*k,0,TAU);c.fill();c.beginPath();c.moveTo(x+a-3*k,y+b+4*k);c.quadraticCurveTo(x+a,y+b-4*k,x+a+3*k,y+b+4*k);c.fill()};
+    man(3.4,.6,1.15,'#a8f6e2');man(-4,1.6,.85,'#8fb8ff')
+  }
+  c.restore()
+}
+// 命令牌左边那行字：平时写拉几组，拉怪时写进度。
+function ksOrderNote(g){
+  if(g.state!=='play')return null;
+  const a=g.tw?.pullCue,n=khLeadCount(),c=g.tw?.chain,boss=g.boss?.alive&&g.boss.combat;
+  if(a&&g.t<a.until&&!boss&&a.id===g.tank?.id&&g.tank.alive){
+    const s=g.t<a.show?'plan':a.stage,N=a.count===3?'三':'两';
+    return s==='plan'?{s:'这波拉'+N+'组，跟上',col:'#b9e2ff'}:s==='gather'?{s:'聚怪中，先留爆发',col:'#ffdc91'}:
+      s==='stop'?{s:'不再拉了，原地打',col:'#ffbd97'}:{s:a.burst?'聚好了，开爆发':'聚好了，集火',col:'#a6f2bd'}
+  }
+  if(!khLeadOn(g)||boss)return null;
+  if(c?.wild&&c.rush&&c.phase==='plan')return {s:khLeadAhead(g)?'进度够了，绕开小怪找首领':'去开首领',col:'#b9e2ff'};
+  return {s:(g.pull?'下波拉 ':'一次拉 ')+n+' 组',col:'#e9dcbd'}
 }

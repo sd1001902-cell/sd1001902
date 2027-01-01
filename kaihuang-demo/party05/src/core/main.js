@@ -219,7 +219,7 @@ function onDown(e) {
   };
   if(G.crownTransfer?.kind&&!hit(HUD.menu,10))return;
   if(khQuickUse.down(e,p))return;
-  if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;
+  if((G.raid||G.ks)&&!HUD.mapBig&&khOrderDown(G,p,e))return;
   if(G.raid&&!HUD.mapBig&&khTacticDown(G,p,e))return;
   if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
   if (HUD.mapBig) {
@@ -253,7 +253,6 @@ function onDown(e) {
   if (G.kind === 'dungeon' && khBossBarTap(G, p)) return;      /* 多首领同场：点血条选中那个首领（ui/hud.js） */
   if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { if(khHasAtlas(G))return ntAtlasOpen(G); HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
-  if (khHaulTap(p)) return;
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   if(!inTown){
   for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { if (khAimable(G, i)) return khAimBegin(G, e, p, i); press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
@@ -738,7 +737,7 @@ function khFrame(now) {
       if(!(khHasAtlas(G)&&HUD.mapBig)){
         if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
         if(G.ydRaid&&!G.crownTransfer)ydInfo(ui,G);
-        if(SCREEN==='play'&&G.raid)khDrawOrders(ui,G);
+        if(SCREEN==='play'&&(G.raid||G.ks))khDrawOrders(ui,G);
         if(!khTownField(G))drawChatHud(ui, G);      /* 左边一条很淡的最新消息（66_social.js） */
       }
     }

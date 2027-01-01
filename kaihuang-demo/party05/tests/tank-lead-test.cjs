@@ -104,11 +104,54 @@ function exercise(){
     ok(t>=30*5&&t<30*10,dg+' 掉队后过了 '+(t/30).toFixed(1)+' 秒才回家');
     khLeash(g);a.forEach((e,k)=>ok(Math.hypot(e.hx-from[k][0],e.hy-from[k][1])<1&&!e.khHome,dg+' 回的是原位'))
   }
-  /* 坦克头像旁的气泡：点一下换数量，离开秘境就点不着 */
+  /* 指挥盘：命令、提示、按键位置 */
   {
-    hero('warlock',0);khLeadSet(1);const g=enter('xiong',19,false);HUD.haul={x:120,y:8,w:80,h:23};
-    for(const n of [2,3,1]){ok(khHaulTap({x:150,y:20}));eq(khLeadCount(),n)}
-    ok(!khHaulTap({x:150,y:70}));g.ks.done=true;ok(!khHaulTap({x:150,y:20}),'打完就不响应');eq(khLeadCount(),1);khLeadSet(3)
+    hero('warlock',0);khLeadSet(1);const g=enter('xiong',19,false),p=g.player;
+    ok(khKsOrders(g)&&khOrderOn(g)&&!khOrderReady(g),'秘境能指挥，不冒充团本');
+    G=g;SCREEN='play';PAUSED=false;LW=CSSW=711;LH=CSSH=400;hudLayout();HUD.mapBig=false;const L=khWheelLayout(g);eq(L.keys.map(k=>k.key).join(),'pull1,pull2,pull3,skip,focus,follow,cancel');
+    for(const [n,key] of [[2,'pull2'],[3,'pull3'],[1,'pull1']]){ok(khRaidOrder(g,key),key);eq(khLeadCount(),n);ok(g.tw.chain?.wild&&g.tw.chain.ids.length<=n)}
+    ok(khRaidOrder(g,'cancel'));ok(!g.tw.chain,'撤令就不去拉了');
+    // 点牌子、点盘上的字，跟团本一样
+    const P=toLog({clientX:0,clientY:0}),q=toLog({clientX:100,clientY:100}),k=100/(q.x-P.x);
+    const at=(x,y)=>({pointerId:3,clientX:(x-P.x)*k,clientY:(y-P.y)*k,type:'pointerup'});
+    const press=b=>{const e=at(b.x,b.y);ok(khOrderDown(g,{x:b.x,y:b.y},e));const r=PT.get(3);PT.delete(3);khOrderPointerUp(g,r,e)};
+    press(L.btn);ok(g.khWheel,'盘打开');press(L.keys[2]);eq(khLeadCount(),3);ok(!g.khWheel);
+    khRaidOrder(g,'cancel');
+    // 集火要选中正在打的；输出听，坦克不听
+    ok(!khRaidOrder(g,'focus'));const [a]=pack(g,1);open(g,p,a);p.target=a[1].id;ok(khRaidOrder(g,'focus'));
+    const d=g.party.find(u=>u!==p&&roleOf(u)==='dps');eq(khOrderTarget(g,d,a[0],a),a[1]);eq(khOrderTarget(g,g.tank,a[0],a),a[0]);
+    ok(khRaidOrder(g,'pull2')&&!g.tw.chain&&khLeadCount()===2,'打着的时候只改下一波');
+    // 跟我走：全自动转基础自动
+    const h=enter('xiong',19);ok(khRaidOrder(h,'pull3')&&h.tw.chain);ok(khRaidOrder(h,'follow'));ok(!h.tw.chain&&!h.auto&&h.khBasic);
+    h.ks.done=true;ok(!khKsOrders(h));khLeadSet(3)
+  }
+  /* 绕行：点名的那组不拉，走路也躲开；走到跟前就作废；绕多了镇压不够不让绕 */
+  for(const dg of ['xiong','ruins','xuangong','liubo','tiangui']){
+    hero('warlock',0);const g=enter(dg,19,false),p=g.player,first=khLeadPick(g);ok(first);
+    if(khLeadBoss(g.tw.packs[first.twIdx]))continue;
+    p.target=first.id;ok(khRaidOrder(g,'skip'),dg+' 绕行');ok(khSkipped(g,first.twIdx));
+    const next=khLeadPick(g);ok(next&&next.twIdx!==first.twIdx,dg+' 另找一组');
+    p.target=0;ok(khRaidOrder(g,'pull3'),dg+' 照样能拉别的');ok(!g.tw.chain.ids.includes(first.twIdx));
+    p.target=first.id;ok(khRaidOrder(g,'pull1'));ok(g.tw.chain.ids[0]===first.twIdx&&!khSkipped(g,first.twIdx),dg+' 点名要拉就不绕了');khRaidOrder(g,'cancel');
+    // 穿过怪群的路被改道：全程不贴近它
+    const e=first,[X,Y]=plane(e);g.tw.skip=new Set([e.twIdx]);g.tw.shun=null;khShun=khShunFor(g,p);ok(khShun?.spots.length,dg+' 有要躲的点');
+    ok(khShunHit(X-300,Y,X+300,Y)&&!khShunHit(X-300,Y-900,X+300,Y-900));ok(khShunCost(X,Y)===KH_SHUN.fee&&khShunCost(X+2000,Y)===0);khShun=null;
+    eq(khShunFor(g,g.party.find(u=>u!==p&&u!==g.tank)),null,'只有坦克和玩家要躲');
+    p.x=p.px=e.x+40;p.y=p.py=e.y;khSkipTick(g);ok(!khSkipped(g,e.twIdx),dg+' 走到跟前就不算绕了');
+    for(const i of g.tw.loaded)if(groups[i][3]&&!khLeadBoss(g.tw.packs[i])){p.x=p.px=-9e3;p.target=g.tw.packs[i][0].id;khRaidOrder(g,'skip')}
+    let left=g.ks.sup;for(const i of g.tw.loaded)if(!khSkipped(g,i))left+=groups[i][3]||0;ok(left>=KS_NEED,dg+' 剩下的还够镇压')
+  }
+  /* 镇压明显领先：坦克直奔首领，一路不惊动小怪；没领先就照常拉 */
+  for(const dg of ['xiong','xuangong','liubo','tiangui']){
+    hero('warlock',0);khLeadSet(3);const g=enter(dg,19);ok(!khLeadAhead(g));g.ks.go=true;g.ks.sup=KS_NEED;ok(khLeadAhead(g));
+    const e=khLeadPick(g);ok(e&&khLeadBoss(g.tw.packs[e.twIdx]),dg+' 挑的是首领');
+    let boss=null,extra=new Set();
+    for(let n=0;n<30*90&&!boss;n++){tickG(g);g.ev.length=0;for(const u of g.party)u.hp=u.hpMax;for(const m of mobs(g)){if(m.kind==='boss')boss=m;else if(m.twIdx!=null&&!m.sumBy)extra.add(m.twIdx)}}
+    ok(boss,dg+' 走到首领开打');ok(extra.size<=1,dg+' 路上惊动 '+extra.size+' 组')
+  }
+  {
+    const g=enter('xiong');g.ks.sup=4299;ok(!khLeadAhead(g));g.ks.sup=4300;ok(khLeadAhead(g));
+    const b=Object.values(g.tw.bossGroups);g.tw.beaten[b[0]]=true;ok(!khLeadAhead(g));g.ks.sup=7700;ok(khLeadAhead(g));g.tw.beaten[b[1]]=true;ok(!khLeadAhead(g));g.ks.sup=1e4;ok(khLeadAhead(g))
   }
   /* 玩家当坦克：按钮变样，按下去就聚；团本和野外没有 */
   for(const [cls,sk,name] of [['warrior','w_taunt','疏属锁'],['paladin','pl_taunt','羲和引']]){
@@ -119,7 +162,7 @@ function exercise(){
     eq(castSk(g,p,sk,true),'ok');ok(a.every(e=>!e.combat||e.target===p.id));ok(!khBindArmed(g));ok(khBarName(sk,SK[sk],p.flags)!==name,'冷却中变回原名');
     ok(skpSkillText(sk,charStats(CH)).includes(name))
   }
-  console.log('坦克聚怪通过：五图选组、三组聚拢、两组接走、转走读条、轮流念咒、灭后减一组、脱战跟队伍走、气泡换组数、玩家坦克按钮')
+  console.log('坦克聚怪通过：五图选组、三组聚拢、两组接走、转走读条、轮流念咒、灭后减一组、脱战跟队伍走、指挥盘、绕行、领先直奔首领、玩家坦克按钮')
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -130,4 +173,4 @@ assert.ok(suit.includes('function outfit('));
 new Script(js.replace('/* party05-end */',()=>'(()=>{const assert=check;'+suit+'('+exercise.toString()+')()})();'),{filename:file}).runInNewContext({
   check:assert,console,localStorage,performance:{now:()=>0},window:{addEventListener(){}},setInterval(){},
   document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}
-},{timeout:120000});
+},{timeout:240000});

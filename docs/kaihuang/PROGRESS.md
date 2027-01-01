@@ -2,6 +2,10 @@
 
 [设计](PROJECT.md) · [进度](PROGRESS.md) · [待办](TODO.md) · [变更](CHANGELOG.md)
 
+## 2027-01-02 · 秘境指挥盘与绕行
+
+命令在 `src/raid/orders.js` 的 `khKsOrder`，盘在 `src/ui/orders.js`，绕行寻路在 `src/trails/pull-lead.js` 的 `khShun*`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。
+
 ## 2027-01-02 · 坦克聚怪与连拉
 
 自由大图上线后，旧的连拉（pull-plan / pull-chain）一直没被调用，坦克跟在玩家后面。现在由 `src/trails/pull-lead.js` 接手，五张秘境图都由坦克带头。

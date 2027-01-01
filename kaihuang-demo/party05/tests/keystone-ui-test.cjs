@@ -90,21 +90,18 @@ function exercise(){
   ksHud(ctx,G,HUD.map);ksDraw(ctx,G,1);
   G.ks.pools.length=0;G.ks.fire=null;
 
-  // 坦克气泡跟队伍框，不挤目标条。用单独的战斗时钟检验连续提示和立即改口。
+  // 秘境信息在队伍栏右边、首领血条左边，不叠。拉怪进度写在指挥牌左边。
   {
     const g={...G,tw:{},t:0},tank=g.tank,left=SAFE.l,width=LW;
-    const seen=[];
-    ctx.measureText=s=>({width:[...s].length*12});
-    ctx.fillText=(s,x,y,w)=>{
-      const f=HUD.frames[g.party.indexOf(tank)];
-      check.ok(x-w/2>f.x+f.w&&x+w/2<LW/2-97,'气泡让开队伍和目标血条');
-      seen.push(s);
-    };
-    const draw=()=>{seen.length=0;ksDrawPullCue(ctx,g);return seen.join('')};
+    const draw=()=>ksOrderNote(g)?.s||'';
+    const box=()=>{const seen=[];const q=new Proxy({measureText:t=>({width:[...t].length*9}),moveTo(x){seen.push(x)},lineTo(x){seen.push(x)}},{get:(t,k)=>k in t?t[k]:()=>{},set:(t,k,v)=>(t[k]=v,true)});ksHud(q,G,HUD.map);return [Math.min(...seen),Math.max(...seen)]};
     ksPullCue(g,tank,'plan',1);check.equal(draw(),'');
     ksPullCue(g,g.player,'plan',3);check.equal(draw(),'');
-    for(const [w,safe] of [[844,36],[640,54]]){
+    for(const [w,safe] of [[874,55],[844,47],[711,0],[640,0]]){
       LW=w;SAFE.l=safe;hudLayout();
+      const f=HUD.frames[0],[lo,hi]=box(),side=ksInfoSide();check.equal(side,w>640);
+      if(side)check.ok(lo>f.x+f.w&&hi<=LW/2-157,'秘境信息夹在队伍栏和首领血条中间');else check.ok(lo>=HUD.map.x,'平板上贴在小地图下面');
+      const l=khWheelLayout(G);check.ok(l.btn.y-17>=HUD.map.y+HUD.map.h+(side?0:30)&&l.btn.y+17<HUD.buff.y-HUD.buff.r,'指挥在小地图和大招之间');
       ksPullCue(g,tank,'plan',3);ksPullCue(g,tank,'gather',3);
       check.match(draw(),/拉三组/);
       g.t+=1.1;check.match(draw(),/聚怪中/);

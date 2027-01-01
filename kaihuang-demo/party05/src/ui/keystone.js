@@ -302,68 +302,39 @@ function ksPullCue(g,tank,stage,count){
   const life=stage==='gather'?(q.chain?.eta??5)+5:stage==='plan'?4:2;
   q.pullCue={id:tank.id,stage,count,show,burst,until:show+life};
 }
-// 坦克头像旁的气泡。平时写一次拉几组，点一下换；拉怪时换成进度，同一个位置。
-function ksDrawPullCue(c,g){
-  const a=g.tw?.pullCue,tank=g.tank;HUD.haul=null;
-  if(g.state!=='play'||HUD.mapBig||!tank?.alive)return;
-  const cue=a&&g.t<a.until&&tank.id===a.id&&!(g.boss?.alive&&g.boss.combat),pick=khLeadOn(g);
-  if(!cue&&!pick)return;
-  const f=HUD.frames[g.party.indexOf(tank)];
-  if(!f)return;
-  const x=f.x+f.w+8,y=f.y+f.h/2,h=f.h,maxW=LW/2-100-x;
-  if(maxW<36)return;
-  const now=khLeadCount();
-  let col='#e9dcbd',edge='#6f6148',full='一次拉 '+now+' 组',short='拉 '+now+' 组',al=1;
-  if(cue){
-    const stage=g.t<a.show?'plan':a.stage,n=a.count===3?'三':'两';
-    edge=col=stage==='ready'?'#a6f2bd':stage==='stop'?'#ffbd97':stage==='gather'?'#ffdc91':'#b9e2ff';
-    short=stage==='plan'?'拉'+n+'组':stage==='gather'?'聚怪中':stage==='stop'?'原地打':'聚好了';
-    full=stage==='plan'?'这波拉'+n+'组，跟上':stage==='gather'?'聚怪中，先留爆发':
-      stage==='stop'?'不再拉了，原地打':a.burst?'聚好了，开爆发':'聚好了，集火';
-    if(!pick)al=Math.min(1,(a.until-g.t)/.25)
-  }else if(g.pull)full='下波拉 '+now+' 组';
-  c.save();
-  c.font='600 12px '+FONT;
-  const msg=c.measureText(full).width+16<=maxW?full:short;
-  const w=Math.min(maxW,Math.ceil(c.measureText(msg).width)+16);
-  c.globalAlpha=al;
-  // 气泡和尖角一笔画成，边线不断开。
-  const t=y-h/2+.5,b=y+h/2-.5,r=6;
-  c.beginPath();c.moveTo(x+r,t);c.lineTo(x+w-r,t);c.quadraticCurveTo(x+w,t,x+w,t+r);c.lineTo(x+w,b-r);c.quadraticCurveTo(x+w,b,x+w-r,b);
-  c.lineTo(x+r,b);c.quadraticCurveTo(x,b,x,b-r);c.lineTo(x,y+4);c.lineTo(x-5,y);c.lineTo(x,y-4);c.lineTo(x,t+r);c.quadraticCurveTo(x,t,x+r,t);c.closePath();
-  c.fillStyle='rgba(20,18,16,.92)';c.fill();c.strokeStyle=edge;c.lineWidth=1;c.stroke();
-  c.fillStyle=col;c.textAlign='center';c.fillText(msg,x+w/2,y+(pick?2:4),w-8);
-  // 三道短杠跟战斗模式那格一个意思：点一下换下一档。
-  if(pick)for(let i=0;i<3;i++){
-    c.fillStyle=i===now-1?col:'rgba(231,221,188,.25)';
-    rr(c,x+w/2+(i-1)*12-4.5,b-5.2,9,2.3,1);c.fill()
-  }
-  c.restore();
-  if(pick)HUD.haul={x:x-5,y:t,w:w+5,h:h-1}
-}
-function khHaulTap(p){
-  const b=HUD.haul;
-  if(!b||!khLeadOn(G)||p.x<b.x-2||p.x>b.x+b.w+8||p.y<b.y-10||p.y>b.y+b.h+12)return false;
-  const n=khLeadCount()%3+1;
-  khLeadSet(n);sfx('click');
-  toast((G.pull?'下波':'坦克')+(n>1?'一次拉 '+n+' 组，拉齐再开爆发':'一组一组打'),'khhaul');
-  return true
-}
-/* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
+/* —— 队伍栏右边：倒计时、层数、镇压、倒地、词缀 —— */
+// 队伍栏和首领血条之间能留多宽。平板太挤，改成一条贴在小地图下沿。
+function ksInfoWidth(){const f=HUD.frames[0];return Math.min(104,LW/2-157-8-f.x-f.w-6)}
+const ksInfoSide=()=>ksInfoWidth()>=62;
 function ksHud(c, G, m) {
   const K = G.ks; if (!K) return;
-  ksDrawPullCue(c,G);
   if(G.tw){twGuardDraw(c,G);twHighDraw(c,G)}
-  const x = m.x, y = m.y + m.h + 6, w = Math.min(132, LW - SAFE.r - 6 - x), h = 52, left = K.limit - ksTime(G), over = left < 0;
-  rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = over ? '#b84a3a' : '#4f6f6a'; c.lineWidth = 1; c.stroke();
-  txt(c, (over ? '+' : '') + ksMMSS(Math.abs(left)), x + 7, y + 17, '700 15px ' + FONTN, over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec', 'left', 2);
-  txt(c, K.lv + ' 层', x + w - 7, y + 15, '600 11px ' + FONTS, '#9fe0e8', 'right', 2);
-  if (K.deaths) { txt(c, '倒 ' + K.deaths, x + w - 7, y + 27, '600 10px ' + FONT, '#e8907a', 'right', 2) }
-  const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
-  c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
-  txt(c, K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' : '开怪或出区计时', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
-  let ax = x + w - 10;
-  for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
+  const left = K.limit - ksTime(G), over = left < 0, time=(over ? '+' : '') + ksMMSS(Math.abs(left));
+  const col=over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec',fr=Math.min(1,K.sup/KS_NEED),pct=Math.min(100,Math.floor(K.sup/100))+'%';
+  const note=K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' : '开怪或出区计时';
+  const bar=(x,y,w,h)=>{c.fillStyle='#0a0a0a';c.fillRect(x,y,w,h);c.fillStyle=fr>=1?'#e8c060':'#5ab8a8';c.fillRect(x,y,w*fr,h)};
+  const aff=(x,y,r)=>{for(let i=K.aff.length-1;i>=0;i--){const A=KS_AFF[K.aff[i]];c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=A.col;c.fill();txt(c,A.n[0],x,y+r*.5,'700 '+(r*1.3).toFixed(1)+'px '+FONT,'#140f0a','center');x-=r*2+2}return x};
+  if(!ksInfoSide()){
+    const x=m.x,y=m.y+m.h+4,w=Math.min(132,LW-SAFE.r-6-x),h=26;
+    rr(c,x,y,w,h,4);c.fillStyle='rgba(14,13,12,.84)';c.fill();c.lineWidth=1;c.strokeStyle=over?'#b84a3a':'#4f6f6a';c.stroke();
+    txt(c,time,x+6,y+13.5,'700 13px '+FONTN,col,'left',2);
+    txt(c,K.lv+'层',x+42,y+13,'600 10.5px '+FONTS,'#9fe0e8','left',2);
+    if(K.deaths)txt(c,'倒'+K.deaths,x+70,y+13,'600 9.5px '+FONT,'#e8907a','left',2);
+    aff(x+w-11,y+9.5,6);
+    bar(x+6,y+18,w-42,4);txt(c,pct,x+w-6,y+22.5,'600 8.5px '+FONT,fr>=1?'#f0d488':'#bfe0d8','right',2);
+    return
+  }
+  const f=HUD.frames[0],x=f.x+f.w+6,y=f.y,w=ksInfoWidth(),h=52;
+  rr(c,x,y,w,h,4);c.fillStyle='rgba(14,13,12,.84)';c.fill();c.lineWidth=1;c.strokeStyle=over?'#b84a3a':'#4f6f6a';c.stroke();
+  const tight=w<84;
+  txt(c,time,x+(tight?5:7),y+17,'700 '+(tight?13:15)+'px '+FONTN,col,'left',2);
+  txt(c,K.lv+(tight?'层':' 层'),x+w-(tight?5:7),y+16,'600 '+(tight?9.5:11)+'px '+FONTS,'#9fe0e8','right',2);
+  const px=tight?5:7,cut=K.deaths?(tight?18:24):0;
+  bar(x+px,y+23,w-px*2-cut,6);
+  if(K.deaths)txt(c,(tight?'倒':'倒 ')+K.deaths,x+w-px,y+30,'600 '+(tight?9:10)+'px '+FONT,'#e8907a','right',2);
+  const room=aff(x+w-px-6.5,y+40,6.5)+4-x-px;
+  c.font='600 9.5px '+FONT;
+  txt(c,c.measureText(note).width<=room?note:pct,x+px,y+43,'600 9.5px '+FONT,fr>=1?'#f0d488':'#bfe0d8','left',2)
 }
 
 /* —— 地上：相柳的毒滩、毕方的火圈、刑天狂怒的红光、小鲲和九婴啼的倒计时圈 —— */

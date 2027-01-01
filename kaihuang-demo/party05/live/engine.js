@@ -111,10 +111,10 @@ function khLevelContext(g){
       if(X>b.x-w&&X<b.x+b.w+w&&Y>b.y-16&&Y-uz(e)*VIEW.z*2<b.y+b.h+16)return
     }
   }
-  HUD.ctxOn={s:!lead?'自动寻路':khLeadMany(g)>1?'T 去拉 '+khLeadMany(g)+' 组':'T 去开怪',fn(){
+  HUD.ctxOn={s:!lead?'自动寻路':khLeadAhead(g)?'T 去开首领':khLeadMany(g)>1?'T 去拉 '+khLeadMany(g)+' 组':'T 去开怪',fn(){
     HUD.ctxOn=null;
     if(khAtlas(G)!==a||g.pull||g.state!=='play')return;
-    const e=a.plan(g);
+    const e=lead?khLeadPick(g):a.plan(g);
     if(e&&khLeadStart(g,e,khLeadMany(g),true))return;
     if(e)a.target(e);else toast('附近没有能打的，点小地图选个地方')
   }}
@@ -131,7 +131,7 @@ function khAtlasGuide(){
   if(lite)return KhPlate.page(g.dg.n+' · 怎么走',{bg:'dg-'+g.dgId,mob:heads[2],cap:'五人本',seal:'路线'},way+'</div>'+
     '<div class="note">点小地图或地面就走过去，点怪就开打。点「自动寻路」去下一处。<br>切到「全自动」会自己走、自己打，推摇杆随时接手。路上的小怪可以绕开。</div>',go);
   KhPlate.page(ksDgN(g.dgId)+' · 秘境路线',{bg:'dg-'+g.dgId,mob:heads[2],cap:g.ks.lv+' 层',seal:'路线'},way+'<i>›</i><div><span>'+cvs('data-ui="zone"',44)+'<b>镇压 100%</b></span><small>满了通关</small></div></div>'+
-    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。'+(khLeadOn(g)?'<br>点坦克头像旁的「一次拉 2 组」换数量，喊「聚好了」再开爆发。你先开怪，坦克会马上接走。':'')+'<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',go);
+    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。'+(khLeadOn(g)?'<br>小地图下的「指挥」定坦克拉几组、绕开哪组，看到「聚好了」再开爆发。镇压明显领先时，坦克自己绕开小怪找首领。':'')+'<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',go);
 }
 window.addEventListener('keydown',e=>{
   if(!khSuspended&&!document.hidden&&e.target?.tagName!=='INPUT')khAtlas(G)?.key(e)
