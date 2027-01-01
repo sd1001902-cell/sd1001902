@@ -101,9 +101,11 @@ function drawSeal(c, G) {
   g.addColorStop(0, 'rgba(255,190,120,' + k + ')'); g.addColorStop(.45, 'rgba(255,190,120,' + k * .8 + ')'); g.addColorStop(1, 'rgba(255,190,120,0)');
   c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = g; c.lineWidth = 4; arenaPath(c, fightBox(G)); c.stroke(); c.restore();
 }
+/* @include render/raid-atlas.js */
 /* @include render/raid-mini.js */
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
+  if(big&&khDistrict.active(G))return khDistrict.draw(c,G);
   if(G.crownTransfer&&!big)return crownTransitMap(c,G,m);
   if(!big&&(G.ydRaid||khAtlasSheet(G))&&(!G.rideDemo||G.crown))return khRaidFieldMap(c,G,m);
   if(G.rideDemo&&!big&&rqHere(G))return rqMap(c,G,m);

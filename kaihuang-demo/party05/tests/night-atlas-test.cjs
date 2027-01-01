@@ -35,8 +35,10 @@ function check(){
     for(const heroic of [true,false]){
       const g=fresh([],heroic),p=g.player;
       tap(HUD.map);assert(HUD.mapBig);
+      const district=ntAtlasLayout(g);assert(district.district);
+      tap(district.tabs.find(a=>a.key==="view:all"));
       const l=ntAtlasLayout(g);
-      assert(g.crown&&l.sheet&&l.mode==='all','默认入口应显示新版王庭绘卷');
+      assert(g.crown&&l.sheet&&l.mode==='all','切换全图应显示新版王庭绘卷');
       assert.equal(l.points.length,17);
       // 地名负责选路，首领名和王冠进入攻略。检查两套真实触点，含四种安全区。
       const center=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
@@ -68,16 +70,16 @@ function check(){
       const joy={x:HUD.joy.x+60,y:HUD.joy.y-40,w:0,h:0};
       onDown(event(joy));onMove(event({...joy,x:joy.x+52}));
       assert(JOY.on&&!g.ntRoute&&g.input.mx>.9);onUp(event(joy));
-      tap(HUD.map);tap(l.points[1].label);tap(l.action);assert(g.ntRoute);
-      tap(HUD.map);tap(l.action);assert(!g.ntRoute&&!HUD.mapBig);
-      tap(HUD.map);tap(l.close);assert(!HUD.mapBig);
+      tap(HUD.map);tap(district.tabs[0]);tap(l.points[1].label);tap(l.action);assert(g.ntRoute);
+      tap(HUD.map);tap(district.tabs[0]);tap(l.action);assert(!g.ntRoute&&!HUD.mapBig);
+      tap(HUD.map);tap(district.tabs[0]);tap(l.close);assert(!HUD.mapBig);
       // 关闭叉位于战斗菜单的触控范围内。快速再次点按时不能穿透到菜单。
       tap(l.close);assert(!HUD.mapBig&&SCREEN==='play'&&!PAUSED,'重复关闭误开菜单');
       // 绘卷的关闭叉在部分安全区距小地图中心不足 24。重复点击保护只拦原触点附近。
       const mini={...HUD.map,w:HUD.map.w/2};
-      tap(mini);assert(HUD.mapBig,'小地图左侧应能立即重开');tap(l.close);
+      tap(mini);assert(HUD.mapBig,'小地图左侧应能立即重开');tap(district.close);
       for(let j=0;j<Math.ceil(.24/TICK);j++)tickG(g);
-      tap(HUD.map);assert(HUD.mapBig,'防重复点击结束后小地图中心应能重开');tap(l.close);
+      tap(HUD.map);assert(HUD.mapBig,'防重复点击结束后小地图中心应能重开');tap(district.close);
       // 关卡的盘查官应让队伍停在警戒圈外，不会由路径自动开怪。
       assert(ntAtlasStart(g,l.points[1].z));
       for(let j=0;j<600&&g.ntRoute;j++)tickG(g);

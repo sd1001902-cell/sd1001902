@@ -105,6 +105,7 @@ function ntAtlasTick(g){
 }
 /* 整张图与触点共用同一套坐标。四片城区保持实际方位，小屏给每区至少约 48 × 80 的触摸区域。 */
 function ntAtlasLayout(g){
+  if(khDistrict.active(g))return khDistrict.layout(g);
   if(khAtlasSheet(g))return khAtlasViewport(g);
   if(g.khLand)return khLandChartLayout(g);
   const w=Math.min(954,LW-SAFE.l-SAFE.r-18),h=Math.min(468,LH-SAFE.b-16);
@@ -129,6 +130,7 @@ function ntAtlasOpen(g){
   }
   HUD.mapBig=true;
   HUD.ntAtlas=g.ydRaid?{yd:true}:{id:g.ntRoute?.zone.id||ntAtlasHere(g)?.id||1};
+  if(g.ydRaid)g.ydMapMode="zone";else if(khAtlasSheet(g))HUD.ntAtlas.mode="region";
   sfx('open');
 }
 // 关闭叉下方是菜单，确认按钮下方是技能栏。只拦住相同位置的第二次点击，开战立即放行。
@@ -139,6 +141,7 @@ function ntAtlasRepeat(g,p){
 function ntAtlasHit(g,p){
   if(g.ydRaid)return ydAtlasHit(g,p);
   const m=ntAtlasLayout(g);
+  if(m.district)return khDistrict.hit(m,p);
   const hit=b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
   if(hit(m.close)||!hit(m))return 'close';
   if(hit(m.action))return 'go';

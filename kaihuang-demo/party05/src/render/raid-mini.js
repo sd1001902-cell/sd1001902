@@ -76,7 +76,7 @@ function khRaidFieldMap(c,g,m){
     const wall=khRaidTile(g,'gateWall'),z=g.map.zones[0];
     if(wall&&X(z.x-z.w/2)>x)c.drawImage(wall,0,0,462,941,X(z.x-z.w/2-610),Y(z.y-z.h/2),611*sx,z.h*sy)
   }
-  khRaidMapBase(c,g,m,{X,Y,sx,sy},dot);
+  if(!khDistrict.miniature(c,g,{X,Y,sx,sy},m))khRaidMapBase(c,g,m,{X,Y,sx,sy},dot);
   c.fillStyle='rgba(6,23,26,.26)';c.fillRect(x,y,w,h);
   const dest=g.ntRoute,trail=g.ydPath||[];
   if(dest||trail.length||q?.phase==='run'){

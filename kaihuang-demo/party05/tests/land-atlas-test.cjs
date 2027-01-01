@@ -56,7 +56,7 @@ function check(){
         const find=key=>{draw();const q=g.ydAtlas.hits.find(h=>h.key===key);assert(q,'缺触控点 '+key);return q};
         const choose=key=>tap(find(key));
         draw();if(heroic)save(dg+'-atlas-'+w,CV);
-        choose('reg4');choose('banquet');assert(HUD.mapBig&&!g.ydDest);
+        choose('all');choose('reg4');choose('banquet');assert(HUD.mapBig&&!g.ydDest);
         choose('zone');choose('wind');assert(HUD.mapBig&&!g.ydDest);
         const go=find('bypass'),close=find('close'),e=event(go);
         onDown(e);onMove(event(close));onUp(e);assert(!g.ydPath&&HUD.mapBig);
@@ -117,6 +117,8 @@ function check(){
         }
         continue;
       }
+      const district=ntAtlasLayout(g);assert(district.district);
+      tap(district.tabs.find(a=>a.key==="view:all"));
       const l=ntAtlasLayout(g);
       assert.equal(l.points.length,16);
       for(const pt of l.points){
@@ -142,9 +144,9 @@ function check(){
       const joy={x:HUD.joy.x+60,y:HUD.joy.y-40,w:0,h:0};
       onDown(event(joy));onMove(event({...joy,x:joy.x+52}));
       assert(JOY.on&&!g.ntRoute&&g.input.mx>.9);onUp(event(joy));
-      tap(HUD.map);tap(l.points[1]);tap(l.action);assert(g.ntRoute);
-      tap(HUD.map);tap(l.action);assert(!g.ntRoute&&!HUD.mapBig);
-      tap(HUD.map);tap(l.close);assert(!HUD.mapBig);
+      tap(HUD.map);tap(district.tabs[0]);tap(l.points[1]);tap(l.action);assert(g.ntRoute);
+      tap(HUD.map);tap(district.tabs[0]);tap(l.action);assert(!g.ntRoute&&!HUD.mapBig);
+      tap(HUD.map);tap(district.tabs[0]);tap(l.close);assert(!HUD.mapBig);
       // 关闭叉位于战斗菜单的触控范围内。快速再次点按时不能穿透到菜单。
       tap(l.close);assert(!HUD.mapBig&&SCREEN==='play'&&!PAUSED,'重复关闭误开菜单');
       // 部分手机上关闭键落在小地图中心，避开上一触点的连续点击保护，点同一小地图左侧。
