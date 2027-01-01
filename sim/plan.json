@@ -1,19 +1,19 @@
 {
-"title": "全面测试 orders1",
+"title": "全面测试 orders2",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"orders1_me": {
-"ref": "f5e54d64030e71d637691816812ac3e3aa718cef"
+"orders2_me": {
+"ref": "feaa286021bc4d2cb3df1df1c4743583092f95b2"
 }
 },
 "tasks": [
 {
-"name": "orders1__all",
+"name": "orders2__all",
 "kind": "test",
-"ver": "orders1_me",
+"ver": "orders2_me",
 "sec": 11000
 }
 ]
