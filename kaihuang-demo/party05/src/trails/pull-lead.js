@@ -122,6 +122,40 @@ function khCatchAim(g,u,foes,tg){
   if(!loose.length)return tg;
   return loose.sort((a,b)=>(a.target===g.player.id?0:200)+dist(u,a)-(b.target===g.player.id?0:200)-dist(u,b))[0]
 }
+/* ---------- 绕行（用户 2027-01-02） ---------- */
+// 寻路格子上给怪群周围加路费，能绕就绕，绕不过去才硬穿。只管坦克和玩家，怪也只被这两个人惊动。
+let khShun=null;
+const KH_SHUN={r:148,fee:60,quota:[4300,7700,KS_NEED]};
+const khSkipped=(g,i)=>!!g.tw.skip?.has(i);
+function khShunCost(x,y){
+  for(const s of khShun.spots){const a=x-s.x,b=(y-s.y)/KY;if(a*a+b*b<s.r*s.r)return KH_SHUN.fee}
+  return 0
+}
+function khShunHit(x,y,X,Y){
+  const dx=X-x,dy=(Y-y)/KY,len=dx*dx+dy*dy;
+  for(const s of khShun.spots){
+    const a=s.x-x,b=(s.y-y)/KY,k=len?clamp((a*dx+b*dy)/len,0,1):0,u=a-k*dx,v=b-k*dy;
+    if(u*u+v*v<s.r*s.r)return true
+  }
+  return false
+}
+// 要绕开哪些：玩家点名绕行的，加上直奔首领时路上所有没开的小怪。半秒更新一次，巡逻队挪远了才算变。
+function khShunFor(g,u){
+  const q=g.tw;
+  if(!g.ks||!q?.loaded||u!==g.player&&u!==g.tank||typeof khAtlas!=='function'||!khAtlas(g))return null;
+  const c=q.chain,rush=!!(c?.wild&&c.rush&&c.phase==='plan');
+  if(!rush&&!q.skip?.size)return null;
+  const old=q.shun;
+  if(old&&old.rush===rush&&g.t-old.at<.5)return old.spots.length?old:null;
+  const goal=rush&&khLeadAim(g,c),spots=[];
+  for(const i of q.loaded){
+    if(q.beaten[i]||c?.wild&&c.ids.includes(i)||!(khSkipped(g,i)||rush&&!khLeadBoss(q.packs[i])))continue;
+    for(const e of khLeadPack(g,i))if(!e.combat&&!(goal&&dist(e,goal)<KH_SHUN.r+40)){const [x,y]=plane(e);spots.push({x,y,r:KH_SHUN.r+e.r})}
+  }
+  const same=old&&old.spots.length===spots.length&&spots.every((s,i)=>Math.abs(s.x-old.spots[i].x)+Math.abs(s.y-old.spots[i].y)<26);
+  q.shun=same?{...old,at:g.t,rush}:{at:g.t,rush,spots,key:(q.shunKey=(q.shunKey||0)+1)};
+  return q.shun.spots.length?q.shun:null
+}
 /* ---------- 带头开怪 ---------- */
 function khLeadWay(g,a,b){
   const line=khAtlas(g).route(...a,...b);
@@ -139,7 +173,7 @@ function khLeadIds(g,first,n){
   if(!start.length||khLeadBoss(start)||n<2)return {ids:[first],way:0};
   const heads=n>2?2:1,rows=[];
   for(const i of q.loaded){
-    if(i===first||q.beaten[i]||!groups[i][3]||q.avoid?.get?.(i)>g.t)continue;
+    if(i===first||q.beaten[i]||!groups[i][3]||q.avoid?.get?.(i)>g.t||khSkipped(g,i))continue;
     const p=khLeadPack(g,i),e=p[0];
     if(e&&!p.some(m=>m.combat)&&!khLeadBoss(p)&&A.canPull(g,e)&&dist(start[0],e)<KH_LEAD.total)rows.push({i,e,head:khLeadHead(p)})
   }
@@ -173,7 +207,7 @@ function khLeadNear(g,e){
   if(e.kind!=='boss')return e;
   const q=g.tw;let best=430,near=null;
   for(const i of q.loaded){
-    if(i===e.twIdx||q.beaten[i])continue;
+    if(i===e.twIdx||q.beaten[i]||khSkipped(g,i))continue;
     for(const m of khLeadPack(g,i)){
       const d=dist(m,e);
       if(m.kind!=='boss'&&d<best&&khAtlas(g).canPull(g,m)&&khLeadWay(g,plane(e),plane(m))<620){best=d;near=m}
@@ -181,11 +215,33 @@ function khLeadNear(g,e){
   }
   return near||e
 }
+// 镇压明显走在前头：每个首领之间本该攒三成多，比这多出一成就不再碰小怪，直接去最近的首领。
+function khLeadAhead(g){
+  const q=g.tw,b=Object.values(q.bossGroups||{}),n=b.filter(i=>q.beaten[i]).length;
+  return b.length>0&&n<b.length&&g.ks.sup>=KH_SHUN.quota[Math.min(n,2)]
+}
+function khLeadNext(g,boss){
+  const q=g.tw,A=khAtlas(g),from=plane(g.tank);let best=Infinity,pick=null;
+  for(const i of q.loaded){
+    const pack=khLeadPack(g,i),e=pack[0];
+    if(!e||q.beaten[i]||khSkipped(g,i)||khLeadBoss(pack)!==boss||q.avoid?.get?.(i)>g.t||!pack.some(m=>A.canPull(g,m)))continue;
+    const to=boss?pack.find(m=>m.kind==='boss'):e,d=khLeadWay(g,from,plane(to));
+    if(d<best){best=d;pick=to}
+  }
+  return pick
+}
+// 下一步打谁：领先就是首领。平时听地图的，地图挑中要绕行的那组就另找。
+function khLeadPick(g){
+  if(khLeadAhead(g)){const e=khLeadNext(g,true);if(e)return e}
+  const e=khAtlas(g).plan(g);
+  if(!e||!khSkipped(g,e.twIdx))return e;
+  return (g.ks.sup<KS_NEED?khLeadNext(g,false):null)||khLeadNext(g,true)
+}
 function khLeadStart(g,e,n,follow){
   const q=g.tw,t=g.tank;
   if(!khLeadOn(g)||g.pull||e?.twIdx==null||!e.alive||!khAtlas(g).canPull(g,e))return false;
   const aim=khLeadNear(g,e),{ids,way}=khLeadIds(g,aim.twIdx,aim===e?n:1);
-  q.chain={wild:true,phase:'plan',tank:t.id,ids,count:0,eta:way/t.spd+2,at:g.t,best:Infinity,moved:g.t,minTank:1,minParty:1,follow:!!follow,deaths:g.ks.deaths};
+  q.chain={wild:true,phase:'plan',tank:t.id,ids,count:0,eta:way/t.spd+2,at:g.t,best:Infinity,moved:g.t,minTank:1,minParty:1,follow:!!follow,deaths:g.ks.deaths,rush:aim.kind==='boss',spot:{x:t.x,y:t.y}};
   q.aim=q.autoAim=null;
   if(ids.length>1)ksPullCue(g,t,'plan',ids.length);
   return true
@@ -232,7 +288,16 @@ function khLeash(g){
     if(a&&h.ax!=null){a.x=gone?h.ax:p.x;a.y=gone?h.ay:p.y}
   }
 }
+// 绕行的那组：打起来、打完了，或者还是走到跟前了，就不算绕行了。
+function khSkipTick(g){
+  const q=g.tw;if(!q.skip?.size)return;
+  for(const i of [...q.skip]){
+    const pack=khLeadPack(g,i);
+    if(!pack.length||pack.some(e=>e.combat||dist(e,g.player)<=112&&twFree(g,...plane(g.player),...plane(e))))q.skip.delete(i)
+  }
+}
 function khLeadTick(g){
+  khSkipTick(g);
   const q=g.tw,t=g.tank,fighting=g.units.some(e=>e.team===1&&e.alive&&e.combat);
   khLeash(g);
   if(!fighting&&q.haul){if(q.haul>=(q.haulCap||9))q.haulCap=0;q.haul=0}
@@ -242,8 +307,9 @@ function khLeadTick(g){
     if(!khLeadOn(g)||fighting||g.pull||!g.auto||g.manual||q.destination||HUD.mapBig||g.t<(q.autoPause||0)||g.t<(q.leadAt||0))return;
     q.leadAt=g.t+.35;
     if(t.hp<t.hpMax*.7||g.party.some(u=>u.hp<u.hpMax*.6))return;
-    const e=khAtlas(g).plan(g);
+    const e=khLeadPick(g);
     if(e)khLeadStart(g,e,khLeadMany(g));
+    else if(q.skip?.size&&g.ks.sup<KS_NEED){q.skip.clear();khOrderNote(g,'镇压不够，绕开的也得打')}
     return
   }
   if(!khLeadOn(g)||c.tank!==t.id)return khLeadEnd(g);
@@ -252,7 +318,8 @@ function khLeadTick(g){
     const e=khLeadAim(g,c);
     if(!e||!khAtlas(g).canPull(g,e))return khLeadEnd(g);
     const d=dist(t,e);
-    if(d<c.best-16){c.best=d;c.moved=g.t}
+    // 绕路时离目标会先变远，只要还在走就不算卡住。
+    if(d<c.best-16||c.rush&&dist(t,c.spot)>70&&g.t-c.at<c.eta+45){c.best=Math.min(c.best,d);c.moved=g.t;c.spot={x:t.x,y:t.y}}
     else if(g.t-c.moved>6){q.avoid?.set?.(e.twIdx,g.t+4);q.leadAt=g.t+1;return khLeadEnd(g)}
     return
   }

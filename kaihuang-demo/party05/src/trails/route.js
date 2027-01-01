@@ -146,7 +146,9 @@ function twStep(g,x,y,X,Y,stop){
  return {tx:X,ty:Y,stop}
 }
 function twMove(g,u,X,Y,stop=12){
+ khShun=khShunFor(g,u);
  const step=twStep(g,...plane(u),X,Y,stop);
+ khShun=null;
  return moveTo(u,step.tx-SX,(step.ty-SY)/KY,step.stop)
 }
 // 二号场地保留原来的站位。自动开怪和箭头都指向第一只真身，避免停在空场中心。

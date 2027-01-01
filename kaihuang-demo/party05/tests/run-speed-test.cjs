@@ -44,7 +44,7 @@ function run(){
   });
   for(const ti of [0,1])dash('warlock',ti,'liubo',0);
   // 一局的钟只能比真时间慢，不能比真时间快。120 帧、60 帧、低帧、忽快忽慢，野外开着窗口也一样
-  khSampleSync=khPaintCost=khObjective=khPilotRelease=render=drawHud=drawChatHud=saveGame=slowTick=()=>{};khSampleCost=()=>false;CX={fillRect(){}};khFieldHudBegin=()=>CX;khFieldHudEnd=khEcoScene.tick=()=>{};
+  khSampleSync=khPaintCost=khObjective=khPilotRelease=render=drawHud=khDrawOrders=drawChatHud=saveGame=slowTick=()=>{};khSampleCost=()=>false;CX={fillRect(){}};khFieldHudBegin=()=>CX;khFieldHudEnd=khEcoScene.tick=()=>{};
   hero('warlock',1);let now=1e6;
   const pace=(what,steps)=>{const t=G.t,from=now;LAST=now;ACC=0;for(const ms of steps)khFrame(now+=ms);const real=(now-from)/1000,game=G.t-t;ok(game<=real+TICK+1e-6,what+' 真时间 '+real.toFixed(2)+' 秒，里面过了 '+game.toFixed(2)+' 秒');return game/real};
   const beat=(ms,sec)=>Array(Math.round(sec*1000/ms)).fill(ms);

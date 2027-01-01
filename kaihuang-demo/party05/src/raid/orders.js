@@ -17,11 +17,17 @@ function khOrderFoe(g,e){
 function khOrderNote(g,msg){
   (g.khOrder||={}).note={msg,end:g.t+2.4};
 }
+// 秘境里电脑坦克在场就能指挥。和团本共用一个盘、一份记录，只是命令不同。
+function khKsOrders(g){
+  return !!g?.ks&&!g.ks.done&&g.kind==='dungeon'&&!g.raid&&g.state==='play'&&g.player.alive&&typeof khAtlas==='function'&&!!khAtlas(g)&&
+    g.tank!==g.player&&g.tank?.kind==='bot'
+}
+const khOrderOn=g=>khOrderReady(g)||khKsOrders(g);
 function khOrderTick(g){
   const a=g.khOrder;
-  if(!khOrderReady(g)){g.khOrder=g.khWheel=null;return}
+  if(!khOrderOn(g)){g.khOrder=g.khWheel=null;return}
   if(!a)return;
-  if(raidFighting(g))a.combat=true;
+  if(g.ks?g.pull:raidFighting(g))a.combat=true;
   else if(a.combat){g.khOrder=g.khWheel=null;return}
   if(a.focus&&!khOrderFoe(g,g.byId[a.focus.id]))delete a.focus;
   if(a.move&&a.move.inside!==g.player.belly?.mob?.id)delete a.move;
@@ -127,7 +133,57 @@ function khOrderDefend(g,u){
     khOrderNote(g,SK[id].n+' · 已开启');
   }
 }
+/* 秘境的命令。拉几组写进长期设置，全自动时每波都照这个数。 */
+function khKsOrder(g,key,arg){
+  if(!khKsOrders(g))return false;
+  khOrderTick(g);
+  const q=g.tw,c=q.chain,say=m=>{khOrderNote(g,m);return true},fail=m=>{khOrderNote(g,m);return false};
+  const pick=g.byId[arg??(g.input.target||q.aim||g.player.target)];
+  if(key==='cancel'){
+    q.skip?.clear();delete g.khOrder?.focus;
+    if(c?.wild){if(c.phase==='gather')twPullStop(g,c);else if(c.phase==='plan')khLeadEnd(g)}
+    return say('已撤令，坦克照常')
+  }
+  const n=+/^pull(\d)/.exec(key)?.[1];
+  if(n){
+    khLeadSet(n);q.haulCap=0;
+    if(!g.tank.alive)return fail('坦克倒了，先等他起来');
+    if(g.pull||g.units.some(e=>e.team===1&&e.alive&&e.combat))return say('下波拉 '+n+' 组');
+    if(c?.wild)khLeadEnd(g);
+    const own=pick?.twIdx!=null&&!pick.combat&&khAtlas(g).canPull(g,pick)?pick:null;
+    if(own)q.skip?.delete(own.twIdx);
+    const e=own||khLeadPick(g);
+    return e&&khLeadStart(g,e,n,true)?say(g.tw.chain.rush?'坦克去开首领':'坦克去拉 '+g.tw.chain.ids.length+' 组'):fail('附近没有能拉的')
+  }
+  if(key==='skip'){
+    // 选中了哪组就绕哪组，没选就绕离你最近的那组。再点一次取消。
+    let e=pick?.twIdx!=null&&!pick.combat?pick:null;
+    if(!e){let best=900;for(const i of q.loaded)if(!khSkipped(g,i)&&!khLeadBoss(q.packs[i]))for(const m of khLeadPack(g,i)){const d=dist(m,g.player);if(!m.combat&&d<best){best=d;e=m}}}
+    if(!e)return fail('附近没有能绕的');
+    const i=e.twIdx;q.skip??=new Set();
+    if(q.skip.delete(i)){q.shun=null;return say('不绕了，这组照打')}
+    if(khLeadBoss(q.packs[i]))return fail('首领绕不开');
+    let left=g.ks.sup;for(const j of q.loaded)if(j!==i&&!q.beaten[j]&&!khSkipped(g,j))left+=groups[j][3]||0;
+    if(left<KS_NEED)return fail('绕掉它，镇压就不够了');
+    q.skip.add(i);q.shun=null;
+    if(c?.wild&&c.ids.includes(i)&&!khLeadPack(g,i).some(m=>m.combat)){if(c.phase==='plan')khLeadEnd(g);else if(c.phase==='gather'&&c.ids.indexOf(i)>=c.count)c.ids.length=Math.max(c.count,c.ids.indexOf(i))}
+    if(q.aim&&g.byId[q.aim]?.twIdx===i)q.aim=q.autoAim=null;
+    return say('绕开 '+e.name+' 那组')
+  }
+  if(key==='focus'){
+    if(!khOrderFoe(g,pick))return fail('先选中一只正在打的怪');
+    (g.khOrder||={}).focus={id:pick.id,end:g.t+20};g.khOrder.combat=!!g.pull;
+    return say('集火 · '+pick.name)
+  }
+  if(key==='follow'){
+    if(c?.wild){if(c.phase==='plan')khLeadEnd(g);else if(c.phase==='gather')twPullStop(g,c)}
+    if(g.auto&&!g.manual){setAuto(false);g.khBasic=true;return say('坦克跟着你 · 已转基础自动')}
+    return say('坦克跟着你，你说拉才拉')
+  }
+  return false
+}
 function khRaidOrder(g,key,arg){
+  if(g?.ks)return khKsOrder(g,key,arg);
   if(!khOrderReady(g))return false;
   khOrderTick(g);
   const fail=msg=>{khOrderNote(g,msg);return false};

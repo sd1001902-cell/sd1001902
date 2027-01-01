@@ -103,7 +103,7 @@ function tgInitNav(){
        const j=i+sides[h],known=seen[j]===epoch;
        if(!mask[j]||known&&!at[j])continue;
        if(h>=4&&(!mask[i+(h<6?1:-1)]||!mask[i+(h%2?-w:w)]))continue;
-       const price=cost[i]+(h<2?10:h<4?16:19);
+       const price=cost[i]+(h<2?10:h<4?16:19)+(khShun?khShunCost(cx(j),cy(j)):0);
        if(known&&cost[j]<=price)continue;
        const a=Math.abs(j%w-col),b=Math.abs(Math.floor(j/w)-row);
        score[j]=price+10*a+16*b-7*Math.min(a,b);
@@ -115,15 +115,17 @@ function tgInitNav(){
    }
    return []
  }
+ // 绕怪时（khShun），直线和抄近都不能穿过怪群。平时与原来完全一样。
+ const opened=(x,y,X,Y)=>clear(x,y,X,Y)&&!(khShun&&khShunHit(x,y,X,Y));
  function route(x,y,X,Y){
    [x,y]=near(x,y);[X,Y]=near(X,Y);
    const line=[[x,y]];
-   if(!clear(x,y,X,Y)){
+   if(!opened(x,y,X,Y)){
      const path=search(cell(x,y),cell(X,Y));
      if(!path.length)return [];
      path.push([X,Y]);
      for(let j=1;j<path.length;j++){
-       if(clear(x,y,...path[j]))continue;
+       if(opened(x,y,...path[j]))continue;
        [x,y]=path[j-1];line.push([x,y]);
      }
    }
@@ -131,20 +133,20 @@ function tgInitNav(){
  }
  twStep=(g,x,y,X,Y,stop=12)=>{
    [X,Y]=near(X,Y);
-   if(clear(x,y,X,Y))return {tx:X,ty:Y,stop};
+   if(opened(x,y,X,Y))return {tx:X,ty:Y,stop};
    // 同一小队连续前进时复用折线，每帧重新验证到拐点的视线。
    const goal=cell(X,Y),here=cell(x,y);
    for(const item of recent){
-     if(goal!==item.goal||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
+     if(goal!==item.goal||item.shun!==(khShun?.key||0)||Math.abs(x-item.x)+Math.abs(y-item.y)>96)continue;
      for(let i=item.line.length-2;i>=item.next;i--){
        const [tx,ty]=item.line[i];
-       if(here===cell(tx,ty)||!clear(x,y,tx,ty))continue;
+       if(here===cell(tx,ty)||!(i===item.next?clear:opened)(x,y,tx,ty))continue;
        item.x=x;item.y=y;item.next=i;return {tx,ty,stop:1}
      }
    }
    const line=route(x,y,X,Y);
    if(!line.length)return {tx:x,ty:y,stop:1};
-   recent.unshift({goal,x,y,line,next:1});if(recent.length>16)recent.pop();
+   recent.unshift({goal,x,y,line,next:1,shun:khShun?.key||0});if(recent.length>16)recent.pop();
    const [tx,ty]=line[1];return {tx,ty,stop:1}
  };
  twClamp=(g,u)=>{
