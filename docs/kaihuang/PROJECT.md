@@ -28,13 +28,13 @@ Codex 和 Claude 在提方案、评审及验收时都以此为准。涉及玩家
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-01 · [`c4e20301`](https://github.com/sd1001902-cell/sd1001902/commit/c4e20301b72170dcc47ccc1b37851503054d21db)。05 入口最近改动 [`c4e20301`](https://github.com/sd1001902-cell/sd1001902/commit/c4e20301b72170dcc47ccc1b37851503054d21db)，文件哈希 `b305fa939dfaa6ba35cdecefb634a2c88907afbe`。
+最近游戏提交 2027-01-01 · [`0adef0b6`](https://github.com/sd1001902-cell/sd1001902/commit/0adef0b6f75eeabf5039a7af8417e440107c092e)。05 入口最近改动 [`0adef0b6`](https://github.com/sd1001902-cell/sd1001902/commit/0adef0b6f75eeabf5039a7af8417e440107c092e)，文件哈希 `cf8e77a5f014049437a7eee86e11a35576dfebad`。
 
 05 源码共 704 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 276](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 44](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 64](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 64](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 18](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 三类名册统一按实穿顺序展示两排七格，好友原位返回，公会长名分行，应约名单独立滚动，保留玩法和存档。
+本次设计记录 · 服务器规则和经济数值不动。云端包无损瘦身后只压一次，再大就拆份，全部收妥才写主份。本机主档占地减半。旧云档照读，旧页面提示换上新版。
 <!-- /kh:auto -->
 
 ## 集合石队员资料排版
