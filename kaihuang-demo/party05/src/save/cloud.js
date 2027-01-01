@@ -75,9 +75,11 @@ async function kcRead(keys,row){
   if(typeof packet!=='string'||!packet.startsWith(KC_TAG)||packet.length>600000)
     throw Error('云端版本已变化或损坏，请重新查看');
   try{
-    const v=JSON.parse(await khOpenBox(packet.slice(KC_TAG.length),keys));
+    // 新云档首行是编号，次行起是存档本身。旧云档只有一行，打包文字放在 pack。
+    const text=await khOpenBox(packet.slice(KC_TAG.length),keys),cut=text.indexOf('\n');
+    const v=JSON.parse(cut<0?text:text.slice(0,cut));
     if(v.op!==row.op||JSON.stringify(v.parents)!==JSON.stringify(row.parents))throw Error();
-    const restored=await khUnpackSave(v.pack);
+    const restored=cut<0?await khUnpackSave(v.pack):khCheckImport(JSON.parse(khExpand(text.slice(cut+1))),true);
     KC.upgrade=false;return restored;
   }catch{
     if(row.ver&&khVer()&&row.ver!==khVer()){
@@ -252,11 +254,22 @@ function kcWritten(){
   const gap=khTownBusy(G)?90000:30000,left=KC.putAt+gap-Date.now();
   kcQueue(KC.urgent?0:Math.max(1600,Math.min(gap,left)),KC.urgent||!!KC.idleWait);
 }
+// 服务器一份最多收 60 万字。整份只压一次、只转一次字，同一份存档比原来小四成左右。
+async function kcSeal(save,op,parents,keys){
+  let body=JSON.stringify({op,parents});
+  if(khCanZip()){
+    const json=khPackText(save),thin=khShrink(json),zip=s=>khCompressed(khBytes(body+'\n'+s),false);
+    const packed=await zip(thin);
+    // 在本机先还原核对，有一个字对不上就按原文放。
+    body=khExpand(thin)===json?packed:await zip('-\n'+json);
+  }else body=JSON.stringify({op,parents,pack:await khPackSave(save)});
+  const data=KC_TAG+await khSealSave(body,keys);
+  if(data.length>600000)throw Error('存档过大，请先导出本地文件');
+  return data;
+}
 async function kcPut(keys,list,save,state,raw,keep){
   const op=kcRandom(),parents=kcParents(list);
-  const pack=await khPackSave(save);
-  const data=KC_TAG+await khSealSave(JSON.stringify({op,parents,pack}),keys);
-  if(data.length>600000)throw Error('存档过大，请先导出本地文件');
+  const data=await kcSeal(save,op,parents,keys);
   kcValid();
   if(raw!==kcCurrent()||KC.review||khWorking){KC.pending=true;return}
   // 写前记录确认号与当时的小结，丢失回执后不能把下一次的本机改变当成已同步。

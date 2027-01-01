@@ -45,17 +45,68 @@ async function khCompressed(bytes,unzip){
   for(const c of chunks){out.set(c,pos);pos+=c.length}
   return out;
 }
-async function khPackSave(save){
+function khPackText(save){
   // 只检查导出副本。版本迁移期间即使有个别历史字段过期，也能先把原始数据救出来。
   const copy=JSON.parse(khSerialize(save));
   try{khRepair(copy);khCheckImport(copy)}
   catch(e){if(typeof console!=='undefined')console.warn('存档兼容性提示',e.message)}
-  const json=khSerialize(copy);
-  const raw=khBytes(json);
+  return khSerialize(copy);
+}
+const khCanZip=()=>typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+async function khPackSave(save){
+  const raw=khBytes(khPackText(save));
   if(raw.length>KH_RAW_MAX)throw Error('存档过大，无法打包');
-  const zip=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+  const zip=khCanZip();
   const payload=zip?await khCompressed(raw,false):raw;
   return ['KH05','1',zip?'G':'J',kh64(await khDigest(raw)),kh64(payload)].join('.');
+}
+// 云端包的无损瘦身。几百名居民各有一套同名字段，同名的排在一起再压缩。
+// 每行原有哪些字段、什么次序另记一份，读回后与原文逐字相同。
+const KH_FOLD='\u0001';
+function khFold(v){
+  if(Array.isArray(v)){
+    if(v.length<8||!v.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))return v.map(khFold);
+    const shapes=new Map(),rows=[],cols=new Map();
+    for(const row of v){
+      const names=Object.keys(row),key=JSON.stringify(names);
+      if(!shapes.has(key))shapes.set(key,[shapes.size,names]);
+      rows.push(shapes.get(key)[0]);
+      for(const k of names){if(!cols.has(k))cols.set(k,[]);cols.get(k).push(row[k])}
+    }
+    return {[KH_FOLD]:[[...shapes.values()].map(x=>x[1]),rows,[...cols].map(([k,list])=>[k,khFold(list)])]};
+  }
+  if(!v||typeof v!=='object')return v;
+  return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,khFold(x)]));
+}
+function khUnfold(v){
+  if(Array.isArray(v))return v.map(khUnfold);
+  if(!v||typeof v!=='object')return v;
+  const fold=v[KH_FOLD];
+  if(!fold)return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,khUnfold(x)]));
+  const [shapes,rows,list]=fold,cols=new Map(list.map(([k,c])=>[k,{at:0,c:khUnfold(c)}]));
+  return rows.map(n=>Object.fromEntries(shapes[n].map(k=>{const q=cols.get(k);return [k,q.c[q.at++]]})));
+}
+// 每件实物的随机编号在存档里会写两三遍，又压不动。首次出现收进一张表，之后只写序号。
+// JSON 原文里不会有裸露的控制字符，用来做记号不会和内容混淆。
+const KH_UID=/g-([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})/g;
+function khExpand(str){
+  const cut=str.indexOf('\n'),hex=str.slice(0,cut),list=[];
+  if(hex==='-')return str.slice(cut+1);
+  const text=str.slice(cut+1).replace(/\u0002|\u0003([0-9a-z]+)\u0003/g,(_,n)=>{
+    if(n!==undefined)return list[parseInt(n,36)];
+    const h=hex.substr(list.length*32,32);
+    list.push('g-'+[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-'));
+    return list[list.length-1];
+  });
+  return JSON.stringify(khUnfold(JSON.parse(text)));
+}
+function khShrink(json){
+  const ids=new Map();let hex='';
+  const text=JSON.stringify(khFold(JSON.parse(json))).replace(KH_UID,(id,...part)=>{
+    if(ids.has(id))return '\u0003'+ids.get(id).toString(36)+'\u0003';
+    ids.set(id,ids.size);hex+=part.slice(0,5).join('');return '\u0002';
+  });
+  return hex+'\n'+text;
 }
 async function khUnpackSave(str){
   if(typeof str!=='string'||str.length>KH_FILE_MAX)throw Error('文件过大或无法读取');

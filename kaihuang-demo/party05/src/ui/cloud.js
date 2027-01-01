@@ -178,9 +178,7 @@ async function kcChoose(local){
       const archive=row.id===d.row.id?d.save:await kcRead(d.keys,row);
       await khArchivePut('cloud:'+row.id+':'+row.op,archive);
     }
-    const op=kcRandom(),parents=kcParents(latest),pack=await khPackSave(save);
-    const data=KC_TAG+await khSealSave(JSON.stringify({op,parents,pack}),d.keys);
-    if(data.length>600000)throw Error('存档过大，请先导出本地文件');
+    const op=kcRandom(),parents=kcParents(latest),data=await kcSeal(save,op,parents,d.keys);
     kcValid();
     const again=await kcList(d.keys);
     kcValid();
