@@ -28,13 +28,13 @@ Codex 和 Claude 在提方案、评审及验收时都以此为准。涉及玩家
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-01 · [`4b843271`](https://github.com/sd1001902-cell/sd1001902/commit/4b843271153ffa7997f0fa0ac42585b46011b11d)。05 入口最近改动 [`4b843271`](https://github.com/sd1001902-cell/sd1001902/commit/4b843271153ffa7997f0fa0ac42585b46011b11d)，文件哈希 `18841f68f3f3ffcd662928884955dec8c482241b`。
+最近游戏提交 2027-01-01 · [`7a8637a9`](https://github.com/sd1001902-cell/sd1001902/commit/7a8637a901488eb32181b0befcd12f1685d80ac1)。05 入口最近改动 [`7a8637a9`](https://github.com/sd1001902-cell/sd1001902/commit/7a8637a901488eb32181b0befcd12f1685d80ac1)，文件哈希 `09816acd441fb6cc77f466108ca6d7bdb60c5788`。
 
 05 源码共 704 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 276](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 44](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 64](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 64](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 18](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 保留手选队员，优先在线居民和提前赴约者，空位由旅人补齐。进本才调整作息，沿用同一账本、定价和已验收三团本。
+本次设计记录 · 特点和橙装独立展示，专精、装备和操作分行，秘境选装就地反馈，找队伍不跳列。保留原组队与存档规则。
 <!-- /kh:auto -->
 
 ## 集合石队员资料排版
