@@ -716,13 +716,16 @@ function khFrame(now) {
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
   const ui=khFieldHudBegin(CX,G);
   try{
-    drawHud(ui, G);
-    khEco.get('loot')?.drawSwitch?.(ui,G);
-    if(!(khHasAtlas(G)&&HUD.mapBig)){
-      if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
-      if(G.ydRaid&&!G.crownTransfer)ydInfo(ui,G);
-      if(SCREEN==='play'&&G.raid)khDrawOrders(ui,G);
-      if(!khTownField(G))drawChatHud(ui, G);      /* 左边一条很淡的最新消息（66_social.js） */
+    if(khTripHud(G.crownTransfer))khDrawTripHud(ui,G);
+    else{
+      drawHud(ui, G);
+      khEco.get('loot')?.drawSwitch?.(ui,G);
+      if(!(khHasAtlas(G)&&HUD.mapBig)){
+        if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
+        if(G.ydRaid&&!G.crownTransfer)ydInfo(ui,G);
+        if(SCREEN==='play'&&G.raid)khDrawOrders(ui,G);
+        if(!khTownField(G))drawChatHud(ui, G);      /* 左边一条很淡的最新消息（66_social.js） */
+      }
     }
   }finally{khFieldHudEnd(CX,ui)}
   if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */

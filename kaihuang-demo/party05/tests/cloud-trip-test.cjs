@@ -17,7 +17,29 @@ function check(art){
     const k=h/400;
     LW=w/k;LH=400;PXS=k;CSSW=w;CSSH=h;FX.low=low;
     CV=canvas(w,h);CX=CV.getContext('2d');CX.scale(k,k);
-    const panels=new Set();
+    // 只在内存观察原图集取样。蛇雕所在格不能再被当成船首贴上去。
+    const panels=new Set(),copy=CX.drawImage.bind(CX);
+    let boards,feathers;
+    CX.drawImage=(img,...args)=>{
+      if(img===art.plate3)boards.push(CX.getTransform());
+      if(img===art.props&&args.length===8){
+        const [x,y,w,h]=args;
+        assert(!(x<724&&x+w>362&&y<724&&y+h>362),'船身误取蛇雕格');
+        if(x>=1086&&y<362)feathers++;
+      }
+      return copy(img,...args)
+    };
+    function checkBow(m){
+      // 从尖梢、上挑段到船腹逐点核对木面或铜边，不能有露出背景的断缝。
+      for(const [x,y] of [[197,-59],[187,-35],[177,-10],[161,8],[146,23],[117,39],[89,53],[50,60]]){
+        const u=m.a*x+m.c*y+m.e,v=m.b*x+m.d*y+m.f;
+        const data=CX.getImageData(Math.round(u)-4,Math.round(v)-4,9,9).data;
+        let warm=0;
+        for(let j=0;j<data.length;j+=4)
+          if(data[j]>90&&data[j]>data[j+2]+38&&data[j+3]===255)warm++;
+        assert(warm>=12,'船首木纹或铜包角断面异常 '+[w,x,y,warm]);
+      }
+    }
     for(let from=1;from<=3;from++){
       const cls=low?'hunter':'warlock';
       CH=newChar('seal','human',cls,'试渡');CH.lv=40;lvLearn(CH);
@@ -46,15 +68,21 @@ function check(art){
         return [sig,opaque/Math.ceil(data.length/52)]
       };
       const render=(f,missing=false)=>{
-        noImage=missing;seen=[];pets=qi=0;CX.clearRect(0,0,LW,LH);
+        noImage=missing;boards=[];feathers=0;seen=[];pets=qi=0;CX.clearRect(0,0,LW,LH);
         const before=JSON.stringify([q.frame,q.t,g.t,g.gates,p.x,p.y]);
         cloudTripDraw(CX,g,1);frames++;
+        assert.equal(khTripHud(q),f>=15&&f<=189,'遮镜收起战斗键并在靠岸时恢复');
         assert.equal(CX.globalAlpha,1);
         assert.equal(JSON.stringify([q.frame,q.t,g.t,g.gates,p.x,p.y]),before);
         const [sig,cover]=glyph();
         if(f===0)assert.equal(cover,0);
         else if(f>=14&&f<=190)assert(cover>.99,'实景或遮镜存在空洞 '+[f,cover]);
         if(f>30&&f<174){
+          if(!missing){
+            assert(boards.length>=2,'甲板和船身应使用同一种木纹');
+            assert.equal(feathers,1,'仅一副金羽');
+            checkBow(boards[0]);
+          }
           assert.deepEqual(seen.slice().sort(),g.party.map(u=>u.id).sort());
           assert.equal(pets,g.party.filter(u=>u.pet).length);
           assert.equal(qi,g.party.filter(u=>u.wl?.beasts.some(a=>a.k==='qi')).length);

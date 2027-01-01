@@ -1,10 +1,10 @@
-// 幽都狱过闸。横向跟拍仅在两次遮扉之间绘制，不移动世界里的任何单位。
+// 幽都狱过闸。只在两次遮扉之间绘制，不移动世界里的任何单位。
 const prisonTripArt=(()=>{
   // 幽都长卷上的风眼、无面像、饕餮炉。远景、石桥和近处的闸柱分别跟随。
   const gates=[
     {name:'镇狱闸门',scene:[0,0,813,270],rgb:'78,229,225',props:[1,0]},
-    {name:'断风闸',scene:[1082,0,838,270],rgb:'197,126,249',props:[4,7]},
-    {name:'宴门',scene:[1140,459,777,354],rgb:'255,114,43',props:[8,9]}
+    {name:'断风闸',scene:[1082,0,838,270],rgb:'197,126,249'},
+    {name:'宴门',scene:[1140,459,777,354],rgb:'255,114,43'}
   ];
   function smooth(v){v=clamp(v,0,1);return v*v*(3-2*v)}
   function oval(c,x,y,w,h,col){
@@ -15,7 +15,7 @@ const prisonTripArt=(()=>{
     c.fillStyle='#0e1421';c.fillRect(-w,-201,w*2,402);
     if(img){
       const [sx,sy,sw,sh]=ydArt.scroll?a.scene:[0,0,img.width,img.height];
-      c.drawImage(img,sx,sy,sw,sh,-w-22-(t-1.9)*9,-201,w*2+44,a===gates[2]?217:249)
+      c.drawImage(img,sx,sy,sw,sh,-w-22-(t-1.9)*9,-201,w*2+44,249)
     }
     const shade=c.createLinearGradient(0,-201,0,45);
     shade.addColorStop(0,'#090e1d48');shade.addColorStop(.43,'#0e142100');shade.addColorStop(1,'#141a2cde');
@@ -58,16 +58,16 @@ const prisonTripArt=(()=>{
     }
     ydGlow(c,0,36,177,a.rgb,.11)
   }
-  function company(c,g,t){
+  function company(c,g,t,onFoot){
     const team=g.party.filter(u=>u!==g.player);
     team.splice(7,0,g.player);
     for(const [i,u] of team.entries()){
-      const near=i>=5,x=(i%5-2)*64+(near?12:-18),y=near?72:23;
+      const near=i>=5,x=(i%5-2)*(onFoot?64:58)+(near?12:onFoot?-18:-11),y=near?72:23;
       oval(c,x,y,20,6,'#0b0b17aa');
       if(u===g.player){
         c.lineWidth=2;c.strokeStyle='#ffdc7b';c.stroke()
       }
-      drawHuman(c,x,y,heroLook(u),{s:near?.91:.8,dir:1,mv:1,walk:11*t+i*2.4,t:t+i*.47,passive:true,noShadow:true})
+      drawHuman(c,x,y,heroLook(u),{s:near?.91:.8,dir:onFoot||x<30?1:-1,mv:onFoot?1:0,walk:onFoot?11*t+i*2.4:0,t:t+i*.47,passive:true,noShadow:true})
     }
     let n=0;
     function companion(draw){
@@ -75,7 +75,7 @@ const prisonTripArt=(()=>{
       oval(c,x,y,13,4,'#080916a8');draw(x,y,t+n*.61);n++
     }
     for(const u of team){
-      if(u.pet)companion((x,y,p)=>drawDy(c,x,y,'tiangou',{s:.52*(u.pet.sz||1),dir:1,t:p,mv:1,walk:p*12}));
+      if(u.pet)companion((x,y,p)=>drawDy(c,x,y,'tiangou',{s:.52*(u.pet.sz||1),dir:onFoot||x<0?1:-1,t:p,mv:onFoot?1:0,walk:onFoot?p*12:0}));
       for(const b of u.wl?.beasts||[])if(b.k==='qi')
         companion((x,y,p)=>khWlCanvas.still(c,x,y,u,b,.63,{dir:1,t:p}))
     }
@@ -115,6 +115,133 @@ const prisonTripArt=(()=>{
       ydGlow(c,x,76,102,a.rgb,.24+.08*Math.sin(t*6+side))
     }
   }
+  // 梁、车轮与轴销取自黑羽驿和供膳仓。图未就绪时仍能看到承重结构。
+  function beam(c,x,y,X,Y,width){
+    const len=Math.hypot(X-x,Y-y);
+    c.save();c.translate(x,y);c.rotate(Math.atan2(Y-y,X-x));
+    c.fillStyle='#100e16';c.fillRect(0,-width/2-2,len,width+4);
+    c.fillStyle='#71422d';c.fillRect(0,-width/2,len,width);
+    if(ydArt.store)c.drawImage(ydArt.store,715,24,128,24,0,-width/2,len,width);
+    c.fillStyle='#dfb373';c.fillRect(0,-width/2,len,1);
+    c.restore()
+  }
+  function wheel(c,x,y,r,angle){
+    c.save();c.translate(x,y);c.rotate(angle);
+    oval(c,0,0,r+2,r+2,'#160f15');
+    if(ydArt.store){
+      c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+      c.drawImage(ydArt.store,846,6,84,84,-r,-r,r*2,r*2)
+    }else{
+      c.lineWidth=3;c.strokeStyle='#cd9255';c.stroke();
+      for(let i=0;i<3;i++){c.rotate(TAU/6);c.fillStyle='#a77347';c.fillRect(-r,-1.6,2*r,3.2)}
+    }
+    oval(c,0,0,4,4,'#8d552d');oval(c,-1,-1,2,2,'#fae0a5');c.restore()
+  }
+  function lantern(c,x,y,t){
+    c.save();c.translate(x,y);c.rotate(Math.sin(t*4+x)*.065);
+    if(ydArt.post)c.drawImage(ydArt.post,85,63,110,177,-12,0,24,39);
+    ydGlow(c,0,19,37,'255,157,50',.48+.07*Math.cos(t*9+x));c.restore()
+  }
+  // 两排人脚点、契兽前排与承台同坐标。前梁压住台面边沿，不压住脚。
+  function carrier(c,g,t,lift){
+    const deck=lift?ydArt.hall:ydArt.post;
+    for(let i=-4;i<=4;i++)beam(c,i*39,-39,i*39,5,5);
+    beam(c,-168,-38,168,-38,9);
+    c.save();c.beginPath();c.moveTo(-166,-13);c.lineTo(166,-13);
+    c.lineTo(192,114);c.lineTo(-192,114);c.closePath();c.clip();
+    c.fillStyle=lift?'#373543':'#52352e';c.fillRect(-195,-14,390,131);
+    if(deck){
+      if(lift)c.drawImage(deck,100,319,1570,455,-195,-14,390,131);
+      else c.drawImage(deck,464,393,830,267,-195,-14,390,131)
+    }
+    if(!lift){
+      c.fillStyle='#5c302699';c.fillRect(-195,-14,390,131);
+      for(let y=-12;y<114;y+=14){
+        c.fillStyle='#201516';c.fillRect(-194,y,388,1.5);
+        c.fillStyle='#a5704b';c.fillRect(-194,y+1.5,388,.8)
+      }
+    }
+    ydGlow(c,0,30,168,lift?'251,135,46':'200,151,242',.18);
+    c.restore();
+    for(const s of [-1,1])beam(c,166*s,-13,192*s,114,9);
+    beam(c,-192,130,192,130,28);
+    if(ydArt.post&&!lift)c.drawImage(ydArt.post,529,0,718,139,-104,111,208,40);
+    else if(ydArt.hall)c.drawImage(ydArt.hall,733,20,312,191,-36,108,72,44);
+    for(const x of [-158,-124,124,158]){
+      oval(c,x,129,5,5,'#241420');oval(c,x-1,128,3,3,'#d6a66b')
+    }
+    company(c,g,t,false)
+  }
+  // 无面廊。承索上的纹路、轮缘的切向速度相同，吊架分出前后两道撑杆。
+  function ferry(c,g,t,w,p){
+    const a=gates[1],shift=p*540;
+    c.fillStyle='#131428';c.fillRect(-w,-201,w*2,402);
+    if(ydArt.scroll)c.drawImage(ydArt.scroll,884,0,1036,425,-w-220*p,-201,2*w+220,486);
+    const mist=c.createLinearGradient(0,-196,0,195);
+    mist.addColorStop(0,'#171223');mist.addColorStop(.29,'#25153318');mist.addColorStop(1,'#100c22d4');
+    c.fillStyle=mist;c.fillRect(-w,-201,w*2,402);
+    for(let x=-w-(shift*.68)%423;x<w+70;x+=423){
+      if(ydArt.hall)c.drawImage(ydArt.hall,113,22,102,278,x-41,50,82,233);
+      ydRelic(c,6,x,53,101);ydGlow(c,x,30,115,a.rgb,.23)
+    }
+    sparks(c,2,a,t,w);
+    c.fillStyle='#110f16';c.fillRect(-w,-110,w*2,10);
+    c.fillStyle='#976841';c.fillRect(-w,-108,w*2,6);
+    c.beginPath();
+    for(let x=-w-shift%7;x<w;x+=7){c.moveTo(x,-102);c.lineTo(x+5,-108)}
+    c.strokeStyle='#4b3127';c.lineWidth=2;c.stroke();
+    c.fillStyle='#f0c886';c.fillRect(-w,-108,w*2,1);
+    for(let x=-w+32-shift%158;x<w;x+=158)beam(c,x,-105,x+12,-105,10);
+    beam(c,-130,-132,130,-132,10);
+    for(const s of [-1,1]){
+      beam(c,130*s,-132,166*s,-9,9);
+      beam(c,141*s,-90,118*s,-90,5);
+      lantern(c,118*s,-90,t)
+    }
+    carrier(c,g,t,false);
+    for(const s of [-1,1]){
+      beam(c,130*s,-132,192*s,123,9);
+      wheel(c,130*s,-132,23,shift/23);
+      wheel(c,192*s,123,13,0)
+    }
+  }
+  // 宴门。俯降跟拍，石壁、炉口、垂链由下向上掠过，暖光随井深增强。
+  function descent(c,g,t,w,p){
+    const drop=p*485,lip=45-drop,wall=ydArt.winch;
+    c.fillStyle='#1a121a';c.fillRect(-w,-202,w*2,405);
+    if(wall)for(let y=-201-(drop%245);y<201;y+=245)c.drawImage(wall,1,339,1772,546,-w,y,w*2,246);
+    if(ydArt.scroll)c.drawImage(ydArt.scroll,1228,466,690,285,-225,lip,450,187);
+    for(const y of [lip,lip+187])beam(c,-w,y,w,y,16);
+    for(const s of [-1,1]){
+      for(let y=lip-376;y<207;y+=188){
+        if(y< -389)continue;
+        if(ydArt.hall)c.drawImage(ydArt.hall,104,0,133,255,241*s-49,y,98,189);
+        if(ydArt.store)c.drawImage(ydArt.store,520,2,105,365,322*s-31,y,62,189);
+        ydGlow(c,322*s,y+96,83,'255,112,24',.38)
+      }
+    }
+    const shade=c.createLinearGradient(0,-201,0,201);
+    shade.addColorStop(0,'#0d081455');shade.addColorStop(.53,'#1d0f1a72');shade.addColorStop(1,'#5f1d0b9c');
+    c.fillStyle=shade;c.fillRect(-w,-201,w*2,402);
+    ydGlow(c,0,lip+127,160,'255,122,29',.49+.12*Math.sin(t*10));
+    sparks(c,3,gates[2],t,w);
+    for(const s of [-1,1]){
+      const x=208*s;
+      beam(c,x,-202,x,202,17);
+      c.save();c.translate(x,0);c.rotate(Math.PI/2);
+      for(let y=-202-drop%108;y<201;y+=108){
+        if(wall)c.drawImage(wall,109,294,326,30,y,-8,108.5,16)
+      }
+      c.restore();
+      beam(c,183*s,-71,183*s,122,15);
+      beam(c,183*s,-86,151*s,-86,5);
+      wheel(c,183*s,-71,24,-s*drop/24);
+      lantern(c,151*s,-85,t)
+    }
+    carrier(c,g,t,true);
+    for(const s of [-1,1])wheel(c,183*s,119,24,-s*drop/24);
+    ydGlow(c,0,199,226,'255,88,18',.13+.47*p)
+  }
   function curtain(c,w,closed){
     if(closed<=0)return;
     const dx=(1-closed)*(w+7);
@@ -132,8 +259,12 @@ const prisonTripArt=(()=>{
     const s=LH/400,w=LW/s*.5;
     c.save();c.translate(LW*.5,LH*.5);c.scale(s,s);
     if(edge>=.52){
-      distance(c,a,t,w);road(c,a,t,w);sparks(c,k,a,t,w);
-      company(c,g,t);parapet(c,a,t,w)
+      const p=smooth((t-.66)/(tr.duration-1.32));
+      if(k===1){
+        distance(c,a,t,w);road(c,a,t,w);sparks(c,k,a,t,w);
+        company(c,g,t,true);parapet(c,a,t,w)
+      }else if(k===2)ferry(c,g,t,w,p);
+      else descent(c,g,t,w,p)
     }
     curtain(c,w,smooth(edge/.43)*smooth((.97-edge)/.37));
     c.restore()

@@ -427,6 +427,18 @@ function khTrackHit(p){
   const mid=q=>Math.abs(p.y-(q.y0+q.y1)/2),hit=box.reduce((a,q)=>mid(q)<mid(a)?q:a);
   return p.x<hit.x?null:hit.row
 }
+// 两端闸扉或云层完全遮镜时切换。王庭的追骑、吊桥和渡船仍用原界面。
+function khTripHud(tr){
+  return (tr?.kind==='prison'||tr?.kind==='cloud') && Math.min(tr.t,tr.duration-tr.t)>=.47
+}
+function khDrawMenuButton(c) { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
+function khDrawTripHud(c,g){
+  HUD.ctxOn=null;HUD.skyBottom=0;
+  c.save();c.textBaseline='alphabetic';c.globalAlpha=1;
+  khDrawMenuButton(c);
+  khRaidMini(c,g,NOW);
+  c.restore()
+}
 function drawHud(c, G) {
   HUD.skyBottom=0;
   const pilotDpr=khPilotHudScale(c,G);
@@ -494,7 +506,7 @@ function drawHud(c, G) {
   }
   }
   // —— 右上：菜单、小地图、任务 ——
-  { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
+  khDrawMenuButton(c);
   khWearDraw(c,G,t);
   if (G.kind === 'arena') drawArenaHud(c, G, t);      // 竞技场：这里不画小地图，画时间和对手的读条（65_arena.js）
   else if (G.kind === 'bg') drawBgHud(c, G, t);      /* 战场：比分、据点、小地图、队友、击杀播报（66_bg.js） */

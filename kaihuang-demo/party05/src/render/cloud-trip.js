@@ -161,84 +161,155 @@ const khCloudTrip=(()=>{
     oval(c,x,y,r+1,r+1,'#271a1b');oval(c,x,y,r,r,'#bb8037');
     oval(c,x,y-1,r*.72,r*.72,col)
   }
-  // 舟艏借腾蛇、尾帆用云渡台的金羽。船壳、甲板、缆带各自随风起落。
+  // 从同一条舷线放样。龙骨、舷板与两端的铜包角共用曲率，云纹金线嵌入木面。
+  const paths=new Map();
+  function pattern(d){
+    if(!paths.has(d))paths.set(d,new Path2D(d));
+    return paths.get(d)
+  }
+  function paint(c,d,f,edge,w=1){
+    const a=pattern(d);
+    if(f){c.fillStyle=f;c.fill(a)}
+    if(edge){c.lineWidth=w;c.strokeStyle=edge;c.stroke(a)}
+  }
+  function edging(c,d,w,brass){
+    paint(c,d,null,'#301918',w+2.4);
+    paint(c,d,null,brass,w);
+    c.save();c.translate(0,-w*.28);paint(c,d,null,'#ffedacbe',.85);c.restore()
+  }
+  const sheer='M-191 -50 C-166 -36 -163 13 -113 33 C-64 52 68 52 113 32 C163 10 158 -56 215 -82';
+  const keel=' C199 -65 210 -21 181 16 C143 67 83 77 5 79 C-105 81 -174 60 -191 -50';
+  const deck='M-173 -20 Q-140 -52 -85 -46 Q-4 -43 86 -46 Q142 -49 177 -33 C164 23 108 50 0 50 C-95 50 -161 33 -173 -20Z';
+  function planks(c,art,shape,y,h){
+    c.save();c.clip(pattern(shape));
+    c.fillStyle='#734634';c.fillRect(-216,y,435,h);
+    if(art.wood){
+      const a=art.wood;
+      c.drawImage(a,76,a.naturalHeight*.39,1098,a.naturalHeight*.55,-216,y,435,h)
+    }
+    c.fillStyle=grad(c,y,y+h,'#2b0e0e99','#c3784019','#340f0b55');c.fillRect(-216,y,435,h);
+    c.restore()
+  }
+  // 舟尾根座与金羽一起摇摆。双绶从铜箍内穿出。
+  function tail(c,art,t,metal){
+    c.save();c.translate(-164,-30);c.rotate(.048*Math.sin(t*2.3));
+    for(const sign of [-1,1]){
+      const y=k=>4-k*.08+Math.sin(k*.086-5*t+sign)*5+sign*(5+.05*k);
+      c.beginPath();c.moveTo(6,y(0));
+      for(let k=0;k<=88;k+=4)c.lineTo(-k,y(k)-3+k*.031);
+      for(let k=88;k>=0;k-=4)c.lineTo(-k,y(k)+3-k*.031);
+      c.closePath();c.fillStyle=sign>0?'#952b20':'#db4c27';c.fill()
+    }
+    if(art.prop){
+      c.save();c.scale(-1,1);
+      c.drawImage(art.prop,1088,2,358,222,-32,-78,112,70);
+      c.restore()
+    }
+    paint(c,'M-30 -25 C-14 -10 -2 -20 11 -16 Q26 -11 17 3 L9 21 L-12 13Z',metal,'#392016',2);
+    paint(c,'M-24 -17 C-6 -9 6 -20 15 -9 Q19 -4 14 2 L0 7 Q-21 -4 -24 -17Z','#285054','#fdde8a',1.5);
+    cloud(c,-4,-6,.49,.16,metal);
+    c.restore()
+  }
+  function bulwark(c,art,metal){
+    const rail='M-168 -18 Q-149 -61 -90 -59 Q0 -55 93 -59 Q147 -62 173 -32';
+    paint(c,'M-177 -32 Q-143 -60 -85 -43 Q70 -39 179 -48 L166 4 L-163 12Z','#392321');
+    for(const x of [-135,-90,-45,0,45,90,135]){
+      const y=Math.abs(x)>110?-51:-59;
+      line(c,'#2c1814',8,x,y,x,1);line(c,'#8a4c2a',5,x,y,x,1);
+      line(c,'#d4924f',1.1,x-2,y,x-2,0);
+      bolt(c,x,y-1,4,'#ffd980')
+    }
+    edging(c,rail,5,metal);paint(c,rail,null,'#692e14',2.4);
+    planks(c,art,deck,-52,105);
+    paint(c,deck,null,metal,3);
+    // 甲板后舷的绳栏垂度和柱脚一致。
+    for(let x=-90;x<90;x+=45){
+      c.save();c.translate(x,-56);paint(c,'M0 0 Q22 18 45 0',null,'#ae7d49',1.6);c.restore()
+    }
+  }
+  function cloud(c,x,y,s,a,metal){
+    c.save();c.translate(x,y);c.rotate(a);c.scale(s,Math.abs(s));
+    const d='M-33 4 C-22 6 -21 -6 -10 -4 C-4 -17 15 -11 12 0 C9 8 -2 5 1 -1 Q3 -5 7 -2 M-26 7 C-12 6 -14 -4 -6 0 M9 6 Q16 4 16 -2 Q24 1 33 -7 Q26 6 9 6';
+    paint(c,d,null,'#351a12',3.4);
+    paint(c,d,null,metal,1.8);
+    c.restore()
+  }
+  function clasp(c,x,y,r,col,metal){
+    c.save();c.translate(x,y);c.scale(r/10,r/10);
+    oval(c,0,0,12,12,'#261514');oval(c,0,0,11,11,metal);
+    oval(c,0,0,8,8,'#45281b');oval(c,0,0,6.6,6.6,'#174043');
+    oval(c,0,-1,5.6,5,col);oval(c,-1.8,-3,2,1.4,'#fffbd9');
+    bloom(c,0,0,20,20,col+'65');c.restore()
+  }
+  function side(c,art,metal,col){
+    // 同一块木壳沿船脊从尾羽底座一路收至艏尖。
+    const shell=sheer+keel+'Z';
+    planks(c,art,shell,-85,166);
+    c.save();c.clip(pattern(shell));
+    paint(c,shell,grad(c,-61,81,'#ffb54844','#57240d77','#ab511a55','#250e0ad9'));
+    for(let n=0;n<5;n++){
+      c.save();c.translate(0,n*6+6);c.scale(1-n*.023,1);
+      paint(c,sheer,null,'#1f110eb5',1.8);c.translate(0,1.4);
+      paint(c,sheer,null,'#ec934888',.85);c.restore()
+    }
+    c.restore();
+    edging(c,'M215 -82'+keel,5,metal);
+    edging(c,'M-169 3 C-140 63 -54 67 0 68 C68 69 142 60 177 9',1.2,metal);
+    for(const sign of [1,-1]){
+      c.save();c.scale(sign,1);
+      paint(c,'M6 54 Q51 59 98 49 Q84 64 43 66 L13 66Z','#234141','#b6773b',1.2);
+      cloud(c,49,59,.82,-.062,metal);
+      for(const [x,y] of [[88,55],[108,49],[125,41]]){
+        c.save();c.translate(x,y);c.rotate(-.39);
+        edging(c,'M0 -10 Q-1 1 -6 9',3,metal);
+        bolt(c,-1,0,2.2,'#f2cf74');c.restore()
+      }
+      c.restore()
+    }
+    // 铸铜包角贴在弧形木板上，内嵌青碧如意卷，端部收为上挑的金叶。
+    const prow='M104 42 C163 22 157 -58 215 -82 C188 -59 215 -28 164 25 C142 46 122 48 104 42Z';
+    paint(c,prow,metal,'#311a0d',1.9);
+    paint(c,'M118 41 C174 12 158 -43 201 -69 C188 -53 198 -17 163 18 Q143 39 118 41Z',
+      grad(c,-55,39,'#713014','#bc642f','#582714','#943e1e'),'#533017',1.6);
+    paint(c,'M133 34 C171 10 163 -32 193 -57 C180 -30 201 -17 166 4 C173 -10 166 21 133 34Z','#21413e','#d8974d',1.4);
+    cloud(c,178,-24,.91,-1.13,metal);
+    paint(c,'M-183 -35 C-163 -10 -162 13 -128 35 C-158 35 -178 2 -183 -35Z','#345150',metal,2);
+    edging(c,'M-179 -20 Q-174 -15 -167 -21',3,metal);
+    cloud(c,-164,-4,-.64,.98,metal);
+    edging(c,sheer,5,metal);
+    paint(c,sheer,null,'#78351b',1.7);
+    for(const [x,y,tilt] of [[150,19,-.72],[-149,19,.72],[0,62,0]]){
+      c.save();c.translate(x,y);c.rotate(tilt);
+      paint(c,'M-26 -2 Q-15 0 -11 -8 Q-10 -13 -5 -11 Q0 -17 5 -11 Q10 -13 11 -8 Q15 0 26 -2 Q14 6 10 5 Q8 10 4 10 L0 14 L-4 10 Q-8 10 -10 5 Q-14 6 -26 -2Z',metal,'#472615',1.5);
+      for(const j of [-1,1])bolt(c,j*12,0,1.8,'#f7db8e');
+      clasp(c,0,0,x?7:10,col,metal);c.restore()
+    }
+    paint(c,'M175 -41 Q199 -48 215 -82 C192 -71 175 -59 175 -41Z',metal,'#58361d',1.5);
+    paint(c,'M178 -46 Q194 -65 207 -73 Q204 -62 178 -46Z','#845122','#fbedac');
+    edging(c,'M179 -48 Q186 -42 196 -45',3.4,metal);
+    bolt(c,188,-45,2.9,'#ffe699')
+  }
   function ship(c,g,t,p,i,art){
     c.save();c.translate((p-.5)*35,5+Math.sin(t*2.45)*4-7*Math.sin(PI*p));c.rotate(.014*Math.cos(t*2.4));
-    const col=accent[i],timber='#462b26',gold='#f1c467';
+    c.lineCap='round';c.lineJoin='round';
+    const col=accent[i],metal=c.createLinearGradient(-193,-48,214,24);
+    ['#8c4927','#eab763','#ad632b','#fbdd88','#965225','#eac46f','#9e5c2e','#ffe7a6','#be7638','#f9d680'].forEach((a,j)=>metal.addColorStop(j/9,a));
     bloom(c,-35,72,182,53,col+'8a');
     for(let j=0;j<13;j++){
-      const h=(t*1.6+j*.127)%1;
-      const x=-72-h*209,y=50+(j%6)*4+Math.sin(h*5+j)*5;
-      c.globalAlpha=(1-h)*.64;
-      line(c,col,1+j%3,x,y,x-56,y+Math.sin(h*7+j)*6)
+      const h=(t*1.6+j*.127)%1,x=-72-h*209,y=50+(j%6)*4+Math.sin(h*5+j)*5;
+      c.globalAlpha=(1-h)*.64;line(c,col,1+j%3,x,y,x-56,y+Math.sin(h*7+j)*6)
     }
     c.globalAlpha=1;
     for(const sign of [-1,1]){
-      const x=sign*133,Y=34;
-      c.save();c.translate(x,Y);c.rotate(.36+.14*Math.sin(5*t+sign));
-      line(c,'#ffc56a',1.4,0,0,0,29);bolt(c,0,26,4,'#c3351c');
-      for(let r=-2;r<=2;r++)line(c,r%2?'#ea5325':'#8e2019',2,r,30,r*1.8+3,49-r*r);
+      c.save();c.translate(sign*149,22);c.rotate(.2+.13*Math.sin(5*t+sign));
+      line(c,'#ffc56a',1.4,0,0,0,43);bolt(c,0,42,4,'#c3351c');
+      for(let r=-2;r<=2;r++)line(c,r%2?'#ea5325':'#8e2019',2,r,46,r*1.8+3,61-r*r);
       c.restore()
     }
-    c.beginPath();c.moveTo(-173,-1);c.quadraticCurveTo(-153,60,-79,69);c.quadraticCurveTo(76,83,128,54);
-    c.quadraticCurveTo(162,33,174,-12);c.lineTo(0,-37);c.closePath();
-    c.fillStyle=grad(c,-7,74,'#74472d','#321c16','#733719','#2c151b');c.fill();c.lineWidth=3;c.strokeStyle='#26191b';c.stroke();
-    for(let n=0;n<3;n++){
-      const h=50+8*n;
-      line(c,n===1?'#381820':'#b87937',n===1?5:2,-160,16,-112,h-9,-62,h,63,h,113,h-9,159,12)
-    }
-    // 后舷，金羽和双股飘带。
-    c.save();c.translate(-135,0);c.rotate(.08*Math.sin(t*2.3));
-    for(const sign of [-1,1]){
-      for(let k=0;k<22;k++){
-        const x=-(k+1)*5,y=-53+k*.56+Math.sin(k*.37-5*t+sign)*7+sign*6;
-        line(c,sign>0?'#942b20':'#d14824',5-k*.15,x,y,x+6,y-1+Math.sin(k*.37-5*t+sign-PI/2)*2.5)
-      }
-    }
-    if(art.prop){
-      c.scale(-1,1);
-      line(c,'#5e3418',8,-1,-29,0,-13,17,-17,26,-32);
-      line(c,gold,2,-2,-29,0,-13,17,-17,26,-32);
-      c.drawImage(art.prop,1088,2,358,222,-43,-123,151,94)
-    }
-    c.restore();
-    line(c,timber,6,-134,-22,-99,-54,100,-54,134,-22);
-    line(c,gold,1.6,-134,-25,-99,-56,100,-56,134,-25);
-    for(let j=-2;j<=2;j++){
-      const x=j*48;
-      line(c,timber,6,x,-34,x,-56);bolt(c,x,-56,3.4,gold)
-    }
-    c.save();c.beginPath();c.moveTo(-163,0);c.lineTo(-103,-43);c.lineTo(102,-43);
-    c.lineTo(161,-2);c.lineTo(113,43);c.lineTo(-112,43);c.closePath();
-    c.fillStyle='#855739';c.fill();c.lineWidth=9;c.strokeStyle='#452621';c.stroke();c.lineWidth=4;c.strokeStyle=gold;c.stroke();
-    c.clip();
-    if(art.wood)c.drawImage(art.wood,90,art.wood.naturalHeight*.39,1057,285,-164,-43,328,88);
-    else for(let j=-4;j<=4;j++)line(c,timber,1,-164,j*11,164,j*11);
-    c.restore();
-    for(const x of [-135,134]){
-      line(c,'#593424',8,x,17,x,-30);line(c,gold,1.6,x-2,17,x-2,-30);
-      bolt(c,x,-32,7,col);bloom(c,x,-32,18,19,col+'ad')
-    }
+    tail(c,art,t,metal);
+    bulwark(c,art,metal);
     passengers(c,g,t);
-    // 舷侧的镶边与龙首始终在最前，契兽贴着木栏内侧落脚。
-    for(const [k,z] of [['#3c241c',10],[gold,6],['#733524',3]])
-      line(c,k,z,-164,-2,-117,42,-58,46,56,46,118,42,161,-4);
-    for(let j=-3;j<=3;j++){
-      const x=j*32,y=58-Math.abs(j*j)*.7;
-      line(c,'#87572c',5,x-9,y+8,x-15,y-4,x-5,y-4,x,y+3,x+5,y-4,x+15,y-4,x+9,y+8);
-      bolt(c,x,y,j?3.4:8,j?gold:col)
-    }
-    if(art.prop){
-      c.save();c.translate(135,-22);c.beginPath();c.moveTo(-17,9);c.lineTo(-5,-50);c.lineTo(89,-50);
-      c.lineTo(89,33);c.lineTo(18,34);c.lineTo(6,20);c.closePath();c.clip();
-      c.drawImage(art.prop,364,364,357,298,-27,-50,111,92);c.restore();
-      line(c,'#533220',13,129,24,142,9,163,10,172,-2);
-      line(c,gold,2.6,129,23,142,9,163,10,172,-2);
-      line(c,'#874527',8,152,9,146,-4,126,-10);
-      line(c,gold,1.5,152,9,146,-4,126,-10);
-      bolt(c,146,-4,5,col)
-    }
-    bloom(c,1,59,25,17,col+'b0');
+    side(c,art,metal,col);
     c.restore()
   }
   function draw(c,g,al){
