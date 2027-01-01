@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="4c81a0f707b8">
+<meta name="kh-ver" content="572364ba79b1">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -80647,15 +80647,30 @@ function khBattleRoom(g){
 return g.ks&&g.player.alive&&!HUD.mapBig&&g.state==='play'&&
 (g.dgId==='xiong'||g.dgId==='xuangong'||g.dgId==='liubo')&&!!khAtlas(g)
 }
+function khCragSkillOverlap(g){
+return g.dgId==='tianqing'&&g.raid&&g.map?.cragWays&&!g.seal&&g.player.alive&&
+!HUD.mapBig&&g.state==='play'&&!bpAngle(g)&&!khRaidCut(g)
+}
 function khBattleBodies(g){
-if(!khBattleRoom(g))return;
+const crag=khCragSkillOverlap(g);
+if(!crag&&!khBattleRoom(g))return;
 const z=VIEW.z,a=Math.min(1,ACC/TICK),left=HUD.pot.x-HUD.pot.r-18*z;
 let covered;
 function test(b,x,y){
 const dx=b.x-x,dy=Math.max(0,Math.abs(b.y-y)-13*z);
 if(dx*dx+dy*dy>b.r*b.r)return;
 if(!covered)covered=new Map();
-if(!covered.has(b))covered.set(b,dx<0?-1:1)
+if(!covered.has(b))covered.set(b,crag?1:dx<0?-1:1)
+}
+if(crag){
+for(const u of g.units){
+if(u.team!==1||!u.alive||u.reset||u.def.sunk||u.kind==='boss'||u.fly||u.swal>0)continue;
+const [x,y]=W2S(lerp(u.px,u.x,a),lerp(u.py,u.y,a));
+if(x<left||x>LW+12||y>LH+62*z)continue;
+const center=y-uz(u)*z;
+for(const b of HUD.btn)test(b,x,center)
+}
+return covered
 }
 for(const u of g.party){
 if(!u.alive||u.swal>0)continue;
@@ -120821,9 +120836,10 @@ return;
 if(!G.input.press.includes(SK_SLOTS))G.input.press.push(SK_SLOTS);
 sfx('click',.6);
 }
-function khNorthMobCenter(g,p){
-if((g.dgId!=='ruins'&&g.dgId!=='tiangui')||!g.ks||!g.tw||g.tw.activeBoss!=null||
-khRaidLens(g)!=='ks'||typeof khAtlas!=='function'||!khAtlas(g))return false;
+function khMobAtKeyEdge(g,p,b){
+const north=(g.dgId==='ruins'||g.dgId==='tiangui')&&g.ks&&g.tw&&g.tw.activeBoss==null&&
+khRaidLens(g)==='ks'&&typeof khAtlas==='function'&&khAtlas(g);
+if(!north&&!(khCragSkillOverlap(g)&&HUD.btn.includes(b)))return false;
 for(const u of g.units){
 if(u.team!==1||!u.alive||u.reset||u.def.sunk||u.kind==='boss'||u.fly||u.swal>0)continue;
 const [x,y]=W2S(u.x,u.y);
@@ -120842,7 +120858,7 @@ khEco.get('loot')?.dismiss?.();
 e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input;
 const hit = (b, m) => {
 const d=Math.hypot(p.x-b.x,p.y-b.y);
-return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khNorthMobCenter(G,p)));
+return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khMobAtKeyEdge(G,p,b)));
 };
 if(khQuickUse.down(e,p))return;
 if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;

@@ -196,11 +196,12 @@ function khPressBurst(){
   if(!G.input.press.includes(SK_SLOTS))G.input.press.push(SK_SLOTS);
   sfx('click',.6);
 }
-// 正式北境两图里，只有圆键外围的触控扩边可以让给小怪中心。
+// 北境秘境和天倾墟按场景分别让出圆外扩边，圆内始终按原键响应。
 // 用与下方点选相同的实际画面坐标。贴近身体才让位，空地仍然保留按键容错。
-function khNorthMobCenter(g,p){
-  if((g.dgId!=='ruins'&&g.dgId!=='tiangui')||!g.ks||!g.tw||g.tw.activeBoss!=null||
-     khRaidLens(g)!=='ks'||typeof khAtlas!=='function'||!khAtlas(g))return false;
+function khMobAtKeyEdge(g,p,b){
+  const north=(g.dgId==='ruins'||g.dgId==='tiangui')&&g.ks&&g.tw&&g.tw.activeBoss==null&&
+    khRaidLens(g)==='ks'&&typeof khAtlas==='function'&&khAtlas(g);
+  if(!north&&!(khCragSkillOverlap(g)&&HUD.btn.includes(b)))return false;
   for(const u of g.units){
     if(u.team!==1||!u.alive||u.reset||u.def.sunk||u.kind==='boss'||u.fly||u.swal>0)continue;
     // 碰撞半径外给尖角和翅膀留 5，最多覆盖中心 16 个逻辑像素。
@@ -214,7 +215,7 @@ function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input;
   const hit = (b, m) => {
     const d=Math.hypot(p.x-b.x,p.y-b.y);
-    return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khNorthMobCenter(G,p)));
+    return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khMobAtKeyEdge(G,p,b)));
   };
   if(khQuickUse.down(e,p))return;
   if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;

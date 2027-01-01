@@ -4,17 +4,34 @@ function khBattleRoom(g){
   return g.ks&&g.player.alive&&!HUD.mapBig&&g.state==='play'&&
     (g.dgId==='xiong'||g.dgId==='xuangong'||g.dgId==='liubo')&&!!khAtlas(g)
 }
+// 天倾墟行军中只给技能盘后的守军让出图案位置。远敌不牵引镜头，首领房和过场沿用原规则。
+function khCragSkillOverlap(g){
+  return g.dgId==='tianqing'&&g.raid&&g.map?.cragWays&&!g.seal&&g.player.alive&&
+    !HUD.mapBig&&g.state==='play'&&!bpAngle(g)&&!khRaidCut(g)
+}
 // 技能盘与队员共用原镜头。只检查头到胸口的短线段，擦过脚边不使整键闪烁。
 // 有交集才分配表，方向表示给人让出画面后图案可以放在哪边。按下缩放仍跟随原按键。
 function khBattleBodies(g){
-  if(!khBattleRoom(g))return;
+  const crag=khCragSkillOverlap(g);
+  if(!crag&&!khBattleRoom(g))return;
   const z=VIEW.z,a=Math.min(1,ACC/TICK),left=HUD.pot.x-HUD.pot.r-18*z;
   let covered;
   function test(b,x,y){
     const dx=b.x-x,dy=Math.max(0,Math.abs(b.y-y)-13*z);
     if(dx*dx+dy*dy>b.r*b.r)return;
     if(!covered)covered=new Map();
-    if(!covered.has(b))covered.set(b,dx<0?-1:1)
+    if(!covered.has(b))covered.set(b,crag?1:dx<0?-1:1)
+  }
+  if(crag){
+    // 固定右上角图案，守军横穿按键或多人叠在同一键时都不左右翻转。
+    for(const u of g.units){
+      if(u.team!==1||!u.alive||u.reset||u.def.sunk||u.kind==='boss'||u.fly||u.swal>0)continue;
+      const [x,y]=W2S(lerp(u.px,u.x,a),lerp(u.py,u.y,a));
+      if(x<left||x>LW+12||y>LH+62*z)continue;
+      const center=y-uz(u)*z;
+      for(const b of HUD.btn)test(b,x,center)
+    }
+    return covered
   }
   for(const u of g.party){
     if(!u.alive||u.swal>0)continue;
