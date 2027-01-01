@@ -8,7 +8,7 @@ assert(js,'请先构建 05');
 function patrol(){
   loadGame();SND_ON=false;SAVE.set.snd=0;
   const noop=()=>{},eps=1e-5,paint=[],marks=[];
-  let site='',guide='',districts=0,places=0,books=0,walks=0,depth=0;
+  let site='',guide='',districts=0,places=0,books=0,walks=0,trips=0,depth=0;
   const near=(x,y)=>Math.abs(x-y)<eps;
   const finite=(...a)=>assert(a.every(v=>typeof v!=='number'||Number.isFinite(v)),site+' 非有限画布坐标 '+a);
   const gradient=()=>({addColorStop:noop});
@@ -112,6 +112,64 @@ function patrol(){
       }
       site=base;
       change(4,1);
+      // 只在缩放用例启用已解码图替身。其余路径继续验证离线的无图回退。
+      const renderImage=globalThis.Image;
+      const withArt=(fn,reduce=false)=>{
+        try{
+          globalThis.Image=class {constructor(){this.naturalWidth=this.naturalHeight=1536;this.complete=true}};
+          window.matchMedia=query=>({matches:reduce&&query.includes('prefers-reduced-motion')});
+          fn()
+        }finally{globalThis.Image=renderImage;delete window.matchMedia}
+      };
+      const overview=reg=>{
+        draw();idle();const m=khDistrict.layout(g);
+        assert.equal(m.mode,'all');assert.equal(m.reg,reg,site+' 没有记住分区');
+        assert.equal(m.tiles.length,4);assert(inside(m.b,screen));
+        assert(near(m.tiles.reduce((n,a)=>n+a.w*a.h,0),m.b.w*m.b.h),site+' 拼图未铺满');
+        assert(m.hits.every(a=>inside(a,m)),site+' 全图触区越界');
+        return m
+      };
+      tap(pick(sheet(1),tab('all')));
+      let view=overview(1);
+      for(const a of view.tiles){
+        assert(inside(a,view.b));assert(a.rooms.length>0);
+        for(const dx of [.001,.25,.5,.75,.999])for(const dy of [.001,.25,.5,.75,.999]){
+          const p={x:a.x+a.w*dx,y:a.y+a.h*dy};
+          assert.equal(ntAtlasHit(g,p),regKey(a.reg),site+' 全图选区偏移');
+        }
+      }
+      for(const reg of [3,2,4,1]){
+        const a=view.tiles[reg-1];
+        const x=a.x+.69*a.w,y=a.y+.71*a.h,pos={x,y,w:0,h:0};
+        const old=[p.x,p.y],reduce=reg===3;
+        withArt(()=>tap(pos),reduce);
+        assert.equal(khDistrict.zooming(g),!reduce);
+        if(!reduce){
+          for(const dt of [.066,.101]){
+            g.t+=dt;withArt(draw);idle();
+            assert(khDistrict.zooming(g));
+          }
+          // 动画中二次点击另一分区时不应透传。
+          const n=khDistrict.layout(g),swap=n.hits.find(a=>a.key===regKey(reg===1?3:1));
+          tap(swap);idle();
+        }
+        g.t+=.25;
+        const local=sheet(reg);
+        assert(!khDistrict.zooming(g));
+        withArt(()=>tap(pick(local,tab('all'))),reduce);
+        if(!reduce){
+          g.t+=.1;withArt(draw);
+          assert(khDistrict.zooming(g));tap(view.tiles[reg%4]);idle()
+        }
+        g.t+=.25;view=overview(reg);
+        assert(marks.some(([u,v])=>near(u,x)&&near(v,y)),site+' 返回未标出原点击位置');
+        assert.deepEqual([p.x,p.y],old,site+' 浏览分区移动了角色');
+        tap(pick(view,tab(zone)));const back=sheet(reg);
+        tap(pick(back,tab('all')));view=overview(reg);
+        assert(marks.some(([u,v])=>near(u,x)&&near(v,y)),site+' 往返丢失查看点');
+        trips++
+      }
+      tap(pick(view,tab(zone)));sheet(1);
       for(const v of ['near','all']){
         const base=sheet(1);
         tap(pick(base,tab(v)));draw();assert.equal(mode(),v,site+' 切换 '+v);
@@ -146,7 +204,7 @@ function patrol(){
       walks++
     }
   }
-  return {districts,places,books,walks}
+  return {districts,places,books,walks,trips}
 }
 const storage=new Map(),env={assert,window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},requestAnimationFrame(){},
   document:{querySelectorAll(){return []},querySelector(){return {}},head:{insertAdjacentHTML(){}}},

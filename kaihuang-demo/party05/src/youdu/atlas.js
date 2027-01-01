@@ -280,8 +280,9 @@ function ydAtlasDown(g,p){
   if(act.startsWith('guide:'))return khMapGuideOpen(g,act.slice(6));
   g.ydMapHint=null;
   if(act==='all'||act==='zone'||act==='near'||act?.startsWith('reg')){
-    g.ydMapReg=act.startsWith('reg')?Number(act.slice(3)):0;
-    g.ydMapMode=g.ydMapReg?'zone':act;
+    const pick=act.startsWith('reg');
+    g.ydMapReg=pick?Number(act.slice(3)):act==='near'||g.ydMapMode==='near'||!g.ydMapReg?ydRegion(g.player.x,g.player.y):g.ydMapReg;
+    g.ydMapMode=pick?'zone':act;
     g.ydAtlas=null;return
   }
   const via=({bypass:['plague','bypass'],detour2:['nest','eye'],detour3:['dance','mirror'],detour4:['banquet','eastCart']})[act];

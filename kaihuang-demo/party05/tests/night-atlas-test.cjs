@@ -35,34 +35,61 @@ function check(){
     for(const heroic of [true,false]){
       const g=fresh([],heroic),p=g.player;
       tap(HUD.map);assert(HUD.mapBig);
-      const district=ntAtlasLayout(g);assert(district.district);
-      tap(district.tabs.find(a=>a.key==="view:all"));
-      const l=ntAtlasLayout(g);
-      assert(g.crown&&l.sheet&&l.mode==='all','切换全图应显示新版王庭绘卷');
-      assert.equal(l.points.length,17);
-      // 地名负责选路，首领名和王冠进入攻略。检查两套真实触点，含四种安全区。
-      const center=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
-      const inside=r=>r.x>=SAFE.l&&r.x+r.w<=LW-SAFE.r&&r.y>=l.top&&r.y+r.h<=l.bottom;
-      for(const pt of l.points){
-        const {label,tag,z}=pt;
-        assert(label.w>=46&&label.h>=22&&inside(label),w+' '+z.n+' 地名超出安全区');
-        assert.equal(ntAtlasHit(g,center(label)),z.id,z.n+' 地名被遮挡');
-        assert.equal(ntAtlasHit(g,center(pt)),z.boss?'guide:'+z.id:z.id,z.n+' 标记误触');
-        if(z.boss){
-          assert(tag&&inside(tag),z.n+' 首领名超出安全区');
-          assert.equal(ntAtlasHit(g,center(tag)),'guide:'+z.id,z.n+' 首领名误触');
+      // 全图只选分区。进区后点地名或首领名选路，点王标看攻略。
+      const layout=()=>ntAtlasLayout(g);
+      const draw=()=>drawRaidMap(CX,g,raidBigMapRect(),true,0);
+      const view=name=>tap(layout().tabs.find(a=>a.key==='view:'+name));
+      const inside=r=>r.w>0&&r.h>0&&r.x>=SAFE.l&&r.y>=0&&r.x+r.w<=LW-SAFE.r&&r.y+r.h<=LH-SAFE.b;
+      const hit=(a,key)=>{
+        assert(a&&inside(a),w+' 触点越界 '+key);
+        for(const t of [.25,.5,.75])assert.equal(ntAtlasHit(g,{x:a.x+a.w*t,y:a.y+a.h/2}),key,w+' 触点被遮挡 '+key);
+      };
+      const idle=()=>assert(HUD.mapBig&&!g.ntRoute&&!g.input.pull&&!JOY.on&&!g.input.press.length);
+      const visited=new Set();
+      assert(layout().district);
+      assert(g.crown);
+      for(let reg=1;reg<=4;reg++){
+        view('all');draw();
+        const all=layout();
+        assert.equal(all.mode,'all');assert.equal(all.tiles.length,4);
+        assert(!all.hits.some(h=>typeof h.key==='number'||h.key==='go'||h.key.startsWith('guide:')));
+        const tile=all.tiles.find(a=>a.reg===reg);
+        hit(tile,'region:'+reg);tap(tile);idle();
+        const area=layout();assert(area.district&&area.reg===reg);
+        draw();
+        for(const z of g.map.zones.filter(z=>z.reg===reg)){
+          const label=area.hits.find(a=>a.key===z.id&&a.x<area.b.x);
+          hit(label,z.id);assert(label.w>=46&&label.h>=22);
+          const marker=area.labels.find(a=>a.z===z);
+          assert(marker&&marker.ww>=46);
+          hit({x:marker.u-marker.ww/2,y:marker.v-16,w:marker.ww,h:32},z.id);
+          if(z.boss){
+            const boss=area.buttons.find(a=>a.boss===z.boss);
+            hit(boss,z.id);tap(boss);assert.equal(HUD.ntAtlas.id,z.id);idle();
+            const icon=area.hits.find(a=>a.key==='guide:'+z.id);
+            hit(icon,'guide:'+z.id);
+          }
+          tap(label);assert.equal(HUD.ntAtlas.id,z.id);idle();visited.add(z.id);
         }
-        tap(label);assert.equal(HUD.ntAtlas.id,z.id);
-        assert(!g.ntRoute&&!g.input.pull&&!JOY.on&&!g.input.press.length);
+        const chosen=HUD.ntAtlas.id;
+        view('all');draw();
+        assert.equal(layout().reg,reg);assert.equal(HUD.ntAtlas.id,chosen);
+        view('region');idle();
+        assert.equal(layout().reg,reg);assert.equal(HUD.ntAtlas.id,chosen);
       }
-      tap(l.action);assert(HUD.mapBig&&!g.ntRoute);
-      tap(l.points[1].label);assert(!ntAtlasLock(g,l.points[1].z));
-      drawRaidMap(CX,g,raidBigMapRect(),true,0);
+      assert.equal(visited.size,17);
+      tap(layout().action);idle(); // 未解锁的第 4 区只可查看
+      view('all');view('near');assert.equal(layout().reg,1);
+      view('region');const l=layout();assert.equal(l.reg,1);
+      const destination=g.map.zones[1],second=l.buttons.find(a=>a.key===destination.id);
+      const fourth=l.buttons.find(a=>a.key===4);
+      tap(second);assert(!ntAtlasLock(g,destination));assert.equal(HUD.ntAtlas.id,2);
+      draw();
       if(heroic)save('atlas-'+w,CV);
       const e=event(l.action);
       onDown(e);onMove(event(l.close));onUp(e);assert(!g.ntRoute);
       onDown(e);onUp({...e,type:'pointercancel'});assert(!g.ntRoute);
-      onDown(e);onDown(event(l.points[3],93));onUp(e);onUp(event(l.points[3],93));
+      onDown(e);onDown(event(fourth,93));onUp(e);onUp(event(fourth,93));
       assert(!g.ntRoute&&HUD.mapBig);
       tap(l.action);assert(!HUD.mapBig&&g.ntRoute);
       tap(l.action);assert(!g.input.press.length&&g.ntRoute,'重复确认误触技能');
@@ -70,21 +97,21 @@ function check(){
       const joy={x:HUD.joy.x+60,y:HUD.joy.y-40,w:0,h:0};
       onDown(event(joy));onMove(event({...joy,x:joy.x+52}));
       assert(JOY.on&&!g.ntRoute&&g.input.mx>.9);onUp(event(joy));
-      tap(HUD.map);tap(district.tabs[0]);tap(l.points[1].label);tap(l.action);assert(g.ntRoute);
-      tap(HUD.map);tap(district.tabs[0]);tap(l.action);assert(!g.ntRoute&&!HUD.mapBig);
-      tap(HUD.map);tap(district.tabs[0]);tap(l.close);assert(!HUD.mapBig);
+      tap(HUD.map);tap(second);tap(l.action);assert(g.ntRoute);
+      tap(HUD.map);tap(l.action);assert(!g.ntRoute&&!HUD.mapBig);
+      tap(HUD.map);tap(l.close);assert(!HUD.mapBig);
       // 关闭叉位于战斗菜单的触控范围内。快速再次点按时不能穿透到菜单。
       tap(l.close);assert(!HUD.mapBig&&SCREEN==='play'&&!PAUSED,'重复关闭误开菜单');
       // 绘卷的关闭叉在部分安全区距小地图中心不足 24。重复点击保护只拦原触点附近。
       const mini={...HUD.map,w:HUD.map.w/2};
-      tap(mini);assert(HUD.mapBig,'小地图左侧应能立即重开');tap(district.close);
+      tap(mini);assert(HUD.mapBig,'小地图左侧应能立即重开');tap(l.close);
       for(let j=0;j<Math.ceil(.24/TICK);j++)tickG(g);
-      tap(HUD.map);assert(HUD.mapBig,'防重复点击结束后小地图中心应能重开');tap(district.close);
+      tap(HUD.map);assert(HUD.mapBig,'防重复点击结束后小地图中心应能重开');tap(l.close);
       // 关卡的盘查官应让队伍停在警戒圈外，不会由路径自动开怪。
-      assert(ntAtlasStart(g,l.points[1].z));
+      assert(ntAtlasStart(g,destination));
       for(let j=0;j<600&&g.ntRoute;j++)tickG(g);
       assert(!g.ntRoute&&!g.seal&&!raidFighting(g)&&raidPullTarget(g)?.pk);
-      const start=()=>assert(ntAtlasStart(g,l.points[1].z));
+      const start=()=>assert(ntAtlasStart(g,destination));
       start();g.input.mx=-1;ntAtlasInput(g);assert(!g.ntRoute);g.input.mx=0;
       start();g.input.press.push(0);ntAtlasInput(g);assert(!g.ntRoute);g.input.press.length=0;
       start();g.seal={closed:1};ntAtlasTick(g);assert(!g.ntRoute);g.seal=null;

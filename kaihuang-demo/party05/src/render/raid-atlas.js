@@ -4,7 +4,7 @@ const khDistrict=(()=>{
   const gold='#ffe0a2',jade='#90ebdf',soft='#bdccd7',ivory='#f5ead2';
   const ink='#101e2a',edge='#a58e64',cache=new WeakMap();
   function active(g){
-    return g.ydRaid?['zone','near'].includes(g.ydMapMode):!!khAtlasSheet(g)&&['region','near'].includes(HUD.ntAtlas?.mode)
+    return g.ydRaid?['all','zone','near'].includes(g.ydMapMode):!!khAtlasSheet(g)&&['all','region','near'].includes(HUD.ntAtlas?.mode)
   }
   function project(g,b,reg,area){
     const r=g.map.regions[reg-1];
@@ -16,11 +16,12 @@ const khDistrict=(()=>{
     const X=v=>b.x+b.w*mx/W+(v-l)*sx,Y=v=>b.y+b.h*(my+(wide?8:area?7:4))/H+(v-t)*sy;
     return {X,Y,sx,sy,l,t,R,B,tall,wide}
   }
+  /* @include render/raid-overview.js */
   function layout(g){
     const yd=g.ydRaid,p=g.player,M=g.map,here=yd?null:ntAtlasHere(g);
     const focus=yd?null:M.zones[(HUD.ntAtlas?.id||here?.id||1)-1];
     const current=yd?ydRegion(p.x,p.y):here?.reg||g.region?.id||1;
-    const nearby=(yd?g.ydMapMode:HUD.ntAtlas?.mode)==='near';
+    const mode=yd?g.ydMapMode:HUD.ntAtlas?.mode,nearby=mode==='near';
     const reg=nearby?current:yd?g.ydMapReg||current:focus.reg,title=M.regions[reg-1].n;
     const area=yd?(ydAtlasGeometry||(ydAtlasGeometry=ydAtlasLayout()))[reg]:null;
     const rooms=yd?area.rooms:M.zones.filter(z=>z.reg===reg);
@@ -49,7 +50,7 @@ const khDistrict=(()=>{
     const mid=x+w/2,col=clamp((w-2*side-4*gap)/3,48,67);
     for(let i=0;i<3;i++){
       const key=yd?['all','zone','near'][i]:['view:all','view:region','view:near'][i];
-      tabs.push(btn(key,['全图','分区','附近'][i],mid+col*(i-1.5)+1,y+5,col-2,33,i===(nearby?2:1)?'active':''))
+      tabs.push(btn(key,['全图','分区','附近'][i],mid+col*(i-1.5)+1,y+5,col-2,33,i===(mode==='all'?0:nearby?2:1)?'active':''))
     }
     const close=btn('close','关闭 ×',right+side-65,y+5,65,33);
     const upper=b.y+21,row=Math.max(32,Math.min(39,(full-116)/6));
@@ -121,7 +122,8 @@ const khDistrict=(()=>{
       labels.push({z,u,v,ww,selected:yd?z.n===location:focus===z,off:lock(z)});
       hit(key(z),u-ww/2,v-16,ww,32)
     }
-    return {district:true,wide,full,sheetBox:sheet,mode:nearby?'near':'region',x,y,w,h,reg,title,area,rooms,pr,b,left,right,side,location,current,focus,section,hits,buttons,tabs,close,action,marks,labels,infoY,hint,detail,count}
+    const m={district:true,wide,full,sheetBox:sheet,mode:nearby?'near':'region',x,y,w,h,reg,title,area,rooms,pr,b,left,right,side,location,current,focus,section,hits,buttons,tabs,close,action,marks,labels,infoY,hint,detail,count};
+    return mode==='all'?spreadLayout(g,m):m
   }
   function hit(m,p){
     const inside=o=>p.x>=o.x&&p.y>=o.y&&p.x<=o.x+o.w&&p.y<=o.y+o.h;
@@ -468,12 +470,16 @@ const khDistrict=(()=>{
     };
     text(g.dg.n,left+2,y+22,19,gold,'left',side*.59,700);
     text(m.title.split(' · ')[0],left+side-1,y+23,13,soft,'right',side*.45,500);
-    heading('分区',b.y+9);heading(yd?'地点寻路':'目的地',m.section);
-    text('所在  ·  '+location,left+2,low-10,13,jade,'left',side-4);
+    const animating=zoomPage(c,g,m,frame);
+    if(!animating&&m.mode!=='all'){
+      heading('分区',b.y+9);heading(yd?'地点寻路':'目的地',m.section);
+      text('所在  ·  '+location,left+2,low-10,13,jade,'left',side-4)
+    }
     text((g.heroic?'英雄':'普通')+(wide?' · 首领 '+m.count+'/8':''),right+2,y+22,13,wide?gold:soft,'left',side-73);
-    if(!wide)text('首领  '+m.count+'/8',right+1,b.y+9,15,gold,'left');
-    if(!wide)text('本区 '+m.marks.filter(a=>a.state==='done').length+'/'+m.marks.length,right+side-1,b.y+9,12,soft,'right');
+    if(!animating&&!wide)text('首领  '+m.count+'/8',right+1,b.y+9,15,gold,'left');
+    if(!animating&&!wide)text('本区 '+m.marks.filter(a=>a.state==='done').length+'/'+m.marks.length,right+side-1,b.y+9,12,soft,'right');
     for(const a of m.buttons){
+      if(animating&&!m.tabs.includes(a)&&a!==m.close)continue;
       const {x:u,y:v,w:W,h:H,state:s,sub}=a;
       if(m.tabs.includes(a)){
         const on=s==='active';
@@ -511,6 +517,10 @@ const khDistrict=(()=>{
       }
       frame(u,v,W,H,fade(v,H,shine,fill),bd);
       text(a.s,u+W/2,v+H*.5,14,col,'center',W-8,550)
+    }
+    if(animating){c.restore();return}
+    if(m.mode==='all'){
+      drawOverview(c,g,m,{text,dot,frame,fade});c.restore();return
     }
     const lines=(s,Y,limit,col,x=right,max=side)=>{
       let line='',n=0;c.font='500 12.5px '+FONT;
@@ -625,5 +635,5 @@ const khDistrict=(()=>{
     }
     return true
   }
-  return {active,layout,hit,draw,miniature}
+  return {active,layout,hit,draw,miniature,turnPage,zooming,reset:g=>bookmarks.delete(g)}
 })();

@@ -128,6 +128,7 @@ function ntAtlasOpen(g){
     khReleaseControls();
     g.ydMapReg=g.ydMapMode=g.ydAtlas=g.ydMapHint=null;
   }
+  khDistrict.reset(g);
   HUD.mapBig=true;
   HUD.ntAtlas=g.ydRaid?{yd:true}:{id:g.ntRoute?.zone.id||ntAtlasHere(g)?.id||1};
   if(g.ydRaid)g.ydMapMode="zone";else if(khAtlasSheet(g))HUD.ntAtlas.mode="region";
@@ -158,6 +159,8 @@ function ntAtlasDown(g,p,e){
   const hit=ntAtlasHit(g,p);
   for(const q of PT.values())if(q.role==='ntMap'){q.cancel=true;return}
   if(!hit||!HUD.ntAtlas)return;
+  // 缩放期间地名和首领还未落定，只响应顶部换页或关闭。
+  if(khDistrict.zooming(g)&&!['all','near','zone','close','view:region','view:all','view:near'].includes(hit))return;
   PT.set(e.pointerId,{role:'ntMap',x:p.x,y:p.y,hit,view:HUD.ntAtlas});
   try{CV.setPointerCapture(e.pointerId)}catch{}
 }
@@ -166,8 +169,9 @@ function ntAtlasUp(r,e){
       e.type==='pointercancel'||e.type==='lostpointercapture'||!Number.isFinite(e.clientX))return;
   const p=toLog(e);
   if(Math.hypot(p.x-r.x,p.y-r.y)>13||ntAtlasHit(G,p)!==r.hit)return;
+  if(ntAtlasBusy(G)){ntAtlasClose();return}
+  if(khDistrict.active(G))khDistrict.turnPage(G,r.hit,p);
   if(G.ydRaid){
-    if(ntAtlasBusy(G)){ntAtlasClose();return}
     ydAtlasDown(G,p);
     if(!HUD.mapBig){
       G.ntAtlasTap={x:p.x,y:p.y,until:G.t+.23};
