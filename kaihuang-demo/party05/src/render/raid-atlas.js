@@ -16,7 +16,7 @@ const khDistrict=(()=>{
     const X=v=>b.x+b.w*mx/W+(v-l)*sx,Y=v=>b.y+b.h*(my+(wide?8:area?7:4))/H+(v-t)*sy;
     return {X,Y,sx,sy,l,t,R,B,tall,wide}
   }
-  /* @include render/raid-overview.js */
+/* @include render/raid-overview.js */
   function layout(g){
     const yd=g.ydRaid,p=g.player,M=g.map,here=yd?null:ntAtlasHere(g);
     const focus=yd?null:M.zones[(HUD.ntAtlas?.id||here?.id||1)-1];
@@ -177,7 +177,7 @@ const khDistrict=(()=>{
     for(const h of rooms){
       const img=ydArt[h.key];
       if(!img?.width){ydDeckPath(c,24,0,[],[h]);c.fillStyle='#424352';c.fill();continue}
-      const [a,b,r,d]=h.box,[u,v,U,V]=ydPaving[h.key],w=(r-a+30)/(U-u);
+      const [a,b,r,d]=h.box,[u,v,U,V]=ydMapPaving[h.key],w=(r-a+30)/(U-u);
       const x=h.x+a-u*w-15,y=h.y+b-15,H=d-b+30,iw=img.width,ih=img.height;
       const roof=Math.min(37/sy,ih*w/iw*sx/sy*v),foot=150;
       const top=y-roof,bottom=y+H,A=x+22,D=x+w-22,L=h.x+a,T=h.y+b,E=h.x+r,F=h.y+d;

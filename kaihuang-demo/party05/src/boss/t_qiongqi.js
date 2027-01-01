@@ -160,9 +160,93 @@ function ydMeatEnd(g,b,s,w){
     }
   }else if(bpMissed(g,away))bpStrike(g,'噬义缺人')
 }
-function ydMeatIcon(c,p,h,a){
-  const [x,y]=W2S(p.x,p.y);c.save();c.translate(x,y+h);c.scale(a,a);
-  c.strokeStyle='#3b1613';c.lineWidth=8;c.beginPath();c.moveTo(-4,4);c.lineTo(-16,14);c.stroke();
+// 肉的判定始终在原地。能完整看见时留在地面，碰到操作区的只画一枚带方向的肉标。
+function ydMeatClear(x,y,r,keys,quick){
+  const {vitals:v,map:m,retreat:f}=HUD;
+  if(x<SAFE.l+r||x>LW-SAFE.r-r||y<82+r||y>LH-SAFE.b-r)return false;
+  if(f&&x<SAFE.l+172+r&&y<f.y+f.h+r)return false;
+  if(m&&x>m.x-r&&y<Math.max(145,m.y+m.h)+r)return false;
+  if(v&&x>v.x-5-r&&x<v.x+v.w+5+r&&y>v.y-58-r)return false;
+  if(quick&&x>quick.x-r&&x<quick.x+quick.w+r&&y>quick.y-r)return false;
+  for(const k of keys)if(k&&(x-k.x)**2+(y-k.y)**2<(k.r+r+5)**2)return false;
+  return true
+}
+const ydMeatLast=new WeakMap();
+function ydMeatPlan(g,items,ground=false){
+  const h=HUD,keys=[...h.btn,h.buff,h.cyc,h.pot,h.joy,h.mount,h.wear];
+  const quick=khQuickUse.isOpen()?khQuickUse.layout().edit:null;
+  const [px,py]=W2S(g.player.x,g.player.y),z=VIEW.z;
+  const [bx,by]=W2S(g.boss.x,g.boss.y),top=by-khBossHeight(g.boss)*z-12;
+  const map=items.map(p=>{
+    const [x,y]=W2S(p.x,p.y);
+    // 分开检验肉和骨柄的整个浮动范围，避免中心在键外但仍裁掉半截。
+    const bare=ydMeatClear(x+4,y-4,21,keys,quick)&&ydMeatClear(x-18,y+15,11,keys,quick);
+    const behind=Math.abs(x-bx)<76*z&&y<by&&y>top-14;
+    return {p,x,y,pin:!bare||behind}
+  });
+  if(ground)return map;
+  const taken=map.filter(q=>!q.pin);
+  const bar=khFoeLast.get(g.boss.id),faces=[],hazards=[];
+  for(const u of liveP(g))if(u!==g.player){
+    const [x,y]=W2S(u.x,u.y);faces.push({x,y:y-52*z})
+  }
+  for(const zone of g.zones)if(zone.kind==='circle'&&zone.t>0){
+    const [x,y]=W2S(zone.x,zone.y);hazards.push({x,y,r:zone.r*z})
+  }
+  for(const q of map)if(q.pin){
+    const {p,x,y}=q,old=ydMeatLast.get(p);
+    // 沿真实方向先投到可见边缘，再找附近的空位。不给准星、角色头身和红圈中心挂牌。
+    const a=LW/2,b=LH*.46,dx=x-a,dy=y-b,scale=Math.max(1,Math.abs(dx)/a,Math.abs(dy)/b);
+    const u=a+dx/scale,v=b+dy/scale;
+    let score=Infinity;
+    function offer(X,Y){
+      const d=(X-u)**2+(Y-v)**2;
+      if(d>=score||!ydMeatClear(X,Y,26,keys,quick))return;
+      if(Math.abs(X-px)<40&&Y>py-84*z-39&&Y<py+28)return;
+      if(bar&&Math.abs(X-bar.x)<bar.w/2+26&&Y>bar.top-26&&Y<bar.top+bar.h+26)return;
+      for(const m of taken)if((m.x-X)**2+(m.y-Y)**2<42*42)return;
+      let cost=d;
+      if(Math.abs(X-bx)<99*z+17&&Y>top-17&&Y<by+21)cost+=19000;
+      if(faces.some(f=>(f.x-X)**2+(f.y-Y)**2<31*31))cost+=85000;
+      if(hazards.some(h=>Math.abs(X-h.x)<h.r+16&&Math.abs(Y-h.y)<h.r*KY+16))cost+=25000;
+      if(old&&Math.abs(X-u-old.dx)+Math.abs(Y-v-old.dy)>6)cost+=1500;
+      if(cost<score){score=cost;q.x=X;q.y=Y}
+    }
+    if(old)offer(u+old.dx,v+old.dy);
+    const angle=Math.atan2(b-v,a-u);
+    for(let d=32;d*d<score&&d<LW+LH;d+=11){
+      for(let j=0;j<32;j++){
+        const t=angle+j*PI/16;
+        offer(u+d*Math.cos(t),v+d*Math.sin(t))
+      }
+    }
+    if(score===Infinity){q.pin=false;q.fallback=true;continue}
+    q.dir=Math.atan2(y-q.y,x-q.x);
+    ydMeatLast.set(p,{dx:q.x-u,dy:q.y-v});
+    taken.push(q)
+  }
+  return map
+}
+function ydMeatDraw(c,g,items){
+  if(!items.length)return;
+  for(const q of ydMeatPlan(g,items)){
+    if(!q.pin){
+      if(q.fallback)ydMeatIcon(c,q.p,0,1.2);
+      continue
+    }
+    c.save();c.translate(q.x,q.y);c.rotate(q.dir);
+    c.strokeStyle='#2d170e';c.lineWidth=3;c.lineJoin='round';
+    c.fillStyle='#ffd475';c.beginPath();c.moveTo(24,0);c.lineTo(13,-8);c.lineTo(13,8);c.closePath();c.stroke();c.fill();
+    c.beginPath();c.arc(0,0,15.5,0,TAU);c.fillStyle='#251611ed';c.fill();c.stroke();
+    c.lineWidth=1.5;c.strokeStyle='#ffcb66';c.stroke();c.restore();
+    ydMeatIcon(c,q.p,0,.78,q.x,q.y)
+  }
+}
+function ydMeatIcon(c,p,h,a,x,y){
+  const pin=x!=null;
+  if(!pin){[x,y]=W2S(p.x,p.y);y+=h}
+  c.save();c.translate(x,y);c.scale(a,a);
+  c.strokeStyle='#3b1613';c.lineWidth=8;c.beginPath();c.moveTo(-4,4);if(pin)c.lineTo(-13,11);else c.lineTo(-16,14);c.stroke();
   c.strokeStyle='#fff2cc';c.lineWidth=5;c.stroke();
   c.beginPath();c.ellipse(3,-3,13,10,-.6,0,TAU);c.fillStyle='#bd4020';c.fill();c.strokeStyle='#ffc36a';c.lineWidth=2;c.stroke();
   c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.restore()
@@ -250,7 +334,10 @@ khPlan('t_qiongqi',{
     // 圈随时间收紧，爪痕和字在上层。
     if(prey?.alive)ydDisc(c,prey,30+58*(v.end-g.t)/3,'#ff8a5a','#d23a2430',3);
     if(!w)return;
-    for(const p of w.items){ydDisc(c,p,p.r,'#ffce66','#ed65284a',2);ydMeatIcon(c,p,dsin(g.t*5)*3,1.2)}
+    if(w.items.length)for(const q of ydMeatPlan(g,w.items,true)){
+      ydDisc(c,q.p,q.p.r,'#ffce66','#ed65284a',2);
+      if(!q.pin)ydMeatIcon(c,q.p,dsin(g.t*5)*3,1.2)
+    }
     for(const q of w.parties||[]){
       const ok=ydMeatFull(g,s,q)>=q.need;
       ydDisc(c,q.mark,95,ok?'#92f3c5':'#ffc467',ok?'#39937127':'#cf59283b')
@@ -271,7 +358,7 @@ khPlan('t_qiongqi',{
       ydSign(c,prey,prey===g.player?'它盯上你 '+Math.ceil(v.end-g.t):'扑食 '+Math.ceil(v.end-g.t),'#ffc09a',-98)
     }
     if(!w)return;
-    ydGuideMarks(c,w.items,'肉','#ffce73');
+    ydMeatDraw(c,g,w.items);
     for(const q of w.parties||[]){
       const n=ydMeatFull(g,s,q),a=q.group.includes(g.player);
       // 只写自己该去的那圈。两圈都写，被点的人站得近时字会叠在一起。

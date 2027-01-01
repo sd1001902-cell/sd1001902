@@ -67,6 +67,8 @@ khEco.add('raidmap',(()=>{
     }
     if(!palace)for(const [i,w] of (prison?ydWays:g.map.cragWays).entries()){
       if(w.hide||w.gate||w.l<480)continue;
+      // 幽都狱跨区桥的中段是闸台或阶面。按两端所属区域留空，室内布置和普通桥段沿用原规则。
+      if(prison&&ydRegion(w.x,w.y)!==ydRegion(w.X,w.Y))continue;
       const x=(w.x+w.X)/2,y=(w.y+w.Y)/2,k=w.r*(i%2?.67:-.67)/w.l;
       if(prison&&zones.some(z=>x>z.x+z.box[0]-60&&x<z.x+z.box[2]+60&&y>z.y+z.box[1]-60&&y<z.y+z.box[3]+60))continue;
       put(prison?'quill':table[w.a-1],x+w.dy*k,y-w.dx*k,i,.72);

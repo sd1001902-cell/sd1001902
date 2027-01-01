@@ -181,6 +181,15 @@ async function run(){
     prisonShot('entry');
     for(const [i,h] of ydRooms.entries()){
       move(h.x,h.y);raidMapTick(G,TICK);
+      // 首次进下一分区时必须先等闸门演出播完，期间不能提前点粮索。
+      if(i>0&&i%4===0){
+        const trip=G.crownTransfer,clock=G.t;
+        assert.equal(trip?.kind,'prison');assert.equal(trip.dest.id,i/4+1);
+        raidCtx();assert.equal(HUD.ctxOn,null);
+        for(let j=0;j<114;j++){assert.equal(trip.frame,j);tickG(G)}
+        assert.equal(trip.frame,114);assert.equal(G.t,clock);
+      }
+      assert(!G.crownTransfer);
       assert.equal(G.stage.n,h.n);
       prisonShot(String(i+1).padStart(2,'0'));
       const cv=ydRoomCache.get(h.key)?.cv;

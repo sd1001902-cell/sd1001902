@@ -52,6 +52,7 @@ function ydLoadArt(){
  }
 }
 function ydReleaseArt(){
+ if(SCENE.props?.at(-1)?.k==='ydDoor')SCENE.props.pop();
  ydDeckDrop();ydPending.clear();ydRoadStamps.clear();ydRoomCache.clear();
  for(const cv of ydTiles.values())cv.width=cv.height=1;
  ydTiles.clear();

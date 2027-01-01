@@ -4,6 +4,19 @@ function khRaidTile(g,key){
   const pic=khVistaBooks.get(g)?.[key]?.img;
   return pic?.complete&&pic.naturalWidth?pic:null
 }
+// 仅供两种地图取样。实景已改用分层台面，地图仍按原画中的地面范围映射。
+const ydMapPaving={
+ gate:  [.065,.438,.899,.681],
+ plague:[.073,.342,.918,.844],
+ court: [.058,.348,.791,.851],
+ hall:  [.105,.400,.895,.946],
+ pen:   [.080,.452,.919,.914], pool:  [.085,.416,.916,.91],
+ winch: [.078,.387,.915,.921], nest:  [.075,.384,.932,.912],
+ post:  [.093,.496,.897,.913], raven: [.085,.490,.912,.93],
+ workshop:[.09,.497,.91,.928], dance: [.076,.465,.920,.939],
+ store: [.10,.458,.916,.93],   dry:   [.08,.452,.93,.921],
+ caravan:[.091,.465,.92,.915], banquet:[.095,.463,.905,.930]
+};
 function khRaidJailMini(c,g,{X,Y,sx,sy},m){
   c.save();c.translate(X(0),Y(0));c.scale(sx,sy);
   const lit=r=>r>=(g.ydStartReg||1)&&ydUnlocked(g,r);
@@ -12,7 +25,7 @@ function khRaidJailMini(c,g,{X,Y,sx,sy},m){
   for(const h of ydRooms){
     const [l,t,r,b]=h.box,x=h.x+l,y=h.y+t,w=r-l,d=b-t;
     if(X(x)>m.x+m.w||Y(y)>m.y+m.h||X(x+w)<m.x||Y(y+d)<m.y)continue;
-    const img=ydArt[h.key],uv=ydPaving[h.key];
+    const img=ydArt[h.key],uv=ydMapPaving[h.key];
     if(img?.width&&uv){
       const [u,v,U,V]=uv;
       c.drawImage(img,u*img.width,v*img.height,(U-u)*img.width,(V-v)*img.height,x,y,w,d)
