@@ -1,20 +1,25 @@
 {
-"title": "全面测试 cloudsz1",
-"shards": 10,
+"title": "全面测试 quota1",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"cloudsz1_me": {
+"quota1_me": {
 "ref": "db01a888e801458e137f8d14a8cf0031d3dc1840"
 }
 },
 "tasks": [
 {
-"name": "cloudsz1__all",
-"kind": "test",
-"ver": "cloudsz1_me",
-"sec": 11000
+"name": "quota1__q",
+"kind": "py",
+"file": "quota1/quota.py",
+"ver": "quota1_me",
+"webkit": true,
+"sec": 60,
+"env": {
+"KH_JOB": "quota1"
+}
 }
 ]
 }
