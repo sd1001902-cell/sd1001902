@@ -114,7 +114,10 @@ function skpSkillText(id,st) {
     case 'w_slash': return '近身一刀，涨 '+ +(10*(1+st.rageK)).toFixed(1)+' 点怒气，很招仇恨。'+(f.sunder?'命中叠一层破甲。':'');
     case 'w_charge': return '冲到目标面前，涨 '+ +(20*(1+st.rageK)).toFixed(1)+' 点怒气。'+(f.t_chargesunder&&f.sunder?'撞上后叠两层破甲。':'');
     case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
-    case 'w_taunt': if(f.t_throwtaunt)return TAL.w19.d+'。';break;
+    case 'w_taunt': case 'pl_taunt': {
+      const own=id==='w_taunt'&&f.t_throwtaunt?TAL.w19.d+'。':d;
+      return f.khBranch===1?own+'当坦克时，五人本和秘境里每 20 秒一次变成「'+KH_BIND_NAME[st.cls||CH.cls]+'」：460 码内已开打的小怪全部拽到身前，打你 6 秒。':own
+    }
     case 'w_quake': if(f.t_tripquake)return TAL.w39.d+'。';break;
     case 'w_rend': {
       const rule=KH_WAR_PHASE[f.khBranch];

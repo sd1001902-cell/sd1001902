@@ -302,29 +302,53 @@ function ksPullCue(g,tank,stage,count){
   const life=stage==='gather'?(q.chain?.eta??5)+5:stage==='plan'?4:2;
   q.pullCue={id:tank.id,stage,count,show,burst,until:show+life};
 }
+// 坦克头像旁的气泡。平时写一次拉几组，点一下换；拉怪时换成进度，同一个位置。
 function ksDrawPullCue(c,g){
-  const a=g.tw?.pullCue,tank=g.tank;
-  if(!a||g.t>=a.until||g.state!=='play'||HUD.mapBig||!tank?.alive||tank.id!==a.id||g.boss?.alive&&g.boss.combat)return;
+  const a=g.tw?.pullCue,tank=g.tank;HUD.haul=null;
+  if(g.state!=='play'||HUD.mapBig||!tank?.alive)return;
+  const cue=a&&g.t<a.until&&tank.id===a.id&&!(g.boss?.alive&&g.boss.combat),pick=khLeadOn(g);
+  if(!cue&&!pick)return;
   const f=HUD.frames[g.party.indexOf(tank)];
   if(!f)return;
-  const stage=g.t<a.show?'plan':a.stage;
-  const x=f.x+f.w+8,y=f.y+f.h/2,maxW=LW/2-100-x;
+  const x=f.x+f.w+8,y=f.y+f.h/2,h=f.h,maxW=LW/2-100-x;
   if(maxW<36)return;
-  const n=a.count===3?'三':'两',col=stage==='ready'?'#a6f2bd':stage==='stop'?'#ffbd97':stage==='gather'?'#ffdc91':'#b9e2ff';
-  const short=stage==='plan'?'拉'+n+'组':stage==='gather'?'聚怪中':stage==='stop'?'原地打':'聚好了';
-  const full=stage==='plan'?'这波拉'+n+'组，跟上':stage==='gather'?'聚怪中，先留爆发':
-    stage==='stop'?'不再拉了，原地打':a.burst?'聚好了，开爆发':'聚好了，集火';
+  const now=khLeadCount();
+  let col='#e9dcbd',edge='#6f6148',full='一次拉 '+now+' 组',short='拉 '+now+' 组',al=1;
+  if(cue){
+    const stage=g.t<a.show?'plan':a.stage,n=a.count===3?'三':'两';
+    edge=col=stage==='ready'?'#a6f2bd':stage==='stop'?'#ffbd97':stage==='gather'?'#ffdc91':'#b9e2ff';
+    short=stage==='plan'?'拉'+n+'组':stage==='gather'?'聚怪中':stage==='stop'?'原地打':'聚好了';
+    full=stage==='plan'?'这波拉'+n+'组，跟上':stage==='gather'?'聚怪中，先留爆发':
+      stage==='stop'?'不再拉了，原地打':a.burst?'聚好了，开爆发':'聚好了，集火';
+    if(!pick)al=Math.min(1,(a.until-g.t)/.25)
+  }else if(g.pull)full='下波拉 '+now+' 组';
   c.save();
   c.font='600 12px '+FONT;
-  const msg=c.measureText(full).width+14<=maxW?full:short;
-  const w=Math.min(maxW,Math.ceil(c.measureText(msg).width)+14);
-  c.globalAlpha=Math.min(1,(a.until-g.t)/.25);
-  rr(c,x,y-11,w,22,6);c.fillStyle='rgba(12,20,26,.94)';c.fill();
-  c.strokeStyle=col;c.lineWidth=1;c.stroke();
-  c.fillStyle=col;c.beginPath();c.moveTo(x-5,y);c.lineTo(x+1,y-4);c.lineTo(x+1,y+4);c.fill();
-  c.textAlign='center';c.fillText(msg,x+w/2,y+4,w-8);c.restore();
+  const msg=c.measureText(full).width+16<=maxW?full:short;
+  const w=Math.min(maxW,Math.ceil(c.measureText(msg).width)+16);
+  c.globalAlpha=al;
+  // 气泡和尖角一笔画成，边线不断开。
+  const t=y-h/2+.5,b=y+h/2-.5,r=6;
+  c.beginPath();c.moveTo(x+r,t);c.lineTo(x+w-r,t);c.quadraticCurveTo(x+w,t,x+w,t+r);c.lineTo(x+w,b-r);c.quadraticCurveTo(x+w,b,x+w-r,b);
+  c.lineTo(x+r,b);c.quadraticCurveTo(x,b,x,b-r);c.lineTo(x,y+4);c.lineTo(x-5,y);c.lineTo(x,y-4);c.lineTo(x,t+r);c.quadraticCurveTo(x,t,x+r,t);c.closePath();
+  c.fillStyle='rgba(20,18,16,.92)';c.fill();c.strokeStyle=edge;c.lineWidth=1;c.stroke();
+  c.fillStyle=col;c.textAlign='center';c.fillText(msg,x+w/2,y+(pick?2:4),w-8);
+  // 三道短杠跟战斗模式那格一个意思：点一下换下一档。
+  if(pick)for(let i=0;i<3;i++){
+    c.fillStyle=i===now-1?col:'rgba(231,221,188,.25)';
+    rr(c,x+w/2+(i-1)*12-4.5,b-5.2,9,2.3,1);c.fill()
+  }
+  c.restore();
+  if(pick)HUD.haul={x:x-5,y:t,w:w+5,h:h-1}
 }
-
+function khHaulTap(p){
+  const b=HUD.haul;
+  if(!b||!khLeadOn(G)||p.x<b.x-2||p.x>b.x+b.w+8||p.y<b.y-10||p.y>b.y+b.h+12)return false;
+  const n=khLeadCount()%3+1;
+  khLeadSet(n);sfx('click');
+  toast((G.pull?'下波':'坦克')+(n>1?'一次拉 '+n+' 组，拉齐再开爆发':'一组一组打'),'khhaul');
+  return true
+}
 /* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
 function ksHud(c, G, m) {
   const K = G.ks; if (!K) return;

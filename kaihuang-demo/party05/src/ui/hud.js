@@ -52,9 +52,11 @@ function hudLayout() {
   if (n>5) raidFrameLayout();
   else for (let i=0;i<5;i++) HUD.frames.push({x:SAFE.l+8,y:8+i*(g?.kind==='dungeon'?28:33),w:g?.kind==='dungeon'?111:132,h:g?.kind==='dungeon'?24:29});
   const f = HUD.frames[Math.min(n,10)-1] || HUD.frames[0], dg = g && g.kind === 'dungeon';
-  HUD.basic = { x: SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:g?.ridge||g?.ql||g?.pine?34:28 };
+  // 五人队伍：统计和战斗模式合成一条，左右跟队伍栏对齐。团队栏有两列宽，照旧分两块。
+  HUD.dock = dg && n<6 ? { x:f.x, w:f.w, cut:47 } : null;
+  HUD.basic = { x: HUD.dock?f.x+47:SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:g?.ridge||g?.ql||g?.pine?34:28 };
   // 居中排在统计与战斗模式下方，左边让出聊天气泡，右边让出统计浮窗。
-  HUD.retreat = { x:SAFE.l+48, y:HUD.basic.y+35, w:78, h:31 };
+  HUD.retreat = HUD.dock ? { x:f.x+f.w-78, y:HUD.basic.y+33, w:78, h:28 } : { x:SAFE.l+48, y:HUD.basic.y+35, w:78, h:31 };
 }
 function khRetreatChip(c,box=HUD.retreat,label='放弃') {
   const {x,y,w,h}=box;
@@ -63,10 +65,11 @@ function khRetreatChip(c,box=HUD.retreat,label='放弃') {
   c.fillStyle='rgba(53,28,24,.94)';c.fill();
   c.lineWidth=1;c.strokeStyle='#bb8061';c.stroke();
   // 折旗
+  const fy=y+(h-15)/2;
   c.fillStyle='#edb090';
-  c.fillRect(x+15,y+8,1.5,16);
-  c.beginPath();c.moveTo(x+16,y+8);c.lineTo(x+29,y+8);c.lineTo(x+25,y+12.5);
-  c.lineTo(x+29,y+17);c.lineTo(x+16,y+17);c.fill();
+  c.fillRect(x+15,fy,1.5,16);
+  c.beginPath();c.moveTo(x+16,fy);c.lineTo(x+29,fy);c.lineTo(x+25,fy+4.5);
+  c.lineTo(x+29,fy+9);c.lineTo(x+16,fy+9);c.fill();
   txt(c,label,(x+w+22+x)/2,y+h/2+4.5,'600 13px '+FONT,'#ffcfaa','center',2);
   c.restore();
 }
@@ -112,15 +115,29 @@ function khBurstDial(c,g,t,ink=txt,side=0) {
   }
   c.restore();
 }
+// 队伍栏下面那一条的左半格或右半格。两半同一种底和边，只在中间留一道缝。
+function khDockHalf(c,x,y,w,h,right,tint){
+  const r=6;
+  c.beginPath();
+  if(right){c.moveTo(x,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x,y+h)}
+  else{c.moveTo(x+w,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.lineTo(x+w,y)}
+  c.fillStyle='rgba(20,18,16,.9)';c.fill();
+  if(tint){c.fillStyle=tint;c.fill()}
+  c.lineWidth=1;c.strokeStyle='#6f6148';c.stroke();
+  if(right){c.fillStyle='rgba(231,210,160,.28)';c.fillRect(x-.5,y+6,1,h-12)}
+}
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
 function khBasicChip(c,g) {
   const b=HUD.basic,mode=khMode(g),count=g.raid?2:3;
   const missing=mode===1 && !g.player.sk.includes(khBasicId(g.player));
   const col=missing?'#ffb698':mode===2?'#ffda89':mode===1?'#a1e6c9':'#ebdcc0';
   const x=b.x+b.w/2, y=b.y+b.h/2-2.2, label=KH_MODES[mode];
+  if(HUD.dock)khDockHalf(c,b.x,b.y+.5,b.w-.5,b.h-1,true,mode===2?'rgba(150,98,24,.34)':mode===1?'rgba(38,112,88,.3)':'');
+  else{
   rr(c,b.x+.5,b.y+.5,b.w-1,b.h-1,6);
   c.fillStyle=mode===2?'rgba(61,40,14,.94)':mode===1?'rgba(15,39,33,.93)':'rgba(23,20,16,.91)';c.fill();
   c.lineWidth=1;c.strokeStyle=mode===2?'#d8ad62':mode===1?'#568e79':'#887755';c.stroke();
+  }
   const iconX=x-label.length*5.45-3;
   if(missing)txt(c,'!',iconX,y+4,'bold 12px '+FONT,col,'center');
   else drawUiIcon(c,'auto',iconX,y,.49,col);
@@ -176,6 +193,7 @@ function drawMap(c, G, m, big, t) {
 // 显示当前技能实际生效的变体，沿用原来的槽位、冷却和输入。
 function khBarName(id,sk,f={},target){
   if(id==='pl_blade'&&khHammerPhase(target))return '天罚之锤';
+  if((id==='w_taunt'||id==='pl_taunt')&&khBindArmed(G))return KH_BIND_NAME[G.player.cls];
   if(id==='w_taunt'&&f.t_throwtaunt)return '回旋盾';
   if(id==='w_cleave'&&f.t_sweep)return '横岳';
   if(id==='p_bloom'&&f.t_grove)return '灵木';
@@ -200,6 +218,7 @@ function khBarArt(id,sk,f={},target){
   if(id==='pl_ground'&&f.t_holyspring)return {ic:'holyspring',col:'#91f4f5'};
   if(id==='r_cut'&&f.t_windblade)return {ic:'windblade',col:'#c3e6ff'};
   if(id==='m_counter'&&f.t_thunderlock)return {ic:'thunderlock',col:'#c6a3ff'};
+  if((id==='w_taunt'||id==='pl_taunt')&&khBindArmed(G))return G.player.cls==='paladin'?{ic:'pl_bind',col:'#ffd873'}:{ic:'w_bind',col:'#f0b36a'};
   if(id==='w_taunt'&&f.t_throwtaunt)return {ic:'tx_w19',col:'#edac64'};
   if(id==='w_cleave'&&f.t_sweep)return {ic:'tx_w29',col:'#ff9847'};
   return sk

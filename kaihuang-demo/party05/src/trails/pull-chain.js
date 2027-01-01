@@ -65,6 +65,7 @@ function twPullStop(g,c){
   c.phase='hold';ksPullCue(g,g.tank,'stop',c.count)
 }
 function twPullRisk(g,c){
+  if(c.wild)return khLeadRisk(g,c);
   const t=g.tank;
   return t.id!==c.tank||!t.alive||t.hp<t.hpMax*.53||g.t-c.at>c.eta+5||
     g.party.some(u=>!u.alive||u.hp<u.hpMax*.38||dist(t,u)>HEAL_RANGE+20||
@@ -142,9 +143,10 @@ function ksPullMove(g,u){
   if(!ksPullGathering(g))return false;
   const c=g.tw.chain,t=g.tank;
   u.ai.goal=null;
-  if(u!==t)twMove(g,u,...plane(t),roleOf(u)==='heal'?120:(CLS[u.cls].auto?.melee?62:95));
+  // 自由大图上怪从四面来，队友离坦克远一点，别站在怪堆里等。
+  if(u!==t)twMove(g,u,...plane(t),c.wild?(CLS[u.cls].auto?.melee?110:roleOf(u)==='heal'?150:175):roleOf(u)==='heal'?120:(CLS[u.cls].auto?.melee?62:95));
   else if(!c.joinedAt){
-    const idx=c.ids[c.count],e=g.units.find(m=>m.twIdx===idx&&m.alive&&!m.reset);
+    const idx=c.ids[c.count],e=c.wild?khLeadAim(g,c):g.units.find(m=>m.twIdx===idx&&m.alive&&!m.reset);
     if(!e||twPullRisk(g,c)){twPullStop(g,c);return false}
     twMove(g,u,...plane(e),12)
   }
