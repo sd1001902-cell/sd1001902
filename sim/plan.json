@@ -1,19 +1,19 @@
 {
-"title": "全面测试 cloudsz2",
+"title": "全面测试 cloudsz3",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"cloudsz2_me": {
-"ref": "92e3b1b00ede68520926d9d1587c28659b75241b"
+"cloudsz3_me": {
+"ref": "fd075d915b730408cffb355540df08657b2e3e80"
 }
 },
 "tasks": [
 {
-"name": "cloudsz2__all",
+"name": "cloudsz3__all",
 "kind": "test",
-"ver": "cloudsz2_me",
+"ver": "cloudsz3_me",
 "sec": 11000
 }
 ]
