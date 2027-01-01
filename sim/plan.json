@@ -1,19 +1,19 @@
 {
-"title": "全面测试 auctab2",
+"title": "全面测试 tank1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"auctab2_me": {
-"ref": "63ea7243e1d2b0d918a676c8ee2e30352fe20754"
+"tank1_me": {
+"ref": "566f8d77b782587127a1ddb313446eb67820524a"
 }
 },
 "tasks": [
 {
-"name": "auctab2__all",
+"name": "tank1__all",
 "kind": "test",
-"ver": "auctab2_me",
+"ver": "tank1_me",
 "sec": 11000
 }
 ]
