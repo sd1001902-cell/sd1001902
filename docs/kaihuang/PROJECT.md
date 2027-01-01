@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-01 · [`f779b2c4`](https://github.com/sd1001902-cell/sd1001902/commit/f779b2c48fcff8cc89e7d931a9b47956ae2a6f38)。05 入口最近改动 [`f779b2c4`](https://github.com/sd1001902-cell/sd1001902/commit/f779b2c48fcff8cc89e7d931a9b47956ae2a6f38)，文件哈希 `b26e17184fc9e79f083a31c715d7128b112720f9`。
+最近游戏提交 2027-01-01 · [`fb5ff8c2`](https://github.com/sd1001902-cell/sd1001902/commit/fb5ff8c2a071c252209bca6b8eb63872fe53ac18)。05 入口最近改动 [`b7431f3d`](https://github.com/sd1001902-cell/sd1001902/commit/b7431f3d78328a75bf45e70fa88ac278517747f5)，文件哈希 `1283eabe88776cdc3bcaf795313487f8d4f7fb56`。
 
 05 源码共 675 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 43](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户说「剩下的你再修，修好了也推上去」。蚩尤指南车开到兵器跟前，梼杌普通断链从掉八成降到两成多，九尾狐幻身不替玩家选幻象，王庭满血第一次踩余震留一口气，相柳点领唱不算养头，另改对五处提示。
+本次设计记录 · 游戏没有改动。新增 docs/kaihuang/team/CLAUDE-0101.md，汇总 12-30 晚到 01-01 的 21 次上线、用户新定的规矩、删掉和改名的文件，供 Codex 接手。
 <!-- /kh:auto -->
 
 ## 2027-01-01 · 镜中女巫不再反着走，镜片掉在身边直接踩
