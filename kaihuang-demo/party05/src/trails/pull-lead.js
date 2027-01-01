@@ -1,0 +1,294 @@
+// 自由大图上由坦克带头开怪（用户 2027-01-02）。
+// 原来的连拉只认旧长图的固定路线，换成自由大图以后再没启动过，变成玩家走在前面先挨打。
+// 这里沿用连拉的状态和提示：先走过去，再一组接一组收，拉齐了聚拢，最后才喊开爆发。
+const KH_BIND={w_bind:1,pl_bind:1,r:460,cd:20,taunt:6,stun:1,near:36,slide:.32};
+// 一段最多跑多远、两段合计最多跑多远。头领血厚招重，一波最多带一组，放在最后接。
+const KH_LEAD={step:1060,total:1750,wait:3.2,packs:[1,2,3]};
+const khBindId=u=>u.cls==='paladin'?'pl_bind':'w_bind';
+const khBindReady=u=>!(u.cds[khBindId(u)]>0);
+// 拉几组由玩家定，按角色记在本机。默认两组。
+function khLeadCount(){
+  try{const n=+localStorage.getItem('kh_party05_haul');return KH_LEAD.packs.includes(n)?n:2}catch{return 2}
+}
+function khLeadSet(n){try{localStorage.setItem('kh_party05_haul',n)}catch{}}
+function khLeadOn(g){
+  const t=g.tank;
+  return !!g.ks&&!g.ks.done&&g.state==='play'&&typeof khAtlas==='function'&&!!khAtlas(g)&&
+    t?.kind==='bot'&&t!==g.player&&t.alive&&g.player.alive
+}
+/* ---------- 聚怪：把身边已交战的小怪一把拽拢，全部转过来打自己 ---------- */
+function khBindFoes(g,u){
+  return g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&e.kind==='mob'&&!e.fly&&!(e.down>0)&&!e.def.sunk&&!e.fix&&
+    !e.dash&&dist(u,e)-e.r<=KH_BIND.r&&(!g.tw||twFree(g,...plane(u),...plane(e))))
+}
+function khBindCast(g,u){
+  const list=khBindFoes(g,u);
+  if(!list.length||u.stun>0||u.dash)return false;
+  u.cds[khBindId(u)]=KH_BIND.cd;
+  list.sort((a,b)=>dist(u,a)-dist(u,b));
+  let n=0;
+  for(const e of list){
+    t2taunt(g,u,e,KH_BIND.taunt);
+    const d=dist(u,e);
+    if(d>KH_BIND.near+e.r){
+      // 落在坦克身前一圈，按来的方向错开，不叠成一个点。
+      const a=datan2(e.y-u.y,e.x-u.x),r=u.r+e.r+16+14*(n++%3),x=u.x+dcos(a)*r,y=u.y+dsin(a)*r;
+      const ok=!g.tw||twFree(g,...plane(u),...plane({x,y}));
+      e.khSlide={t:0,x:e.x,y:e.y,X:ok?x:u.x,Y:ok?y:u.y};
+    }
+    stunMob(e,KH_BIND.stun);
+  }
+  u.act='bash';u.actT=0;
+  ev(g,{k:'t2',e:'khBind',u:u.id,ids:list.map(e=>e.id),cls:u.cls});
+  return true
+}
+// 玩家当坦克时，挑衅和喝令每 20 秒一次顺带聚怪。五人本和秘境里才有，按钮会换成「疏属锁」「羲和引」。
+function khBindArmed(g,u=g?.player){
+  return !!u&&u===g.tank&&(u.cls==='warrior'||u.cls==='paladin')&&g.kind==='dungeon'&&!g.raid&&!g.big&&khBindReady(u)
+}
+function khBindPress(g,u){
+  if(u!==g.player||!khBindArmed(g,u))return false;
+  const list=khBindFoes(g,u);
+  return (list.length>1||list.some(e=>e.target!==u.id))&&khBindCast(g,u)
+}
+const KH_BIND_NAME={warrior:'疏属锁',paladin:'羲和引'};
+// 被拽的那一小段只管位置，到了才恢复行动。
+function khBindSlide(g,e,dt){
+  const s=e.khSlide;if(!s)return false;
+  s.t+=dt;
+  const k=Math.min(1,s.t/KH_BIND.slide),v=1-(1-k)*(1-k);
+  e.x=s.x+(s.X-s.x)*v;e.y=s.y+(s.Y-s.y)*v;e.mx=e.my=0;
+  if(k>=1)e.khSlide=null;
+  return true
+}
+// 两组以上混在一起时，能打断的法术一只念完下一只再念。队伍的断法安排一次只顾得上一只，同时念就只能干挨。
+function khCastWait(g,e,a){
+  if(!g.ks||e.kind!=='mob'||!a.intr)return false;
+  let n=0,busy=false;
+  for(const m of g.units)if(m.team===1&&m.alive&&m.combat&&m.kind==='mob'){n++;if(m!==e&&m.bc?.id==='cast'&&m.bc.intr)busy=true}
+  return busy&&n>6
+}
+// 坦克嘲讽时，小怪正对着队友念的那发改成打坦克。只在五人本和秘境里。
+function khTauntCast(g,u,e){
+  if(g.kind!=='dungeon'||g.raid||u!==g.tank||e.kind!=='mob'||e.bc?.id!=='cast'||!e.bc.tid||e.bc.hard)return;
+  e.bc.tid=u.id
+}
+/* ---------- 接怪：有怪在打队友，电脑坦克马上收回来（用户 2027-01-02） ---------- */
+// 首领战里的怪归首领机制管，团本的分工也不插手。
+function khCatchOn(g,u){
+  return u===g.tank&&g.kind==='dungeon'&&!g.raid&&!g.big&&g.state==='play'&&khPartyAuto(g,u)
+}
+const khLoose=(g,u,foes)=>foes.filter(e=>e.kind==='mob'&&e.alive&&e.combat&&!e.reset&&!e.fix&&!e.fly&&!(e.down>0)&&e.target!==u.id&&!hasBuff(e,'taunt'));
+// 要收的怪：在打别人的，加上远远站着放箭、不肯靠过来的。首领战里只管前一种。
+function khGatherNeed(g,u,foes){
+  const loose=khLoose(g,u,foes),far=g.boss?.combat?[]:foes.filter(e=>e.kind==='mob'&&e.alive&&e.combat&&!e.reset&&!e.fix&&!e.fly&&
+    !(e.down>0)&&!loose.includes(e)&&e.def.ranged&&dist(u,e)-e.r>130&&g.t-e.combatT>.3);
+  return {loose,all:loose.concat(far)}
+}
+// 一大群怪都在打坦克时提前开减伤，别等到半血。一次只开一个，接着用。
+function khTankBrace(g,u,foes){
+  if(!khCatchOn(g,u)||u.stun>0||u.dash||u.cast||u.queue||hasBuff(u,'wall')||hasBuff(u,'w_reflect')||u.shield>0||u.hp>u.hpMax*.82)return false;
+  let n=0;for(const e of foes)if(e.kind==='mob'&&e.alive&&e.combat&&e.target===u.id&&dist(u,e)-e.r<150)n++;
+  if(n<6)return false;
+  const use=id=>u.sk.includes(id)&&!(u.cds[id]>0)&&castSk(g,u,id)==='ok';
+  if(u.cls==='warrior')return use('w_wall')||u.hp<u.hpMax*.7&&use('w_reflect');
+  if(u.hp<u.hpMax*.45&&use('pl_shield'))return true;
+  if(u.cds.pl_ward>0||!u.sk.includes('pl_ward'))return u.hp<u.hpMax*.55&&use('pl_shield');
+  u.ftarget=u.id;return use('pl_ward')
+}
+function khTankCatch(g,u,foes){
+  if(!khCatchOn(g,u)||u.stun>0||u.dash||u.cast||g.tw?.chain?.phase==='gather'||!khBindReady(u)){u.khCatchT=null;return false}
+  const {loose,all}=khGatherNeed(g,u,foes),mobs=foes.filter(e=>e.kind==='mob'&&e.alive&&e.combat&&!e.reset);
+  // 只跑了一只，单体嘲讽就够。
+  if(all.length<2&&!(all.length&&mobs.length>2)){u.khCatchT=null;return false}
+  u.khCatchT??=g.t;
+  const reach=khBindFoes(g,u).filter(e=>all.includes(e));
+  if(!reach.length)return false;
+  // 全进范围再拽，一把收齐。已经贴到队友身上的等不了，最多等 1.2 秒。
+  // 差一步就能全进来的，再顶半秒。
+  const wait=g.t-u.khCatchT,close=loose.some(e=>{const t=g.byId[e.target];return reach.includes(e)&&t&&dist(e,t)-e.r-t.r<46}),
+    soon=wait<.5&&all.some(e=>!reach.includes(e)&&dist(u,e)-e.r<KH_BIND.r+110);
+  if(reach.length===all.length||close&&reach.length>1&&!soon||wait>1.2){u.khCatchT=null;return khBindCast(g,u)}
+  return false
+}
+// 聚怪好了就朝最远那只顶过去，让两波都进范围。没好就奔着正在打队友的那只去，嘲讽和冲锋都跟着这个目标。
+function khCatchAim(g,u,foes,tg){
+  if(!khCatchOn(g,u)||tg.kind==='boss'&&tg.target!==u.id)return tg;
+  const {loose,all}=khGatherNeed(g,u,foes);
+  if(khBindReady(u)&&all.length){
+    const out=all.filter(e=>dist(u,e)-e.r>KH_BIND.r*.94);
+    if(out.length)return out.sort((a,b)=>dist(u,b)-dist(u,a))[0]
+  }
+  if(!loose.length)return tg;
+  return loose.sort((a,b)=>(a.target===g.player.id?0:200)+dist(u,a)-(b.target===g.player.id?0:200)-dist(u,b))[0]
+}
+/* ---------- 带头开怪 ---------- */
+function khLeadWay(g,a,b){
+  const line=khAtlas(g).route(...a,...b);
+  if(!line||line.length<2)return Infinity;
+  let d=0;
+  for(let j=1;j<line.length;j++)d+=Math.hypot(line[j][0]-line[j-1][0],(line[j][1]-line[j-1][1])/KY);
+  return d
+}
+const khLeadPack=(g,i)=>(g.tw.packs?.[i]||[]).filter(e=>e.alive&&!e.reset);
+const khLeadBoss=pack=>pack.some(e=>e.kind==='boss');
+const khLeadHead=pack=>pack.some(e=>e.twGuard||e.elite);
+// 以地图挑中的那组为准，就近再凑几组。头领放最后接，这样先到的小怪已经站稳。
+function khLeadIds(g,first,n){
+  const q=g.tw,A=khAtlas(g),start=khLeadPack(g,first);
+  if(!start.length||khLeadBoss(start)||n<2)return {ids:[first],way:0};
+  const heads=n>2?2:1,rows=[];
+  for(const i of q.loaded){
+    if(i===first||q.beaten[i]||!groups[i][3]||q.avoid?.get?.(i)>g.t)continue;
+    const p=khLeadPack(g,i),e=p[0];
+    if(e&&!p.some(m=>m.combat)&&!khLeadBoss(p)&&A.canPull(g,e)&&dist(start[0],e)<KH_LEAD.total)rows.push({i,e,head:khLeadHead(p)})
+  }
+  const ids=[first];let sup=g.ks.sup+groups[first][3],way=0,left=heads-(khLeadHead(start)?1:0);
+  let front=start[0],back=start[0];
+  while(ids.length<n&&sup<KS_NEED){
+    // 接在队伍的头或尾都行，只看多跑多少路。
+    let best=Math.min(KH_LEAD.step,KH_LEAD.total-way),pick=null,cost=Infinity;
+    for(const r of rows){
+      if(ids.includes(r.i)||r.head&&left<1)continue;
+      for(const side of ids.length>1?[0,1]:[1]){
+        const from=side?back:front;
+        if(dist(from,r.e)>=best)continue;
+        const d=khLeadWay(g,plane(from),plane(r.e)),c=d+(r.head?220:0);
+        if(d<best&&c<cost){cost=c;pick={...r,side,d}}
+      }
+    }
+    if(!pick)break;
+    way+=pick.d;sup+=groups[pick.i][3];if(pick.head)left--;
+    if(pick.side){ids.push(pick.i);back=pick.e}else{ids.unshift(pick.i);front=pick.e}
+  }
+  // 离坦克近的一头先接。两头差不多时，把头领留到后面。
+  if(ids.length>1){
+    const to=e=>khLeadWay(g,plane(g.tank),plane(e))+(khLeadHead(khLeadPack(g,e.twIdx))?300:0);
+    if(to(back)<to(front))ids.reverse()
+  }
+  return {ids,way}
+}
+// 首领旁边还有没清的怪群，先清掉再开首领。
+function khLeadNear(g,e){
+  if(e.kind!=='boss')return e;
+  const q=g.tw;let best=430,near=null;
+  for(const i of q.loaded){
+    if(i===e.twIdx||q.beaten[i])continue;
+    for(const m of khLeadPack(g,i)){
+      const d=dist(m,e);
+      if(m.kind!=='boss'&&d<best&&khAtlas(g).canPull(g,m)&&khLeadWay(g,plane(e),plane(m))<620){best=d;near=m}
+    }
+  }
+  return near||e
+}
+function khLeadStart(g,e,n,follow){
+  const q=g.tw,t=g.tank;
+  if(!khLeadOn(g)||g.pull||e?.twIdx==null||!e.alive||!khAtlas(g).canPull(g,e))return false;
+  const aim=khLeadNear(g,e),{ids,way}=khLeadIds(g,aim.twIdx,aim===e?n:1);
+  q.chain={wild:true,phase:'plan',tank:t.id,ids,count:0,eta:way/t.spd+2,at:g.t,best:Infinity,moved:g.t,minTank:1,minParty:1,follow:!!follow,deaths:g.ks.deaths};
+  q.aim=q.autoAim=null;
+  if(ids.length>1)ksPullCue(g,t,'plan',ids.length);
+  return true
+}
+const khLeadAim=(g,c)=>khLeadPack(g,c.ids[c.count]).sort((a,b)=>dist(g.tank,a)-dist(g.tank,b))[0];
+function khLeadJoin(g,i){
+  const c=g.tw.chain;
+  if(!c?.wild||c.ids[c.count]!==i)return;
+  if(!c.count){c.at=g.t;c.deaths=g.ks.deaths;c.phase='gather';if(c.ids.length>1)ksPullCue(g,g.tank,'gather',c.ids.length)}
+  c.count++;g.tw.haul=c.count;
+  // 拖着走的怪离原位会很远。拉怪期间脱战距离从当前位置算，散场再还原。
+  for(const e of khLeadPack(g,i))e.khHome??={x:e.hx,y:e.hy};
+  if(c.count===c.ids.length)c.joinedAt=g.t
+}
+// 玩家掉在后面不算险，只看坦克扛不扛得住、治疗够不够得着。
+function khLeadRisk(g,c){
+  const t=g.tank;
+  return t.id!==c.tank||!t.alive||t.hp<t.hpMax*.5||g.t-c.at>c.eta+6||
+    g.party.some(u=>!u.alive||u.hp<u.hpMax*.35||roleOf(u)==='heal'&&(u.res<u.resMax*.2||u!==g.player&&dist(t,u)>HEAL_RANGE+20))
+}
+// 拉几组团灭了，坦克自己长记性：重来先少拉一组。这一波打过去就恢复。
+function khLeadWipe(g){
+  const q=g.tw,n=q.haul||0;q.haul=0;
+  if(!g.ks||g.state!=='wipe'||n<2)return;
+  q.haulCap=n-1;feed('刚才拉 '+n+' 组没扛住，这波坦克先拉 '+(n-1)+' 组','#ffd59a')
+}
+const khLeadMany=g=>Math.min(khLeadCount(),g.tw.haulCap||3);
+function khLeadEnd(g){if(g.tw.chain?.wild)twDropChain(g)}
+function khLeadTick(g){
+  const q=g.tw,t=g.tank,fighting=g.units.some(e=>e.team===1&&e.alive&&e.combat);
+  for(const e of g.units)if(e.khHome){
+    if(e.alive&&e.combat&&!e.reset&&q.chain?.wild){e.hx=e.x;e.hy=e.y}
+    else{e.hx=e.khHome.x;e.hy=e.khHome.y;e.khHome=null}
+  }
+  if(!fighting&&q.haul){if(q.haul>=(q.haulCap||9))q.haulCap=0;q.haul=0}
+  const c=q.chain;
+  if(!c?.wild){
+    // 全自动时由坦克去开下一组，玩家跟在后面。
+    if(!khLeadOn(g)||fighting||g.pull||!g.auto||g.manual||q.destination||HUD.mapBig||g.t<(q.autoPause||0)||g.t<(q.leadAt||0))return;
+    q.leadAt=g.t+.35;
+    if(t.hp<t.hpMax*.7||g.party.some(u=>u.hp<u.hpMax*.6))return;
+    const e=khAtlas(g).plan(g);
+    if(e)khLeadStart(g,e,khLeadMany(g));
+    return
+  }
+  if(!khLeadOn(g)||c.tank!==t.id)return khLeadEnd(g);
+  if(c.phase==='plan'){
+    if(fighting||!c.follow&&(!g.auto||g.manual)||q.destination)return khLeadEnd(g);
+    const e=khLeadAim(g,c);
+    if(!e||!khAtlas(g).canPull(g,e))return khLeadEnd(g);
+    const d=dist(t,e);
+    if(d<c.best-16){c.best=d;c.moved=g.t}
+    else if(g.t-c.moved>6){q.avoid?.set?.(e.twIdx,g.t+4);q.leadAt=g.t+1;return khLeadEnd(g)}
+    return
+  }
+  c.minTank=Math.min(c.minTank,t.hp/t.hpMax);
+  for(const u of g.party)c.minParty=Math.min(c.minParty,u.hp/u.hpMax);
+  if(!fighting)return khLeadEnd(g);
+  if(c.phase!=='gather')return;
+  if(twPullRisk(g,c)||!c.joinedAt&&g.t-c.at>c.eta+5){khBindReady(t)&&khBindCast(g,t);return twPullStop(g,c)}
+  if(!c.joinedAt)return;
+  const mobs=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&e.kind==='mob'&&!e.sumBy);
+  const far=mobs.filter(e=>dist(t,e)-e.r>95),since=g.t-c.joinedAt;
+  if(far.length&&khBindReady(t)&&since>=.35&&(since>1.8||far.every(e=>dist(t,e)-e.r<=KH_BIND.r))){khBindCast(g,t);c.bound=g.t}
+  const settled=c.bound?g.t-c.bound>=KH_BIND.slide+.1:!far.length&&since>=.35;
+  if(settled){c.phase='packed';ksPullCue(g,t,'ready',c.ids.length)}
+  else if(since>KH_LEAD.wait)twPullStop(g,c)
+}
+// 地图自己的走路、开怪和推进都还在，只在坦克带头的那几步接手。离场时随地图快照一起还原。
+function khLeadHook(g){
+  if(!g.ks)return;
+  const mob=twMob,march=twMarch,guide=twGuide,tick=twTick;
+  twTick=function(g,dt){tick(g,dt);if(g.state==='play')khLeadTick(g)};
+  twMob=function(g,e){
+    const c=g.tw.chain,t=g.tank;
+    if(!khLeadOn(g)||!e.alive||e.combat||e.reset||e.twIdx==null||HUD.mapBig)return mob(g,e);
+    if(c?.wild&&(c.phase==='plan'||c.phase==='gather')&&c.ids[c.count]===e.twIdx&&dist(t,e)<=127&&twFree(g,...plane(t),...plane(e))){
+      engage(g,e,t);if(e.combat)khLeadJoin(g,e.twIdx);return
+    }
+    // 玩家走近惊动的怪，坦克就在旁边时算坦克开的。自己点着打的仍算玩家的。
+    const p=g.player,near=dist(p,e)<=(e.kind==='boss'?128:106)&&twFree(g,...plane(p),...plane(e));
+    if(near&&dist(t,e)<420&&khAtlas(g).canPull(g,e)){engage(g,e,t);if(e.combat)return}
+    return mob(g,e)
+  };
+  twMarch=function(g,u){
+    const c=g.tw.chain,t=g.tank;
+    if(!c?.wild||c.phase!=='plan')return march(g,u);
+    if(u===t){
+      const e=khLeadAim(g,c),p=g.player;
+      // 队伍落后太多就等一等，别一个人冲进去。
+      if(!e||dist(t,p)>330&&dist(t,e)<dist(p,e))return;
+      return twMove(g,u,...plane(e),12)
+    }
+    if(u===g.player)return;
+    const k=g.party.indexOf(u),[X,Y]=plane(t);
+    twMove(g,u,X,Y,[150,120,165,150,175][k]||150)
+  };
+  twGuide=function(g,u){
+    const c=g.tw.chain;
+    if(u===g.player&&c?.wild&&(c.phase==='plan'||c.phase==='gather'&&c.follow&&dist(u,g.tank)>210)&&!u.cast&&!u.dash&&!(u.stun>0)&&!u.kb){
+      const I=g.input;
+      if(Math.abs(I.mx)+Math.abs(I.my)<=.05&&!g.tw.destination&&!HUD.mapBig){twMove(g,u,...plane(g.tank),165);return}
+    }
+    return guide(g,u)
+  }
+}

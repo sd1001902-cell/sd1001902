@@ -158,6 +158,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   // 连拉时嘲讽可能直接结束本轮。紧急减伤不占用普通技能，先处理，再收回跑散的小怪。
   const pullTank=G.ks && u===G.tank && khPartyAuto(G,u);
   if(pullTank)khBotBurst(G,u,tg,still);
+  if(khTankBrace(G,u,foes)||khTankCatch(G,u,foes))return;
   if(G.ks && u===G.tank && !u.cast && !u.queue && !u.kb && !u.dash &&
       tal2KsPull(G,u,tg,foes,u.flags,id=>u.sk.includes(id)&&!(u.cds[id]>0),id=>castSk(G,u,id)==='ok'))return;
   // 砺盾主动覆盖，打断职责优先。避开有预告的读条与未交战的小怪群。
@@ -215,7 +216,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   switch (u.cls) {
     case 'warrior': case 'paladin': {
       const W = u.cls === 'warrior', duel = G.kind === 'arena' || G.kind === 'bg';      // 野外和副本里玩家的主修有自己的出招表，竞技场、战场走这一段
-      if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !(f === G.boss && khAwaitTank(G)) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8 && !(G.tanks && G.tanks.indexOf(G.byId[f.target]) >= 0) && !(typeof m7TauntSkip === 'function' && m7TauntSkip(G, u, f))) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
+      if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !(f === G.boss && khAwaitTank(G)) && !hasBuff(f, 'taunt') && G.t - f.combatT > (khCatchOn(G,u) ? .15 : .8) && !(G.tanks && G.tanks.indexOf(G.byId[f.target]) >= 0) && !(typeof m7TauntSkip === 'function' && m7TauntSkip(G, u, f))) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
       if (W) {
         if ((tg.bc && tg.bc.hard) || u.hp < u.hpMax * .45) castSk(G, u, 'w_wall');
         // 别冲回去找后排，也别在过桥时用震地把追兵全晕在原地。震怒、回旋盾、嘲讽和减伤照常。
@@ -387,6 +388,7 @@ function botAI(G, u, dt) {
   if(G.khOrder?.focus)tg=khOrderTarget(G,u,tg,foes);
   let ranged;
   if (G.ks) tg = ksTarget(G, u, tg, foes) || (ranged=ksRangedAim(G,u,tg,foes)) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
+  tg=khCatchAim(G,u,foes,tg);
   // 原本优先打后排读条怪，跨桥时它可能落后整座桥。坦克照看身边的怪，输出只跟打已经拉稳的。
   const gathering=G.tw && ksPullGathering(G);
   if(gathering && !u.pick && (u===G.tank || ksPullHoldDps(G,u))){

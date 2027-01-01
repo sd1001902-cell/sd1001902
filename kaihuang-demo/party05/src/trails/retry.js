@@ -4,6 +4,7 @@ function twRetryStage(g){
   const k=g.tk;
   if(k.done || k.paid)return;
   const q=g.tw;
+  khLeadWipe(g);
   twPullFinish(g,true);
   q.retryRoom=q.where;
   if(g.state==='wipe')q.wipes=(q.wipes||0)+1;

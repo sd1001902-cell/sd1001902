@@ -182,6 +182,13 @@ function tal2Events(G) {
       case 'bblade': { const t = G.byId[e.t]; if (t) { ring(t.x, t.y, 10, 50 + t.r, .3, '255,60,40', 5); if (mine) ftext(t.x, t.y, utop(t) + 12, '血刃 ×' + e.n, '#ff5040', 16, { vx: 0 }) } if (mine) FX.shake = Math.max(FX.shake, 2) } break;      /* 血刃：血怒 5 层以上砍出去，报层数 */
       case 'wave': { const t = G.byId[e.t]; if (t) burst(t.x, t.y, uz(t), 8, 'red', 120, 5, .3, 0); sfx('swing', mine ? .7 : .2) } break;
       case 'bashring': if (u) { ring(u.x, u.y, 14, 120, .35, '224,184,96', 6); burst(u.x, u.y, 4, 12, 'rgba(130,120,104,.75)', 140, 4, .4, 60) } sfx('clang', mine ? 1 : .3); break;
+      case 'khBind': if(u){      // 聚怪：几条锁链同时甩出去，地上一圈往里收
+        const holy=e.cls==='paladin',col=holy?'255,222,130':'236,170,98';
+        ring(u.x,u.y,Math.min(KH_BIND.r,330),46,.42,col,7);ring(u.x,u.y,210,30,.5,col,4);
+        for(const id of e.ids){const b=G.byId[id];if(!b)continue;FX.beams.push({a:khFxLink(u,true,36),b:khFxLink(b),col,t:0,life:.62,chain:holy?2:1});burst(b.x,b.y,uz(b),5,holy?'gold':'fire',90,4,.3,0)}
+        if(u===G.player||u===G.tank){ftext(u.x,u.y,utop(u)+14,KH_BIND_NAME[e.cls]||'聚怪',holy?'#ffe69a':'#ffc98a',20,{vx:0,life:1.1});FX.shake=Math.max(FX.shake,2.2)}
+        sfx('clang',u===G.player||u===G.tank?1:.4);sfx('swing',.5)
+      } break;
       case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam(khFxLink(a,a===u,36), khFxLink(b), '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;
       case 'quake': ring(e.x, e.y, 20, 135, .3, '240,120,80', 5); burst(e.x, e.y, 2, 10, 'rgba(130,120,104,.75)', 130, 4.5, .45, 80); sfx('quake', mine ? .8 : .25); FX.shake = Math.max(FX.shake, mine ? 2.5 : 1); break;
       case 'sweep': if (u) FX.rings.push({ x: u.x, y: u.y, r0: e.r * .4, r1: e.r, t: 0, life: .28, col: '255,190,130', w: 9, a: e.a, half: 1.05 }); break;
