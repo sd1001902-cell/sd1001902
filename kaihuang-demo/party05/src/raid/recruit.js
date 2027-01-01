@@ -302,12 +302,12 @@ const MEET = (() => {
       case 'modal':q.modal=v;break;
       case 'marchPace':
         if(q.modal==='marchPace'&&khMarchSet(CH,q.id,v)){
-          q.modal='';q.hint=KH_MARCH_ORDER[v][1];
+          q.modal='';q.hint='已选'+KH_MARCH_ORDER[v][0]+' · '+KH_MARCH_ORDER[v][1].split('。')[0];
         }
         break;
       case 'courtPace':
         if(q.id==='night'&&q.modal==='courtPace'&&ntCourtSetPace(CH,v)){
-          q.modal='';q.hint=NT_COURT_PACES[v][1];
+          q.modal='';q.hint='已选'+NT_COURT_PACES[v][0]+' · '+NT_COURT_PACES[v][1].split('。')[0];
         }
         break;
       case 'difficulty':q.heroic=v==='heroic';break;
@@ -380,7 +380,7 @@ const MEET = (() => {
     }).join('');
     const cards=q.S.map((s,i)=>{
       const m=q.B[i],mark=marker(s,q.size);
-      const inner=m?face(q,m)+'<span><b>'+esc(m.n)+'</b><small>'+fcol(s.r,(m.self?'我 · ':'')+specName(m))+' '+classShort(m)+'</small></span>'+
+      const inner=m?face(q,m)+'<span><b>'+(m.self?'我·':'')+esc(m.n)+'</b><small>'+fcol(s.r,m.self&&m.sp<0?'未定':specName(m))+' '+classShort(m)+'</small></span>'+
         (q.size===5?'<em>'+fcol(s.r,mark)+'</em>':''):'<span class="ms-plus">＋</span><span>'+fcol(s.r,mark)+'</span>';
       return button('row',i,'<i style="background:'+clr[s.r]+'"></i>'+inner,'ms-row'+(i===q.slot?' ms-sel':'')+(!m?' ms-free':''),false,mark);
     }).join('');
@@ -391,7 +391,7 @@ const MEET = (() => {
     const cls=button('modal','class',(q.cls?clsN(q.cls,CH.fac):'职业')+' ▾','ms-class'+(q.cls?' ms-on':''));
     const rows=q.rows.map((m,i)=>{
       const r=role(m),p=crewRep(m);
-      return button('pick',i,face(q,m)+'<span><b>'+esc(m.n)+'</b><small>'+fcol(r,specName(m))+' '+classShort(m)+' · '+RACE[m.r].n+'</small></span>'+
+      return button('pick',i,face(q,m)+'<span><b>'+esc(m.n)+'</b><small>'+fcol(r,specName(m))+' '+classShort(m)+'·'+RACE[m.r].n+'</small></span>'+
         '<em><b'+(m.il>=50?' style="color:#ffd272"':'')+'>'+m.il+'</b><small style="color:'+(CREW_REP_COL[p]||'#c5af86')+'">'+esc(p)+'</small></em>','ms-row'+(same(q.pick,m)?' ms-sel':''));
     }).join('');
     return '<section class="ms-recruit"><div class="ms-filter">'+filters+cls+'</div><div class="ms-list">'+(rows||'<div class="ms-none">暂无合适人选<br>可换一批再找</div>')+'</div><div class="ms-page">'+
@@ -427,6 +427,11 @@ const MEET = (() => {
       '<small>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层并击败 8 位不同的英雄首领升三阶。</small>'+
       '<small>随队秘境独立掉落机会　超时 40% · 限时 75% · +2 为 85% · +3 必定。连续未提升 '+a.dry+'/3，满后下次有提升时必得。</small></div></div>';
   }
+  // 三种名册共用整行展示橙装。每件的名字和阶位始终在一起。
+  function meetOranges(m,lv){
+    const tags=khBotOrangeTag(m,lv);
+    return tags?'<div class="ms-oranges">'+tags.replace(/^ · /,'')+'</div>':'';
+  }
   function dossier(q) {
     const i=q.slot,m=q.pick||q.B[i];
     if(!m)return emptyParty('点选一名候选人<br>可更换主修、查看装备');
@@ -447,8 +452,10 @@ const MEET = (() => {
     else if(!q.pick)action=button('remove','','移出队伍','btn')+button('replace','','换人','btn');
     else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选主修</span>';
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
-    return '<section class="ms-info">'+title+
-      '<div class="ms-record">'+(m.self?'':button('modal','journey','成长','ms-tale'))+'<span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
+    const record=m.self?'':'<div class="ms-record">'+button('modal','journey','成长','ms-tale')+khInviteMeetButton(m,h.n||0)+'</div>';
+    return '<section class="ms-info ms-member"><div class="ms-about scroll">'+title+
+      '<div class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+'<span>'+esc(prof)+'</span></div>'+
+      meetOranges(m,q.D.lv)+record+'</div>'+
       '<div class="ms-spec">'+specs+'</div><div class="ms-note"><span class="ms-desc">'+(m.sp<0?(m.self?CLS[m.c].roleN:RACE[m.r].trait):TREE[m.c][m.sp].d.split(' · ').pop())+'</span>'+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
@@ -490,7 +497,7 @@ const MEET = (() => {
       const boss=!d.raid&&d.stages.filter(s=>s.boss).pop()?.boss;
       return button('target',id,'<i class="plPic pl-dg-'+id+'">'+(boss?cvs('data-mob="'+boss+'"',104,92):'')+'</i><span class="ms-lines"><b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' class="bad"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small></span>',id===q.id?'ms-on':'');
     }):['',...CLS_ALL].map(c=>button('class',c,(c?cvs('data-look="'+c+'|'+khBodyRace(CH.fac)+'|'+CH.fac+'" data-bust="1"',56):'<i class="ms-all">'+cvs('data-ui="five"',34)+'</i>')+
-      '<span class="ms-lines"><b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span></span>',q.cls===c?'ms-on':''));
+      '<span class="ms-lines"><b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'不限职业')+'</span></span>',q.cls===c?'ms-on':''));
     return '<div class="ms-mask"><div class="ktFrame"><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?(q.kind==='raid'?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>五人副本</span>'):'<span>可在角色详情里调整主修</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid '+(dg?'ms-dgs':'ms-jobs')+'">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
@@ -558,7 +565,7 @@ const MEET = (() => {
   }
   const css=`
 #s-meet{background:radial-gradient(ellipse at 50% 16%,#281e13bf,#060608eb);isolation:isolate}
-.ms-frame{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) 53px;margin:auto;width:100%;max-width:932px;height:calc(100% - 14px);max-height:480px;min-height:0;border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim);font-size:13px;color:#d9cbb5}
+.ms-frame{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:46px minmax(0,1fr) 49px;margin:auto;width:100%;max-width:932px;height:calc(100% - 14px);max-height:480px;min-height:0;border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim);font-size:13px;color:#d9cbb5}
 .ms-frame button{line-height:1.24;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;touch-action:manipulation}
 .ms-frame button:active{filter:brightness(1.4)}
 .ms-frame button:disabled{opacity:.44;cursor:default}
@@ -605,7 +612,7 @@ const MEET = (() => {
 .ms-frame .ms-mode{display:flex;gap:3px;margin-left:0}
 .ms-frame .ms-mode button{border:1px solid #63503b;border-radius:3px;min-width:46px;height:32px;padding:0 9px;font-size:13px;background:#161310}
 .ms-frame .ms-mode [data-v="heroic"].ms-on{background:linear-gradient(#753526,#451d19)!important;border-color:#c27950!important;color:#ffcf90!important}
-.ms-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.98fr);gap:10px;padding:8px 13px;min-height:0}
+.ms-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.98fr);gap:10px;padding:6px 13px;min-height:0}
 .ms-body section{min-width:0;min-height:0}
 .ms-team,.ms-recruit{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:33px minmax(0,1fr);gap:4px}
 .ms-count{background:var(--kt-silk);border-block:1px solid #795938;justify-content:space-evenly;font-weight:600;font-size:12px;white-space:nowrap}
@@ -635,18 +642,26 @@ const MEET = (() => {
 .ms-page span{width:23%;text-align:center;font:12px var(--num)}
 .ms-page button{height:30px;font:22px/1 var(--serif)}
 .ms-page .ms-refresh{font:13px var(--serif);flex:1.95;color:#e0c996;margin-left:4px}
-.ms-none{display:grid;place-content:center;text-align:center;color:#b5a285;grid-row:1/-1}
-.ms-body .ms-info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(76px,1fr) 29px 38px 28px 32px 42px;gap:1px;position:relative;padding:0 7px 4px;background:var(--kt-silk);border:1px solid #7a5c38;border-radius:4px;box-shadow:inset 0 0 5px #0007}
+.ms-none{display:grid;place-content:center;text-align:center;color:#b5a285}
+.ms-list>.ms-none{grid-row:1/-1}
+.ms-body .ms-info{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 35px auto 28px 38px;gap:2px;position:relative;padding:0 7px 4px;background:var(--kt-silk);border:1px solid #7a5c38;border-radius:4px;box-shadow:inset 0 0 5px #0007}
+.ms-member .ms-note{min-height:16px}
+.ms-about{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.ms-about>*{flex:none}
+.ms-about .ms-title{flex:1 0 67px}
 .ms-title{gap:4px;min-height:0}
 .ms-hero{max-width:45%;max-height:100%;object-fit:contain}
 .ms-title b{font-size:16px;margin-bottom:3px}
 .ms-title>div>span{font-size:12px;line-height:1.5}
-.ms-record{display:flex;justify-content:space-between;gap:2px;font-size:12px;color:#c7af82;border-top:1px solid #4d412b}
-.ms-record span{color:#d6c49f}
-.ms-record .ms-trait,.ms-trait b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.ms-trait:has(b){font-size:11px;line-height:12px}
-.ms-trait b{display:block;color:#ebcf91;font-weight:500}
-.ms-spec button{height:37px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ms-record{justify-content:space-between;gap:4px;font-size:12px;color:#d6c49f;height:28px}
+.ms-record>span{flex:1!important;text-align:center}
+.ms-trait,.ms-oranges{text-align:center;font-size:12px;line-height:16px;color:#dbc8a9}
+.ms-trait{display:flex;justify-content:center;flex-wrap:wrap;column-gap:8px}
+.ms-trait b{color:#a9d8cb;font-weight:500}
+.ms-trait:has(b){font-size:11px;line-height:14px}
+.ms-oranges{color:#bd854a;background:linear-gradient(90deg,transparent,#974b1729,transparent)}
+.ms-oranges span{white-space:nowrap}
+.ms-spec button{height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .ms-spec b{color:#f4dfb2}
 .ms-spec span,.ms-own{font-size:11px}
 .ms-note,.ms-own{color:#c5b89e;text-align:center;font-size:11.5px}
@@ -739,7 +754,8 @@ const MEET = (() => {
 .ks-kick .ms-hero{max-width:none;width:140px!important;height:152px!important}
 .ks-tabs button:last-child{flex:1.64}
 .ks-frame .ms-kshead>div>span span{display:inline}
-.ks-frame .ks-bio{gap:4px!important}
+.ks-frame .ms-body .ms-info.ks-bio{gap:3px;padding:3px 6px 4px}
+.ks-frame .ks-bio>:not(.ks-read){flex:none}
 .ks-frame .ks-bio .ms-gear{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .ks-frame .ks-bio .ms-gear button{padding:0}
 .ks-frame .ks-bio .ms-gear span{width:21px;height:21px}
@@ -775,7 +791,6 @@ const MEET = (() => {
   .ms-ten small{font-size:11px}
   .ms-row b{font-size:12px}
   .ms-filter button,.ms-count,.ms-record{font-size:11px}
-  .ms-record .ms-trait+span{display:none}
   .ms-foot button{padding:8px}
   .ms-foot .big{padding:6px 18px}
   .ms-body .ms-info{padding:0 4px 4px}
@@ -826,15 +841,14 @@ const MEET = (() => {
 .ms-frame .ms-offer:before{position:absolute;z-index:-1;inset:0;content:"";background:linear-gradient(93deg,#150f0b27,#130d09b5 43%,#130e0bd9),linear-gradient(transparent,#10090550)}
 .ms-frame .ms-offer canvas{filter:drop-shadow(0 3px 3px #0c0906a8)}
 .ms-frame .ms-offer>div{padding-right:4px}
-.ms-frame .ms-title{margin:2px -3px 1px}
+.ms-frame .ms-title{margin:2px 0 1px}
 .ms-frame .ms-title .ms-hero{flex:none;width:40%!important;height:100%!important;object-position:center bottom}
-.ms-frame .ms-title>div>span{line-height:1.37}
+.ms-frame .ms-title>div>span{line-height:1.25}
 .ms-frame .ms-title b,.ms-frame .ms-kshead b{font-size:16px;color:#ffe2a9}
-.ms-frame .ms-record{display:flex;gap:5px;width:100%;border:0}
-.ms-frame .ms-record .ms-trait{flex:1;font-size:12px}
-.ms-frame .ms-record .ms-trait b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s-meet .ms-record .kh-ms-join,.ms-frame .ms-tale{min-height:26px;background:var(--kt-plank);color:#ffe0a4;border-color:#8d6a41}
 .ms-frame .ms-gear button{height:100%;min-width:0}
+.ms-member .ms-gear span{max-width:100%;height:auto;aspect-ratio:1}
+.ms-member .ms-gear canvas{width:100%;height:100%}
 .ms-frame .ms-gear span{box-shadow:inset 0 0 8px #c2985736,0 1px 1px #080503}
 .ms-frame .ms-gear button:is(:hover,:focus-visible) span{outline:1px solid #efc174}
 .ms-frame .ms-action{min-width:0;line-height:1.3}
@@ -856,7 +870,18 @@ const MEET = (() => {
 .ks-frame .ms-ksinfo .ks-read>*{flex:none}
 .ks-frame .ms-ksinfo .ms-action{padding-top:4px;box-shadow:0 -1px #765434}
 .ks-frame .ms-ksinfo .ksq{white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:12px}
-.ks-frame .ks-bio .ms-gear{grid-auto-rows:26px}
+.ks-frame .ks-bio .ms-gear{grid-auto-rows:25px}
+.ks-frame .ks-bio .ks-read{gap:2px}
+.ks-frame .ks-bio .ms-kshead.ms-offer{flex:1 0 auto;min-height:65px;padding:2px 4px}
+.ks-frame .ks-bio .ms-kshead.ms-offer span{line-height:1.22}
+.ks-frame .ks-bio .ms-kshead .ms-hero{height:64px!important}
+.ks-frame .ks-bio .ms-kshead b{font-size:14px;line-height:1.2}
+.ks-frame .ks-bio .ks-xp{display:flex;gap:3px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1px 0;line-height:1.2}
+.ks-frame .ks-bio .ks-xp span{white-space:nowrap}
+.ks-frame .ks-bio .ks-xp span:first-of-type{color:#b9a98c}
+.ks-frame .ks-bio .ksq{font-size:11.5px;line-height:1.3;text-align:center;color:#d6c6ac}
+.ks-frame .ks-bio .ms-action{padding-top:3px}
+.ks-frame .ms-bar .ms-ksstat .ks-record-btn{width:144px;padding-inline:5px}
 .ks-frame .ms-ksinfo .ms-ksrow{line-height:1.45}
 .ms-frame .ms-dg>i.ms-vista{display:block;height:25px;width:46px;border-radius:3px;border:1px solid #997244;background-size:cover;background-position:center;flex:none}
 /* 窄屏优先留全镇石名称与层数，周宝箱占位时收起缩略图和装饰标题。 */
@@ -865,6 +890,9 @@ const MEET = (() => {
  .ks-frame .ms-bar .ms-kskey{padding-inline:7px;gap:5px!important}
  .ks-frame .ms-bar:has([data-ms-act=kschest])>b,
  .ks-frame .ms-bar:has([data-ms-act=kschest]) .ms-kskey small{display:none}
+}
+@container(max-width:890px){
+ .ms-frame .ms-bar .ms-dg{gap:5px;padding-inline:7px}
 }
 @container(max-width:820px){
  .ms-frame .ms-dg>i.ms-vista{display:none}
@@ -875,13 +903,22 @@ const MEET = (() => {
  .ms-frame .ms-title>div>span{font-size:11.5px}
  .ms-frame .ms-action button>.kaGlyph,.ms-frame .ms-action button>.ms-icon{display:none}
  .ms-frame .ms-kshead{gap:4px}
+ .ks-frame .ks-bio .ks-xp{font-size:11px}
  .ms-frame .ms-spec b{font-size:12px}
 }
-@container(max-width:710px){
+@container(max-width:765px){
  .ms-frame .ms-bar>b{display:none}
+ .ks-frame .ms-ksstat>span{display:none}
+ .ks-frame .ms-bar .ms-ksstat .ks-record-btn{font-size:11px}
+ .ks-frame .ks-bio .ms-kshead.ms-offer span{font-size:11px}
+ .ks-frame .ks-bio .ms-kshead>div{padding-right:0}
+ .ks-frame .ks-bio .ms-tale{padding-inline:4px}
+ .ks-frame .ms-body .ms-info.ks-bio{padding-inline:4px}
+}
+@container(max-width:710px){
  .ms-frame .ms-dg small{display:none}
  .ms-frame .ms-filter .ms-class{font-size:11px}
- .ms-frame .ms-record .ms-trait{font-size:11px}
+ .ms-frame .ms-trait,.ms-frame .ms-oranges{font-size:11px}
  .ms-frame .ms-record .ms-tale{padding-inline:4px}
  .ms-frame .ms-ksstat button{padding:3px 5px}
  .ms-frame .ms-page .ms-refresh svg{display:none}

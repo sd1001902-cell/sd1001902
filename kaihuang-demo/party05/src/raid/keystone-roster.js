@@ -103,8 +103,8 @@
   }
   // 固定队和候选在换主修时都按当前职责显示。姓名、职业与进本时相同，不在旧档增加字段。
   function ksSpecLine(m,r){
-    const style=r==='tank'&&!m.self?ksTankStyle(m)+'型 · ':'';
-    return fcol(r,specName(m))+' · '+style+classShort(m);
+    const style=r==='tank'&&!m.self?ksTankStyle(m)+'型·':'';
+    return fcol(r,specName(m))+'·'+style+classShort(m);
   }
   function ksTeamCol(q){
     const {S,B,ix}=q.K;
@@ -139,8 +139,9 @@
   function ksDossier(q,x){
     const {m,j,a}=x,k=CH.keystone,r=role(m),on=j>=0,seat=ksSeat(q,m),old=q.K.B[seat];
     const p=khGuildPerson(m.id,m.n,m.c),score=p?ksPeep(socWorld(),p)?.score:null;
-    const rank=(r==='tank'?fcol(r,'拉怪 · '+ksTankStyle(m)+'型')+'　':'')+(score==null?'旅人':'秘境分 '+score)+' · '+esc(crewRep(m));
-    const xp=career(m).ksm||{},aff=ksAffixes(k.lv).map(id=>KS_AFF[id].n+' '+khCrewLevel(xp[k.dg+'_'+id])+'/'+KH_MASTERY_CAP).join(' · ');
+    const style=r==='tank'?' · 拉怪 · '+ksTankStyle(m)+'型':'';
+    const rank=(score==null?'旅人':'秘境分 '+score)+' · '+esc(crewRep(m));
+    const xp=career(m).ksm||{},aff=ksAffixes(k.lv).map(id=>'<span>'+KS_AFF[id].n+' '+khCrewLevel(xp[k.dg+'_'+id])+'/'+KH_MASTERY_CAP+'</span>').join('');
     const {il,eq,path}=khGuildOutfit(m,LV_CAP,true);
     const specs=TREE[m.c].map((t,i)=>button('ksspec',i,'<b>'+t.n+'</b>'+fcol(specRole(m.c,i),ROLE_N[specRole(m.c,i)]),m.sp===i?'ms-on':'',false,t.d)).join('');
     const gear=SLOTS.map((slot,i)=>{
@@ -150,9 +151,10 @@
     const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换主修':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选主修入场，临时补至装等 46';
     const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
       button('kspick',m.id??'',!available?'请换主修':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
-    return '<section class="ms-info ms-ksinfo ks-bio"><div class="ks-read scroll"><div class="ms-kshead '+offerView(k.dg)+'">'+face(q,m,true)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+khBotOrangeTag({...m,eq,path},LV_CAP)+'</span><span>'+rank+'</span></div></div>'+
-      '<div class="ks-xp">'+button('ksjourney','','成长','ms-tale')+'　熟练 · '+aff+'</div><div class="ms-spec">'+specs+'</div><div class="ms-gear">'+gear+'</div>'+
-      '<div class="ksq">'+info+'</div></div><div class="ms-action">'+action+'</div></section>';
+    return '<section class="ms-info ms-ksinfo ks-bio"><div class="ks-read scroll"><div class="ms-kshead '+offerView(k.dg)+'">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+classShort(m)+' · 装等 '+il+'</span><span>'+fcol(r,ROLE_N[r]+style)+'</span><span>'+rank+'</span></div></div>'+
+      meetOranges({...m,eq,path},LV_CAP)+'<div class="ks-xp">'+button('ksjourney','','成长','ms-tale')+'<span>熟练</span>'+aff+'</div></div>'+
+      '<div class="ms-spec">'+specs+'</div><div class="ms-gear">'+gear+'</div>'+
+      '<div class="ksq">'+info+'</div><div class="ms-action">'+action+'</div></section>';
   }
   function ksHead(){
     const k=ksOpen(CH)&&CH.keystone,wb=CH.ksWeekBest,chest=CH.ksChest;
@@ -301,7 +303,11 @@
       }
       case 'ksgear':{
         const m=ksPicked(q)?.m,it=m&&ITEM[khGuildOutfit(m,LV_CAP,true).eq[SLOTS[+v]]];
-        if(it)q.hint=it.n+' · 装等 '+it.il;break;
+        if(it){
+          const note=q.el.querySelector('.ks-bio .ksq');
+          if(note){note.textContent=it.n+' · 装等 '+it.il;note.style.color=QCOL[it.q];return true}
+        }
+        break;
       }
       case 'ksspec':{
         const x=ksPicked(q);if(!x?.m||!TREE[x.m.c][+v])break;
