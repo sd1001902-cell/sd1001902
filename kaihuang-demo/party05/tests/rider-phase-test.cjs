@@ -114,7 +114,7 @@ function phase(heroic,slow){
   assert.deepEqual(log.slice(0,3),['yard','run','grave']);
   if(!slow){
     assert(!b.alive,'正常阵容须实际击杀');
-    if(heroic)assert.equal(n.court.stats.trials,3,'英雄三轮换坦保留');
+    if(heroic)assert.equal(n.court.stats.trials,1,'亡骑回斩只留在城门外，墓园换成拖身子接力');
   }
   console.log(label,'骑阵',waves,'总命中',hit,'预告',+(warn-start).toFixed(2),'秒，破门',+(run-start).toFixed(2),
     '秒，剩余%',+(hp*100).toFixed(2),slow?'已至墓园':'已击败');
