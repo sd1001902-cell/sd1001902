@@ -156,7 +156,7 @@
     if(!ch||!back||(!portable&&khTownBusy(scene)))return;
     const matches=jobsList.filter(j=>jobs[j].raw.includes(opts.raw));
     let job=opts.job||jobsList.find(j=>jobs[j].raw[0]===opts.raw)||matches[0]||'forge';
-    let t=opts.t||1,key='',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):opts.gather?'gather':'make',batch=1,previous=null;
+    let t=opts.t||1,key=opts.key||'',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):opts.gather?'gather':'make',batch=1,previous=null;
     let gatherKey=opts.skill,fromMaterial=false;
     let version=0;
     const btn=(id,name,on=false,disabled=false,main=false)=>`<button class="btn${main?' big':''}${on?' on':''}${['tutor','market','plan','previous'].includes(id)&&!main?' kcSoft':''}" data-k="${id}" ${disabled?'disabled':''}${on?' aria-pressed="true"':''}>${name}</button>`;

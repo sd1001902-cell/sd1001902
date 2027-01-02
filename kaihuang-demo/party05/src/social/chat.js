@@ -431,6 +431,7 @@ function socUiTick() {
   }
   if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', khGuildAsks(g)) }
   if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0&&(!G||khTownBusy(G))) socSaveQuiet();
+  if(SOCU.saveT%20===7&&(!G||khTownField(G)&&!khTownBusy(G)))khEco.get('market')?.wantCheck?.();      // 拍卖行的到货提醒
 }
 if (typeof window !== 'undefined') { setInterval(() => { try { socUiTick() } catch (e) { console.error(e) } }, 1000); window.addEventListener('keydown', e => { if (e.key === 'Escape' && SCREEN === 'soc') { const c = $('#soc-card'); if($('#kh-invite'))$('#kh-invite').remove();else if (c && c.classList.contains('on')) c.classList.remove('on'); else closeSoc() } }) }
 /* ================= 战斗界面：左边一条很淡的最新消息 + 小气泡 ================= */

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="8a716d6b3700">
+<meta name="kh-ver" content="d19fbd33f366">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -94016,6 +94016,7 @@ function socUiTick() {
   }
   if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', khGuildAsks(g)) }
   if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0&&(!G||khTownBusy(G))) socSaveQuiet();
+  if(SOCU.saveT%20===7&&(!G||khTownField(G)&&!khTownBusy(G)))khEco.get('market')?.wantCheck?.();      // 拍卖行的到货提醒
 }
 if (typeof window !== 'undefined') { setInterval(() => { try { socUiTick() } catch (e) { console.error(e) } }, 1000); window.addEventListener('keydown', e => { if (e.key === 'Escape' && SCREEN === 'soc') { const c = $('#soc-card'); if($('#kh-invite'))$('#kh-invite').remove();else if (c && c.classList.contains('on')) c.classList.remove('on'); else closeSoc() } }) }
 /* ================= 战斗界面：左边一条很淡的最新消息 + 小气泡 ================= */
@@ -124121,6 +124122,9 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket aside .mkPrice{padding:3px 6px;background:linear-gradient(100deg,#47361f,#30251888);border-block:1px solid #9c7a4345;flex-wrap:wrap;gap:2px 6px;color:#edd9b1}
   #khMarket .mkPrice .gold{font-size:15px}
   #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
+  #khMarket .mkLack{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+  #khMarket .mkLack span{min-width:112px;text-align:right;color:#f2dfb7}
+  #khMarket .mkLack .btn{min-height:36px;padding:3px 12px}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
   #khMarket .mkWait{flex:1;align-self:stretch;display:grid;place-content:center}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
@@ -124581,6 +124585,28 @@ return '<div class="mkLine">'+icon(r.mat)+'<span class="mkWide"><b>'+titleOf(goo
 '<span class="mkEnd gold">'+money+'</span></div>';
 }).join('')||'<p class="mkEmpty">还没有交易记录</p>')+'</div>';
 }
+const recipeOf=id=>{
+const c=khEco.get('craft')?.recipes,p=khEco.get('plans')?.catalog?.[id];
+return c?.[p?p.recipe:id]||null
+};
+const WANT_KEY='kh_party05_want';
+const wantBook=()=>{try{const a=JSON.parse(localStorage.getItem(WANT_KEY));return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}catch{return {}}};
+const wants=ch=>{const a=wantBook()[ch?.id];return Array.isArray(a)?a.filter(good):[]};
+function wantSet(ch,list){
+const all=wantBook();
+if(list.length)all[ch.id]=list.slice(-12);else delete all[ch.id];
+try{localStorage.setItem(WANT_KEY,JSON.stringify(all));return true}catch{return false}
+}
+const wantAdd=(ch,id)=>!!ch?.id&&good(id)&&wantSet(ch,[...wants(ch).filter(x=>x!==id),id]);
+function wantCheck(ch=CH){
+const list=wants(ch);
+if(!list.length||!SAVE.khMarket||preparing())return '';
+const rows=lots(SAVE.khMarket),hit=list.find(id=>rows.some(o=>o.mat===id&&o.owner!==ch.id));
+if(!hit)return '';
+wantSet(ch,list.filter(x=>x!==hit));
+toast(titleOf(goods[hit])+'到货了，去拍卖行看看');
+return hit
+}
 function open(back,opts={}){
 const ch=CH,scene=G;
 if(!ch||typeof back!=='function')return;
@@ -124844,6 +124870,13 @@ if(tab==='mine')return '暂无寄售或领先的竞拍';
 const more=hiding?'<br>另有 '+hiding+' 件装备你穿不了，关掉「只看能穿的」就能看到。':'';
 if(query.skill==='gear'&&!query.text&&!query.slot&&!query.grade)
 return gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':hiding?'这会儿没有你能穿的装备。'+more:'装备已售罄，请稍后再来');
+const lack=tab!=='browse'||!ready?[]:target?[target]:query.text?items.filter(i=>!i.legacy&&matches(i,query)).slice(0,3):[];
+if(lack.length){
+const list=wants(ch);
+return '这会儿没人卖，下面可以等，也可以自己做。'+more+lack.map(i=>'<div class="mkLack"><span>'+titleOf(i)+'</span>'+
+'<button type="button" class="btn" data-act="want" data-want="'+i.id+'"'+(list.includes(i.id)?' disabled':'')+'>'+(list.includes(i.id)?'到货会说':'到货提醒')+'</button>'+
+(recipeOf(i.id)?'<button type="button" class="btn" data-act="learn" data-want="'+i.id+'">自己学</button>':'')+'</div>').join('')
+}
 if(filtering())return '没有匹配的商品，试试更换关键词或重置筛选。'+more;
 return (tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。')+more
 }
@@ -125022,6 +125055,14 @@ return narrow()
 if(composing)return;
 if(pile!==undefined)return toggle(pile);
 if(lot!==undefined)return choose(lots[+lot],b);
+if(act==='want'){
+if(wantAdd(ch,b.dataset.want)){notice='记下了。你在主城时，一到货就告诉你。';draw(true)}
+return
+}
+if(act==='learn'){
+const r=recipeOf(b.dataset.want);
+return khEco.get('craft').open(()=>{if(CH===ch&&G===scene)open(back,opts)},{job:r.job,t:r.t,key:r.key})
+}
 if(!ready||!o)return;
 if(o.gear){
 if(act!=='piece'||!gm)return;
@@ -125047,7 +125088,7 @@ act==='buy'?'已买下 '+titleOf(goods[o.mat])+' '+o.qty+' '+unit(goods[o.mat])+
 update();
 }
 return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
+resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,wants,wantAdd,wantCheck,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());
 function khCraftBonus(g,u,k){
 return typeof CH!=='undefined'&&g===G&&(CH?.khEco?.gather?.work||u?.khMeal)?khEco.get('craft').bonus(g,u,k):0
@@ -125994,7 +126035,7 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
     if(!ch||!back||(!portable&&khTownBusy(scene)))return;
     const matches=jobsList.filter(j=>jobs[j].raw.includes(opts.raw));
     let job=opts.job||jobsList.find(j=>jobs[j].raw[0]===opts.raw)||matches[0]||'forge';
-    let t=opts.t||1,key='',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):opts.gather?'gather':'make',batch=1,previous=null;
+    let t=opts.t||1,key=opts.key||'',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):opts.gather?'gather':'make',batch=1,previous=null;
     let gatherKey=opts.skill,fromMaterial=false;
     let version=0;
     const btn=(id,name,on=false,disabled=false,main=false)=>`<button class="btn${main?' big':''}${on?' on':''}${['tutor','market','plan','previous'].includes(id)&&!main?' kcSoft':''}" data-k="${id}" ${disabled?'disabled':''}${on?' aria-pressed="true"':''}>${name}</button>`;
