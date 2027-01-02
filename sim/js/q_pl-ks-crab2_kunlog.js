@@ -1,6 +1,0 @@
-// 鲲化：每只小鲲召出来时的位置、被谁打、十秒后还剩多少血
-const K0=[];{const f=ksKun;ksKun=(g,dt,b)=>{const w=g.ks.kunW;f(g,dt,b);
-  if(g.ks.kunW!==w)for(const e of g.units)if(e.ksKun===g.ks.kunW&&e.alive){const at=khAtlas(g);K0.push({e,b:b.mob,t:+g.t.toFixed(0),free:twFree(g,...plane(b),...plane(e)),solid:at?.solid?.(...plane(e)),db:Math.round(dist(b,e)),min:{},on:{},hp:1,n:0,dz:{},bdr:0})}
-  for(const r of K0)if(r.e.alive){r.n++;if(g.m5?.foam?.length)r.foam=(r.foam||0)+1;if(b?.m5k>0)r.shell=(r.shell||0)+1;r.bt??=Math.round(b.hp/b.hpMax*100);r.al=g.party.filter(u=>u.alive).length;r.hp=+(r.e.hp/r.e.hpMax).toFixed(2);for(const u of g.party)if(u.alive&&roleOf(u)==='dps'){const k=u.cls+(u===g.player?'我':'');r.min[k]=Math.min(r.min[k]??1e9,Math.round(dist(u,r.e)));if(u.target===r.e.id)r.on[k]=(r.on[k]||0)+1;if(u.stun>0||u.ai?.dz)r.dz[k]=(r.dz[k]||0)+1}}
-}}
-const tr1=trip;trip=(o,i)=>{K0.length=0;const r=tr1(o,i);if((r.E?.ksKunBack||0)>=5)for(const k of K0)out('K '+JSON.stringify({b:k.b,t:k.t,可直达:k.free,落在实心处:k.solid,离首领:k.db,最近:k.min,锁定秒:Object.fromEntries(Object.entries(k.on).map(([a,b])=>[a,+(b/30).toFixed(1)])),被控秒:Object.fromEntries(Object.entries(k.dz).map(([a,b])=>[a,+(b/30).toFixed(1)])),泡泡秒:+((k.foam||0)/30).toFixed(1),缩壳秒:+((k.shell||0)/30).toFixed(1),首领血:k.bt,活人:k.al,活了:+(k.n/30).toFixed(1),剩血:k.hp}));return r};
