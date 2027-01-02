@@ -1,0 +1,11 @@
+// 集火第二轮：专挑队友没在打的那只；相柳挑泡在毒池里的；跟我走以后玩家自己走过去
+if(want('focus2'))for(const af of [['none'],['taotie'],['xiangliu'],['jiuying'],['kunhua'],['taotie','jiuying'],['xiangliu','kunhua']]){const R=[];for(let i=0;i<8;i++){const g=enter(KS_DG[i%5],{aff:af,haul:2,i,lv:14});let wet=af.includes('xiangliu');
+    run(g,120,g=>wet?g.ks.pools.length&&mobs(g).some(e=>e.kind==='mob'&&ksWet(g,e))&&mobs(g).length>=3:(g.tw.chain?.phase==='packed'||g.tw.chain?.phase==='hold')&&mobs(g).length>=4);if(!wet)run(g,1.5);
+    const D=g.party.filter(u=>u!==g.player&&roleOf(u)==='dps'&&u.alive),M=mobs(g).filter(e=>e.kind==='mob'&&!D.some(u=>u.target===e.id)&&(!wet||ksWet(g,e)));if(!M.length){R.push('没合适的怪');continue}
+    const e=M.sort((a,b)=>dist(a,g.tank)-dist(b,g.tank))[0];const c0=mobs(g).filter(x=>x!==e&&x.kind==='mob').length;
+    const ok=khRaidOrder(g,'focus',e.id);let on=0,all=0;run(g,1);run(g,7,g=>{for(const u of D)if(u.alive){all++;if(u.target===e.id)on++}return !e.alive});R.push([g.dgId,ok?1:0,c0,+(on/Math.max(1,all)).toFixed(2),e.alive?'剩'+Math.round(e.hp/e.hpMax*100)+'%':'死'])}say('集火2 '+af.join('+'),R)}
+if(want('follow2'))for(const dg of KS_DG){const g=enter(dg,{haul:2});run(g,2);khRaidOrder(g,'follow');const e=khLeadPick(g);if(!e)continue;let first='',t0=null;const s=[g.player.x,g.player.y];
+  const t=run(g,40,g=>{const p=g.player,dx=e.x-p.x,dy=e.y-p.y,L=Math.hypot(dx,dy)||1;twMove?.(g,p,...plane(e),60);g.input.mx=p.mx;g.input.my=p.my;const m=mobs(g)[0];if(m&&t0==null){t0=g.t;first=[g.byId[m.target]===g.tank?'坦克':g.byId[m.target]===g.player?'玩家':'还没定',Math.round(dist(g.tank,p))]}return t0!=null&&g.t-t0>1.2});g.input.mx=g.input.my=0;
+  const M=mobs(g);say('跟我走2 '+dg,{走到开怪秒:t,开怪时:first,一秒后打坦克的:M.filter(x=>x.target===g.tank.id).length+'/'+M.length,玩家血:+(g.player.hp/g.player.hpMax).toFixed(2)})}
+// 基础自动：一路只点「拉三组」，打完再点，能不能靠它打完整个本
+if(want('tour'))for(const dg of KS_DG){const g=enter(dg,{basic:1,lv:10});let n=0,bad={},hist={};const t=run(g,1000,g=>{if(g.ks.done)return 1;if(!g.pull&&!mobs(g).length&&!g.tw.chain&&g.player.alive){if(khRaidOrder(g,'pull3')){n++;const k=g.tw.chain.rush?'首领':g.tw.chain.ids.length+'组';hist[k]=(hist[k]||0)+1}else bad[note(g)]=(bad[note(g)]||0)+1}});say('只点拉三组 '+dg,{打完:!!g.ks.res,用时:Math.round(ksTime(g)),点了:n,每次:hist,拉不动的提示:bad,倒:g.ks.deaths,st:g.state})}
