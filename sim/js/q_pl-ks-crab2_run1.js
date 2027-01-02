@@ -1,0 +1,1 @@
+for(const o of A.runs||[])for(let i=o.from||0;i<(o.from||0)+(o.n||1);i++){const t0=realNow();try{out(JSON.stringify({tag:o.tag||'',...trip(o,i),ms:realNow()-t0}))}catch(e){IGN=null;out(JSON.stringify({tag:o.tag||'',fail:1,...o,i,e:String(e.stack||e).slice(0,700)}))}}
