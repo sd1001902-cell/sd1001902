@@ -43,12 +43,16 @@ async function run(){
     }
     frames(6);frames(300,()=>!g.crownTransfer)
   }
+  const kingGold=[];
   function slay(g,id){
     const b=boss(g,id);
     stand(g,b);
     for(const u of g.units.slice())if(u.sumBy===b.id&&u.alive)kill(g,u,g.player);
+    const purse=ch.gold;
     kill(g,b,g.player);
     frames(60);      // 两秒。以前这时候掷点窗已经自己弹出来了
+    // 首领十倍金币：(1+40×0.5)×10×(0.7–1.3)×45%，一只 66–123 金，当场进兜（沉锁那场有两个身子）。小怪一只约 9 金
+    assert(ch.gold-purse>=60&&ch.gold-purse<=260,id+' 首领金币 '+(ch.gold-purse));kingGold.push(ch.gold-purse);
     assert(!PEND&&SCREEN==='play',id+' 没摸就弹了窗');
     assert.equal(ch.khLoot.filter(q=>q.boss===id).length,1);
     return b
@@ -180,6 +184,7 @@ async function run(){
   G.stage.boss=dog;G.ev=[{k:'clear',boss:dog,i:0,last:0}];metaEvents();G.ev=[];
   assert(PEND?.boss===dog&&PEND.t===1.8&&!corpse.spots(G).length);
   assert.deepEqual(khFaults().map(f=>f.text),[]);
+  console.log('首领当场给的金币',kingGold.length,'只，平均',Math.round(kingGold.reduce((a,b)=>a+b,0)/kingGold.length));
   console.log('通过 · 三座团本普通和英雄 '+seen+' 王先摸后掷，开着自动拾取也要摸；中断重来、手动不代走、基础自动自己去摸；连打两王各摸各的、换区跟到脚边；囚车、坐船、升降台到站后跟到脚边；回城、刷新、切后台、存盘失败、团灭都不丢不重；和尾王同归于尽也算打通；尾王先摸、再掷点、再通关页，没摸就走也一样；五人本不变')
 }
 sandbox(run).catch(e=>{console.error(e);process.exitCode=1});

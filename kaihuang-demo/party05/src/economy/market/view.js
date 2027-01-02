@@ -69,6 +69,29 @@
         '<span class="mkEnd gold">'+money+'</span></div>';
     }).join('')||'<p class="mkEmpty">还没有交易记录</p>')+'</div>';
   }
+  const recipeOf=id=>{
+    const c=khEco.get('craft')?.recipes,p=khEco.get('plans')?.catalog?.[id];
+    return c?.[p?p.recipe:id]||null
+  };
+  // 到货提醒只记在这台设备上，每个角色最多十二样。人在主城时隔一会儿看一眼货架，有就说一声，说完划掉。
+  const WANT_KEY='kh_party05_want';
+  const wantBook=()=>{try{const a=JSON.parse(localStorage.getItem(WANT_KEY));return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}catch{return {}}};
+  const wants=ch=>{const a=wantBook()[ch?.id];return Array.isArray(a)?a.filter(good):[]};
+  function wantSet(ch,list){
+    const all=wantBook();
+    if(list.length)all[ch.id]=list.slice(-12);else delete all[ch.id];
+    try{localStorage.setItem(WANT_KEY,JSON.stringify(all));return true}catch{return false}
+  }
+  const wantAdd=(ch,id)=>!!ch?.id&&good(id)&&wantSet(ch,[...wants(ch).filter(x=>x!==id),id]);
+  function wantCheck(ch=CH){
+    const list=wants(ch);
+    if(!list.length||!SAVE.khMarket||preparing())return '';
+    const rows=lots(SAVE.khMarket),hit=list.find(id=>rows.some(o=>o.mat===id&&o.owner!==ch.id));
+    if(!hit)return '';
+    wantSet(ch,list.filter(x=>x!==hit));
+    toast(titleOf(goods[hit])+'到货了，去拍卖行看看');
+    return hit
+  }
   function open(back,opts={}){
     const ch=CH,scene=G;
     if(!ch||typeof back!=='function')return;
@@ -349,8 +372,20 @@
       const more=hiding?'<br>另有 '+hiding+' 件装备你穿不了，关掉「只看能穿的」就能看到。':'';
       if(query.skill==='gear'&&!query.text&&!query.slot&&!query.grade)
         return gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':hiding?'这会儿没有你能穿的装备。'+more:'装备已售罄，请稍后再来');
+      if(lackHtml())return '这会儿没人卖，可以等，也可以自己做。'+more;
       if(filtering())return '没有匹配的商品，试试更换关键词或重置筛选。'+more;
       return (tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。')+more
+    }
+    // 搜的是真有的东西，只是这会儿架上没有（或者只有图纸）：给两条路，等，或者自己学着做
+    function lackHtml(){
+      if(tab!=='browse'||!ready||!target&&!query.text)return '';
+      const on=new Set(rows.map(r=>r.pile||r.mat)),list=wants(ch);
+      const hit=target?[target]:items.filter(i=>!i.legacy&&!isPlan(i)&&matches(i,query));
+      if(hit.length>3)return '';      // 搜得太宽就不逐样说
+      const lack=hit.filter(i=>!on.has(i.id));
+      return lack.map(i=>'<div class="mkLack"><span>'+titleOf(i)+' · 没货</span>'+
+        '<button type="button" class="btn" data-act="want" data-want="'+i.id+'"'+(list.includes(i.id)?' disabled':'')+'>'+(list.includes(i.id)?'到货会说':'到货提醒')+'</button>'+
+        (recipeOf(i.id)?'<button type="button" class="btn" data-act="learn" data-want="'+i.id+'">自己学</button>':'')+'</div>').join('')
     }
     const filtering=()=>tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
     const listing=()=>{shown=Math.min(rows.length,Math.max(FIRST,shown));return rows.slice(0,shown).map(line).join('')+'<i class="mkRest"></i>'};
@@ -408,6 +443,8 @@
     function relist(){
       const list=root.querySelector('#mkRows');
       shown=0;list.innerHTML=listed();list.dataset.total=rows.length;list.scrollTop=0;
+      const lack=root.querySelector('#mkLack');
+      if(lack){lack.innerHTML=lackHtml();wire(lack)}
       paint(list);wire(list);panel();fill()
     }
     // 点选只换右边，商品行、惯性滚动和位置都不动。旧确认按钮随详情一起失效。
@@ -447,7 +484,7 @@
         '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
       if(!ready)html+='<div class="mkEmpty mkWait">'+(waiting?'正在核对你离开这段时间的买卖<br>好了会自动打开，不用点刷新':'暂时无法读取行情，请刷新重试。')+'</div>';
       else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
-      else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
+      else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+(tab==='browse'?'<div id="mkLack">'+lackHtml()+'</div>':'')+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
         listed()+'</div></div><aside class="scroll">'+side()+'</aside></section>';
       html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint()+'</footer>';
       if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
@@ -534,6 +571,14 @@
       if(composing)return;
       if(pile!==undefined)return toggle(pile);
       if(lot!==undefined)return choose(lots[+lot],b);
+      if(act==='want'){
+        if(wantAdd(ch,b.dataset.want)){notice='记下了。你在主城时，一到货就告诉你。';draw(true)}
+        return
+      }
+      if(act==='learn'){
+        const r=recipeOf(b.dataset.want);
+        return khEco.get('craft').open(()=>{if(CH===ch&&G===scene)open(back,opts)},{job:r.job,t:r.t,key:r.key})
+      }
       if(!ready||!o)return;
       if(o.gear){
         if(act!=='piece'||!gm)return;

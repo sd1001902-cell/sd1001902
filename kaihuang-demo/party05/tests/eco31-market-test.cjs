@@ -141,8 +141,8 @@ async function outfitCases(){
    const w=socWorld(),m=khEco.get('market'),g=khGearTrade,clone=v=>JSON.parse(JSON.stringify(v))
    assert(await m.prepare());assert(m.validWorld(SAVE))
    const b=SAVE.khMarket
-   // 固定一名本时段稍后会来看装备的买家和一件野外精英紫装，其余人没有可花余额。游戏不注入测试货品。
-   for(const v of b.people)v.gold=v.reserve
+   // 固定一名本时段稍后会来看装备的买家和一件野外精英紫装，其余人一分钱没有，免得有人买走他架上的货，账对不上。游戏不注入测试货品。
+   for(const v of b.people)v.gold=0
    const piece=g.create(CH,'rare6_e_mafu',{gearSource:'wild'})
    piece.roll=[76,77];piece.wearMs=5000;piece.dur=93
    const worth=g.info(piece).price,first=Math.floor(t/900000)%24

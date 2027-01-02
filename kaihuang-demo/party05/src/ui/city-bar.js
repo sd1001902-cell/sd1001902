@@ -46,7 +46,7 @@ const khCityBar=(()=>{
   function tick(){
     const s=state;
     if(!s||s.ch!==CH||s.g!==G||!s.keys.chat.isConnected)return close();
-    const g=CH.guild,friends=!!khRelUnread(),guild=!!(khAutoUnread(g)||g?.app?.list.length&&g.app.d===socDayN(socNow()));
+    const friends=khRelUnread(),guild=khGuildAsks(CH.guild);
     s.keys.social.classList.toggle('dot',friends||guild);
     s.keys.char.classList.toggle('dot',tabDot('tal'));
     s.keys.bag.classList.toggle('dot',tabDot('bag'));

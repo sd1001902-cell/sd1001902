@@ -432,7 +432,9 @@ function khCrewAid(ch,g,u,aid){
 }
 function openCrewCard(u) {
   crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
-  const aid=khEco.get('aid'),showAid=aid&&G.kind==='dungeon'&&khRelFighter(G,u,false);
+  const mate=khRelFighter(G,u,false),rel=mate&&khRelPerson(CH,mate)&&khRelProfile(mate),ate=mate?khEco.get('craft').mealOf(mate):[];
+  // 饭、大宴、药鼎他们开打前自己会拿。只有能帮上忙（放机器人、修自己的装备）的时候才有这个键
+  const aid=khEco.get('aid'),showAid=aid&&G.kind==='dungeon'&&mate&&aid.team(CH,G,u).items.length>0;
   const spec=typeof botSpecN==='function'?' · '+esc(u.meetSpec||botSpecN(u.cls,u.name))+'系':'';
   const orange=u.kind==='bot'&&u.flags?.khOrange?
     '<span class="q4">'+esc(ITEM[khOrKeyId(u.flags.khOrange)]?.n||'橙装')+'</span>':'';
@@ -445,7 +447,7 @@ function openCrewCard(u) {
     '<div class="zcStats ktSilk">'+crewStats(u)+'</div>'+
     (G.raid?'<div class="zcraid">'+crewRaidCard(G,u)+'</div>':'')+
     '<div class="zcToday"><span>这一趟</span><em class="zv" style="color:'+v.col+'">'+v.n+'</em>'+
-    (M?.n?'<span>一起打完过 '+M.n+' 趟</span>':'')+'<button class="zcAll" data-crew-wear>全队耐久 ›</button></div></div>');
+    (M?.n||rel?.rank>=3?'<span>'+(rel?.rank>=3?'<b class="zv" style="color:#ffcf8a">'+rel.stage+'</b> ':'')+(M?.n?'一起打完过 '+M.n+' 趟':'')+'</span>':'')+(ate.length?'<span>吃了'+ate.map(r=>r.name).join('、')+'</span>':'')+'<button class="zcAll" data-crew-wear>全队耐久 ›</button></div></div>');
   if (G.ks) popup('', h + '<div class="note">山海秘境里不能中途换人，打完再说。</div>', [...khInviteCrew(u), { t: '返回', big: 1, fn: crewResume }]);
   else if (G.raid) {
     const asks = !!u.khBreak;

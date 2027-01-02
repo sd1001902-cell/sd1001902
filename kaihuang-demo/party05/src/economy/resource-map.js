@@ -73,7 +73,9 @@ const khResourceMap=(()=>{
     return corpses?.length?list.concat(corpses):list
   }
   function mini(g,c,m,h,ox,oy,kx,ky){
-    if(!khMiniOn('resource')||!wild(g))return;
+    if(!wild(g))return;
+    khCampDots(c,g,o=>[ox+o.x*kx,oy+o.y*ky],false,(x,y)=>x>m.x+3&&x<m.x+m.w-3&&y>m.y+3&&y<m.y+h-3);
+    if(!khMiniOn('resource'))return;
     const b=book(),t=Math.max(khEco.now(),b.data?.at||0);
     const px=ox+g.player.x*kx,py=oy+g.player.y*ky,points=[];
     const hasSkill=!!b.data?.skills?.length;

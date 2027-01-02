@@ -53,7 +53,7 @@ run(function stay(){
   const W=socWorld(),g=guildNew(ch,'同伴会',0,0),p=ksOnline(W,clock.now)[0].p;
   check.ok(khInviteAccept(ch,p.i));
   khLifeChange(g,g.mem[0],p,-30,'测试',clock.now);
-  check.ok(khPalUpdates(W,clock.now,[]));
+  check.ok((khPalUrgent(W,clock.now,[])||khPalShows(W,clock.now,[])));
   const m=khRel().mail[0];check.ok(m.issue.startsWith('mood'));
   khLetterAct(m,'stay',()=>{});
   check.equal(khLifeTrust(g.mem[0]),40);check.ok(m.reply&&m.read&&!khLetterActions(m).length);

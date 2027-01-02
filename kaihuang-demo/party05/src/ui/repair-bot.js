@@ -49,6 +49,7 @@ function khMendBotFloat(g,q){
   for(const id of q.ids){const u=g.byId?.[id];if(u)ftext(u.x,u.y,86,'已修好','#a9e2a0',12.5,{vx:0})}
 }
 function khMendBotDot(c,g,at,big=false,inside){
+  khCampDots(c,g,at,big,inside);
   const q=khMendBotOn(g);
   if(!q)return;
   const [x,y]=at(q),r=big?6:4.2;
