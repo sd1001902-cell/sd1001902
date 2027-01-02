@@ -442,7 +442,7 @@ function fixture(){
         lot={id:500000000001+4*(m.at/900000),from:m.at,mat,qty:1,start:20,buy:35,seller:'旧摊主',bids:[],limit:0,placed:0,hold:0};
         m.orders.unshift(lot)
       }
-      return {id:lot.mat,name:p.catalog[lot.mat].name,buy:lot.buy,price:Math.round(khEco.get('market').reference(lot.mat))}
+      return {id:lot.mat,order:lot.id,name:p.catalog[lot.mat].name,buy:lot.buy,price:Math.round(khEco.get('market').reference(lot.mat))}
     },
     plansPanel(id){khEco.get('plans').open(CH,id,()=>uiShow(''))},
     quantity(id){return khEco.get('plans').count(khEco.read(CH),id)},
@@ -539,14 +539,18 @@ async function browserCheck(dir){
       await act('cancel');check.equal((await state()).eco.mats.mine1,10);
       const fake=await page.evaluate(()=>testMarket.inject());
       await tap('[data-tab=browse]');
-      await page.locator('.mkLot').filter({hasText:fake.name}).tap();
+      // 同一种货合成一行。点开后按单号点那一家，卖家名字只当文字显示。
+      const open=async mat=>{const head=page.locator('[data-pile="'+mat+'"][aria-expanded=false]');if(await head.count())await head.tap()};
+      await open(fake.mat);await tap('[data-order="'+fake.id+'"]');
+      check((await page.locator('#khMarket aside').textContent()).includes(fake.name));
       check.equal(await page.locator('#unsafe').count(),0);
       await page.fill('[data-field=limit]','7');await act('bid');
       check.equal((await state()).gold,493);
       await act('buy');check.equal((await state()).gold,493);
       check.equal(await page.locator('[data-act=buy]').textContent(),'确认付 13 金');
       await act('buy');check.equal((await state()).gold,480);
-      await tap('[data-tab=browse]');await act('buy');
+      // 「全部」里打头的可能是比身上强的装备，这里只验材料的一口价要点两下。
+      await tap('[data-tab=browse]');await tap('[data-kind=raw]');await act('buy');
       check.equal((await state()).gold,480);
       await tap('[data-tab=log]');await shot('log');
       check.equal(await page.locator('#unsafe').count(),0);
@@ -563,8 +567,8 @@ async function browserCheck(dir){
         await page.waitForFunction(()=>testMarket.canTap()); // 正式入口切屏后 140 毫秒内拦截穿透点击
         await fromPanel('market');
         const names=await page.locator('.mkLot').allTextContents();
-        check(names.length&&names.every(s=>s.includes(sheet.name)));
-        await page.locator('.mkLot').last().tap();
+        check(names.length&&names[0].includes(sheet.name));
+        await open(sheet.id);await tap('[data-order="'+sheet.order+'"]');
         await act('buy');check.equal(await quantity(),0);
         await act('buy');check.equal(await quantity(),1);
         check.equal((await state()).gold,480-sheet.buy);

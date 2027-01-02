@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ebeef00ba62a">
+<meta name="kh-ver" content="5eba4122891a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -120657,7 +120657,7 @@ khEco.add('repair',khGearRepair);
 if(typeof khAid!=='undefined'&&khAid)khEco.add('aid',khAid);
 khEco.add('market',(()=>{
 const goods=Object.create(null);
-const STEP=15*60000, LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
+const STEP=15*60000, LIFE=48*STEP, OLD_LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
 const opening=Object.freeze({
 'mine1':2,'mine2':5,'mine3':11,'mine4':32,'herb1':3,
 'herb2':6,'herb3':14,'herb4':40,'skin1':2,'skin2':6,
@@ -120698,15 +120698,36 @@ function fill(b,mat,value,qty,buyer,seller,stamp){
 const item=goods[mat];
 if(!item||item.legacy)return;
 const hist=b.sales[mat]??=[];
-hist.push([stamp,buyer,seller,value/qty]);
-if(hist.length>48)hist.shift()
+hist.push([stamp,buyer,seller,Math.round(value/qty*100)/100]);
+if(hist.length>32)hist.shift()
+}
+const WAITING=.35;
+function tension(b,present,committed){
+const map=new Map();
+const at=id=>{if(!map.has(id))map.set(id,[0,0,0,0]);return map.get(id)};
+for(const [id,[n,heroBuy,heroSell]] of Object.entries(b.flow.sold)){
+const r=at(id);r[0]+=n;r[1]+=n;r[2]+=heroBuy;r[3]+=heroSell
+}
+for(const i of present.keys()){
+const p=b.people[i];
+for(const id in p.plan?.c){
+const gap=(p.wish[id]||0)-countStock(p,id)-(committed.get(i)?.[id]||0);
+if(gap>0)at(id)[0]+=gap
+}
+}
+for(const o of b.orders)if(!o.gear){
+const r=at(o.mat),own=hero(o.owner);
+r[1]+=o.qty*(own?1:WAITING);
+if(own)r[3]+=o.qty
+}
+return map
 }
 function reprice(b,stamp,pressure,costs){
-for(const [id,hist] of Object.entries(b.sales)){
-const item=goods[id],plan=isPlan(item),min=plan?3:6;
-const rows=hist.filter(x=>stamp-x[0]<(plan?28:4)*PERIOD);
-if(!rows.length){delete b.sales[id];continue}
-b.sales[id]=rows;
+for(const item of items){
+if(item.legacy){delete b.sales[item.id];continue}
+const id=item.id,plan=isPlan(item),min=plan?3:6;
+const rows=(b.sales[id]||[]).filter(x=>stamp-x[0]<(plan?28:4)*PERIOD);
+if(rows.length)b.sales[id]=rows;else delete b.sales[id];
 const bids=new Set(),asks=new Set(),pairs=new Map();
 for(const [,x,y,v] of rows){
 bids.add(x);asks.add(y);
@@ -120714,18 +120735,24 @@ const k=x+':'+y;
 if(!pairs.has(k))pairs.set(k,[]);
 pairs.get(k).push(v)
 }
-if(pairs.size<min||bids.size<3||asks.size<3)continue;
-const ref=median(Array.from(pairs.values(),median)),prev=reference(id,b);
-const raw=item.kind==='raw',part=item.kind==='part';
+const prev=reference(id,b),raw=item.kind==='raw',part=item.kind==='part';
 const limit=plan?.25:raw?.06:.15;
+const [want,offer,heroBuy,heroSell]=pressure.get(id)||[0,0,0,0];
+let next;
+if(pairs.size<min||bids.size<3||asks.size<3){
+const back=prev>base(id)||want>offer?(base(id)-prev)*.05:0;
+if(!back&&!heroBuy&&!heroSell)continue;
+const pile=rackOf(item)[1];
+next=(prev+back)*((pile+heroBuy)/(pile+heroSell))**.12
+}else{
+const ref=median(Array.from(pairs.values(),median));
 const extra=fixedTools.has(id)?base(id)/2:0;
 const replacement=costs.has(id)?(costs.get(id)/item.out+extra)/.9:base(id);
 const estimate=plan?.15*base(id)+.85*ref:raw?.55*base(id)+.45*ref:
 part?.2*base(id)+.45*replacement+.35*ref:.25*base(id)+.25*replacement+.5*ref;
-const [want,offer]=pressure.get(id)||[0,0];
-const adjustment=bounded(((5+want)/(5+offer))**.12,.87,1.16);
-const next=bounded(estimate*adjustment,prev*(1-limit),prev*(1+limit));
-b.prices[id]=bounded(Math.round(next*100)/100,1,MAX_PRICE-1)
+next=estimate*bounded(((5+want)/(5+offer))**.12,.8,1.16)
+}
+b.prices[id]=bounded(Math.round(bounded(next,prev*(1-limit),prev*(1+limit))*100)/100,1,MAX_PRICE-1)
 }
 }
 const gathering={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
@@ -120793,7 +120820,7 @@ if(isPlan(item))return Math.floor((id-PLAN_OFFSET-1)/PLAN_BATCH);
 return item.job?Math.floor((id-OFFSET-1)/CRAFT_BATCH):Math.floor((id-1)/BATCH);
 }
 function validOrder(o,t){
-const end=o.from+LIFE;
+const end=o.from+OLD_LIFE;
 if(!int(o.from,0,t)||!int(o.start,1,MAX_PRICE-1)||!int(o.buy,o.start+1,MAX_PRICE)||
 !list(o.bids,3)||!int(o.hold,0,o.buy-1))return false;
 if(o.id>0){
@@ -120823,7 +120850,7 @@ if(!Object.keys(m).length)return true;
 const archived=Object.hasOwn(m,'legacyAt');
 if(archived&&!int(m.legacyAt,0,m.at-1))return false;
 if(!keys(m,archived?['seq','at','orders','log','legacyAt']:['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
-!int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH+PLAN_BATCH)*4+SLOTS*20)||!list(m.log,HISTORY))return false;
+!int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,SHELF+SLOTS*40)||!list(m.log,HISTORY))return false;
 const ids=new Set();
 function base(row){
 if(!good(row.mat)||!int(row.qty,1,MAX_QTY)||!Number.isSafeInteger(row.id))return false;
@@ -120865,6 +120892,97 @@ ids.add(id);
 last=row.at;
 }
 return true;
+}
+const SHELF=600,RACK={raw:[9,20],part:[6,10],made:[5,5],daily:[6,10],tool:[3,1],plan:[2,1]},GEAR_LOTS=100,GREEN_LOTS=50;
+const gearKey='@gear';
+const newFlow=()=>({turn:0,tax:0,trades:0,sold:{}});
+const endOf=o=>o.end??o.from+(o.shared||o.id>FIRST_SHARED?LIFE:OLD_LIFE);
+const unitOf=o=>o.buy/o.qty;
+function rackOf(item){
+if(item.kind!=='made')return RACK[item.kind];
+return base(item.id)>=1000?RACK.tool:base(item.id)<=20?RACK.daily:RACK.made
+}
+const openingBid=buy=>bounded(Math.floor(buy*.86),1,buy-1);
+function rowOf(o){
+if(hero(o.owner)||o.leader!==null||o.end!==undefined||o.second||o.checked||o.seq||o.from%STEP||!o.basis||
+o.start!==(o.gear?o.buy:openingBid(o.buy)))return null;
+const row=[o.id-FIRST_SHARED,o.owner,o.mat,o.qty,o.buy,o.from/STEP];
+if(o.gear)row.push(...o.basis,o.gear);
+else if(o.basis[0])row.push(...o.basis);
+return row
+}
+const fromRow=([id,owner,mat,qty,buy,slot,known=0,cost=0,gear=null])=>({id:FIRST_SHARED+id,seq:0,mat,qty,start:gear?buy:openingBid(buy),buy,
+from:slot*STEP,owner,leader:null,top:0,second:0,checked:0,gear,basis:[known,cost]});
+const unpacked=new WeakMap();
+function lots(b){
+if(!b?.orders)return [];
+if(!b.shelf)return b.orders.map(o=>({...o,end:o.end??o.from+OLD_LIFE}));
+if(!b.shelf.length)return b.orders;
+let rows=unpacked.get(b.shelf);
+if(!rows||rows.length!==b.shelf.length)unpacked.set(b.shelf,rows=b.shelf.map(fromRow));
+return rows.concat(b.orders)
+}
+function openBook(old){
+const {shelf,...rest}=old,b=copy(rest),fresh=!shelf;
+b.orders=copy(shelf||[]).map(fromRow).concat(b.orders);
+b.shelf=[];
+if(fresh){
+b.flow=newFlow();
+for(const o of b.orders)o.end=o.from+OLD_LIFE;
+b.slot=Math.max(0,Math.floor(b.at/STEP)-24);
+for(const [i,p] of b.people.entries()){
+const R=socR(b.seed,i,b.tick,8813),caps={};
+for(const id in p.wish)if(p.wish[id]>countStock(p,id)&&!goods[id].legacy)
+caps[id]=Math.max(1,Math.round(reference(id,b)*(.79+.29*R())));
+if(Object.keys(caps).length)p.plan={c:caps}
+}
+}
+return b
+}
+function closeBook(b){
+const rows=[],rest=[];
+for(const o of b.orders){const row=rowOf(o);if(row)rows.push(row);else rest.push(o)}
+b.shelf=rows;b.orders=rest;
+return b
+}
+const racks=new WeakMap();
+function rackFor(b){
+let r=racks.get(b);
+if(!r){
+racks.set(b,r={goods:new Map(),own:new Map(),ends:new Map(),count:0});
+for(const o of b.orders)shelve(r,o)
+}
+return r
+}
+function shelve(r,o){
+let list=r.goods.get(o.mat);
+if(!list)r.goods.set(o.mat,list=[]);
+let j=list.length;
+while(j&&(unitOf(list[j-1])-unitOf(o)||list[j-1].id-o.id)>0)j--;
+list.splice(j,0,o);
+if(!r.own.has(o.owner))r.own.set(o.owner,[]);
+r.own.get(o.owner).push(o);
+expect(r,o);
+if(!hero(o.owner))r.count++
+}
+function expect(r,o){
+const key=Math.ceil(endOf(o)/STEP);
+if(!r.ends.has(key))r.ends.set(key,[]);
+r.ends.get(key).push(o)
+}
+function unshelve(r,o){
+for(const list of [r.goods.get(o.mat),r.own.get(o.owner)]){
+const j=list?.indexOf(o)??-1;
+if(j>=0)list.splice(j,1)
+}
+if(!hero(o.owner))r.count--
+}
+const ownLots=(r,i)=>r.own.get(i)||[];
+const incoming=(r,i,id)=>(r.goods.get(id)||[]).reduce((n,o)=>n+(o.leader===i?o.qty:0),0);
+const isPersonal=o=>!o.shared||!o.seller||!!o.hold;
+function showShelf(m,rows){
+Object.defineProperty(rows,'toJSON',{value(){return this.filter(isPersonal)},enumerable:false});
+m.orders=rows
 }
 const tastes=new WeakMap(),naturalSets=new WeakMap();
 const temper=[[85,93],[86,94],[92,98],[75,85],[90,97],[82,95],[78,90],[83,94],[72,86]];
@@ -121026,10 +121144,10 @@ for(const k in green)points[k]=(points[k]||0)+green[k]
 }
 return points
 }
-function offerGear(person,p,piece,worth,seed,lv){
+function offerGear(person,p,piece,worth,seed,lv,look={}){
 const it=ITEM[piece.id],pref=taste(person,seed),free=p.gold-p.reserve;
 if(free<=0||!mayEquip({cls:person.c,lv},it))return null;
-const eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=fullStats(person,p,eq,pref);
+const eq=look.eq??=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=look.totals??=fullStats(person,p,eq,pref);
 const current=scoreFor(it,piece,pref,person.c,totals);
 const name=khSlotBase(it.slot);
 let best=null;
@@ -121295,17 +121413,17 @@ friends.get(i).add(j)
 }
 return {mood,friends}
 }
-function preferPeer(asks,j,peers){
-if(!peers||peers.has(asks[j].i))return;
-for(let i=j+1;i<asks.length&&asks[i].price===asks[j].price;i++){
-if(!peers.has(asks[i].i))continue;
-[asks[i],asks[j]]=[asks[j],asks[i]];
+function preferPeer(rows,j,peers){
+if(!peers||peers.has(rows[j].owner))return;
+for(let i=j+1;i<rows.length&&unitOf(rows[i])===unitOf(rows[j]);i++){
+if(!peers.has(rows[i].owner))continue;
+rows.splice(j,0,...rows.splice(i,1));
 return
 }
 }
 function consigned(b){
 const holds=new Map();
-for(const o of b.orders){
+for(const o of lots(b)){
 if(o.gear||hero(o.owner))continue;
 if(!holds.has(o.owner))holds.set(o.owner,{});
 const row=holds.get(o.owner);
@@ -121345,7 +121463,8 @@ save.khMarket={...b,people};
 return true
 }
 function makeBook(w,now){
-const b={v:1,seed:w.seed,at:0,slot:-1,tick:Math.max(0,Math.floor(now/PERIOD)-120),seq:0,orders:[],people:[],
+const tick=Math.max(0,Math.floor(now/PERIOD)-120);
+const b={v:1,seed:w.seed,at:0,slot:tick*24,tick,seq:0,orders:[],shelf:[],flow:newFlow(),people:[],
 prices:{},sales:{},gearSales:[],journal:[],turn:0,tax:0,volume:0};
 ensurePeople(b,w);
 return b
@@ -121408,15 +121527,31 @@ if(!committed.has(o.leader))committed.set(o.leader,{});
 const row=committed.get(o.leader);
 row[o.mat]=(row[o.mat]||0)+o.qty
 }
-const crew=[],active=[],needs=new Map(),offers=new Map(),pressure=new Map();
-const rates=Object.create(null);
-for(const row of items)rates[row.id]=reference(row.id,b);
-const recipes=khEco.get('craft')?.modern||[],costs=new Map(),byJob={};
-const report={at:stamp,active:0,earned:0,repair:0,wash:0,kit:0,other:0,turn:0,tax:0,trades:0,consumed:{}};
-for(const r of recipes){
-(byJob[r.job]??=[]).push(r);
-costs.set(r.id,r.input.reduce((n,[k,q])=>n+rates[k]*q,0))
+const present=new Map();
+for(const person of w.P){
+if(person.j>day||b.people[person.i].who!==person.n)continue;
+let hours=0,duration=0;
+for(const [shift,wins,len] of hoursFor(w,person,day)){
+const to=hour+shift;
+let h=0;
+for(const [a,e] of wins)h+=Math.max(0,Math.min(to,e)-Math.max(to-6,a));
+if(h){hours+=h;duration+=len}
 }
+if(hours)present.set(person.i,[hours,duration])
+}
+const crew=[],rates=Object.create(null);
+const recipes=khEco.get('craft')?.modern||[],costs=new Map(),byJob={};
+const report={at:stamp,active:0,earned:0,repair:0,wash:0,kit:0,other:0,
+turn:b.flow.turn,tax:b.flow.tax,trades:b.flow.trades,consumed:{}};
+for(const r of recipes)(byJob[r.job]??=[]).push(r);
+function survey(){
+for(const row of items)rates[row.id]=reference(row.id,b);
+for(const r of recipes)costs.set(r.id,r.input.reduce((n,[k,q])=>n+rates[k]*q,0))
+}
+survey();
+reprice(b,stamp,tension(b,present,committed),costs);
+b.flow=newFlow();
+survey();
 const kitchen=byJob.cook||[],intermediate=kitchen.find(r=>r.t===2)?.need;
 const recent={},unfilled={},spare={},capacity={};
 let periods=0;
@@ -121451,25 +121586,48 @@ if(free>=target*2)capacity[id]=0;
 else if(free>=target)capacity[id]=Math.max(1,Math.ceil(open/4))
 }
 }
-const place=(map,id,row)=>{
-if(!map.has(id))map.set(id,[]);
-map.get(id).push(row)
-};
+function consume(p,id,n){
+const basis=takeStock(p,id,n);
+if(!basis)throw Error('耗用库存不足');
+if(currentProduct(id))report.consumed[id]=(report.consumed[id]||0)+n;
+return basis
+}
+function finish(p,i){
+const {m:make=[],u:uses={}}=p.plan||{};
+delete p.plan;
+for(const [id,n] of make){
+const r=recipes.find(v=>v.id===id),extra=fixedTools.has(id)?base(id)/2:0;
+if(!r)continue;
+const batch=Math.min(n,Math.floor(room(i,r.id)/r.out),extra?Math.floor(p.gold/extra):n,
+...r.input.map(([id,q])=>Math.floor(countStock(p,id)/q)));
+if(!batch)continue;
+let cost=extra*batch,known=true;
+for(const [id,q] of r.input){
+const [count,paid]=consume(p,id,q*batch);
+cost+=paid;if(count!==q*batch)known=false
+}
+payNpc(p,extra*batch);report.kit+=extra*batch;
+const out=r.out*batch;
+if(!alter(p,r.id,out,known?[out,cost]:[0,0]))throw Error('生产成本超出上限');
+p.xp=Math.min(1000,p.xp+batch*r.xp)
+}
+for(const [id,n] of Object.entries(uses)){
+const used=Math.min(n,countStock(p,id));
+if(used)consume(p,id,used)
+}
+for(const id of fixedTools)if(countStock(p,id)&&!p.kits.includes(id)){
+consume(p,id,1);p.kits.push(id)
+}
+}
 for(const person of w.P){
 if(person.j>day)continue;
 const i=person.i,p=b.people[i];
 if(p.who!==person.n)continue;
 if(p.recent?.length&&stamp-p.recent.at(-1)[0]>=28*PERIOD)p.recent=p.recent.filter(r=>stamp-r[0]<28*PERIOD);
-const plan=hoursFor(w,person,day);
-let hours=0,duration=0;
-for(const [shift,wins,len] of plan){
-const to=hour+shift;
-let h=0;
-for(const [a,e] of wins)h+=Math.max(0,Math.min(to,e)-Math.max(to-6,a));
-if(h){hours+=h;duration+=len}
-}
+const [hours,duration]=present.get(i)||[0,0];
 if(p.intent?p.washDay<day:hours)beginDay(p,day);
 if(!hours||p.actual?.includes(b.tick))continue;
+finish(p,i);
 const R=socR(b.seed,i,b.tick,8804);
 const lv=Math.max(p.out.lv,outfitLevel(w,person,day,p.out.days));
 const tier=Math.min(4,1+Math.floor(lv/10));
@@ -121504,11 +121662,13 @@ reviewGoal(p,person,b,w,day,raid,friends.get(i),feeling);
 tuneResident(p,person,lv,b,day,raid,feeling,report);
 kitCache.delete(p);
 for(const skill of p.lanes){
-const count=Math.round(gather*(skill==='fish'?.67:1.1));
 const weights=Array.from({length:tier},(_,x)=>{
 const id=skill+(x+1);return (1+.18*x)*bounded(rates[id]/base(id),.6,2.5)
 });
+const planned=weights.reduce((x,y)=>x+y,0);
+for(let x=0;x<tier;x++)weights[x]*=bounded(240/(120+countStock(p,skill+(x+1))),.15,1);
 const all=weights.reduce((x,y)=>x+y,0);
+const count=Math.round(gather*(skill==='fish'?.67:1.1)*all/planned);
 for(let j=0;j<count;j++){
 let n=R()*all;
 for(let l=0;l<tier;l++)if((n-=weights[l])<=0){const id=skill+(l+1);if(room(i,id))alter(p,id,1);break}
@@ -121626,6 +121786,7 @@ need(id,target);resale.set(id,cap)
 const reserve=Math.floor(p.reserve*.25);
 const budget={left:Math.max(0,p.gold-reserve)},pending=committed.get(i)||{};
 const means=bounded(Math.log((p.gold+1000)/(p.reserve+1000)),-1,2);
+const caps={};
 p.wish={};
 for(const id in want){
 const q=want[id];
@@ -121636,88 +121797,20 @@ const rate=.79+.29*R()+.1*means+(uses[id]?.07:0)+bounded(p.profit/100000,-.07,.0
 const bid=Math.max(1,Math.round(rates[id]*(rate+(raid&&uses[id]?.06:0)+bounded(experience*.0005,0,.04))));
 const cap=Math.min(bid,resale.get(id)??bid);
 const n=budgetOrder(budget,cap,available,room(i,id)-held);
-if(n)place(needs,id,{i,p,n,cap,reserve});
+if(n)caps[id]=cap;
 if(have+held+n)p.wish[id]=have+held+n
 }
-for(const id in p.stock){
-if(p.stock[id]<=(want[id]||0)||goods[id].legacy)continue;
-const n=p.stock[id]-(want[id]||0);
-const price=Math.max(1,Math.round(rates[id]*(.84+R()*.30+(role===4?.06:0)-(poor?.07:0))));
-place(offers,id,{p,i,price,n})
-}
-active.push({p,i,make,uses})
-}
-const stalled=new Map();
-for(const id of new Set([...offers.keys(),...needs.keys()])){
-const asks=offers.get(id)||[],bids=needs.get(id)||[];
-const sum=rows=>rows.reduce((s,x)=>s+x.n,0);
-pressure.set(id,[sum(bids),sum(asks)]);
-if(!asks.length)continue;
-asks.sort((x,y)=>x.price-y.price);
-let j=0;
-for(const buyer of bids.sort((x,y)=>y.cap-x.cap)){
-while(buyer.n&&j<asks.length){
-preferPeer(asks,j,friends.get(buyer.i));
-const seller=asks[j],unit=seller.price;
-if(unit>buyer.cap||seller.i===buyer.i)break;
-const n=Math.min(buyer.n,seller.n,room(buyer.i,id),Math.floor((buyer.p.gold-buyer.reserve)/unit));
-if(n<=0)break;
-const total=n*unit,tax=fee(total);
-const basis=takeStock(seller.p,id,n);
-if(!basis||!alter(buyer.p,id,n,[n,total]))throw Error('市场交割库存异常');
-seller.p.gold+=total-tax;buyer.p.gold-=total;
-soldStock(seller.p,stamp,id,n,total-tax,basis);
-remember(buyer.p,stamp,id,-n,total);
-seller.n-=n;buyer.n-=n;if(!seller.n)j++;
-fill(b,id,total,n,buyer.i,seller.i,stamp);
-report.tax+=tax;report.turn+=total;report.trades++
-}
-}
-for(const seller of asks)if(seller.n>0){
-const p=seller.p,[held,paid]=p.basis?.[id]||[0,0];
-const qty=Math.max(0,seller.n-(countStock(p,id)-held));
-const value=qty?splitCost(paid,qty,held):0;
-if(value>(stalled.get(p)?.value||0))stalled.set(p,{id,value})
-}
-}
-for(const [p,{id}] of stalled)remember(p,stamp,id,0,0);
-function consume(p,id,n){
-const basis=takeStock(p,id,n);
-if(!basis)throw Error('耗用库存不足');
-if(currentProduct(id))report.consumed[id]=(report.consumed[id]||0)+n;
-return basis
-}
-for(const {p,i,make,uses} of active){
-for(const [r,extra,n] of make){
-const batch=Math.min(n,Math.floor(room(i,r.id)/r.out),extra?Math.floor(p.gold/extra):n,
-...r.input.map(([id,q])=>Math.floor(countStock(p,id)/q)));
-if(!batch)continue;
-let cost=extra*batch,known=true;
-for(const [id,q] of r.input){
-const [count,paid]=consume(p,id,q*batch);
-cost+=paid;if(count!==q*batch)known=false
-}
-payNpc(p,extra*batch);report.kit+=extra*batch;
-const out=r.out*batch;
-if(!alter(p,r.id,out,known?[out,cost]:[0,0]))throw Error('生产成本超出上限');
-p.xp=Math.min(1000,p.xp+batch*r.xp)
-}
-for(const [id,n] of Object.entries(uses)){
-const used=Math.min(n,countStock(p,id));
-if(used)consume(p,id,used)
-}
-for(const id of fixedTools)if(countStock(p,id)&&!p.kits.includes(id)){
-consume(p,id,1);p.kits.push(id)
-}
+const plan={};
+if(make.length)plan.m=make.map(([r,,n])=>[r.id,n]);
+if(Object.keys(uses).length)plan.u=uses;
+if(Object.keys(caps).length)plan.c=caps;
+if(Object.keys(plan).length)p.plan=plan;
+report.active++
 }
 groupRuns(w,b,crew);
 for(const r of crew)fieldFinds(r);
-gearExchange(b,w,crew,chars,stamp,report);
-report.active=active.length;
-b.turn+=report.turn;b.tax+=report.tax;b.volume+=report.trades;
 b.journal.push(report);if(b.journal.length>120)b.journal.shift();
-if(b.journal.length>USAGE_PERIODS)delete b.journal.at(-USAGE_PERIODS-1).consumed;
-reprice(b,stamp,pressure,costs)
+if(b.journal.length>USAGE_PERIODS)delete b.journal.at(-USAGE_PERIODS-1).consumed
 }
 const kitSlots=['weapon','head','shoulder','chest','hands','legs','feet','neck','back','wrist','ring','ring2','trinket','trinket2']
 const kitCache=new WeakMap()
@@ -122102,63 +122195,176 @@ if(raid||lowest===40)for(const r of team)progressRun(r,{boss,heroic:false,passed
 }
 arrange(true);arrange(false)
 }
-function postTime(r){
-let n=r.R()*r.spans.reduce((sum,[s,e])=>sum+e-s,0);
-for(const [s,e] of r.spans){
-if(n<=e-s)return s+n;
-n-=e-s
+const calls=new WeakMap();
+function callersFor(b,w,tick){
+const known=calls.get(w);
+if(known&&known.tick===tick&&known.seed===b.seed&&known.n===b.people.length&&known.d===w.d)return known.slots;
+const stamp=(tick+1)*PERIOD,day=socDayN(stamp-1),hour=socHour(stamp-1)+1/3600;
+const slots=Array.from({length:24},()=>[]);
+for(const person of w.P){
+const p=b.people[person.i];
+if(person.j>day||p?.who!==person.n)continue;
+const plan=hoursFor(w,person,day);
+if(!plan.length)continue;
+const R=socR(b.seed,person.i,tick,8811),open=[];
+for(let n=0;n<24;n++){
+const at=hour-6+n/4;
+if(plan.some(([shift,wins])=>wins.some(([a,e])=>at+shift>=a&&at+shift<e)))open.push(n)
 }
-return r.spans.at(-1)[0]
+if(!open.length)continue;
+const times=open.filter(()=>R()<.4);
+if(!times.length)times.push(socPick(open,R));
+const look=times[Math.floor(R()*times.length)];
+for(const n of times)slots[n].push({i:person.i,gear:n===look,sell:n===times[0]||R()<.5,order:R()})
 }
-function gearExchange(b,w,crew,chars,stamp,report){
-if(!gearService()||!crew.length)return;
-const book={people:b.people,at:stamp,gearSales:b.gearSales,seq:0,orders:[],tax:0,turn:0,volume:0};
-const x={b:book,w,chars,now:stamp,events:[]};
-const R=socR(b.seed,b.tick,19003),count=new Map(),posted=[];
-const selling=new Set(b.orders.filter(o=>o.gear).map(o=>o.owner));
-for(const {r:s} of crew.map(r=>({r,key:R()})).sort((a,c)=>a.key-c.key)){
-const {p}=s;
-if(!p.pieces.length||p.pieces.length>5||selling.has(s.i)||!s.spans.length)continue;
-const time=postTime(s),segment=Math.floor(time*2);
-if((count.get(segment)||0)>=6)continue;
-count.set(segment,(count.get(segment)||0)+1);
-const at=Math.floor(stamp-PERIOD+time*3600000);
+for(const row of slots)row.sort((x,y)=>x.order-y.order);
+calls.set(w,{tick,seed:b.seed,n:b.people.length,d:w.d,slots});
+return slots
+}
+function marketStep(x,s){
+const {b,w}=x,T=s*STEP;
+closeDue(x,T,T%PERIOD===0);
+if(T%PERIOD===0&&b.tick<T/PERIOD){workPeriod(b,w,T,x.chars);b.tick++}
+const R=socR(b.seed,s,8812),row=callersFor(b,w,Math.floor(s/24))[s%24];
+for(const {i,gear} of row){
+shop(x,i,T);
+if(gear||!x.quiet&&b.orders.some(o=>o.gear&&hero(o.owner)))tryGear(x,i,T,!gear)
+}
+for(const {i,sell} of row)if(sell)offerGoods(x,i,T,R);
+b.slot=s
+}
+function friendsOf(w,day,i){
+const set=new Set();
+for(const e of w.life?.kin?.edges||[])if(e.d<=day&&['friend','school','grad'].includes(e.k)){
+if(e.a===i)set.add(e.b);else if(e.b===i)set.add(e.a)
+}
+return set
+}
+function shop(x,i,T){
+const {b}=x,p=b.people[i],caps=p.plan?.c;
+if(!caps)return;
+const r=rackFor(b);
+let peers;
+for(const id in caps){
+const cap=caps[id],list=r.goods.get(id);
+const room=9999-countStock(p,id)-ownLots(r,i).reduce((n,o)=>n+(o.mat===id?o.qty:0),0);
+let need=(p.wish[id]||0)-countStock(p,id);
+if(need<=0){delete caps[id];continue}
+need-=incoming(r,i,id);
+if(!list?.length||need<=0)continue;
+const spare=()=>p.gold-Math.floor(p.reserve*.25);
+const real=x.quiet?[]:list.filter(o=>hero(o.owner)||hero(o.leader));
+const haggle=(top,sale)=>{
+for(const o of real){
+if(need<=0)return;
+if(o.owner===i||o.leader===i||!b.orders.includes(o)||endOf(o)<=T||o.qty>need*2||sale&&unitOf(o)<=top)continue;
+const value=Math.min(o.buy-1,Math.floor(top*o.qty),spare());
+if(value<minimum(o))continue;
+placeBid(x,o,i,value,T);
+if(o.leader===i)need-=o.qty
+}
+};
+const rival=real.length&&list.find(o=>!real.includes(o)&&o.owner!==i);
+if(rival)haggle(Math.min(cap,unitOf(rival)),true);
+for(let j=0;need>0&&j<list.length;){
+if(unitOf(list[j])>cap)break;
+if(j+1<list.length&&unitOf(list[j+1])===unitOf(list[j]))preferPeer(list,j,peers??=friendsOf(x.w,socDayN(T),i));
+const o=list[j],money=spare();
+if(o.owner===i||o.leader===i||endOf(o)<=T){j++;continue}
+const whole=hero(o.owner)||o.leader!==null;
+const n=whole?o.qty:Math.min(need,o.qty,Math.floor(money/unitOf(o)),room);
+if(n<1)break;
+if(whole&&(n>need*2||o.buy>money||n>room)){j++;continue}
+if(n===o.qty?settle(x,o,T,i,true):takePart(x,o,n,i,T)){j++;continue}
+need-=n
+}
+haggle(cap,false);
+if(p.wish[id]<=countStock(p,id))delete caps[id]
+}
+if(!Object.keys(caps).length){delete p.plan.c;if(!Object.keys(p.plan).length)delete p.plan}
+}
+function takePart(x,o,n,i,T){
+const {b}=x,r=rackFor(b),total=bounded(Math.round(unitOf(o)*n),1,o.buy-1),left=o.qty-n;
+const [known,cost]=o.basis,used=Math.max(0,n-(o.qty-known)),paid=used?splitCost(cost,used,known):0;
+const error=settle(x,{...o,id:FIRST_SHARED+(++b.seq),qty:n,start:total,buy:total,basis:[used,paid]},T,i,true);
+if(error)return error;
+unshelve(r,o);
+const rest=Math.max(2,o.buy-total);
+o.qty=left;o.buy=rest;o.start=openingBid(rest);o.basis=[known-used,cost-paid];
+o.id=FIRST_SHARED+(++b.seq);
+shelve(r,o);
+return ''
+}
+function offerGoods(x,i,T,R){
+const {b}=x,p=b.people[i],r=rackFor(b);
+offerPiece(x,i,T,R);
+const own=ownLots(r,i);
+let free=SLOTS-own.length;
+if(free<=0)return;
+const rows=[],listed=new Set(own.map(o=>o.mat));
+for(const id in p.stock){
+const n=p.stock[id]-(p.wish[id]||0);
+if(n<=0||listed.has(id)||goods[id].legacy)continue;
+const [count,size]=rackOf(goods[id]);
+rows.push({id,n:Math.min(n,size),count,fill:(r.goods.get(id)?.length||0)/count})
+}
+rows.sort((a,c)=>a.fill-c.fill);
+for(const {id,n,count} of rows){
+const unit=reference(id,b)*(.84+R()*.30+(p.role===4?.06:0)-(p.gold<p.reserve?.07:0));
+const buy=bounded(Math.round(unit*n),2,MAX_PRICE);
+let shown=0,dear=null;
+for(const o of r.goods.get(id)||[])if(!hero(o.owner)){shown++;if(o.leader===null)dear=o}
+if(shown>=count||r.count>=SHELF){
+if(!dear||unitOf(dear)<=buy/n*1.03||!receive(x,dear,dear.owner))continue;
+popOrder(b,dear)
+}
+startOrder(x,i,0,T,id,n,openingBid(buy),buy);
+if(--free<=0)break
+}
+}
+const pieceRank=v=>ITEM[v.id].q*1000+(ITEM[v.id].il||0);
+function offerPiece(x,i,T,R){
+const {b}=x,p=b.people[i],r=rackFor(b);
+if(!p.pieces.length||!gearService()||ownLots(r,i).length>=SLOTS||ownLots(r,i).some(o=>o.gear))return;
 let j=0;
-for(let k=1;k<p.pieces.length;k++)if(p.pieces[k].q>p.pieces[j].q)j=k;
-const gear=p.pieces.splice(j,1)[0],worth=piecePrice(gear,book);
-const ask=bounded(Math.ceil(worth*(1.15+.5*R())),1,MAX_PRICE);
-const o=startOrder(x,s.i,0,at,gearKey,1,ask,ask,gear);
-s.ownOnMarket=gear.id;
-posted.push({o,s,time,worth,seen:new Set()})
+for(let k=1;k<p.pieces.length;k++)if(pieceRank(p.pieces[k])>pieceRank(p.pieces[j]))j=k;
+const gear=p.pieces[j],rare=ITEM[gear.id].q>1,list=(r.goods.get(gearKey)||[]).filter(o=>!hero(o.owner));
+const green=list.filter(o=>ITEM[o.gear.id].q<2);
+if(!rare&&green.length>=GREEN_LOTS||list.length>=GEAR_LOTS||r.count>=SHELF){
+const o=green.sort((a,c)=>pieceRank(a.gear)-pieceRank(c.gear))[0];
+if(!o||pieceRank(o.gear)>=pieceRank(gear)||!receive(x,o,o.owner))return;
+popOrder(b,o)
 }
-const visitors=crew.filter(r=>{
-const {lv,p}=r,gap=khGuildIl(r.eq)<(lv===40?46:lv+1);
-return p.gold>p.reserve&&r.R()<bounded((gap?.52:.25)+[.07,0,.04,.02,.19][p.role]+.03*r.pref.style,.05,.91)
-});
-const rounds=[];
-for(const lot of posted)for(const minute of [3,13,26]){
-const t=lot.time+minute/60;
-if(t<6)rounds.push({lot,t,minute})
+p.pieces.splice(p.pieces.indexOf(gear),1);
+const ask=bounded(Math.ceil(piecePrice(gear,b)*(1.15+.5*R())),1,MAX_PRICE);
+startOrder(x,i,0,T,gearKey,1,ask,ask,gear)
 }
-for(const {lot,t,minute} of rounds.sort((a,c)=>a.t-c.t)){
-if(lot.sold)continue;
-const {o,s,seen,worth}=lot,gear=o.gear,it=ITEM[gear.id];
-const from=Math.floor(R()*visitors.length);
-for(let k=0;k<visitors.length;k++){
-const r=visitors[(k+from)%visitors.length],{p,z,lv}=r;
-if(s===r||seen.has(r.i)||!presentAt(r,t,0)||p.pieces.length>=6||it.il>lv+8||
-p.gold-p.reserve<o.buy||!mayEquip({cls:z.c,lv},it))continue;
-seen.add(r.i);
-if(r.ownOnMarket===it.id||p.pieces.some(g=>g.id===it.id)||!betterSlot(r,it,gear.roll))continue;
-const offer=offerGear(z,p,gear,worth,b.seed,lv);
-if(!offer||offer.cap<o.buy||settle(x,o,o.from+minute*60000,r.i,true))continue;
-bindPurchase(p,gear,offer.slot);
-if(offer.lasting)p.fresh=gear.uid;
-lot.sold=true;s.ownOnMarket=null;break
+function tryGear(x,i,T,only=false){
+const {b,w}=x,p=b.people[i],person=w.P[i],list=rackFor(b).goods.get(gearKey)?.filter(o=>!only||hero(o.owner));
+if(!list?.length||!gearService()||p.pieces.length>=6||p.gold<=p.reserve)return;
+const R=socR(b.seed,i,b.tick,8814),pref=taste(person,b.seed),lv=Math.max(p.out?.lv||1,outfitLevel(w,person,socDayN(T),p.out?.days||0)),look={};
+const eager=khGuildIl(p.out?.eq||natural(person,lv))<(lv===LV_CAP?46:lv+1)?.52:.25;
+const eq=look.eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),free=p.gold-p.reserve;
+const keen=R()<bounded(eager+[.07,0,.04,.02,.19][p.role]+.03*pref.style,.05,.91);
+const selling=ownLots(rackFor(b),i).find(o=>o.gear)?.gear.id;
+let best=null;
+for(const o of list){
+const it=ITEM[o.gear.id];
+if(free<o.buy||o.owner===i||!keen&&p.role!==4&&!hero(o.owner)||endOf(o)<=T||it.il>lv+8||!mayEquip({cls:person.c,lv},it)||
+selling===it.id||p.pieces.some(g=>g.id===it.id))continue;
+const worth=piecePrice(o.gear,b);
+if(o.buy>worth*5)continue;
+const deal=p.pieces.length<5&&p.role===4&&o.buy<worth-fee(worth)&&o.buy<=.15*free&&experienceOf(p,gearKey,T).risk<=0;
+const poor=o.buy>free*.72||keySlot(khSlotBase(it.slot)).every(s=>{const old=ITEM[eq[s]];return old&&old.il>it.il+8&&it.q<=old.q});
+const offer=deal||poor||!keen&&!hero(o.owner)?null:offerGear(person,p,o.gear,worth,b.seed,lv,look);
+if(!deal&&(!offer||offer.cap<o.buy))continue;
+const gain=deal?0:offer.gain*(offer.lasting?1.5:1);
+if(!best||gain>best.gain)best={o,offer,gain}
 }
-}
-for(const {o,sold} of posted)if(!sold&&settle(x,o,Math.min(stamp,o.from+LIFE)))throw Error('寄售装备退回失败');
-report.tax+=book.tax;report.turn+=book.turn;report.trades+=book.volume
+if(!best||settle(x,best.o,T,i,true)||!best.offer)return;
+bindPurchase(p,best.o.gear,best.offer.slot);
+outfitCache.delete(p);
+if(best.offer.lasting)p.fresh=best.o.gear.uid
 }
 const visitorRanges={3:[50,54],4:[54,58],5:[57,59],6:[46,49]};
 const visitorPool=new Map();
@@ -122283,10 +122489,9 @@ if(!good(id))return 0;
 const held=khEco.get('aid')?.restricted?.(ch,id,d)??d.aidBound?.[id]??0;
 return int(held,0,999999)?Math.max(0,quantity(d,id)-held):0
 }
-const gearKey='@gear';
 const viewFields=['id','shared','from','mat','qty','start','buy','seller','by','top','second','hold'];
 function viewValid(o,m){
-return keys(o,viewFields)&&int(o.shared,FIRST_SHARED+1,Number.MAX_SAFE_INTEGER)&&
+return (keys(o,viewFields)||keys(o,viewFields.concat('end'))&&int(o.end,o.from+1,o.from+LIFE))&&int(o.shared,FIRST_SHARED+1,Number.MAX_SAFE_INTEGER)&&
 (o.seller?name(o.seller)&&o.id===o.shared:int(o.id,-m.seq,-1))&&
 good(o.mat)&&int(o.qty,1,MAX_QTY)&&int(o.from,0,m.at)&&
 int(o.start,1,MAX_PRICE-1)&&int(o.buy,o.start+1,MAX_PRICE)&&
@@ -122304,11 +122509,18 @@ function project(o,ch,chars,w,b){
 const mine=o.owner===ch.id;
 return {id:mine?-o.seq:o.id,shared:o.id,from:o.from,mat:o.mat,qty:o.qty,start:o.start,buy:o.buy,
 seller:mine?'':actorName(w,chars,o.owner,b),by:o.leader===null?null:actorName(w,chars,o.leader,b),
-top:o.top,second:o.second,hold:o.leader===ch.id?o.top:0}
+top:o.top,second:o.second,hold:o.leader===ch.id?o.top:0,end:endOf(o)}
 }
-function snapshot(ch){
-const m=khEco.read(ch).market;
-return copy(m.at===undefined?{seq:0,at:0,orders:[],log:[]}:m)
+function snapshot(ch,save=SAVE){
+const m=khEco.read(ch).market,b=save?.khMarket;
+if(m.at===undefined)return {seq:0,at:0,orders:[],log:[]};
+const rows=b?shelfView(ch,save.chars,save.soc,b):m.orders.filter(o=>o.shared);
+return {...copy({...m,orders:m.orders.filter(o=>!o.shared)}),orders:copy(m.orders.filter(o=>!o.shared)).concat(rows)}
+}
+function shelfView(ch,chars,w,b){
+const rows=[];
+for(const o of lots(b))if(!o.gear)rows.push(project(o,ch,chars,w,b));
+return rows
 }
 function restoreView(ch,save){
 try{
@@ -122318,7 +122530,7 @@ const b=save.khMarket,m=ch.khEco?.market;
 if(ch.khEco!==undefined&&!valid(m))return false;
 if(!m?.orders)return true;
 const chars=save.chars.includes(ch)?save.chars:save.chars.concat(ch);
-const publicRows=b?b.orders.filter(o=>!o.gear).map(o=>project(o,ch,chars,save.soc,b)):[];
+const publicRows=b?shelfView(ch,chars,save.soc,b):[];
 const personal=o=>o.shared&&(!o.seller||o.hold);
 const owned=m.orders.filter(personal),current=publicRows.filter(personal);
 if(owned.length!==current.length||owned.some(o=>!current.some(v=>v.shared===o.shared&&
@@ -122328,6 +122540,7 @@ const next={...m,at:b?.at??m.at,orders:legacy.concat(publicRows)};
 if(legacy.some(o=>!validOrder(o,next.at)))next.legacyAt=m.legacyAt??m.at;
 else delete next.legacyAt;
 if(!valid(next))return false;
+showShelf(next,next.orders);
 const candidate={...ch,khEco:{...ch.khEco,market:next}};
 if(!validWorld({...save,chars:chars.map(c=>c===ch?candidate:c)}))return false;
 ch.khEco=candidate.khEco;
@@ -122335,10 +122548,10 @@ return true
 }catch{return false}
 }
 function protectedResidents(save=SAVE){
-return [...new Set((save?.khMarket?.orders||[]).flatMap(o=>[o.owner,o.leader]).filter(Number.isInteger))]
+return [...new Set(lots(save?.khMarket).filter(o=>hero(o.owner)||o.leader!==null).flatMap(o=>[o.owner,o.leader]).filter(Number.isInteger))]
 }
 function canDelete(ch,save=SAVE){
-return !ch.khGearMarket?.orders?.length&&!save?.khMarket?.orders?.some(o=>o.owner===ch.id||o.leader===ch.id)&&
+return !ch.khGearMarket?.orders?.length&&!lots(save?.khMarket).some(o=>o.owner===ch.id||o.leader===ch.id)&&
 !khEco.read(ch).market.orders?.some(o=>!o.shared&&(!o.seller||o.hold))
 }
 const funds=n=>int(n,0,Number.MAX_SAFE_INTEGER);
@@ -122354,10 +122567,25 @@ return p.recent===undefined||list(p.recent,MAX_RECENT)&&p.recent.every(r=>
 list(r,5)&&r.length===5&&int(r[0],0,at)&&(good(r[1])||r[1]===gearKey)&&int(r[2],-9999,9999)&&
 funds(r[3])&&(r[2]?r[3]>0:r[3]===0)&&(r[4]===null||r[2]>0&&int(r[4],-Number.MAX_SAFE_INTEGER,r[3])))
 }
+function planValid(p){
+if(p===undefined)return true;
+const fields=Object.keys(p??{});
+return recordLike(p)&&fields.length>0&&fields.every(k=>['m','u','c'].includes(k))&&
+(p.m===undefined||list(p.m,4)&&p.m.length>0&&p.m.every(r=>list(r,2)&&r.length===2&&currentProduct(r[0])&&int(r[1],1,99)))&&
+[[p.u,9999],[p.c,MAX_PRICE*10]].every(([v,max])=>v===undefined||recordLike(v)&&Object.entries(v).every(([id,n])=>good(id)&&int(n,1,max)))
+}
+function flowValid(f){
+return keys(f,['turn','tax','trades','sold'])&&funds(f.turn)&&funds(f.tax)&&funds(f.trades)&&recordLike(f.sold)&&
+Object.entries(f.sold).every(([id,r])=>good(id)&&list(r,3)&&r.length===3&&r.every(funds)&&r[1]<=r[0]&&r[2]<=r[0])
+}
+function rowValid(r,b){
+return Array.isArray(r)&&[6,8,9].includes(r.length)&&r.slice(0,2).concat(r.slice(3,8)).every(n=>int(n,0,Number.MAX_SAFE_INTEGER))&&
+r[0]>0&&typeof r[2]==='string'&&int(r[5],0,Math.floor(b.at/STEP))&&(r.length===9)===(r[2]===gearKey)&&(r.length<9||recordLike(r[8]))
+}
 function memberValid(p,at){
 const stock=x=>recordLike(x)&&Object.entries(x).every(([id,n])=>good(id)&&int(n,1,9999));
 return recordLike(p)&&name(p.who)&&list(p.pieces,6)&&(p.actual===undefined||list(p.actual,16)&&p.actual.every(funds))&&funds(p.gold)&&funds(p.held)&&funds(p.gold+p.held)&&stock(p.stock)&&stock(p.wish)&&
-booksValid(p,at)&&int(p.origin,0,4)&&int(p.role,0,4)&&typeof p.quest==='boolean'&&jobs31.includes(p.job)&&list(p.lanes,2)&&p.lanes.length===2&&p.lanes.every(v=>family.includes(v))&&
+booksValid(p,at)&&planValid(p.plan)&&int(p.origin,0,4)&&int(p.role,0,4)&&typeof p.quest==='boolean'&&jobs31.includes(p.job)&&list(p.lanes,2)&&p.lanes.length===2&&p.lanes.every(v=>family.includes(v))&&
 int(p.goal,60,100)&&int(p.reserve,0,100000)&&int(p.upgrades,0,2)&&int(p.dye,0,1)&&int(p.wear,0,12000)&&
 int(p.xp,0,1000)&&list(p.learned,120)&&p.learned.every(id=>good(id)&&!!goods[id].job)&&
 list(p.kits,5)&&p.kits.every(id=>fixedTools.has(id))&&int(p.profit,-100000,100000)&&
@@ -122379,12 +122607,13 @@ try{
 const b=save?.khMarket,w=save?.soc,chars=save?.chars;
 if(!Array.isArray(chars)||!validOutfits(save))return false;
 if(b===undefined)return chars.every(c=>!(c.khEco?.market?.orders||[]).some(o=>o.shared));
-if(!keys(b,['v','seed','at','tick','seq','orders','people','prices','sales','gearSales','journal','turn','tax','volume','slot'])||
+const modern=b?.shelf!==undefined,fields=['v','seed','at','tick','seq','orders','people','prices','sales','gearSales','journal','turn','tax','volume','slot'];
+if(!keys(b,modern?fields.concat('shelf','flow'):fields)||modern&&(!list(b.shelf,SHELF)||!b.shelf.every(r=>rowValid(r,b))||!flowValid(b.flow))||
 b.v!==1||!Array.isArray(w?.P)||w.seed!==b.seed||!int(b.at,0,MAX_TIME-LIFE)||
 b.tick!==Math.floor(b.at/PERIOD)||!int(b.slot,-1,Math.floor(b.at/STEP))||
 !list(b.people,w.P.length)||!b.people.length||!b.people.every((p,i)=>w.P[i].i===i&&memberValid(p,b.at)&&outfitValid(p,w.P[i])&&kitValid(p,w.P[i],w.P.length))||
 !funds(b.turn)||!funds(b.tax)||b.tax>b.turn||!funds(b.volume)||!int(b.seq,0,Number.MAX_SAFE_INTEGER-FIRST_SHARED)||
-!list(b.orders,2*(BATCH+CRAFT_BATCH+PLAN_BATCH)+6+SLOTS*2*chars.length)||
+!list(b.orders,modern?SLOTS*3*chars.length+SHELF:2*(BATCH+CRAFT_BATCH+PLAN_BATCH)+6+SLOTS*2*chars.length)||
 !recordLike(b.prices)||!recordLike(b.sales)||!list(b.journal,120)||b.journal.length!==Math.min(b.tick,120))return false;
 for(const [id,v] of Object.entries(b.prices))if(!good(id)||!Number.isFinite(v)||v<1||v>=MAX_PRICE)return false;
 const idOk=k=>hero(k)?chars.some(c=>c.id===k):int(k,0,b.people.length-1);
@@ -122396,12 +122625,16 @@ if(!good(id)||!list(s,48)||!s.every(q=>list(q,4)&&q.length===4&&int(q[0],0,b.at)
 [q[1],q[2]].every(n=>int(n,-1,b.people.length-1))&&q[1]!==q[2]&&Number.isFinite(q[3])&&q[3]>=0&&q[3]<=MAX_PRICE))return false
 }
 if(!b.journal.every((r,i)=>validPeriod(b,r,i)))return false;
-const held=new Map(),ids=new Set(),sold=new Map(),bids=new Map();
-for(const o of b.orders){
+const held=new Map(),ids=new Set(),sold=new Map(),bids=new Map(),all=modern?lots(b):b.orders;
+for(const o of all){
 const fields=['id','seq','mat','qty','start','buy','from','owner','leader','top','second','checked','gear'];
 if(Object.hasOwn(o,'basis')){
 if(hero(o.owner)||!basisValid(o.basis,o.qty))return false;
 fields.push('basis')
+}
+if(modern&&Object.hasOwn(o,'end')){
+if(!int(o.end,o.from+1,o.from+LIFE))return false;
+fields.push('end')
 }
 if(!keys(o,fields)||
 !int(o.id,FIRST_SHARED+1,FIRST_SHARED+b.seq)||ids.has(o.id)||!int(o.from,0,b.at)||
@@ -122423,21 +122656,22 @@ for(const [i,held] of consigned(b)){
 const p=b.people[i];
 for(const [id,n] of Object.entries(held))if(countStock(p,id)+n>9999)return false
 }
-const publicOrders=b.orders.filter(o=>!o.gear);
+const publicOrders=all.filter(o=>!o.gear);
 for(const ch of chars){
 const m=ch.khEco?.market;
 if(!m?.orders){
-if(b.orders.some(o=>o.owner===ch.id||o.leader===ch.id))return false;
+if(all.some(o=>o.owner===ch.id||o.leader===ch.id))return false;
 continue
 }
 if(!valid(m)||(ch.khGearMarket?.orders.length||0)+(sold.get(ch.id)||0)+m.orders.filter(o=>!o.shared&&!o.seller).length>SLOTS)return false;
-const own=b.orders.filter(o=>o.owner===ch.id);
+const own=all.filter(o=>o.owner===ch.id);
 if(own.some(o=>o.seq>m.seq)||new Set(own.map(o=>o.seq)).size!==own.length)return false;
-const seen=m.orders.filter(o=>o.shared);
-if(seen.length!==publicOrders.length||m.at!==b.at)return false;
-for(const [i,o] of publicOrders.entries()){
+const seen=m.orders.filter(o=>o.shared&&(!modern||isPersonal(o))),
+rows=modern?publicOrders.filter(o=>o.owner===ch.id||o.leader===ch.id):publicOrders;
+if(seen.length!==rows.length||m.at!==b.at)return false;
+for(const [i,o] of rows.entries()){
 const row=project(o,ch,chars,w,b);
-if(viewFields.some(k=>seen[i][k]!==row[k]))return false
+if((modern?viewFields.concat('end'):viewFields).some(k=>seen[i][k]!==row[k]))return false
 }
 }
 return true
@@ -122468,7 +122702,7 @@ if(!int(now,0,MAX_TIME-LIFE))return {ok:false,error:'市集时间异常'};
 if(!prepared&&save.khMarket&&Math.floor(now/PERIOD)-save.khMarket.tick>120){
 return {ok:false,error:'长时间离线，正在分批核账，请稍后刷新',pending:true}
 }
-const b=prepared|| (save.khMarket?copy(save.khMarket):makeBook(w,now));
+const b=prepared||(save.khMarket?openBook(save.khMarket):makeBook(w,now));
 ensurePeople(b,w);
 if(!prepared)watchWear(b,w);
 const fields=[...(gearApi()?.fields||[]),'khGearMarket'],draft=save.chars.map(c=>{
@@ -122486,19 +122720,14 @@ m.orders=m.orders.filter(o=>!o.shared);
 settleOld(c,now,events);
 m.at=now
 }
-while(b.tick<Math.floor(now/PERIOD)){
-const stamp=(b.tick+1)*PERIOD;
-advanceBook(x,stamp);
-workPeriod(b,w,stamp,draft);b.tick++
-}
+advance(x,now);
 b.at=now;
-if(until===undefined)populate(x);
-advanceBook(x,now);
 const error=action(x);
 if(error)return {ok:false,rejected:true,error};
+closeBook(b);
 for(const c of draft)if(c.khEco.market.orders){
-const m=c.khEco.market;
-m.orders.push(...b.orders.filter(o=>!o.gear).map(o=>project(o,c,draft,w,b)))
+const m=c.khEco.market,rows=shelfView(c,draft,w,b);
+showShelf(m,m.orders.concat(c===me?rows:rows.filter(isPersonal)))
 }
 const next={...save,chars:draft,khMarket:b};
 if(!validWorld(next)||!draft.every(c=>funds(c.gold)&&khEco.valid(c.khEco)&&(!c.khGear||gearApi()?.validChar(c)))){
@@ -122542,10 +122771,10 @@ return o.gear?receiver.pieces.length<6:countStock(receiver,o.mat)+o.qty<=9999
 }
 function oldDue(c,now){
 const m=c.khEco?.market,g=c.khGearMarket;
-if(g?.orders.some(o=>o.deal&&o.deal<=now||o.at+LIFE<=now&&(o.at+LIFE>g.at||hasRoom(c,gearKey,1))))return true;
+if(g?.orders.some(o=>o.deal&&o.deal<=now||o.at+OLD_LIFE<=now&&(o.at+OLD_LIFE>g.at||hasRoom(c,gearKey,1))))return true;
 if(m?.legacyAt!==undefined)return true;
-return m?.orders?.some(o=>!o.shared&&o.from+LIFE<=now&&
-(o.from+LIFE>m.at||(!o.seller||o.hold&&funds(c.gold+(o.hold-price(quote(o,now)))))&&hasRoom(c,o.mat,o.qty)))
+return m?.orders?.some(o=>!o.shared&&o.from+OLD_LIFE<=now&&
+(o.from+OLD_LIFE>m.at||(!o.seller||o.hold&&funds(c.gold+(o.hold-price(quote(o,now)))))&&hasRoom(c,o.mat,o.qty)))
 }
 function preparing(save=SAVE,ch=CH){
 return !!job&&job.save===save&&job.old===save.khMarket&&job.ch===ch
@@ -122555,14 +122784,15 @@ const save=SAVE,w=save?.soc,ch=CH,old=save?.khMarket;
 if(!w?.P?.length||!ch||writing||!save.chars.includes(ch))return Promise.resolve(false);
 if(preparing(save,ch))return job.ready;
 const now=Math.max(khEco.now(),old?.at||0,...save.chars.map(c=>Math.max(c.khEco?.market?.at||0,c.khGearMarket?.at||0)));
-const target=Math.floor(now/PERIOD);
-const due=old?.orders.some(o=>o.from+LIFE<=now&&(o.from+LIFE>old.at||canRetry(save,o))||
-hero(o.owner)&&o.checked<3&&o.from+[3,13,26][o.checked]*60000<=now);
+const target=Math.floor(now/PERIOD),last=Math.floor(now/STEP);
+const rows=lots(old),due=rows.some(o=>(hero(o.owner)||hero(o.leader))&&
+(endOf(o)>old.at?endOf(o)<=now||last-old.slot>=4:canRetry(save,o)));
+const leaving=i=>rows.some(o=>o.owner===i||o.leader===i);
 const legacy=save.chars.some(c=>oldDue(c,now));
 if(old&&old.tick>=target&&old.people?.length===w.P.length&&!due&&!legacy&&
-old.people.every((p,i)=>p.out&&p.who===w.P[i].n))return Promise.resolve(true);
+old.people.every((p,i)=>p.out&&(p.who===w.P[i].n||leaving(i))))return Promise.resolve(true);
 if(!validWorld(save))return Promise.resolve(false);
-let b=old?copy(old):makeBook(w,now);
+let b=old?openBook(old):makeBook(w,now);
 ensurePeople(b,w);
 watchWear(b,w);
 const task=job={save,old,ch};
@@ -122570,21 +122800,23 @@ task.ready=new Promise(done=>{
 const finish=v=>{if(job===task)job=null;done(v)};
 const checkpoint=at=>{
 if(!transact(ch,()=>'',b,at).ok)return false;
-task.old=save.khMarket;b=copy(task.old);watchWear(b,w);return true
+task.old=save.khMarket;b=openBook(task.old);watchWear(b,w);return true
 };
 const step=()=>{
 if(job!==task||save!==SAVE||CH!==ch||save.khMarket!==task.old||w!==save.soc)return finish(false);
 try{
-if(b.tick<target&&b.orders.some(o=>o.from+LIFE>b.at)){
-if(b.tick+2>=target)return finish(transact(ch,()=>'',b).ok);
-if(!checkpoint((b.tick+2)*PERIOD))return finish(false);
+const live=Math.max(0,...b.orders.filter(o=>hero(o.owner)||hero(o.leader)).map(endOf));
+if(live>b.slot*STEP&&b.slot<last){
+const to=Math.ceil(live/STEP)*STEP;
+if(to>=now)return finish(transact(ch,()=>'',b).ok);
+if(!checkpoint(to))return finish(false);
 return setTimeout(step,0)
 }
-const stop=performance.now()+4;
-while(b.tick<target){
-workPeriod(b,w,(b.tick+1)*PERIOD,save.chars);b.tick++;
+const stop=performance.now()+4,x={b,w,chars:save.chars,me:ch,now,events:[],quiet:true};
+while(b.slot<last){
+marketStep(x,b.slot+1);
 if(task.old&&b.tick-task.old.tick>=28&&b.tick<target){
-if(!checkpoint(b.tick*PERIOD))return finish(false);
+if(!checkpoint(b.slot*STEP))return finish(false);
 return setTimeout(step,0)
 }
 if(performance.now()>=stop)return setTimeout(step,0)
@@ -122604,10 +122836,14 @@ const p=b.people[owner];
 o.basis=gear?takePieceCost(p,gear):takeStock(p,mat,qty);
 if(!o.basis)throw Error('寄售库存不足')
 }
-b.orders.push(o);
+b.orders.push(o);shelve(rackFor(b),o);
 return o
 }
-function popOrder(b,o){b.orders.splice(b.orders.indexOf(o),1)}
+function popOrder(b,o){
+const j=b.orders.indexOf(o);
+if(j<0)return;
+unshelve(rackFor(b),o);b.orders.splice(j,1)
+}
 function nameFor(x,key){return actorName(x.w,x.chars,key,x.b)}
 function wallet(x,key){return account(x.b,x.w,x.chars,key)}
 function entry(x,o,k,kind,at,by,amount=0,refund=0){
@@ -122649,7 +122885,7 @@ entry(x,o,k,'out',t,nameFor(x,o.owner),0,o.top)
 }
 function slots(x,k,bidding){
 const old=hero(k)?wallet(x,k).khEco.market.orders.filter(v=>bidding?v.hold:!v.seller).length:0;
-return old+(hero(k)&&!bidding?wallet(x,k).khGearMarket?.orders.length||0:0)+x.b.orders.filter(v=>(bidding?v.leader:v.owner)===k).length
+return old+(hero(k)&&!bidding?wallet(x,k).khGearMarket?.orders.length||0:0)+(bidding?x.b.orders.filter(v=>v.leader===k):ownLots(rackFor(x.b),k)).length
 }
 function placeBid(x,o,k,value,t){
 const buyer=wallet(x,k);
@@ -122663,6 +122899,7 @@ return ''
 }
 refund(x,o,t);
 o.second=o.top;o.top=value;o.leader=k;
+if(o.second===0&&endOf(o)>t+OLD_LIFE){o.end=t+OLD_LIFE;expect(rackFor(x.b),o)}
 frozen(x,k,value);
 if(k===x.me.id)x.events.push('bid');
 return ''
@@ -122671,7 +122908,7 @@ function settle(x,o,t,k=o.leader,instant=false){
 const {b}=x,owner=o.owner,seller=wallet(x,owner);
 if(k===null){
 if(!receive(x,o,owner))return '存放空间不足，原单仍然保留';
-if(!hero(owner))remember(seller,t,o.mat,0,0);
+if(!hero(owner)&&o.basis?.[1])remember(seller,t,o.mat,0,0);
 entry(x,o,owner,'expire',t,'');
 }else{
 const total=instant?o.buy:price(o),cost=fee(total),paid=o.leader===k?o.top:0;
@@ -122687,7 +122924,11 @@ entry(x,o,owner,'sold',t,nameFor(x,k),total);
 entry(x,o,k,instant?'buy':'won',t,nameFor(x,owner),total,Math.max(0,paid-total));
 b.tax+=cost;b.turn+=total;
 if(!hero(k)||!hero(owner)){
-b.volume++;
+b.volume++;b.flow.trades++;b.flow.turn+=total;b.flow.tax+=cost;
+if(!o.gear){
+const r=b.flow.sold[o.mat]??=[0,0,0];
+r[0]+=o.qty;if(hero(k))r[1]+=o.qty;if(hero(owner))r[2]+=o.qty
+}
 if(o.gear){
 b.gearSales.push([t,o.gear.id,hero(k)?owner:k,total/pieceValue(o.gear)]);
 if(b.gearSales.length>HISTORY)b.gearSales.shift()
@@ -122697,96 +122938,16 @@ if(b.gearSales.length>HISTORY)b.gearSales.shift()
 popOrder(b,o);
 return ''
 }
-function populate(x){
-const {b,w,now}=x,slot=Math.floor(now/STEP);
-for(let s=Math.max(slot-1,b.slot+1,0);s<=slot;s++){
-const from=s*STEP;
-advanceBook(x,from);
-const people=w.P.filter(p=>socOnline(w,p,from)).map(p=>p.i);
-if(!people.length)continue;
-const R=socR(b.seed,s,8808);
-const stock=new Map();
-for(const i of people){
-const p=b.people[i];
-for(const id of Object.keys(p.stock)){
-if(goods[id].legacy||p.stock[id]<=(p.wish[id]||0))continue;
-if(!stock.has(id))stock.set(id,[]);
-stock.get(id).push(i)
+function closeDue(x,T,all=false){
+const {b}=x,r=rackFor(b),key=Math.floor(T/STEP);
+const due=(all?b.orders:r.ends.get(key)||[]).filter(o=>endOf(o)<=T&&!(x.quiet&&(hero(o.owner)||hero(o.leader))));
+r.ends.delete(key);
+for(const o of due.sort((p,q)=>endOf(p)-endOf(q)||p.id-q.id))if(all||ownLots(r,o.owner).includes(o))settle(x,o,endOf(o))
 }
-}
-function group(list,max){
-const rows=list.filter(g=>stock.has(g.id)).map(g=>[g,R()]).sort((x,y)=>x[1]-y[1]);
-for(const [item] of rows){
-if(!max)break;
-const id=item.id,candidates=stock.get(id),i=socPick(candidates,R);
-if(slots(x,i,false)>=SLOTS)continue;
-const p=b.people[i],isMat=item.kind==='raw';
-const qty=Math.min(isMat?1+Math.floor(R()*7):1,countStock(p,id)-(p.wish[id]||0));
-if(qty<1)continue;
-const ref=reference(id,b)*qty;
-const start=bounded(Math.floor(ref*(.81+.16*R())),1,MAX_PRICE-1);
-const buy=bounded(Math.ceil(ref*(1.11+.25*R())),start+1,MAX_PRICE);
-startOrder(x,i,0,from,id,qty,start,buy);max--
-}
-}
-gearStalls(x,s,people,R);
-group(materials,BATCH);group(supplyGoods,CRAFT_BATCH);group(supplySheets,PLAN_BATCH)
-}
-b.slot=slot
-}
-function outfitDemand(x,o,t,phase){
-const it=ITEM[o.gear.id],worth=piecePrice(o.gear,x.b);
-if(o.buy>worth*5)return;
-const R=socR(x.b.seed,Math.floor(o.from/LIFE),phase,740),start=Math.floor(R()*x.b.people.length);
-for(let k=0;k<x.b.people.length;k++){
-const i=(start+k)%x.b.people.length,p=x.b.people[i],person=x.w.P[i];
-if(!canUse(person.c,it)||p.gold-p.reserve<o.buy||!socOnline(x.w,person,t)||
-p.pieces.length>=6||p.pieces.some(g=>g.id===o.gear.id)||x.b.orders.some(v=>v.owner===i&&v.gear?.id===o.gear.id))continue;
-const deal=p.pieces.length<5&&p.role===4&&o.buy<worth-fee(worth)&&o.buy<=.15*(p.gold-p.reserve)&&experienceOf(p,gearKey,t).risk<=0;
-const offer=deal?null:offerGear(person,p,o.gear,worth,x.b.seed,socLv(x.w,person,t));
-if(!deal&&(!offer||offer.cap<o.buy))continue;
-if(!settle(x,o,t,i,true)){
-if(offer){
-bindPurchase(p,o.gear,offer.slot);
-outfitCache.delete(p);
-if(offer.lasting)p.fresh=o.gear.uid
-}
-return
-}
-}
-}
-function solicit(x,o,t,phase){
-const {b,w}=x;
-if(!hero(o.owner)&&!hero(o.leader))return;
-if(o.gear)return outfitDemand(x,o,t,phase);
-const item=goods[o.mat],slot=Math.floor(o.from/STEP),ref=reference(o.mat,b);
-const R=socR(b.seed,slot,items.indexOf(item),phase,8809),start=Math.floor(R()*b.people.length);
-for(let z=0;z<b.people.length;z++){
-const i=(z+start)%b.people.length,p=b.people[i];
-const n=(p.wish[o.mat]||0)-countStock(p,o.mat);
-if(o.owner===i||n<o.qty||!socOnline(w,w.P[i],t)||o.leader===i)continue;
-const onOrder=b.orders.reduce((sum,v)=>sum+(v.leader===i&&v.mat===o.mat?v.qty:0),0);
-if(n-onOrder<o.qty)continue;
-const value=Math.min(o.buy,p.gold-Math.floor(p.reserve*.22),
-Math.round(ref*o.qty*(.78+.35*R()+(p.gold>3*p.reserve?.12:0))));
-if(value<minimum(o))continue;
-if(value===o.buy)settle(x,o,t,i,true);
-else placeBid(x,o,i,value,t);
-return
-}
-}
-function advanceBook(x,now){
-const b=x.b;
-for(const o of b.orders.slice()){
-if(o.from>now)continue;
-const end=o.from+LIFE;
-while(o.checked<3&&b.orders.includes(o)){
-const t=o.from+[3,13,26][o.checked]*60000;
-if(t>now)break;
-solicit(x,o,t,o.checked++)
-}
-if(now>=end&&b.orders.includes(o))settle(x,o,end)
-}
+function advance(x,to){
+const {b}=x,last=Math.floor(to/STEP);
+while(b.slot<last)marketStep(x,b.slot+1);
+closeDue(x,to,true)
 }
 function quote(o,t){
 if(o.shared)return o;
@@ -122806,7 +122967,7 @@ const d=c.khEco,m=d.market,w=c;
 delete m.legacyAt;
 m.at=now;
 m.orders=m.orders.filter(o=>{
-const q=quote(o,now),end=o.from+LIFE,instant=q.top===o.buy;
+const q=quote(o,now),end=o.from+OLD_LIFE,instant=q.top===o.buy;
 if(o.hold&&q.by!==''){
 const over=o.bids.find(b=>b.at>o.placed&&b.cap>o.hold);
 w.gold+=o.hold;
@@ -122834,7 +122995,7 @@ events.push('return');
 return false;
 });
 }
-const canRelist=(o,t)=>o?.id<0&&!o.seller&&!(o.shared?o.top:o.bids.length)&&!o.hold&&o.from+LIFE<=t;
+const canRelist=(o,t)=>o?.id<0&&!o.seller&&!(o.shared?o.top:o.bids.length)&&!o.hold&&endOf(o)<=t;
 function operate(x,a){
 const {me:c,now,b,events}=x,d=c.khEco,m=d.market;
 if(a.kind==='refresh')return '';
@@ -122843,7 +123004,7 @@ const o=b.orders.find(v=>(v.owner===c.id?-v.seq:v.id)===a.id);
 if(o?.gear)return '请在装备交易中操作';
 if(a.kind==='sell'||a.kind==='relist'){
 const again=a.kind==='relist',source=again&&(o||old);
-if(again&&!(o?o.owner===c.id&&o.from+LIFE<=now&&o.leader===null:canRelist(old,now)))
+if(again&&!(o?o.owner===c.id&&endOf(o)<=now&&o.leader===null:canRelist(old,now)))
 return '只能按原数量重新上架尚未退回的流拍商品';
 if((!again||a.seq!==undefined)&&m.seq!==a.seq)return '挂单已更新，请重新核对';
 if(!int(a.start,1,MAX_PRICE-1)||!int(a.buy,a.start+1,MAX_PRICE))return '请填写有效的整组报价';
@@ -122861,8 +123022,8 @@ if(available(c,mat)<qty||!change(d,mat,-qty,c))return '持有或可交易数量�
 startOrder(x,c.id,++m.seq,now,mat,qty,a.start,a.buy);
 events.push('bid');return ''
 }
-if(!o)return old?operateOld(c,a,now,events,x):'这笔拍卖已结束，请核对记录';
-if(o.from+LIFE<=now)return '拍卖已结束，腾出空间后再试';
+if(!o)return old?operateOld(c,a,now,events,x):'这组货刚被买走或拆卖了，请看最新货架';
+if(endOf(o)<=now)return '拍卖已结束，腾出空间后再试';
 if(a.kind==='cancel'){
 if(o.owner!==c.id||o.leader!==null)return '只有无人出价的自有挂单可撤回';
 if(!receive(x,o,c.id))return '存放空间不足，订单仍为你保留';
@@ -122876,7 +123037,7 @@ return '请选择交易方式'
 function operateOld(c,a,now,events,x){
 const d=c.khEco,w=c,m=d.market;
 const o=m.orders.find(x=>x.id===a.id);
-if(!o||o.from+LIFE<=now)return '这笔拍卖已结束，请核对挂单和记录';
+if(!o||o.from+OLD_LIFE<=now)return '这笔拍卖已结束，请核对挂单和记录';
 const q=quote(o,now);
 const remove=()=>m.orders.splice(m.orders.indexOf(o),1);
 if(a.kind==='cancel'){
@@ -122954,37 +123115,43 @@ c.gold-=gold;other.gold+=gold;return ''
   #s-pop .pop:has(#khMarket){width:100%;max-width:810px;min-width:0;height:calc(100% - 18px);max-height:492px;padding:0}
   #s-pop #pbody:has(#khMarket){height:100%;overflow:hidden}
   #s-pop #pbody:has(#khMarket)+#pbtns{display:none}
-  #khMarket{display:flex;flex-direction:column;height:100%;background:var(--ka-back);border-radius:5px;overflow:hidden;container:market / inline-size}
+  #khMarket{display:flex;flex-direction:column;height:100%;background:var(--ka-back);border-radius:5px;overflow:hidden;container:market / size}
   #khMarket header,#khMarket nav,#khMarket .mkLine{display:flex;align-items:center;gap:8px}
-  #khMarket header{padding:5px 12px;border-bottom:1px solid #a47b47;background:var(--ka-silk),linear-gradient(100deg,#63432a,#31241b 35%,#1d1a18)}
+  #khMarket header{padding:4px 12px;border-bottom:1px solid #a47b47;background:var(--ka-silk),linear-gradient(100deg,#63432a,#31241b 35%,#1d1a18)}
   #khMarket h3{display:flex;align-items:center;gap:6px;font:700 19px var(--serif);letter-spacing:3px;color:#ffdfa4;margin:0;text-shadow:0 2px 1px #120e09;white-space:nowrap}
   #khMarket h3 .kaGlyph{width:24px;height:24px}
   #khMarket .mkRight{margin-left:auto;font-variant-numeric:tabular-nums}
   #khMarket header .mkRight{text-align:right}
   #khMarket .gold{font-weight:700;color:#ffda83;font-variant-numeric:tabular-nums}
   #khMarket nav{gap:2px;padding:1px 9px 0;background:#1614139e;border-bottom:1px solid #8b693f}
-  #khMarket .btn,#khMarket .big{min-height:34px;font-size:14px;letter-spacing:1px;padding:5px 11px}
-  #khMarket .tab{min-height:36px;justify-content:center;padding:5px 13px;font-weight:bold;color:#d2bd9c;white-space:nowrap;border-inline:1px solid #ad99652b}
+  #khMarket .btn,#khMarket .big{min-height:40px;font-size:14px;letter-spacing:1px;padding:5px 11px}
+  #khMarket .tab{min-height:40px;justify-content:center;padding:5px 13px;font-weight:bold;color:#d2bd9c;white-space:nowrap;border-inline:1px solid #ad99652b}
   #khMarket .tab.on{color:#ffe3a5;background:var(--ka-mark);border-color:#967143;border-bottom-color:#f1c473;box-shadow:var(--ka-rim)}
   #khMarket .tab.on:before{content:"";position:absolute;bottom:-5px;border:1px solid #925921;width:7px;height:7px;background:#ffdb90;transform:rotate(45deg)}
   #khMarket .mkBody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:0;flex:1}
   #khMarket .mkList{display:flex;min-width:0;min-height:0;flex-direction:column;background:#0c0d0d88}
-  #khMarket .mkFilters{padding:6px 9px;border-bottom:1px solid #655137;background:#32271c7a}
+  #khMarket .mkFilters{padding:4px 9px;border-bottom:1px solid #655137;background:#32271c7a}
   #khMarket .mkTools{display:flex;align-items:center;gap:5px}
-  #khMarket .mkFilters [data-act=clear]{min-height:32px;color:#ffdb97}
+  #khMarket .mkFilters [data-act=clear]{color:#ffdb97}
   #khMarket .mkSearch{position:relative;flex:1;min-width:0}
   #khMarket .mkSearch:before,#khMarket .mkSearch:after{content:"";position:absolute;pointer-events:none}
-  #khMarket .mkSearch:before{width:10px;height:10px;border:2px solid #d4af73;border-radius:50%;left:9px;top:7px}
-  #khMarket .mkSearch:after{width:8px;height:2px;background:#d4af73;left:19px;top:22px;transform:rotate(45deg)}
-  #khMarket #mkQuery{display:block;width:100%;padding:3px 31px 3px 31px;text-align:left;font:14px var(--serif);letter-spacing:0;background:linear-gradient(#100f0d,#1e1e19);border-radius:4px;color:#ffedcc}
+  #khMarket .mkSearch:before{width:10px;height:10px;border:2px solid #d4af73;border-radius:50%;left:9px;top:12px}
+  #khMarket .mkSearch:after{width:8px;height:2px;background:#d4af73;left:19px;top:25px;transform:rotate(45deg)}
+  #khMarket #mkQuery{display:block;width:100%;height:40px;padding:3px 31px 3px 31px;text-align:left;font:14px var(--serif);letter-spacing:0;background:linear-gradient(#100f0d,#1e1e19);border-radius:4px;color:#ffedcc}
   #khMarket #mkQuery::placeholder{color:#d4c09e}
-  #khMarket [data-act=erase]{position:absolute;right:0;top:0;width:32px;height:32px;font:20px/1 var(--serif);color:#ffda93}
+  #khMarket [data-act=erase]{position:absolute;right:0;top:0;width:40px;height:40px;font:20px/1 var(--serif);color:#ffda93}
   #khMarket [data-act=erase][hidden]{display:none}
   #khMarket{position:relative}
-  #khMarket .mkTools .mkFilterBtn{display:flex;align-items:center;gap:5px;padding-inline:12px;min-height:34px;color:#ffe2a1}
+  #khMarket .mkTools .mkFilterBtn{display:flex;align-items:center;gap:5px;padding-inline:10px;color:#ffe2a1}
   #khMarket .mkFilterBtn:has(b){background:var(--ka-mark);border-color:#7ab09d;color:#cdffe7}
   #khMarket .mkFilterBtn b{min-width:18px;padding:0 3px;background:#d1e5c5;color:#1a392e;border-radius:10px;font-size:12px}
-  #khMarket .mkSummary{padding:4px 2px 0;text-align:left;color:#a4e9cd;font-size:13px;line-height:1.5}
+  #khMarket .mkTools .mkWear{display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12px;line-height:1.3;letter-spacing:0;text-align:left;color:#d9c8a8}
+  #khMarket .mkWear i{position:relative;width:15px;height:15px;border:1px solid #ab8a58;border-radius:3px;background:#0e0e0d;flex:none}
+  #khMarket .mkWear[aria-pressed=true]{color:#cdffe7;border-color:#7ab09d;background:var(--ka-mark)}
+  #khMarket .mkWear[aria-pressed=true] i{border-color:#bfe8cf;background:#123a30}
+  #khMarket .mkWear[aria-pressed=true] i:after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #ffe19a;border-width:0 2px 2px 0;transform:rotate(42deg)}
+  #khMarket .mkSummary{position:relative;min-height:28px;padding:0 2px;text-align:left;color:#a4e9cd;font-size:13px;line-height:1.5}
+  #khMarket .mkSummary:before{content:"";position:absolute;inset:-9px -6px -4px}
   #khMarket .mkShade{position:absolute;inset:0;display:grid;place-items:center;background:#070907bc;z-index:8}
   #khMarket .mkShade[hidden]{display:none}
   #khMarket .mkPicker{width:min(94%,574px);max-height:96%;display:flex;flex-direction:column;border:1px solid #b68b52;border-radius:7px;
@@ -122992,21 +123159,21 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket .mkHeading{display:flex;align-items:center;gap:8px;color:#ffe1a0;padding:3px 6px 3px 17px;border-bottom:1px solid #7c603e;
     font:bold 18px var(--serif);letter-spacing:2px;background:var(--ka-silk),linear-gradient(105deg,#65442c,#2c231b 64%)}
   #khMarket .mkHeading span{font:14px var(--serif);color:#ddc9a3;letter-spacing:0;border-left:1px solid #c9a86d82;padding-left:10px}
-  #khMarket .mkHeading button{margin-left:auto;color:#e8cfaa;width:44px;height:36px;font:26px/1 var(--serif)}
+  #khMarket .mkHeading button{margin-left:auto;color:#e8cfaa;width:48px;height:40px;font:26px/1 var(--serif)}
   #khMarket .mkFields{padding:7px 17px 8px;min-height:0}
-  #khMarket .mkGroup{display:flex;gap:10px;align-items:center;padding:5px 0}
+  #khMarket .mkGroup{display:flex;gap:10px;align-items:center;padding:3px 0}
   #khMarket .mkGroup+.mkGroup{border-top:1px solid #b8915133}
   #khMarket .mkGroup strong{font:600 15px var(--serif);color:#edcb8c;letter-spacing:2px;white-space:nowrap}
   #khMarket .mkGroup>div{flex:1;display:grid;gap:5px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
   #khMarket .mkGroup button{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
-    border-radius:4px;color:#f0dfc6;background:linear-gradient(#393128,#29241f);border:1px solid #6f5c45;min-height:36px;
+    border-radius:4px;color:#f0dfc6;background:linear-gradient(#393128,#29241f);border:1px solid #6f5c45;min-height:40px;
     font:15px/1.25 var(--serif);padding:2px}
   #khMarket .mkGroup button i{width:9px;height:9px;border-radius:2px;box-shadow:0 0 0 1px #ffefc766;transform:rotate(45deg)}
   #khMarket .mkGroup button[aria-pressed=true]{background:linear-gradient(#30564b,#1b3d35);border-color:#8ac3a7;color:#d2ffec;font-weight:bold}
   #khMarket .mkGroup button[aria-pressed=true]:after{content:"";position:absolute;bottom:2px;right:2px;
     border:4px solid transparent;border-bottom-color:#fedb95;border-right-color:#fedb95}
   #khMarket .mkConfirm{border-top:1px solid #785d3a;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px 11px;background:#130e0b55}
-  #khMarket .mkConfirm button{min-height:38px;min-width:105px}
+  #khMarket .mkConfirm button{min-height:40px;min-width:105px}
   #khMarket .mkConfirm .big{min-width:150px}
   #khMarket .mkFields button,#khMarket .mkLot,#khMarket .scroll{touch-action:pan-x pan-y;-webkit-touch-callout:none}
   #khMarket .mkLot>*{pointer-events:none}
@@ -123020,8 +123187,22 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket .mkFilters.mkLine b{flex:1;overflow-wrap:anywhere}
   #khMarket .mkFilters.mkLine button{flex:none}
   #khMarket .scroll{overscroll-behavior:contain;scrollbar-color:#8c7048 #15130f;scrollbar-width:thin}
-  #khMarket .mkLot{width:100%;padding:7px 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45}
-  #khMarket :is(.mkLot,.mkLedger>div):nth-child(even){background-color:#ffda9c08}
+  #khMarket #mkRows{position:relative;flex:1}
+  #khMarket .mkRest{display:block}
+  #khMarket .mkLot{width:100%;height:54px;padding:0 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45}
+  #khMarket #mkRows>:nth-child(even),#khMarket .mkLedger>div:nth-child(even){background-color:#ffda9c08}
+  #khMarket .mkLot b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #khMarket .mkLot .mkEnd{flex:none;max-width:52%}
+  /* 点开的一种货：本行粘在顶上，往下看几十家时随时能收起来。 */
+  #khMarket .mkArrow{width:8px;height:8px;margin:0 3px 0 2px;border:solid #d9b376;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none}
+  #khMarket .mkArrow.none{visibility:hidden}
+  #khMarket [aria-expanded=true] .mkArrow{transform:translateY(2px) rotate(225deg)}
+  #khMarket .mkPile [aria-expanded=true]{position:sticky;top:0;z-index:1;background:linear-gradient(100deg,#47351f,#2c2219 83%);border-color:#a07c46}
+  #khMarket .mkSubs{border-left:3px solid #a07c46;background:#0b0f0e}
+  #khMarket .mkSub{height:45px;padding:0 24px 0 14px}
+  #khMarket .mkSub b{color:#e9dcc0;font-weight:600}
+  #khMarket .mkSub .mkLotQty{color:#dccbab;font-size:13px}
+  #khMarket .mkSub .mkEnd:last-child{min-width:82px}
   #khMarket .mkLot[aria-pressed=true]{background:linear-gradient(100deg,#28504a,#192e2a 83%);border-color:#769980;box-shadow:inset 3px 0 #ffd884,inset 0 1px #8acab060}
   #khMarket .mkLot:active{background:#47341f}
   #khMarket .mkLine{--tone:#eee0c3}
@@ -123041,12 +123222,15 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket aside .mkWide b{font:700 16px var(--serif)}
   #khMarket aside .mkWide small{white-space:normal;line-height:1.4}
   #khMarket aside .mkIcon{width:41px;height:41px}
+  #khMarket .mkPrice small{flex-basis:100%;white-space:normal;color:#d8c6a2}
+  #khMarket .mkPrice strong{color:#ffe3ab;font-variant-numeric:tabular-nums}
   #khMarket aside .mkPrice{padding:3px 6px;background:linear-gradient(100deg,#47361f,#30251888);border-block:1px solid #9c7a4345;flex-wrap:wrap;gap:2px 6px;color:#edd9b1}
   #khMarket .mkPrice .gold{font-size:15px}
   #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
+  #khMarket .mkWait{flex:1;align-self:stretch;display:grid;place-content:center}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
-  #khMarket input{width:46%;height:32px;font-size:16px;min-width:0;text-align:right;background:#0e0e0e;border:1px solid #987545;color:#ffe5af;box-shadow:inset 0 2px 3px #090606}
+  #khMarket input{width:46%;height:40px;font-size:16px;min-width:0;text-align:right;background:#0e0e0e;border:1px solid #987545;color:#ffe5af;box-shadow:inset 0 2px 3px #090606}
   #khMarket input:focus{border-color:#ffdc78;outline:1px solid #977958}
   #khMarket #mkEstimate{color:var(--ka-gilt);font-size:13px;font-variant-numeric:tabular-nums}
   #khMarket .mkActions{display:flex;gap:7px;margin:9px 0}
@@ -123060,12 +123244,17 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket footer.mkNotice{color:#ffe2a5;background:linear-gradient(100deg,#4e361f,#211a14)}
   #khMarket .mkLedger{padding:0 10px;flex:1}
   #khMarket .mkLedger>div{border-bottom:1px solid #493b29;padding:7px 5px}
-  @media(max-height:430px){
-    #khMarket header{padding:3px 10px}
-    #khMarket aside{padding:7px 10px}
-    #khMarket .mkLot{padding:5px 9px}
-    #khMarket .mkActions,#khMarket p{margin:4px 0}
-    #khMarket aside .mkLine{margin-bottom:4px}
+  /* 看的是窗口自己的高矮，平板上整窗放大、手机竖拿时也照样收紧。 */
+  @container market (max-height:470px){
+    #khMarket header{padding:1px 10px}
+    #khMarket aside{padding:5px 10px}
+    #khMarket aside label{margin:2px 0}
+    #khMarket .mkLot{height:50px;padding-inline:9px}
+    #khMarket .mkSub{height:43px;padding:0 20px 0 12px}
+    #khMarket .mkFilters{padding-block:3px}
+    #khMarket footer{padding-block:3px}
+    #khMarket .mkActions,#khMarket p{margin:3px 0}
+    #khMarket aside .mkLine{margin-bottom:3px}
   }
   @container market (max-width:690px){
     #khMarket .tab{gap:4px;padding:5px 7px;letter-spacing:0}
@@ -123106,8 +123295,8 @@ for(const group of [m.offers,m.orders])for(const o of group){
 if(!keys(o,gearFields)||!int(o.at,0,m.at)||!int(o.price,1,MAX_PRICE)||!api.valid(o.piece)||seen.has(o.piece.uid))return false;
 seen.add(o.piece.uid);
 if(group===m.offers){
-if(!name(o.who)||o.deal!==0||o.at!==Math.floor(m.at/LIFE)*LIFE||o.piece.source!=='wild')return false
-}else if(o.deal===0?o.who!=='':!name(o.who)||!int(o.deal,m.at+1,o.at+LIFE-1))return false
+if(!name(o.who)||o.deal!==0||o.at!==Math.floor(m.at/OLD_LIFE)*OLD_LIFE||o.piece.source!=='wild')return false
+}else if(o.deal===0?o.who!=='':!name(o.who)||!int(o.deal,m.at+1,o.at+OLD_LIFE-1))return false
 }
 let last=m.at;
 for(const r of m.log){
@@ -123133,7 +123322,7 @@ const check=p=>{
 if(!gearService()?.valid(p)||uids.has(p.uid))return false;
 uids.add(p.uid);return true
 };
-return !b||b.people.every(p=>p.pieces.every(check))&&b.orders.every(o=>!o.gear||check(o.gear))
+return !b||b.people.every(p=>p.pieces.every(check))&&lots(b).every(o=>!o.gear||check(o.gear))
 }
 function gearBook(c,at){
 const m=c.khGearMarket??={v:1,at,seq:0,offers:[],orders:[],log:[]};
@@ -123144,15 +123333,15 @@ function settleLegacyGear(c,now){
 const m=c.khGearMarket;
 if(!m)return;
 m.at=now;
-m.offers=m.offers.filter(o=>o.at+LIFE>now);
+m.offers=m.offers.filter(o=>o.at+OLD_LIFE>now);
 m.orders=m.orders.filter(o=>{
 if(o.deal&&o.deal<=now){
 c.gold+=o.price-fee(o.price,o);
 gearLog(m,o,'sold',o.deal);
 return false
 }
-if(now>=o.at+LIFE&&gearService().put(c,o.piece)){
-gearLog(m,o,'expire',o.at+LIFE);
+if(now>=o.at+OLD_LIFE&&gearService().put(c,o.piece)){
+gearLog(m,o,'expire',o.at+OLD_LIFE);
 return false
 }
 return true
@@ -123163,10 +123352,10 @@ const b=save.khMarket,m=copy(ch.khGearMarket||{seq:0,at:0,orders:[],offers:[],lo
 if(!b)return m;
 m.at=b.at;
 m.seq+=b.seq;
-for(const o of b.orders)if(o.gear){
+for(const o of lots(b))if(o.gear){
 const mine=o.owner===ch.id;
-if(!mine&&o.from+LIFE<=b.at)continue;
-(mine?m.orders:m.offers).push({piece:copy(o.gear),price:o.buy,at:o.from,
+if(!mine&&endOf(o)<=b.at)continue;
+(mine?m.orders:m.offers).push({piece:copy(o.gear),price:o.buy,at:o.from,end:endOf(o),
 who:mine?'':actorName(save.soc,save.chars,o.owner,b),shared:o.id,tax:10})
 }
 return m
@@ -123180,39 +123369,20 @@ if(!Object.hasOwn(ITEM,id))return;
 const piece=api.create(null,id,{gearSource:'wild'});
 if(piece&&api.valid(piece))p.pieces.push(piece)
 }
+const worths=new WeakMap();
 function pieceValue(p){
-return Math.max(1,gearService().info(p).price*(.75+.25*p.dur/100))
+const key=p.id+p.roll.join()+','+p.dur;
+let known=worths.get(p);
+if(known?.key!==key)worths.set(p,known={key,value:Math.max(1,gearService().info(p).price*(.75+.25*p.dur/100))});
+return known.value
 }
 function piecePrice(p,b=SAVE?.khMarket){
-const sample=new Map();
+let sample=null;
 for(const [at,id,i,rate] of b?.gearSales||[]){
-if(p.id===id&&b.at-at<28*PERIOD)sample.set(i,rate)
+if(p.id===id&&b.at-at<28*PERIOD)(sample??=new Map()).set(i,rate)
 }
-const factor=sample.size<3?1:.6+.4*bounded(median([...sample.values()]),.5,2);
+const factor=!sample||sample.size<3?1:.6+.4*bounded(median([...sample.values()]),.5,2);
 return bounded(Math.round(pieceValue(p)*factor),1,MAX_PRICE)
-}
-function gearStalls(x,s,people,R){
-if(s%2||!gearService())return;
-let n=0;
-for(const [i] of people.map(i=>[i,R()]).sort((a,b)=>a[1]-b[1])){
-const p=x.b.people[i];
-if(!p.pieces.length||slots(x,i,false)>=SLOTS||x.b.orders.some(o=>o.owner===i&&o.gear))continue;
-const gear=p.pieces.shift(),value=piecePrice(gear,x.b);
-const ask=bounded(Math.ceil(value*(1.15+.5*R())),1,MAX_PRICE);
-startOrder(x,i,0,s*STEP,gearKey,1,ask,ask,gear);
-if(++n===6)break
-}
-}
-function gearDemand(x,o,t,phase){
-const it=ITEM[o.gear.id],worth=piecePrice(o.gear,x.b);
-const R=socR(x.b.seed,Math.floor(o.from/LIFE),phase,740),start=Math.floor(R()*x.b.people.length);
-for(let k=0;k<x.b.people.length;k++){
-const i=(start+k)%x.b.people.length,p=x.b.people[i],person=x.w.P[i];
-if(!socOnline(x.w,person,t)||!canUse(person.c,it)||p.gold-o.buy<p.reserve*.3||
-p.pieces.length>=5||p.pieces.some(g=>g.id===o.gear.id)||x.b.orders.some(v=>v.owner===i&&v.gear?.id===o.gear.id))continue;
-if(o.buy>Math.ceil(worth*(.76+.5*R())*bounded((it.il+6)/person.L,.55,1.1)))continue;
-if(!settle(x,o,t,i,true))return
-}
 }
 function gearTrade(ch,a={kind:'refresh'}){
 const api=gearService();
@@ -123234,13 +123404,13 @@ if(!buy&&a.kind!=='cancel')return '无效交易';
 const idx=arr.findIndex(o=>o.piece.uid===a.uid);
 if(idx>=0){
 const o=arr[idx];
-if(x.now>=o.at+LIFE||buy&&c.gold<o.price)return '订单已结束或金币不足';
+if(x.now>=o.at+OLD_LIFE||buy&&c.gold<o.price)return '订单已结束或金币不足';
 if(!api.put(c,o.piece))return '背包已满或无法接收，装备仍保留';
 if(buy)c.gold-=o.price;
 arr.splice(idx,1);gearLog(m,o,a.kind,x.now)
 }else{
 const o=x.b.orders.find(v=>v.gear?.uid===a.uid);
-if(!o||x.now>=o.from+LIFE||buy===(o.owner===c.id))return '订单已结束或归属已变，请刷新';
+if(!o||x.now>=endOf(o)||buy===(o.owner===c.id))return '订单已结束或归属已变，请刷新';
 if(buy){
 const error=settle(x,o,x.now,c.id,true);
 if(error)return error
@@ -123291,15 +123461,15 @@ function khMarketPieceArt(id,size){
   }
   function gearSheet(ch,row,api){
     const g=row.info,p=row.piece||api.find(ch,g.uid),it=api.view(ch,p);
-    const usable=canUse(ch.cls,it),kind=SLOT_N[it.slot]||'装备';
+    const usable=canUse(ch.cls,it);
     const primary=usable?khMainName(ch.cls,roleOfChar(ch)):it.at==='plate'?'力量':it.at==='leather'?'敏捷':it.at==='cloth'?'智力':'主属性';
     const stat=(k,v)=>'<span>'+k+' <strong>'+v+'</strong></span>';
     const main=[[primary,it.pow],['耐力',it.sta],['护甲',it.arm]].filter(a=>a[1]).map(([k,v])=>stat(k,'+'+v));
     const green=Object.entries(it.khRolledGreen).map(([k,v],i)=>stat(KH_GREEN_N[k],'+'+v+(khGearDual(it)?' · '+p.roll[i]+'%':'')));
     return '<div class="gePiece mkLine" data-grade="'+g.tier+'">'+khMarketPieceArt(g.id,64)+
       '<span class="mkWide" data-grade="'+g.tier+'"><b>'+esc(g.name)+'</b>'+
-      '<small>'+QN[it.q]+' · '+kind+' · 装等 '+it.il+'</small><small class="'+(usable?'':'geWarn')+'">'+
-      (usable?'':'本职业不可用 · ')+khGearBindLabel(p)+'</small></span></div>'+
+      // 能摆上货架的都没绑定过，绑定方式不再单占一行，省下来给「比身上强多少」。
+      '<small>'+QN[it.q]+' · '+gearPlace(g.id)+'</small>'+(usable?'':'<small class="geWarn">本职业不可用</small>')+'</span></div>'+
       '<div class="geStats">'+
       (it.wspd?'<div class="geWeapon">'+stat('伤害',it.wmin+'–'+it.wmax)+stat('速度',it.wspd.toFixed(2))+'</div>':'')+
       (main.length?'<div>'+main.join('')+'</div>':'')+
@@ -123308,32 +123478,54 @@ function khMarketPieceArt(id,size){
   }
   // 与材料共用一个窗口和筛选状态，行标使用单件 UID，绝不按模板号操作。
   function openGear(back){return open(back,{gear:true})}
-  function gearRows(ch,tab,query,api){
-    const m=gearSnapshot(ch);
-    if(!m||tab==='log')return [];
-    const lots=tab==='sell'?api.list(ch).map(info=>({info,price:piecePrice(api.find(ch,info.uid))})):
-      (tab==='mine'?m.orders:m.offers).map(o=>({...o,info:api.info(o.piece)}));
-    return lots.filter(o=>{
-      if(tab==='mine')return true;
-      const it=ITEM[o.info.id];
-      return (!query.skill||query.skill==='gear')&&!query.job&&!query.tier&&!query.legacy&&
-        (!query.slot||query.slot===it.slot)&&(!query.grade||+query.grade===it.q)&&
-        (!query.text||it.n.toLowerCase().includes(query.text))
-    }).map(o=>({...o,id:o.info.uid,gear:true,from:o.at,buy:o.price,qty:1}))
+  // 跟身上比，用的就是背包里那个 ↑：把这一件当成放在背包里，问「是不是比身上的好」。强多少也按同一套评分算。
+  function gearFit(ch,p){
+    const it=ITEM[p.id];
+    if(!canUse(ch.cls,it))return {rank:2,gain:0,why:'职业不符'};
+    if(!mayEquip(ch,it))return {rank:2,gain:0,level:true,why:(it.minLv||it.lv||40)+' 级可穿'};
+    const me={...ch,bag:[p.id],khGear:{...ch.khGear,bag:[p]}},view=khBagItem(me,0);
+    const slot=khEquipSlot(me,it),old=khWornItem(me,slot);
+    const was=old?itemScore(old,me):0,gain=itemScore(view,me)-was;
+    if(!isUp(me,p.id,0))return {rank:1,gain,old,view,why:old?.id===p.id?'已穿同款':'不如身上的'};
+    const pct=Math.round(100*gain/was);
+    return {rank:0,gain,old,view,why:!old?'↑ 补空位':'↑ 强 '+(pct<1?'不到 1%':pct<1000?pct+'%':'十倍以上')}
   }
+  // 比身上强的在前，能穿的其次，不能穿的放最后。同一档里品质高的在前，再看强多少，最后看便宜。
+  const gearOrder=(a,b)=>a.fit.rank-b.fit.rank||ITEM[b.info.id].q-ITEM[a.info.id].q||b.fit.gain-a.fit.gain||a.buy-b.buy;
+  // 一份行情只铺一次：名字、价和身上对比都算好，搜索、筛选、点选都从这里挑。
+  function gearShelf(ch,tab,api,m){
+    const lots=tab==='sell'?api.list(ch).map(info=>{const piece=api.find(ch,info.uid);return {info,piece,price:piecePrice(piece)}}):
+      (tab==='mine'?m.orders:m.offers).map(o=>({...o,info:api.info(o.piece)}));
+    return lots.map(o=>({...o,id:o.info.uid,gear:true,from:o.at,buy:o.price,qty:1,fit:tab==='mine'?null:gearFit(ch,o.piece)}))
+  }
+  function gearMatch(o,query){
+    const it=ITEM[o.info.id];
+    return (!query.skill||query.skill==='gear')&&!query.job&&!query.tier&&!query.legacy&&
+      (!query.slot||khSlotBase(query.slot)===khSlotBase(it.slot))&&(!query.grade||+query.grade===it.q)&&
+      (!query.text||it.n.toLowerCase().includes(query.text))
+  }
+  const gearPlace=id=>(SLOT_N[khSlotBase(ITEM[id].slot)]||'装备').replace('Ⅰ','')+' · 装等 '+ITEM[id].il;
+  const gearTag=f=>'<small class="'+(f.rank?f.rank>1?'geWarn':'':'geUp')+'">'+f.why+'</small>';
   function gearLine(o,tab,t){
-    const due=o.at+LIFE<=t?'满仓待退':stamp(o.at+LIFE)+' 截止';
-    return khMarketPieceArt(o.info.id,40)+'<span class="mkWide" data-grade="'+o.info.tier+'"><b>'+esc(o.info.name)+'</b><small>'+
-      khGearBindLabel(o.piece||gearService().find(CH,o.info.uid))+'</small>'+
-      (tab==='sell'?'':'<small>'+(tab==='browse'?esc(o.who)+' · ':'')+due+'</small>')+'</span>'+
-      '<span class="mkEnd">'+(tab==='sell'?'参考 ':'')+gearGold(o.price)+'</span>'
+    const late=closeAt(o)<=t;
+    return khMarketPieceArt(o.info.id,38)+'<span class="mkWide" data-grade="'+o.info.tier+'"><b>'+esc(o.info.name)+'</b><small>'+
+      gearPlace(o.info.id)+(tab==='sell'?'':' · '+(late?'满仓待退':leftOf(o,t)))+'</small></span>'+
+      '<span class="mkEnd">'+(tab==='sell'?'参考 ':'')+gearGold(o.price)+(tab==='browse'||tab==='sell'&&!o.fit.rank?gearTag(o.fit):'')+'</span>'
+  }
+  // 逐项差值也沿用背包换装的写法。
+  function gearVersus(ch,f){
+    // 职业不符在品名底下已经写了，这里只补一句差几级。
+    if(!f||f.rank===2)return f?.level?'<div class="geVs"><span class="geWarn">'+f.why+'</span></div>':'';
+    return '<div class="geVs"><div><b class="'+(f.rank?'':'geUp')+'">'+(f.rank?f.why:f.why.replace('↑ 强','↑ 比身上强'))+'</b>'+
+      (f.old?'<span>身上 '+esc(f.old.n)+'</span>':'')+'</div><div class="geDiff">'+khFitDelta(ch,f.view,f.old)+'</div></div>'
   }
   function gearDetail(ch,row,tab,t){
-    let h=gearSheet(ch,row,gearService())+'<div class="geDeal">';
+    const late=tab==='mine'&&t>=closeAt(row);
+    let h=gearSheet(ch,row,gearService())+gearVersus(ch,row.fit)+'<div class="geDeal">';
     if(tab==='sell')h+='<label>一口价（金币）<input id="khGearAsk" data-field="price" value="'+Math.min(MAX_PRICE,Math.max(1,row.price))+'" inputmode="numeric" maxlength="6"></label><small id="khGearNet"></small>';
-    else h+='<div class="geQuote">一口价 '+gearGold(row.price)+'</div>';
-    if(tab==='mine'&&t>=row.at+LIFE)h+='<p>装备已保留。腾出一个背包格后刷新领取。</p>';
-    else h+='<button type="button" class="big" data-act="piece">'+(tab==='browse'?'购买此件':tab==='sell'?'上架 30 分钟':'撤回此件')+'</button>';
+    else h+='<div class="geQuote"><span>一口价<small>'+(late?'已截止':leftOf(row,t))+(tab==='browse'?' · '+esc(row.who):'')+'</small></span>'+gearGold(row.price)+'</div>';
+    if(late)h+='<p>装备已保留。腾出一个背包格后刷新领取。</p>';
+    else h+='<button type="button" class="big" data-act="piece">'+(tab==='browse'?'购买此件':tab==='sell'?'上架 '+lasting(LIFE):'撤回此件')+'</button>';
     return '<div class="geSheet">'+h+'</div></div>'
   }
   function gearRecord(r){
@@ -123343,11 +123535,21 @@ function khMarketPieceArt(id,size){
   }
   const khGearDisplayCSS=`
   #khMarket.khGE .mkBody{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
-  #khMarket.khGE .mkLot[data-piece]{gap:11px;padding:8px 13px;position:relative}
+  #khMarket.khGE .mkLot[data-piece]{gap:9px;position:relative}
   #khMarket.khGE .mkLot[data-piece][aria-pressed=true]{background:linear-gradient(106deg,#204b43,#163730 65%,#284139);border-color:#7bb495}
   #khMarket.khGE .mkLot[data-piece][aria-pressed=true]::after{content:"";position:absolute;right:0;top:calc(50% - 5px);border:5px solid transparent;border-right-color:#edbc73}
   #khMarket.khGE .mkLot[data-piece] b{font:700 16px/1.4 var(--serif);letter-spacing:.5px}
-  #khMarket.khGE .mkLot[data-piece] small{margin-top:2px}
+  #khMarket .geUp,#khMarket [aria-pressed=true] small.geUp{color:#8ff0a4;font-weight:700}
+  #khMarket .geVs{padding:6px 16px;border-top:1px solid #99753f55;background:#10201c99;font-size:13px;line-height:1.5}
+  #khMarket .geVs>div:first-child{display:flex;justify-content:space-between;gap:10px}
+  #khMarket .geVs>div>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#cbbd9f}
+  #khMarket .geVs b{color:#d6c7a6;white-space:nowrap}
+  #khMarket .geVs b.geUp{color:#8ff0a4}
+  #khMarket .geDiff .ok,#khMarket .geDiff .bad,#khMarket .geDiff .dim{white-space:nowrap}
+  #khMarket .geDiff .ok{color:#98ddb0}
+  #khMarket .geDiff .bad{color:#ff9978}
+  #khMarket .geQuote>span:first-child{min-width:0;white-space:nowrap}
+  #khMarket .geQuote .geMoney,#khMarket .geMoney i{flex:none}
   #khMarket .geMoney{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;vertical-align:middle}
   #khMarket .geMoney i{position:relative;width:14px;height:14px;border-radius:100%;border:1px solid #ffe39a;box-shadow:inset 0 0 0 1px #ab6429,0 1px 2px #0009;background:linear-gradient(135deg,#ffe8a3,#e89932)}
   #khMarket .geMoney i::after{content:"";position:absolute;inset:4px;background:#844616;box-shadow:0 1px #fdecad}
@@ -123366,16 +123568,15 @@ function khMarketPieceArt(id,size){
   #khMarket .geWear>i{height:7px;flex:1;background:#0c100e;border:1px solid #ab915555;border-radius:4px;overflow:hidden}
   #khMarket .geWear i i{height:100%;display:block;background:linear-gradient(#86d2b2,#489578)}
   #khMarket .geWarn i i{background:#dd7341}
-  #khMarket .geDeal{border-top:1px solid #99753f77;background:linear-gradient(105deg,#49371e66,#30251c88);padding:7px 16px 11px}
+  #khMarket .geDeal{position:sticky;bottom:0;margin-top:auto;border-top:1px solid #99753f77;background:linear-gradient(105deg,#3a2d1c,#2a211a);padding:7px 16px 11px}
   #khMarket .geDeal :is(.geQuote,label){display:flex;align-items:center;justify-content:space-between;color:#e4cfaa}
   #khMarket .geQuote .gold{font-size:19px}
   #khMarket .geDeal .big{width:100%;margin-top:5px;font-weight:bold;font-size:16px;letter-spacing:2px}
   #khMarket #khGearNet{color:#e4cfaa;text-align:right;margin-top:2px;white-space:normal}
   body:has(#khMarket.khGE) #khToast{bottom:max(10px,50% - 244px);left:auto;right:max(20px,50% - 395px);transform:none;padding:3px 12px;font-size:12px}
   @media(max-height:365px),(max-width:700px){
-    #khMarket.khGE .mkLot[data-piece]{gap:7px;padding:5px 10px}
+    #khMarket.khGE .mkLot[data-piece]{gap:7px;padding-inline:9px}
     #khMarket.khGE .mkLot[data-piece] b{font-size:15px}
-    #khMarket.khGE .mkLot[data-piece] small{margin-top:0}
     #khMarket.khGE .gePiece.mkLine{padding:6px 10px;gap:9px}
     #khMarket.khGE .gePiece b{font-size:16px}
     #khMarket.khGE .gePiece small{font-size:12px;line-height:1.32}
@@ -123383,28 +123584,35 @@ function khMarketPieceArt(id,size){
     #khMarket .geStats{font-size:14px;gap:2px;padding:5px 10px;line-height:1.35}
     #khMarket .geStats>div{column-gap:9px}
     #khMarket .geDeal{padding:3px 10px 6px}
-    #khMarket .geDeal .big{margin-top:3px;font-size:14px;min-height:32px}
-    #khMarket .geDeal input{height:26px}
+    #khMarket .geDeal .big{margin-top:3px;font-size:14px}
     #khMarket .geQuote .gold{font-size:16px}
     #khMarket.khGE .tab .kaGlyph{display:inline-block;width:16px;height:16px}
   }
-  @media(max-height:430px){
-    #khMarket.khGE .mkLot[data-piece]{padding-block:2px}
+  @container market (max-height:470px){
     #khMarket.khGE .mkLot[data-piece] b{font-size:15px;line-height:1.32}
-    #khMarket.khGE .mkLot[data-piece] small{margin-top:1px}
-    #khMarket.khGE .geSheet:has(#khGearAsk) .gePiece{padding-block:6px}
-    #khMarket .geSheet:has(#khGearAsk) .khMarketPiece{zoom:.8125}
-    #khMarket .geSheet:has(#khGearAsk) .geStats,#khMarket .geSheet:has(.geWeapon) .geStats{gap:2px;line-height:1.3;padding-block:5px}
+    #khMarket.khGE .gePiece.mkLine{padding:4px 12px;gap:11px}
+    #khMarket .gePiece .khMarketPiece{zoom:.66}
+    #khMarket.khGE .gePiece b{font-size:17px;line-height:1.3}
+    #khMarket.khGE .gePiece small{font-size:12px}
+    #khMarket.khGE .geSheet .geStats{flex-flow:row wrap;align-content:center;justify-content:flex-start;gap:0 14px;line-height:1.4;padding:3px 12px;font-size:13px}
+    #khMarket .geStats>div{column-gap:12px}
+    #khMarket .geStats>:is(.geGreen,.geWarn,.geWear){flex:1 0 100%}
+    #khMarket .geQuote>span{display:flex;align-items:baseline;gap:9px;min-width:0}
+    #khMarket .geQuote .gold{font-size:17px}
+    #khMarket .geVs{padding:3px 12px;font-size:12px;line-height:1.45}
+    #khMarket .geDeal{padding:3px 12px 5px}
+    #khMarket .geDeal .big{margin-top:3px;font-size:15px}
+    #khMarket .geSheet:has(#khGearAsk) .geStats,#khMarket .geSheet:has(.geWeapon) .geStats{gap:1px 14px;line-height:1.4}
     #khMarket .geSheet:has(#khGearAsk) .geDeal{padding-block:4px 7px}
     #khMarket .geSheet:has(#khGearAsk) .big{margin-top:3px}
     #khMarket .geSheet:has(#khGearAsk) .geDeal label{line-height:1.3;margin:0}
     #khMarket #khGearNet{line-height:1.3}
   }
   #khMarket .mkKinds{display:flex;align-items:stretch;gap:1px;border-bottom:1px solid #92734377;background:#251f19}
-  #khMarket .mkKinds button{flex:auto;white-space:nowrap;color:#d3c4ab;min-height:32px;font-size:14px;padding:2px 3px}
+  #khMarket .mkKinds button{flex:auto;white-space:nowrap;color:#d3c4ab;min-height:40px;font-size:14px;padding:2px 3px}
   #khMarket .mkKinds button[aria-pressed=true]{box-shadow:inset 0 -2px #f4c677;background:linear-gradient(#a67c3108,#b98b4338);color:#ffe1a0;font-weight:bold}
   #khMarket.khGE aside:has(.geSheet) .gePiece{margin:0}
-  #khMarket.khGE .mkFilters{padding:4px 7px}
+  #khMarket.khGE .mkFilters{padding:3px 7px}
   #khMarket.khGE .mkLot:not([data-piece]) .mkEnd .geMoney i{display:none}
   #khMarket.khGE .tab .kaGlyph{display:inline-block}
   #khMarket.khGE .tab{gap:5px}
@@ -123428,6 +123636,31 @@ return (!query.skill||kindOf(item)===query.skill)&&(!query.job||jobOf(item)===qu
 function suggested(item,n){
 const price=bounded(Math.round(reference(item.id)*n),2,MAX_PRICE-1);
 return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.min(MAX_PRICE,Math.ceil(price*1.25))];
+}
+const oldSpan=typeof OLD_LIFE==='undefined'?LIFE:OLD_LIFE;
+const closeAt=o=>o.end??(o.from??o.at)+oldSpan;
+const lasting=ms=>ms>=3600000?+(ms/3600000).toFixed(1)+' 小时':Math.round(ms/60000)+' 分钟';
+function leftOf(o,t){
+const min=Math.ceil((closeAt(o)-t)/60000);
+return min<1?'已截止':min<60?'剩 '+min+' 分':'剩 '+Math.floor(min/60)+' 小时'
+}
+const per=o=>o.buy/o.qty;
+const each=n=>n<1000?String(+n.toFixed(2)):num(n);
+const bidPer=(o,t)=>price(quote(o,t))/o.qty;
+function pileUp(orders,rate=per){
+const piles=new Map();
+for(const o of orders){
+let p=piles.get(o.mat);
+if(!p)piles.set(o.mat,p={pile:o.mat,lots:[],qty:0});
+p.lots.push(o);p.qty+=o.qty
+}
+for(const p of piles.values()){
+p.lots.sort((a,b)=>rate(a)-rate(b)||closeAt(a)-closeAt(b)||a.id-b.id);
+p.low=rate(p.lots[0]);
+p.sellers=new Set(p.lots.map(o=>o.seller)).size;
+p.end=Math.min(...p.lots.map(closeAt))
+}
+return [...piles.values()]
 }
 function icon(id){
 const row=goods[id];
@@ -123480,17 +123713,24 @@ const funnel='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"
 const types={'':'全部',...(gearService()?{gear:'装备'}:{}),raw:'原料',part:'半成品',made:'成品',...(plans.length?{plan:'图纸'}:{})};
 const tiers={1:'初级',2:'中级',3:'高级',4:'特级'};
 const editions={old:'旧物',new:'现行'};
-const sorts={'':'即将结束',unit:'一口价单价低',bid:'竞价总价低'};
-let draft=null;
+const sorts={'':'默认',soon:'即将结束',unit:'单价低',bid:'竞价低'};
+const gearSorts={'':'强的在前',soon:sorts.soon,unit:'价格低'};
+const most=item=>MAX_QTY,FIRST=12;
+let draft=null,wearOnly=true,hiding=0,waiting=false;
+const opened=new Set(target?[target.id]:[]);
+let d,m,gm,t,shelf,rows=[],lots=[],shown=0,rowH=0,spot=0,seat=0,o=null;
+const stamps=new Map();
 function filters(){
 if(target)return '<div class="mkFilters mkLine"><b>'+titleOf(target)+'</b>'+button('clear','全部商品')+'</div>';
 const kinds='<div class="mkKinds">'+Object.entries(types).map(([k,v])=>
 '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===query.skill)+'">'+v+'</button>').join('')+'</div>';
 const parts=[raw[query.job]||jobs[query.job],tiers[query.tier],editions[query.legacy],SLOT_N[query.slot],QN[query.grade],
-tab==='browse'&&query.sort&&sorts[query.sort]].filter(Boolean);
+tab==='browse'&&query.sort&&(query.skill==='gear'?gearSorts:sorts)[query.sort]].filter(Boolean);
+const wear=tab==='browse'&&gm&&(!query.skill||query.skill==='gear');
 return kinds+'<div class="mkFilters"><div class="mkTools"><div class="mkSearch">'+
-'<input id="mkQuery" type="text" aria-label="搜索商品名称" placeholder="搜索商品名称" autocomplete="off" enterkeyhint="search" maxlength="48">'+
+'<input id="mkQuery" type="text" aria-label="搜索商品名称" placeholder="'+(wear?'搜索商品':'搜索商品名称')+'" autocomplete="off" enterkeyhint="search" maxlength="48">'+
 '<button type="button" data-act="erase" aria-label="清空关键词">×</button></div>'+
+(wear?'<button type="button" class="btn mkWear" data-act="wear" aria-pressed="'+wearOnly+'"><i></i><span>只看<br>能穿的</span></button>':'')+
 '<button type="button" class="btn mkFilterBtn" data-act="filter" aria-haspopup="dialog" aria-expanded="false">'+
 funnel+'筛选'+(parts.length?'<b>'+parts.length+'</b>':'')+'</button>'+button('clear','重置')+'</div>'+
 (parts.length?'<button type="button" class="mkSummary" data-act="summary">'+parts.join(' · ')+'</button>':'')+'</div>';
@@ -123510,7 +123750,7 @@ if(!material)fields+=line('job','生产',Object.fromEntries(Object.entries(jobs)
 fields+=line('tier','品阶',tiers);
 if(hasOld&&(!material||query.legacy))fields+=line('legacy','版本',{'':'不限',...editions});
 }
-if(tab==='browse')fields+=line('sort','排序',gear?{'':sorts[''],unit:sorts.unit}:sorts);
+if(tab==='browse')fields+=line('sort','排序',gear?gearSorts:sorts);
 return '<div class="mkShade" hidden><div class="mkPicker" role="dialog" aria-modal="true" aria-label="筛选商品">'+
 '<div class="mkHeading">'+funnel+'筛选商品<span>'+types[query.skill]+'</span>'+
 '<button type="button" data-act="dismiss" aria-label="取消筛选">×</button></div>'+
@@ -123546,16 +123786,40 @@ for(const opt of mask.querySelectorAll('[data-pick]'))
 opt.setAttribute('aria-pressed',String(draft[opt.dataset.pick]===opt.dataset.value));
 mask.querySelector('[data-act=apply]').textContent='查看结果 · '+count(draft)
 }
-const due=(o,t)=>canRelist(o,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
-function lot(o,t){
-if(tab==='sell')return '<span class="mkWide"><b>'+titleOf(goods[o.mat])+'</b><small>'+category(goods[o.mat])+' · '+goods[o.mat].tier+' 阶</small></span>'+
-'<span class="mkEnd">可售 '+num(o.qty)+'<small>参考 '+reference(o.mat)+' 金 / '+unit(goods[o.mat])+'</small></span>';
-const q=quote(o,t);
-return '<span class="mkWide"><b>'+titleOf(goods[o.mat])+' × '+o.qty+'</b><small>'+
-(o.hold?'你领先':o.seller?esc(o.seller):q.by?'有人竞价':'我的寄售')+' · '+due(o,t)+'</small></span>'+
-'<span class="mkEnd">'+(q.top?'现价 ':'起拍 ')+money(price(q))+'<small>一口价 '+num(o.buy)+' 金</small></span>';
+const due=x=>canRelist(x,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':closeAt(x)<=t?'待入包':leftOf(x,t);
+const bidding=()=>query.sort==='bid';
+const rate=x=>bidding()?bidPer(x,t):per(x);
+const no=x=>lots.indexOf(x);
+const mark=x=>'data-lot="'+no(x)+'" '+(x.gear?'data-piece="'+esc(x.id)+'" ':'data-order="'+x.id+'" ');
+function pileHead(r){
+const one=r.lots.length===1,open=opened.has(r.pile)&&!one;
+return '<button type="button" class="mkLine mkLot" '+(one?mark(r.lots[0]):'data-pile="'+r.pile+'" aria-expanded="'+open+'"')+
+' aria-pressed="'+(!open&&r.lots.includes(o))+'">'+icon(r.pile)+'<span class="mkWide"><b>'+titleOf(goods[r.pile])+'</b><small>共 '+num(r.qty)+' '+unit(goods[r.pile])+
+' · '+r.sellers+' 个卖家'+(r.lots.some(x=>x.hold)?' · 你在竞拍':'')+'</small></span><span class="mkEnd"><span class="gold">'+each(r.low)+' 金</span><small>'+
+(bidding()?'最低竞价':'最低单价')+'</small></span><i class="mkArrow'+(one?' none':'')+'"></i></button>'
 }
-function detail(o,t){
+function offerLine(x){
+const q=quote(x,t);
+return '<button type="button" class="mkLine mkLot mkSub" '+mark(x)+'aria-pressed="'+(x===o)+'"><span class="mkWide"><b>'+esc(x.seller)+'</b><small>'+
+leftOf(x,t)+(x.hold?' · 你领先':q.by?' · 有人竞价':'')+'</small></span><span class="mkEnd mkLotQty">'+x.qty+' '+unit(goods[x.mat])+'</span>'+
+'<span class="mkEnd"><span class="gold">'+each(rate(x))+' 金</span><small>共 '+num(bidding()?price(q):x.buy)+' 金</small></span></button>'
+}
+const pileBody=r=>pileHead(r)+(opened.has(r.pile)&&r.lots.length>1?'<div class="mkSubs">'+r.lots.map(offerLine).join('')+'</div>':'');
+function line(r){
+if(r.pile)return '<div class="mkPile" data-goods="'+r.pile+'">'+pileBody(r)+'</div>';
+return '<button type="button" class="mkLine mkLot" '+mark(r)+'aria-pressed="'+(r===o)+'">'+
+(r.gear?gearLine(r,tab,gm.at):icon(r.mat)+lot(r))+'</button>'
+}
+function lot(x){
+const item=goods[x.mat];
+if(tab==='sell')return '<span class="mkWide"><b>'+titleOf(item)+'</b><small>'+category(item)+' · '+item.tier+' 阶</small></span>'+
+'<span class="mkEnd">可售 '+num(x.qty)+'<small>参考 '+reference(x.mat)+' 金 / '+unit(item)+'</small></span>';
+const q=quote(x,t);
+return '<span class="mkWide"><b>'+titleOf(item)+' × '+x.qty+'</b><small>'+
+(x.hold?'你领先':q.by?'有人竞价':'我的寄售')+' · '+due(x)+'</small></span>'+
+'<span class="mkEnd">'+(q.top?'现价 ':'起拍 ')+money(price(q))+'<small>一口价 '+num(x.buy)+' 金</small></span>';
+}
+function detail(){
 const item=goods[o.mat];
 let h='<div class="mkLine">'+icon(o.mat)+'<span class="mkWide"><b>'+titleOf(item)+(tab==='sell'?'':' × '+o.qty)+'</b><small>'+
 category(item)+' · '+item.tier+' 阶 · 参考 '+reference(item.id)+' 金 / '+unit(item)+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
@@ -123565,21 +123829,22 @@ if(tab==='browse')h+='<p>持有 '+num(quantity(khEco.read(ch),item.id))+' 张 ·
 (p?.inspect?.(ch,item.id)?.learnedPlan?'已学会，可转卖多余图纸':'购入后需另行学习')+'</p>';
 if(reserved)h+='<p class="gold">另有 '+reserved+' 张待领取，已预留空间。</p>';
 }
-const again=canRelist(o,t);
+const again=canRelist(o,t),hours=lasting(LIFE);
 if(tab==='sell'||again){
 const [start,buy]=suggested(item,again?o.qty:1);
 h+=again?'<p class="mkAgain">流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
 field('qty','数量（持有 '+num(o.qty)+' '+unit(item)+'）',1);
 return h+field('start','整组起拍价',start)+
 field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
-'<div class="mkActions">'+button(again?'relist':'sell',again?'重新上架 · 30 分钟':'确认上架 · 30 分钟',true)+'</div>'+
+'<div class="mkActions">'+button(again?'relist':'sell',(again?'重新上架 · ':'确认上架 · ')+hours,true)+'</div>'+
 (again?'<p>沿用原卖位，不再扣货。仅成交收取 10% 手续费。</p>':'<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>');
 }
-const q=quote(o,t),min=minimum(q);
-if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
-h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+stamp(o.from+LIFE)+' 截拍</p>'+
-'<div class="mkLine mkPrice"><span>整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'</span><span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
-'<p>'+(q.by===null?'暂无出价':'领先者　'+(o.hold?'你':esc(q.by)))+'　·　一口单价 '+(o.buy/o.qty).toFixed(2)+' 金</p>';
+const q=quote(o,t),min=minimum(q),end=closeAt(o);
+if(end<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
+h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+leftOf(o,t)+'，'+stamp(end)+' 截拍</p>'+
+'<div class="mkLine mkPrice"><span>这一单 <strong>'+o.qty+' '+unit(item)+'</strong></span><span class="mkRight">一口价共 '+money(o.buy)+'</span>'+
+'<small>单价 <strong>'+each(per(o))+'</strong> 金　·　'+(q.top?'竞价现价 ':'竞价起拍 ')+'<strong>'+num(price(q))+'</strong> 金，'+
+(q.by===null?'还没人出价':(o.hold?'你':esc(q.by))+'领先')+'</small></div>';
 if(!o.seller)return h+'<p>按当前价格成交，扣 '+fee(price(q),o)+' 金手续费，实收 '+num(price(q)-fee(price(q),o))+' 金。</p>'+
 (q.top?'<p>已有出价，不能撤回。</p>':'<div class="mkActions">'+button('cancel','撤回商品')+'</div>');
 if(o.hold)h+='<p class="gold">已冻结 '+num(o.hold)+' 金。一口价还需支付 '+num(o.buy-o.hold)+' 金。</p>';
@@ -123590,11 +123855,13 @@ button('buy','一口价买下',true,ch.gold+o.hold<o.buy)+'</div>'+
 (ch.gold<(bid?min:o.buy-o.hold)?'<p>可用金币不足</p>':'')+
 '<p>冻结最高出价，自动加价 1 金，同价先到者得。被超过退全款，拍得退差价。</p>';
 }
-function update(a){
+function update(a,said=''){
 if(!active())return;
+const was=tab;
 if(!a&&(job?.save===SAVE||SAVE.khMarket&&khEco.now()/PERIOD-SAVE.khMarket.tick>120)){
-ready=false;notice='正在核对离线交易，完成后自动刷新';draw();
+ready=false;waiting=true;notice='正在核对离线交易，完成后自动刷新';draw();
 prepare().then(ok=>{
+waiting=false;
 if(!active())return;
 if(ok)update();
 else {notice='核账中断，钱物已保留，请重新刷新';draw()}
@@ -123612,13 +123879,13 @@ if(a&&result.rejected)ready=trade(ch).ok;
 }else{
 const events=result.events;
 notice={sell:'已上架，商品已冻结',relist:'已按原数量重新上架，未再扣货',bid:events.at(-1)==='return'?'对方先出价且上限不低于你，金币已退回':'竞价成功，最高出价已冻结',
-cancel:'已撤单，商品已退回',buy:'已买下，商品已入包'}[a?.kind]||
+cancel:'已撤单，商品已退回',buy:said||'已买下，商品已入包'}[a?.kind]||
 (events.length?'结算了 '+events.length+' 笔交易，详情见记录':'');
 if(a?.kind==='sell'||a?.kind==='relist'||a?.kind==='bid'&&events.at(-1)==='bid'){
 target=null;tab='mine';selected=a.kind==='bid'?a.id:-khEco.read(ch).market.seq;
 }
 }
-draw();
+draw(tab===was);
 }
 function chooseKind(value){
 if(query.skill==='gear'||value==='gear'||value===''){
@@ -123630,105 +123897,200 @@ if(value==='gear'&&query.sort==='bid')query.sort='unit';
 narrow()
 }
 function narrow(typing=false){
-selected=null;notice='';draw(typing)
+selected=null;notice='';
+if(typing){arrange();relist()}else draw()
 }
-function draw(typing=false,choice=null){
-const d=khEco.read(ch),m=d.market,t=m.at,clock=khEco.clockHint(t);
-const {sort}=query;
-const orders=ready?m.orders:[],mine=orders.filter(o=>!o.seller||o.hold);
-const held=mine.reduce((s,o)=>s+o.hold,0);
-const gm=ready&&gearReady?gearSnapshot(ch):null,gearSeq=gm?.seq;
+function load(){
+d=khEco.read(ch);m=snapshot(ch);t=m.at;shelf={};
+gm=ready&&gearReady?gearSnapshot(ch):null
+}
+const gears=()=>gm?shelf[tab]??=gearShelf(ch,tab,gearService(),gm):[];
+const mine=()=>ready?m.orders.filter(x=>!x.seller||x.hold):[];
 function collect(q){
-let result=[];
-if(tab==='sell')result=items.filter(i=>available(ch,i.id,d)).map(i=>({id:i.id,mat:i.id,qty:available(ch,i.id,d)}));
-if(tab==='mine')result=mine;
-if(tab==='browse')result=orders.filter(o=>o.seller&&o.from+LIFE>t);
-if(tab==='browse'||tab==='sell')result=result.filter(o=>target?o.mat===target.id:matches(goods[o.mat],q));
-return gm&&!target?result.concat(gearRows(ch,tab,q,gearService())):result
+if(q===query)hiding=0;
+if(tab==='mine')return mine().concat(gears());
+const ok=x=>target?x.mat===target.id:matches(goods[x.mat],q);
+let pieces=target?[]:gears().filter(x=>gearMatch(x,q));
+if(tab==='sell')return items.map(i=>({id:i.id,mat:i.id,qty:available(ch,i.id,d)})).filter(x=>x.qty&&ok(x)).concat(pieces);
+if(tab!=='browse')return [];
+const byBid=q.sort==='bid',piles=pileUp(ready?m.orders.filter(x=>x.seller&&closeAt(x)>t&&ok(x)):[],byBid?x=>bidPer(x,t):per);
+if(wearOnly){
+const fit=pieces.filter(x=>x.fit.rank<2);
+if(q===query)hiding=pieces.length-fit.length;
+pieces=fit
 }
-const rows=choice?.rows||collect(query);
-if(!choice&&tab==='browse'){
-const bidPrice=o=>o.gear?o.price:price(quote(o,t));
-rows.sort((a,b)=>sort==='unit'?a.buy/a.qty-b.buy/b.qty:sort==='bid'?bidPrice(a)-bidPrice(b):a.from-b.from)
+if(!q.sort){
+pieces.sort(gearOrder);
+const place=new Map(items.map((x,i)=>[x.id,i])),n=Math.min(3,pieces.filter(x=>!x.fit.rank).length);
+piles.sort((a,b)=>place.get(a.pile)-place.get(b.pile));
+return [...pieces.slice(0,n),...piles,...pieces.slice(n)]
 }
-const o=rows.find(x=>x.id===selected)||rows[0];
-selected=o?.id;
-const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+(mine.length+(gm?.orders.length||0)),log:'记录'};
-const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。';
-const filtered=tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
-const message=query.skill==='gear'&&!query.text&&!query.slot&&!query.grade?
-gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':'本批装备已售罄，请稍后再来'):filtered?'没有匹配的商品，试试更换关键词或重置筛选。':empty;
-const lots=choice?null:rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" '+(r.gear?'data-piece="1" ':'')+'aria-pressed="'+(o===r)+'">'+
-(r.gear?gearLine(r,tab,gm.at):icon(r.mat)+lot(r,t))+'</button>').join('')||
-'<div class="mkEmpty">'+message+'</div>';
-const guidance=tab==='mine'?'出售后可在这里管理挂单<br>也可查看领先的竞拍':
-filtered?'更改条件后再选择商品':tab==='sell'?'绑定装备不可寄售':'生活物品每 15 分钟补货<br>装备每 30 分钟补货';
-const side=o?.gear?gearDetail(ch,o,tab,gm.at):o?detail(o,t):'<p class="mkEmpty">'+guidance+'</p>';
-const tips={browse:'生活物品整组竞拍 · 装备一口价 · 刷新查看最新行情',sell:'每组 1–99 件 · 成交收 10% 手续费，向上取整，卖家至少得 1 金',
-mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'按时间查看装备与生活物品的成交、退回与撤单'};
-const hint=notice||clock||gearError||(tab==='mine'&&o&&!o.shared?'原有寄售按 5% 结算，新单和重新上架按 10%':o?.gear||query.skill==='gear'?'装备按件一口价 · 寄售 30 分钟 · 成交收 10% · 流拍原物退回':tips[tab]);
-if(typing||choice){
-const list=root.querySelector('#mkRows'),aside=root.querySelector('aside'),footer=root.querySelector('footer');
-if(choice){
-list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
-choice.button.setAttribute('aria-pressed','true')
-}else{
-list.innerHTML=lots;list.scrollTop=0
+const key=q.sort==='soon'?closeAt:x=>x.low??x.buy,last=x=>x.fit?.rank===2?1:0;
+return [...piles,...pieces].sort((a,b)=>last(a)-last(b)||key(a)-key(b))
 }
-aside.innerHTML=side;aside.scrollTop=0;
-footer.textContent=hint;footer.classList.toggle('mkNotice',!!clock)
-}else{
+function arrange(){
+const old=o;
+rows=collect(query);
+lots=rows.flatMap(r=>r.pile?r.lots:[r]);
+o=null;
+if(selected!==null){
+const same=rows.find(r=>r.pile&&r.pile===old?.mat),next=rows[Math.min(spot,rows.length-1)];
+o=lots.find(x=>x.id===selected)||(same?same.lots[Math.min(seat,same.lots.length-1)]:next?.pile?next.lots[0]:next)
+}
+o??=lots[0]??null;
+aim()
+}
+function aim(){
+selected=o?.id??null;
+spot=Math.max(0,rows.findIndex(r=>r===o||r.pile&&r.lots.includes(o)));
+seat=Math.max(0,rows[spot]?.lots?.indexOf(o)??0)
+}
+function emptyText(){
+if(tab==='mine')return '暂无寄售或领先的竞拍';
+const more=hiding?'<br>另有 '+hiding+' 件装备你穿不了，关掉「只看能穿的」就能看到。':'';
+if(query.skill==='gear'&&!query.text&&!query.slot&&!query.grade)
+return gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':hiding?'这会儿没有你能穿的装备。'+more:'装备已售罄，请稍后再来');
+if(filtering())return '没有匹配的商品，试试更换关键词或重置筛选。'+more;
+return (tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。')+more
+}
+const filtering=()=>tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
+const listing=()=>{shown=Math.min(rows.length,Math.max(FIRST,shown));return rows.slice(0,shown).map(line).join('')+'<i class="mkRest"></i>'};
+const listed=()=>rows.length?listing():'<div class="mkEmpty">'+emptyText()+'</div>';
+function side(){
+if(o)return o.gear?gearDetail(ch,o,tab,gm.at):detail();
+return '<p class="mkEmpty">'+(tab==='mine'?'出售后可在这里管理挂单<br>也可查看领先的竞拍':
+filtering()?'更改条件后再选择商品':tab==='sell'?'绑定装备不可寄售':'居民随时会来上货<br>点刷新看最新上架')+'</p>'
+}
+function hint(){
+const clock=khEco.clockHint(t),gear=o?.gear||query.skill==='gear';
+if(notice||clock||gearError)return notice||clock||gearError;
+if(tab==='browse'&&query.skill==='gear'&&gears().length){
+const fits=gears().filter(x=>x.fit.rank<2),up=fits.filter(x=>!x.fit.rank).length;
+return '能穿的 '+fits.length+' 件，其中 '+up+' 件比身上强'+(hiding?' · 另有 '+hiding+' 件穿不了，没列出来':' · 装备按件一口价')
+}
+if(tab==='mine'&&o&&!o.shared)return '原有寄售按 5% 结算，新单和重新上架按 10%';
+if(gear)return '装备按件一口价 · 寄售 '+lasting(LIFE)+' · 成交收 10% · 流拍原物退回';
+return {browse:'同一种货合成一行，点开看每家的价 · 点哪单买哪单',sell:'每组 1–'+most()+' 件 · 成交收 10% 手续费，向上取整，卖家至少得 1 金',
+mine:'寄售、竞拍各限 '+SLOTS+' 单 · 结算后自动入账，明细见记录',log:'按时间查看装备与生活物品的成交、退回与撤单'}[tab]
+}
+function foot(){
+const el=root.querySelector('footer');
+el.textContent=hint();el.classList.toggle('mkNotice',!!(notice||khEco.clockHint(t)))
+}
+function wire(el){
+for(const b of el.matches?.('button')?[el]:el.querySelectorAll('button'))b.onclick=()=>press(b)
+}
+function paint(el){
+const art=khEco.get('art');
+for(const cv of el.querySelectorAll('canvas[data-mat],canvas[data-it]')){
+const {mat,it}=cv.dataset,key=(mat||it)+'@'+cv.width,old=stamps.get(key);
+if(old){cv.getContext('2d').drawImage(old,0,0);continue}
+if(mat)art?.icon?.(cv.getContext('2d'),mat,34,34,60);
+else paintIcons({querySelectorAll:k=>k==='canvas[data-it]'?[cv]:[]});
+stamps.set(key,cv)
+}
+}
+function fill(){
+const list=root.querySelector('#mkRows'),rest=list?.querySelector('.mkRest');
+if(!list?.children?.length||!rest||rest.done)return;
+rowH=list.querySelector('.mkLot').offsetHeight||rowH||50;
+const need=Math.ceil((list.scrollTop+list.clientHeight*3-rest.offsetTop)/rowH);
+if(rest.style.height&&!(need>0))return;
+if(shown<rows.length&&need>0){
+const from=list.children.length-1,to=Math.min(rows.length,shown+Math.max(FIRST/2,need));
+rest.insertAdjacentHTML('beforebegin',rows.slice(shown,to).map(line).join(''));shown=to;
+for(const el of [...list.children].slice(from,-1)){wire(el);paint(el)}
+}
+rest.style.height=(rows.length-shown)*rowH+'px';rest.done=shown>=rows.length
+}
+function relist(){
+const list=root.querySelector('#mkRows');
+shown=0;list.innerHTML=listed();list.dataset.total=rows.length;list.scrollTop=0;
+paint(list);wire(list);panel();fill()
+}
+function panel(){
+const aside=root.querySelector('aside');
+aside.innerHTML=side();aside.scrollTop=0;
+const erase=root.querySelector('[data-act=erase]');if(erase)erase.hidden=!word;
+foot();paint(aside);wire(aside);forms()
+}
+function choose(x,b){
+o=x;notice='';aim();
+root.querySelector('#mkRows').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+b?.setAttribute('aria-pressed','true');panel()
+}
+function toggle(key){
+const r=rows.find(x=>x.pile===key),list=root.querySelector('#mkRows'),el=list.querySelector('.mkPile[data-goods="'+key+'"]');
+if(!r||!el)return;
+if(opened.has(key))opened.delete(key);else opened.add(key);
+const swap=opened.has(key)&&!r.lots.includes(o);
+if(swap)choose(r.lots[0]);
+el.innerHTML=pileBody(r);wire(el);paint(el);
+const low=el.offsetTop+Math.min(el.offsetHeight,list.clientHeight)-list.scrollTop-list.clientHeight;
+if(low>0)list.scrollTop+=low;else if(el.offsetTop<list.scrollTop&&!opened.has(key))list.scrollTop=el.offsetTop;
+fill()
+}
+function draw(stay=false){
+const before=root.querySelector('#mkRows'),top=stay&&before?.scrollTop||0;
+load();arrange();
+const clock=khEco.clockHint(t),held=mine().reduce((n,x)=>n+x.hold,0);
+const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+(mine().length+(gm?.orders.length||0)),log:'记录'};
+shown=top?Math.ceil(top/(rowH||50))+FIRST:0;
 let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><span class="mkRight">可用 '+money(ch.gold)+
 (held?'　冻结 '+money(held):'')+'</span>'+button('back','关闭')+'</header><nav>'+
 Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
 '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
-if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试。</div>';
+if(!ready)html+='<div class="mkEmpty mkWait">'+(waiting?'正在核对你离开这段时间的买卖<br>好了会自动打开，不用点刷新':'暂时无法读取行情，请刷新重试。')+'</div>';
 else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
-else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows">'+
-lots+'</div></div><aside class="scroll">'+side+'</aside></section>';
-html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint+'</footer>';
+else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
+listed()+'</div></div><aside class="scroll">'+side()+'</aside></section>';
+html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint()+'</footer>';
 if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
-root.innerHTML=html;
-composing=false;
-}
+root.innerHTML=html;composing=false;
 const search=root.querySelector('#mkQuery');
-if(search&&!choice){
-if(!typing)search.value=word;
+if(search){
+search.value=word;
 root.querySelector('[data-act=erase]').hidden=!word;
 const submit=()=>{
 if(!active()||!search.isConnected)return;
 word=search.value;query.text=word.trim().toLowerCase();narrow(true)
 };
-if(!typing){
 search.addEventListener('compositionstart',()=>{composing=true});
-search.addEventListener('compositionend',()=>{composing=false;submit()})
-}
+search.addEventListener('compositionend',()=>{composing=false;submit()});
 search.oninput=e=>{if(!composing&&!e.isComposing&&word!==search.value)submit()};
 search.onkeydown=e=>{if(e.key==='Enter'&&!composing&&!e.isComposing){e.preventDefault();search.blur()}};
 }
-const changed=choice?root.querySelector('aside'):root;
-paintIcons(changed);
-const art=khEco.get('art');
-for(const cv of changed.querySelectorAll('canvas[data-mat]'))art?.icon?.(cv.getContext('2d'),cv.dataset.mat,34,34,60);
-const list=root.querySelector('#mkRows'),row=list?.querySelector('[aria-pressed=true]');
-if(!choice&&row&&row.offsetTop+row.offsetHeight>list.offsetTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop;
-const again=canRelist(o,t);
-if(o?.gear&&tab==='sell'){
+paint(root);wire(root);
+const list=root.querySelector('#mkRows');
+if(list&&ready&&tab!=='log'){
+list.onscroll=fill;fill();
+if(top){list.scrollTop=top;fill()}
+else{
+const row=list.querySelector('[aria-pressed=true]');
+if(row&&row.offsetTop+row.offsetHeight>list.clientHeight)list.scrollTop=row.offsetTop
+}
+}
+forms()
+}
+function forms(){
+if(!ready||!o)return;
+const again=!o.gear&&canRelist(o,t);
+if(o.gear&&tab==='sell'){
 const ask=input('price'),go=root.querySelector('[data-act=piece]');
 ask.oninput=()=>{
 const n=read('price');go.disabled=!n;
 root.querySelector('#khGearNet').textContent=n?'手续费 '+num(fee(n))+' 金，实收 '+num(n-fee(n))+' 金':'请输入有效售价'
 };
 ask.oninput()
-}else if(ready&&o&&!o.gear&&(tab==='sell'||again)){
+}else if(!o.gear&&(tab==='sell'||again)){
 const estimate=()=>{
-const lo=read('start'),hi=read('buy'),n=again?o.qty:read('qty'),ok=int(n,1,Math.min(o.qty,MAX_QTY))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
+const lo=read('start'),hi=read('buy'),n=again?o.qty:read('qty'),ok=int(n,1,again?MAX_QTY:Math.min(o.qty,most(goods[o.mat])))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
 root.querySelector('#mkEstimate').textContent=ok?'成交实收 '+num(lo-fee(lo))+' – '+num(hi-fee(hi))+' 金':'请核对数量，一口价须高于起拍价';
 root.querySelector(again?'[data-act=relist]':'[data-act=sell]').disabled=!ok;
 };
 if(!again)input('qty').oninput=()=>{
 const n=read('qty');
-if(n&&n<=MAX_QTY){
+if(n&&n<=most(goods[o.mat])){
 const [start,buy]=suggested(goods[o.mat],n);
 input('start').value=start;
 input('buy').value=buy;
@@ -123738,9 +124100,10 @@ estimate();
 input('start').oninput=input('buy').oninput=estimate;
 estimate();
 }
-for(const b of changed.querySelectorAll('button'))b.onclick=()=>{
+}
+function press(b){
 if(!active()||!b.isConnected)return;
-const {act,lot,tab:next}=b.dataset;
+const {act,lot,pile,tab:next}=b.dataset;
 if(draft||act==='filter'||act==='summary'){
 if(draft&&!b.closest('.mkShade'))return;
 return editFilter(act,b,q=>collect(q).length)
@@ -123748,10 +124111,14 @@ return editFilter(act,b,q=>collect(q).length)
 if(act==='back')return back();
 if(b.dataset.kind!==undefined)return chooseKind(b.dataset.kind);
 if(act==='refresh')return update();
-if(act==='erase'){word=query.text=search.value='';composing=false;narrow(true);search.focus();return}
+if(act==='wear'){wearOnly=!wearOnly;return narrow()}
+if(act==='erase'){
+const search=root.querySelector('#mkQuery');
+word=query.text=search.value='';composing=false;narrow(true);search.focus();return
+}
 if(act==='clear'||next){
 const keepGear=next&&query.skill==='gear'&&(next==='sell'||next==='browse');
-if(next)tab=next;
+if(next)tab=next;else wearOnly=true;
 const order=query.sort;
 target=null;word='';query=blank();
 if(next)query.sort=order;
@@ -123759,10 +124126,8 @@ if(keepGear)query.skill='gear';
 return narrow()
 }
 if(composing)return;
-if(lot!==undefined){
-selected=rows[+lot].id;notice='';draw(false,{rows,button:b});
-return;
-}
+if(pile!==undefined)return toggle(pile);
+if(lot!==undefined)return choose(lots[+lot],b);
 if(!ready||!o)return;
 if(o.gear){
 if(act!=='piece'||!gm)return;
@@ -123770,26 +124135,25 @@ const kind=tab==='sell'?'sell':tab==='mine'?'cancel':'buy';
 if(kind==='buy'&&!b.dataset.confirm){
 b.dataset.confirm='1';b.textContent='确认付 '+num(o.price)+' 金';return
 }
-const result=gearTrade(ch,{kind,uid:o.id,seq:gearSeq,price:kind==='sell'?read('price'):0});
-notice=result.ok?{sell:'已上架，装备由拍卖行暂存',buy:'已买入背包',cancel:'装备已退回'}[kind]:result.error;
-if(result.ok&&kind==='sell'){tab='mine';query=blank();word='';selected=o.id}
-else if(result.ok)selected=null;
-return draw()
+const result=gearTrade(ch,{kind,uid:o.id,seq:gm.seq,price:kind==='sell'?read('price'):0});
+notice=result.ok?{sell:'已上架，装备由拍卖行暂存',buy:'已买下 '+o.info.name+'，付了 '+num(o.price)+' 金',cancel:'装备已退回'}[kind]:result.error;
+if(result.ok&&kind==='sell'){tab='mine';query=blank();word='';return draw()}
+return draw(true)
 }
-if(act==='relist'&&again)return update({kind:act,seq:m.seq,id:o.id,mat:o.mat,qty:o.qty,start:read('start'),buy:read('buy')});
+if(act==='relist'&&canRelist(o,t))return update({kind:act,seq:m.seq,id:o.id,mat:o.mat,qty:o.qty,start:read('start'),buy:read('buy')});
 if(act==='sell')return update({kind:act,seq:m.seq,mat:o.mat,qty:read('qty'),start:read('start'),buy:read('buy')});
 if(act==='buy'&&!b.dataset.confirm){
 b.dataset.confirm='1';
 b.textContent='确认付 '+num(o.buy-o.hold)+' 金';
 return;
 }
-update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0});
-};
+update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0},
+act==='buy'?'已买下 '+titleOf(goods[o.mat])+' '+o.qty+' '+unit(goods[o.mat])+'，共付 '+num(o.buy)+' 金，已入包':'');
 }
 update();
 }
 return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
+resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());
 function khCraftBonus(g,u,k){
 return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
