@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="f8475a8462df">
+<meta name="kh-ver" content="e3b15d86c7fd">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -117334,7 +117334,7 @@ const {alive,near,angle,pt,walk,stun,line,label,circle,sector,sound}=tqPlanKit;
 const id='tq_chiyou',names={spear:'矛',axe:'斧',yue:'钺',hook:'戈'};
 MOB[id].m7=[];
 const K={
-first:12,rest:18,limit:[16,12],open:[1.8,1],gap:2,late:10,calm:3.6,last:2.6,
+first:12,rest:18,limit:[16,12],open:[1.8,1.05],gap:2,late:10,calm:3.6,last:2.6,
 ring:58,hold:.6,turn:.3,zone:116,half:1.08,chop:.65,leap:.55,mark:88,light:150,guard:[.38,.46,.55,.65]
 };
 const hard=(g,k)=>K[k][g.heroic?1:0];
@@ -117745,9 +117745,8 @@ c.beginPath();c.moveTo(0,-76);c.lineTo(8,-62);c.lineTo(3,-60);c.lineTo(5,-48);c.
 }
 function beacon(c,p,t,k,mine){
 const [x,y]=W2S(p.x,p.y),z=VIEW.z,r=K.ring*z,col=mine?'#ffe27a':'#e9c184';
-const h=230*z,w=26*z,v=c.createLinearGradient(0,y-h,0,y);
-v.addColorStop(0,'#ffe27a00');v.addColorStop(1,mine?'#ffe27a88':'#ffe27a4a');
-c.fillStyle=v;c.fillRect(x-w,y-h,w*2,h);
+c.fillStyle=mine?'#ffe27a38':'#ffe27a20';
+for(const [w,h] of [[30,90],[22,170],[12,250]])c.fillRect(x-w*z,y-h*z,w*2*z,h*z);
 circle(c,p,K.ring+(mine?4+4*dsin(t*6):0),col,mine?'#ffd24a3d':'#ffd24a1f',mine?3.5:2);
 if(k>0){c.beginPath();c.ellipse(x,y,r*.8,r*.8*KY,0,-PI/2,-PI/2+TAU*Math.min(1,k));c.strokeStyle='#fff6cf';c.lineWidth=6;c.stroke()}
 }
@@ -119457,7 +119456,7 @@ bpTune('tq_xiangliu', [6.36, 2.51, 2.34], [6.15, 3.08, 2.57]);
 bpTune('tq_chen', [3.23, 2.70, 2.38], [2.44, 3.79, 3.46]);
 bpTune('tq_zhurong', [3.90, 3.01, 2.70], [3.36, 3.32, 2.95]);
 bpTune('tq_ge', [4.00, 3.41, 3.14], [3.26, 5.54, 5.08]);
-bpTune('tq_chiyou', [2.85, 3.69, 2.62], [2.35, 3.15, 2.62]);
+bpTune('tq_chiyou', [2.85, 3.69, 2.62], [2.3, 3.15, 2.62]);
 bpTune('tq_gonggong', [3.27, 4.48, 3.42], [2.94, 5.12, 3.42]);
 bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);

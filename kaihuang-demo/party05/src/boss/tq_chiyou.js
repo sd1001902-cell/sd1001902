@@ -7,7 +7,7 @@
  MOB[id].m7=[];
  // 两个数的是 [普通, 英雄]，只放宽限时和捅刺窗口。走法、分工、喝断的规矩两种难度同一套，玩家和队友也同一套。
  const K={
-   first:12,rest:18,limit:[16,12],open:[1.8,1],gap:2,late:10,calm:3.6,last:2.6,
+   first:12,rest:18,limit:[16,12],open:[1.8,1.05],gap:2,late:10,calm:3.6,last:2.6,
    ring:58,hold:.6,turn:.3,zone:116,half:1.08,chop:.65,leap:.55,mark:88,light:150,guard:[.38,.46,.55,.65]
  };
  const hard=(g,k)=>K[k][g.heroic?1:0];
@@ -467,9 +467,8 @@
  // 亮起的兵器：一道光柱加一圈脚点，站够了圈就满。
  function beacon(c,p,t,k,mine){
    const [x,y]=W2S(p.x,p.y),z=VIEW.z,r=K.ring*z,col=mine?'#ffe27a':'#e9c184';
-   const h=230*z,w=26*z,v=c.createLinearGradient(0,y-h,0,y);
-   v.addColorStop(0,'#ffe27a00');v.addColorStop(1,mine?'#ffe27a88':'#ffe27a4a');
-   c.fillStyle=v;c.fillRect(x-w,y-h,w*2,h);
+   c.fillStyle=mine?'#ffe27a38':'#ffe27a20';
+   for(const [w,h] of [[30,90],[22,170],[12,250]])c.fillRect(x-w*z,y-h*z,w*2*z,h*z);
    circle(c,p,K.ring+(mine?4+4*dsin(t*6):0),col,mine?'#ffd24a3d':'#ffd24a1f',mine?3.5:2);
    if(k>0){c.beginPath();c.ellipse(x,y,r*.8,r*.8*KY,0,-PI/2,-PI/2+TAU*Math.min(1,k));c.strokeStyle='#fff6cf';c.lineWidth=6;c.stroke()}
  }
