@@ -330,6 +330,27 @@ KH_OR_DRAW.spike=[.9,(c,g,q,Z,t,low,glow)=>{
     for(let i=0;i<(low?3:9);i++){const b=i*2.4;khOrStamp(c,'chip',X+Math.cos(b)*(16+62*w)*Z,Y+Math.sin(b)*(12+44*w)*Z,Z*1.1,1.1-w,b+w)}
   }
 }];
+// 凝霜：冰面到时间，沿着整条路一路炸开
+KH_OR_DRAW.shatter=[.86,(c,g,q,Z,t,low,glow)=>{
+  const r=khOrRay(q,Z,640,0),n=low?5:9,at=(d,h=0)=>[r.x+r.cos*d-r.sin*h,r.y+r.sin*d+r.cos*h];
+  khOrBeat(q,t-.04,low?1.4:3.5,low?4:12,'ice',200,90,20);
+  const flash=khOr01(t*22)*khOr01((.3-t)*6);
+  if(flash>0){
+    c.save();c.translate(...at(r.end/2));c.rotate(r.rad);c.globalAlpha*=.62*flash;c.fillStyle='#dff7ff';
+    c.beginPath();c.ellipse(0,0,r.end/2,24*Z,0,0,TAU);c.fill();c.restore();
+  }
+  for(let i=0;i<n;i++){
+    const v=t-.028*i;if(v<0)continue;
+    const d=r.end*(i+.6)/n,side=i%2?1:-1,[X,Y]=at(d,side*(6+i%3*5)*Z),up=khOrOut(v/.1),gone=khOr01((v-.2)/.22);
+    if(gone<1)khOrStamp(c,'thorn',X,Y-34*Z*up,Z*(.95+.2*(i%3)),.95*(1-gone),0,side,up*(1-gone*.5));
+    if(v>.06)for(let j=0;j<(low?1:3);j++){
+      const w=khOr01((v-.06)/.5),a=j*2.1+i*1.3;if(w>=1)break;
+      khOrStamp(c,'chip',X+Math.cos(a)*(8+58*w)*Z,Y-(18+96*w-120*w*w)*Z+Math.sin(a)*14*w*Z,Z*1.15,1-w*w,a+w*5)
+    }
+    if(!low&&i%2===0)khOrGlint(c,X,Y-40*Z,Z*1.5,v/.3,i)
+  }
+  for(let i=0;i<3;i++)glow(...at(r.end*(i+.5)/3),110*Z,'ice',.7*khOr01((.4-t)*4))
+}];
 // 小鲲衔着一根细冰凌，沿原来的路再游一遍
 KH_OR_DRAW.echo=[.14,(c,g,q,Z,t,low)=>{
   const r=khOrRay(q,Z),fly=640/q.speed,k=khOr01(t/fly),a=khOr01(t*24)*khOr01((fly+.11-t)*10);

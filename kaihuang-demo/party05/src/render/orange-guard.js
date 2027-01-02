@@ -225,6 +225,56 @@ KH_OR_DRAW.wave=[.64,(c,g,q,Z,t,low,glow)=>{
   khOrGlint(c,tx,ty-Math.min(khOrHigh(g,q),46)*Z,Z*1.3,t/.24,.5);
   glow(x+Math.cos(a)*138*Z,y-22*Z+Math.sin(a)*86*Z,96*Z,'red',.52*fade)
 }];
+// 鼓血：血刃砍完，血环绕着自己再转一整圈。跟着人走
+KH_OR_DRAW.whirl=[.62,(c,g,q,Z,t,low,glow)=>{
+  const [x,y0]=khOrSelf(g,q),y=y0-24*Z,k=khOrOut(t/.44),fade=khOr01((.6-t)*6)*khOr01(t*30);
+  const a=(q.face||0)-.6+TAU*k,S=Z*.92;
+  khOrRing(c,x,y0,(150+16*k)*Z,(7-5*k)*Z,'#ff5a3c',.75*fade,a-TAU*k,a);
+  c.save();c.translate(x,y);c.scale(S,S*KY);
+  for(let i=low?1:3;i>=0;i--){
+    const b=a-i*(.34+.5*(1-k));if(i&&b<(q.face||0)-.6)continue;
+    c.save();c.rotate(b);khOrStamp(c,q.under?'waveEdge':'wave',118,0,1-.05*i,fade*(i?.42-.1*i:1));c.restore()
+  }
+  if(!q.under)for(let i=0,n=low?3:10;i<n;i++){
+    const v=khOr01((t-.05-.03*i)/.34);if(!v||v===1)continue;
+    const b=(q.face||0)-.6+TAU*(i+.5)/n,d=150+52*khOrOut(v);
+    khOrStamp(c,'blood',Math.cos(b)*d,Math.sin(b)*d+34*v*v,1.15-.5*v,1-v*v,b+.9,1.2-v,.9)
+  }
+  c.restore();
+  khOrBeat(q,t-.05,2,low?3:8,'red',140,50);
+  glow(x,y,120*Z,'red',.5*fade)
+}];
+// 舞戚：断岳落下以后，一道斧影从高处再劈一次
+KH_OR_ART.axeShade=[210,230,(c,P)=>{
+  const g=c.createLinearGradient(-90,-60,60,-20);
+  g.addColorStop(0,'#fff3c8');g.addColorStop(.3,'#ffb04e');g.addColorStop(.7,'#e2532a');g.addColorStop(1,'#7a2413');
+  P('M-6 -84L8 -84L13 104L1 112L-11 104Z','#8a3a1e','#33110c',4);
+  P('M-3 -80L3 -80L5 100L-2 104Z','#ffb469');
+  P('M-8 -88Q-50 -112 -92 -66Q-106 -30 -84 14Q-62 -14 -8 -28Z',g,'#33110c',4.5);
+  P('M-88 -60Q-100 -28 -82 6Q-92 -28 -80 -62Z','#fffbe2');
+  P('M12 -86Q42 -102 66 -74Q74 -50 60 -24Q44 -38 13 -34Z','#c9482a','#33110c',4);
+  P('M62 -72Q69 -50 58 -31Q62 -52 54 -72Z','#ffd493');
+  P('M-16 -72L-52 -70L-36 -56L-62 -42L-30 -44L-18 -34M22 -74L44 -66L26 -56L46 -46',null,'#ffe3a0',3);
+  P('M0 -104L12 -88L0 -72L-12 -88Z','#fff0b8','#5a1f10',2.6)
+}];
+KH_OR_DRAW.axe=[.58,(c,g,q,Z,t,low,glow)=>{
+  const u=g.byId?.[q.t],[x,y0]=u?W2S(lerp(u.px??u.x,u.x,khOrAl),lerp(u.py??u.y,u.y,khOrAl)):W2S(q.x,q.y),dir=q.x>=q.fx?1:-1;
+  const k=khOr01(t/.16)**2,fade=khOr01((.56-t)*5)*khOr01(t*40),y=y0-34*Z;
+  khOrBeat(q,t-.15,low?1.2:3,low?4:12,'fire',170,80);
+  c.save();c.translate(x-dir*52*Z,y-38*Z);c.scale(dir*Z,Z);
+  for(let i=low?0:3;i>=0;i--){
+    const r=-1.25+2.15*Math.max(0,k-i*.13);
+    c.save();c.rotate(r);khOrStamp(c,'axeShade',0,-58,.92,fade*(i?.3-.06*i:.95),0,-1,1);c.restore()
+  }
+  c.restore();
+  if(t>.13){
+    const v=khOr01((t-.13)/.4),w=khOrOut(v);
+    khOrRing(c,x,y0,(20+74*w)*Z,(6-5*w)*Z,'#ff9a4c',1-v);
+    khOrGlint(c,x,y,Z*2.4,v,.5);
+    if(!q.under)for(let i=0;i<(low?3:9);i++){const b=i*2.4;khOrStamp(c,'ember',x+Math.cos(b)*(12+64*w)*Z,y+(Math.sin(b)*(9+40*w)+46*v*v)*Z,Z*.7,1-v,b+w*3)}
+    glow(x,y,100*Z,'fire',.6*(1-v))
+  }
+}];
 // 圣光锤一跳一跳地砸过去。path 每一站记着几时出发、几时到（见 khOrCanvas.pulse）
 KH_OR_DRAW.bounce=[1.5,(c,g,q,Z,t,low,glow)=>{
   const P=q.path,pos=P.map(p=>{const [x,y]=W2S(p.x,p.y);return [x,y-p.h*Z]});

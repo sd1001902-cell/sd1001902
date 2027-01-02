@@ -245,7 +245,7 @@ function tal2Events(G) {
       case 'abyss': ring(e.x, e.y, 10, 160, .5, '150,215,245', 6); sfx('ice', mine ? 1 : .3); break;
       case 'icesplit': burst(e.x, e.y, 20, 16, 'ice', 170, 5, .4, 20); ring(e.x, e.y, 10, 130, .3, '170,225,255', 5); break;
       case 'laststand': if (u) ring(u.x, u.y, 20, 90, .5, '200,215,230', 8); sfx('shield', 1); break;
-      case 'autoward': case 'autobell': case 'vanish': if (u) ftext(u.x, u.y, 96, { autoward: '护持', autobell: '守身', vanish: '遁形' }[e.e], '#e0eaf4', 15, { vx: 0 }); if (mine) sfx('shield', .7); break;
+      case 'autoward': case 'autobell': case 'vanish': case 'altward': if (u) ftext(u.x, u.y, 96, { autoward: '护持', autobell: '守身', vanish: '遁形', altward: '余荫' }[e.e], '#e0eaf4', 15, { vx: 0 }); if (mine) sfx('shield', .7); break;
       case 'sprout': if (u) { burst(u.x, u.y, 30, 14, 'green', 90, 5, .6, 70); ftext(u.x, u.y, 70, '春芽', '#9fe08a', 14, { vx: 0 }) } break;
       case 'wardbreak': if (u) burst(u.x, u.y, 30, 6, 'gold', 60, 4, .4, 40); break;
       case 'searproc': if (mine) toast('燎魂：下一发圣击不用读条', 'sear'); break;

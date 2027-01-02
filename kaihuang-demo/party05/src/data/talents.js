@@ -25,11 +25,11 @@ const TREE = {
   ],
   paladin: [
     { n: '守誓', role: 'tank', d: '坦克 · 更耐打，拉得更稳', t: [
-      { id: 'l11', n: '厚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%' }, { id: 'l12', n: '威压', max: 2, stat: 'thr', v: .1, d: '仇恨 +10%' },
-      { id: 'l13', n: '燎原', max: 1, row: 1, flag: 'bigground', sk: 'pl_ground', d: '灼地的范围扩大三成' }, { id: 'l14', n: '圣盾', max: 1, row: 2, learn: 'pl_shield', rep: 'pl_ward', d: '学会「圣盾」：3 秒内不受任何伤害' }] },
+      { id: 'l11', n: '厚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%', alt: ['t_a_hp', '主修惩戒时，每点最大生命 +2%'] }, { id: 'l12', n: '威压', max: 2, stat: 'thr', v: .1, d: '仇恨 +10%', alt: ['t_a_calm', '主修惩戒时反过来，每点仇恨 −10%'] },
+      { id: 'l13', n: '燎原', max: 1, row: 1, flag: 'bigground', sk: 'pl_ground', d: '灼地的范围扩大三成', alt: ['t_a_ground', '主修惩戒时，站在自己的灼地里每秒回 1% 生命'] }, { id: 'l14', n: '圣盾', max: 1, row: 2, learn: 'pl_shield', rep: 'pl_ward', d: '学会「圣盾」：3 秒内不受任何伤害' }] },
     { n: '圣疗', role: 'heal', d: '治疗 · 盯着血条加血', t: [
-      { id: 'l21', n: '暖光', max: 3, sk: 'pl_light', dmg: .08, d: '圣疗治疗量 +8%' }, { id: 'l22', n: '省力', max: 2, sk: 'pl_light', cost: -.1, d: '圣疗耗的法力 −10%' },
-      { id: 'l23', n: '快手', max: 1, row: 1, sk: 'pl_light', cast: -.5, d: '圣疗的读条缩短 0.5 秒' }, { id: 'l24', n: '普照', max: 1, row: 2, learn: 'pl_dawn', rep: 'pl_taunt', d: '学会「普照」：立刻给全队加一口血' }] },
+      { id: 'l21', n: '暖光', max: 3, sk: 'pl_light', dmg: .08, d: '圣疗治疗量 +8%', alt: ['t_a_strike', '主修惩戒时，裁决打中，每点回自己 0.5% 生命'] }, { id: 'l22', n: '省力', max: 2, sk: 'pl_light', cost: -.1, d: '圣疗耗的法力 −10%', alt: ['t_a_mana', '主修惩戒时，每点让法力回得快 10%'] },
+      { id: 'l23', n: '快手', max: 1, row: 1, sk: 'pl_light', cast: -.5, d: '圣疗的读条缩短 0.5 秒', alt: ['t_a_brave', '主修惩戒时，生命低于一半，裁决的回血翻倍'] }, { id: 'l24', n: '普照', max: 1, row: 2, learn: 'pl_dawn', rep: 'pl_taunt', d: '学会「普照」：立刻给全队加一口血' }] },
     { n: '惩戒', role: 'dps', d: '输出 · 裁决和剑光叠印，风暴群攻，审判引爆', t: [
       { id: 'l31', n: '重裁', max: 3, sk: 'pl_strike', dmg: .08, d: '裁决伤害 +8%' }, { id: 'l32', n: '锐气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
       { id: 'l33', n: '圣印', max: 1, row: 1, flag: 'seal', sk: 'pl_strike', d: '裁决给目标叠「圣印」（最多 3 层，15 秒）。每名圣骑士各叠各的，只能引爆自己的' }, { id: 'l34', n: '审判', max: 1, row: 2, learn: 'pl_judge', rep: 'pl_taunt', d: '学会「审判」：远远一击引爆自己的圣印，每层再加伤害，并让目标 8 秒内多挨 8%' }] },
@@ -58,11 +58,11 @@ const TREE = {
   ],
   priest: [
     { n: '祈愈', role: 'heal', d: '治疗 · 加得多，加得久', t: [
-      { id: 'p11', n: '妙手', max: 3, sk: 'p_mend', dmg: .08, d: '愈合治疗量 +8%' }, { id: 'p12', n: '绵长', max: 2, sk: 'p_hot', dur: 2, d: '抚慰多持续 2 秒' },
+      { id: 'p11', n: '妙手', max: 3, sk: 'p_mend', dmg: .08, d: '愈合治疗量 +8%', alt: ['t_a_give', '主修咒时，放灼魂，每点给血最少的队友回 1% 生命'] }, { id: 'p12', n: '绵长', max: 2, sk: 'p_hot', dur: 2, d: '抚慰多持续 2 秒', alt: ['t_a_flow', '主修咒时，放灼魂后 6 秒里，每点让自己每秒回 0.5% 生命'] },
       { id: 'p13', n: '齐心', max: 1, row: 1, sk: 'p_prayer', cd: -4, d: '群愈的冷却缩短 4 秒' }, { id: 'p14', n: '回春', max: 1, row: 2, learn: 'p_bloom', rep: 'p_purify', d: '学会「回春」：全队 10 秒内持续回血' }] },
     { n: '护佑', role: 'heal', d: '治疗 · 先套盾，少挨打', t: [
-      { id: 'p21', n: '厚盾', max: 3, sk: 'p_ward', dmg: .1, d: '庇护能挡的伤害 +10%' }, { id: 'p22', n: '勤护', max: 2, sk: 'p_ward', cd: -2, d: '庇护的冷却缩短 2 秒' },
-      { id: 'p23', n: '余荫', max: 1, row: 1, flag: 'wardmend', sk: 'p_ward', d: '套上庇护时立刻给目标回 8% 生命' }, { id: 'p24', n: '金钟', max: 1, row: 2, learn: 'p_bell', rep: 'p_purify', d: '学会「金钟」：给一个人罩上金钟，5 秒内只挨四成伤害' }] },
+      { id: 'p21', n: '厚盾', max: 3, sk: 'p_ward', dmg: .1, d: '庇护能挡的伤害 +10%', alt: ['t_a_shell', '主修咒时，放灼魂给自己套一层盾，每点能挡 100 伤害'] }, { id: 'p22', n: '勤护', max: 2, sk: 'p_ward', cd: -2, d: '庇护的冷却缩短 2 秒', alt: ['t_a_guard', '主修咒时，身上有盾，每点受到的伤害 −3%'] },
+      { id: 'p23', n: '余荫', max: 1, row: 1, flag: 'wardmend', sk: 'p_ward', d: '套上庇护时立刻给目标回 8% 生命', alt: ['t_a_ward', '主修咒时，生命掉到四成以下，自动给自己套一层庇护，冷却 45 秒'] }, { id: 'p24', n: '金钟', max: 1, row: 2, learn: 'p_bell', rep: 'p_purify', d: '学会「金钟」：给一个人罩上金钟，5 秒内只挨四成伤害' }] },
     { n: '咒', role: 'dps', d: '输出 · 圣击挂灼痕，灼魂吸血', t: [
       { id: 'p31', n: '厉击', max: 3, sk: 'p_smite', dmg: .1, d: '圣击伤害 +10%' }, { id: 'p32', n: '明心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
       { id: 'p33', n: '灼痕', max: 1, row: 1, flag: 'sear', sk: 'p_smite', d: '圣击命中后留下灼痕，持续 8 秒' }, { id: 'p34', n: '灼魂', max: 1, row: 2, learn: 'p_drain', rep: 'p_purify', d: '学会「灼魂」：目标 6 秒内持续掉血，掉的血一半回给你' }] },
@@ -85,6 +85,9 @@ const TREE = {
    on 是这个天赋改的是哪个技能（天赋学来的新技能顶技能栏时不顶它，见 talRepSlot）。
    id 接着原来的往下排（w15…w1b），原来的 id 一个没动，旧存档多出来的点数可以直接投到新层。
    内核效果都在 21_tal2.js（按 flag 名字找）；新学的主动技能在下面的 SK 里（t2: 1）。col 是天赋页上图标圈的颜色。 */
+/* 惩戒、咒的副系全是坦克、治疗的天赋，输出点了用不上。alt 是给这两系主修另加的一句：[flag, 说明]，只在主修是 TAL_ALT_TI 那一系时
+   生效（charStats 写进 flags，效果在 combat/talents.js，都以 t_a_ 开头），原来的效果照旧。坦克、治疗主修读不到。只管保命和资源，不加伤害。 */
+const TAL_ALT_TI = { paladin: 2, priest: 2 };
 const TAL_NEED = [0, 3, 5, 10, 15, 20];      // 第几层（row）要这一系先投几点
 const TREE_MORE = {
   warrior: [
@@ -123,7 +126,7 @@ const TREE_MORE = {
       { id: 'l1a', n: '圣甲', max: 3, row: 4, flag: 't_holyarmor', ic: 'st_arm', on: 'pl_strike', d: '裁决每打中一次攒一层「圣甲」（最多 5 层，10 秒），每层受到的伤害 −1%' },
       { id: 'l1b', n: '还光', max: 1, row: 5, flag: 't_returnlight', ic: 'aegis', col: '#fff0b0', on: 'pl_shield', d: '圣盾改成 5 秒：照样不掉血，但挨的伤害都记下来，结束时一半变成治疗分给身边的队友、一半变成圣火砸在身边的怪身上' }],
     [ // 圣疗：圣疗攒光蕴、普照一次放光，灼地变圣泉，招牌是一段圣疗不读条
-      { id: 'l25', n: '光蕴', max: 3, row: 1, flag: 't_glow', ic: 'dawn', col: '#f0e0a0', on: 'pl_dawn', d: '每读完一次圣疗攒一层「光蕴」（最多 5 层），普照把它花掉：每层多加 8%' },
+      { id: 'l25', n: '光蕴', max: 3, row: 1, flag: 't_glow', ic: 'dawn', col: '#f0e0a0', on: 'pl_dawn', d: '每读完一次圣疗攒一层「光蕴」（最多 5 层），普照把它花掉：每层多加 8%', alt: ['t_a_judge', '主修惩戒时，审判打中，每点给血最少的队友回 0.5% 生命'] },
       { id: 'l26', n: '普济', max: 3, row: 2, sk: 'pl_dawn', cd: -4, d: '普照的冷却缩短 4 秒' },
       { id: 'l27', n: '满溢', max: 1, row: 3, flag: 't_overflow', ic: 'mend', col: '#fff4c8', on: 'pl_light', d: '光蕴攒满 5 层时，下一次圣疗不用读条，还同时加给血最少的另一个人（用掉光蕴）' },
       { id: 'l28', n: '自省', max: 3, row: 3, flag: 't_selfheal', ic: 'mend', col: '#e0d0a0', d: '你给别人加血时，自己也回这口血的 10%' },
@@ -193,7 +196,7 @@ const TREE_MORE = {
   ],
   priest: [
     [ // 祈愈：抚慰攒春意、群愈一次大加，庇护改成春芽，招牌是回春种出灵木
-      { id: 'p15', n: '春意', max: 3, row: 1, flag: 't_spring', ic: 'hot', col: '#9fe08a', on: 'p_prayer', d: '抚慰、回春每跳一次给你攒一层「春意」（最多 10 层），群愈把它花掉：每层多加 4%' },
+      { id: 'p15', n: '春意', max: 3, row: 1, flag: 't_spring', ic: 'hot', col: '#9fe08a', on: 'p_prayer', d: '抚慰、回春每跳一次给你攒一层「春意」（最多 10 层），群愈把它花掉：每层多加 4%', alt: ['t_a_rain', '主修咒时，放焚魄，每点给身边的队友都回 1% 生命'] },
       { id: 'p16', n: '繁生', max: 3, row: 2, sk: 'p_bloom', cd: -2, d: '回春的冷却缩短 2 秒' },
       { id: 'p17', n: '生生', max: 1, row: 3, flag: 't_rebirth', ic: 'prayer', col: '#c0f0a0', on: 'p_prayer', d: '春意攒满 10 层时，群愈不用读条，还给每个人挂上一层抚慰' },
       { id: 'p18', n: '护身', max: 3, row: 3, flag: 't_selfhot', ic: 'hot', col: '#c0d0e0', d: '你自己身上挂着抚慰时，受到的伤害 −5%' },
@@ -201,7 +204,7 @@ const TREE_MORE = {
       { id: 'p1a', n: '滋养', max: 3, row: 4, flag: 't_nourish', ic: 'st_regen', d: '你的抚慰、回春给血量低于一半的人，加得多 15%' },
       { id: 'p1b', n: '灵木', max: 1, row: 5, flag: 't_grove', ic: 'bloom', col: '#7fe08a', on: 'p_bloom', d: '回春改成种下一棵灵木：12 秒，树下 200 码的队友每秒回血，每秒给你攒一层春意' }],
     [ // 护佑：庇护碎了回血、套五次全队一起套，群愈变成全队薄盾，招牌是金钟罩一片
-      { id: 'p25', n: '反哺', max: 3, row: 1, flag: 't_wardbreak', ic: 'ward', col: '#f0e0a0', on: 'p_ward', d: '你的庇护被打碎时，给被护的人回 3% 生命' },
+      { id: 'p25', n: '反哺', max: 3, row: 1, flag: 't_wardbreak', ic: 'ward', col: '#f0e0a0', on: 'p_ward', d: '你的庇护被打碎时，给被护的人回 3% 生命', alt: ['t_a_break', '主修咒时，身上的盾被打碎，每点回 1% 生命'] },
       { id: 'p26', n: '钟鸣', max: 3, row: 2, sk: 'p_bell', cd: -5, d: '金钟的冷却缩短 5 秒' },
       { id: 'p27', n: '普护', max: 1, row: 3, flag: 't_massward', ic: 'ward', col: '#ffe8a0', on: 'p_ward', d: '每套 4 次庇护，第 5 次变成全队一起套上（别人各六成）' },
       { id: 'p28', n: '守身', max: 3, row: 3, flag: 't_autobell', ic: 'bell', col: '#c0d0e0', d: '生命掉到四成以下时，自动给自己罩上金钟。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },

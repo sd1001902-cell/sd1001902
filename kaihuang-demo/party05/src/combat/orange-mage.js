@@ -5,8 +5,8 @@ const KH_MG={
   need:[8,7,7],keep:[16,24,24],read:2,times:4,splash:.2,bird:8,peck:.01,
   // 玄冥寒髓：玄霜存几层留几秒、连放每发多几成最多叠几次、几发冰刺亮一根（三阶凛冬期间几发）、读几秒、是普通冰刺的几倍、长、半宽、副目标几成
   cap:5,hold:15,chain:.1,links:4,lances:15,winter:9,spikeRead:1.6,spike:8,len:640,wide:34,side:.4,
-  // 刚亮起时基础自动先等几秒。冰面留几秒、最多几条、读条打几折。小鲲晚几秒、补几成
-  wait:2,field:6,fields:2,slick:.9,echo:.4,kun:.2,
+  // 刚亮起时基础自动先等几秒。冰面留几秒、最多几条、读条打几折、到时间炸开打巨型冰刺的几成。小鲲晚几秒、补几成
+  wait:2,field:6,fields:2,slick:.9,crack:.25,echo:.4,kun:.2,
   // 时空行者护腕：落地后几秒（按阶位）、刚推摇杆先让几秒、放出后回几点法力、三阶第二次留几秒
   land:[3,5,5],grace:.4,back:12,again:6
 };
@@ -107,6 +107,18 @@ function khMgFlyTick(g,s){
   });
 }
 /* ---------- 玄冥寒髓：连放冰刺越来越疼，攒满换一根巨型冰刺 ---------- */
+// 冰面到时间（或被第三条挤掉）就炸开，伤到还站在上面的敌人。没挨过那根冰刺的按副目标算
+function khMgCrack(g,u,s,f){
+  if(!f.q)return;
+  const hit=[],main=f.q.done[f.q.tid]||0;
+  for(const e of g.units){
+    if(!khOrFoe(e)||!e.combat)continue;
+    const x=e.x-f.x,y=e.y-f.y,al=x*f.dx+y*f.dy;
+    if(al>-e.r&&al<KH_MG.len+e.r&&Math.abs(x*f.dy-y*f.dx)<=45+e.r)hit.push([e,(f.q.done[e.id]||main*KH_MG.side)*KH_MG.crack])
+  }
+  khOrPulse(g,u,hit[0]?.[0]||null,'shatter',hit.length,{fx:f.x,fy:f.y,x:f.x+KH_MG.len*f.dx,y:f.y+KH_MG.len*f.dy});
+  for(const [e,v] of hit)khOrQueue(g,u,e,v,{s})
+}
 function khMgOnIce(g,u,s){
   if(s.tier<2)return false;
   for(const f of s.list){
@@ -132,8 +144,8 @@ function khMgOnIce(g,u,s){
     }});
     khOrPulse(g,u,t,'spike',0,{fx:q.x,fy:q.y});
     if(s.tier<2)return;
-    s.list.push({x:q.x,y:q.y,dx:q.dx,dy:q.dy,until:g.t+KH_MG.field});
-    if(s.list.length>KH_MG.fields)s.list.shift();
+    s.list.push({x:q.x,y:q.y,dx:q.dx,dy:q.dy,q,until:g.t+KH_MG.field});
+    if(s.list.length>KH_MG.fields)khMgCrack(g,u,s,s.list.shift());
     if(s.tier<3)return;
     khMgFly(g,u,s,t,{v:q.v,at:g.t+KH_MG.echo-1e-6,
       go:()=>khOrPulse(g,u,null,'echo',1,{fx:q.x,fy:q.y,x:q.x+KH_MG.len*q.dx,y:q.y+KH_MG.len*q.dy}),
@@ -144,7 +156,10 @@ function khMgOnIce(g,u,s){
       if(s.big&&u.cast!==s.big)s.big=null;
       s.litAt=lit(g,u,s)?s.litAt||g.t:0;
       khMgFlyTick(g,s);
-      if(s.list[0]?.until<=g.t)s.list=s.list.filter(f=>f.until>g.t);
+      if(s.list[0]?.until<=g.t){
+        const over=s.list.filter(f=>f.until<=g.t);s.list=s.list.filter(f=>f.until>g.t);
+        for(const f of over)khMgCrack(g,u,s,f)
+      }
     },
     // 刚亮起的两秒留给玩家自己按，等不到再由基础自动替他放
     basic(g,u,s,id){if(id==='m_bolt'&&lit(g,u,s)&&g.t-(s.litAt||g.t)<KH_MG.wait)return false},

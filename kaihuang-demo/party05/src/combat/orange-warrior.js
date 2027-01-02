@@ -4,11 +4,19 @@
    「直接命中」用 khWarDirectHit（warrior-rogue.js），流血、崩甲、反射、装备追击和橙装自己的伤害都不算。 */
 const KH_OR_WAR={
   bash:{cut:[3,3,4],wall:[0,0,1],stack:[0,3,3],dmg:.2,rage:4},      // 玄武背甲：盾击缩短铁壁几秒、铁壁多几秒、重斩叠几层、每层盾击增伤和回怒
-  axe:{need:[14,14,12],keep:8,cleave:[0,8,8],mate:.6},              // 刑天战纹：几下亮一次猝死、亮几秒、断岳回怒、旧循环使用的斩杀倍率
-  blood:{crit:6,mul:[2.4,2.4,2.8],side:.6,reach:190,half:1.05,rage:[0,40,40]},  // 蚩尤血环：血刃暴击回怒、强化血刃倍数、旁边的人受几成、扇形长和半角、开狂暴回怒
+  axe:{need:[14,14,12],keep:8,cleave:[0,8,8],mate:.6,shade:[0,.15,.15],late:.24},      // 刑天战纹：几下亮一次猝死、亮几秒、断岳回怒、旧循环使用的斩杀倍率、斧影打断岳的几成、晚几秒劈下
+  blood:{crit:6,mul:[2.4,2.4,2.8],side:.6,reach:190,half:1.05,rage:[0,40,40],spin:[0,.2,.2],late:.3},  // 蚩尤血环：血刃暴击回怒、强化血刃倍数、旁边的人受几成、扇形长和半角、开狂暴回怒、血环多转一圈打几成、晚几秒转
   heart:{rage:10,revenge:10,heal:.01,low:.35,more:[1,2,2],shield:[0,0,.08],keep:10}        // 战神之心：每几点怒气、复仇折算、回几成生命、低血线、低血倍数、护盾上限、护盾几秒
 };
 const khOrWarN=(s,v)=>v[s.tier-1];
+// 晚一点再打的那一下：斧影、多转一圈的血环。存在 s.late，到点由每一拍打出，不暴击也不再触发
+function khOrWarLate(g,u,s){
+  if(!s.late?.length)return;
+  const due=s.late.filter(q=>q.at<=g.t);
+  if(!due.length)return;
+  s.late=s.late.filter(q=>q.at>g.t);
+  for(const q of due)q.go()
+}
 function khOrWarMark(s,id,tg){s.now=id;s.aim=tg?.id||0;s.done=false}
 // 自动出招时能不能砍到当前目标
 const khOrWarNear=(u,tg)=>tg.id===u.target&&!u.kb&&khWarTarget(u,tg)&&dist(u,tg)-tg.r<=u.r+MELEE_R;
@@ -72,9 +80,22 @@ khOrDefine('warrior1',{
     if(!khWarDirectHit(o))return;
     const K=KH_OR_WAR.axe,back=khOrWarN(s,K.cleave);
     s.n=Math.min(khOrWarN(s,K.need),s.n+1);khOrWarLight(g,u,s);
-    if(back&&s.now==='w_cleave'&&!s.done){s.done=true;gainRes(u,back)}
+    if(!back||s.now!=='w_cleave')return;
+    if(!s.done){s.done=true;gainRes(u,back);s.shade=[]}
+    s.shade.push([t,v*khOrWarN(s,K.shade)])
   },
-  after(g,u,s){s.now=''},
+  after(g,u,s){
+    s.now='';
+    const hits=s.shade;if(!hits?.length)return;
+    s.shade=null;
+    // 斧影劈在断岳砍中的每个敌人身上，画面只落在主目标那一道
+    const main=(hits.find(h=>h[0].id===s.aim)||hits[0])[0];
+    (s.late||(s.late=[])).push({at:g.t+KH_OR_WAR.axe.late,go(){
+      khOrPulse(g,u,main,'axe',hits.length,{fx:u.x,fy:u.y});
+      for(const [e,v] of hits)khOrQueue(g,u,e,v,{s})
+    }})
+  },
+  tick(g,u,s){khOrWarLate(g,u,s)},
   want(g,u,s,tg){
     return khWarSudden(g,u)&&khOrWarNear(u,tg)&&castSk(g,u,'w_rend')==='ok'
   },
@@ -113,8 +134,16 @@ khOrDefine('warrior2',{
     let n=0;
     for(const e of t2cone(g,u,datan2(t.y-u.y,t.x-u.x),K.reach,K.half))
       if(e!==t&&khOrFoe(e)&&e.combat){khOrQueue(g,u,e,v*K.side,{s});n++}
-    khOrPulse(g,u,t,'wave',n,{fx:u.x,fy:u.y})
+    khOrPulse(g,u,t,'wave',n,{fx:u.x,fy:u.y});
+    const spin=khOrWarN(s,K.spin)*v;
+    if(spin)(s.late||(s.late=[])).push({at:g.t+K.late,go(){
+      const near=khOrFoes(g,u.x,u.y,K.reach);
+      if(khOrFoe(t)&&!near.includes(t))near.push(t);
+      khOrPulse(g,u,u,'whirl',near.length);
+      for(const e of near)khOrQueue(g,u,e,spin,{s})
+    }})
   },
+  tick(g,u,s){khOrWarLate(g,u,s)},
   after(g,u,s,id){
     s.now='';s.wave=false;
     const back=khOrWarN(s,KH_OR_WAR.blood.rage);

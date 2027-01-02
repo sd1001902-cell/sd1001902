@@ -14,6 +14,12 @@ function talText(t) {
   if (t.flag !== 't_sealward') return t.d;
   const st = charStats(CH); return t.d.replace('200', Math.round(200 * st.pow));
 }
+// 惩戒、咒主修点副系天赋另得的那一句。正在主修那一系是绿字，别的主修看着是灰字
+function talAlt(t, main) {
+  if (!t.alt) return '';
+  const on = main?.ti === TAL_ALT_TI[t.cls];
+  return '<br><span class="' + (on ? 'ok' : 'dim') + '">' + (t.alt[0] === 't_a_shell' ? t.alt[1].replace('100', Math.round(100 * charStats(CH).pow)) : t.alt[1]) + '</span>'
+}
 // 这一系的招牌：第六层里不是强化的那一个
 const talTop = tr => tr.t.find(t => t.row === 5 && !t.enh) || tr.t[tr.t.length - 1];
 // 第六层的强化共用一份点数。用满以后没点满的几项都灰掉，说明里写清楚原因
@@ -39,7 +45,7 @@ function talPageHtml() {
     return (r ? '<div class="tlk' + (open ? ' on' : '') + '"></div>' : '') + '<div class="tly' + (open ? '' : ' lock') + (r === 5 ? ' top' : '') + (r === 5 && enhAll ? ' four' : '') + '"><h5>第' + TAL_LAYER_N[r] + '层' + (g ? '<i>' + g + '</i>' : '') + '</h5><div class="tns">' + ts.map(node).join('') + '</div>' + (r === 5 && enhAll && open ? '<div class="enhN' + (enhFull ? ' full' : '') + '">强化共用 ' + KH_ENH_MAX + ' 点，已用 ' + enhN + '</div>' : '') + (open ? '' : locked ? '<div class="lk">只有主修能点</div>' : '<div class="lk">这一系<br>投满 ' + g + ' 点开</div>') + '</div>' }).join('');
   const per = t => t.max > 1 && t.d.indexOf('每点') < 0 && t.d.indexOf(' / ') < 0 ? '（每点）' : '';
   return head + '<div class="tlayers"><div class="tlh"><b>' + tr.n + '</b><small>' + tr.d + '</small>' + khPathPeek(cur, main) + '</div><div class="tlr">' + layers + '</div></div></div>' +
-    '<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + '　<span class="dim">' + '第' + TAL_LAYER_N[T.row || 0] + '层' + (talRuleLock(CH,T) ? '，只有主修能点' : talNeed(T) ? '，这一系先投 ' + talNeed(T) + ' 点' : '') + '</span><br>' + talText(T) + per(T) + khEnhNote(T) + khPathTalentNote(T, main) : khPathHint(cur, main)) + '</div>' + (T && KH_TAL_BACK?.ch === CH && CH.tal[T.id] ? '<button class="btn" id="tcut"' + (editable && talDrop({ ...CH, ...khTalCopy(CH) }, T.id) ? '' : ' disabled') + '>减一点</button>' : '') + (T ? '<button class="big" id="tadd"' + (editable && talCan(CH, T.id) && khPathRoleOK('add', T.id) ? '' : ' disabled') + '>' + (talRuleLock(CH,T) ? '仅限主修' : !editable ? '脱战后加点' : talCan(CH,T.id) && !khPathRoleOK('add', T.id) ? '回城后加点' : khEnhShut(T) ? '强化已用满' : '加一点') + '</button>' : '') + '</div>';
+    '<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + '　<span class="dim">' + '第' + TAL_LAYER_N[T.row || 0] + '层' + (talRuleLock(CH,T) ? '，只有主修能点' : talNeed(T) ? '，这一系先投 ' + talNeed(T) + ' 点' : '') + '</span><br>' + talText(T) + per(T) + talAlt(T, main) + khEnhNote(T) + khPathTalentNote(T, main) : khPathHint(cur, main)) + '</div>' + (T && KH_TAL_BACK?.ch === CH && CH.tal[T.id] ? '<button class="btn" id="tcut"' + (editable && talDrop({ ...CH, ...khTalCopy(CH) }, T.id) ? '' : ' disabled') + '>减一点</button>' : '') + (T ? '<button class="big" id="tadd"' + (editable && talCan(CH, T.id) && khPathRoleOK('add', T.id) ? '' : ' disabled') + '>' + (talRuleLock(CH,T) ? '仅限主修' : !editable ? '脱战后加点' : talCan(CH,T.id) && !khPathRoleOK('add', T.id) ? '回城后加点' : khEnhShut(T) ? '强化已用满' : '加一点') + '</button>' : '') + '</div>';
 }
 function talPageBind(B) { for (const b of B.querySelectorAll('.tcard')) b.onclick = () => { sfx('click'); TAL_TREE = +b.dataset.tree; TAL_SEL = ''; buildMenu() } }
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style id="tal2css">' +
