@@ -153,7 +153,7 @@ function exercise(){
     const g=enter('xiong');g.ks.sup=4299;ok(!khLeadAhead(g));g.ks.sup=4300;ok(khLeadAhead(g));
     const b=Object.values(g.tw.bossGroups);g.tw.beaten[b[0]]=true;ok(!khLeadAhead(g));g.ks.sup=7700;ok(khLeadAhead(g));g.tw.beaten[b[1]]=true;ok(!khLeadAhead(g));g.ks.sup=1e4;ok(khLeadAhead(g))
   }
-  /* 玩家当坦克：按钮变样，按下去就聚；团本和野外没有 */
+  /* 玩家当坦克：按钮变样，按下去就聚；野外没有 */
   for(const [cls,sk,name] of [['warrior','w_taunt','疏属锁'],['paladin','pl_taunt','羲和引']]){
     hero(cls,0);const g=enter('xiong',19,false),p=g.player;eq(g.tank,p,cls+' 当坦克');ok(!khLeadOn(g),'玩家是坦克时不抢着带头');
     ok(khBindArmed(g));eq(khBarName(sk,SK[sk],p.flags),name);eq(khBarArt(sk,SK[sk],p.flags).ic,cls==='warrior'?'w_bind':'pl_bind');
@@ -162,7 +162,25 @@ function exercise(){
     eq(castSk(g,p,sk,true),'ok');ok(a.every(e=>!e.combat||e.target===p.id));ok(!khBindArmed(g));ok(khBarName(sk,SK[sk],p.flags)!==name,'冷却中变回原名');
     ok(skpSkillText(sk,charStats(CH)).includes(name))
   }
-  console.log('坦克聚怪通过：五图选组、三组聚拢、两组接走、转走读条、轮流念咒、灭后减一组、脱战跟队伍走、指挥盘、绕行、领先直奔首领、玩家坦克按钮')
+  /* 团本清小怪一样能聚，电脑坦克自己用；首领开打后不聚（用户 2027-01-02：团本里技能又没了） */
+  for(const id of ['youdu','tianqing','night'])for(const heroic of [false,true]){
+    const c=hero('warrior',0),start=(own,seed)=>G=newDungeon(charStats(own),id,seed,{heroic,courtOwner:id==='night'?own:undefined});
+    const packs=g=>id==='night'?g.courtMarch.post.map(k=>g.ntLife.groups[k.life]).filter(t=>t?.length):g.landForces.post.map(k=>k.team);
+    const spread=(g,u,team)=>team.forEach((e,i)=>{e.x=e.px=u.x+(i%2?-1:1)*(150+i*24);e.y=e.py=u.y-40+i*16;e.combat=true;e.combatT=g.t-1;e.stun=0;e.bc=null;e.target=g.party.find(v=>v!==u&&roleOf(v)==='dps').id});
+    let g=start(c,517),p=g.player,team=packs(g)[0].filter(e=>!e.courtReserve);const tag=id+(heroic?' 英雄':' 普通');
+    eq(g.tank,p,tag);ok(khBindArmed(g),tag+' 玩家坦克按钮没变');
+    spread(g,p,team);p.target=team[0].id;p.cds={};eq(castSk(g,p,'w_taunt',true),'ok',tag);
+    ok(team.every(e=>e.target===p.id),tag+' 没全部转过来');ok(p.cds.w_bind>0);
+    for(let k=0;k<14;k++)for(const e of team)khBindSlide(g,e,TICK);
+    ok(team.every(e=>dist(e,p)<130),tag+' 没拽到身前');
+    p.cds={};g.boss=g.bossU[0];g.boss.combat=true;ok(!khBindArmed(g),tag+' 首领开打还能聚');g.boss.combat=false;ok(khBindArmed(g));
+    g=start(hero('mage',0),518);const t=g.tank;ok(t.kind==='bot');team=packs(g)[0].filter(e=>!e.courtReserve);
+    for(const u of g.party){u.x=u.px=team[0].x+(u.id%5-2)*20;u.y=u.py=team[0].y+70}
+    spread(g,t,team);g.pull=true;t.cds={};let used=0;
+    for(let k=0;k<150&&!used;k++){for(const u of g.party)u.hp=u.hpMax;tickG(g);used=t.cds.w_bind>0||t.cds.pl_bind>0;g.ev.length=0}
+    ok(used,tag+' 电脑坦克五秒内没聚')
+  }
+  console.log('坦克聚怪通过：五图选组、三组聚拢、两组接走、转走读条、轮流念咒、灭后减一组、脱战跟队伍走、指挥盘、绕行、领先直奔首领、玩家坦克按钮、三座团本清小怪')
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
