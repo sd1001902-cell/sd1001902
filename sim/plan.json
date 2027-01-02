@@ -1,20 +1,374 @@
 {
-"title": "全面测试 siren-s4",
-"shards": 3,
+"title": "全面测试 f3-orange-c0",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"siren-s4_new": {
-"ref": "3d7df1da4290bdfcdf5f66119863b5d64b715e7f"
+"f3-orange-c0_me": {
+"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
 }
 },
 "tasks": [
 {
-"name": "siren-s4__all",
-"kind": "test",
-"ver": "siren-s4_new",
-"sec": 11000
+"name": "f3-orange-c0__c_warrior1",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 101,
+"cls": "warrior",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_mage1",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 102,
+"cls": "mage",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_rogue2",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 103,
+"cls": "rogue",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_warlock0",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 104,
+"cls": "warlock",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_hunter2",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 105,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_mage0",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 106,
+"cls": "mage",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_paladin2",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 107,
+"cls": "paladin",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_priest2",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 108,
+"cls": "priest",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_warrior0",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 109,
+"cls": "warrior",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_paladin0",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 110,
+"cls": "paladin",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_priest0",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 111,
+"cls": "priest",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
+},
+{
+"name": "f3-orange-c0__c_paladin1",
+"kind": "raw",
+"ver": "f3-orange-c0_me",
+"js": [
+"h.js",
+"q_f3-orange-c0_plg_common.js",
+"raid.js",
+"q_f3-orange-c0_plg_smart.js",
+"q_f3-orange-c0_plg_crew.js",
+"q_f3-orange-c0_po_camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 112,
+"cls": "paladin",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 8,
+"tries": 4,
+"style": "near",
+"repick": 1,
+"smart": 2,
+"snap": 1
+},
+"sec": 900
 }
 ]
 }
