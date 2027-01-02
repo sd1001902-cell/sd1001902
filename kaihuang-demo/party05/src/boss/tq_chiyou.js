@@ -87,7 +87,7 @@
    q.left=q.left===undefined?hard(g,'limit'):Math.min(hard(g,'limit'),q.left+4);
    q.guards=guards(g,q);
    b.swing=null;b.face=angle(b,u);b.act='raise';b.actT=0;
-   b.bc={id:'chiRage',n:'夺我兵器',t:0,dur:.8,hard:1};
+   b.bc={id:'chiRage',n:'夺我兵器',t:0,dur:.8,hard:1};q.still=.8;
    rmBuff(b,'taunt');
    for(const v of tanks(g))refund(v);
    const p=g.player;
@@ -129,7 +129,7 @@
  }
  // 喝断：他一转身，捅刺区就露在背后。
  function turn(g,b,s,q,t){
-   q.wins++;q.call=t.id;q.shout=q.chop=q.leap=null;q.ready=0;
+   q.wins++;q.call=t.id;q.shout=q.chop=q.leap=null;q.ready=0;q.cue=false;
    q.turn={t:0,dur:K.turn+hard(g,'open'),from:b.face,to:angle(b,t),by:t.id};
    b.swing=null;b.act='stag';b.actT=0;
    b.bc={id:'chiTurn',n:'被喝住',t:0,dur:q.turn.dur,hard:1};
@@ -167,7 +167,7 @@
    const tb=hasBuff(b,'taunt'),who=!T&&tb&&tb.by!==u.id&&g.byId[tb.by],gap=dist(b,u),back=angle(u,b),by=caller(g,b,q);
    const pressed=who&&isTank(g,who)&&alive(who)&&who,posed=v=>off(angle(b,v),back)<.85&&dist(v,b)<250,close=gap<285;
    // 什么时候喝得住：刚红眼的几秒谁喊都没用，之后拿兵器的人在近处就行。快到点了不管远近都让喊。
-   const open=q.cd<=0&&(close&&q.ran>=q.calm||q.left<K.last),ready=by&&posed(by)&&open;
+   const open=q.cd<=0&&(close&&q.ran>=q.calm||q.left<K.last),ready=by&&posed(by)&&open;q.cue=ready&&!T;
    if(T){
      // 倒数照走，头顶写几秒就是几秒。英雄够喊两回，普通够三回。
      T.t+=dt;q.left-=dt;b.face=T.from+angDiff(T.from,T.to)*Math.min(1,T.t/K.turn);
@@ -183,7 +183,7 @@
    }
    addBuff(b,'taunt',.5,{by:u.id});b.target=u.id;b.autoT=Math.max(b.autoT,.6);b.swing=null;
    q.left-=dt;q.cd-=dt;q.chopCd-=dt;q.leapCd-=dt;q.blockCd-=dt;
-   s.tauntCue=by===p?(ready?1:0):undefined;
+   s.tauntCue=by===p?(ready?1:0):undefined;   // 玩家当坦克时，嘲讽键跟着亮
    if(pressed){
      if(posed(pressed)&&open)return turn(g,b,s,q,pressed);
      // 喊早了不算数，嘲讽半秒后还给他。
@@ -211,12 +211,14 @@
      }
      return
    }
-   if(b.bc)return;
+   // 站住喘气的时间自己数，不靠他的读条，读条被别的东西打断也不会卡住。
+   if(q.still>0){if((q.still-=dt)>0)return;if(b.bc?.id?.startsWith('chi'))b.bc=null}
+   if(b.bc&&q.left>0)return;
    // 有人站到他前面：停下来先砍挡路的。挡满三次，他踉跄转身，没有坦克也能捅。
    if(q.blockCd<=0)for(const v of g.party){
      if(v===u||!alive(v)||v!==p&&!q.guards.includes(v.id)||dist(v,b)>b.r+v.r+34||off(angle(b,v),angle(b,u))>.75||dist(v,b)>gap+8)continue;
      q.blocks++;q.blockCd=tanks(g).length?3.2:1.7;q.chopCd=Math.max(q.chopCd,1.5);
-     b.act='cleave';b.actT=0;b.bc={id:'chiBlock',n:'被挡住',t:0,dur:1.3,hard:1};
+     b.act='cleave';b.actT=0;b.bc={id:'chiBlock',n:'被挡住',t:0,dur:1.3,hard:1};q.still=1.3;
      hurt(g,b,v,isTank(g,v)?.2:.36,'挡刀');
      if(q.blocks>=3){q.blocks=0;turn(g,b,s,q,{id:v.id,x:2*b.x-u.x,y:2*b.y-u.y});return}
      if(v===p)khCall(g,'chiyou','挡住了，再挡 '+(3-q.blocks)+' 次他就踉跄',1);
@@ -230,22 +232,7 @@
      q.leapCd=4.6;q.leap={x:u.x,y:u.y,t:.8,dur:.8};b.face=angle(b,u);b.act='charge';b.actT=0;
      b.bc={id:'chiLeap',n:'跃斩',t:0,dur:.9,hard:1};sound(g,'rush');return
    }
-   // 队友坦克站稳了先喊一秒，给拿兵器的人掉头的时间，再按下自己的嘲讽。和玩家按的是同一个键，走上面同一段判定。
-   if(by&&by!==p){
-     if(q.shout){
-       const v=g.byId[q.shout.by];
-       if(!alive(v)||(q.shout.t-=dt)<-.9){q.shout=null;q.ready=0}
-       else if(q.shout.t<=0&&posed(v)&&open){
-         const old=v.target;v.target=b.id;
-         const ok=castSk(g,v,TANK_TAUNT[v.cls])==='ok';v.target=old;
-         if(ok)q.shout=null;
-         return
-       }
-     }else{
-       q.ready=ready?q.ready+dt:0;
-       if(q.ready>=.12+.5*(1-khCrewMastery(g,by)/KH_MASTERY_CAP))q.shout={by:by.id,t:1,dur:1}
-     }
-   }
+   if(q.shout&&g.t-q.shout.at>2.2)q.shout=null;
    if(q.left<=0&&!q.shout)fail(g,b,s,q)
  }
  // 雾里每秒掉血。拿兵器的人本来就要冲出去，掉得轻一点。
@@ -279,9 +266,23 @@
    if(best===null)return walk(g,u,s.car,10);
    q.h=best;u.mx=dcos(best);u.my=dsin(best);return 1
  }
+ // 喝断：站稳了先喊一秒，给拿兵器的人掉头的时间，再按下自己的嘲讽。谁按都走 chase 里同一段判定。
+ function shout(g,b,q,u){
+   const v=q.shout;
+   if(!v||v.by!==u.id){
+     q.ready=q.cue?q.ready+TICK:0;
+     if(q.ready>=.12+.5*(1-khPartyFamiliarity(g,u)/KH_MASTERY_CAP))q.shout={by:u.id,t:1,dur:1,at:g.t};
+     return
+   }
+   if((v.t-=TICK)>0||!q.cue)return;
+   const old=u.target;u.target=b.id;
+   if(castSk(g,u,TANK_TAUNT[u.cls])==='ok')q.shout=null;
+   u.target=old
+ }
  // 坦克绕到他背后。身子挡在中间时沿着他转过去。
  function flank(g,b,q,u){
    if(q.turn)return q.turn.by===u.id?2:0;
+   if(caller(g,b,q)===u)shout(g,b,q,u);
    const list=tanks(g).filter(v=>v!==g.player),want=angle(q.by,b)+(list.length>1&&list[1]===u?.45:0),now=angle(b,u),d=angDiff(now,want),r=b.r+u.r+26;
    if(Math.abs(d)>.7&&dist(u,b)<r+70)return walk(g,u,pt(b,now+Math.sign(d)*.7,r+14),6);
    return walk(g,u,pt(b,want,r),9)
