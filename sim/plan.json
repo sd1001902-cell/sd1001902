@@ -1,81 +1,55 @@
 {
-"title": "全面测试 pl-level-f2",
-"shards": 2,
+"title": "全面测试 pl-soc-8,pl-gear-u2",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-level-f2_me": {
+"pl-soc-8_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+},
+"pl-gear-u2_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-level-f2__x_warrior",
+"name": "pl-soc-8__ui",
 "kind": "py",
-"ver": "pl-level-f2_me",
-"file": "pl-level-f2/lvx2.py",
-"args": [
-"warrior",
-"seal",
-"7001",
-"N",
-"XZ"
-],
-"sec": 150,
+"file": "pl-soc-8/ui3.py",
+"args": [],
+"sec": 120,
+"ver": "pl-soc-8_me",
 "env": {
-"KH_JOB": "pl-level-f2"
+"KH_JOB": "pl-soc-8"
 }
 },
 {
-"name": "pl-level-f2__x_mage",
+"name": "pl-gear-u2__u2_rogue2",
 "kind": "py",
-"ver": "pl-level-f2_me",
-"file": "pl-level-f2/lvx2.py",
+"ver": "pl-gear-u2_me",
+"file": "pl-gear-u2/plg_ui2.py",
+"args": [
+"rogue",
+"2"
+],
+"sec": 70,
+"env": {
+"KH_JOB": "pl-gear-u2"
+}
+},
+{
+"name": "pl-gear-u2__u2_mage2",
+"kind": "py",
+"ver": "pl-gear-u2_me",
+"file": "pl-gear-u2/plg_ui2.py",
 "args": [
 "mage",
-"star",
-"7002",
-"N",
-"XZ"
+"2"
 ],
-"sec": 150,
+"sec": 70,
 "env": {
-"KH_JOB": "pl-level-f2"
-}
-},
-{
-"name": "pl-level-f2__z_old",
-"kind": "py",
-"ver": "pl-level-f2_me",
-"file": "pl-level-f2/lvx2.py",
-"args": [
-"paladin",
-"seal",
-"7001",
-"N",
-"-"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "pl-level-f2"
-}
-},
-{
-"name": "pl-level-f2__z_new",
-"kind": "py",
-"ver": "pl-level-f2_me",
-"file": "pl-level-f2/lvx2.py",
-"args": [
-"paladin",
-"seal",
-"7001",
-"N",
-"Z"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "pl-level-f2"
+"KH_JOB": "pl-gear-u2"
 }
 }
 ]
