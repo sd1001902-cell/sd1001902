@@ -1,45 +1,441 @@
 {
-"title": "全面测试 pl-gear-h1",
-"shards": 1,
+"title": "全面测试 chiyou-a2,pl-eco-3",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-gear-h1_me": {
+"chiyou-a2_new": {
+"ref": "d5354ffc474e36ae19624d3defd93a848270b35a"
+},
+"pl-eco-3_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-gear-h1__h_warlock0",
-"kind": "py",
-"ver": "pl-gear-h1_me",
-"file": "pl-gear-h1/plg_hud.py",
-"args": [
-"warlock",
-"0",
-"H3",
-"3"
+"name": "chiyou-a2__r_new",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
 ],
-"sec": 70,
-"env": {
-"KH_JOB": "pl-gear-h1"
+"ver": "chiyou-a2_new",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT1"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T1",
+"cls": "warrior",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT1"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT1"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT1"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT1"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "normalT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT3"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT3"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT3"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT3"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "heroT3"
+}
+]
 }
 },
 {
-"name": "pl-gear-h1__h_mage1",
+"name": "pl-eco-3__ui1",
 "kind": "py",
-"ver": "pl-gear-h1_me",
-"file": "pl-gear-h1/plg_hud.py",
-"args": [
-"mage",
-"1",
-"H3",
-"3"
-],
-"sec": 70,
+"file": "pl-eco-3/ui1.py",
+"args": [],
+"ver": "pl-eco-3_me",
+"sec": 120,
 "env": {
-"KH_JOB": "pl-gear-h1"
+"KH_JOB": "pl-eco-3"
+}
+},
+{
+"name": "pl-eco-3__rate_waste_mineherb",
+"kind": "py",
+"file": "pl-eco-3/rate.py",
+"args": [
+"waste",
+"8",
+"mine,herb",
+"8"
+],
+"ver": "pl-eco-3_me",
+"sec": 300,
+"env": {
+"KH_JOB": "pl-eco-3"
+}
+},
+{
+"name": "pl-eco-3__rate_marsh_herbfish",
+"kind": "py",
+"file": "pl-eco-3/rate.py",
+"args": [
+"marsh",
+"20",
+"herb,fish",
+"8"
+],
+"ver": "pl-eco-3_me",
+"sec": 300,
+"env": {
+"KH_JOB": "pl-eco-3"
+}
+},
+{
+"name": "pl-eco-3__rate_marsh_minewood",
+"kind": "py",
+"file": "pl-eco-3/rate.py",
+"args": [
+"marsh",
+"20",
+"mine,wood",
+"8"
+],
+"ver": "pl-eco-3_me",
+"sec": 300,
+"env": {
+"KH_JOB": "pl-eco-3"
+}
+},
+{
+"name": "pl-eco-3__rate_youshan_mineherb",
+"kind": "py",
+"file": "pl-eco-3/rate.py",
+"args": [
+"youshan",
+"30",
+"mine,herb",
+"8"
+],
+"ver": "pl-eco-3_me",
+"sec": 300,
+"env": {
+"KH_JOB": "pl-eco-3"
+}
+},
+{
+"name": "pl-eco-3__rate_zhuolu_minewood",
+"kind": "py",
+"file": "pl-eco-3/rate.py",
+"args": [
+"zhuolu",
+"40",
+"mine,wood",
+"8"
+],
+"ver": "pl-eco-3_me",
+"sec": 300,
+"env": {
+"KH_JOB": "pl-eco-3"
+}
+},
+{
+"name": "pl-eco-3__rate_zhuolu_herbfish",
+"kind": "py",
+"file": "pl-eco-3/rate.py",
+"args": [
+"zhuolu",
+"40",
+"herb,fish",
+"8"
+],
+"ver": "pl-eco-3_me",
+"sec": 300,
+"env": {
+"KH_JOB": "pl-eco-3"
 }
 }
 ]
