@@ -29,11 +29,13 @@ async function run(){
   // ---- 红药：血低才喝，45 秒一瓶，钱从自己兜里出
   const care=(n=1)=>{for(let i=0;i<n;i++)c.crewTick(g,.4)};
   care();for(const u of mates)assert.equal(u.pot,20);
+  // 谁在打架看怪，不看队友身上的标记：真打起来队友的 combat 一直是空的
+  const grunt=g.units.find(e=>e.team===1&&e.kind!=='boss'&&e.alive);
   const hurt=mates[2],purse=pack(hurt).gold;
-  hurt.combat=true;hurt.hp=Math.round(hurt.hpMax*.4);care(3);assert.equal(hurt.pot,20,'四成血不喝');
+  hurt.hp=Math.round(hurt.hpMax*.3);care(3);assert.equal(hurt.pot,20,'没打起来不喝');grunt.combat=true;hurt.hp=Math.round(hurt.hpMax*.4);care(3);assert.equal(hurt.pot,20,'四成血不喝');
   hurt.hp=Math.round(hurt.hpMax*.3);care();assert.equal(hurt.pot,19);assert(hurt.hp>=hurt.hpMax*.6);assert.equal(hurt.potCd,45);
   hurt.hp=Math.round(hurt.hpMax*.3);care(3);assert.equal(hurt.pot,19,'冷却里不喝');
-  hurt.combat=false;hurt.hp=hurt.hpMax;
+  grunt.combat=false;hurt.hp=hurt.hpMax;
   // ---- 开打前：附近有首领、没人在打，才吃。各吃各的，一格一样，从库存里扣
   const role=r=>mates.find(u=>roleOf(u)===r),tank=role('tank'),heal=role('heal'),near=mates.find(u=>roleOf(u)==='dps'&&CLS[u.cls].auto?.melee),far=mates.find(u=>roleOf(u)==='dps'&&!CLS[u.cls].auto?.melee);
   assert(tank&&heal&&far);
@@ -41,7 +43,7 @@ async function run(){
   for(const u of [tank,heal,near,far])if(u)give(u,all);
   const b=g.bossU.find(u=>u.alive);
   for(const e of g.units)if(e.team===1&&e.kind!=='boss')e.alive=false;
-  const put=d=>{for(const [i,u] of g.party.entries()){u.x=u.px=b.x-d+(i%3)*30;u.y=u.py=b.y+(i%4)*20;u.combat=false}};
+  const put=d=>{for(const [i,u] of g.party.entries()){u.x=u.px=b.x-d+(i%3)*30;u.y=u.py=b.y+(i%4)*20}};
   put(3000);g.ev.length=0;care(10);assert(!far.khMeal,'离首领还远不吃');
   put(600);care(10);
   const ids=u=>Object.values(u.khMeal||{}).map(f=>f.id).sort().join();
@@ -67,7 +69,7 @@ async function run(){
   for(const u of g.party)assert(khCraftBonus(g,u,'power')>=.03-1e-9,'全队都吃到');
   assert.deepEqual(c.camped(g).map(o=>o.id).sort(),['banquet4','pot4']);
   // 药鼎全队十人每人一次
-  let saved=0;for(const u of g.party){u.hp=u.hpMax*.1;u.combat=false}
+  let saved=0;for(const u of g.party)u.hp=u.hpMax*.1;
   for(let i=0;i<12;i++)c.tick(g,P,.6);
   for(const u of g.party)if(u.hp>u.hpMax*.2)saved++;
   assert.equal(saved,10,'十个人都有一次');for(const u of g.party)u.hp=u.hpMax;
@@ -80,7 +82,7 @@ async function run(){
   // 旧档里大宴占着「餐食」那格，照样读得进来、算得上
   const old=JSON.parse(khReadDisk());old.chars[old.cur].khEco.gather.work.buffs={餐食:{id:'banquet4',start:now-60000}};khCheckImport(old);
   // ---- 战鼓：首领打着也能敲，全队读条、公共冷却、平砍都快两成半，十分钟一次
-  use('drum4');b.combat=true;P.combat=true;
+  use('drum4');b.combat=true;
   const pace=new Map(g.party.map(u=>[u,khPace(g,u)])),faces=w().kit.faces;
   assert.equal(c.drumWhy(ch),'');assert(c.beat(ch));assert.equal(w().kit.faces,faces-1);
   for(const u of g.party)assert(Math.abs(pace.get(u)/khPace(g,u)-1-KH_DRUM.haste)<1e-9,u.name);
@@ -96,7 +98,6 @@ async function run(){
   const owner=far,row=SAVE.khMarket.people[owner.soc];row.kits=[...new Set([...row.kits,'drum4'])];give(owner,{membrane4:1});
   assert(khEco.tx(ch,d=>{const k=d.gather.work.kit;delete k.drum4;delete k.faces;delete k.beat;d.gather.work.seq++;return true}));
   const beaten=()=>!!hasBuff(P,'khDrum');
-  for(const u of g.party)u.combat=true;
   b.hp=b.hpMax*.2;care(4);assert(!beaten(),'还在歇');now+=600000;
   b.hp=b.hpMax*.5;care(4);assert(!beaten(),'半血不敲');
   g.khOrder={offense:{key:'hold',end:g.t+30}};b.hp=b.hpMax*.2;care(4);assert(!beaten(),'留爆发不敲');

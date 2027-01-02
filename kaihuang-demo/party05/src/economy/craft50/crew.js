@@ -97,6 +97,8 @@
   }
   // 附近还有没打的首领，又没人在打架，才算开打前。
   const ahead=g=>!!g.ks&&g.t<25||g.units.some(e=>e.team===1&&e.alive&&e.kind==='boss'&&!e.combat&&dist(e,g.player)<1300);
+  // 队伍这边没有「在战斗」的标记，看有没有怪正打着。
+  const brawl=g=>g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
   const care=new WeakMap();
   function crewTick(g,dt){
     if(g.kind!=='dungeon'||g.state!=='play'||!g.party||g.opts?.pvp)return;
@@ -113,13 +115,14 @@
     }
     if((s.t-=dt)>0)return;
     s.t=.4;
-    for(const u of g.party){
-      if(u.kind!=='bot'||!u.alive||!u.combat)continue;
+    const hot=brawl(g);
+    if(hot)for(const u of g.party){
+      if(u.kind!=='bot'||!u.alive)continue;
       if(own&&u.khMeal&&u.hp<u.hpMax*.25&&left(u.khMeal['急救包'],khEco.now())){delete u.khMeal['急救包'];restore(u,true)}
       if(u.hp<u.hpMax*.35&&usePotion(g,u)&&own&&u.khMate)s.bill.set(u.khMate,(s.bill.get(u.khMate)||0)+1)
     }
     if(!own)return;
-    if(g.party.some(u=>u.alive&&u.combat)){s.calm=0;crewDrum(g);return}
+    if(hot){s.calm=0;crewDrum(g);return}
     if((s.calm+=.4)<1.6)return;
     for(const [p,n] of s.bill)pay(p,{gold:-Math.min(n*POT_PRICE,packOf(p)?.gold||0)});
     s.bill.clear();

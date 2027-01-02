@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3e97cb91a037">
+<meta name="kh-ver" content="45b82508239c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -125752,6 +125752,7 @@ ev(g,{k:'khLaid',u:u.id,id})
 }
 }
 const ahead=g=>!!g.ks&&g.t<25||g.units.some(e=>e.team===1&&e.alive&&e.kind==='boss'&&!e.combat&&dist(e,g.player)<1300);
+const brawl=g=>g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
 const care=new WeakMap();
 function crewTick(g,dt){
 if(g.kind!=='dungeon'||g.state!=='play'||!g.party||g.opts?.pvp)return;
@@ -125767,13 +125768,14 @@ if(book)u.khCraftStill=u.moving?0:Math.min(3,(u.khCraftStill||0)+dt)
 }
 if((s.t-=dt)>0)return;
 s.t=.4;
-for(const u of g.party){
-if(u.kind!=='bot'||!u.alive||!u.combat)continue;
+const hot=brawl(g);
+if(hot)for(const u of g.party){
+if(u.kind!=='bot'||!u.alive)continue;
 if(own&&u.khMeal&&u.hp<u.hpMax*.25&&left(u.khMeal['急救包'],khEco.now())){delete u.khMeal['急救包'];restore(u,true)}
 if(u.hp<u.hpMax*.35&&usePotion(g,u)&&own&&u.khMate)s.bill.set(u.khMate,(s.bill.get(u.khMate)||0)+1)
 }
 if(!own)return;
-if(g.party.some(u=>u.alive&&u.combat)){s.calm=0;crewDrum(g);return}
+if(hot){s.calm=0;crewDrum(g);return}
 if((s.calm+=.4)<1.6)return;
 for(const [p,n] of s.bill)pay(p,{gold:-Math.min(n*POT_PRICE,packOf(p)?.gold||0)});
 s.bill.clear();
