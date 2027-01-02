@@ -1,31 +1,31 @@
 {
-"title": "全面测试 f3-talent-p1",
+"title": "全面测试 f3-talent-p2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-talent-p1_me": {
-"ref": "8a9ec6a8065499b9e37e28a9e8e315669051e404"
+"f3-talent-p2_me": {
+"ref": "00535b21639f0e226035d79e318bdf42f77a7271"
 }
 },
 "tasks": [
 {
-"name": "f3-talent-p1__heal_paladin1_06_0",
+"name": "f3-talent-p2__heal_paladin1_3_0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "paladin1"
 ],
 "ks": [
-0.6
+3
 ],
 "raw": 0,
 "seeds": 12,
@@ -40,21 +40,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_paladin1_06_1",
+"name": "f3-talent-p2__heal_paladin1_3_1",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "paladin1"
 ],
 "ks": [
-0.6
+3
 ],
 "raw": 1,
 "seeds": 12,
@@ -69,21 +69,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_paladin1_1_0",
+"name": "f3-talent-p2__heal_paladin1_5_0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "paladin1"
 ],
 "ks": [
-1
+5
 ],
 "raw": 0,
 "seeds": 12,
@@ -98,21 +98,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_paladin1_1_1",
+"name": "f3-talent-p2__heal_paladin1_5_1",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "paladin1"
 ],
 "ks": [
-1
+5
 ],
 "raw": 1,
 "seeds": 12,
@@ -127,21 +127,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_paladin1_15_0",
+"name": "f3-talent-p2__heal_paladin1_9_0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "paladin1"
 ],
 "ks": [
-1.5
+9
 ],
 "raw": 0,
 "seeds": 12,
@@ -156,21 +156,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_paladin1_15_1",
+"name": "f3-talent-p2__heal_paladin1_9_1",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "paladin1"
 ],
 "ks": [
-1.5
+9
 ],
 "raw": 1,
 "seeds": 12,
@@ -185,21 +185,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_priest1_06_0",
+"name": "f3-talent-p2__heal_priest1_3_0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "priest1"
 ],
 "ks": [
-0.6
+3
 ],
 "raw": 0,
 "seeds": 12,
@@ -214,21 +214,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_priest1_06_1",
+"name": "f3-talent-p2__heal_priest1_3_1",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "priest1"
 ],
 "ks": [
-0.6
+3
 ],
 "raw": 1,
 "seeds": 12,
@@ -243,21 +243,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_priest1_1_0",
+"name": "f3-talent-p2__heal_priest1_5_0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "priest1"
 ],
 "ks": [
-1
+5
 ],
 "raw": 0,
 "seeds": 12,
@@ -272,21 +272,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_priest1_1_1",
+"name": "f3-talent-p2__heal_priest1_5_1",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "priest1"
 ],
 "ks": [
-1
+5
 ],
 "raw": 1,
 "seeds": 12,
@@ -301,21 +301,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_priest1_15_0",
+"name": "f3-talent-p2__heal_priest1_9_0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "priest1"
 ],
 "ks": [
-1.5
+9
 ],
 "raw": 0,
 "seeds": 12,
@@ -330,21 +330,21 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__heal_priest1_15_1",
+"name": "f3-talent-p2__heal_priest1_9_1",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_heal.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_heal.js"
 ],
 "arg": {
 "specs": [
 "priest1"
 ],
 "ks": [
-1.5
+9
 ],
 "raw": 1,
 "seeds": 12,
@@ -359,14 +359,14 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__cap_warrior0",
+"name": "f3-talent-p2__cap_warrior0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_cap.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_cap.js"
 ],
 "arg": {
 "specs": [
@@ -376,14 +376,14 @@
 "sec": 90
 },
 {
-"name": "f3-talent-p1__cap_paladin0",
+"name": "f3-talent-p2__cap_paladin0",
 "kind": "raw",
-"ver": "f3-talent-p1_me",
+"ver": "f3-talent-p2_me",
 "js": [
-"q_f3-talent-p1_plg_load.js",
+"q_f3-talent-p2_plg_load.js",
 "h.js",
-"q_f3-talent-p1_plg_common.js",
-"q_f3-talent-p1_ft_cap.js"
+"q_f3-talent-p2_plg_common.js",
+"q_f3-talent-p2_ft_cap.js"
 ],
 "arg": {
 "specs": [
