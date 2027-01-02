@@ -1,1152 +1,557 @@
 {
-"title": "全面测试 f3-raid-a3",
-"shards": 2,
+"title": "全面测试 f3-talent-a1",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-raid-a3_me": {
-"ref": "7f45a1812a15e20e6bd1d0c359143dd99362c5c0"
+"f3-talent-a1_old": {
+"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
+},
+"f3-talent-a1_me": {
+"ref": "41e2f57c723045224ca0f7e537556fcbd4c7eb47"
 }
 },
 "tasks": [
 {
-"name": "f3-raid-a3__g0_0",
-"kind": "rv",
-"js": [
-"raid.js",
-"q_f3-raid-a3_npre.js",
-"rv.js"
-],
-"ver": "f3-raid-a3_me",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 0,
-"gap": 0
-},
-"cells": [
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-}
-]
-}
-},
-{
-"name": "f3-raid-a3__g0_6",
-"kind": "rv",
-"js": [
-"raid.js",
-"q_f3-raid-a3_npre.js",
-"rv.js"
-],
-"ver": "f3-raid-a3_me",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 6,
-"gap": 0
-},
-"cells": [
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-}
-]
-}
-},
-{
-"name": "f3-raid-a3__g45_0",
-"kind": "rv",
-"js": [
-"raid.js",
-"q_f3-raid-a3_npre.js",
-"rv.js"
-],
-"ver": "f3-raid-a3_me",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 0,
-"gap": 4.5
-},
-"cells": [
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-}
-]
-}
-},
-{
-"name": "f3-raid-a3__g45_6",
-"kind": "rv",
-"js": [
-"raid.js",
-"q_f3-raid-a3_npre.js",
-"rv.js"
-],
-"ver": "f3-raid-a3_me",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 6,
-"gap": 4.5
-},
-"cells": [
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-}
-]
-}
-},
-{
-"name": "f3-raid-a3__g60_0",
-"kind": "rv",
-"js": [
-"raid.js",
-"q_f3-raid-a3_npre.js",
-"rv.js"
-],
-"ver": "f3-raid-a3_me",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 0,
-"gap": 6
-},
-"cells": [
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-}
-]
-}
-},
-{
-"name": "f3-raid-a3__g60_6",
-"kind": "rv",
-"js": [
-"raid.js",
-"q_f3-raid-a3_npre.js",
-"rv.js"
-],
-"ver": "f3-raid-a3_me",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 6,
-"gap": 6
-},
-"cells": [
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-},
-{
-"boss": "nt_count",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "nT2"
-}
-]
-}
-},
-{
-"name": "f3-raid-a3__G0_mage1",
+"name": "f3-talent-a1__ot_old_warrior1",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 1,
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"warrior1"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G0_mage2",
+"name": "f3-talent-a1__ot_me_warrior1",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 2,
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"warrior1"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G0_rogue3",
+"name": "f3-talent-a1__ot_old_warrior2",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 3,
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"warrior2"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G0_warrior1",
+"name": "f3-talent-a1__ot_me_warrior2",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 1,
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"warrior2"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G0_priest1",
+"name": "f3-talent-a1__ot_old_paladin2",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 1,
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"paladin2"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G0_mage4",
+"name": "f3-talent-a1__ot_me_paladin2",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 4,
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"paladin2"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G0_hunter5",
+"name": "f3-talent-a1__ot_old_hunter0",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 5,
-"cls": "hunter",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"hunter0"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G0_warlock6",
+"name": "f3-talent-a1__ot_me_hunter0",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 6,
-"cls": "warlock",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"hunter0"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 0
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_mage1",
+"name": "f3-talent-a1__ot_old_hunter1",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 1,
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"hunter1"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_mage2",
+"name": "f3-talent-a1__ot_me_hunter1",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 2,
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"hunter1"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_rogue3",
+"name": "f3-talent-a1__ot_old_hunter2",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 3,
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"hunter2"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_warrior1",
+"name": "f3-talent-a1__ot_me_hunter2",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 1,
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"hunter2"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_priest1",
+"name": "f3-talent-a1__ot_old_rogue0",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 1,
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"rogue0"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_mage4",
+"name": "f3-talent-a1__ot_me_rogue0",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 4,
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"rogue0"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_hunter5",
+"name": "f3-talent-a1__ot_old_rogue1",
 "kind": "raw",
+"ver": "f3-talent-a1_old",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 5,
-"cls": "hunter",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"rogue1"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__G45_warlock6",
+"name": "f3-talent-a1__ot_me_rogue1",
 "kind": "raw",
+"ver": "f3-talent-a1_me",
 "js": [
-"raid.js",
-"q_f3-raid-a3_nt2.js",
-"q_f3-raid-a3_diag.js",
-"q_f3-raid-a3_gap.js",
-"q_f3-raid-a3_go.js"
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
 ],
-"ver": "f3-raid-a3_me",
-"sec": 140,
 "arg": {
-"seed": 6,
-"cls": "warlock",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"specs": [
+"rogue1"
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000,
-"npow": 2.6,
-"gap": 4.5
-}
+"seeds": 16
+},
+"sec": 130
 },
 {
-"name": "f3-raid-a3__all",
-"kind": "test",
-"ver": "f3-raid-a3_me",
-"sec": 11000
+"name": "f3-talent-a1__ot_old_rogue2",
+"kind": "raw",
+"ver": "f3-talent-a1_old",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_me_rogue2",
+"kind": "raw",
+"ver": "f3-talent-a1_me",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_old_priest2",
+"kind": "raw",
+"ver": "f3-talent-a1_old",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_me_priest2",
+"kind": "raw",
+"ver": "f3-talent-a1_me",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_old_mage0",
+"kind": "raw",
+"ver": "f3-talent-a1_old",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_me_mage0",
+"kind": "raw",
+"ver": "f3-talent-a1_me",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_old_mage1",
+"kind": "raw",
+"ver": "f3-talent-a1_old",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_me_mage1",
+"kind": "raw",
+"ver": "f3-talent-a1_me",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_old_mage2",
+"kind": "raw",
+"ver": "f3-talent-a1_old",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_me_mage2",
+"kind": "raw",
+"ver": "f3-talent-a1_me",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_old_warlock0",
+"kind": "raw",
+"ver": "f3-talent-a1_old",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_me_warlock0",
+"kind": "raw",
+"ver": "f3-talent-a1_me",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_old_warlock1",
+"kind": "raw",
+"ver": "f3-talent-a1_old",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"seeds": 16
+},
+"sec": 130
+},
+{
+"name": "f3-talent-a1__ot_me_warlock1",
+"kind": "raw",
+"ver": "f3-talent-a1_me",
+"js": [
+"q_f3-talent-a1_plg_load.js",
+"h.js",
+"q_f3-talent-a1_plg_common.js",
+"q_f3-talent-a1_ft_ot.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"seeds": 16
+},
+"sec": 130
 }
 ]
 }
