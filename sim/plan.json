@@ -1,36 +1,37 @@
 {
-"title": "全面测试 rider-a1,rider-old",
-"shards": 3,
+"title": "全面测试 siren-a1",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"rider-a1_new": {
-"ref": "f48bb3b5a3a07cb386947bf3c51dc607de773007"
-},
-"rider-old_new": {
+"siren-a1_old": {
 "ref": "a799b05f8a20e6bbf673770d26298f76354980b7"
+},
+"siren-a1_new": {
+"ref": "21a10da12e4286314da9794f503c4dec10e5a68b"
 }
 },
 "tasks": [
 {
-"name": "rider-a1__r_new",
+"name": "siren-a1__new",
 "kind": "rv",
 "js": [
 "raid.js",
-"q_rider-a1_rh.js"
+"q_siren-a1_sr.js"
 ],
-"ver": "rider-a1_new",
-"sec": 2.4,
+"ver": "siren-a1_new",
+"sec": 3.2,
 "chunk": 10,
 "arg": {
 "com": {
+"dg": "night",
+"boss": "nt_siren",
 "master": 6
 },
 "cells": [
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "mage",
 "ti": 1,
@@ -40,31 +41,27 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
-"cls": "warlock",
-"ti": 0,
+"cls": "warrior",
+"ti": 1,
 "heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
-"cls": "rogue",
+"cls": "warrior",
 "ti": 2,
 "heroic": true,
 "n": [
@@ -72,13 +69,11 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "priest",
 "ti": 1,
@@ -88,13 +83,11 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "hunter",
 "ti": 0,
@@ -104,77 +97,11 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warlock",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "rogue",
 "ti": 2,
@@ -184,77 +111,11 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1.12",
-"hk": 1.12
+"comt": 0,
+"tag": "英T3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
 "cls": "mage",
 "ti": 1,
@@ -265,15 +126,13 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
-"cls": "warlock",
-"ti": 0,
+"cls": "warrior",
+"ti": 1,
 "heroic": true,
 "n": [
 0,
@@ -281,14 +140,12 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
-"cls": "rogue",
+"cls": "warrior",
 "ti": 2,
 "heroic": true,
 "n": [
@@ -297,12 +154,10 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
 "cls": "priest",
 "ti": 1,
@@ -313,12 +168,10 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
 "cls": "hunter",
 "ti": 0,
@@ -329,76 +182,10 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "warlock",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
 "cls": "rogue",
 "ti": 2,
@@ -409,76 +196,10 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1.12",
-"hk": 1.12
+"tag": "英H3默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
@@ -489,15 +210,13 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
-"cls": "warlock",
-"ti": 0,
+"cls": "warrior",
+"ti": 1,
 "heroic": false,
 "n": [
 0,
@@ -505,14 +224,12 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
-"cls": "rogue",
+"cls": "warrior",
 "ti": 2,
 "heroic": false,
 "n": [
@@ -521,12 +238,10 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "priest",
 "ti": 1,
@@ -537,12 +252,10 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "hunter",
 "ti": 0,
@@ -553,76 +266,10 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warlock",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "rogue",
 "ti": 2,
@@ -633,316 +280,105 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1.12",
-"hk": 1.12
+"tag": "普T2默认"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.12",
-"hk": 1.12
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25",
-"hk": 1.25
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warlock",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25",
-"hk": 1.25
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25",
-"hk": 1.25
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25",
-"hk": 1.25
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25",
-"hk": 1.25
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25",
-"hk": 1.25
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25",
-"hk": 1.25
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "mage",
 "ti": 1,
-"heroic": false,
+"heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "英T3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
-"cls": "warlock",
-"ti": 0,
-"heroic": false,
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "英T3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
-"cls": "rogue",
+"cls": "warrior",
 "ti": 2,
-"heroic": false,
+"heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "英T3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "priest",
 "ti": 1,
-"heroic": false,
+"heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "英T3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "hunter",
 "ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
 "heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
+"comt": 0,
+"tag": "英T3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "rogue",
 "ti": 2,
@@ -952,14 +388,74 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
+"comt": 0,
+"tag": "英T3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
 "cls": "priest",
 "ti": 1,
 "heroic": true,
@@ -967,240 +463,351 @@
 0,
 12
 ],
-"core": 1,
+"core": 3,
 "comt": 1,
-"tag": "人英T3橙",
-"play": "human"
+"tag": "英H3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "hunter",
 "ti": 0,
 "heroic": true,
 "n": [
 0,
 12
 ],
-"core": 1,
+"core": 3,
 "comt": 1,
-"tag": "人英T3橙",
-"play": "human"
+"tag": "英H3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
+"boss": "nt_siren",
+"gear": "H3",
 "cls": "rogue",
 "ti": 2,
-"heroic": false,
+"heroic": true,
 "n": [
 0,
 12
 ],
-"core": 0,
-"comt": 0,
-"tag": "人普T2",
-"play": "human"
+"core": 3,
+"comt": 1,
+"tag": "英H3血2.6",
+"tune": [
+2.6,
+3.57,
+3.26
+]
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
 "cls": "priest",
 "ti": 1,
-"heroic": false,
+"heroic": true,
 "n": [
 0,
 12
 ],
-"core": 0,
+"core": 1,
 "comt": 0,
-"tag": "人普T2",
-"play": "human"
+"tag": "英T3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
 "cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "hunter",
 "ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
 "heroic": true,
 "n": [
 0,
 12
 ],
-"core": 1,
+"core": 3,
 "comt": 1,
-"tag": "英不做:nohead",
-"spoil": "nohead"
+"tag": "英H3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
+],
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "rogue",
+"ti": 2,
 "heroic": true,
 "n": [
 0,
 12
 ],
-"core": 1,
+"core": 3,
 "comt": 1,
-"tag": "英不做:noblock",
-"spoil": "noblock"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
+"tag": "英H3余音.9",
+"tune": [
+2.6,
+3.57,
+3.26
 ],
-"core": 1,
-"comt": 1,
-"tag": "英不做:nodrag",
-"spoil": "nodrag"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "普不做:nohead",
-"spoil": "nohead"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "普不做:noblock",
-"spoil": "noblock"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "普不做:nodrag",
-"spoil": "nodrag"
+"rule": {
+"echo": 0.9,
+"grow": 0.08
+}
 }
 ]
 }
 },
 {
-"name": "rider-old__r_new",
+"name": "siren-a1__hum",
 "kind": "rv",
 "js": [
 "raid.js",
-"rv.js"
+"q_siren-a1_sr.js"
 ],
-"ver": "rider-old_new",
-"sec": 2.4,
+"ver": "siren-a1_new",
+"sec": 3.2,
 "chunk": 10,
 "arg": {
 "com": {
+"dg": "night",
+"boss": "nt_siren",
 "master": 6
 },
 "cells": [
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "mage",
 "ti": 1,
@@ -1210,31 +817,29 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
-"cls": "warlock",
-"ti": 0,
+"cls": "warrior",
+"ti": 1,
 "heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
-"cls": "rogue",
+"cls": "warrior",
 "ti": 2,
 "heroic": true,
 "n": [
@@ -1242,13 +847,12 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "priest",
 "ti": 1,
@@ -1258,13 +862,12 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
 "cls": "hunter",
 "ti": 0,
@@ -1274,45 +877,27 @@
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
-"cls": "warrior",
-"ti": 0,
+"cls": "rogue",
+"ti": 2,
 "heroic": true,
 "n": [
 0,
 12
 ],
 "core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
+"comt": 0,
+"tag": "英T3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
 "cls": "mage",
 "ti": 1,
@@ -1323,15 +908,14 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
-"cls": "warlock",
-"ti": 0,
+"cls": "warrior",
+"ti": 1,
 "heroic": true,
 "n": [
 0,
@@ -1339,14 +923,13 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
-"cls": "rogue",
+"cls": "warrior",
 "ti": 2,
 "heroic": true,
 "n": [
@@ -1355,12 +938,11 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
 "cls": "priest",
 "ti": 1,
@@ -1371,12 +953,11 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
 "cls": "hunter",
 "ti": 0,
@@ -1387,15 +968,14 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "H3",
-"cls": "warrior",
-"ti": 0,
+"cls": "rogue",
+"ti": 2,
 "heroic": true,
 "n": [
 0,
@@ -1403,28 +983,11 @@
 ],
 "core": 3,
 "comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
+"tag": "英H3",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
@@ -1435,15 +998,14 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
-"cls": "warlock",
-"ti": 0,
+"cls": "warrior",
+"ti": 1,
 "heroic": false,
 "n": [
 0,
@@ -1451,14 +1013,13 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
-"cls": "rogue",
+"cls": "warrior",
 "ti": 2,
 "heroic": false,
 "n": [
@@ -1467,12 +1028,11 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "priest",
 "ti": 1,
@@ -1483,12 +1043,11 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2",
+"play": "human"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "hunter",
 "ti": 0,
@@ -1499,45 +1058,475 @@
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2",
+"play": "human"
 },
 {
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2",
+"play": "human"
+}
+]
+}
+},
+{
+"name": "siren-a1__spoil",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_siren-a1_sr.js"
+],
+"ver": "siren-a1_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
 "dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
+"master": 6
+},
+"cells": [
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不躲柱",
+"spoil": "dirge"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不躲柱",
+"spoil": "dirge"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不躲柱",
+"spoil": "dirge"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不躲柱",
+"spoil": "dirge"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+2
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2不躲柱",
+"spoil": "dirge"
+},
+{
+"boss": "nt_siren",
 "gear": "T2",
 "cls": "warrior",
-"ti": 0,
+"ti": 1,
 "heroic": false,
 "n": [
 0,
-12
+2
 ],
 "core": 0,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "普T2不躲柱",
+"spoil": "dirge"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T2",
-"cls": "paladin",
-"ti": 0,
+"cls": "warrior",
+"ti": 2,
 "heroic": false,
+"n": [
+0,
+2
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2不躲柱",
+"spoil": "dirge"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+2
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2不躲柱",
+"spoil": "dirge"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不钻圈",
+"spoil": "songRing"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不钻圈",
+"spoil": "songRing"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不钻圈",
+"spoil": "songRing"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+2
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3不钻圈",
+"spoil": "songRing"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+2
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2不钻圈",
+"spoil": "songRing"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+2
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2不钻圈",
+"spoil": "songRing"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+2
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2不钻圈",
+"spoil": "songRing"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+2
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2不钻圈",
+"spoil": "songRing"
+}
+]
+}
+},
+{
+"name": "siren-a1__old",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_siren-a1_sr.js"
+],
+"ver": "siren-a1_old",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"dg": "night",
+"boss": "nt_siren",
+"master": 6
+},
+"cells": [
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
 "n": [
 0,
 12
 ],
-"core": 0,
+"core": 1,
 "comt": 0,
-"tag": "普T2x1",
-"hk": 1
+"tag": "旧英T3"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"boss": "nt_siren",
 "gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "旧英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "旧英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "旧英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "旧英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "旧英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "旧英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "旧英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "旧英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "旧英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "旧英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "旧英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
 "cls": "mage",
 "ti": 1,
 "heroic": false,
@@ -1545,47 +1534,41 @@
 0,
 12
 ],
-"core": 1,
+"core": 0,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "旧普T2"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warlock",
-"ti": 0,
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
 "heroic": false,
 "n": [
 0,
 12
 ],
-"core": 1,
+"core": 0,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "旧普T2"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "rogue",
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
 "ti": 2,
 "heroic": false,
 "n": [
 0,
 12
 ],
-"core": 1,
+"core": 0,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "旧普T2"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
+"boss": "nt_siren",
+"gear": "T2",
 "cls": "priest",
 "ti": 1,
 "heroic": false,
@@ -1593,15 +1576,13 @@
 0,
 12
 ],
-"core": 1,
+"core": 0,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "旧普T2"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
+"boss": "nt_siren",
+"gear": "T2",
 "cls": "hunter",
 "ti": 0,
 "heroic": false,
@@ -1609,42 +1590,23 @@
 0,
 12
 ],
-"core": 1,
+"core": 0,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "旧普T2"
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
 "heroic": false,
 "n": [
 0,
 12
 ],
-"core": 1,
+"core": 0,
 "comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "普T3橙x1",
-"hk": 1
+"tag": "旧普T2"
 }
 ]
 }
