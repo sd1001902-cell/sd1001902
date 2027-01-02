@@ -1,40 +1,20 @@
 {
-"title": "全面测试 pl-level-f3",
+"title": "全面测试 corpse-suite2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-level-f3_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+"corpse-suite2_me": {
+"ref": "795bd6d0942107eb9ceabe1734bb285acb230a6a"
 }
 },
 "tasks": [
 {
-"name": "pl-level-f3__old",
-"kind": "py",
-"ver": "pl-level-f3_me",
-"file": "pl-level-f3/reg.py",
-"args": [
-"-"
-],
-"sec": 400,
-"env": {
-"KH_JOB": "pl-level-f3"
-}
-},
-{
-"name": "pl-level-f3__new",
-"kind": "py",
-"ver": "pl-level-f3_me",
-"file": "pl-level-f3/reg.py",
-"args": [
-"SQRBZL"
-],
-"sec": 400,
-"env": {
-"KH_JOB": "pl-level-f3"
-}
+"name": "corpse-suite2__all",
+"kind": "test",
+"ver": "corpse-suite2_me",
+"sec": 11000
 }
 ]
 }
