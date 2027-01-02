@@ -1,128 +1,27 @@
 {
-"title": "全面测试 pl-gear-7,pl-long-q",
-"shards": 2,
+"title": "全面测试 pl-long-mem2",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-gear-7_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
-},
-"pl-long-q_me": {
+"pl-long-mem2_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-gear-7__th_warrior0",
-"kind": "raw",
-"ver": "pl-gear-7_me",
-"js": [
-"q_pl-gear-7_plg_load.js",
-"h.js",
-"q_pl-gear-7_plg_common.js",
-"q_pl-gear-7_plg_th.js"
-],
-"arg": {
-"specs": [
-"warrior0"
-]
-},
-"sec": 100
-},
-{
-"name": "pl-gear-7__th_paladin0",
-"kind": "raw",
-"ver": "pl-gear-7_me",
-"js": [
-"q_pl-gear-7_plg_load.js",
-"h.js",
-"q_pl-gear-7_plg_common.js",
-"q_pl-gear-7_plg_th.js"
-],
-"arg": {
-"specs": [
-"paladin0"
-]
-},
-"sec": 100
-},
-{
-"name": "pl-gear-7__th_paladin1",
-"kind": "raw",
-"ver": "pl-gear-7_me",
-"js": [
-"q_pl-gear-7_plg_load.js",
-"h.js",
-"q_pl-gear-7_plg_common.js",
-"q_pl-gear-7_plg_th.js"
-],
-"arg": {
-"specs": [
-"paladin1"
-]
-},
-"sec": 100
-},
-{
-"name": "pl-gear-7__th_priest0",
-"kind": "raw",
-"ver": "pl-gear-7_me",
-"js": [
-"q_pl-gear-7_plg_load.js",
-"h.js",
-"q_pl-gear-7_plg_common.js",
-"q_pl-gear-7_plg_th.js"
-],
-"arg": {
-"specs": [
-"priest0"
-]
-},
-"sec": 100
-},
-{
-"name": "pl-gear-7__th_priest1",
-"kind": "raw",
-"ver": "pl-gear-7_me",
-"js": [
-"q_pl-gear-7_plg_load.js",
-"h.js",
-"q_pl-gear-7_plg_common.js",
-"q_pl-gear-7_plg_th.js"
-],
-"arg": {
-"specs": [
-"priest1"
-]
-},
-"sec": 100
-},
-{
-"name": "pl-long-q__wk",
+"name": "pl-long-mem2__m2",
 "kind": "py",
-"file": "pl-long-q/q.py",
+"file": "pl-long-mem2/mem2.py",
 "args": [
-"webkit"
+"a",
+"11"
 ],
-"ver": "pl-long-q_me",
-"sec": 40,
-"webkit": true,
+"ver": "pl-long-mem2_me",
+"sec": 720,
 "env": {
-"KH_JOB": "pl-long-q"
-}
-},
-{
-"name": "pl-long-q__ch",
-"kind": "py",
-"file": "pl-long-q/q.py",
-"args": [
-"chrome"
-],
-"ver": "pl-long-q_me",
-"sec": 40,
-"env": {
-"KH_JOB": "pl-long-q"
+"KH_JOB": "pl-long-mem2"
 }
 }
 ]
