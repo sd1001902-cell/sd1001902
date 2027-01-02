@@ -212,7 +212,7 @@ khPlan('t_taowu',{
         a.spots[u.id]=q;break
       }
     }
-    if(g.heroic&&b.bc?.id==='gnaw'){
+    if(b.bc?.id==='gnaw'){
       const t=g.byId[b.bc.tid];
       if(hasBuff(t,'gnaw')?.n>=2){
         if(u===t)castSk(g,u,u.cls==='warrior'?'w_wall':'pl_ward');

@@ -17,6 +17,8 @@ function khLeadOn(g){
     t?.kind==='bot'&&t!==g.player&&t.alive&&g.player.alive
 }
 /* ---------- 聚怪：把身边已交战的小怪一把拽拢，全部转过来打自己 ---------- */
+// 五人本、秘境、团本一个样。只有团本首领开打以后停手，那时的小怪归首领机制管。
+const khTankFree=g=>g.kind==='dungeon'&&!(g.raid&&g.boss?.alive&&g.boss.combat&&!g.boss.reset);
 function khBindFoes(g,u){
   return g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&e.kind==='mob'&&!e.fly&&!(e.down>0)&&!e.def.sunk&&!e.fix&&
     !e.dash&&dist(u,e)-e.r<=KH_BIND.r&&(!g.tw||twFree(g,...plane(u),...plane(e))))
@@ -42,9 +44,9 @@ function khBindCast(g,u){
   ev(g,{k:'t2',e:'khBind',u:u.id,ids:list.map(e=>e.id),cls:u.cls});
   return true
 }
-// 玩家当坦克时，挑衅和喝令每 20 秒一次顺带聚怪。五人本和秘境里才有，按钮会换成「疏属锁」「羲和引」。
+// 玩家当坦克时，挑衅和喝令每 20 秒一次顺带聚怪。副本里都有，按钮会换成「疏属锁」「羲和引」。
 function khBindArmed(g,u=g?.player){
-  return !!u&&u===g.tank&&(u.cls==='warrior'||u.cls==='paladin')&&g.kind==='dungeon'&&!g.raid&&!g.big&&khBindReady(u)
+  return !!u&&u===g.tank&&(u.cls==='warrior'||u.cls==='paladin')&&khTankFree(g)&&khBindReady(u)
 }
 function khBindPress(g,u){
   if(u!==g.player||!khBindArmed(g,u))return false;
@@ -68,15 +70,14 @@ function khCastWait(g,e,a){
   for(const m of g.units)if(m.team===1&&m.alive&&m.combat&&m.kind==='mob'){n++;if(m!==e&&m.bc?.id==='cast'&&m.bc.intr)busy=true}
   return busy&&n>6
 }
-// 坦克嘲讽时，小怪正对着队友念的那发改成打坦克。只在五人本和秘境里。
+// 坦克嘲讽时，小怪正对着队友念的那发改成打坦克。
 function khTauntCast(g,u,e){
-  if(g.kind!=='dungeon'||g.raid||u!==g.tank||e.kind!=='mob'||e.bc?.id!=='cast'||!e.bc.tid||e.bc.hard)return;
+  if(!khTankFree(g)||u!==g.tank||e.kind!=='mob'||e.bc?.id!=='cast'||!e.bc.tid||e.bc.hard)return;
   e.bc.tid=u.id
 }
 /* ---------- 接怪：有怪在打队友，电脑坦克马上收回来（用户 2027-01-02） ---------- */
-// 首领战里的怪归首领机制管，团本的分工也不插手。
 function khCatchOn(g,u){
-  return u===g.tank&&g.kind==='dungeon'&&!g.raid&&!g.big&&g.state==='play'&&khPartyAuto(g,u)
+  return u===g.tank&&khTankFree(g)&&g.state==='play'&&khPartyAuto(g,u)
 }
 const khLoose=(g,u,foes)=>foes.filter(e=>e.kind==='mob'&&e.alive&&e.combat&&!e.reset&&!e.fix&&!e.fly&&!(e.down>0)&&e.target!==u.id&&!hasBuff(e,'taunt'));
 // 要收的怪：在打别人的，加上远远站着放箭、不肯靠过来的。首领战里只管前一种。

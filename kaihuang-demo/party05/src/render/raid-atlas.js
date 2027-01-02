@@ -597,6 +597,7 @@ const khDistrict=(()=>{
       if(inside(u,v))dot(u,v,3.05,e.pk?.pat?'#ffb454':'#ff7973','#341827',1)
     }
     for(const u of g.party)if(u!==p&&u.alive&&belongs(u))dot(X(u.x),Y(u.y),2.4,'#a0dad4');
+    khMendBotDot(c,g,o=>[X(o.x),Y(o.y)],true,(x,y)=>inside(x,y));
     for(const {cx,cy,state} of m.marks){
       if(!inside(cx,cy,10))continue;
       const dim=state==='dim',ok=state==='done',col=dim?'#c9d4df':ok?jade:gold;

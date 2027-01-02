@@ -76,9 +76,18 @@ function khHeroBolt(g,d,p) {
   d.nextBolt=g.t+cfg.interval;
   khCall(g,'heroBolt','英雄落雷，'+cfg.warning+' 秒内走出脚下红圈');
 }
+// 真人和输出都倒了，只剩坦克治疗磨血，能拖二十几分钟。二十秒后收场重来，两种难度一样。
+const KH_LOST_WAIT=20;
+function khLostCause(G,D) {
+  if (G.player.alive || G.party.some(u=>u.alive&&roleOf(u)==='dps') || !G.party.some(u=>u.alive)) {D.lostAt=0;return false}
+  if (!D.lostAt) {D.lostAt=G.t;khCall(G,'lost','输出全倒了，'+KH_LOST_WAIT+' 秒后收场重来',-1)}
+  if (G.t-D.lostAt<KH_LOST_WAIT) return false;
+  G.state='wipe';ev(G,{k:'wipe'});return true
+}
 function khDutyTick(G) {
   const D = G.khDuty, P = G.player;
   if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
+  if (khLostCause(G,D)) return;
   if (!P.alive) khRaidActive(G);
   else if (P.swal > 0 || P.stun > 0 || P.kb || (P.cast && !P.cast.khBasic) || P.dash) D.last += TICK;
   if (G.t - D.last >= 18) {

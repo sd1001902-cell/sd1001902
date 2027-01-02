@@ -749,7 +749,7 @@ function ntThroneTarget(g,b,n,u){
   return null;
 }
 function ntThroneDuty(g,b,n,u){
-  if(g.heroic&&n.drake?.relay?.circle){const ret=ntFangAssist(g,b,n,u);if(ret)return ret}
+  if(n.drake?.relay?.circle){const ret=ntFangAssist(g,b,n,u);if(ret)return ret}
   if(n.breach?.landAt&&n.drake)return ntDawnDuty(g,b,n,u);
   if(n.breach)return ntBreachDuty(g,b,n,u);
   if(n.drake?.bait?.by===u.id){u.target=b.id;return ntWalkTo(g,u,n.drake.bait,10)}
