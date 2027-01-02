@@ -1,20 +1,822 @@
 {
-"title": "全面测试 witch-s3",
-"shards": 4,
+"title": "全面测试 pl-ks-crab3",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"witch-s3_new": {
-"ref": "cb7fb32dffb45688b932b44ff2d25133aee236d2"
+"pl-ks-crab3_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "witch-s3__all",
-"kind": "test",
-"ver": "witch-s3_new",
-"sec": 11000
+"name": "pl-ks-crab3__k000",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 8
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 6
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 75
+},
+{
+"name": "pl-ks-crab3__k001",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 9
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 7
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 5
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 75
+},
+{
+"name": "pl-ks-crab3__k002",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 8
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 6
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 75
+},
+{
+"name": "pl-ks-crab3__k003",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 9
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 7
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 5
+}
+]
+},
+"sec": 75
+},
+{
+"name": "pl-ks-crab3__k004",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 8
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 6
+}
+]
+},
+"sec": 75
+},
+{
+"name": "pl-ks-crab3__k005",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 5
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 9
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 7
+}
+]
+},
+"sec": 75
+},
+{
+"name": "pl-ks-crab3__k006",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 6
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 8
+}
+]
+},
+"sec": 75
+},
+{
+"name": "pl-ks-crab3__k007",
+"kind": "raw",
+"ver": "pl-ks-crab3_me",
+"js": [
+"q_pl-ks-crab3_kx.js",
+"q_pl-ks-crab3_kx2.js",
+"q_pl-ks-crab3_kunfix.js",
+"q_pl-ks-crab3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 7
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 5
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"taotie",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "rogue",
+"ti": 1,
+"tag": "crabfix",
+"dg": "liubo",
+"lv": 18,
+"gear": "T2",
+"haul": 3,
+"aff": [
+"bifang",
+"kunhua"
+],
+"mas": 2,
+"n": 1,
+"from": 9
+}
+]
+},
+"sec": 75
 }
 ]
 }
