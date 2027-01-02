@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3790fb40ce26">
+<meta name="kh-ver" content="4e92e91b1d5a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -25178,14 +25178,13 @@ const sp=typeof khSpec==="function"&&khSpec(ch); if(sp){o.flags.khBranch=sp.ti+1
 if (sp && pvp !== true && sp.ti === TAL_ALT_TI[ch.cls]) {
 const f = o.flags;
 for (const id in ch.tal) { const a = ch.tal[id] > 0 && TAL[id]?.alt; if (a) f[a[0]] = ch.tal[id] }
-if (f.t_a_hp) sta *= 1 + .02 * f.t_a_hp;
 if (f.t_a_calm) o.thrK -= .2 * f.t_a_calm;
 if (f.t_a_mana) o.regenK += .1 * f.t_a_mana;
 }
 o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
 if (o.role === 'dps' && C.role !== 'dps') o.dmgP *= offLvK(ch.cls, ch.lv);
 o.pet = ch.cls === 'hunter' && talSpent(ch, 1) > 0 ? 1 + o.petK : 0;
-pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
+pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100 * (1 + .02 * (o.flags.t_a_hp || 0))); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
 o.gear.il = o.il;
 if(ch.ksDress){o.gear.ksDress=ch.ksDress;o.gear.ksPoints=ksScore(ch)}
 if(ch.vanity)o.gear.vanity=khVanityClean(ch);
