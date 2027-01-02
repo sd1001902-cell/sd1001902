@@ -1,0 +1,1 @@
+{const r0=realNow();let n=0;const s0=step;step=function(g){if(n++%1800===0)out('T',rd(g.t,0),realNow()-r0,Math.round(g.player.x),Math.round(g.player.y),g.state,raidFighting(g),HUD.ctxOn?.s||'',NEXT(g)?.mob,g.party.filter(u=>u.alive).length,g.calm.toFixed(0));return s0(g)}}
