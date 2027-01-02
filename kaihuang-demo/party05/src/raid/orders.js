@@ -1,5 +1,15 @@
 // 指挥只向队友提交意图。移动、打断、治疗、技能消耗和冷却仍由战斗内核处理。
-// 目标、队形、输出和团队防御四路并行。集合/分散、开/留爆发各自互斥。
+// 目标、队形、输出和团队防御四路并行。集合和分散互斥。
+/* 团长号令（用户 2027-01-02：点了以后全队一起开，才有用）。「爆发」「团减」喊出去的 8 秒里，
+   玩家和九名队友一起伤害 +10% 或受伤 −10%，就绪的爆发、群体减伤也在这时交。两道号令各走各的 90 秒。 */
+const KH_RALLY={span:8,cd:90,burst:1.10,guard:.90,name:{burst:'爆发',guard:'团减'}};
+const khRallyLeft=(g,k)=>Math.max(0,(g.khRally?.[k]?.end||0)-g.t);
+const khRallyWait=(g,k)=>Math.max(0,(g.khRally?.[k]?.next||0)-g.t);
+const khRallyK=(g,k)=>khRallyLeft(g,k)>0?KH_RALLY[k]:1;
+function khRallyCall(g,k){
+  (g.khRally||={})[k]={at:g.t,end:g.t+KH_RALLY.span,next:g.t+KH_RALLY.cd};
+  ev(g,{k:'khRally',key:k})
+}
 function khOrderReady(g){
   return g?.kind==='dungeon'&&g.raid&&['youdu','tianqing','night'].includes(g.dgId)&&
     g.state==='play'&&g.player.alive;
@@ -25,13 +35,15 @@ const khOrderOn=g=>khOrderReady(g)||khKsOrders(g);
 function khOrderTick(g){
   const a=g.khOrder;
   if(!khOrderOn(g)){g.khOrder=g.khWheel=null;return}
+  // 团灭重整、脱战以后号令重新算。
+  if(g.khRally&&!raidFighting(g))g.khRally=null;
   if(!a)return;
   if(g.ks?g.pull:raidFighting(g))a.combat=true;
   else if(a.combat){g.khOrder=g.khWheel=null;return}
   if(a.focus&&!khOrderFoe(g,g.byId[a.focus.id]))delete a.focus;
   if(a.move&&a.move.inside!==g.player.belly?.mob?.id)delete a.move;
   if(a.guard&&(!g.byId[a.guard.id]?.alive||g.t+1e-7>=a.guard.end)){
-    if(!a.guard.cast)khOrderNote(g,'团队减伤未能施放');
+    if(!a.guard.cast&&!khRallyLeft(g,'guard'))khOrderNote(g,'团队减伤未能施放');
     delete a.guard;
   }
   if(a.rescue?.id&&!g.byId[a.rescue.id]?.alive)delete a.rescue;
@@ -56,18 +68,33 @@ function khOrderFormation(g,key,point){
   const spread=key==='spread',p=g.player,origin=spread?(p.belly||p):point;
   if(!spread&&(!origin||!khOrderSpot(g,p,origin.x,origin.y)||dist(origin,p)>500))return;
   const slots={},taken=g.party.filter(u=>u.alive&&(!khOrderBot(g,u)||isTank(g,u)));
+  // 近战只在首领身边挪位，不叫他们离开首领。远程和治疗也不站到够不着首领的地方。
+  const b=g.boss?.alive&&g.boss.combat&&!g.boss.reset&&!g.boss.fly&&!p.belly?g.boss:null;
+  const spots=(u,a)=>{
+    const list=[];
+    if(b&&roleOf(u)==='dps'&&CLS[u.cls].auto?.melee){
+      const r=b.r+u.r+10;
+      for(let i=0;i<24;i++){const k=a+i*TAU/24;list.push({x:b.x+r*dcos(k),y:b.y+r*dsin(k),by:1})}
+      return list
+    }
+    for(let i=0;i<32;i++){
+      const k=a+i*PI/8,r=spread?(p.belly?117:i<16?170:245):(i<16?18:36),q={x:origin.x+r*dcos(k),y:origin.y+r*dsin(k)};
+      if(!b||roleOf(u)==='heal'||dist(q,b)-b.r<=CLS[u.cls].rng-30)list.push(q)
+    }
+    return list
+  };
   for(const u of g.party){
     if(!khOrderBot(g,u)||isTank(g,u)||!ntSameBank(g,u,origin))continue;
     const a=datan2(u.y-origin.y,u.x-origin.x);
     let best=null,score=-Infinity;
-    for(let i=0;i<32;i++){
-      const b=a+i*PI/8,r=spread?(p.belly?117:i<16?170:245):(i<16?18:36);
-      const q={x:origin.x+r*dcos(b),y:origin.y+r*dsin(b)};
+    for(const q of spots(u,a)){
       if(!khOrderSpot(g,u,q.x,q.y))continue;
       const gap=Math.min(...taken.map(f=>dist(f,q)));
-      if(spread&&gap<100)continue;
-      const v=Math.min(gap,spread?145:22)-.08*dist(u,q);
-      if(v>score){score=v;best=q}
+      if(spread&&gap<(q.by?46:100))continue;
+      // 集合时近战挑首领身边离标点最近的一侧，标点太远就留在原地。
+      if(q.by&&!spread&&dist(q,origin)>170)continue;
+      const v=Math.min(gap,spread?145:22)-.08*dist(u,q)-(q.by&&!spread?.25*dist(q,origin):0);
+      if(v>score){score=v;best={x:q.x,y:q.y}}
     }
     if(best){slots[u.id]=best;taken.push(best)}
   }
@@ -201,7 +228,7 @@ function khRaidOrder(g,key,arg){
   khOrderTick(g);
   const fail=msg=>{khOrderNote(g,msg);return false};
   if(key==='cancel'){g.khOrder=g.khWheel=null;khOrderNote(g,'已恢复自主行动');return true}
-  if(key!=='hold'&&!raidFighting(g))return fail('开战后可下令');
+  if(!raidFighting(g))return fail('开战后可下令');
   const a=g.khOrder||={};
   if(key==='focus'){
     const e=g.byId[arg??(g.input.target||g.player.target)];
@@ -214,26 +241,26 @@ function khRaidOrder(g,key,arg){
     if(!move)return fail('没有可用的安全落点');
     a.move=move;
     khOrderNote(g,key==='gather'?'向标点集合':'分散站位');
-  }else if(key==='burst'||key==='hold'){
-    a.offense={key,end:g.t+(key==='burst'?6:30),used:0};
-    khOrderNote(g,key==='burst'?'输出开爆发 · 就绪后施放':'输出保留爆发');
-  }else if(key==='guard'){
-    if(khOrderProtected(g))return fail('团队减伤已开启');
-    const guard=khOrderGuard(g);
-    if(!guard)return fail('暂无可用团队减伤');
-    a.guard=guard;
-    khOrderNote(g,'准备 · '+SK[guard.skill].n);
+  }else if(key==='burst'||key==='guard'){
+    // 战术卡（arg 为 card）在号令没好时仍能单叫一个技能。指挥盘上没好就说还要多久。
+    const wait=khRallyWait(g,key),shout=!(wait>0),guard=key==='guard'&&!a.guard&&!khOrderProtected(g)?khOrderGuard(g):null;
+    if(!shout&&arg!=='card')return fail(KH_RALLY.name[key]+'号令还要 '+Math.ceil(wait)+' 秒');
+    if(shout)khRallyCall(g,key);
+    if(key==='burst')a.offense={key,end:g.t+(shout?KH_RALLY.span:6),used:0};
+    else if(guard)a.guard={...guard,end:g.t+(shout?KH_RALLY.span:4)};
+    else if(!shout)return fail('暂无可用团队减伤');
+    khOrderNote(g,shout?key==='burst'?'全队爆发 · 伤害 +10%':'全队减伤 · 受伤 −10%':key==='burst'?'输出开爆发 · 就绪后施放':'准备 · '+SK[guard.skill].n);
   }else return false;
   a.combat=raidFighting(g);
   if(g.khDuty)khRaidActive(g);
   return true;
 }
-// 返回 true 表示已接管本次爆发决定。坦克和治疗的自主救急不受“留爆发”限制。
+// 返回 true 表示已接管本次爆发决定。坦克和治疗的自主救急不受影响。
 function khOrderBurst(g,u,t,id,still){
   if(!khOrderBot(g,u))return false;
   const a=g.khOrder;
   if(!a.offense||roleOf(u)!=='dps')return false;
-  if(a.offense.key==='hold'||!khOrderFoe(g,t)||t.id!==u.target||g.r3?.inhale||g.r3?.dance||
+  if(!khOrderFoe(g,t)||t.id!==u.target||g.r3?.inhale||g.r3?.dance||
     (t.guardK>0&&t.guardK<1)||(!still&&(u.cls==='mage'||id==='h_focus'))||
     dist(u,t)-t.r-u.r>(CLS[u.cls].auto?.melee?70:460))return true;
   if(castSk(g,u,id)==='ok')a.offense.used++;

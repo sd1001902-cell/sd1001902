@@ -244,7 +244,9 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && tg.m6fl && src && src.team === 0) amt *= m6FlankK(tg, src);      /* 第五个小副本：翻鳞，打在鳞甲上只算三成半（23_mech6.js） */
   if (!o.khEcho && tg.m7k > 0) amt *= tg.m7k;      /* 天倾墟：相柳的头护着身子、三祝同源（23_mech7.js） */
   if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
-  else if (tg.team === 0) {
+  // 团长号令：八秒里全团伤害 +10% 或受伤 −10%，玩家和队友一样（raid/orders.js）
+  if (G.khRally && !o.khEcho) { if (src?.team === 0 && tg.team === 1) amt *= khRallyK(G,'burst'); else if (tg.team === 0) amt *= khRallyK(G,'guard') }
+  if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
     if(!o.raw&&!o.khEcho&&src?.mob&&typeof khCraftBonus==='function')amt*=1-khCraftBonus(G,tg,'guard');
     if(src?.mob&&tg===G.player&&typeof khCraftBonus==='function'){

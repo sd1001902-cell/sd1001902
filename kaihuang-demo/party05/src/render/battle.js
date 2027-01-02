@@ -940,6 +940,7 @@ function render(G, al) {
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
   if (G.kind === 'bg') drawBg(c, G, t);      /* 战场：据点的圈、对面铺在地上的东西（66_bg.js） */
   if (G.ks) ksDraw(c, G, t);      /* 山海秘境：毒滩、火圈、狂怒红光 */
+  if(G.khRally)khRallyGround(c,G,t);
   if(G.bp)bpGround(c,G,t);      // 团本首领画在地上的圈和物件（boss/common.js）
   // 地上的危险区：全场最显眼的红
   let inDanger = P.alive && NT_TERROR.danger(G.night,pxw,pyw,P.id);
@@ -1150,6 +1151,7 @@ function render(G, al) {
   }
   c.globalAlpha = 1;
   if (G.kind === 'dungeon'&&!rqQuiet(G)) drawSays(c, G, al);      /* 子：队友头顶的话（67_party.js） */
+  if(G.khRally)khRallyTop(c,G,t);
   if(G.bp)bpTop(c,G,t);
   if(slope)c.restore();
   if(G.bp)bpGuides(c,G,slope);

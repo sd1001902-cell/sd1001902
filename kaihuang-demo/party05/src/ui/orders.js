@@ -2,7 +2,7 @@
 // 指针归属互斥，取消事件、失焦、换局、回拖都不会发令。
 const KH_ORDER_KEYS=[
   ['focus','集火','#ffad87'],['gather','集合','#75eed8'],['spread','分散','#92d6ff'],
-  ['guard','团减','#f8dc95'],['hold','留爆发','#dcb3ff'],['burst','爆发','#ff9679']
+  ['guard','团减','#8fd8ff'],['burst','爆发','#ff9679']
 ];
 // 秘境沿用同一个盘：拉几组、绕行、集火、跟我走。
 const KS_ORDER_KEYS=[
@@ -11,7 +11,7 @@ const KS_ORDER_KEYS=[
 ];
 // 玩家自己当坦克，「跟我走」没有意义，换成去打首领。
 const KS_TANK_KEYS=KS_ORDER_KEYS.map(k=>k[0]==='follow'?['boss','打首领','#ff9a7c']:k);
-const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',hold:'tx_p22',burst:'m_ignite'};
+const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',burst:'m_ignite'};
 function khWheelLayout(g){
   // 指挥位置固定。减员时撤退仍使用左侧旗帜。
   const R=LW-SAFE.r,x=R-233,y=161-Math.max(0,SAFE.b-7);
@@ -19,7 +19,7 @@ function khWheelLayout(g){
   const ks=!!g?.ks;
   if(ks)btn.y=ksInfoSide()?103:130;      // 贴着小地图。平板上秘境信息在中间，再往下让一格
   const keys=(ks?khLeadMine(g)?KS_TANK_KEYS:KS_ORDER_KEYS:KH_ORDER_KEYS).map(([key,label,color],i)=>{
-    const a=(i-1.5)*PI/3;
+    const a=ks?(i-1.5)*PI/3:-PI/2+i*TAU/5;
     return {key,label,color,x:x+dcos(a)*84,y:y+dsin(a)*78};
   });
   keys.push({x,y,key:'cancel',label:'撤令',color:'#f5e5cf'});
@@ -104,8 +104,11 @@ function khDrawOrders(c,g){
   add(a?.focus,'集火');
   add(a?.move,a?.move?.job?'补位':a?.move?.key==='spread'?'分散':'集合');
   add(a?.rescue,a?.rescue?.key==='tank'?'保T':'群疗');
-  add(a?.offense,a?.offense?.key==='hold'?'留':'爆发'+(a?.offense?.used||0)+'人 ');
-  add(a?.guard,a?.guard?.cast?'团减':'待命');
+  // 号令在走就写还剩几秒。单叫的技能照旧写「待命」「几人」。
+  const rally=k=>khRallyLeft(g,k)>0;
+  for(const k of ['burst','guard'])if(rally(k))parts.push(KH_RALLY.name[k]+' '+Math.ceil(khRallyLeft(g,k))+'s');
+  if(!rally('burst'))add(a?.offense,'爆发'+(a?.offense?.used||0)+'人 ');
+  if(!rally('guard'))add(a?.guard,a?.guard?.cast?'团减':'待命');
   if(g.ks&&g.tw.skip?.size){
     parts.push('绕 '+g.tw.skip.size+' 组');
     for(const i of g.tw.skip){const e=khLeadPack(g,i).sort((a,b)=>dist(a,g.player)-dist(b,g.player))[0];if(e)khOrderMark(c,g,e,'绕行','#92d6ff')}
@@ -133,6 +136,17 @@ function khDrawOrders(c,g){
       c.lineCap='round';c.lineWidth=3.4;c.strokeStyle='#ff9a80';c.stroke();
     }
     txt(c,label,o.x,y+height-5,'700 13px '+FONT,active?'#fff2cc':col,'center',2.4);
+    if(!KH_RALLY.name[o.key])return;
+    // 号令正在走：牌子边上一圈亮边慢慢走完。没好：压暗，中间写还要几秒。
+    const on=khRallyLeft(g,o.key),wait=khRallyWait(g,o.key);
+    if(on>0){
+      rr(c,x-1,y-1,width+2,height+2,6);c.lineWidth=3;c.strokeStyle=col;c.stroke();
+      c.fillStyle=col;c.fillRect(x+4,y+height-3.4,(width-8)*on/KH_RALLY.span,2.4);
+      txt(c,Math.ceil(on)+'',x+width-9,y+14,'700 14px '+FONTN,'#fff6d8','center',3)
+    }else if(wait>0){
+      rr(c,x,y,width,height,5);c.fillStyle='rgba(8,7,6,.66)';c.fill();
+      txt(c,Math.ceil(wait)+'秒',o.x,y+height/2+6,'700 16px '+FONTN,'#f4e6c4','center',3)
+    }
   }
   box(b,76,34,w?'取消':'指挥','#f2d08e',!!w||!!parts.length);
   if(w&&!w.pick){

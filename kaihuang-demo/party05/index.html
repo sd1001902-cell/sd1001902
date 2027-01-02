@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="1d0ee357f459">
+<meta name="kh-ver" content="223fcdb20c1f">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4459,7 +4459,8 @@ if (!o.khEcho && tg.m5k) amt = mech5Hit(G, src, tg, amt, o);
 if (!o.khEcho && tg.m6fl && src && src.team === 0) amt *= m6FlankK(tg, src);
 if (!o.khEcho && tg.m7k > 0) amt *= tg.m7k;
 if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));
-else if (tg.team === 0) {
+if (G.khRally && !o.khEcho) { if (src?.team === 0 && tg.team === 1) amt *= khRallyK(G,'burst'); else if (tg.team === 0) amt *= khRallyK(G,'guard') }
+if (tg.team === 0) {
 if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
 if(!o.raw&&!o.khEcho&&src?.mob&&typeof khCraftBonus==='function')amt*=1-khCraftBonus(G,tg,'guard');
 if(src?.mob&&tg===G.player&&typeof khCraftBonus==='function'){
@@ -10821,6 +10822,14 @@ if(avoid){moveTo(u,avoid[0],avoid[1],6);return false}
 if(from!==dest){moveTo(u,x,y,stop);return false}
 return moveTo(u,x,y,stop)
 }
+const KH_RALLY={span:8,cd:90,burst:1.10,guard:.90,name:{burst:'爆发',guard:'团减'}};
+const khRallyLeft=(g,k)=>Math.max(0,(g.khRally?.[k]?.end||0)-g.t);
+const khRallyWait=(g,k)=>Math.max(0,(g.khRally?.[k]?.next||0)-g.t);
+const khRallyK=(g,k)=>khRallyLeft(g,k)>0?KH_RALLY[k]:1;
+function khRallyCall(g,k){
+(g.khRally||={})[k]={at:g.t,end:g.t+KH_RALLY.span,next:g.t+KH_RALLY.cd};
+ev(g,{k:'khRally',key:k})
+}
 function khOrderReady(g){
 return g?.kind==='dungeon'&&g.raid&&['youdu','tianqing','night'].includes(g.dgId)&&
 g.state==='play'&&g.player.alive;
@@ -10844,13 +10853,14 @@ const khOrderOn=g=>khOrderReady(g)||khKsOrders(g);
 function khOrderTick(g){
 const a=g.khOrder;
 if(!khOrderOn(g)){g.khOrder=g.khWheel=null;return}
+if(g.khRally&&!raidFighting(g))g.khRally=null;
 if(!a)return;
 if(g.ks?g.pull:raidFighting(g))a.combat=true;
 else if(a.combat){g.khOrder=g.khWheel=null;return}
 if(a.focus&&!khOrderFoe(g,g.byId[a.focus.id]))delete a.focus;
 if(a.move&&a.move.inside!==g.player.belly?.mob?.id)delete a.move;
 if(a.guard&&(!g.byId[a.guard.id]?.alive||g.t+1e-7>=a.guard.end)){
-if(!a.guard.cast)khOrderNote(g,'团队减伤未能施放');
+if(!a.guard.cast&&!khRallyLeft(g,'guard'))khOrderNote(g,'团队减伤未能施放');
 delete a.guard;
 }
 if(a.rescue?.id&&!g.byId[a.rescue.id]?.alive)delete a.rescue;
@@ -10874,18 +10884,31 @@ function khOrderFormation(g,key,point){
 const spread=key==='spread',p=g.player,origin=spread?(p.belly||p):point;
 if(!spread&&(!origin||!khOrderSpot(g,p,origin.x,origin.y)||dist(origin,p)>500))return;
 const slots={},taken=g.party.filter(u=>u.alive&&(!khOrderBot(g,u)||isTank(g,u)));
+const b=g.boss?.alive&&g.boss.combat&&!g.boss.reset&&!g.boss.fly&&!p.belly?g.boss:null;
+const spots=(u,a)=>{
+const list=[];
+if(b&&roleOf(u)==='dps'&&CLS[u.cls].auto?.melee){
+const r=b.r+u.r+10;
+for(let i=0;i<24;i++){const k=a+i*TAU/24;list.push({x:b.x+r*dcos(k),y:b.y+r*dsin(k),by:1})}
+return list
+}
+for(let i=0;i<32;i++){
+const k=a+i*PI/8,r=spread?(p.belly?117:i<16?170:245):(i<16?18:36),q={x:origin.x+r*dcos(k),y:origin.y+r*dsin(k)};
+if(!b||roleOf(u)==='heal'||dist(q,b)-b.r<=CLS[u.cls].rng-30)list.push(q)
+}
+return list
+};
 for(const u of g.party){
 if(!khOrderBot(g,u)||isTank(g,u)||!ntSameBank(g,u,origin))continue;
 const a=datan2(u.y-origin.y,u.x-origin.x);
 let best=null,score=-Infinity;
-for(let i=0;i<32;i++){
-const b=a+i*PI/8,r=spread?(p.belly?117:i<16?170:245):(i<16?18:36);
-const q={x:origin.x+r*dcos(b),y:origin.y+r*dsin(b)};
+for(const q of spots(u,a)){
 if(!khOrderSpot(g,u,q.x,q.y))continue;
 const gap=Math.min(...taken.map(f=>dist(f,q)));
-if(spread&&gap<100)continue;
-const v=Math.min(gap,spread?145:22)-.08*dist(u,q);
-if(v>score){score=v;best=q}
+if(spread&&gap<(q.by?46:100))continue;
+if(q.by&&!spread&&dist(q,origin)>170)continue;
+const v=Math.min(gap,spread?145:22)-.08*dist(u,q)-(q.by&&!spread?.25*dist(q,origin):0);
+if(v>score){score=v;best={x:q.x,y:q.y}}
 }
 if(best){slots[u.id]=best;taken.push(best)}
 }
@@ -11014,7 +11037,7 @@ if(!khOrderReady(g))return false;
 khOrderTick(g);
 const fail=msg=>{khOrderNote(g,msg);return false};
 if(key==='cancel'){g.khOrder=g.khWheel=null;khOrderNote(g,'已恢复自主行动');return true}
-if(key!=='hold'&&!raidFighting(g))return fail('开战后可下令');
+if(!raidFighting(g))return fail('开战后可下令');
 const a=g.khOrder||={};
 if(key==='focus'){
 const e=g.byId[arg??(g.input.target||g.player.target)];
@@ -11027,15 +11050,14 @@ const move=khOrderFormation(g,key,arg);
 if(!move)return fail('没有可用的安全落点');
 a.move=move;
 khOrderNote(g,key==='gather'?'向标点集合':'分散站位');
-}else if(key==='burst'||key==='hold'){
-a.offense={key,end:g.t+(key==='burst'?6:30),used:0};
-khOrderNote(g,key==='burst'?'输出开爆发 · 就绪后施放':'输出保留爆发');
-}else if(key==='guard'){
-if(khOrderProtected(g))return fail('团队减伤已开启');
-const guard=khOrderGuard(g);
-if(!guard)return fail('暂无可用团队减伤');
-a.guard=guard;
-khOrderNote(g,'准备 · '+SK[guard.skill].n);
+}else if(key==='burst'||key==='guard'){
+const wait=khRallyWait(g,key),shout=!(wait>0),guard=key==='guard'&&!a.guard&&!khOrderProtected(g)?khOrderGuard(g):null;
+if(!shout&&arg!=='card')return fail(KH_RALLY.name[key]+'号令还要 '+Math.ceil(wait)+' 秒');
+if(shout)khRallyCall(g,key);
+if(key==='burst')a.offense={key,end:g.t+(shout?KH_RALLY.span:6),used:0};
+else if(guard)a.guard={...guard,end:g.t+(shout?KH_RALLY.span:4)};
+else if(!shout)return fail('暂无可用团队减伤');
+khOrderNote(g,shout?key==='burst'?'全队爆发 · 伤害 +10%':'全队减伤 · 受伤 −10%':key==='burst'?'输出开爆发 · 就绪后施放':'准备 · '+SK[guard.skill].n);
 }else return false;
 a.combat=raidFighting(g);
 if(g.khDuty)khRaidActive(g);
@@ -11045,7 +11067,7 @@ function khOrderBurst(g,u,t,id,still){
 if(!khOrderBot(g,u))return false;
 const a=g.khOrder;
 if(!a.offense||roleOf(u)!=='dps')return false;
-if(a.offense.key==='hold'||!khOrderFoe(g,t)||t.id!==u.target||g.r3?.inhale||g.r3?.dance||
+if(!khOrderFoe(g,t)||t.id!==u.target||g.r3?.inhale||g.r3?.dance||
 (t.guardK>0&&t.guardK<1)||(!still&&(u.cls==='mage'||id==='h_focus'))||
 dist(u,t)-t.r-u.r>(CLS[u.cls].auto?.melee?70:460))return true;
 if(castSk(g,u,id)==='ok')a.offense.used++;
@@ -11179,8 +11201,7 @@ if(s.arid)guard('蒸干',s.arid.next,s.arid);
 if(s.steam>t)burst('泼水增伤',s.steam,s.steam);
 return !!(g.yd?.gaze||g.yd?.scream||s.scorch);
 case 't_taotie':
-if(s.go)offer({key:'taoHold',kind:'hold',label:'保留爆发',hint:'出腹再开',end:s.go.until,token:s.go,priority:42});
-else if(!s.belly&&me.vulnK>=1.4)expose('饕餮倒地',s.depthStats?.broken||s.rounds);
+if(!s.go&&!s.belly&&me.vulnK>=1.4)expose('饕餮倒地',s.depthStats?.broken||s.rounds);
 return !!(s.go||s.belly||s.drum||s.wind);
 case 'tq_xiqu':
 if(!s.ram)expose('撞树易伤');
@@ -11211,10 +11232,7 @@ expose('铸矛易伤',s.used);
 return g.party.some(u=>u.alive&&u.m7kin?.s===me.id)
 }
 case 'tq_ge':
-if(s.armor>0||me.m7arm){
-const token=s.rounds;
-offer({key:'geHold',kind:'hold',label:'保留爆发',hint:'破甲再开',end:t+(me.m7arm?.t||s.armor),token,priority:42})
-}else if(!s.duel)expose('弩车破甲');
+if(!(s.armor>0||me.m7arm)&&!s.duel)expose('弩车破甲');
 return !!s.duel;
 case 'tq_chiyou':
 if(s.open>0)burst('破防',t+s.open,s.rounds);
@@ -11341,8 +11359,6 @@ if(v?.circle&&tank?.alive&&!grip&&j?.kind!=='breath'&&!(n.strike?.zone&&!n.strik
 fill('fang','合挡龙牙',v.at,v.circle,v.circle.r,3,v.next||v.at,tank,
 u=>j?.light?.by===u.id||d.bait?.by===u.id||d.fires.some(f=>f.by===u.id),96);
 if(d.clock?.warn)guard('roar','黑龙咆哮',d.clock.roar,75);
-if(n.stage===3&&n.lights>=2&&n.final-t<=28&&!j)
-offer({key:'reserve',kind:'hold',label:'预留爆发',hint:'留给龙心',end:n.final,token:n.final,priority:47});
 if(n.stage===4&&n.final+23>t)
 offer({key:'heart',kind:'burst',label:'龙心爆发',hint:'龙心暴露',end:n.final+23,token:n.final,priority:86});
 return !!(v?.circle||d.fires.length||d.bait||j?.kind==='breath'||j?.kind==='bell')
@@ -11517,11 +11533,11 @@ if(--n<=0)break;
 if(!Object.keys(slots).length)return;
 return {key:'fill',slots,inside:g.player.belly?.mob?.id,end:q.stayUntil??q.end,job:q.key,token:q.token};
 }
-function khTacticOffense(g,keep){
+function khTacticOffense(g){
 return g.party.some(u=>{
 if(!khOrderBot(g,u)||roleOf(u)!=='dps')return false;
 const id=u.sk[SK_SLOTS];
-return SK[id]?.burst&&!khBurstLeft(g,u)&&!(u.cds[id]>(keep?29:4.5));
+return SK[id]?.burst&&!khBurstLeft(g,u)&&!(u.cds[id]>4.5);
 })
 }
 function khTacticLegal(g,q){
@@ -11530,7 +11546,7 @@ switch(q.kind){
 case 'focus':case 'select':
 return !g.m7?.duel&&khOrderFoe(g,u)&&(q.kind==='select'?g.player.target!==u.id:a?.focus?.id!==u.id||g.player.target!==u.id);
 case 'guard':return !a?.guard&&!khOrderProtected(g)&&!!khOrderGuard(g);
-case 'burst':case 'hold':return a?.offense?.key!==q.kind&&khTacticOffense(g,q.kind==='hold');
+case 'burst':return !a?.offense&&khTacticOffense(g);
 case 'tank':case 'heal':return !a?.rescue;
 case 'fill':return !a?.move?.job&&q.fill.have<q.fill.need&&!!khTacticFill(g,q);
 }
@@ -11591,14 +11607,13 @@ if(!q.ticket.open){
 const aid=q.kind==='tank'||q.kind==='heal';
 const lastStand=['landCover','last','fang','seal'].includes(q.key);
 const firstTask=q.urgent&&!s.wait[q.key];
-const crucial=lastStand||firstTask||q.kind==='select'||q.key==='heart'||q.key==='heartWard'||q.key==='reserve'||q.key==='claw';
-const afterHold=q.kind==='burst'&&a?.offense?.key==='hold';
+const crucial=lastStand||firstTask||q.kind==='select'||q.key==='heart'||q.key==='heartWard'||q.key==='claw';
 if(aid){
 const urgent=all.some(v=>v.kind==='tank'&&v.priority>=85);
 if(!urgent&&t-q.ticket.start<.19||t<(s.wait[q.kind]||0))return false;
 }else if(!lastStand){
-if(!afterHold&&t<(s.wait[q.key]||0))return false;
-if(!crucial&&!afterHold&&(s.count>=s.limit||t<(s.wait.general||0)))return false;
+if(t<(s.wait[q.key]||0))return false;
+if(!crucial&&(s.count>=s.limit||t<(s.wait.general||0)))return false;
 if(q.kind==='guard'&&q.key!=='heartWard'&&t<(s.wait.guard||0))return false;
 if(q.key==='roar'&&s.wait.roar&&g.night.stage<3)return false;
 }
@@ -11654,7 +11669,7 @@ const m=khTacticFill(g,q);
 if(!m)return false;
 khOrderNote(g,'已调派补位 · '+Object.keys(m.slots).length+'人');
 g.khOrder.move=m;
-}else if(!khRaidOrder(g,key))return false;
+}else if(!khRaidOrder(g,key,'card'))return false;
 for(const v of list)v.ticket.done=true;
 g.khOrder.combat=true;
 if(g.khDuty)khRaidActive(g);
@@ -67550,6 +67565,7 @@ if (G.kind === 'dungeon') drawMech(c, G, t);
 if (G.kind === 'arena') drawArena(c, G, t);
 if (G.kind === 'bg') drawBg(c, G, t);
 if (G.ks) ksDraw(c, G, t);
+if(G.khRally)khRallyGround(c,G,t);
 if(G.bp)bpGround(c,G,t);
 let inDanger = P.alive && NT_TERROR.danger(G.night,pxw,pyw,P.id);
 const darkEdge=G.boss?.mob==='nt_rider'||G.boss?.mob==='t_yong';
@@ -67774,6 +67790,7 @@ c.font='700 '+px+'px '+FONTN;c.strokeText(f.s,xx,yy);c.fillStyle=f.col;c.fillTex
 }
 c.globalAlpha = 1;
 if (G.kind === 'dungeon'&&!rqQuiet(G)) drawSays(c, G, al);
+if(G.khRally)khRallyTop(c,G,t);
 if(G.bp)bpTop(c,G,t);
 if(slope)c.restore();
 if(G.bp)bpGuides(c,G,slope);
@@ -68944,6 +68961,7 @@ sfx('warn',.7);return true;
 if (e.u === P.id) banner('碎骨 ' + e.n + ' 层——该你嘲讽了！', '#ffd766', 3); else if (e.from === P.id) banner('你身上 ' + e.n + ' 层碎骨——等副坦嘲讽接手', '#ffb040', 2.6); else toast('主坦 ' + e.n + ' 层碎骨，副坦接手', 'swap'); sfx('warn', .7); return true;
 case 'swapped': sfx('taunt', .8); if (e.o === P.id) banner('副坦接手了——你先站在旁边', '#9fe08a', 2.2); else if (e.u === P.id) toast('接住了，现在它打你', 'swap'); return true;
 case 'tauntMe': if(e.why==='swap'&&G.t-G.khSwapSaid<3){sfx('alarm',.8);return true}G.khSwapSaid=G.t;banner(e.why === 'swal' ? '它吞了主坦——快嘲讽！' : e.why === 'swap' ? '该你嘲讽了！' : '首领在打别人——嘲讽！', '#ffd766', 3); sfx('alarm', .8); return true;
+case 'khRally': khRallyEvent(G, e); return true;
 case 'taunt3': return true;
 case 'spread3': banner('凶顽——所有人散开，别挨着别人！', '#ff5a48', 3.4); sfx('alarm', 1); return true;
 case 'spreadBoom': sfx('boom', .9); FX.shake = Math.max(FX.shake, 5); for (const u of G.party) if (u.alive && !(u.swal > 0)) { burst(u.x, u.y, 6, 10, 'fire', 150, 6, .5, 80); ring(u.x, u.y, 10, R.spread ? R.spread.r : 75, .35, '255,150,70', 4) } if (e.bad) banner('有人挤在一起，炸到别人了', '#ff5a48', 2.2); return true;
@@ -84971,6 +84989,48 @@ txt(c, s, X, Y - (uz(P) + 100) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3);
 break
 } }
 }
+const KH_RALLY_INK={burst:['255,138,72','255,214,120'],guard:['96,190,255','206,240,255']};
+function khRallyGround(c,g,t){
+for(const k of ['burst','guard']){
+const left=khRallyLeft(g,k);if(!(left>0))continue;
+const [a,b]=KH_RALLY_INK[k],age=KH_RALLY.span-left,Z=VIEW.z,fade=Math.min(1,left/1.2),p=g.player;
+c.save();c.globalCompositeOperation='lighter';
+if(age<.8){
+const q=age/.8,[x,y]=W2S(p.x,p.y),r=(40+430*q)*Z;
+c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);c.lineWidth=9*(1-q)+1.5;c.strokeStyle='rgba('+b+','+(.75*(1-q)).toFixed(3)+')';c.stroke()
+}
+for(const u of g.party){
+if(!u.alive||u.swal>0)continue;
+const [x,y]=W2S(u.x,u.y),r=(u.r+(k==='guard'?17:12))*Z,pu=.78+.22*Math.sin(t*6+u.id);
+c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);
+c.fillStyle='rgba('+a+','+(.26*fade*pu).toFixed(3)+')';c.fill();
+c.lineWidth=2.6;c.strokeStyle='rgba('+b+','+(.9*fade*pu).toFixed(3)+')';c.stroke()
+}
+c.restore()
+}
+}
+function khRallyTop(c,g,t){
+for(const k of ['burst','guard']){
+const left=khRallyLeft(g,k);if(!(left>0))continue;
+const [a,b]=KH_RALLY_INK[k],Z=VIEW.z,fade=Math.min(1,left/1.2);
+c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+for(const u of g.party){
+if(!u.alive||u.swal>0)continue;
+const [x,y]=W2S(u.x,u.y);
+if(x<-40||x>LW+40||y<-20||y>LH+90)continue;
+for(let i=0;i<5;i++){
+const q=(t*(k==='burst'?1.25:.8)+i*.2+u.id*.37)%1,s=(i/4-.5)*34*Z,w=Math.sin(t*5+i*2+u.id)*3*Z,h=(8+66*q)*Z,l=(k==='burst'?17:11)*Z*(1-q*.5);
+c.beginPath();c.moveTo(x+s+w,y-h);c.lineTo(x+s*.9+w*.6,y-h-l);
+c.lineWidth=(k==='burst'?3.2:2.4)*Z*(1-q)+.5;c.strokeStyle='rgba('+(i%2?a:b)+','+(.85*fade*(1-q)).toFixed(3)+')';c.stroke()
+}
+}
+c.restore()
+}
+}
+function khRallyEvent(g,e){
+banner(e.key==='burst'?'全队爆发！八秒伤害 +10%':'全队减伤！八秒受伤 −10%',e.key==='burst'?'#ffb070':'#a8e0ff',2.2);
+sfx('roar',.5);FX.shake=Math.max(FX.shake,e.key==='burst'?3:1.5)
+}
 let TAL_TREE = -1;
 const TAL_LAYER_N = ['一', '二', '三', '四', '五', '六'];
 function talTreeNow() {
@@ -87787,7 +87847,7 @@ if(now.dawn===b.dawn&&now.k===b.k&&ntDawnPick(g,b.k))sfx('click');
 }else if(now.pick?.ticket===b.pick.ticket&&khTacticUse(g,b.pick))sfx('click');
 }
 const KH_TACTIC_INK={focus:'#ffbc91',select:'#ffbc91',guard:'#ffda85',tank:'#ffd17a',heal:'#84f3c0',
-fill:'#88ebf1',burst:'#ff9b88',hold:'#dcbcff'};
+fill:'#88ebf1',burst:'#ff9b88'};
 function khTacticDraw(c,g,cell){
 const {pick:q,x,y,w,h}=cell,col=KH_TACTIC_INK[q.kind],left=Math.max(0,q.end-g.t);
 let down=false;
@@ -87811,21 +87871,21 @@ c.restore();
 }
 const KH_ORDER_KEYS=[
 ['focus','集火','#ffad87'],['gather','集合','#75eed8'],['spread','分散','#92d6ff'],
-['guard','团减','#f8dc95'],['hold','留爆发','#dcb3ff'],['burst','爆发','#ff9679']
+['guard','团减','#8fd8ff'],['burst','爆发','#ff9679']
 ];
 const KS_ORDER_KEYS=[
 ['pull1','拉一组','#ffe0a0'],['pull2','拉两组','#ffd08a'],['pull3','拉三组','#ffb877'],
 ['skip','绕行','#92d6ff'],['focus','集火','#ffad87'],['follow','跟我走','#75eed8']
 ];
 const KS_TANK_KEYS=KS_ORDER_KEYS.map(k=>k[0]==='follow'?['boss','打首领','#ff9a7c']:k);
-const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',hold:'tx_p22',burst:'m_ignite'};
+const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',burst:'m_ignite'};
 function khWheelLayout(g){
 const R=LW-SAFE.r,x=R-233,y=161-Math.max(0,SAFE.b-7);
 const btn={x:R-48,y:122};
 const ks=!!g?.ks;
 if(ks)btn.y=ksInfoSide()?103:130;
 const keys=(ks?khLeadMine(g)?KS_TANK_KEYS:KS_ORDER_KEYS:KH_ORDER_KEYS).map(([key,label,color],i)=>{
-const a=(i-1.5)*PI/3;
+const a=ks?(i-1.5)*PI/3:-PI/2+i*TAU/5;
 return {key,label,color,x:x+dcos(a)*84,y:y+dsin(a)*78};
 });
 keys.push({x,y,key:'cancel',label:'撤令',color:'#f5e5cf'});
@@ -87909,8 +87969,10 @@ const add=(o,name)=>{if(o)parts.push(name+Math.max(1,Math.ceil(o.end-g.t))+'s')}
 add(a?.focus,'集火');
 add(a?.move,a?.move?.job?'补位':a?.move?.key==='spread'?'分散':'集合');
 add(a?.rescue,a?.rescue?.key==='tank'?'保T':'群疗');
-add(a?.offense,a?.offense?.key==='hold'?'留':'爆发'+(a?.offense?.used||0)+'人 ');
-add(a?.guard,a?.guard?.cast?'团减':'待命');
+const rally=k=>khRallyLeft(g,k)>0;
+for(const k of ['burst','guard'])if(rally(k))parts.push(KH_RALLY.name[k]+' '+Math.ceil(khRallyLeft(g,k))+'s');
+if(!rally('burst'))add(a?.offense,'爆发'+(a?.offense?.used||0)+'人 ');
+if(!rally('guard'))add(a?.guard,a?.guard?.cast?'团减':'待命');
 if(g.ks&&g.tw.skip?.size){
 parts.push('绕 '+g.tw.skip.size+' 组');
 for(const i of g.tw.skip){const e=khLeadPack(g,i).sort((a,b)=>dist(a,g.player)-dist(b,g.player))[0];if(e)khOrderMark(c,g,e,'绕行','#92d6ff')}
@@ -87936,6 +87998,16 @@ c.beginPath();for(const k of [-1,1]){c.moveTo(o.x-4.6*k,iy-4.6);c.lineTo(o.x+4.6
 c.lineCap='round';c.lineWidth=3.4;c.strokeStyle='#ff9a80';c.stroke();
 }
 txt(c,label,o.x,y+height-5,'700 13px '+FONT,active?'#fff2cc':col,'center',2.4);
+if(!KH_RALLY.name[o.key])return;
+const on=khRallyLeft(g,o.key),wait=khRallyWait(g,o.key);
+if(on>0){
+rr(c,x-1,y-1,width+2,height+2,6);c.lineWidth=3;c.strokeStyle=col;c.stroke();
+c.fillStyle=col;c.fillRect(x+4,y+height-3.4,(width-8)*on/KH_RALLY.span,2.4);
+txt(c,Math.ceil(on)+'',x+width-9,y+14,'700 14px '+FONTN,'#fff6d8','center',3)
+}else if(wait>0){
+rr(c,x,y,width,height,5);c.fillStyle='rgba(8,7,6,.66)';c.fill();
+txt(c,Math.ceil(wait)+'秒',o.x,y+height/2+6,'700 16px '+FONTN,'#f4e6c4','center',3)
+}
 }
 box(b,76,34,w?'取消':'指挥','#f2d08e',!!w||!!parts.length);
 if(w&&!w.pick){

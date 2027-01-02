@@ -30,11 +30,11 @@ function khTacticFill(g,q,move){
   if(!Object.keys(slots).length)return;
   return {key:'fill',slots,inside:g.player.belly?.mob?.id,end:q.stayUntil??q.end,job:q.key,token:q.token};
 }
-function khTacticOffense(g,keep){
+function khTacticOffense(g){
   return g.party.some(u=>{
     if(!khOrderBot(g,u)||roleOf(u)!=='dps')return false;
     const id=u.sk[SK_SLOTS];
-    return SK[id]?.burst&&!khBurstLeft(g,u)&&!(u.cds[id]>(keep?29:4.5));
+    return SK[id]?.burst&&!khBurstLeft(g,u)&&!(u.cds[id]>4.5);
   })
 }
 function khTacticLegal(g,q){
@@ -43,7 +43,7 @@ function khTacticLegal(g,q){
     case 'focus':case 'select':
       return !g.m7?.duel&&khOrderFoe(g,u)&&(q.kind==='select'?g.player.target!==u.id:a?.focus?.id!==u.id||g.player.target!==u.id);
     case 'guard':return !a?.guard&&!khOrderProtected(g)&&!!khOrderGuard(g);
-    case 'burst':case 'hold':return a?.offense?.key!==q.kind&&khTacticOffense(g,q.kind==='hold');
+    case 'burst':return !a?.offense&&khTacticOffense(g);
     case 'tank':case 'heal':return !a?.rescue;
     case 'fill':return !a?.move?.job&&q.fill.have<q.fill.need&&!!khTacticFill(g,q);
   }
@@ -108,15 +108,14 @@ function khTacticTick(g,force=false){
       const lastStand=['landCover','last','fang','seal'].includes(q.key);
       // 个人必点、不同阶段首次出现的关键转火、单坦合挡和龙心不被普通提示挤掉。
       const firstTask=q.urgent&&!s.wait[q.key];
-      const crucial=lastStand||firstTask||q.kind==='select'||q.key==='heart'||q.key==='heartWard'||q.key==='reserve'||q.key==='claw';
-      const afterHold=q.kind==='burst'&&a?.offense?.key==='hold';
+      const crucial=lastStand||firstTask||q.kind==='select'||q.key==='heart'||q.key==='heartWard'||q.key==='claw';
       if(aid){
         // 先让常规救治疗效落地，消除一帧内抬满的假警报。
         const urgent=all.some(v=>v.kind==='tank'&&v.priority>=85);
         if(!urgent&&t-q.ticket.start<.19||t<(s.wait[q.kind]||0))return false;
       }else if(!lastStand){
-        if(!afterHold&&t<(s.wait[q.key]||0))return false;
-        if(!crucial&&!afterHold&&(s.count>=s.limit||t<(s.wait.general||0)))return false;
+        if(t<(s.wait[q.key]||0))return false;
+        if(!crucial&&(s.count>=s.limit||t<(s.wait.general||0)))return false;
         if(q.kind==='guard'&&q.key!=='heartWard'&&t<(s.wait.guard||0))return false;
         if(q.key==='roar'&&s.wait.roar&&g.night.stage<3)return false;
       }
@@ -173,7 +172,7 @@ function khTacticUse(g,pick){
     if(!m)return false;
     khOrderNote(g,'已调派补位 · '+Object.keys(m.slots).length+'人');
     g.khOrder.move=m;
-  }else if(!khRaidOrder(g,key))return false;
+  }else if(!khRaidOrder(g,key,'card'))return false;
   for(const v of list)v.ticket.done=true;
   g.khOrder.combat=true;
   if(g.khDuty)khRaidActive(g);

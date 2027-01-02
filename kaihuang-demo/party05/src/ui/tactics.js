@@ -32,7 +32,7 @@ function khTacticUp(g,r,e){
   }else if(now.pick?.ticket===b.pick.ticket&&khTacticUse(g,b.pick))sfx('click');
 }
 const KH_TACTIC_INK={focus:'#ffbc91',select:'#ffbc91',guard:'#ffda85',tank:'#ffd17a',heal:'#84f3c0',
-  fill:'#88ebf1',burst:'#ff9b88',hold:'#dcbcff'};
+  fill:'#88ebf1',burst:'#ff9b88'};
 function khTacticDraw(c,g,cell){
   const {pick:q,x,y,w,h}=cell,col=KH_TACTIC_INK[q.kind],left=Math.max(0,q.end-g.t);
   let down=false;

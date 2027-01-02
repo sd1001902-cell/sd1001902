@@ -134,8 +134,7 @@ function khQuickLands(g,b,id,offer){
       if(s.steam>t)burst('泼水增伤',s.steam,s.steam);
       return !!(g.yd?.gaze||g.yd?.scream||s.scorch);
     case 't_taotie':
-      if(s.go)offer({key:'taoHold',kind:'hold',label:'保留爆发',hint:'出腹再开',end:s.go.until,token:s.go,priority:42});
-      else if(!s.belly&&me.vulnK>=1.4)expose('饕餮倒地',s.depthStats?.broken||s.rounds);
+      if(!s.go&&!s.belly&&me.vulnK>=1.4)expose('饕餮倒地',s.depthStats?.broken||s.rounds);
       return !!(s.go||s.belly||s.drum||s.wind);
     case 'tq_xiqu':
       if(!s.ram)expose('撞树易伤');
@@ -166,10 +165,7 @@ function khQuickLands(g,b,id,offer){
       return g.party.some(u=>u.alive&&u.m7kin?.s===me.id)
     }
     case 'tq_ge':
-      if(s.armor>0||me.m7arm){
-        const token=s.rounds;
-        offer({key:'geHold',kind:'hold',label:'保留爆发',hint:'破甲再开',end:t+(me.m7arm?.t||s.armor),token,priority:42})
-      }else if(!s.duel)expose('弩车破甲');
+      if(!(s.armor>0||me.m7arm)&&!s.duel)expose('弩车破甲');
       return !!s.duel;
     case 'tq_chiyou':
       if(s.open>0)burst('破防',t+s.open,s.rounds);
