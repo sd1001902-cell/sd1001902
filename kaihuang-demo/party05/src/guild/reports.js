@@ -5,7 +5,7 @@ const khAutoDesk=(()=>{
     dkp:['出勤积分','打倒五人本首领得 2 分，团本得 5 分。按积分出价，获胜者扣分。'],
     lead:['团长分配','团长根据提升幅度和个人判断分配，公正度会影响决定。']};
   const title=(i)=>KH_AUTO_TITLES[i]||KH_AUTO_TITLES.member;
-  const button=g=>'<button id="gauto" class="btn'+(khAutoUnread(g)?' dot':'')+'">'+khMenuArt.icon('book')+'公会日报</button>';
+  const button=g=>'<button id="gauto" class="btn">'+khMenuArt.icon('book')+'公会日报'+(khAutoUnread(g)?'<small style="margin-left:4px;color:#d9c08a">新</small>':'')+'</button>';
   const name=(W,i)=>esc(W.P[i]?.n||'原成员');
   const boss=b=>b==='tq_chen'?'沉渊三祝':esc(khTalkName(b));
   const face=(p,lv,n=28)=>p?socFaceCv(p.i,lv,n):'';

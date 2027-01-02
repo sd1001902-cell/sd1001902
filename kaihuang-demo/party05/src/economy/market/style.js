@@ -114,6 +114,9 @@
   #khMarket aside .mkPrice{padding:3px 6px;background:linear-gradient(100deg,#47361f,#30251888);border-block:1px solid #9c7a4345;flex-wrap:wrap;gap:2px 6px;color:#edd9b1}
   #khMarket .mkPrice .gold{font-size:15px}
   #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
+  #khMarket .mkLack{display:flex;align-items:center;gap:8px;padding:5px 9px;border-bottom:1px solid #6b533566}
+  #khMarket .mkLack span{flex:1;color:#e9cfa0;font:600 14px var(--serif)}
+  #khMarket .mkLack .btn{min-height:36px;padding:3px 12px}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
   #khMarket .mkWait{flex:1;align-self:stretch;display:grid;place-content:center}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}

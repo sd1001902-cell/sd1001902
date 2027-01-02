@@ -26,6 +26,9 @@
     tonic:['#59c3b2','M12 3H20V12L27 20Q28 29 16 29T5 20L12 12Z','M10 6H22M8 17Q16 21 24 17M10 21V23L13 25'],
     flask:['#9d80d9','M12 3H20V10Q30 14 26 24L21 29H11L6 24Q2 14 12 10Z','M11 6H21M7 16Q15 20 25 16M16 13 20 20 16 25 12 20Z'],
     draught:['#d75c46','M7 10 13 4 18 9 25 8 29 14 16 28 7 27 4 21 11 14Z','M9 13 16 6M10 17 20 23M16 15 20 11'],
+    // 刃油、破晓、止血散以前共用一张红药包，小圆圈里分不出来
+    oil:['#e0a63a','M11 4H21V9L26 15V26Q16 31 6 26V15L11 9Z','M10 8H22M8 18Q16 22 24 18M16 11V25M11 14L21 24M21 14L11 24'],
+    dawn:['#ff9440','M12 3H20V11L27 22Q27 29 16 29T5 22L12 11Z','M10 6H22M8 24H24M11 24Q16 15 21 24M16 17V13M9 19L7 17M23 19L25 17'],
     ration:['#db9a49','M4 23Q1 15 12 8Q30 0 29 16Q24 25 9 27Z','M7 14 13 19M13 9 19 14M20 6 25 11M8 23 23 18'],
     dish:['#e79959','M3 15Q16 6 29 15Q28 26 16 27Q4 26 3 15Z','M4 15Q16 22 28 15M10 13 15 10 20 14M10 8Q7 5 11 2M18 8Q15 6 18 2'],
     feast:['#d48543','M2 21H30L25 27H7ZM5 17Q5 7 17 8Q24 8 27 19H5Z','M3 22 29 22M15 8V4H19V8M11 12 9 16M21 12 23 16']
@@ -42,6 +45,19 @@
       '<path stroke="#f4d17b" stroke-width="1.4" fill="none" d="M3 12 4 10M29 12 28 10M8 17Q6 22 11 23M24 17Q26 22 21 23M8 28 9 26M24 28 23 26"/>'+
       '<path fill="#ffe5a3" stroke="#6d4217" stroke-width=".8" d="M14.5 16H17.5V18.5H20V21.5H17.5V24H14.5V21.5H12V18.5H14.5Z"/>'+
       '<path fill="none" stroke="#e6f794" stroke-width="1.1" d="M16 11 11 7M16 11 21 5"/></svg>'
+  }
+  // 战斗画布用的同一张小图，只描路径，不等图片加载。
+  const inkPaths=new Map();
+  const ink=d=>{let p=inkPaths.get(d);if(!p)inkPaths.set(d,p=new Path2D(d));return p};
+  const herb=['#bf8740','M5 10Q16 7 27 10L26 14Q31 23 21 26L22 30H19L18 26H14L13 30H10L11 26Q1 23 6 14Z','M5 10Q16 15 27 10M8 18Q16 23 24 18M16 10Q11 3 7 4M16 10Q21 2 25 3'];
+  function paint(c,id,x,y,size){
+    const r=recipes[id];
+    if(!r)return;
+    const [col,body,edge]=r.key==='pot'?herb:art[r.key]||art[r.art],k=size/32;
+    c.save();c.translate(x-size/2,y-size/2);c.scale(k,k);c.lineJoin=c.lineCap='round';
+    c.fillStyle=col;c.fill(ink(body));c.lineWidth=2.4;c.strokeStyle='#2b1a10';c.stroke(ink(body));
+    c.lineWidth=1.7;c.strokeStyle='#ffe6aa';c.stroke(ink(edge));
+    c.restore()
   }
   function icon(r){
     if(r.key==='pot')return herbPot();

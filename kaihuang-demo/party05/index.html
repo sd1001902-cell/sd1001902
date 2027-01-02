@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="f1cf832dfe9a">
+<meta name="kh-ver" content="58b5f38d5e7b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -940,6 +940,12 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .kp-name>span{grid-column:1/-1;color:#e1d4bc}
 .kp-name i{font:12px/1.4 system-ui;color:#cbc4b8;white-space:nowrap}
 .kp-name .kp-live{color:#92e8ba}
+.kp-stage{margin-left:7px;padding:1px 6px;font:700 12px/1.3 var(--serif);color:#ffe7b4;background:#8f2f1d;border-radius:2px;box-shadow:inset 0 0 0 1px #d29a5c}
+.kp-bond{display:grid;gap:3px;margin-bottom:8px;padding:7px 10px;border:1px solid #6b5335;border-radius:3px;background:linear-gradient(110deg,#2b241c,#1c1813);font-size:13px;color:#d8cab0}
+.kp-bond b{font:700 15px/1.3 var(--serif);color:#ffdf9c}
+.kp-bond time{margin-right:8px;color:var(--kp-dim);font:12px var(--num)}
+.kp-bond .kp-vow{display:flex;align-items:center;gap:8px;color:#ffd9a0}
+.kp-side small{color:#d9c08a}
 #ui #s-bonds .kp-more{padding:0 6px;font:700 19px/1 var(--num)}
 #s-bonds .kp-more[aria-expanded=true]{color:#ffdfa4;border-color:#d5a55d}
 #s-bonds .kp-menu{display:grid;position:absolute;z-index:2;right:7px;top:calc(100% - 1px);padding:6px;gap:6px;min-width:108px}
@@ -1243,6 +1249,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .khl-top strong{font:700 18px var(--serif);letter-spacing:2px;color:#ffdf9c;text-shadow:0 1px 2px #000}
 .khl-top>.note{font-size:11px;margin:0!important;line-height:1.25}
 .khl-top>.gold:last-child{margin-left:auto;white-space:nowrap}
+.khl-yield{margin:0 0 4px;padding:4px 10px;font:700 15px/1.35 var(--serif);text-align:center;color:#ffe3a4;background:linear-gradient(90deg,transparent,#8f2f1dcc 20% 80%,transparent)}
 .khl-hint{margin-top:5px;font-size:11.5px;color:#d9c598}
 .khl-loss{margin-top:4px;color:#ef9783}
 .khl-plan{font-size:12px;margin:0 0 7px;background:#201a15;border:1px solid #5e4b32;border-radius:3px;padding:0 8px;color:#ddc89e}
@@ -4277,12 +4284,14 @@ function addStk(u, id, max, dur) { if (!u.stk || u.stk.id !== id) u.stk = { id, 
 function behind(src, tg) {
 if(tg.mob==='nt_dragon'||tg.ntDragonPart)return tg.target!==src.id;
 return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
-const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1) / (1+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const KH_DRUM={haste:.25,sec:30,rest:600};
+const khPace=(G,u)=>(u.sec?.speed||1)/(1+(hasBuff(u,'khDrum')?KH_DRUM.haste:0)+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));
 function heroMul(G, src, tg, o) {
 let k = src.dmgP || 1;
 if(tg.mob&&typeof khCraftBonus==='function'){
 k*=1+khCraftBonus(G,src,'power');
-if(src===G.player&&!o.khEcho){
+if((src===G.player||src.khMeal)&&!o.khEcho){
 if(o.khAuto)k*=1+khCraftBonus(G,src,'auto');
 if(tg.hp<tg.hpMax*.2)k*=1+khCraftBonus(G,src,'execute');
 if(o.melee&&behind(src,tg))k*=1+khCraftBonus(G,src,'back');
@@ -4462,7 +4471,7 @@ if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, 
 else if (tg.team === 0) {
 if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
 if(!o.raw&&!o.khEcho&&src?.mob&&typeof khCraftBonus==='function')amt*=1-khCraftBonus(G,tg,'guard');
-if(src?.mob&&tg===G.player&&typeof khCraftBonus==='function'){
+if(src?.mob&&(tg===G.player||tg.khMeal)&&typeof khCraftBonus==='function'){
 if(o.khPeriodic)amt*=1-khCraftBonus(G,tg,'dot');
 if(!o.raw&&!o.khEcho&&amt>tg.hpMax*.25&&typeof khCraftTrigger==='function'&&khCraftTrigger(G,tg,'guard4'))amt*=.7
 }
@@ -4983,7 +4992,7 @@ ct=0;
 if(takeBasic&&!chan)cancelCast(G,u);
 }
 if(ct>0 && !(form>0) && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
-if(ct>0&&u.sec)ct*=u.sec.speed;
+if(ct>0)ct*=khPace(G,u);
 if(ct>0 && G.ks)ct*=ksSwift(G);
 if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));
 const ice=(khOrHas(u)||G.night?.chase||G.rideQuest?.phase==='run')&&khOrSkate(G,u,id);
@@ -4993,7 +5002,7 @@ if(G.khRide&&(u===G.player||sk.tg==='enemy'&&u.team===0&&G.kind==='dungeon'))khD
 if(chan&&(sk.gcd||ct>0))khWlPause(G,u,id);
 if(!basic&&u.khFocus)u.khFocus=null;
 if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
-if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+if (sk.gcd) { u.gcd = GCD * khPace(G,u) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
 if (ct > 0) {
 u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
 if (sk.chan) u.cast.chan = true;
@@ -6459,7 +6468,7 @@ if(!khWaterRules(G).jadeAllowed(G,u,tg))return;
 if (!A.melee && u.moving) return;
 if (khSaddled(G,u)) { if (u !== G.player || u.moving) return; khDismount(G) }
 const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
-u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+u.autoT = (weapon?.iv||A.iv) * khPace(G,u) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
 if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
 if (G.led) G.led.at(u.id, 'auto');
 if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1, khFrom:'auto',khAuto:1 }); if (u.cls === 'warrior') gainRes(u, 8 * (u.rageK || 1)); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
@@ -6495,6 +6504,7 @@ if (G.state!=='play') return;
 if(G.bp)bpTick(G,dt);
 khTickPaths(G,dt);
 if(G.player.khSoul)khLegendTick(G,G.player);
+if(typeof khCrewCare==='function')khCrewCare(G,dt);
 khOrTick(G);
 if(G.calm<=4)G.khSuEngaged=true;
 else if(G.khSuEngaged&&!G.units.some(e=>e.team===1&&e.alive&&e.combat)){
@@ -9369,7 +9379,7 @@ function khWlTick(G,t,b,dt){
 const u=G.byId[b.by];
 if(!u?.wl||t.reset){b.t=0;return}
 if(b.id==='wl_husk'){b.n=khWlHusks(G,t,b.by);return}
-b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/(u.sec?.speed||1);
+b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/khPace(G,u);
 while(b.acc>=1-1e-7&&t.alive){b.acc-=1;khWlBite(G,u,t,b,0)}
 }
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }
@@ -9394,7 +9404,7 @@ function khWlFull(G,u){
 const c=u.cast,t=c?.chan&&G.byId[c.tid];
 if(t?.alive&&u.res>=KH_WL.need-1e-7){u.res=Math.max(0,u.res-KH_WL.need);khWlPeel(G,u,t)}
 }
-const khWlBeat=(G,u)=>KH_WL.drain.beat*(u.sec?.speed||1)*(G.ks?ksSwift(G):1);
+const khWlBeat=(G,u)=>KH_WL.drain.beat*khPace(G,u)*(G.ks?ksSwift(G):1);
 function khWlDrain(G,u,c,t){
 if(dist(u,t)-t.r>SK.wl_drain.range+40)return cancelCast(G,u);
 const s=u.wl,D=KH_WL.drain;
@@ -9591,7 +9601,7 @@ return !detour&&d<=stop+16;
 }
 function khWlBeasts(G,u,dt){
 if(u.wl.beasts.some(b=>len2(b.x-u.x,b.y-u.y)>760))khWlRecall(u);
-const s=u.wl,rate=khOrFold(G,u,'rate',(khBurstKey(G,u)==='wl_king'?KH_WL.haste:1)/(u.sec?.speed||1));
+const s=u.wl,rate=khOrFold(G,u,'rate',(khBurstKey(G,u)==='wl_king'?KH_WL.haste:1)/khPace(G,u));
 for(let i=s.beasts.length-1;i>=0;i--){
 const b=s.beasts[i];
 b.px=b.x;b.py=b.y;b.actT+=dt;
@@ -9770,7 +9780,7 @@ if(u.wl.ti===1){
 const rush=khReady(g,'wl_pounce',u);
 if(rush?.data.wlRush){
 const mark=u.wl.prey===t.id?u.wl.preyT-g.t:0;
-const renew=mark>0&&mark<=GCD*(u.sec?.speed||1)*(g.ks?ksSwift(g):1);
+const renew=mark>0&&mark<=GCD*khPace(g,u)*(g.ks?ksSwift(g):1);
 if(!renew&&u.res>=u.resMax&&u.res>=khSkillCost(g,u,'wl_order')&&rush.until-g.t>2&&go('wl_order'))return true;
 if(go('wl_pounce'))return true;
 }
@@ -22201,7 +22211,7 @@ healMul(g,u,s,x,t,raw,periodic){
 if(s.until>g.t&&(!raw||periodic))return x*khPalN(s,KH_OR_PAL.egg.heal)
 },
 want(g,u,s,t,foes){
-const K=KH_OR_PAL.egg,read=hasBuff(u,'t_corona')||khBurstKey(g,u)==='pl_beacon'?0:skv(u,'pl_light','cast')*(u.sec?.speed||1);
+const K=KH_OR_PAL.egg,read=hasBuff(u,'t_corona')||khBurstKey(g,u)==='pl_beacon'?0:skv(u,'pl_light','cast')*khPace(g,u);
 if(s.until-g.t>read||!khPalReady(u,'pl_strike'))return;
 const low=khHolyLow(g,u);
 if(low&&low.hp<low.hpMax*K.low)return;
@@ -67473,7 +67483,7 @@ if(hint)toast(hint,'proc');
 break;
 }
 case 'proc': if (e.u === me) { toast('连珠 · 下一发炎爆瞬发', 'proc'); sfx('holy', .6) } break;
-case 'pot': sfx('heal', 1); burst(...khFxAnchor(P), 12, 'red', 60, 5, .6, 60); break;
+case 'pot': { const u=G.byId[e.u]||P; if(u===P)sfx('heal', 1); burst(...khFxAnchor(u), 12, 'red', 60, 5, .6, 60) } break;
 case 'hit': {
 const t=G.byId[e.t];
 if(!t||t.reset||t.fly||t.down>0||t.m7down||t.swal>0||t.def?.sunk)break;
@@ -85983,6 +85993,7 @@ const mx = R - 45 * s, my = floor - 59 * s, at = (dx, dy, r) => ({ x: mx + dx * 
 HUD.btn = SK_WHEEL.map(q => at(...q));
 HUD.cyc = at(-132, 24, 19);
 HUD.pot = at(-183, 8, 19);
+khDrumPlace(at(-226, 22, 17));
 HUD.buff = at(SK_BOON.x, SK_BOON.y, SK_BOON.r);
 HUD.menu = { x:R - 22, y:22, r:16 };
 HUD.wear = { x:R - 22, y:57, r:14 };
@@ -85990,7 +86001,7 @@ HUD.map = { x:R - 138, y:6, w:96, h:74 };
 HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
 HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
 HUD.joyPad = 64 * s;
-const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
+const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.drum ? HUD.drum.x - HUD.drum.r - 8 : HUD.pot.x - HUD.pot.r - 12;
 const w = Math.min(Math.max(216, Math.min(240, LW - 2 * lo, 2 * hi - LW)), hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
 HUD.vitals = { x, y:floor - 46, w };
 HUD.ctx = { x:0, y:floor - 141, w:144, h:30 };
@@ -86176,7 +86187,9 @@ const corpses=khEco.get('loot')?.skinSpots?.(g);
 return corpses?.length?list.concat(corpses):list
 }
 function mini(g,c,m,h,ox,oy,kx,ky){
-if(!khMiniOn('resource')||!wild(g))return;
+if(!wild(g))return;
+khCampDots(c,g,o=>[ox+o.x*kx,oy+o.y*ky],false,(x,y)=>x>m.x+3&&x<m.x+m.w-3&&y>m.y+3&&y<m.y+h-3);
+if(!khMiniOn('resource'))return;
 const b=book(),t=Math.max(khEco.now(),b.data?.at||0);
 const px=ox+g.player.x*kx,py=oy+g.player.y*ky,points=[];
 const hasSkill=!!b.data?.skills?.length;
@@ -86510,8 +86523,14 @@ txt(c, label, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready 
 }
 // 药瓶上方的三格只引用现有库存。普通红药由战斗步进结算，生活制品沿用原事务和脱战条件。
 const khQuickUse=(()=>{
-  const choices=['drum4','dawn4','heal1','wake2','calm3','aid4'];
-  const defaults=choices.slice(0,2),cdKey={drum4:'beat',dawn4:'dawn',heal1:'heal',wake2:'wake'};
+  const choices=['banquet4','sun4','cold4','roast3','steam3','sashimi2','soup4','guard4','scale4','pot4','aid4','dawn4','drum4','heal1','wake2','edge1','calm3'];
+  // 只摆这个位置用得上的：远程吃冷盘，近战吃烤鱼，治疗吃泽鲈，坦克才要护具。已经放进格子的照样留着。
+  const fits=()=>{
+    const role=roleOfChar(CH),near=!!CLS[CH.cls].auto?.melee,out={calm3:1,edge1:role==='heal'||CH.lv>=LV_CAP,sun4:role==='heal',
+      cold4:near||role!=='dps',roast3:!near||role!=='dps',steam3:role!=='heal',guard4:role!=='tank',scale4:role!=='tank'};
+    return choices.filter(id=>!out[id]||equipped().includes(id))
+  };
+  const defaults=['banquet4','sun4'],cdKey={dawn4:'dawn',heal1:'heal',wake2:'wake'};
   const valid=a=>Array.isArray(a)&&a.length===2&&a[0]!==a[1]&&choices.includes(a[0])&&choices.includes(a[1]);
   const equipped=()=>valid(CH?.khQuick)?CH.khQuick:defaults;
   const craft=()=>khEco.get('craft'),work=()=>CH?.khEco?.gather?.work;
@@ -86548,12 +86567,12 @@ const khQuickUse=(()=>{
     const tile=id=>{
       const r=c.recipes[id],installed=id==='drum4'&&w?.kit?.drum4;
       return '<button data-qitem="'+id+'">'+c.icon(r)+'<span>'+r.name+'</span><small>'+
-        (installed?'鼓面 '+w.kit.faces:'×'+(w?.stock?.[id]||0))+'</small></button>'
+        (installed?'已装':'×'+(w?.stock?.[id]||0))+'</small></button>'
     };
     modal('随身快捷栏','<div class="khQuickEdit"><div class="kqSlots"><span>① 红药 · 固定</span>'+
       '<button data-qslot="0"></button><button data-qslot="1"></button></div>'+
-      '<div class="kqGoods">'+choices.map(tile).join('')+'</div>'+
-      '<div class="kqNote">先选第 ② 或 ③ 格，再点要放入的物品。战鼓与制品须脱战使用。</div></div>',
+      '<div class="kqGoods">'+fits().map(tile).join('')+'</div>'+
+      '<div class="kqNote">先选第 ② 或 ③ 格，再点要放的东西。除了红药和战鼓，都要脱战才能用。</div></div>',
       [{t:'取消'},{t:'保存',big:1,fn:()=>{
         if(khGearLocked(CH)||!valid(slots))return;
         const prev=CH.khQuick;CH.khQuick=slots;
@@ -86593,17 +86612,14 @@ const khQuickUse=(()=>{
       G.input.pot=1;return
     }
     const c=craft(),w=work(),k=w?.kit;
+    if(id==='drum4'&&k?.drum4&&c.drumSkins(CH))return khDrumTap();
     if(khGearLocked(CH))return notify('脱战后才能使用'+c.recipes[id].name);
-    if(id==='drum4'&&k?.drum4&&k.faces){
-      if(k.beat>khEco.now())return notify('战鼓还在冷却');
-      return notify(c.configure(CH,w.seq,'beat')?'战鼓擂响 · 全队急速提升 12 秒':'未敲鼓，请检查战斗状态或存档')
-    }
     const refill=id==='drum4'&&k?.drum4;
     if(refill)id='membrane4';
     const q=c.inspect(CH,id);
     if(!q.canUse)return notify(!q.count?(refill?'鼓面用尽，需要战鼓蒙皮':q.name+'已用完'):q.useReason);
     const apply=()=>notify(c.act(CH,{kind:'use',id,seq:q.seq,replace:q.replace})?'已使用'+q.name:'使用失败，请核对库存与冷却');
-    const ask=refill?'消耗一份'+q.name+'，补充一面。':id==='drum4'?'安装夔牛战鼓，附一面鼓面。安装后再次点战鼓即可敲响。':
+    const ask=refill?'消耗一份'+q.name+'，补充一面。':id==='drum4'?'安装夔牛战鼓，附一面鼓面。装好以后红药左边多一个鼓键，打着的时候点一下就响。':
       q.replace?'使用'+q.name+'会替换现有的'+c.recipes[q.replace].name+'效果。':'';
     if(!ask)return apply();
     modal(q.name,'<div class="note">'+ask+'</div>',[{t:'取消'},{t:refill?'补鼓面':id==='drum4'?'安装':'确认替换',big:1,fn:apply}])
@@ -86648,7 +86664,8 @@ const khQuickUse=(()=>{
       c.strokeStyle='#ffd18a';c.stroke();
       c.beginPath();c.ellipse(0,-6,12,5,0,0,TAU);c.fillStyle='#f5cf8f';c.fill();c.strokeStyle='#e58a46';c.stroke();
       c.beginPath();c.moveTo(-12,-14);c.lineTo(3,-5);c.moveTo(12,-14);c.lineTo(-2,-5);c.strokeStyle='#814023';c.lineWidth=2.3;c.stroke()
-    }else{
+    }else if(!['dawn4','heal1','wake2','calm3','aid4'].includes(id))craft().paint(c,id,0,0,27);
+    else{
       const col={dawn4:'#ffad3c',heal1:'#f06d71',wake2:'#54bafb',calm3:'#ba9cfb',aid4:'#5dd7af'}[id];
       rr(c,-4,-13,8,9,1.5);c.fillStyle='#a27544';c.fill();c.strokeStyle='#fbda99';c.stroke();
       c.beginPath();c.moveTo(-5,-8);c.lineTo(-5,-5);c.lineTo(-10,2);c.lineTo(-8,10);c.lineTo(0,13);c.lineTo(8,10);c.lineTo(10,2);c.lineTo(5,-5);c.lineTo(5,-8);c.closePath();
@@ -86667,10 +86684,11 @@ const khQuickUse=(()=>{
     txt(c,'调整',79,21,'bold 13px '+FONT,'#ffdf9d','center');
     rows.forEach((r,i)=>{
       const id=panel.ids[i],red=id==='red',drum=id==='drum4',mounted=drum&&k?.drum4;
-      const count=red?p.pot:mounted?k.faces:w?.stock?.[id]||0;
-      const cd=Math.ceil(red?p.potCd:((k?.[cdKey[id]]||0)-at)/1000);
-      const state=cd>0?cd+'秒':!count?(mounted?'补鼓面':'用尽'):red?p.hp>=p.hpMax?'满血':'恢复':locked?'脱战':drum?mounted?'敲鼓':'安装':'使用';
-      const y=(r.y-edit.y)/s,dim=cd>0||!count||(!red&&locked);
+      const count=red?p.pot:mounted?craft().drumSkins(CH):w?.stock?.[id]||0;
+      const cd=Math.ceil(red?p.potCd:mounted?craft().drumWait(CH)/1000:((k?.[cdKey[id]]||0)-at)/1000);
+      const live=w?.buffs?.[craft().recipes[id]?.slot]?.id===id&&craft().badges(G,p).some(e=>e.id===id);
+      const state=cd>0?cd>99?Math.ceil(cd/60)+'分':cd+'秒':!count?(mounted?'补鼓面':'用尽'):red?p.hp>=p.hpMax?'满血':'恢复':mounted?'敲鼓':live?'生效中':locked?'脱战':drum?'安装':'使用';
+      const y=(r.y-edit.y)/s,dim=cd>0||!count||(!red&&!mounted&&locked);
       rr(c,0,y,109,44,4);c.fillStyle=dim?'#24211f':red?'#512620':'#1d3934';c.fill();c.strokeStyle=dim?'#585043':red?'#af6841':'#668c76';c.stroke();
       c.globalAlpha=dim?.6:1;glyph(c,id,18,y+22);c.globalAlpha=1;
       txt(c,red?'治疗药水':craft().recipes[id].name,37,y+18,'bold 14px '+FONTS,dim?'#cec1af':'#fff0c7');
@@ -86684,17 +86702,17 @@ const khQuickUse=(()=>{
     c.beginPath();c.moveTo(b.x-5,y);c.lineTo(b.x,y+(open?4:-4));c.lineTo(b.x+5,y);
     c.lineWidth=4;c.strokeStyle='#241608';c.stroke();c.lineWidth=2;c.strokeStyle='#f6d89a';c.stroke()
   }
-  return {begin,down,move,up,close,isOpen,layout,paint,arrow,valid}
+  return {begin,down,move,up,close,isOpen,layout,paint,arrow,valid,glyph}
 })();
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-.khQuickEdit{display:grid;gap:9px;width:min(485px,100%);margin:auto}
+.khQuickEdit{display:grid;gap:7px;width:min(640px,100%);margin:auto}
 .khQuickEdit button,.kqSlots span{background:linear-gradient(#392d20,#211a14);color:#f5ddaf;border:1px solid #745a3c;border-radius:4px;min-height:40px;padding:5px;display:flex;align-items:center;justify-content:center;font:600 14px var(--serif);touch-action:pan-x pan-y}
 .kqSlots,.kqGoods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .kqSlots span{color:#cda381;background:#241c16}
-.kqGoods{grid-template-columns:repeat(2,minmax(0,1fr))}
-.kqGoods button{justify-content:flex-start;gap:9px;min-height:46px}
-.kqGoods svg{width:30px;height:30px}
-.kqGoods small{margin-left:auto;margin-right:5px;font:13px sans-serif;color:#d7c199}
+.kqGoods{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kqGoods button{justify-content:flex-start;gap:6px;min-height:42px;padding:4px 6px;white-space:nowrap}
+.kqGoods svg{width:26px;height:26px;flex:none}
+.kqGoods small{margin-left:auto;font:13px sans-serif;color:#d7c199}
 .kqGoods .other{border-color:#ca9d58}
 .khQuickEdit button[aria-pressed=true]{background:linear-gradient(#2c5145,#142b23);border-color:#87c8af;color:#bafbd8}
 .kqNote{font:13px/1.4 sans-serif;color:#cbb58f;text-align:center}
@@ -87043,6 +87061,8 @@ if (needIntr && sk.intr && cd <= 0) { const pu = .5 + .5 * Math.sin(t * 12); c.b
 if(P.wl)khWlTop(c);
 { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
 { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
+if(!!HUD.drum!==khDrumShown())hudLayout();
+khDrumKey(c,t,bodies?.has(HUD.drum));
 if(G.kind==='field'||G.kind==='dungeon')khQuickUse.arrow(c,HUD.pot);
 khBasicChip(c,G);
 }
@@ -87782,13 +87802,15 @@ if(main&&common?.k==='khOr:rogueC'&&suits.length===2){
 suits[1].minor=true;suits[1].stk=1
 }
 for(const e of suits)add(e);
+const drum=khDrumCue(p);
+if(drum)add(drum);
 return main
 }
 const CORE_CELL=58;
-const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:')||e.k.startsWith('khWl:'));
+const khCoreCell=e=>!e.minor&&(e.k==='khDrum'||e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:')||e.k.startsWith('khWl:'));
 function khCoreStates(c,p,list,cx,y,w){
-const fit=Math.min(3,Math.max(1,Math.floor(w/CORE_CELL)));
-const cells=list.filter(khCoreCell).slice(0,fit);
+const room=Math.max(1,Math.floor(w/CORE_CELL)),all=list.filter(khCoreCell),drum=all.find(e=>e.k==='khDrum');
+const cells=drum?all.filter(e=>e!==drum).slice(0,Math.min(3,room-1)).concat(drum):all.slice(0,Math.min(3,room));
 if(cells.length)khOrStrip(c,p,cells,cx,y-3-ST_SZ.me/2,w);
 return {up:cells.length?ST_SZ.me+6:0,used:new Set(cells)}
 }
@@ -87825,6 +87847,8 @@ if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstr
 if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
 if (u.cls === 'warrior' && u.role === 'dps' && u.lv >= WAR_OVF.lv && u.res >= WAR_OVF.at) add({ k: 'overflow', n: '怒溢', ic: 'sx_overflow', good: true, d: '怒气 ' + WAR_OVF.at + ' 以上：普通攻击自动多耗 ' + WAR_OVF.cost + ' 怒气、多砍一截' });
 stMarks(G, u, add);
+if(CH?.khEco?.gather?.work)for(const e of khEco.get('craft').badges(G,u))
+add({k:'craft:'+e.id,n:e.n,craft:e.id,good:true,t:e.t,T:e.T,soon:e.T>300?60:3,d:e.d});
 const pb = G.pb || {}; for (const k in pb) if (pb[k] > 0 && SK[k]) add({ k: 'pb:' + k, n: SK[k].n, ic: SK[k].ic, good: true, long: true, t: pb[k], T: Math.max(600, pb[k]), d: stSD(k) });
 }
 function stMarks(G, u, add) {
@@ -87885,10 +87909,11 @@ const stOn = G => G && G.kind !== 'arena' && G.kind !== 'bg';
 function stIcon(c, e, x, y, sz, mode) {
 const dim = mode === 'tg' && !e.good && !e.own, R = sz / 2 + .6;      // 别人挂的：暗一截
 c.globalAlpha = dim ? .5 : 1;
-drawSkillTile(c, e.ic || 'gem', x, y, sz / 27, '#e8d8ac');
+if (e.craft) { c.beginPath(); c.arc(x, y, sz / 2, 0, TAU); c.fillStyle = '#2a2018'; c.fill(); khEco.get('craft').paint(c, e.craft, x, y, sz * .82) }
+else drawSkillTile(c, e.ic || 'gem', x, y, sz / 27, '#e8d8ac');
 const base = e.good ? 'rgba(170,130,50,.95)' : mode === 'me' ? 'rgba(150,40,28,.95)' : 'rgba(10,8,6,.95)', hi = e.good ? '#ffd766' : mode === 'me' ? '#ff6a50' : '#f4ead4';
 c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 2; c.strokeStyle = base; c.stroke();
-if (!e.quiet && e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), blink = e.T >= 4 && e.t < 3 && Math.sin(NOW * 14) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
+if (!e.quiet && e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), soon = e.soon || 3, blink = e.T >= 4 && e.t < soon && Math.sin(NOW * (soon > 3 ? 5 : 14)) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
 else { c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 1.2; c.strokeStyle = hi; c.globalAlpha *= .75; c.stroke(); c.globalAlpha = dim ? .5 : 1 }
 const s = e.badge || (e.st > 1 || (e.st > 0 && e.stk) ? String(e.st) : '');
 if (s) txt(c, s, x + sz / 2 + 2, y + sz / 2 + 2, '700 ' + (sz >= 17 ? 10.5 : 9.5) + 'px ' + FONTN, e.good ? '#ffe9a8' : '#fff', 'right', 2.6);
@@ -88210,7 +88235,7 @@ const fighting=g=>pvp(g)||(g.kind==='field'?g.khRideHit>g.t||!!g.boss?.combat:!!
 function nearKeys(p){
 if(khTownField(G))return false;
 const by=(b,r)=>!!b&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+r;
-return HUD.btn.some(b=>by(b,16))||[HUD.cyc,HUD.pot,HUD.buff,HUD.menu].some(b=>by(b,14))
+return HUD.btn.some(b=>by(b,16))||[HUD.cyc,HUD.pot,HUD.drum,HUD.buff,HUD.menu].some(b=>by(b,14))
 }
 function land(g){
 if(g.ridge)return {snap:(x,y)=>Ridge.QGeo.snap(x,y,g.ridge.sub),path:(p,to)=>Ridge.QL.way?.(p,to)||Ridge.QGeo.path(p.x,p.y,to.x,to.y,g.ridge.sub)};
@@ -91919,7 +91944,7 @@ const khPlateOn=(inner,cls='')=>'<span class="plGood'+(cls?' '+cls:'')+'">'+inne
 const khPlateSwap=(from,to)=>khPlateOn('<i>'+from+'</i><b>'+to+'</b>','plSwap');
 const khPlateFig=(bg,inner,cap='')=>'<figure class="ktPic plPic pl-'+KhPlate.side(bg)+'"><span class="plOn plHero">'+inner+'</span>'+(cap?'<figcaption>'+esc(cap)+'</figcaption>':'')+'</figure>';
 const khPlateBeside=(p,body,cls='')=>'<div class="plBeside'+(cls?' '+cls:'')+'">'+(typeof p==='string'?p:KhPlate.pic(p))+'<div class="plMain">'+body+'</div></div>';
-const khReplaceBg=slot=>/餐|食/.test(slot)?'feast':'bench';
+const khReplaceBg=slot=>/餐|食|宴/.test(slot)?'feast':'bench';
 /* ================= 主城排版（帮手丁三）：两套排法，CITY_LAY = 'a' | 'b' =================
    两套都一样的：
    - 大屏不放大：主城这一页单独换算（cityView）。手机照旧；iPad 横屏这种「界面整体放得很大」的屏，主城按宽 866 的设计来排，
@@ -92054,6 +92079,7 @@ if(!q?.ids)return;
 for(const id of q.ids){const u=g.byId?.[id];if(u)ftext(u.x,u.y,86,'已修好','#a9e2a0',12.5,{vx:0})}
 }
 function khMendBotDot(c,g,at,big=false,inside){
+khCampDots(c,g,at,big,inside);
 const q=khMendBotOn(g);
 if(!q)return;
 const [x,y]=at(q),r=big?6:4.2;
@@ -92074,6 +92100,170 @@ const back=()=>{if(G!==g||CH!==ch)return;syncHero();PAUSED=false;ACC=0;uiShow(''
 if(khRepairPanel('robot',back)===false)back();
 return true
 }};
+// 摆在地上的补给：山海大宴、百味暖锅、百草药鼎、野营火盆。跟修理机器人一个画法，脚下一圈是剩余时间，
+// 小地图上有点。摆在哪、剩多久由 economy/craft50/kit.js 的 camped 给（2027-01-02）。
+const khCampShort={banquet4:'大宴',soup4:'暖锅',pot4:'药鼎',brazier4:'火盆'};
+const khCampInk={banquet4:'#e9a24c',soup4:'#e27a4a',pot4:'#6cc08a',brazier4:'#ff9a3c'};
+function khCampOn(g){return g&&g===G&&CH?.khEco?.gather?.work?khEco.get('craft').camped(g):[]}
+function khCampDraw(c,g){
+  for(const o of khCampOn(g)){
+    const [X,Y]=W2S(o.x,o.y),z=VIEW.z;
+    if(X<-90||X>LW+90||Y<-30||Y>LH+90)continue;
+    const soon=o.left<(o.id==='brazier4'?20:60),t=NOW;
+    c.save();c.translate(X,Y);c.scale(z,z);c.lineJoin=c.lineCap='round';
+    const R=o.id==='banquet4'?50:33;
+    c.beginPath();c.ellipse(0,0,R,R*KY,0,0,TAU);c.fillStyle='rgba(30,20,10,.34)';c.fill();
+    c.lineWidth=2;c.strokeStyle='rgba(255,222,150,.28)';c.stroke();
+    if(!soon||Math.sin(t*5)>-.2){
+      c.beginPath();c.ellipse(0,0,R,R*KY,0,-PI/2,-PI/2+TAU*o.part);c.strokeStyle=soon?'#ff8a5c':'#ffd98a';c.stroke()
+    }
+    const shape=(fill,d,w=1.6)=>{const p=khMendBotPath(d);if(fill){c.fillStyle=fill;c.fill(p)}if(w){c.lineWidth=w;c.strokeStyle='#2a1a0e';c.stroke(p)}};
+    const line=(color,d,w)=>{c.lineWidth=w;c.strokeStyle=color;c.stroke(khMendBotPath(d))};
+    khCampArt[o.id](c,shape,line,t);
+    c.restore();
+    txt(c,khCampShort[o.id],X,Y-(o.id==='brazier4'?62:54)*z,'600 12px '+FONT,'#ffe3a4','center',3)
+  }
+}
+// 几缕热气。高低错开，飘到顶就淡掉。
+function khCampSteam(c,t,list,color){
+  for(const [x,y,s] of list){
+    const f=(t*.38+s)%1,a=Math.sin(f*PI)*.5;
+    c.globalAlpha=a;c.lineWidth=2.6;c.strokeStyle=color;c.beginPath();
+    c.moveTo(x,y-f*9);c.quadraticCurveTo(x+4*Math.sin(t*1.7+s*9),y-8-f*9,x,y-15-f*9);c.stroke()
+  }
+  c.globalAlpha=1
+}
+const khCampArt={
+  // 长案铺布，当中一条整鱼，两边各一只碗，案头一坛酒。
+  banquet4(c,shape,line,t){
+    shape('#6b4326','M-34 -6H-28V7H-34ZM28 -6H34V7H28Z');
+    shape('#8a5a33','M-42 -19H42L38 -5H-38Z');
+    shape('#a8392c','M-30 -20H30L33 -3Q24 1 16 -3Q8 1 0 -3Q-8 1 -16 -3Q-24 1 -33 -3Z',1.3);
+    line('#e8b964','M-31 -7Q-24 -3 -16 -7Q-8 -3 0 -7Q8 -3 16 -7Q24 -3 31 -7',1.4);
+    shape('#b98450','M-43 -24Q0 -33 43 -24L42 -17Q0 -24 -42 -17Z');
+    shape('#e9dcc0','M-20 -27A20 6.5 0 1 0 20 -27A20 6.5 0 1 0 -20 -27Z',1.4);
+    shape('#d9763a','M-15 -28Q-4 -37 9 -30L16 -34L15 -25L9 -27Q-4 -22 -15 -28Z',1.4);
+    line('#ffd9a0','M-5 -32L-3 -26M0 -33L2 -26M5 -32L6 -27',1.2);line('#2a1a0e','M-11 -29H-10.6',2);
+    for(const x of [-31,31]){shape('#dfe6df',`M${x-7} -29H${x+7}Q${x+6} -21 ${x} -21Q${x-6} -21 ${x-7} -29Z`,1.3);shape('#f2cf86',`M${x-7} -29A7 2.4 0 1 0 ${x+7} -29A7 2.4 0 1 0 ${x-7} -29Z`,1.1)}
+    khCampSteam(c,t,[[-31,-32,0],[-3,-37,.35],[31,-32,.7]],'#fff3da')
+  },
+  // 铜锅架在炭上，当中一根烟囱。
+  soup4(c,shape,line,t){
+    shape('#5b3a22','M-20 4L-15 -10H15L20 4H14L11 -4H-11L-14 4Z');
+    shape('#ff8a35','M-10 -2Q-8 -9 -4 -5Q-1 -12 2 -6Q6 -10 10 -2Z',0);
+    shape('#b9783a','M-25 -25H25Q24 -8 0 -7Q-24 -8 -25 -25Z');
+    line('rgba(255,233,176,.55)','M-20 -21Q-18 -12 -8 -10',2.4);
+    shape('#8f5a28','M-31 -24H-25V-18H-29ZM31 -24H25V-18H29Z',1.3);
+    shape('#d9713c','M-25 -25A25 7.5 0 1 0 25 -25A25 7.5 0 1 0 -25 -25Z');
+    shape('#f3ead2','M-16 -26A4 2 0 1 0 -8 -26A4 2 0 1 0 -16 -26Z',1);shape('#7fae5b','M9 -24Q13 -29 18 -26Q14 -21 9 -24Z',1);shape('#e7c46a','M-9 -21Q-5 -24 -1 -21Q-5 -18 -9 -21Z',1);
+    shape('#c98a45','M-6 -25V-37Q0 -40 6 -37V-25Q0 -22 -6 -25Z',1.4);shape('#4a2413','M-6 -37A6 2.2 0 1 0 6 -37A6 2.2 0 1 0 -6 -37Z',1.1);
+    khCampSteam(c,t,[[-15,-30,.1],[0,-40,.45],[15,-30,.8]],'#ffe9cf')
+  },
+  // 三足两耳，青绿药汤，几片叶子。
+  pot4(c,shape,line,t){
+    shape('#7c5527','M-17 -12L-21 5H-15L-9 -8ZM17 -12L21 5H15L9 -8ZM-3 -8V7H3V-8Z');
+    shape('#b5803c','M-22 -24Q-27 -6 0 -5Q27 -6 22 -24Z');
+    line('#e9c477','M-21 -16Q0 -9 21 -16',1.8);line('rgba(255,240,200,.5)','M-18 -21Q-18 -12 -10 -9',2.2);
+    shape('#b5803c','M-22 -25V-37H-15V-27ZM22 -25V-37H15V-27Z',1.4);
+    shape('#3f8a68','M-23 -25A23 7 0 1 0 23 -25A23 7 0 1 0 -23 -25Z');
+    shape('#8fce62','M-10 -25Q-9 -33 -1 -33Q-1 -25 -10 -25Z',1.1);shape('#6fb453','M3 -24Q6 -32 14 -30Q12 -23 3 -24Z',1.1);
+    c.fillStyle='#c9f5cf';for(const [x,s] of [[-13,0],[2,.4],[13,.75]]){const f=(t*.6+s)%1;c.globalAlpha=1-f;c.beginPath();c.arc(x,-24-f*4,1.2+f*1.6,0,TAU);c.fill()}
+    c.globalAlpha=1;khCampSteam(c,t,[[-9,-32,.2],[9,-32,.65]],'#bff0cf')
+  },
+  // 铁盆三脚，火苗两层。
+  brazier4(c,shape,line,t){
+    shape('#3b3430','M-13 -16L-20 5H-15L-7 -13ZM13 -16L20 5H15L7 -13ZM-2.5 -13V7H2.5V-13Z');
+    shape('#5a504a','M-23 -24Q-20 -9 0 -9Q20 -9 23 -24Z');line('#9a8a78','M-18 -20Q-15 -13 -6 -12',2);
+    shape('#2a211d','M-23 -24A23 6.5 0 1 0 23 -24A23 6.5 0 1 0 -23 -24Z');
+    const a=Math.sin(t*7)*2.4,b=Math.sin(t*9.3+1)*2,h=Math.sin(t*5.1)*2.6;
+    c.beginPath();c.moveTo(-15,-23);c.quadraticCurveTo(-17+b,-37,-8+a,-43-h);c.quadraticCurveTo(-7,-37,-3,-39);c.quadraticCurveTo(-3+a,-49,3+b,-55+h);c.quadraticCurveTo(4,-43,9,-41);c.quadraticCurveTo(10+a,-45,12+b,-46);c.quadraticCurveTo(18,-34,14,-23);c.quadraticCurveTo(0,-18,-15,-23);c.closePath();
+    c.fillStyle='#f0702a';c.fill();
+    c.beginPath();c.moveTo(-9,-23);c.quadraticCurveTo(-10+a,-32,-3+b,-35-h);c.quadraticCurveTo(-1,-31,2,-38+h);c.quadraticCurveTo(9+a,-31,8,-23);c.quadraticCurveTo(0,-20,-9,-23);c.closePath();
+    c.fillStyle='#ffd15c';c.fill();
+    shape('#6a3d22','M-15 -22L9 -26L11 -22L-13 -18ZM15 -22L-9 -26L-11 -22L13 -18Z',1.1)
+  }
+};
+// 小地图和大地图上的小点。跟修理机器人同一处调用（khMendBotDot）。
+function khCampDots(c,g,at,big,inside){
+  for(const o of khCampOn(g)){
+    const [x,y]=at(o),r=big?5:3.4;
+    if(inside&&!inside(x,y))continue;
+    c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=khCampInk[o.id];c.fill();c.lineWidth=1.3;c.strokeStyle='#3a2414';c.stroke();
+    c.beginPath();c.arc(x,y,r*.34,0,TAU);c.fillStyle='#fff3d6';c.fill();c.restore()
+  }
+}
+const khCampLayer={draw(c,g){khCampDraw(c,g);khDrumGlow(c,g)}};
+const khDrumShown=()=>!!(CH?.khEco?.gather?.work?.kit?.drum4&&G&&(G.kind==='field'||G.kind==='dungeon')&&!khTownField(G));
+function khDrumPlace(at){HUD.drum=khDrumShown()?at:null;return HUD.drum}
+function khDrumTap(){
+const c=khEco.get('craft'),why=c.drumWhy(CH);
+if(why)return toast(why,'pot');
+if(!c.beat(CH))toast('没敲响，请再点一次','pot')
+}
+function khDrumCue(p){
+const b=hasBuff(p,'khDrum');
+return b?.t>0?{k:'khDrum',n:'夔牛战鼓',label:'战鼓',value:Math.ceil(b.t)+'秒',good:true,core:true,craft:'drum4',hue:'#ffa04e',t:b.t,T:KH_DRUM.sec,
+steps:1,fraction:Math.min(1,b.t/KH_DRUM.sec),hot:true,d:'全队急速 +'+Math.round(KH_DRUM.haste*100)+'%：普攻、读条、公共冷却都更快。'}:null
+}
+function khDrumKey(c,t,faded){
+const b=HUD.drum;
+if(!b)return;
+const e=khEco.get('craft'),rest=e.drumWait(CH)/1000,skins=e.drumSkins(CH),on=hasBuff(G.player,'khDrum')?.t||0,ready=!rest&&skins>0&&G.player.alive;
+c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.fillStyle=faded?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)';c.fill();
+c.lineWidth=1.4;c.strokeStyle=ready?'#d98b3f':'#5a5246';c.stroke();
+c.save();c.translate(b.x,b.y);c.scale(b.r/19,b.r/19);c.globalAlpha=ready||on?1:.42;khQuickUse.glyph(c,'drum4',0,0);c.restore();
+if(ready&&G.boss?.combat&&G.boss.alive){const k=.5+.5*Math.sin(t*5);c.beginPath();c.arc(b.x,b.y,b.r+2.5+k*1.6,0,TAU);c.strokeStyle='rgba(255,166,78,'+(.45+.4*k)+')';c.lineWidth=2;c.stroke()}
+if(on>0){c.beginPath();c.arc(b.x,b.y,b.r,-PI/2,-PI/2+TAU*on/KH_DRUM.sec);c.strokeStyle='#ffa04e';c.lineWidth=2.6;c.stroke()}
+const s=on>0?Math.ceil(on)+'':rest?rest>=60?Math.ceil(rest/60)+'分':Math.ceil(rest)+'':'×'+skins;
+txt(c,s,b.x+b.r*.95,b.y+b.r*.95,'700 11px '+FONTN,on>0?'#ffd9a0':ready?'#f6d89a':'#c9bda6','right',2.6)
+}
+let khDrumLight=null;
+function khDrumSprite(){
+if(khDrumLight)return khDrumLight;
+const cv=document.createElement('canvas');cv.width=128;cv.height=160;
+const c=cv.getContext('2d'),g=c.createRadialGradient(64,64,6,64,64,62);
+g.addColorStop(0,'rgba(255,170,70,.54)');g.addColorStop(.6,'rgba(255,120,40,.2)');g.addColorStop(1,'rgba(255,90,20,0)');
+c.scale(1,1.25);c.fillStyle=g;c.fillRect(0,0,128,128);
+return khDrumLight=cv
+}
+function khDrumGlow(c,g){
+const a=Math.min(1,ACC/TICK),z=VIEW.z,t=NOW;
+for(const u of g.party||[]){
+const b=u.alive&&hasBuff(u,'khDrum');
+if(!b||!(b.t>0))continue;
+const [X,Y]=W2S(lerp(u.px??u.x,u.x,a),lerp(u.py??u.y,u.y,a));
+if(X<-60||X>LW+60||Y<-20||Y>LH+90)continue;
+const fade=b.t<3?.45+.55*Math.abs(Math.sin(t*6)):1,beat=.5+.5*Math.sin(t*6.4);
+c.save();c.translate(X,Y);c.scale(z,z);c.globalAlpha=fade;
+c.globalAlpha=fade*(.78+.22*beat);c.drawImage(khDrumSprite(),-42,-84,84,105);c.globalAlpha=fade;
+c.beginPath();c.ellipse(0,0,25,25*KY,0,0,TAU);c.lineWidth=5;c.strokeStyle='rgba(255,120,40,.3)';c.stroke();
+c.lineWidth=1.4;c.strokeStyle='rgba(60,24,8,.7)';c.stroke();
+c.beginPath();c.ellipse(0,0,25,25*KY,0,-PI/2,-PI/2+TAU*Math.min(1,b.t/KH_DRUM.sec));c.lineWidth=3;c.strokeStyle='#ffb45c';c.stroke();
+if(!FX.low){
+c.lineCap='round';c.lineWidth=2;c.strokeStyle='#ffd08a';
+for(let i=0;i<3;i++){const f=(t*1.1+i/3+u.id*.13)%1,x=(i-1)*17;c.globalAlpha=fade*Math.sin(f*PI)*.8;c.beginPath();c.moveTo(x,-8-f*34);c.lineTo(x,-17-f*34);c.stroke()}
+}
+c.restore()
+}
+}
+function khDrumBeat(g,e){
+const u=g.byId[e.u],own=u===g.player;
+banner((own?'你':u?.name||'队友')+'敲响战鼓 · 全队加速 '+KH_DRUM.sec+' 秒','#ffb45c',2);
+sfx('quake',1);sfx('roar',.5);FX.shake=Math.max(FX.shake,4);
+if(u){ring(u.x,u.y,20,260,.6,'255,160,70',6);ring(u.x,u.y,10,150,.45,'255,214,140',3)}
+if(u&&!own)SAYS.set(u.id,{s:'擂鼓！跟上！',t:0,life:2.8});
+for(const m of g.party)if(m.alive)burst(m.x,m.y,30,8,'fire',80,5,.5,70)
+}
+function khCrewLaid(g,e){
+const u=g.byId[e.u],n=khEco.get('craft').recipes[e.id].name;
+if(!u)return;
+SAYS.set(u.id,{s:{banquet4:'我摆了一桌，都来吃！',soup4:'煮了锅热的，趁热！',pot4:'药鼎架好了，别怕掉血'}[e.id],t:0,life:3.6});
+feed(u.name+' 摆出'+n,'#ffd9a0');sfx('open',.6)
+}
+function khCrewFed(g,e){
+for(const id of e.ids){const u=g.byId[id];if(u)ftext(u.x,u.y,86,'补给好了','#ffe2a8',12.5,{vx:0})}
+feed(e.ids.length+' 个队友吃好抹好了','#d9c9a0')
+}
 const KH_WEAR_LOW=50,KH_WEAR_BAD=20;
 let khWearMemo={at:-9,ch:null,s:null},khWearSeen={ch:null,lv:0,at:-9},khWearGo=null;
 function khWearRead(ch){
@@ -92209,7 +92399,7 @@ e.preventDefault();e.stopPropagation();close();state.keys.social.focus()
 function tick(){
 const s=state;
 if(!s||s.ch!==CH||s.g!==G||!s.keys.chat.isConnected)return close();
-const g=CH.guild,friends=!!khRelUnread(),guild=!!(khAutoUnread(g)||g?.app?.list.length&&g.app.d===socDayN(socNow()));
+const friends=khRelUnread(),guild=khGuildAsks(CH.guild);
 s.keys.social.classList.toggle('dot',friends||guild);
 s.keys.char.classList.toggle('dot',tabDot('tal'));
 s.keys.bag.classList.toggle('dot',tabDot('bag'));
@@ -94098,7 +94288,7 @@ function socialCity() {
   const step=fn=>{try{return fn()}catch(e){console.error(e)}};
   try {
     socCss(); step(socEnsure); const bar = $('#cbar'); if (!bar || !CH) return;
-    const g = CH.guild, dot = khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow());
+    const g = CH.guild, dot = khGuildAsks(g);
     const mk = (k, n, cls, dt) => { const b = document.createElement('button'); b.className = 'btn cb ' + cls + (dt ? ' dot' : ''); b.innerHTML = '<canvas data-soc="' + k + '" width="44" height="44" style="width:22px;height:22px"></canvas>' + n; b.onclick = () => { sfx('click'); openSoc(k === 'chat' ? 'w' : 'g') }; return b };
     for (const e of bar.querySelectorAll('.socb,.socb2')) e.remove();
     bar.insertBefore(mk('guild', '公会', 'socb2', dot), bar.firstChild); bar.insertBefore(mk('chat', '聊天', 'socb', 0), bar.firstChild); paintSocIcons(bar);
@@ -94133,7 +94323,7 @@ function openSoc(tab) {
 }
 function closeSoc() { SOCU.pendingMember=null; socSaveQuiet(); if (G) { PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 function buildSoc() {
-  const W = socWorld(), now = socNow(), g = CH.guild, on = socOnlineList(W, CH.fac, now).length, gon = g ? socGuildOnline(W).length : 0, adot = khAutoUnread(g) || g && g.app && g.app.d === socDayN(now) && g.app.list.length;
+  const W = socWorld(), now = socNow(), g = CH.guild, on = socOnlineList(W, CH.fac, now).length, gon = g ? socGuildOnline(W).length : 0, adot = khGuildAsks(g);
   $('#stabs').innerHTML = [['w', '世界', 'chat'], ['g', '公会', 'guild']].map(([k, n, ic]) => '<button class="tab' + (k === SOCU.tab ? ' on' : '') + (k === 'g' && adot ? ' dot' : '') + '" data-k="' + k + '"><canvas data-soc="' + ic + '" data-col="' + (k === SOCU.tab ? '#f0e4c4' : '#8a8272') + '" width="36" height="36" style="width:18px;height:18px"></canvas>' + n + '</button>').join('') +
     '<span class="on2"><i></i>' + (SOCU.tab === 'g' && g ? '公会在线 ' + (gon + 1) + ' / ' + (g.mem.length + 1) : FAC[CH.fac].n.split(' · ').pop() + ' 在线 ' + on + ' 人') + '</span>';
   for (const b of $$('#stabs .tab')) b.onclick = () => { sfx('click'); SOCU.pendingMember=null; SOCU.tab = b.dataset.k; SOCU.gv = ''; buildSoc() };
@@ -94364,8 +94554,9 @@ function socUiTick() {
     const gate=$(SCREEN==='city'?'#kh-friends':'#kh-knows');
     if(gate)gate.classList.toggle('dot',khRelUnread());
   }
-  if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', !!(khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow()))) }
+  if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', khGuildAsks(g)) }
   if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0&&(!G||khTownBusy(G))) socSaveQuiet();
+  if(SOCU.saveT%20===7&&(!G||khTownField(G)&&!khTownBusy(G)))khEco.get('market')?.wantCheck?.();      // 拍卖行的到货提醒
 }
 if (typeof window !== 'undefined') { setInterval(() => { try { socUiTick() } catch (e) { console.error(e) } }, 1000); window.addEventListener('keydown', e => { if (e.key === 'Escape' && SCREEN === 'soc') { const c = $('#soc-card'); if($('#kh-invite'))$('#kh-invite').remove();else if (c && c.classList.contains('on')) c.classList.remove('on'); else closeSoc() } }) }
 /* ================= 战斗界面：左边一条很淡的最新消息 + 小气泡 ================= */
@@ -94471,9 +94662,12 @@ function socBanner(c, x, y, u, t, g) {
 
 
 // 故交入口沿用主城按钮和朱砂未读点，战斗中不弹窗也不改变操作焦点。
+// 红点只留给要你办的事：约本、有人问分装或想离会、加好友和入会申请。晒装备、问好、公会日报都不亮（用户 2027-01-02 定）。
+const khMailCalls=m=>!m.read&&!m.state&&!!(m.issue||m.dg&&socNow()-m.t<KH_MAIL_DAY);
 function khRelUnread(){
-  return !!(CH?.khRel?.mail.some(m=>!m.read)||CH?.khPalAsk?.length);
+  return !!(CH?.khRel?.mail.some(khMailCalls)||CH?.khPalAsk?.length);
 }
+const khGuildAsks=g=>!!(g?.app?.list.length&&g.app.d===socDayN(socNow()));
 function khRelGate(bar){
   bar.querySelector('#kh-friends')?.remove();
   const b=document.createElement('button');
@@ -94927,7 +95121,9 @@ function khCrewAid(ch,g,u,aid){
 }
 function openCrewCard(u) {
   crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
-  const aid=khEco.get('aid'),showAid=aid&&G.kind==='dungeon'&&khRelFighter(G,u,false);
+  const mate=khRelFighter(G,u,false),rel=mate&&khRelPerson(CH,mate)&&khRelProfile(mate),ate=mate?khEco.get('craft').mealOf(mate):[];
+  // 饭、大宴、药鼎他们开打前自己会拿。只有能帮上忙（放机器人、修自己的装备）的时候才有这个键
+  const aid=khEco.get('aid'),showAid=aid&&G.kind==='dungeon'&&mate&&aid.team(CH,G,u).items.length>0;
   const spec=typeof botSpecN==='function'?' · '+esc(u.meetSpec||botSpecN(u.cls,u.name))+'系':'';
   const orange=u.kind==='bot'&&u.flags?.khOrange?
     '<span class="q4">'+esc(ITEM[khOrKeyId(u.flags.khOrange)]?.n||'橙装')+'</span>':'';
@@ -94940,7 +95136,7 @@ function openCrewCard(u) {
     '<div class="zcStats ktSilk">'+crewStats(u)+'</div>'+
     (G.raid?'<div class="zcraid">'+crewRaidCard(G,u)+'</div>':'')+
     '<div class="zcToday"><span>这一趟</span><em class="zv" style="color:'+v.col+'">'+v.n+'</em>'+
-    (M?.n?'<span>一起打完过 '+M.n+' 趟</span>':'')+'<button class="zcAll" data-crew-wear>全队耐久 ›</button></div></div>');
+    (M?.n||rel?.rank>=3?'<span>'+(rel?.rank>=3?'<b class="zv" style="color:#ffcf8a">'+rel.stage+'</b> ':'')+(M?.n?'一起打完过 '+M.n+' 趟':'')+'</span>':'')+(ate.length?'<span>吃了'+ate.map(r=>r.name).join('、')+'</span>':'')+'<button class="zcAll" data-crew-wear>全队耐久 ›</button></div></div>');
   if (G.ks) popup('', h + '<div class="note">山海秘境里不能中途换人，打完再说。</div>', [...khInviteCrew(u), { t: '返回', big: 1, fn: crewResume }]);
   else if (G.raid) {
     const asks = !!u.khBreak;
@@ -98453,13 +98649,14 @@ if(bond&&q.id==='ruins')push(bond);
       return '<tr><th><i class="plPic pl-dg-'+dg+'"></i>'+DUNGEON[dg].n+'</th><td>'+normal+'/8</td><td>'+hero+'/8</td><td>'+
         (xp.reduce((x,y)=>x+y,0)/xp.length).toFixed(1)+'/12</td><td>'+(gift?'已补':n>=4?'待缺件':n+'/4')+'</td></tr>';
     }).join('');
-    const best=p&&!p.key&&!p.p.khHost&&ksOn()?ksPeep(SAVE.soc,p.p)?.best:0;
+    // 跟你打的和他自己打的取高的那个，约本也按它（social/letters.js）
+    const best=Math.max(a.best||0,p&&!p.key&&!p.p.khHost&&ksOn()&&ksPeep(SAVE.soc,p.p)?.best||0);
     return '<div class="ms-mask"><div class="ktFrame ms-story" role="dialog" aria-label="队友成长"><header><b>'+
       esc(m.n)+' · '+specName(m)+'</b><span>装等 '+kit.il+'　同行 '+(Number.isSafeInteger(h.n)&&h.n>0?h.n:0)+' 场</span>'+
       button(ks?'kscancel':'modal','','返回','btn')+'</header><div class="ms-ledger"><span class="ktPic plPic pl-'+KhPlate.side('hall')+'">'+face(q,m,true)+'</span><section class="ktSilk">'+
       '<b>当前配装</b><p>'+esc(khSuitActive(gear)||'散件')+'</p><p>橙装'+(khBotOrangeTag({...m,...kit},lv)||' · 未激活')+'</p>'+
       '<p>备装 '+(profile?.reserve?.length||0)+' 件　操作 '+Math.round((m.x??.58)*100)+'/100</p>'+
-      '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(a.best?a.best+' 层':'暂无')+(best?'　世界记录 '+best+' 层':'')+'</p>'+
+      '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(best?best+' 层':'暂无')+'</p>'+
       '</section><section class="ktSilk"><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
       '<div class="ktSilk ms-raids"><table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
       '</tbody></table></div><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+
@@ -99663,8 +99860,9 @@ const skip=p.khSkip==='owned'?'已有同款':p.khSkip==='lower'?'无提升':'';
 const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':skip&&p.choice==='pass'?'<small>'+skip+'</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
 return '<div class="khl-member lrSeat'+cls+'">'+portrait+khLootDie(p,i,decided,fresh)+'<span class="lrWho"><b>'+who+'</b>'+role+'</span>'+(won?'<em>得</em>':'')+'</div>';
 }).join('');
+const kind=r.rolls.find(p=>p.khYield);
 const rerolls=decided ? r.rolls.filter(p=>p.dice.length>1).map(p=>(p.me?'你':esc(p.n))+' '+p.dice.join(' → ')).join('　') : '';
-return '<div class="khl-roster lrTeam'+(fresh?' go':'')+(r.rolls.length>5?' many':'')+'">'+seats+'</div>'+
+return (kind?'<div class="khl-yield">'+esc(kind.n)+' 记得这是你的心愿，让给你了</div>':'')+'<div class="khl-roster lrTeam'+(fresh?' go':'')+(r.rolls.length>5?' many':'')+'">'+seats+'</div>'+
 (rerolls?'<div class="khl-hint">同点加掷　'+rerolls+'</div>':'');
 }
 const khLootPlace=boss=>Object.keys(DUNGEON).find(k=>DUNGEON[k].stages?.some(s=>s.boss===boss));
@@ -105236,7 +105434,7 @@ const khAutoDesk=(()=>{
     dkp:['出勤积分','打倒五人本首领得 2 分，团本得 5 分。按积分出价，获胜者扣分。'],
     lead:['团长分配','团长根据提升幅度和个人判断分配，公正度会影响决定。']};
   const title=(i)=>KH_AUTO_TITLES[i]||KH_AUTO_TITLES.member;
-  const button=g=>'<button id="gauto" class="btn'+(khAutoUnread(g)?' dot':'')+'">'+khMenuArt.icon('book')+'公会日报</button>';
+  const button=g=>'<button id="gauto" class="btn">'+khMenuArt.icon('book')+'公会日报'+(khAutoUnread(g)?'<small style="margin-left:4px;color:#d9c08a">新</small>':'')+'</button>';
   const name=(W,i)=>esc(W.P[i]?.n||'原成员');
   const boss=b=>b==='tq_chen'?'沉渊三祝':esc(khTalkName(b));
   const face=(p,lv,n=28)=>p?socFaceCv(p.i,lv,n):'';
@@ -105708,6 +105906,7 @@ if(rank>=3&&rank>old&&rank>(r.peak||0)){
 r.peak=rank;
 khRelRemember(r,'stage','从今天起，你们是'+KH_REL_STAGES[rank]+'了。',t);
 khRelNews(ch,p,p.n+'与你成为'+KH_REL_STAGES[rank]+'。',t);
+if(rank===5&&ch===CH&&G)feed(p.n+' 成了你的挚友。想要的散件加进心愿单，会让给你','#ffd9a0');
 }
 return r;
 }
@@ -107746,15 +107945,16 @@ proactive.some(m=>now-m.t<75*60000)||mail.some(khLetterPact))return dirty;
 const sent=p=>mail.some(m=>m.i===p.i&&socDayN(m.t)===day);
 const post=(p,x,kind,dg='',topic='',ks)=>{
 const m=khPalPost(CH,p,x,kind,dg,now,topic);
-if(!m)return dirty;
+if(!m)return false;
 if(ks)m.ks=ks;
 if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
 return true;
 };
-if(khPalUpdates(W,now,mail))return true;
+if(khPalUrgent(W,now,mail))return true;
+const asked=proactive.some(m=>m.dg&&socDayN(m.t)===day);
 const retry=khLetterRetry(W,now);
-if(retry&&!sent(retry.p)&&!proactive.some(m=>m.kind==='raid'&&m.t>=CH.guild.auto.reports[0].t))
-return post(retry.p,retry.x,'raid',retry.dg);
+if(retry&&!sent(retry.p)&&!proactive.some(m=>m.kind==='raid'&&m.t>=CH.guild.auto.reports[0].t)&&
+post(retry.p,retry.x,'raid',retry.dg))return true;
 const recent=mail.slice(0,6),known=[],newcomers=[];
 for(const p of W.P){
 if(p.f!==CH.fac||p.n===CH.name||p.kd===day&&p.kick>0||!socOnline(W,p,now)||sent(p))continue;
@@ -107767,41 +107967,25 @@ const score=who.rank*4+(mine?2:0)+(r?.retry||old?.last&&!old.last.win?4:0)+
 known.push({p,r,old,style,score,mine});
 }
 if(!known.length){
-if(!newcomers.length||Object.keys(khRel()?.people||{}).length)return dirty;
+if(!newcomers.length||Object.keys(khRel()?.people||{}).length)return !asked&&khPalShows(W,now,mail)||dirty;
 const p=newcomers.find(q=>khRelProfile(q).style==='热心')||
 newcomers.find(q=>['help','chat'].includes(khLifeTrait(q)))||newcomers[0];
 const text=dgOpen()?'你好，我是'+p.n+'，有空一起打本？':'嗨，找到遗迹入口了喊我一起！';
-return post(p,text,'hello',khLetterTarget(p,now));
+return post(p,text,'hello',khLetterTarget(p,now))||dirty;
 }
 known.sort((a,b)=>b.score-a.score);
-if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
-const school=khRel()?.journey?.school||[];
-const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s.i)).filter(Boolean);
-for(const a of new Set([...students,...known.slice(0,5)])){
-if(!a.r||a.r.retry)continue;
-const story=khReunionStory(W,a.p,a.r,a.style,now);
-if(story&&story.topic!=='study'){
-const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
-'上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
-return post(a.p,text,story.kind,story.dg,story.topic);
-}
-}
-}
 const wish=proactive.some(m=>m.kind==='wish'&&now-m.t<2*KH_MAIL_DAY)?null:khLetterWish(now);
 for(const {p,old,style,r,mine} of known.slice(0,5)){
 const loss=r?.retry||(old?.last&&!old.last.win&&{boss:old.last.id,dg:old.dg});
 if(loss&&MOB[loss.boss]&&khLetterAllowed(loss.dg,now,loss.boss)&&
 khLetterPlan(p,loss.dg,false,now)&&!recent.some(m=>m.i===p.i&&m.kind==='raid')){
 const health=loss.left>0&&loss.left<100?'，还剩 '+loss.left+'% 血':'没过';
-return post(p,'上回一起打'+khTalkName(loss.boss)+health+'，再试试？','raid',loss.dg);
+if(post(p,'上回一起打'+khTalkName(loss.boss)+health+'，再试试？','raid',loss.dg))return true;
 }
 if(wish&&khLetterPlan(p,wish.dg,false,now))
-return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
-const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
-if(gear&&!khPalShared(mail,now))
-return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
+if(post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg))return true;
 const car=khLetterKey(W,p,now,mail);
-if(car)return post(p,car.x,'invite',car.ks.dg,'',car.ks);
+if(car&&post(p,car.x,'invite',car.ks.dg,'',car.ks))return true;
 const dg=khLetterTarget(p,now);
 if(dg){
 const place=DUNGEON[dg].n,help=CH.lv>=socLv(W,p,now)+3;
@@ -107812,10 +107996,28 @@ const placeName=ksDgN(dg);
 const options=[story,placeName+'走一趟？',placeName+'，你有空吗？','来不来'+placeName+'？','想去'+placeName+'，一起？',
 '今天刷'+placeName+'吗？','组个'+placeName+'？','有空带我去'+placeName+'吗？'];
 const line=options.find(x=>khPalMaySend(CH,p,now,x));
-if(line)return post(p,line,help?'help':'invite',dg);
+if(line&&post(p,line,help?'help':'invite',dg))return true;
 }
+}
+if(asked)return dirty;
+if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
+for(const a of known.slice(0,5)){
+if(!a.r||a.r.retry)continue;
+const story=khReunionStory(W,a.p,a.r,a.style,now);
+if(story&&!['study','student'].includes(story.topic)&&!/徒弟|师父/.test(story.x)){
+const text=story.topic==='retry'&&story.dg?
+'上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
+if(post(a.p,text,story.kind,story.dg,story.topic))return true;
+}
+}
+}
+if(khPalShows(W,now,mail))return true;
+for(const {p,style,mine} of known.slice(0,5)){
+const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
+if(gear&&!khPalShared(mail,now))
+if(post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share'))return true;
 const text=KH_LETTER_HELLO[style]||'来了呀，今天想去哪里？';
-if(khPalMaySend(CH,p,now,text))return post(p,text,'hello');
+if(khPalMaySend(CH,p,now,text)&&post(p,text,'hello'))return true;
 }
 return dirty;
 }
@@ -107823,14 +108025,17 @@ function khLetterKey(W,p,now,mail){
 const last=mail.find(m=>m.dg&&(m.kind==='invite'||m.kind==='help'));
 const peep=ksOpen(CH)&&!last?.ks?ksPeep(W,p,now):null;
 if(!peep||!ksNeedRoles().includes(ksRoleP(p))||ksKickedNow(ksSocOf(CH,now),p.i,ksWeekN(now)))return null;
-const lv=Math.max(KS_MIN,Math.min(peep.best,Math.max(3,Math.round(ksScore(CH)/100)-1)));
+const lv=Math.max(KS_MIN,Math.min(Math.max(peep.best,p.kit?.path?.best||0),Math.max(3,Math.round(ksScore(CH)/100)-1)));
 const dg=KS_DG[Math.floor(socR(W.seed,socDayN(now),p.i,924)()*KS_DG.length)],name='+'+lv+' '+ksDgN(dg);
 const x=['我有块 '+name+' 的镇石，来不来？',name+' 走一趟？就差你了','今晚打 '+name+'，算你一个？',name+'，一起冲？',
 '有空吗？陪我打把 '+name,'我开 '+name+'，给你留了位置'].find(x=>khPalMaySend(CH,p,now,x));
 return x?{x,ks:{dg,lv,own:false}}:null;
 }
 const khPalShared=(mail,now)=>mail.some(m=>m.kind==='share'&&!m.gift&&now-m.t<22*3600e3);
-function khPalUpdates(W,now,mail){
+function khPalFriends(){
+return new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)])
+}
+function khPalUrgent(W,now,mail){
 for(const u of CH.guild?.mem||[]){
 if(u.warnedAt==null||u.warnedAt>now||khLifeTrust(u)>=36||now-(u.talkedAt||0)<KH_MAIL_DAY)continue;
 const issue='mood'+u.warnedAt;
@@ -107846,9 +108051,7 @@ const x=item?'会长，能聊聊【'+item.n+'】怎么分的吗？':'会长，'+
 const m=khPalPost(CH,p,x,'hello','',now);
 if(m){m.issue=a.id;return true}
 }
-const shared=khPalShared(mail,now);
-const friends=new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)]);
-for(const i of friends){
+for(const i of khPalFriends()){
 const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
 const r=khRelPerson(CH,p),recent=mail.find(m=>m.i===i&&!m.sent)?.t||0;
 const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
@@ -107857,7 +108060,15 @@ if(carry&&CH.ksSoc?.fav?.[i]===ksWeekN(carry.t)&&r.thanked!==carry.t){
 const m=khPalPost(CH,p,'谢谢带我！下回缺人喊我，一起打。','hello','',now);
 if(m){r.thanked=carry.t;return true}
 }
-if(shared)continue;
+}
+return false;
+}
+function khPalShows(W,now,mail){
+if(khPalShared(mail,now))return false;
+for(const i of khPalFriends()){
+const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
+const recent=mail.find(m=>m.i===i&&!m.sent)?.t||0;
+const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
 const got=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t);
 const worn=got.length?Object.values(socEq(p,socLv(W,p,now))):[],row=got.find(x=>worn.includes(x.id));
 if(row){
@@ -108128,7 +108339,9 @@ let dirty=false,notices=0;
 for(const r of known){
 const p=W.P[r.i];
 if(!p||p.f!==ch.fac||p.j>d||r.t>t||!Number.isInteger(p.lo)||r.homeDay>=d)continue;
-if(r.awayDay==null&&d-p.lo>=5&&socDayN(r.t)<=p.lo&&(r.teams||r.close>=12||khJourneyLesson(ch,p))){
+const met=socDayN(r.last);
+if(r.awayDay!=null&&met>=r.awayDay){delete r.awayDay;dirty=true}
+if(r.awayDay==null&&d-p.lo>=5&&d-met>=7&&socDayN(r.t)<=p.lo&&(r.teams||r.close>=12||khJourneyLesson(ch,p))){
 r.awayDay=p.lo+1;dirty=true;
 if(!p.a&&notices++<1)khRelNews(ch,p,p.n+' 已有好些天没来，名字一直暗着。',t);
 }
@@ -108519,7 +108732,7 @@ function khAidPlate(p,lv,o){
     robot:'机器人能用 5 分钟，修理费各自付。',
     mend:'我去修自己的装备，费用由我付。',
     banquet4:'全队伤害和治疗提高 3%，持续 30 分钟。',
-    pot4:'药鼎持续 20 分钟，前五人各有一次急救。',
+    pot4:'药鼎持续 20 分钟，全队每人一次急救。',
     heal1:'受伤了就用，能恢复 12% 的生命。',
     wake2:'缺法力或能量时喝一口，能恢复 20%。',
     dry1:'脱战后歇脚吃，5 秒恢复 40% 的生命。'
@@ -108638,14 +108851,14 @@ function contacts(){
 const ids=new Set([...khPals(),...mail().map(m=>m.i)]);
 if(selected!==null)ids.add(selected);
 return [...ids].map(id=>W.P[id]).filter(p=>p&&p.f===ch.fac&&p.n!==ch.name).map(p=>{
-const msgs=mail().filter(m=>m.i===p.i),latest=msgs[0],n=msgs.filter(m=>!m.read).length;
-return {p,msgs,t:latest?.t||0,online:on(p),n,text:latest?.reply||latest?.answer||latest?.x||socStatus(W,p,socNow())[0]};
+const msgs=mail().filter(m=>m.i===p.i),latest=msgs[0],n=msgs.filter(khMailCalls).length,fresh=msgs.some(m=>!m.read);
+return {p,msgs,t:latest?.t||0,online:on(p),n,fresh,text:latest?.reply||latest?.answer||latest?.x||socStatus(W,p,socNow())[0]};
 }).sort((a,b)=>!!b.n-!!a.n||b.online-a.online||b.t-a.t);
 }
-function row({p,t,n,text}){
+function row({p,t,n,fresh,text}){
 return '<button class="kp-row" data-pal="'+p.i+'" aria-pressed="'+(mode!=='find'&&selected===p.i)+'"'+bind(()=>select(p.i))+'>'+
 avatar(p,36,true)+'<span class="kp-preview"><b title="'+esc(p.n)+'">'+esc(p.n)+'</b><span>'+esc(text)+'</span></span>'+
-'<span class="kp-side">'+(t?'<time>'+clock(t)+'</time>':'')+(n?'<em aria-label="'+n+' 条未读">'+n+'</em>':'')+'</span></button>';
+'<span class="kp-side">'+(t?'<time>'+clock(t)+'</time>':'')+(n?'<em aria-label="'+n+' 件事等你回">'+n+'</em>':fresh?'<small>新</small>':'')+'</span></button>';
 }
 function bubble(p,text,m,time=''){
 if(!text)return '';
@@ -108678,32 +108891,20 @@ if(!dg){toast(on(p)?'暂时没有双方都能去的副本或合适位置':'等�
 const plan=khLetterPlan(p,dg,true);
 if(plan)MEET.open(dg,returnTo,plan);
 }
-function assistance(p,aid){
-if(!valid()||!ch.khPals?.includes(p.i))return returnTo();
-const o=aid.offer(ch,p),looking=aid.guiding(ch,p);
-const last=SAVE.khAid?.rows.findLast(r=>r.k==='item');
-const received=!o.items.length&&last?.i===p.i&&last.ch===ch.id&&khEco.now()-last.t<86400000;
-khAidPlate(p,lv(p),{...o,back:returnTo,last:received?last.id:'',
-confirm:id=>{
-if(!valid())return;
-const ok=aid.request(ch,p,id);
-assistance(p,aid);
-if(!ok)toast('补给未领取，请核对库存和约定后再试')
-},
-routeTitle:looking?'结束探路':'约采集探路',
-route:on(p)?()=>{
-if(!valid())return;
-const ok=aid.arrange(ch,p);
-if(ok)returnTo();
-toast(ok?looking?'已结束探路':'出城后我来报采集方向，持续 15 分钟':'先学采矿、采药、伐木或钓鱼，再约在线好友')
-}:null
-})
-}
 function portrait(p,bust=false){
 return cvs('data-look="'+(p?khLookOf(p,lv(p)):KhPlate.me())+'" data-glow="1"'+(bust?' data-bust="1"':''),bust?62:84,bust?62:102)
 }
 function blank(p,title){
 return '<div class="kp-empty"><div class="kp-post plPic pl-'+KhPlate.side('arch')+'">'+portrait(p)+'</div><b>'+esc(title)+'</b></div>'
+}
+function bond(p){
+const {r,rank}=khRelProfile(p,ch);
+if(!r?.teams)return '';
+const big=m=>['first','carry','gift','yield'].includes(m.k),rest=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k));
+const past=[...rest.filter(big),...rest.filter(m=>!big(m))].slice(0,3);
+return '<div class="kp-bond"><b>同队 '+r.teams+' 次'+(r.wins?' · 赢 '+r.wins+' 个首领':'')+(r.first?' · 首杀 '+r.first+' 个':'')+'</b>'+
+past.map(m=>'<span><time>'+socClock(m.t)+'</time>'+esc(m.x)+'</span>').join('')+
+(rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
 }
 function equipment(p,{kit,pieces}){
 const owner={cls:p.c,fac:p.f,race:p.r,lv:lv(p),eq:kit.eq};
@@ -108716,16 +108917,16 @@ return '<button style="--tone:'+QCOL[it.q]+'"'+bind(()=>info(id,pieces[s]?.uid&&
 return '<div class="kp-gear scroll" data-kp-scroll="gear">'+slots.join('')+'</div>'
 }
 function thread({p,msgs,online}){
-const n=esc(p.n),pal=khPals().includes(p.i),aid=khEco.get('aid'),help=pal&&aid;
+const n=esc(p.n),pal=khPals().includes(p.i),{rank,stage}=khRelProfile(p,ch),story=bond(p);
 const quick=k=>{const sent=khPalQuick(p,k);mode='';draw(sent)};
 const more=mode==='menu',outfit=khGuildDisplay(p,lv(p));
-const menu=more?'<div class="kp-menu ktFrame">'+(help?button('哈哈哈',()=>quick(3)):'')+(pal?button('删除好友',()=>{
+const menu=more?'<div class="kp-menu ktFrame">'+(pal?button('删除好友',()=>{
 mode='';
 KhPlate.page('删除好友',{bg:'arch',look:khLookOf(p,lv(p)),cap:p.n,seal:'作别'},'确定移除 '+n+' 吗？你们的聊天记录会保留。',[
 {t:'删除好友',fn:()=>{if(khPalEdit(p,'remove'))selected=null;returnTo()}},{t:'取消',fn:returnTo}],'plEven');
 },'kp-delete'):button('＋加好友',()=>add(p)))+'</div>':'';
 const top='<div class="kp-head"><div class="kp-land plPic pl-'+(mode==='gear'?'wear':KhPlate.side('hall'))+'">'+portrait(p,true)+'</div>'+
-'<div class="kp-name"><b title="'+n+'">'+n+'</b><i class="'+(online?'kp-live':'')+'">'+(online?'在线':'离线')+'</i>'+
+'<div class="kp-name"><b title="'+n+'">'+n+'</b><i class="'+(online?'kp-live':'')+'">'+(online?'在线':'离线')+(rank>=3?'<em class="kp-stage">'+stage+'</em>':'')+'</i>'+
 '<span>'+esc(clsN(p.c,p.f))+' · '+lv(p)+' 级 · 装等 '+outfit.il+'</span></div>'+
 (mode==='gear'?button('返回聊天',()=>{mode='';draw()},'kp-look'):button('看装备',()=>{mode='gear';draw()},'kp-look','gear'))+
 button('一起打本',()=>group(p,msgs),'kp-red','skill')+
@@ -108735,9 +108936,9 @@ const chats=msgs.slice().reverse().map((m,j,list)=>{
 const time=j&&m.t-list[j-1].t>=1800000?'<time class="kp-when">'+socClock(m.t)+'</time>':'';
 return bubble(null,m.sent)+bubble(p,m.x,m,time)+bubble(null,m.answer)+bubble(p,m.reply)
 }).join('');
-const replies=(help?['在吗','一起打本？','最近缺什么装备']:['在吗','一起打本？','最近缺什么装备','哈哈哈']).map((x,k)=>button(x,()=>quick(k))).join('');
+const replies=['在吗','一起打本？','最近缺什么装备','哈哈哈'].map((x,k)=>button(x,()=>quick(k))).join('');
 return top+'<div class="kp-log scroll" data-kp-scroll="chat" role="log" aria-label="和'+n+'的私信">'+
-(chats||blank(p,'和 '+p.n+' 打个招呼吧'))+'</div><footer>'+replies+(help?button('互助',()=>assistance(p,aid),'kp-help','stash'):'')+'</footer>';
+(story+chats||blank(p,'和 '+p.n+' 打个招呼吧'))+'</div><footer>'+replies+'</footer>';
 }
 function search(active){
 return '<div class="kp-search"><input type="search" placeholder="输入名字找同阵营伙伴" maxlength="30" aria-label="好友名字" value="'+esc(query)+'">'+
@@ -123056,7 +123257,7 @@ return holds
 function resident(i,save=SAVE){
 const b=save?.khMarket,r=b?.people?.[i];
 if(!int(i,0,9999)||!r||r.who!==save.soc?.P[i]?.n)return null;
-return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve}
+return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve,kits:r.kits.slice()}
 }
 function adjustResident(save,i,delta){
 const b=save?.khMarket,p=b?.people?.[i];
@@ -123116,6 +123317,15 @@ if(!Number.isSafeInteger(cost)||cost<0||p.gold<cost)return false;
 p.gold-=cost;return true
 };
 const USAGE_PERIODS=28;
+function catchUpCooks(b,kitchen){
+const by=job=>b.people.filter(p=>p.job===job).sort((x,y)=>x.xp-y.xp),mid=a=>a[a.length>>1]?.xp||0;
+const cooks=by('cook'),peers=by('alchemy');
+if(cooks.length<8||peers.length<8||mid(peers)<40||mid(cooks)>=mid(peers)*.35)return;
+cooks.forEach((p,k)=>{
+p.xp=Math.max(p.xp,Math.round(peers[Math.floor(k*peers.length/cooks.length)].xp*.85));
+for(const r of kitchen)if(r.t>1&&r.need<=p.xp&&!p.learned.includes(r.id))p.learned.push(r.id)
+})
+}
 function currentProduct(id){
 const item=goods[id];
 return !!item&&!item.legacy&&(item.kind==='part'||item.kind==='made')
@@ -123175,6 +123385,7 @@ reprice(b,stamp,tension(b,present,committed),costs);
 b.flow=newFlow();
 survey();
 const kitchen=byJob.cook||[],intermediate=kitchen.find(r=>r.t===2)?.need;
+catchUpCooks(b,kitchen);
 const recent={},unfilled={},spare={},capacity={};
 let periods=0;
 for(const row of b.journal.slice(-USAGE_PERIODS))if(row.consumed){
@@ -123337,9 +123548,9 @@ if(R()<.25)need(socPick(['pot4','brazier4','membrane4'],R),1,1)
 if(gather>=10)need(socPick(['glove1','torch1',...(tier>=2?['basket2','pad2']:[]),
 ...(tier>=3?['wheel3','pick3','light3','hook3','pouch3','peg3','wrap3']:[]),
 ...(tier===4?['pole4','compass4']:[])],R),1,1);
+if(battle&&p.kits.includes('drum4'))need('membrane4',1);
 for(const id of fixedTools)if(goods[id]?.tier<=tier&&!p.kits.includes(id)&&p.gold>base(id)+p.reserve&&R()<.17)need(id,1);
 const cooking=p.job==='cook',apprentice=cooking&&p.xp<intermediate;
-const supplier=cooking&&(!apprentice||role===3);
 const training=p.xp<(byJob[p.job]?.find(x=>x.t===3)?.need||0);
 const list=[];
 for(const r of byJob[p.job]||[]){
@@ -123354,7 +123565,7 @@ const tool=fixedTools.has(id),extra=tool?base(id)/2:0;
 const gross=Math.max(1,Math.round(rates[id]*r.out));
 const profit=(gross-fee(gross)-extra)/Math.max(1,costs.get(id));
 let limit=tool?1:18;
-if(apprentice)limit=supplier?18*r.out:Math.max(r.out,want[id]||0);
+if(apprentice)limit=18*r.out;
 if(countStock(p,id)>=limit)continue;
 const covered=profit<1&&!want[id];
 if(covered){
@@ -123371,7 +123582,7 @@ capacity[id]??=unfilled[id]-(spare[id]||0)
 }
 const {risk}=experienceOf(p,id,stamp);
 const caution=want[id]?0:risk*.20-feeling*.12*Math.min(1,costs.get(id)/100);
-const shortage=supplier&&unfilled[id]?.7:0;
+const shortage=cooking&&unfilled[id]?.7:0;
 if((tool||r.repairMode)&&p.gold<extra+r.input.reduce((v,[k,q])=>v+Math.max(0,q-countStock(p,k))*rates[k],0))continue;
 if((covered||!training)&&capacity[id]===0&&(tool||r.repairMode||!(want[id]>countStock(p,id))))continue;
 list.push({r,extra,covered,score:(want[id]?1:0)+R()*.8+Math.min(2,profit)-caution+shortage})
@@ -123379,7 +123590,7 @@ list.push({r,extra,covered,score:(want[id]?1:0)+R()*.8+Math.min(2,profit)-cautio
 let left=minutes-gather-battle;
 for(const {r,extra,covered} of list.sort((x,y)=>y.score-x.score).slice(0,role===3?4:2)){
 let batches=role===3?6:3;
-if(cooking)batches=!supplier?1:r.t===1?6:10;
+if(cooking)batches=r.t===1?6:10;
 const quota=training&&!covered?undefined:capacity[r.id];
 if(covered)batches=1;
 if(quota!==undefined)batches=Math.min(batches,Math.max(1,Math.ceil(quota/r.out)));
@@ -124849,6 +125060,9 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket aside .mkPrice{padding:3px 6px;background:linear-gradient(100deg,#47361f,#30251888);border-block:1px solid #9c7a4345;flex-wrap:wrap;gap:2px 6px;color:#edd9b1}
   #khMarket .mkPrice .gold{font-size:15px}
   #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
+  #khMarket .mkLack{display:flex;align-items:center;gap:8px;padding:5px 9px;border-bottom:1px solid #6b533566}
+  #khMarket .mkLack span{flex:1;color:#e9cfa0;font:600 14px var(--serif)}
+  #khMarket .mkLack .btn{min-height:36px;padding:3px 12px}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
   #khMarket .mkWait{flex:1;align-self:stretch;display:grid;place-content:center}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
@@ -125309,6 +125523,28 @@ return '<div class="mkLine">'+icon(r.mat)+'<span class="mkWide"><b>'+titleOf(goo
 '<span class="mkEnd gold">'+money+'</span></div>';
 }).join('')||'<p class="mkEmpty">还没有交易记录</p>')+'</div>';
 }
+const recipeOf=id=>{
+const c=khEco.get('craft')?.recipes,p=khEco.get('plans')?.catalog?.[id];
+return c?.[p?p.recipe:id]||null
+};
+const WANT_KEY='kh_party05_want';
+const wantBook=()=>{try{const a=JSON.parse(localStorage.getItem(WANT_KEY));return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}catch{return {}}};
+const wants=ch=>{const a=wantBook()[ch?.id];return Array.isArray(a)?a.filter(good):[]};
+function wantSet(ch,list){
+const all=wantBook();
+if(list.length)all[ch.id]=list.slice(-12);else delete all[ch.id];
+try{localStorage.setItem(WANT_KEY,JSON.stringify(all));return true}catch{return false}
+}
+const wantAdd=(ch,id)=>!!ch?.id&&good(id)&&wantSet(ch,[...wants(ch).filter(x=>x!==id),id]);
+function wantCheck(ch=CH){
+const list=wants(ch);
+if(!list.length||!SAVE.khMarket||preparing())return '';
+const rows=lots(SAVE.khMarket),hit=list.find(id=>rows.some(o=>o.mat===id&&o.owner!==ch.id));
+if(!hit)return '';
+wantSet(ch,list.filter(x=>x!==hit));
+toast(titleOf(goods[hit])+'到货了，去拍卖行看看');
+return hit
+}
 function open(back,opts={}){
 const ch=CH,scene=G;
 if(!ch||typeof back!=='function')return;
@@ -125572,8 +125808,19 @@ if(tab==='mine')return '暂无寄售或领先的竞拍';
 const more=hiding?'<br>另有 '+hiding+' 件装备你穿不了，关掉「只看能穿的」就能看到。':'';
 if(query.skill==='gear'&&!query.text&&!query.slot&&!query.grade)
 return gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':hiding?'这会儿没有你能穿的装备。'+more:'装备已售罄，请稍后再来');
+if(lackHtml())return '这会儿没人卖，可以等，也可以自己做。'+more;
 if(filtering())return '没有匹配的商品，试试更换关键词或重置筛选。'+more;
 return (tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。')+more
+}
+function lackHtml(){
+if(tab!=='browse'||!ready||!target&&!query.text)return '';
+const on=new Set(rows.map(r=>r.pile||r.mat)),list=wants(ch);
+const hit=target?[target]:items.filter(i=>!i.legacy&&!isPlan(i)&&matches(i,query));
+if(hit.length>3)return '';
+const lack=hit.filter(i=>!on.has(i.id));
+return lack.map(i=>'<div class="mkLack"><span>'+titleOf(i)+' · 没货</span>'+
+'<button type="button" class="btn" data-act="want" data-want="'+i.id+'"'+(list.includes(i.id)?' disabled':'')+'>'+(list.includes(i.id)?'到货会说':'到货提醒')+'</button>'+
+(recipeOf(i.id)?'<button type="button" class="btn" data-act="learn" data-want="'+i.id+'">自己学</button>':'')+'</div>').join('')
 }
 const filtering=()=>tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
 const listing=()=>{shown=Math.min(rows.length,Math.max(FIRST,shown));return rows.slice(0,shown).map(line).join('')+'<i class="mkRest"></i>'};
@@ -125628,6 +125875,8 @@ rest.style.height=(rows.length-shown)*rowH+'px';rest.done=shown>=rows.length
 function relist(){
 const list=root.querySelector('#mkRows');
 shown=0;list.innerHTML=listed();list.dataset.total=rows.length;list.scrollTop=0;
+const lack=root.querySelector('#mkLack');
+if(lack){lack.innerHTML=lackHtml();wire(lack)}
 paint(list);wire(list);panel();fill()
 }
 function panel(){
@@ -125664,7 +125913,7 @@ Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" dat
 '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
 if(!ready)html+='<div class="mkEmpty mkWait">'+(waiting?'正在核对你离开这段时间的买卖<br>好了会自动打开，不用点刷新':'暂时无法读取行情，请刷新重试。')+'</div>';
 else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
-else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
+else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+(tab==='browse'?'<div id="mkLack">'+lackHtml()+'</div>':'')+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
 listed()+'</div></div><aside class="scroll">'+side()+'</aside></section>';
 html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint()+'</footer>';
 if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
@@ -125750,6 +125999,14 @@ return narrow()
 if(composing)return;
 if(pile!==undefined)return toggle(pile);
 if(lot!==undefined)return choose(lots[+lot],b);
+if(act==='want'){
+if(wantAdd(ch,b.dataset.want)){notice='记下了。你在主城时，一到货就告诉你。';draw(true)}
+return
+}
+if(act==='learn'){
+const r=recipeOf(b.dataset.want);
+return khEco.get('craft').open(()=>{if(CH===ch&&G===scene)open(back,opts)},{job:r.job,t:r.t,key:r.key})
+}
 if(!ready||!o)return;
 if(o.gear){
 if(act!=='piece'||!gm)return;
@@ -125775,19 +126032,20 @@ act==='buy'?'已买下 '+titleOf(goods[o.mat])+' '+o.qty+' '+unit(goods[o.mat])+
 update();
 }
 return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
+resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,wants,wantAdd,wantCheck,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());
 function khCraftBonus(g,u,k){
-return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
+return typeof CH!=='undefined'&&g===G&&(CH?.khEco?.gather?.work||u?.khMeal)?khEco.get('craft').bonus(g,u,k):0
 }
 function khCraftTrigger(g,u,id){
-return typeof CH!=='undefined'&&g===G&&CH?.khEco?.gather?.work&&khEco.get('craft').consume(g,u,id)
+return typeof CH!=='undefined'&&g===G&&(u?.khMeal||CH?.khEco?.gather?.work)&&khEco.get('craft').consume(g,u,id)
 }
 function khCraftTick(g,u,dt){
 if(typeof CH==='undefined'||g!==G||!CH?.khEco?.gather?.work)return;
 u.khCraftStill=u.moving?0:Math.min(3,(u.khCraftStill||0)+dt);
 khEco.get('craft').tick(g,u,dt)
 }
+function khCrewCare(g,dt){khEco.get('craft').crewTick(g,dt)}
 khEco.add('craft',(()=>{
 const grades=['初级','中级','高级','特级'],limit=200;
 const jobs={
@@ -125859,16 +126117,16 @@ forge('hook3','三棱鱼钩','grip','mine3*2 fat1 cord1',3,'钓钩',0,'成功提
 forge('wax3','养刃蜡','stone','mine3*2 oil2 strap2',2,'养护',0,'当前兵刃效果延长 8 分钟，每次涂装限一次');
 forge('bolt4','引雷钉','fitting','mine4*3 wood3',2,'雷引',.25,'下次对怪物的暴击额外造成 20% 伤害');
 forge('guard4','镇岳护板','plate','mine4*3 strap2 oil2',1,'护具',20,'首次超过生命上限 25% 的普通伤害降低 30%');
-forge('sun4','逐日刃油','draught','mine4*2 glue2 dew1',1,'兵刃',20,'攻击生命低于 20% 的怪物时伤害 +7%',{execute:7});
+forge('sun4','逐日刃油','oil','mine4*2 glue2 dew1',1,'兵刃',20,'攻击生命低于 20% 的怪物时伤害 +7%',{execute:7});
 const alchemy=(...v)=>add('alchemy',...v);
 alchemy('heal1','止血散','draught','herb1*2',2,'急救',0,'恢复 12% 最大生命，冷却 90 秒');
 alchemy('wake2','醒神露','tonic','herb2*2 fish2',2,'提神',0,'恢复 20% 法力或能量，冷却 90 秒');
 alchemy('light3','荧光药膏','tonic','herb3*2 fish2',1,'寻草',15,'高亮视野内已刷新的草药');
 alchemy('calm3','凝神药剂','flask','herb3*2 glue2 haft1',1,'药力',15,'治疗产生的仇恨降低 15%',{peace:15});
 alchemy('case3','双胆药匣','pack','herb3*4 frame2 strap2',1,'常备',0,'可设生命与法力阈值，自动消耗止血散或醒神露');
-alchemy('dawn4','破晓药水','draught','herb4*3 herb3',2,'爆发',.25,'攻击与施法急速 +10%，冷却 90 秒',{haste:10});
+alchemy('dawn4','破晓药水','dawn','herb4*3 herb3',2,'爆发',.25,'攻击与施法急速 +10%，冷却 90 秒',{haste:10});
 alchemy('aid4','急救药囊','pack','herb4*2 strap2 fat1',1,'急救包',20,'生命首次低于 25% 时恢复 12%，与止血散共冷却');
-alchemy('pot4','百草药鼎','feast','herb4*3 hoop2 frame2',1,'药鼎',20,'本队前五人各有一次低血急救，离开场景失效');
+alchemy('pot4','百草药鼎','feast','herb4*3 hoop2 frame2',1,'药鼎',20,'摆在地上，全队每人一次：血低于 25% 时自动回 12%，离开场景失效');
 const leather=(...v)=>add('leather',...v);
 leather('glove1','渔夫手套','patch','skin1*2 herb1',1,'钓具',0,'抛竿至咬钩时间缩短 20%',{},10);
 leather('pad2','疾行鞍垫','tack','skin2*3 herb2',1,'马具',30,'野外骑乘速度 +8%',{ride:8});
@@ -125876,8 +126134,8 @@ leather('pouch3','防水采药囊','pack','skin3*3 herb2',1,'采药',0,'每采�
 leather('satchel3','远行背包','pack','skin3*4 rivet1 frame2',1,'背包',0,'行囊永久 +8 格，只保留最高扩容');
 leather('wrap3','护腕绑带','patch','skin3*2 rivet1',1,'护腕',0,'采药及伐木交互距离 +20%',{},8);
 leather('scale4','赤鳞护腿','patch','skin4*3 herb3',1,'护具',20,'普通持续伤害降低 8%，不减机制伤害',{dot:8});
-leather('membrane4','战鼓蒙皮','patch','skin4*2 frame2 oil2',2,'补鼓',0,'为已装战鼓补一面，最多储备两面');
-leather('drum4','夔牛战鼓','fitting','skin4*4 hoop2 frame2',1,'常备',0,'附一面。敲鼓消耗一面，全队急速 +6% 持续 12 秒');
+leather('membrane4','战鼓蒙皮','patch','skin4*2 frame2 oil2',2,'补鼓',0,'给战鼓补一面，最多装两面。带在身上，鼓面用完会自动换上');
+leather('drum4','夔牛战鼓','fitting','skin4*4 hoop2 frame2',1,'常备',0,'打着的时候也能敲，全队急速 +25% 持续 30 秒，一支队伍十分钟一次。附一面，敲一次用一面');
 const wood=(...v)=>add('joinery',...v);
 wood('torch1','松脂火把','grip','wood1*2 herb1',2,'探矿',10,'照亮视野内已刷新的矿点');
 wood('basket2','采药篓','pack','wood2*3 herb2',1,'采药',0,'采药成功时有 15% 机会额外获得同阶草药',{},10);
@@ -125886,7 +126144,7 @@ wood('bench3','随行工台','camp','wood3*4 hoop2 strap2',1,'常备',0,'野外�
 wood('peg3','工台榫钉','tool','wood3*2 rivet1 dew1',2,'架台',0,'随行工台开工一次，换区收起');
 wood('compass4','探林罗盘','fitting','wood4*3 mine3',1,'探林',20,'在野外指向最近的可用树木');
 wood('pole4','轻便鱼竿','grip','wood4*3 cord1 oil2',1,'鱼竿',0,'钓鱼交互距离 +25%',{},12);
-wood('brazier4','野营火盆','camp','wood4*3 strap2 fat1',1,'营地',3,'全队脱战每秒额外恢复 2% 生命',{rest:2});
+wood('brazier4','野营火盆','camp','wood4*3 strap2 fat1',1,'营地',3,'清小怪赶路时用：全队脱战每秒额外恢复 2% 生命',{rest:2});
 const cook=(...v)=>add('cook',...v);
 cook('dry1','银鳞鱼干','ration','fish1*2',3,'进食',0,'脱战食用，5 秒恢复 40% 最大生命，移动或受伤中断');
 cook('sashimi2','青鲈刺身','dish','fish2*3 herb2',2,'餐食',20,'伤害与治疗暴击率 +2 个百分点',{crit:2});
@@ -125894,8 +126152,8 @@ cook('roast3','猎户烤鱼','ration','fish3*3 wood2',1,'餐食',20,'从背后�
 cook('steam3','清蒸泽鲈','dish','fish3*3 frame2',1,'餐食',20,'治疗半血以下队友时治疗量 +6%',{rescue:6});
 cook('box3','双层食盒','pack','fish3*3 frame2 strap2',1,'常备',0,'可指定两种个人餐食，副本脱战后缺餐时依序补吃');
 cook('cold4','赤尾鲤冷盘','dish','fish4*3 herb3',2,'餐食',20,'站定 3 秒后远程伤害提高 4%',{still:4});
-cook('soup4','百味暖锅','feast','fish4*3 strap2 hoop2',1,'餐食',30,'全队受到的治疗提高 5%',{welcome:5});
-cook('banquet4','山海大宴','feast','fish4*3 haft1 dew1 glue2',1,'餐食',30,'全队伤害和治疗 +3%',{party:3});
+cook('soup4','百味暖锅','feast','fish4*3 strap2 hoop2',1,'宴席',30,'治疗吃紧时摆：全队受到的治疗提高 5%。和自己的饭不冲突',{welcome:5});
+cook('banquet4','山海大宴','feast','fish4*3 haft1 dew1 glue2',1,'宴席',30,'全队伤害和治疗 +3%。和自己的饭不冲突',{party:3});
 forge('repairkit3','个人修理箱','repairkit','mine3*12 frame2*4 strap2*4',2,'维修',0,'脱战后修理自己的装备，另付本人修理费');
 wood('repairbot4','团队修理机器人','repairbot','wood4*12 mine4*7 hoop2*2 oil2 glue2',1,'维修',0,'放置 5 分钟，每人自付修理费，不重复收取工具价');
 recipes.repairkit3.repairMode='box';
@@ -125949,8 +126207,9 @@ table(w.stock,(k,v)=>recipes[k]&&int(v,stockLimit,1))&&
 table(w.orders,(k,v)=>jobsList.includes(k)&&int(v,day(w.at)))&&
 table(w.buffs,(slot,f)=>validBuff(f,slot,w.at))
 }
+const keepOut=['维修','常备','背包'];
 function order(job,t,at){
-const i=jobsList.indexOf(job),rows=atTier(job,t).filter(r=>r.slot!=='维修');
+const i=jobsList.indexOf(job),rows=atTier(job,t).filter(r=>!keepOut.includes(r.slot));
 const r=rows[(day(at)+i)%rows.length];
 return {id:r.id,pay:Math.ceil(r.cost*1.15),day:day(at)}
 }
@@ -126033,7 +126292,7 @@ return true
 if(ok)for(const apply of after)apply();
 return ok
 }
-const one=(v)=>v===1,limits=[0,25,40,60],foods=['sashimi2','roast3','steam3','cold4'];
+const one=(v)=>v===1,limits=[0,25,40,60],foods=['sashimi2','roast3','steam3','cold4'],feasts=['banquet4','soup4'];
 const kitFields={case3:one,box3:one,drum4:one,bench3:one,faces:v=>int(v,2),
 hp:v=>limits.includes(v),mp:v=>limits.includes(v),first:v=>foods.includes(v),second:v=>foods.includes(v),
 heal:v=>int(v,maxTime),wake:v=>int(v,maxTime),dawn:v=>int(v,maxTime),beat:v=>int(v,maxTime)};
@@ -126046,7 +126305,7 @@ return table(k,(s,x)=>Object.hasOwn(kitFields,s)&&kitFields[s](x))&&
 function validBuff(f,slot,t){
 if(!map(f)||typeof f.id!=='string'||!int(f.start,t))return false;
 const r=recipes[f.id];
-if(!r||r.slot!==slot)return false;
+if(!r||r.slot!==slot&&!(slot==='餐食'&&feasts.includes(f.id)))return false;
 if(r.charges)return Object.keys(f).length===3&&int(f.n,r.charges,1);
 return r.minutes>0&&Object.keys(f).length===(f.wax?3:2)&&
 (!('wax' in f)||slot==='兵刃'&&f.wax===1)&&end(f)>t&&end(f)<=maxTime
@@ -126055,9 +126314,27 @@ const hasKit=ch=>{const k=read(ch)?.kit;return !!(k?.case3||k?.box3||k?.drum4||k
 const period=r=>r.part?'加工用':r.charges?r.charges+' 次':r.minutes?
 (r.minutes<1?r.minutes*60+' 秒':r.minutes+' 分钟'):['常备','背包'].includes(r.slot)?'永久':'单次';
 const sceneKey=g=>[g?.pine?.zone,g?.zone?.id,g?.ridge?.id,g?.ql?.id].join('|');
-let tableSite=null,medicine=null,meal=null,drums=null;
+let tableSite=null,medicine=null,meal=null,camps=[];
 const present=(obj,ch=CH)=>!!obj&&obj.g===G&&obj.ch===ch&&obj.area===sceneKey(G);
 const anchor=ch=>({g:G,ch,area:sceneKey(G)});
+const CAMP={banquet4:[-122,6],soup4:[-122,6],pot4:[122,10],brazier4:[0,-96]};
+function camp(ch,id,who=G?.player){
+if(!CAMP[id]||!who)return;
+const [dx,dy]=CAMP[id],at={x:who.x+dx,y:who.y+dy,r:24};
+if(G.kind==='dungeon')clampB(G,at);
+camps=camps.filter(o=>present(o)&&CAMP[o.id][0]!==dx).concat({...anchor(ch),id,x:at.x,y:at.y})
+}
+function camped(g=G){
+if(!camps.length||g!==G)return [];
+const w=read(CH),t=khEco.now(),rows=[];
+for(const o of camps){
+if(!present(o))continue;
+const pot=o.id==='pot4',r=recipes[o.id],f=w?.buffs[r.slot];
+const rest=pot?present(medicine)&&medicine.users.size?medicine.until-t:0:f?.id===o.id?left(f,t):0;
+if(rest>0)rows.push({id:o.id,n:r.name,x:o.x,y:o.y,left:rest/1000,part:Math.min(1,rest/(r.minutes*60000))})
+}
+return rows
+}
 const outside=()=>G?.kind==='field'&&!khTownField(G)&&!G.ks&&!G.raid&&!G.ridge?.passing;
 const paused=at=>at>khEco.now()+60000;
 const liveBench=ch=>present(tableSite,ch)&&tableSite.count>0&&!paused(clock(ch,read(ch)))&&tableSite.until>khEco.now()&&outside();
@@ -126065,8 +126342,6 @@ const canBench=ch=>liveBench(ch)&&usable(ch);
 const batchLimit=ch=>khTownBusy(G)?(canBench(ch)?tableSite.count:0):99;
 const canMakeHere=(ch,r)=>ch===CH&&(!khTownBusy(G)||r.t<=2&&canBench(ch));
 const wait=(k,what,at)=>k?.[what]>at?'冷却还剩 '+Math.ceil((k[what]-at)/1000)+' 秒':'';
-const beatReady=ch=>!!G?.player?.alive&&!khTownField(G)&&usable(ch)&&
-!(G.kind==='dungeon'&&G.units.some(u=>u.team===1&&u.alive&&u.combat&&!u.reset&&u.kind==='boss'));
 const energy=u=>u&&u.cls!=='warrior'&&u.cls!=='warlock'&&u.resMax>0&&u.res<u.resMax;
 function useReason(ch,w,r,at){
 if(r.part)return '生产材料，可加工或上架';
@@ -126090,15 +126365,16 @@ case 'wake2':return !energy(p)?'当前无需恢复法力或能量':wait(k,'wake'
 default:return ''
 }
 }
-function placePot(ch,at){
-const users=[G.player,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i).slice(0,5);
-medicine={...anchor(ch),until:at+1200000,users:new Set(users)}
+function placePot(ch,at,who){
+const users=[G.player,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i);
+medicine={...anchor(ch),until:at+1200000,users:new Set(users)};
+camp(ch,'pot4',who)
 }
 function canShare(ch,id,d=khEco.read(ch)){
 if(!ch||ch!==CH||!d?.gather||G?.kind!=='dungeon'||!usable(ch))return false;
 const w=d.gather.work,at=clock(ch,w);
 if(paused(at))return false;
-if(id==='banquet4')return !left(w?.buffs['餐食'],at);
+if(id==='banquet4')return !left(w?.buffs['宴席'],at);
 return id==='pot4'&&!pendingPots.has(d)&&!(present(medicine)&&medicine.until>at&&medicine.users.size)
 }
 const pendingPots=new WeakSet();
@@ -126106,14 +126382,14 @@ function prepareShare(ch,id,d){
 if(!d||d===ch?.khEco||!canShare(ch,id,d))return null;
 const w=d.gather.work??=empty(),at=clock(ch,w),where=anchor(ch);
 clean(w,at);
-if(id==='banquet4')w.buffs['餐食']={id,start:at};
+if(id==='banquet4')w.buffs['宴席']={id,start:at};
 else pendingPots.add(d);
 w.seq++;
 let ready=true;
 return ()=>{
 if(!ready||!present(where))return false;
 ready=false;
-if(id==='pot4')placePot(ch,at);
+if(id==='pot4')placePot(ch,at);else camp(ch,id);
 return true
 }
 }
@@ -126149,6 +126425,7 @@ case 'dawn4':(w.kit??={}).dawn=at+90000;break
 }
 if(w.buffs[r.slot]&&a.replace!==w.buffs[r.slot].id)return false;
 w.buffs[r.slot]=r.charges?{id:r.id,start:at,n:r.charges}:{id:r.id,start:at};
+if(CAMP[r.id])after.push(()=>camp(ch,r.id));
 return true
 }
 function restore(u,hp){
@@ -126156,15 +126433,12 @@ if(hp)u.hp=Math.min(u.hpMax,u.hp+u.hpMax*.12);
 else u.res=Math.min(u.resMax,u.res+u.resMax*.2)
 }
 function configure(ch,seq,key,value){
+if(key==='beat')return beat(ch,seq);
 if(!usable(ch)||!hasKit(ch))return false;
-const beat=key==='beat';
 const ok=khEco.tx(ch,d=>{
 const w=d.gather.work,k=w.kit,at=clock(ch,w);
 if(seq!==w.seq||paused(at))return false;
-if(beat){
-if(!k.drum4||!k.faces||k.beat>at||!beatReady(ch))return false;
-k.faces--;k.beat=at+90000
-}else if(key==='hp'||key==='mp'){
+if(key==='hp'||key==='mp'){
 if(!k.case3||!limits.includes(value))return false;
 k[key]=value
 }else if(key==='first'||key==='second'){
@@ -126173,17 +126447,16 @@ if(value)k[key]=value;else delete k[key]
 }else return false;
 clean(w,at);w.seq++;return true
 });
-if(ok&&beat)drums={...anchor(ch),until:khEco.now()+12000};
 return ok
 }
 function kitInfo(ch,r,w,at){
 const k=w?.kit,f=w?.buffs[r.slot],live=f?.id===r.id&&left(f,at)>0;
 const bound=r.slot==='背包'?!!w&&w.bag>=(r.id==='satchel3'?4:r.t):r.slot==='常备'&&!!k?.[r.id];
-const placed=ch===CH&&liveBench(ch),active=present(drums,ch)&&at<drums.until;
+const placed=ch===CH&&liveBench(ch),drumming=ch===CH&&G?.player&&hasBuff(G.player,'khDrum')?.t||0;
 const remaining=live&&f.n?f.n:bound&&r.id==='drum4'?k.faces:
 bound&&r.id==='bench3'?(placed?tableSite.count:0):null;
-const until=live&&!f.n?end(f):bound&&r.id==='bench3'&&placed?tableSite.until:bound&&r.id==='drum4'&&active?drums.until:0;
-const kitNote=bound?r.id==='drum4'?'鼓面 '+k.faces+' / 2'+(active?' · 正在鼓舞':''):
+const until=live&&!f.n?end(f):bound&&r.id==='bench3'&&placed?tableSite.until:bound&&r.id==='drum4'&&drumming?at+Math.round(drumming*1000):0;
+const kitNote=bound?r.id==='drum4'?'鼓面 '+k.faces+' / 2'+(drumming?' · 正在鼓舞':''):
 r.id==='case3'?'生命 '+threshold(k.hp)+' · 法力 '+threshold(k.mp):
 r.id==='box3'?[k.first,k.second].map(id=>recipes[id]?.name||'未指定').join(' / '):
 r.id==='bench3'?placed?'工台剩 '+remaining+' 批':'野外用榫钉架台':'已扩容':
@@ -126201,8 +126474,8 @@ const cfg=(key,s)=>btn('cfg-'+key,s);
 return (k.case3?line('case3',cfg('hp','调生命')+cfg('mp','调法力'),'自动用药 · 止血散 '+stock(w,'heal1')+'　醒神露 '+stock(w,'wake2')):'')+
 (k.box3?line('box3',cfg('first','选主餐')+cfg('second','选备餐'),'副本脱战缺餐时，按顺序消耗背包里的食物'):'')+
 (k.drum4?line('drum4',btn('use-membrane4','补鼓面',false,!!useReason(ch,w,recipes.membrane4,at))+
-btn('cfg-beat','敲鼓',false,!k.faces||!!wait(k,'beat',at)||!beatReady(ch),true),
-(wait(k,'beat',at)||'脱战敲鼓 · 全队急速 +6% 持续 12 秒')+' · 蒙皮 '+stock(w,'membrane4')):'')+
+btn('cfg-beat','敲鼓',false,!!drumWhy(ch),true),
+(drumWait(ch)?drumWhy(ch):'打着也能敲 · 全队急速 +25% 持续 30 秒')+' · 蒙皮 '+stock(w,'membrane4')):'')+
 (k.bench3?line('bench3',liveBench(ch)?btn('bench','制作',false,!canBench(ch),true):
 btn('use-peg3','架台',false,!!useReason(ch,w,recipes.peg3,at)),liveBench(ch)?
 '初、中级 · 余 '+Math.ceil((tableSite.until-at)/1000)+' 秒，换区收起':'野外脱战使用 · 榫钉 '+stock(w,'peg3')):'')
@@ -126213,8 +126486,9 @@ const other=key==='first'?k.second:k.first,choices=['',...foods.filter(x=>x!==ot
 return choices[(choices.indexOf(k[key]||'')+1)%choices.length]
 }
 function consume(g,u,id){
-if(g!==G||!CH||!u?.alive||u!==g?.player||u.pineActor?.duel||
+if(g!==G||!CH||!u?.alive||u.pineActor?.duel||
 !['field','dungeon'].includes(g.kind))return false;
+if(u!==g.player){const r=recipes[id],f=u.khMeal?.[r.slot];if(f?.id!==id||!left(f,khEco.now()))return false;delete u.khMeal[r.slot];return true}
 const w=read(CH),r=recipes[id],f=w?.buffs[r.slot];
 if(!f||f.id!==id)return false;
 const at=clock(CH,w);
@@ -126313,6 +126587,128 @@ if(!--f.n){delete w.buffs[slot];notes.push(recipes[f.id].name+'用完')}
 }
 clean(w,at);w.seq++;return notes
 }
+let roll={ch:null,until:0};
+const drumWait=ch=>{const t=khEco.now(),k=read(ch)?.kit;return Math.max(0,roll.ch===ch?roll.until-t:0,k?.beat?k.beat+(KH_DRUM.rest-90)*1000-t:0)};
+const drumSkins=ch=>{const w=read(ch);return w?.kit?.drum4?(w.kit.faces||0)+stock(w,'membrane4'):0};
+function drumWhy(ch,g=G){
+if(!read(ch)?.kit?.drum4)return '先安装夔牛战鼓';
+if(!g?.player?.alive||g.state!=='play'||!['field','dungeon'].includes(g.kind)||khTownField(g)||g.pine?.voyage)return '这里不能敲鼓';
+const rest=drumWait(ch);
+if(rest)return '刚敲过，这支队伍还要歇 '+Math.ceil(rest/60000)+' 分钟';
+return drumSkins(ch)?paused(clock(ch,read(ch)))?'请检查设备时间':'':'鼓面用完了，要战鼓蒙皮'
+}
+function beat(ch,seq=read(ch)?.seq){
+if(ch!==CH||drumWhy(ch))return false;
+const ok=khEco.tx(ch,d=>{
+const w=d.gather.work,k=w.kit,at=clock(ch,w);
+if(seq!==w.seq)return false;
+if(k.faces)k.faces--;
+else if(!spend(w,'membrane4',1)||!consumed(ch,d,'membrane4',1))return false;
+k.beat=at+90000;clean(w,at);w.seq++;return true
+});
+if(ok)drumRoll(G,G.player);
+return ok
+}
+function drumRoll(g,by){
+roll={ch:CH,until:khEco.now()+KH_DRUM.rest*1000};
+let n=0;
+for(const u of new Set([g.player,...g.party]))if(u?.alive){addBuff(u,'khDrum',KH_DRUM.sec,{by:by.id});n++}
+ev(g,{k:'khDrum',u:by.id,n})
+}
+const mate=(g,u)=>(u.khMate??=khRelFighter(g,u,false)||0)||null;
+const packOf=p=>p&&khEco.get('market')?.resident?.(p.i,SAVE);
+const pay=(p,delta)=>!!khEco.get('market')?.adjustResident?.(SAVE,p.i,delta);
+function crewDrum(g){
+if(drumWait(CH))return;
+const call=g.khOrder?.offense?.key;
+if(call==='hold')return;
+const b=g.units.find(e=>e.kind==='boss'&&e.team===1&&e.alive&&e.combat&&!e.reset&&!e.fly&&!(e.guardK>0&&e.guardK<.5));
+if(!b||call!=='burst'&&b.hp>b.hpMax*(drumWhy(CH)?.3:.2))return;
+for(const u of g.party){
+if(u===g.player||!u.alive||u.stun>0)continue;
+const p=mate(g,u),a=packOf(p);
+if(a?.kits.includes('drum4')&&a.stock.membrane4>0&&pay(p,{stock:{membrane4:-1}}))return drumRoll(g,u)
+}
+}
+const books=new WeakMap();
+const diet=u=>{
+const role=roleOf(u),near=!!CLS[u.cls].auto?.melee;
+return [role==='heal'?['steam3','sashimi2']:role==='tank'?['sashimi2','roast3']:near?['roast3','sashimi2']:['cold4','sashimi2'],
+role==='heal'?[]:['sun4','edge1'],role==='tank'?['guard4','scale4']:[],['aid4']]
+};
+function crewEat(g,t){
+const fed=[];
+for(const u of g.party){
+if(u===g.player||!u.alive)continue;
+const p=mate(g,u),a=packOf(p);
+if(!a)continue;
+const book=books.get(p)||{},used={};
+for(const list of diet(u)){
+const id=list.find(id=>a.stock[id]>0);
+if(!id||left(book[recipes[id].slot],t))continue;
+used[id]=-1;book[recipes[id].slot]={id,start:t}
+}
+if(Object.keys(used).length&&pay(p,{stock:used})){books.set(p,book);fed.push(u.id)}
+}
+return fed
+}
+function crewLay(g,t){
+const w=read(CH),want=[];
+if(!left(w?.buffs['宴席'],t)&&!feasts.includes(w?.buffs['餐食']?.id))want.push(...feasts);
+if(g.raid&&!(present(medicine)&&medicine.until>t&&medicine.users.size))want.push('pot4');
+let table=false;
+for(const id of want){
+if(id!=='pot4'&&table)continue;
+const u=g.party.find(u=>u!==g.player&&u.alive&&packOf(mate(g,u))?.stock[id]>0);
+if(!u)continue;
+const ok=khEco.tx(CH,d=>{
+const w=d.gather.work??=empty(),at=clock(CH,w);
+clean(w,at);
+if(id!=='pot4')w.buffs['宴席']={id,start:at};
+w.seq++;return true
+});
+if(!ok||!pay(mate(g,u),{stock:{[id]:-1}}))continue;
+if(id==='pot4')placePot(CH,t,u);else{table=true;camp(CH,id,u)}
+ev(g,{k:'khLaid',u:u.id,id})
+}
+}
+const ahead=g=>!!g.ks&&g.t<25||g.units.some(e=>e.team===1&&e.alive&&e.kind==='boss'&&!e.combat&&dist(e,g.player)<1300);
+const brawl=g=>g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+const care=new WeakMap();
+function crewTick(g,dt){
+if(g.kind!=='dungeon'||g.state!=='play'||!g.party||g.opts?.pvp)return;
+let s=care.get(g);
+if(!s)care.set(g,s={t:0,calm:0,ate:-99,bill:new Map()});
+const own=g===G&&CH;
+for(const u of g.party){
+if(u.kind!=='bot'||u.team!==0)continue;
+if(u.khPots===undefined){const a=own&&packOf(mate(g,u));u.khPots=u.pot=a?Math.min(POT_MAX,Math.floor(a.gold/POT_PRICE)):POT_MAX}
+const book=own&&u.khMate?books.get(u.khMate):null;
+u.khMeal=book||null;
+if(book)u.khCraftStill=u.moving?0:Math.min(3,(u.khCraftStill||0)+dt)
+}
+if((s.t-=dt)>0)return;
+s.t=.4;
+const hot=brawl(g);
+if(hot)for(const u of g.party){
+if(u.kind!=='bot'||!u.alive)continue;
+if(own&&u.khMeal&&u.hp<u.hpMax*.25&&left(u.khMeal['急救包'],khEco.now())){delete u.khMeal['急救包'];restore(u,true)}
+if(u.hp<u.hpMax*.35&&usePotion(g,u)&&own&&u.khMate)s.bill.set(u.khMate,(s.bill.get(u.khMate)||0)+1)
+}
+if(!own)return;
+if(hot){s.calm=0;crewDrum(g);return}
+if((s.calm+=.4)<1.6)return;
+for(const [p,n] of s.bill)pay(p,{gold:-Math.min(n*POT_PRICE,packOf(p)?.gold||0)});
+s.bill.clear();
+if(g.t-s.ate<8||khEco.get('market')?.preparing?.()||!ahead(g))return;
+s.ate=g.t;
+const t=khEco.now();
+if(paused(clock(CH,read(CH))))return;
+crewLay(g,t);
+const ids=crewEat(g,t);
+if(ids.length)ev(g,{k:'khFed',ids})
+}
+const mealOf=p=>{const b=books.get(p),t=khEco.now();return b?Object.values(b).filter(f=>left(f,t)).map(f=>recipes[f.id]):[]};
 const descriptions={
 power:v=>'伤害和治疗 +'+v+'%',guard:v=>'受到的普通攻击伤害 −'+v+'%',
 regen:v=>'脱战每秒额外恢复 '+v+'% 生命',rest:v=>'全队脱战每秒额外恢复 '+v+'% 生命',
@@ -126325,28 +126721,47 @@ function left(f,t){
 if(!f||t<f.start)return 0;
 return f.n?Infinity:Math.max(0,end(f)-t)
 }
-let lastWork,lastTime,bars;
-function bonus(g,u,key){
-if(!g||g!==G||!u||u.team!==0||(g.kind!=='field'&&g.kind!=='dungeon')||g.player?.pineActor?.duel||u.pineActor?.duel)return 0;
-const w=read(CH);
-if(!w)return 0;
-const me=u===g.player;
-if(!me&&!g.party?.includes(u))return 0;
+const worn=['爆发','雷引','宴席','餐食','兵刃','护具','药力','急救包'];
+function badges(g,u){
+const w=read(CH),rows=[];
+if(!w||g!==G||u!==g?.player)return rows;
 const t=khEco.now();
-if(Math.max(w.at,CH.khEco.gather.at||0,CH.khEco.market.at||0)>t+60000)return 0;
-if(w!==lastWork||t!==lastTime){
-bars={};
-for(const slot in w.buffs){
-const f=w.buffs[slot];
+for(const slot of worn){
+const f=w.buffs[slot],r=f&&recipes[f.id],rest=f&&!f.n?left(f,t):0;
+if(rest>0)rows.push({id:f.id,n:r.name,t:rest/1000,T:(end(f)-f.start)/1000,d:describe(r)+'。'})
+}
+return rows
+}
+let lastWork,lastTime,bars;
+const sums=new WeakMap();
+function tally(buffs,t){
+const out={};
+for(const slot in buffs){
+const f=buffs[slot];
 if(!left(f,t))continue;
 const effects=recipes[f.id].effect;
-for(const k in effects)bars[k]=(bars[k]||0)+effects[k]
+for(const k in effects)out[k]=(out[k]||0)+effects[k]
 }
-lastWork=w;lastTime=t
+return out
 }
-if(key==='welcome')return (bars.welcome||0)/100;
-const shared=key==='power'?bars.party:key==='regen'?bars.rest:key==='haste'&&drums&&t<drums.until&&present(drums)?6:0;
-return ((me?bars[key]||0:0)+(shared||0))/100
+function bonus(g,u,key){
+if(!g||g!==G||!u||u.team!==0||(g.kind!=='field'&&g.kind!=='dungeon')||g.player?.pineActor?.duel||u.pineActor?.duel)return 0;
+const me=u===g.player;
+if(!me&&!g.party?.includes(u))return 0;
+const w=read(CH),t=khEco.now();
+let team=null;
+if(w&&Math.max(w.at,CH.khEco.gather.at||0,CH.khEco.market.at||0)<=t+60000){
+if(w!==lastWork||t!==lastTime){bars=tally(w.buffs,t);lastWork=w;lastTime=t}
+team=bars
+}
+if(key==='welcome')return (team?.welcome||0)/100;
+let own=me?team:null;
+if(!me&&u.khMeal){
+let q=sums.get(u.khMeal);
+if(!q||q.t!==t||q.u!==u)sums.set(u.khMeal,q={t,u,v:tally(u.khMeal,t)});
+own=q.v
+}
+return ((own?.[key]||0)+(team&&key==='power'?team.party||0:team&&key==='regen'?team.rest||0:0))/100
 }
 const hue=['#c7bba4','#99d491','#83c6ec','#d7a1ef'];
 const art={
@@ -126375,6 +126790,8 @@ camp:['#d1904d','M2 26 13 6 22 6 31 26Z','M11 3 25 26M16 3 3 26M8 25 14 16 18 25
 tonic:['#59c3b2','M12 3H20V12L27 20Q28 29 16 29T5 20L12 12Z','M10 6H22M8 17Q16 21 24 17M10 21V23L13 25'],
 flask:['#9d80d9','M12 3H20V10Q30 14 26 24L21 29H11L6 24Q2 14 12 10Z','M11 6H21M7 16Q15 20 25 16M16 13 20 20 16 25 12 20Z'],
 draught:['#d75c46','M7 10 13 4 18 9 25 8 29 14 16 28 7 27 4 21 11 14Z','M9 13 16 6M10 17 20 23M16 15 20 11'],
+oil:['#e0a63a','M11 4H21V9L26 15V26Q16 31 6 26V15L11 9Z','M10 8H22M8 18Q16 22 24 18M16 11V25M11 14L21 24M21 14L11 24'],
+dawn:['#ff9440','M12 3H20V11L27 22Q27 29 16 29T5 22L12 11Z','M10 6H22M8 24H24M11 24Q16 15 21 24M16 17V13M9 19L7 17M23 19L25 17'],
 ration:['#db9a49','M4 23Q1 15 12 8Q30 0 29 16Q24 25 9 27Z','M7 14 13 19M13 9 19 14M20 6 25 11M8 23 23 18'],
 dish:['#e79959','M3 15Q16 6 29 15Q28 26 16 27Q4 26 3 15Z','M4 15Q16 22 28 15M10 13 15 10 20 14M10 8Q7 5 11 2M18 8Q15 6 18 2'],
 feast:['#d48543','M2 21H30L25 27H7ZM5 17Q5 7 17 8Q24 8 27 19H5Z','M3 22 29 22M15 8V4H19V8M11 12 9 16M21 12 23 16']
@@ -126390,6 +126807,18 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" strok
 '<path stroke="#f4d17b" stroke-width="1.4" fill="none" d="M3 12 4 10M29 12 28 10M8 17Q6 22 11 23M24 17Q26 22 21 23M8 28 9 26M24 28 23 26"/>'+
 '<path fill="#ffe5a3" stroke="#6d4217" stroke-width=".8" d="M14.5 16H17.5V18.5H20V21.5H17.5V24H14.5V21.5H12V18.5H14.5Z"/>'+
 '<path fill="none" stroke="#e6f794" stroke-width="1.1" d="M16 11 11 7M16 11 21 5"/></svg>'
+}
+const inkPaths=new Map();
+const ink=d=>{let p=inkPaths.get(d);if(!p)inkPaths.set(d,p=new Path2D(d));return p};
+const herb=['#bf8740','M5 10Q16 7 27 10L26 14Q31 23 21 26L22 30H19L18 26H14L13 30H10L11 26Q1 23 6 14Z','M5 10Q16 15 27 10M8 18Q16 23 24 18M16 10Q11 3 7 4M16 10Q21 2 25 3'];
+function paint(c,id,x,y,size){
+const r=recipes[id];
+if(!r)return;
+const [col,body,edge]=r.key==='pot'?herb:art[r.key]||art[r.art],k=size/32;
+c.save();c.translate(x-size/2,y-size/2);c.scale(k,k);c.lineJoin=c.lineCap='round';
+c.fillStyle=col;c.fill(ink(body));c.lineWidth=2.4;c.strokeStyle='#2b1a10';c.stroke(ink(body));
+c.lineWidth=1.7;c.strokeStyle='#ffe6aa';c.stroke(ink(edge));
+c.restore()
 }
 function icon(r){
 if(r.key==='pot')return herbPot();
@@ -126554,7 +126983,7 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
     if(!ch||!back||(!portable&&khTownBusy(scene)))return;
     const matches=jobsList.filter(j=>jobs[j].raw.includes(opts.raw));
     let job=opts.job||jobsList.find(j=>jobs[j].raw[0]===opts.raw)||matches[0]||'forge';
-    let t=opts.t||1,key='',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):opts.gather?'gather':'make',batch=1,previous=null;
+    let t=opts.t||1,key=opts.key||'',old=!!opts.legacy,tab=portable?(hasKit(ch)?'kit':'stock'):opts.gather?'gather':'make',batch=1,previous=null;
     let gatherKey=opts.skill,fromMaterial=false;
     let version=0;
     const btn=(id,name,on=false,disabled=false,main=false)=>`<button class="btn${main?' big':''}${on?' on':''}${['tutor','market','plan','previous'].includes(id)&&!main?' kcSoft':''}" data-k="${id}" ${disabled?'disabled':''}${on?' aria-pressed="true"':''}>${name}</button>`;
@@ -126751,8 +127180,21 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
           }
 
           if(op==='order'){
-            const q=order(recipes[k].job,t,at);
-            return submit({kind:'deliver',id:k,day:q.day},'已交付'+label(recipes[k])+'，获得 '+q.pay+' 金')
+            const row=recipes[k],q=order(row.job,t,at),worth=Math.round(khEco.get('market').reference(k)||row.marketPrice||0);
+            const give=()=>submit({kind:'deliver',id:k,day:q.day},'已交付'+label(row)+'，获得 '+q.pay+' 金');
+            // 值钱的再问一句，免得顺手点掉
+            if(!(worth>=100&&worth>q.pay))return give();
+            const top=list?.scrollTop||0;
+            let asked=true;
+            const once=fn=>()=>{if(asked&&active()){asked=false;fn()}};
+            KhPlate.page('真要交付？',{bg:'bench',cap:jobs[row.job].buyer,seal:'委托'},khPlateOn(icon(row))+
+              '<div class="note">'+label(row)+' × 1，交了就没了。</div>'+
+              '<div class="plLine">委托给<em>'+q.pay+' 金</em></div><div class="plLine">拍卖行现价约<em>'+worth+' 金</em></div>',[
+              {t:'交付',fn:once(give)},
+              {t:'去拍卖行卖',big:true,fn:once(()=>{batch=1;version++;khEco.get('market').open(()=>{if(CH===ch&&G===scene)draw('',false,top)},{mat:k,sell:true})})},
+              {t:'取消',fn:once(()=>draw('',false,top))}
+            ]);
+            return
           }
         }
         if(op==='batch'){
@@ -126801,7 +127243,7 @@ input,count,max,repairMode:r.repairMode,workFee:r.workFee||0,marketPrice:r.marke
 ...kitInfo(ch,r,w,at),period:period(r),part:r.part,out:r.out,legacy:r.legacy,useReason:why,
 replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
 }
-return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,hasKit,configure,consume,tick,toolBonus,harvestExtra}
+return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,paint,badges,camped,crewTick,mealOf,beat,drumWhy,drumWait,drumSkins,hasKit,configure,consume,tick,toolBonus,harvestExtra}
 })());
 khEco.add('plans',(()=>{
 const craft=khEco.get('craft'),catalog=Object.create(null),byTier=[[],[],[],[],[]];
@@ -126828,9 +127270,11 @@ if(r.t===2)item.quest=Object.freeze({name:names[r.job],item:craft.atTier(r.job,1
 catalog[id]=Object.freeze(item);if(!r.legacy)byTier[r.t].push(id)
 }
 Object.freeze(catalog);
-function roll(t,v,source=t===3?'elite':'heroic'){
+function roll(t,v,source=t===3?'elite':'heroic',ch=null){
 if(!Object.hasOwn(chances,source)||kind[source]!==t||!Number.isFinite(v)||v<0||v>=chances[source])return '';
-const list=byTier[t];
+const d=ch&&khEco.read(ch),trades=d?.gather?.trades||[];
+const own=trades.length?byTier[t].filter(id=>trades.includes(catalog[id].job)&&!d.gather.plans?.known?.[id]&&!count(d,id)&&!pending(ch,id)):[];
+const list=own.length?own:byTier[t];
 return list[Math.min(list.length-1,Math.floor(v/chances[source]*list.length))]
 }
 const stockMax=9999;
@@ -127636,7 +128080,7 @@ khEco.add('loot',(()=>{
     const p=khEco.get('plans');
     if(!p?.roll)return '';
     const tier=source==='normal'||source==='elite'?3:4;
-    const id=p.roll(tier,randomPlan(),source),item=planItem(id);
+    const id=p.roll(tier,randomPlan(),source,ch),item=planItem(id);
     if(item?.tier!==tier||item.legacy)return '';
     if(planTotal(ch,id)>=p.stockMax){
       toast(item.name+'已达持有上限');
@@ -132919,8 +133363,9 @@ c.restore()
 return {draw}
 })());
 khEco.add('mendbot',khMendBotLayer);
+khEco.add('camp',khCampLayer);
 const khEcoScene=(()=>{
-const layers=['field14','field23','sea','north','places','raidmap','gather','mendbot','loot','corpse'];
+const layers=['field14','field23','sea','north','places','raidmap','gather','camp','mendbot','loot','corpse'];
 function draw(c,g){
 for(const key of layers){
 const m=khEco.get(key);
@@ -133199,6 +133644,7 @@ if(!inTown){
 for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { if (khAimable(G, i)) return khAimBegin(G, e, p, i); press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
 if (hit(HUD.cyc, 6)) { if (khAimable(G, -1)) return khAimBegin(G, e, p, -1); I.cycle = 1; sfx('click', .6); return }
 if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
+if (HUD.drum && hit(HUD.drum, 5)) { sfx('click', .6); khDrumTap(); return }
 if (hit(HUD.pot, 6)) return khQuickUse.begin(e);
 if (G.kind === 'dungeon' && crewTap(p)) return;
 for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
@@ -133512,6 +133958,9 @@ if (G.kind === 'bg') return bgMeta();
 const P = G.player, dg = G.kind === 'dungeon'; let dirty = false, storeDrops = false;
 for (const e of G.ev) switch (e.k) {
 case 'khLegend': khLegendFX(G,e); break;
+case 'khDrum': khDrumBeat(G,e); break;
+case 'khLaid': khCrewLaid(G,e); break;
+case 'khFed': khCrewFed(G,e); break;
 case 'khMendBot': khMendBotFloat(G,e);feed('队友用机器人修好了装备 · '+e.n+' 人 · '+num(e.cost)+' 金','#a9e2a0'); break;
 case 'khOr': khOrFX(G,e); break;
 case 'khSu': khSuFX(G,e); break;

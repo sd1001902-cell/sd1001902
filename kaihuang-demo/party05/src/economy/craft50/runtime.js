@@ -1,7 +1,9 @@
   // 限次增益触发前先提交扣除。失败不产生攻击、治疗或补餐收益。
   function consume(g,u,id){
-    if(g!==G||!CH||!u?.alive||u!==g?.player||u.pineActor?.duel||
+    if(g!==G||!CH||!u?.alive||u.pineActor?.duel||
        !['field','dungeon'].includes(g.kind))return false;
+    // 队友的记在自己那本上，库存开吃时就扣过了
+    if(u!==g.player){const r=recipes[id],f=u.khMeal?.[r.slot];if(f?.id!==id||!left(f,khEco.now()))return false;delete u.khMeal[r.slot];return true}
     const w=read(CH),r=recipes[id],f=w?.buffs[r.slot];
     if(!f||f.id!==id)return false;
     const at=clock(CH,w);

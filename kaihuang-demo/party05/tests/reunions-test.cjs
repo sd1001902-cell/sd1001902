@@ -25,6 +25,8 @@ async function exercise(mode){
   for(const a of [p,q,v])Object.assign(a,{a:1,s:3,L:LV_CAP,g:0,u:-1});
   delete W.life;
   const r=khRelPerson(CH,p,true),mail=khRel().mail;
+  // 近况排在约本后面。这里假装当天没人约得成，专看近况
+  const quiet=fn=>{const a=khLetterTarget,b=khLetterKey;khLetterTarget=()=>'';khLetterKey=()=>null;try{return fn()}finally{khLetterTarget=a;khLetterKey=b}};
   const story=(style='高冷',direct=false)=>khReunionStory(W,p,r,style,now,direct);
   assert.equal(story(),null);
   assert.ok(khRelValid(CH,W));
@@ -40,7 +42,7 @@ async function exercise(mode){
     assert.ok(khAimRide(W,p,a,now,'kunpeng','领到了缰绳'));
     assert.ok(story().x.includes('鲲鹏'));
     assert.notEqual(story('佛系').x,story('高冷').x);
-    assert.ok(khLettersTick(W,now));
+    assert.ok(quiet(()=>khLettersTick(W,now)));
     const first=mail[0];
     assert.equal(first.topic,'horse');assert.equal(first.i,p.i);
     assert.equal(khLetterActions(first)[0].label,'让我也瞧瞧');
@@ -67,7 +69,7 @@ async function exercise(mode){
     const boss=DUNGEON.ruins.stages.find(a=>a.boss).boss;
     khAimObserve(W,p,'loss',now,boss);
     khSagaEvent(W,p,now,'loss',p.n+' 在'+socBossName(boss)+'面前败下阵来。');
-    assert.ok(khLettersTick(W,now));
+    assert.ok(quiet(()=>khLettersTick(W,now)));
     assert.equal(mail[0].dg,'ruins');assert.equal(mail[0].topic,'retry');
     assert.ok(!mail[0].x.includes('我们'));
     khLetterAct(mail[0],'later',back);

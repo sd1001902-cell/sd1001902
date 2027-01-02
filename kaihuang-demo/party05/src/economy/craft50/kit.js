@@ -1,5 +1,5 @@
   // 安装、补充、换装都只在原经济事务中扣一次。战斗现场的物件不复制进角色背包。
-  const one=(v)=>v===1,limits=[0,25,40,60],foods=['sashimi2','roast3','steam3','cold4'];
+  const one=(v)=>v===1,limits=[0,25,40,60],foods=['sashimi2','roast3','steam3','cold4'],feasts=['banquet4','soup4'];
   const kitFields={case3:one,box3:one,drum4:one,bench3:one,faces:v=>int(v,2),
     hp:v=>limits.includes(v),mp:v=>limits.includes(v),first:v=>foods.includes(v),second:v=>foods.includes(v),
     heal:v=>int(v,maxTime),wake:v=>int(v,maxTime),dawn:v=>int(v,maxTime),beat:v=>int(v,maxTime)};
@@ -12,7 +12,8 @@
   function validBuff(f,slot,t){
     if(!map(f)||typeof f.id!=='string'||!int(f.start,t))return false;
     const r=recipes[f.id];
-    if(!r||r.slot!==slot)return false;
+    // 大宴、暖锅以前跟自己的饭抢一格，旧档里正吃着的照旧算完
+    if(!r||r.slot!==slot&&!(slot==='餐食'&&feasts.includes(f.id)))return false;
     if(r.charges)return Object.keys(f).length===3&&int(f.n,r.charges,1);
     return r.minutes>0&&Object.keys(f).length===(f.wax?3:2)&&
       (!('wax' in f)||slot==='兵刃'&&f.wax===1)&&end(f)>t&&end(f)<=maxTime
@@ -21,9 +22,28 @@
   const period=r=>r.part?'加工用':r.charges?r.charges+' 次':r.minutes?
     (r.minutes<1?r.minutes*60+' 秒':r.minutes+' 分钟'):['常备','背包'].includes(r.slot)?'永久':'单次';
   const sceneKey=g=>[g?.pine?.zone,g?.zone?.id,g?.ridge?.id,g?.ql?.id].join('|');
-  let tableSite=null,medicine=null,meal=null,drums=null;
+  let tableSite=null,medicine=null,meal=null,camps=[];
   const present=(obj,ch=CH)=>!!obj&&obj.g===G&&obj.ch===ch&&obj.area===sceneKey(G);
   const anchor=ch=>({g:G,ch,area:sceneKey(G)});
+  // 大宴、暖锅、药鼎、火盆摆在地上给人看（ui/camp-goods.js 画）。只记摆在哪，效果和时间仍看账本，离开这张图就没有。
+  const CAMP={banquet4:[-122,6],soup4:[-122,6],pot4:[122,10],brazier4:[0,-96]};
+  function camp(ch,id,who=G?.player){
+    if(!CAMP[id]||!who)return;
+    const [dx,dy]=CAMP[id],at={x:who.x+dx,y:who.y+dy,r:24};
+    if(G.kind==='dungeon')clampB(G,at);
+    camps=camps.filter(o=>present(o)&&CAMP[o.id][0]!==dx).concat({...anchor(ch),id,x:at.x,y:at.y})
+  }
+  function camped(g=G){
+    if(!camps.length||g!==G)return [];
+    const w=read(CH),t=khEco.now(),rows=[];
+    for(const o of camps){
+      if(!present(o))continue;
+      const pot=o.id==='pot4',r=recipes[o.id],f=w?.buffs[r.slot];
+      const rest=pot?present(medicine)&&medicine.users.size?medicine.until-t:0:f?.id===o.id?left(f,t):0;
+      if(rest>0)rows.push({id:o.id,n:r.name,x:o.x,y:o.y,left:rest/1000,part:Math.min(1,rest/(r.minutes*60000))})
+    }
+    return rows
+  }
   const outside=()=>G?.kind==='field'&&!khTownField(G)&&!G.ks&&!G.raid&&!G.ridge?.passing;
   const paused=at=>at>khEco.now()+60000;
   const liveBench=ch=>present(tableSite,ch)&&tableSite.count>0&&!paused(clock(ch,read(ch)))&&tableSite.until>khEco.now()&&outside();
@@ -31,8 +51,6 @@
   const batchLimit=ch=>khTownBusy(G)?(canBench(ch)?tableSite.count:0):99;
   const canMakeHere=(ch,r)=>ch===CH&&(!khTownBusy(G)||r.t<=2&&canBench(ch));
   const wait=(k,what,at)=>k?.[what]>at?'冷却还剩 '+Math.ceil((k[what]-at)/1000)+' 秒':'';
-  const beatReady=ch=>!!G?.player?.alive&&!khTownField(G)&&usable(ch)&&
-    !(G.kind==='dungeon'&&G.units.some(u=>u.team===1&&u.alive&&u.combat&&!u.reset&&u.kind==='boss'));
   // 怒气和七魄都是打出来的，不喝药补
   const energy=u=>u&&u.cls!=='warrior'&&u.cls!=='warlock'&&u.resMax>0&&u.res<u.resMax;
   function useReason(ch,w,r,at){
@@ -57,16 +75,17 @@
       default:return ''
     }
   }
-  function placePot(ch,at){
-    const users=[G.player,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i).slice(0,5);
-    medicine={...anchor(ch),until:at+1200000,users:new Set(users)}
+  function placePot(ch,at,who){
+    const users=[G.player,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i);
+    medicine={...anchor(ch),until:at+1200000,users:new Set(users)};
+    camp(ch,'pot4',who)
   }
   // 居民提供的宴席和药鼎从出资者扣货。由互助事务提交真人效果与居民消耗，落盘后才激活现场物件。
   function canShare(ch,id,d=khEco.read(ch)){
     if(!ch||ch!==CH||!d?.gather||G?.kind!=='dungeon'||!usable(ch))return false;
     const w=d.gather.work,at=clock(ch,w);
     if(paused(at))return false;
-    if(id==='banquet4')return !left(w?.buffs['餐食'],at);
+    if(id==='banquet4')return !left(w?.buffs['宴席'],at);
     return id==='pot4'&&!pendingPots.has(d)&&!(present(medicine)&&medicine.until>at&&medicine.users.size)
   }
   const pendingPots=new WeakSet();
@@ -74,14 +93,14 @@
     if(!d||d===ch?.khEco||!canShare(ch,id,d))return null;
     const w=d.gather.work??=empty(),at=clock(ch,w),where=anchor(ch);
     clean(w,at);
-    if(id==='banquet4')w.buffs['餐食']={id,start:at};
+    if(id==='banquet4')w.buffs['宴席']={id,start:at};
     else pendingPots.add(d);
     w.seq++;
     let ready=true;
     return ()=>{
       if(!ready||!present(where))return false;
       ready=false;
-      if(id==='pot4')placePot(ch,at);
+      if(id==='pot4')placePot(ch,at);else camp(ch,id);
       return true
     }
   }
@@ -117,6 +136,7 @@
     }
     if(w.buffs[r.slot]&&a.replace!==w.buffs[r.slot].id)return false;
     w.buffs[r.slot]=r.charges?{id:r.id,start:at,n:r.charges}:{id:r.id,start:at};
+    if(CAMP[r.id])after.push(()=>camp(ch,r.id));
     return true
   }
   function restore(u,hp){
@@ -125,15 +145,12 @@
   }
   // 常备设置不复制消耗品，使用前按实时库存复核。
   function configure(ch,seq,key,value){
+    if(key==='beat')return beat(ch,seq);
     if(!usable(ch)||!hasKit(ch))return false;
-    const beat=key==='beat';
     const ok=khEco.tx(ch,d=>{
       const w=d.gather.work,k=w.kit,at=clock(ch,w);
       if(seq!==w.seq||paused(at))return false;
-      if(beat){
-        if(!k.drum4||!k.faces||k.beat>at||!beatReady(ch))return false;
-        k.faces--;k.beat=at+90000
-      }else if(key==='hp'||key==='mp'){
+      if(key==='hp'||key==='mp'){
         if(!k.case3||!limits.includes(value))return false;
         k[key]=value
       }else if(key==='first'||key==='second'){
@@ -142,17 +159,16 @@
       }else return false;
       clean(w,at);w.seq++;return true
     });
-    if(ok&&beat)drums={...anchor(ch),until:khEco.now()+12000};
     return ok
   }
   function kitInfo(ch,r,w,at){
     const k=w?.kit,f=w?.buffs[r.slot],live=f?.id===r.id&&left(f,at)>0;
     const bound=r.slot==='背包'?!!w&&w.bag>=(r.id==='satchel3'?4:r.t):r.slot==='常备'&&!!k?.[r.id];
-    const placed=ch===CH&&liveBench(ch),active=present(drums,ch)&&at<drums.until;
+    const placed=ch===CH&&liveBench(ch),drumming=ch===CH&&G?.player&&hasBuff(G.player,'khDrum')?.t||0;
     const remaining=live&&f.n?f.n:bound&&r.id==='drum4'?k.faces:
       bound&&r.id==='bench3'?(placed?tableSite.count:0):null;
-    const until=live&&!f.n?end(f):bound&&r.id==='bench3'&&placed?tableSite.until:bound&&r.id==='drum4'&&active?drums.until:0;
-    const kitNote=bound?r.id==='drum4'?'鼓面 '+k.faces+' / 2'+(active?' · 正在鼓舞':''):
+    const until=live&&!f.n?end(f):bound&&r.id==='bench3'&&placed?tableSite.until:bound&&r.id==='drum4'&&drumming?at+Math.round(drumming*1000):0;
+    const kitNote=bound?r.id==='drum4'?'鼓面 '+k.faces+' / 2'+(drumming?' · 正在鼓舞':''):
       r.id==='case3'?'生命 '+threshold(k.hp)+' · 法力 '+threshold(k.mp):
       r.id==='box3'?[k.first,k.second].map(id=>recipes[id]?.name||'未指定').join(' / '):
       r.id==='bench3'?placed?'工台剩 '+remaining+' 批':'野外用榫钉架台':'已扩容':
@@ -170,8 +186,8 @@
     return (k.case3?line('case3',cfg('hp','调生命')+cfg('mp','调法力'),'自动用药 · 止血散 '+stock(w,'heal1')+'　醒神露 '+stock(w,'wake2')):'')+
       (k.box3?line('box3',cfg('first','选主餐')+cfg('second','选备餐'),'副本脱战缺餐时，按顺序消耗背包里的食物'):'')+
       (k.drum4?line('drum4',btn('use-membrane4','补鼓面',false,!!useReason(ch,w,recipes.membrane4,at))+
-        btn('cfg-beat','敲鼓',false,!k.faces||!!wait(k,'beat',at)||!beatReady(ch),true),
-        (wait(k,'beat',at)||'脱战敲鼓 · 全队急速 +6% 持续 12 秒')+' · 蒙皮 '+stock(w,'membrane4')):'')+
+        btn('cfg-beat','敲鼓',false,!!drumWhy(ch),true),
+        (drumWait(ch)?drumWhy(ch):'打着也能敲 · 全队急速 +25% 持续 30 秒')+' · 蒙皮 '+stock(w,'membrane4')):'')+
       (k.bench3?line('bench3',liveBench(ch)?btn('bench','制作',false,!canBench(ch),true):
         btn('use-peg3','架台',false,!!useReason(ch,w,recipes.peg3,at)),liveBench(ch)?
         '初、中级 · 余 '+Math.ceil((tableSite.until-at)/1000)+' 秒，换区收起':'野外脱战使用 · 榫钉 '+stock(w,'peg3')):'')

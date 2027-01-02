@@ -1,15 +1,17 @@
 // 生活工坊。原料沿用采集与拍卖账本，成品、委托和使用记录随本角色一同写盘。
 function khCraftBonus(g,u,k){
-  return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
+  return typeof CH!=='undefined'&&g===G&&(CH?.khEco?.gather?.work||u?.khMeal)?khEco.get('craft').bonus(g,u,k):0
 }
 function khCraftTrigger(g,u,id){
-  return typeof CH!=='undefined'&&g===G&&CH?.khEco?.gather?.work&&khEco.get('craft').consume(g,u,id)
+  return typeof CH!=='undefined'&&g===G&&(u?.khMeal||CH?.khEco?.gather?.work)&&khEco.get('craft').consume(g,u,id)
 }
 function khCraftTick(g,u,dt){
   if(typeof CH==='undefined'||g!==G||!CH?.khEco?.gather?.work)return;
   u.khCraftStill=u.moving?0:Math.min(3,(u.khCraftStill||0)+dt);
   khEco.get('craft').tick(g,u,dt)
 }
+// 队友喝红药、吃饭、敲鼓。每拍由 tick.js 叫一次，见 craft50/crew.js。
+function khCrewCare(g,dt){khEco.get('craft').crewTick(g,dt)}
 khEco.add('craft',(()=>{
   const grades=['初级','中级','高级','特级'],limit=200;
   const jobs={
@@ -65,6 +67,7 @@ khEco.add('craft',(()=>{
 /* @include economy/craft/ledger.js */
 /* @include economy/craft50/kit.js */
 /* @include economy/craft50/runtime.js */
+/* @include economy/craft50/crew.js */
 /* @include economy/craft/effects.js */
 /* @include economy/craft/icons.js */
 /* @include economy/craft/panel.js */
@@ -91,6 +94,6 @@ khEco.add('craft',(()=>{
       ...kitInfo(ch,r,w,at),period:period(r),part:r.part,out:r.out,legacy:r.legacy,useReason:why,
       replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
   }
-  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,hasKit,configure,consume,tick,toolBonus,harvestExtra}
+  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,paint,badges,camped,crewTick,mealOf,beat,drumWhy,drumWait,drumSkins,hasKit,configure,consume,tick,toolBonus,harvestExtra}
 })());
 /* @include economy/plans.js */

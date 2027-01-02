@@ -159,12 +159,12 @@ run(function rhythm(){
   // 甲晒的那条已经换下来，乙的还穿着
   const x=piece(a),y=piece(b);
   a.kit={eq:x.eq,log:[{id:x.old,slot:x.slot,old:'',t:t()-60e3}]};b.kit={eq:y.eq,log:[{id:y.now,slot:y.slot,old:'',t:t()-60e3}]};
-  check.ok(khPalUpdates(W,t(),ch.khRel.mail));
+  check.ok((khPalUrgent(W,t(),ch.khRel.mail)||khPalShows(W,t(),ch.khRel.mail)));
   let m=ch.khRel.mail[0];check.equal(m.i,b.i,'只晒还穿在身上的');check.equal(m.item,y.now);
   clock.now+=2*3600e3;c.kit={eq:piece(c).eq,log:[{id:piece(c).now,slot:'legs',old:'',t:t()-60e3}]};
-  check.equal(khPalUpdates(W,t(),ch.khRel.mail),false,'一天只晒一封');
+  check.equal((khPalUrgent(W,t(),ch.khRel.mail)||khPalShows(W,t(),ch.khRel.mail)),false,'一天只晒一封');
   guildNew(ch,'急信测试',0,0);ch.guild.mem.push({i:c.i,j:socDayN(t())-9,t:t(),trust:10,warnedAt:t()-1000});
-  check.ok(khPalUpdates(W,t(),ch.khRel.mail));check.ok(ch.khRel.mail[0].issue?.startsWith('mood'),'急信不受限');
+  check.ok((khPalUrgent(W,t(),ch.khRel.mail)||khPalShows(W,t(),ch.khRel.mail)));check.ok(ch.khRel.mail[0].issue?.startsWith('mood'),'急信不受限');
   delete ch.guild;delete a.kit;delete b.kit;delete c.kit;
   // 连看九天晚上，约队一半是秘境
   ch.khRel.mail=[];ch.khRel.phrases=[];const kinds=[],where=new Set();
@@ -208,7 +208,7 @@ run(function legacyAndCarry(){
   // 原先随机数 0 必定发谢礼，现在只记人情，并照常发感谢信。
   const res=ksSocialAfter(ch,g,{score0:3000,score1:3000,inTime:true},()=>0);
   check.equal(res.gold,0);check.equal(res.fav[0],p.n);check.equal(ch.gold,10);
-  check.ok(khPalUpdates(W,clock.now,khRel().mail));
+  check.ok((khPalUrgent(W,clock.now,khRel().mail)||khPalShows(W,clock.now,khRel().mail)));
   const m=khRel().mail[0];check.equal(m.i,p.i);check.equal(m.kind,'hello');
   check.ok(m.x.includes('谢谢带我'));check.equal(m.gift,undefined);check.equal(khRelPerson(ch,p).thanked,clock.now);
   check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));

@@ -109,7 +109,7 @@ function khWlTick(G,t,b,dt){
   const u=G.byId[b.by];
   if(!u?.wl||t.reset){b.t=0;return}
   if(b.id==='wl_husk'){b.n=khWlHusks(G,t,b.by);return}
-  b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/(u.sec?.speed||1);
+  b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/khPace(G,u);
   while(b.acc>=1-1e-7&&t.alive){b.acc-=1;khWlBite(G,u,t,b,0)}
 }
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }
@@ -138,7 +138,7 @@ function khWlFull(G,u){
   const c=u.cast,t=c?.chan&&G.byId[c.tid];
   if(t?.alive&&u.res>=KH_WL.need-1e-7){u.res=Math.max(0,u.res-KH_WL.need);khWlPeel(G,u,t)}
 }
-const khWlBeat=(G,u)=>KH_WL.drain.beat*(u.sec?.speed||1)*(G.ks?ksSwift(G):1);
+const khWlBeat=(G,u)=>KH_WL.drain.beat*khPace(G,u)*(G.ks?ksSwift(G):1);
 /* 抽魂的一拍（finishCast 调）。引导一直在读条格里循环，移动、眩晕、目标没了都按读条的老规矩断 */
 function khWlDrain(G,u,c,t){
   if(dist(u,t)-t.r>SK.wl_drain.range+40)return cancelCast(G,u);
@@ -302,7 +302,7 @@ function khWlMove(G,u,b,t,dt){
 function khWlBeasts(G,u,dt){
   // 过关、传送以后离主人太远，直接回到身边
   if(u.wl.beasts.some(b=>len2(b.x-u.x,b.y-u.y)>760))khWlRecall(u);
-  const s=u.wl,rate=khOrFold(G,u,'rate',(khBurstKey(G,u)==='wl_king'?KH_WL.haste:1)/(u.sec?.speed||1));
+  const s=u.wl,rate=khOrFold(G,u,'rate',(khBurstKey(G,u)==='wl_king'?KH_WL.haste:1)/khPace(G,u));
   for(let i=s.beasts.length-1;i>=0;i--){
     const b=s.beasts[i];
     b.px=b.x;b.py=b.y;b.actT+=dt;
