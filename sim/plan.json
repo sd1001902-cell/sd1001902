@@ -1,64 +1,162 @@
 {
-"title": "全面测试 pl-level-r4",
+"title": "全面测试 pl-eco-8,pl-eco-9",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-level-r4_me": {
+"pl-eco-8_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+},
+"pl-eco-9_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-level-r4__s10_mage",
+"name": "pl-eco-8__af_waste_8",
 "kind": "py",
-"ver": "pl-level-r4_me",
-"file": "pl-level-r4/real.py",
+"file": "pl-eco-8/autofarm.py",
 "args": [
-"s10",
-"mage",
-"1500",
-"270",
-"mage_star_10.json"
+"waste",
+"8",
+"mine,herb",
+"8"
 ],
-"sec": 295,
+"ver": "pl-eco-8_me",
+"sec": 120,
 "env": {
-"KH_JOB": "pl-level-r4"
+"KH_JOB": "pl-eco-8"
 }
 },
 {
-"name": "pl-level-r4__s20_warrior",
+"name": "pl-eco-8__af_marsh_20",
 "kind": "py",
-"ver": "pl-level-r4_me",
-"file": "pl-level-r4/real.py",
+"file": "pl-eco-8/autofarm.py",
 "args": [
-"s20",
-"warrior",
-"1500",
-"270",
-"warrior_seal_20.json"
+"marsh",
+"20",
+"mine,herb",
+"8"
 ],
-"sec": 295,
+"ver": "pl-eco-8_me",
+"sec": 120,
 "env": {
-"KH_JOB": "pl-level-r4"
+"KH_JOB": "pl-eco-8"
 }
 },
 {
-"name": "pl-level-r4__s40_warrior",
+"name": "pl-eco-8__af_youshans05_30",
 "kind": "py",
-"ver": "pl-level-r4_me",
-"file": "pl-level-r4/real.py",
+"file": "pl-eco-8/autofarm.py",
 "args": [
-"s40",
-"warrior",
-"400",
-"270",
-"warrior_seal_40.json"
+"youshan",
+"30",
+"mine,herb",
+"8",
+"s05"
 ],
-"sec": 295,
+"ver": "pl-eco-8_me",
+"sec": 120,
 "env": {
-"KH_JOB": "pl-level-r4"
+"KH_JOB": "pl-eco-8"
+}
+},
+{
+"name": "pl-eco-8__af_youshans08_30",
+"kind": "py",
+"file": "pl-eco-8/autofarm.py",
+"args": [
+"youshan",
+"30",
+"mine,herb",
+"8",
+"s08"
+],
+"ver": "pl-eco-8_me",
+"sec": 120,
+"env": {
+"KH_JOB": "pl-eco-8"
+}
+},
+{
+"name": "pl-eco-8__af_zhuolu_40",
+"kind": "py",
+"file": "pl-eco-8/autofarm.py",
+"args": [
+"zhuolu",
+"40",
+"mine,herb",
+"8"
+],
+"ver": "pl-eco-8_me",
+"sec": 120,
+"env": {
+"KH_JOB": "pl-eco-8"
+}
+},
+{
+"name": "pl-eco-9__planhalf_0",
+"kind": "raw",
+"js": [
+"q_pl-eco-9_ecosell.js"
+],
+"ver": "pl-eco-9_me",
+"sec": 60,
+"arg": {
+"w": 0,
+"days": 16,
+"k": 0.5,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
+]
+}
+},
+{
+"name": "pl-eco-9__planhalf_1",
+"kind": "raw",
+"js": [
+"q_pl-eco-9_ecosell.js"
+],
+"ver": "pl-eco-9_me",
+"sec": 60,
+"arg": {
+"w": 1,
+"days": 16,
+"k": 0.5,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
+]
 }
 }
 ]
