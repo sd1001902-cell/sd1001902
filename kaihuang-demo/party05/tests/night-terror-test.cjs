@@ -83,19 +83,20 @@ function run(){
     for(const [id,moves] of Object.entries(PLAN)){
       assert.deepEqual(NT_TERROR.MOVES[id].slice().sort(),moves.slice().sort());
       for(const key of moves){
-        const name=NT_TERROR.NAME[key],x=name+'怎么躲',asked=khAskBoss(x);
-        assert.equal(asked,id,name);
-        const help=NT_TERROR.REVIEW[key][1];
-        assert.equal(KH_REVIEW[key][1],help,name);
-        assert(socMechA(SOC_MECH[id],x,true)[0].includes(help),name);
-        assert(khTalkGuide({x,chn:'g',target,asked,pool:[],now:123}).includes(help),name);
+        const name=NT_TERROR.NAME[key],x=name+'怎么躲';
+        if(khBookOf(id).moves.some(m=>khBookTokens(m.n).includes(name)))assert.equal(khAskBoss(x),id,name);
+        // 现在还会放的压场招，答案就是首领介绍里那一招。已经不放的（骑士折返、交叉）从介绍里找最像的一条，不再教旧招。
+        const move=khBookOf(id).moves.find(m=>khBookTokens(m.n).includes(name)),help=move&&khBookMoveSay(move,false);
+        assert(typeof KH_REVIEW[key]==='string',name);
+        if(move)assert(socMechA(SOC_MECH[id],x,true)[0].includes(help),name);
+        const said=khTalkGuide({x:khTalkName(id)+'的'+x,chn:'g',target,asked:id,pool:[],now:123});
+        assert(move?said.includes(help):!/折返|交叉/.test(said),name);
         count++;
       }
     }
     khTalkReply=reply;
-    for(const [id,key] of [['nt_gargoyle','拆石翼'],['nt_count','拦血'],['nt_witch','拾镜'],['nt_witch','倒影']]){
-      assert(socMechA(SOC_MECH[id],key+'怎么做',true)[0].includes(KH_PLANS[id].notes[2]),key);
-    }
+    for(const [id,key,say] of [['nt_gargoyle','俯冲','石躯'],['nt_count','拦血','血'],['nt_witch','拾镜','三片'],['nt_witch','倒影','三片']])
+      assert(socMechA(SOC_MECH[id],key+'怎么做',true)[0].includes(say),key);
   }
   // 点到名就走，生手熟手、普通英雄一个样（用户 2027-01-02：操作平权，不许两套逻辑）。
   for(const heroic of [false,true])for(const xp of [0,12]){

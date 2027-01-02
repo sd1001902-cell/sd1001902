@@ -48,11 +48,11 @@ function test(){
     g.party.forEach((u,i)=>{u.x=u.px=b.arena.x+(i%5-2)*48;u.y=u.py=b.arena.y+55+Math.floor(i/5)*75});
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
     const wheel=khWheelLayout(g),slot=key=>wheel.keys.find(v=>v.key===key);
-    assert.equal(khRaidOrder(g,'burst'),false,'战前只准留爆发');
-    assert(!khRaidOrder({...g,raid:0},'hold'),'五人本不开放指挥');
-    onDown(event(wheel.btn));onMove(event(slot('hold'),'pointermove'));onUp(event(slot('hold'),'pointercancel'));
+    assert.equal(khRaidOrder(g,'burst'),false,'开战后才能下令');assert(!g.khRally);
+    assert(!khRaidOrder({...g,raid:0},'burst'),'五人本不开放指挥');
+    assert.equal(wheel.keys.map(k=>k.key).join(),'focus,gather,spread,guard,burst,cancel','留爆发并进爆发，盘上只剩五格');
+    onDown(event(wheel.btn));onMove(event(slot('burst'),'pointermove'));onUp(event(slot('burst'),'pointercancel'));
     assert(!g.khOrder?.offense&&!g.khWheel);
-    hit('hold');assert.equal(g.khOrder.offense.key,'hold');
     assert.equal(raidPullTarget(g)?.id,b.id);
     p.target=b.id;g.input.pull=1;g.input.ntPullId=b.id;
     function step(){tickG(g);khStageEvents(g);g.ev.length=0}
@@ -67,7 +67,7 @@ function test(){
     onDown(event(start,'pointerdown',90));onMove(event({x:start.x+55,y:start.y},'pointermove',90));
     assert(JOY.on&&g.input.mx>.9);
     onDown(event(wheel.btn));onMove(event(slot('burst'),'pointermove'));onUp(event(slot('burst'),'lostpointercapture'));
-    assert(!g.khWheel&&g.khOrder.offense.key==='hold'&&g.input.mx>.9);
+    assert(!g.khWheel&&!g.khOrder?.offense&&!g.khRally&&g.input.mx>.9);
     onDown(event(wheel.btn));onMove(event(slot('focus'),'pointermove'));onUp(event(slot('focus'),'pointerup'));
     assert.equal(g.khOrder.focus.id,b.id);assert(g.input.mx>.9);
     onUp(event(start,'pointerup',90));assert(!JOY.on&&!g.input.mx);
@@ -100,11 +100,18 @@ function test(){
     hit('guard');assert(g.khOrder.guard,'找不到团减');
     const ward=g.byId[g.khOrder.guard.id];assert.notEqual(ward,p);
     step();assert(g.khOrder.guard.cast&&khBurstLeft(g,ward)>10,'团减未施放');
-    assert(!khRaidOrder(g,'guard'),'不叠开减伤');
+    // 团长号令：八秒里玩家和队友受伤都少一成，90 秒一次，没好时盘上说还要几秒
+    assert.equal(khRallyLeft(g,'guard')>7&&khRallyWait(g,'guard')>88,true);
+    assert(!khRaidOrder(g,'guard'),'号令没好不能再喊');assert(/还要 \d+ 秒/.test(g.khOrder.note.msg));
+    draw('rally-guard');tap(khWheelLayout(g).btn);draw('rally-wheel');tap(khWheelLayout(g).btn);
+    for(const u of [p,dps[0]]){
+      const take=on=>{const r=g.khRally;if(!on)g.khRally=null;u.hp=u.hpMax=1e6;u.shield=0;const d=dealDmg(g,b,u,1000,{raw:1,nocrit:1});g.khRally=r;return d};
+      const old=[u.hp,u.hpMax],off=take(false),on=take(true);[u.hp,u.hpMax]=old;
+      assert(Math.abs(on/off-.9)<.01,(u===p?'玩家':'队友')+' 受伤 '+on+'/'+off)
+    }
     const cd=ward.cds[ward.sk[SK_SLOTS]];
     assert(cd>10);
     for(let i=0;i<40;i++)step();
-    assert(dps.every(u=>!khBurstLeft(g,u)),'留爆发时输出偷开技能');
     hit('gather');assert(g.khWheel.pick);
     const dest={x:p.x-90,y:p.y+40}, [x,y]=W2S(dest.x,dest.y);
     tap({x,y});assert.equal(g.khOrder?.move?.key,'gather');
@@ -132,21 +139,29 @@ function test(){
     hit('spread');assert.equal(g.khOrder.move.key,'spread');
     const slots=Object.values(g.khOrder.move.slots);
     assert(slots.length>=4);
-    for(const q of slots)assert(slots.every(f=>q===f||dist(q,f)>=100),'分散落点相撞');
+    for(const q of slots)assert(slots.every(f=>q===f||dist(q,f)>=45),'分散落点相撞');
+    // 近战只在首领身边挪位，远程不站到够不着的地方
+    for(const u of dps){const q=g.khOrder.move.slots[u.id];if(q)assert(dist(q,b)-b.r<=(CLS[u.cls].auto?.melee?u.r+MELEE_R:CLS[u.cls].rng),u.cls+' 被叫离首领')}
     const compact=near();for(let i=0;i<18;i++)step();
     assert(near()>compact,'未拉开距离');
     hit('focus');draw('commands');hit('cancel');
     assert(!g.khOrder.move&&!g.khOrder.focus&&!g.khOrder.offense&&!g.khOrder.guard);
     assert(ward.cds[ward.sk[SK_SLOTS]]>0&&khBurstLeft(g,ward)>0,'撤令不能返还冷却或收回已经生效的技能');
     const held=dps[0],old=held.sk[SK_SLOTS];held.cds[old]=25;
-    hit('burst');
+    for(const u of dps)if(u!==held){u.cds[u.sk[SK_SLOTS]]=0;u.khBurst=null}
+    const deal=u=>{const keep=[b.hp,b.hpMax,u.crit];b.hp=b.hpMax=1e9;u.crit=0;const r=g.khRally,d=x=>{g.khRally=x;const n=g.rnd;g.rnd=()=>.99;const v=dealDmg(g,u,b,1000,{raw:1,nocrit:1});g.rnd=n;return v};const k=d({burst:{end:g.t+1}})/d(null);g.khRally=r;[b.hp,b.hpMax,u.crit]=keep;return k};
+    for(const u of [p,dps[0]])assert(Math.abs(deal(u)-1.1)<.01,(u===p?'玩家':'队友')+' 伤害 '+deal(u));
+    hit('burst');assert(khRallyLeft(g,'burst')>7);
     for(let i=0;i<8;i++)step();
     assert.equal(g.khOrder.offense.key,'burst');
     assert(g.khOrder.offense.used>0&&dps.some(u=>khBurstLeft(g,u)>0),'输出未开爆发');
     assert(!khBurstLeft(g,held)&&held.cds[old]>22&&!khBurstLeft(g,p),'绕过冷却或代玩家开招');
     assert(ward.cds[ward.sk[SK_SLOTS]]<cd);
-    g.t+=7;khOrderTick(g);assert(!g.khOrder?.offense);
-    hit('hold');tap(wheel.btn);assert(g.khWheel);
+    draw('rally-burst');
+    g.t+=9;khOrderTick(g);assert(!g.khOrder?.offense&&!khRallyLeft(g,'burst'));
+    // 战术卡在号令没好时照样能单叫一个技能
+    assert(khRaidOrder(g,'burst','card')&&g.khOrder.offense&&!khRallyLeft(g,'burst'));
+    hit('focus');tap(wheel.btn);assert(g.khWheel);
     retryStage(g);assert(!g.khWheel&&!g.khOrder);
     console.log(id,w+'×'+h,'六令、触控、实际走位、技能冷却与重开通过');
   }

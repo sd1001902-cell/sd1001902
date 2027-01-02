@@ -350,9 +350,9 @@ function showTut(kind, done) {
   const heroicNight=kind==='night' && G?.heroic;
   const C = CLS[CH.cls], rows = kind==='night' ? [
     ['hp','黑龙攀城','护柱避息，分队折翼','把爪击引离守火柱，打碎颚鳞，在完好的柱后避息。碎甲两层换坦。七成血时分队打本侧翼根，先折翼的一队去后廊拉住锁链 1 秒，给另一队多争取 4 秒。'],
-    ['skull','永夜破晓','救队友，接光破龙心','咆哮前开减伤，黑焰放外侧，转火龙爪救人。35% 血起，51 秒内接齐四束光并打到 10%。'+(heroicNight?'跟圈走满 1.5 秒，再躲余焰。':'跟圈走到进度蓄满。')+'守护回血加盾，破甲每层让龙心多受 12% 伤害。龙心最多暴露 23 秒。'+'没有全程狂暴。']
+    ['skull','永夜破晓','救队友，接光破龙心','咆哮前开减伤，黑焰放外侧，转火龙爪救人。35% 血起，'+khDrakeLimit(G).armor+' 秒内接齐四束光并打到 10%。'+(heroicNight?'跟圈走满 1.5 秒，再躲余焰。':'跟圈走到进度蓄满。')+'守护回血加盾，破甲每层让龙心多受 12% 伤害。龙心最多暴露 '+khDrakeLimit(G).heart+' 秒。没有全程狂暴。']
   ] : kind === 'raid' ? [
-    ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
+    ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 '+KH_IDLE.out+' 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
     ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与主修。固定队可以保存，下次换人不用重新排全队。'],
     ['dice','掷点','先摸尸体再掷点','首领倒下后走到金光边摸一下尸体，掷点窗才打开。没摸就离开，回城会补给你。需求优先于贪婪，职业不符的自动贪婪，同档点数最高者获得，平点加掷。'],
@@ -377,7 +377,7 @@ function showTut(kind, done) {
     const ids=raidBosses(kind==='night'?'night':G.dgId).filter(id=>KH_PLANS[id]);
     if(kind==='night')for(const r of rows)r[4]='nt_dragon';
     rows.unshift(kind==='night'?['zone','王庭路线','清两翼，进王宫','击败狼王后，从集市坐船去东西两翼。两翼都打完，坐升降台进王宫。到王座下方点「开打」，击败伪王后等吊桥落稳，再过桥迎战黑龙。']:['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进，目标脚下的金圈就是进度。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观，条件写在开荒册的「团本挑战」里。'],
-      ...ids.map(id=>{const a=KH_PLANS[id];return ['skull',MOB[id].n.split('·').pop().trim(),a.name,(a.heroNotes&&G.heroic?a.heroNotes:a.notes).join('。'),id]}))
+      ...ids.map(id=>{const q=khBookQa(id,!!G.heroic).qa[0][1],n=khDutyNotes(id,!!G.heroic);return ['skull',khTalkName(id),KH_PLANS[id].name,q+'坦克：'+n[0]+'。治疗：'+n[1]+'。输出：'+n[2]+'。',id]}))
   }
   // 左边一格一张图，右边一页纸写细说明。首领格用首领的像。
   const many=rows.length>7, art=(r,w,h)=>r[4]?cvs('data-mob="'+r[4]+'"',w,h):cvs('data-ui="'+r[0]+'"',Math.round(h*(w>90?.72:.9)));

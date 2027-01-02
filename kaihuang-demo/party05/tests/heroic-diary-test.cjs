@@ -103,14 +103,16 @@ function run(){
     tick(60,'疫角',bots[4]);tick(70,'疫云',bots[5]);tick(90,'疫云',bots[6],bots[7],bots[8]);
     tick(120,'狂暴',G.player);G.state='wipe';G.ev=[{k:'wipe'}];G.tick++;khRecordsTick(G,CH);
     const rows=G.khWipe.rows.map(r=>r.join(' '));
-    check.equal(rows[0],'41 震狱一下倒了 3 人：'+n(1)+'、'+n(2)+'、'+n(3));
-    check.ok(rows.some(r=>r.startsWith('20 '+n(0))&&r.includes('最先倒下')&&r.includes('普攻造成 4,684 伤害')));
+    // 坦克开打一分钟内就被普攻打倒：这一行排最前，倒人最多的那一下第二
+    check.ok(rows[0].startsWith('20 '+n(0))&&rows[0].includes('（坦克）最先倒下')&&rows[0].includes('普攻造成 4,684 伤害'));
+    check.ok(rows.includes('41 震狱一下倒了 3 人：'+n(1)+'、'+n(2)+'、'+n(3)));
+    check.equal(G.khTankFall.t,20);check.ok(/^坦克开打 20 秒就被普攻打倒。开打先给他上盾/.test(crewTankLine(G,b.mob)));check.equal(crewTankLine(G,'t_tuo'),'');
     check.ok(rows.some(r=>r.startsWith('120 你（')&&r.includes('死于「狂暴」')));
     check.ok(!rows.some(r=>r.includes(n(2)+'（')),'合成一行以后不再单列');
-    check.ok(khWipeHTML(G).includes('class="kr-top"><time>0:41</time>'));
+    check.ok(khWipeHTML(G).includes('class="kr-top"><time>0:20</time>'));
     check.equal(JSON.stringify(G.khWorst),JSON.stringify({id:b.mob,n:'震狱',count:3,keys:['spread']}));
     G.khDuty.review={bolt:G.t-2,spread:at+80};
-    check.equal(khReviewFinish(G,bots,b.mob,false),'下把'+KH_REVIEW.spread[1]+'。');
+    check.equal(khReviewFinish(G,bots,b.mob,false),'下把：'+khBookFix(b.mob,'spread',true));
     check.equal(CH.khReview.keys.join(),'spread,bolt');
     check.equal(start('youdu',true)&&G.khWorst,null,'重开以后重新算');
   }

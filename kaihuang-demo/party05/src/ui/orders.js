@@ -209,6 +209,7 @@ function ksOrderNote(g){
   if(a&&g.t<a.until&&!boss&&a.id===g.tank?.id&&g.tank.alive){
     const s=g.t<a.show?'plan':a.stage,N=a.count===3?'三':'两';
     if(s==='gather'&&mine){const k=c?.ids?c.ids.length-c.count:0;return {s:k>0?'还差 '+k+' 组，接着走':'站住，等怪聚过来',col:'#ffdc91'}}
+    if(s==='plan'&&c?.wild&&c.ids.length<c.want)return {s:'附近只够得着 '+c.ids.length+' 组',col:'#b9e2ff'};
     return s==='plan'?{s:'这波拉'+N+'组'+(mine?'':'，跟上'),col:'#b9e2ff'}:s==='gather'?{s:'聚怪中，先留爆发',col:'#ffdc91'}:
       s==='stop'?{s:'不再拉了，原地打',col:'#ffbd97'}:{s:mine?'聚好了，原地打':a.burst?'聚好了，开爆发':'聚好了，集火',col:'#a6f2bd'}
   }

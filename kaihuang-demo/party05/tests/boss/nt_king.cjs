@@ -23,7 +23,7 @@ module.exports=function(g,b,s,assert){
   dealDmg(g,p,g.byId[n.cast.guard],10,{});assert(n.cast.mine);
   g.byId[n.cast.guard].stun=1;o.area.tick(g,b,n,.01);
   assert(b.hp<hp-b.hpMax*.017);assert(s.hard);
-  assert.equal(KH_REVIEW.king,s.plan.fault);assert(!/斩星/.test(KH_REVIEW.king.join()));
+  assert.equal(KH_REVIEW.king,khFaultName(s.plan.fault));assert(!/斩星/.test(khBookFix('nt_king','king',true)));
   take({});p.target=b.id;g.byId[n.cast.guard].stun=1;n.cast.mine=false;o.area.tick(g,b,n,.01);assert(!s.hard);
   // 同一句提示只说两遍，失误照说。
   const heard=(text,st)=>{const from=g.ev.length;khCall(g,'x',text,st);return g.ev.slice(from).filter(e=>e.k==='khDuty').length};

@@ -153,9 +153,76 @@ function exercise(){
     const g=enter('xiong');g.ks.sup=4299;ok(!khLeadAhead(g));g.ks.sup=4300;ok(khLeadAhead(g));
     const b=Object.values(g.tw.bossGroups);g.tw.beaten[b[0]]=true;ok(!khLeadAhead(g));g.ks.sup=7700;ok(khLeadAhead(g));g.tw.beaten[b[1]]=true;ok(!khLeadAhead(g));g.ks.sup=1e4;ok(khLeadAhead(g))
   }
+  /* 玩家自己当坦克：同一个盘，「跟我走」换成「打首领」；基础自动里点了才走，推摇杆就停；全自动替他连拉 */
+  for(const cls of ['warrior','paladin']){
+    hero(cls,0);khLeadSet(3);let g=enter('xiong',19,false),p=g.player;
+    eq(g.tank,p);ok(khKsOrders(g)&&khOrderOn(g)&&khLeadOn(g),cls+' 当坦克也能指挥');
+    LW=CSSW=711;LH=CSSH=400;hudLayout();eq(khWheelLayout(g).keys.map(k=>k.key).join(),'pull1,pull2,pull3,skip,focus,boss,cancel');
+    const step=(g,n,f)=>{for(let i=0;i<n;i++){tickG(g);g.ev.length=0;if(f?.(i))return true}return false};
+    const x0=p.x,y0=p.y;step(g,60);ok(!g.tw.chain&&Math.hypot(p.x-x0,p.y-y0)<5,'没点就站着不动');
+    ok(khRaidOrder(g,'pull3')&&g.tw.chain.wild&&g.tw.chain.ids.length>1,'点了拉三组');
+    step(g,20);ok(Math.hypot(p.x-x0,p.y-y0)>30,'自己走过去');
+    const aim=khLeadAim(g,g.tw.chain),far=dist(p,aim),l=Math.hypot(p.x-x0,p.y-y0);
+    for(let i=0;i<12;i++){g.input.mx=(x0-p.x)/l;g.input.my=(y0-p.y)/l;tickG(g);g.ev.length=0}ok(dist(p,aim)>far,'推摇杆马上听手');g.input.mx=g.input.my=0;ok(!g.tw.chain,'推摇杆就算自己接手');ok(khRaidOrder(g,'pull3')&&g.tw.chain.wild,'再点一下接着去');
+    const most={n:0};ok(step(g,30*40,()=>{for(const u of g.party)u.hp=u.hpMax;most.n=Math.max(most.n,g.tw.chain?.count||0);return ['packed','hold'].includes(g.tw.chain?.phase)}),'拉齐了');
+    ok(most.n>=2,'接上 '+most.n+' 组');ok(!p.cds.w_bind&&!p.cds.pl_bind,'基础自动不替他按聚怪');
+    g=enter('xiong',19,true);p=g.player;most.n=0;let bind=0;
+    step(g,30*50,()=>{most.n=Math.max(most.n,g.tw.chain?.count||0);bind=Math.max(bind,p.cds.w_bind||0,p.cds.pl_bind||0);return most.n===3&&bind});
+    eq(most.n,3,cls+' 全自动拉三组');ok(bind>0,'全自动替他聚怪');
+    // 去打首领
+    g=enter('xiong',19,false);ok(khRaidOrder(g,'boss')&&g.tw.chain.rush&&khLeadBoss(g.tw.packs[g.tw.chain.ids[0]]),'打首领')
+  }
+  /* 打着的时候点「拉三组」：记住，打完自己去，不用再点。全自动本来就每波照拉 */
+  {
+    hero('warlock',0);khLeadSet(1);const g=enter('xiong',19,false),[a]=pack(g,1);
+    open(g,g.player,a);ok(khRaidOrder(g,'pull3'));eq(g.tw.pullNext,3);ok(/打完就拉 3 组/.test(g.khOrder.note.msg)&&ksOrderNote(g).s==='打完就拉 3 组');
+    for(const e of a)e.hp=1;let n=0;
+    for(;n<30*25&&!g.tw.chain?.wild;n++){for(const u of g.party){u.hp=u.hpMax;u.res=u.resMax}tickG(g);g.ev.length=0}
+    ok(g.tw.chain?.wild&&g.tw.chain.want===3&&!g.tw.pullNext,'打完自己去拉');
+    khRaidOrder(g,'cancel');const [b]=pack(g,1).filter(v=>v[0].alive);open(g,g.player,b||a);g.pull=true;khRaidOrder(g,'pull2');eq(g.tw.pullNext,2);khRaidOrder(g,'cancel');eq(g.tw.pullNext,0,'撤令就忘掉');
+    const h=enter('xiong',19,true),[c]=pack(h,1);open(h,h.player,c);khRaidOrder(h,'pull2');eq(h.tw.pullNext,0);khLeadSet(3)
+  }
+  /* 凑不满就说明白 */
+  {
+    hero('warlock',0);let short=0;
+    for(const dg of ['xuangong','liubo']){const g=enter(dg,19,false);khRaidOrder(g,'pull3');const c=g.tw.chain,m=g.khOrder.note.msg;if(c.ids.length<3){short++;eq(m,'附近只够得着 '+c.ids.length+' 组');eq(ksOrderNote(g).s,m)}else eq(m,'坦克去拉 3 组')}
+    ok(short,'这两张图有凑不满的');
+    const g=enter('xiong',19,false);g.ks.sup=KS_NEED-100;khRaidOrder(g,'pull3');ok(/镇压够了|去开首领/.test(g.khOrder.note.msg),g.khOrder.note.msg)
+  }
+  /* 流波、玄宫的尾王：坦克奉命去就能开，路过、别的队友、没奉命的坦克都惊不动 */
+  for(const dg of ['liubo','xuangong']){
+    hero('warlock',0);const g=enter(dg,19,false),q=g.tw,last=q.bossGroups[15],b=q.packs[last].find(e=>e.kind==='boss'),t=g.tank;
+    for(const k of [7,12]){const i=q.bossGroups[k];for(const e of q.packs[i]){e.alive=false;e.hp=0}q.beaten[i]=true}
+    g.ks.sup=KS_NEED;g.ks.go=true;
+    for(const u of g.party){u.x=u.px=b.x-90;u.y=u.py=b.y+30}
+    for(let i=0;i<30;i++){tickG(g);g.ev.length=0;for(const u of g.party){u.x=u.px=b.x-90;u.y=u.py=b.y+30}}
+    ok(!b.combat,dg+' 站在脚边也不会误开');engage(g,b,t);ok(!b.combat,'没奉命的坦克开不了');
+    khRaidOrder(g,'pull3');ok(q.chain?.wild&&q.chain.rush,dg+' 奉命去开');
+    const o=g.party.find(u=>u!==t&&u!==g.player);engage(g,b,o);ok(!b.combat,'别的队友还是不行');
+    for(let i=0;i<30*12&&!b.combat;i++){tickG(g);g.ev.length=0}
+    ok(b.combat&&b.threat[t.id]>0,dg+' 坦克开了尾王')
+  }
+  /* 饕餮周：集火听玩家的，不再被「一起压血线」盖掉；撤令以后照旧压血线 */
+  {
+    hero('warlock',0);const g=G=newDungeon(charStats(CH),'xiong',7,{auto:false,ks:{lv:14,aff:['taotie']}});g.bar=CH.bar;g.khBasic=true;
+    const [a]=pack(g,1);open(g,g.tank,a);const d=g.party.filter(u=>u.kind==='bot'&&roleOf(u)==='dps'),e=a[0];
+    for(const u of g.party)u.hp=u.hpMax=1e8;for(const m of a){m.hp=m.hpMax=1e8}e.hp=e.hpMax*.5;
+    for(const u of d){u.ksFeastT=g.t+99;u.ksFeastMiss=false;ok(ksTarget(g,u,e,a)!==e,'平时先打血多的')}
+    ok(khRaidOrder(g,'focus',e.id));for(const u of d)eq(ksTarget(g,u,a[1],a),e,'听集火');
+    let on=0,all=0;for(let i=0;i<120;i++){tickG(g);g.ev.length=0;if(i>30)for(const u of d){all++;if(u.target===e.id)on++}}
+    ok(on/all>.9,'四秒里 '+Math.round(on/all*100)+'% 在打点的那只');
+    g.m5={foam:[1]};eq(ksTarget(g,d[0],a[1],a),null,'有泡泡先打泡泡');g.m5=null
+  }
+  /* 大蟹那种：只剩两个人慢慢磨，一分钟下来三分钟也打不完就收场重整；打得动、玩家自己在操作都不撤 */
+  {
+    hero('warlock',0);const g=enter('xiong',19,true),b=g.tw.packs[g.tw.bossGroups[7]].find(e=>e.kind==='boss');
+    const set=(drop,auto,down=3)=>{g.state='play';g.tw.stall=null;g.auto=auto;g.manual=!auto;g.boss=b;b.combat=true;b.hpMax=1000;b.hp=900;g.party.forEach((u,i)=>{u.alive=i>=down||u===g.player&&!auto});
+      for(let s=0;s<=61;s++){khStallTick(g);g.t+=1;b.hp-=drop/60}return g.state};
+    eq(set(20,true),'wipe','一分钟只掉两成的十分之一，撤');eq(set(400,true),'play','打得动就不撤');eq(set(20,true,2),'play','还剩三个人不管');eq(set(20,false,3),'play','玩家自己站着操作时不替他撤')
+  }
   /* 玩家当坦克：按钮变样，按下去就聚；野外没有 */
   for(const [cls,sk,name] of [['warrior','w_taunt','疏属锁'],['paladin','pl_taunt','羲和引']]){
-    hero(cls,0);const g=enter('xiong',19,false),p=g.player;eq(g.tank,p,cls+' 当坦克');ok(!khLeadOn(g),'玩家是坦克时不抢着带头');
+    hero(cls,0);const g=enter('xiong',19,false),p=g.player;eq(g.tank,p,cls+' 当坦克');
     ok(khBindArmed(g));eq(khBarName(sk,SK[sk],p.flags),name);eq(khBarArt(sk,SK[sk],p.flags).ic,cls==='warrior'?'w_bind':'pl_bind');
     const [a]=pack(g,1);open(g,p,a);for(const e of a)e.target=g.party.find(u=>u!==p).id;
     p.cds={};
@@ -180,7 +247,7 @@ function exercise(){
     for(let k=0;k<150&&!used;k++){for(const u of g.party)u.hp=u.hpMax;tickG(g);used=t.cds.w_bind>0||t.cds.pl_bind>0;g.ev.length=0}
     ok(used,tag+' 电脑坦克五秒内没聚')
   }
-  console.log('坦克聚怪通过：五图选组、三组聚拢、两组接走、转走读条、轮流念咒、灭后减一组、脱战跟队伍走、指挥盘、绕行、领先直奔首领、玩家坦克按钮、三座团本清小怪')
+  console.log('坦克聚怪通过：五图选组、三组聚拢、两组接走、转走读条、轮流念咒、灭后减一组、脱战跟队伍走、指挥盘、绕行、领先直奔首领、玩家坦克按钮和带头、打着先记下、凑不满说明白、两张图尾王、饕餮集火、磨不动就撤、三座团本清小怪')
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];

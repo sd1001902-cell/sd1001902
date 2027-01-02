@@ -132,7 +132,7 @@ function test(){
     finish(false,40);
     check.equal(CH.khReview.keys.length,0,'个人纠错不冒充末段团灭原因');
     raidRespawn(G);
-    check.match(crewRaidCard(G,a),/重点练习.*背对首领/);
+    check.match(crewRaidCard(G,a),/重点练习.*背过身/);
     reload();
     const [same,other]=start('youdu',id);
     check.ok(khCrewFocused(G,same,'gaze'));

@@ -267,7 +267,7 @@ function run(){
     const wipeEvent=g.state==='wipe'&&g.ev.some(e=>e.k==='wipe');
     if(g.ev.length&&(g.state==='play'||wipeEvent)){
       const id=wipeEvent&&!g.khRetreat&&g.khCrew?.target;
-      const learn=id&&CREW_RAID_TIPS[id]&&g.t-g.khCrew.start>=12-1e-7;
+      const learn=id&&khBookLose(id)&&g.t-g.khCrew.start>=12-1e-7;
       const before=learn&&g.party.filter(u=>u.kind==='bot').map(u=>[u,u.khCrewXP[id]||0]);
       crewEvents(g);
       if(learn){

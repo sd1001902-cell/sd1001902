@@ -9,14 +9,12 @@ function test(){
   // —— 队友支招和频道问答都来自新方案 ——
   const old=/泥潭|喷泥|小鼍|噬心|坍缩|乱舞|御火羽|逆潮|献星|金镜|金索|斩星/;
   for(const id of ids){
-    const tips=CREW_RAID_TIPS[id];
-    assert(tips?.length>=2&&tips.every(Boolean),id);
-    for(const s of [...tips,...SOC_MECH[id].c,...SOC_MECH[id].qa.map(q=>q[1])])
-      if(!id.startsWith('nt_'))assert(!old.test(s),id+' 还在教旧打法：'+s);
-    if(!id.startsWith('nt_'))assert(tips.includes(KH_PLANS[id].notes[2]),id);
+    const tips=khBookLose(id);
+    assert(tips?.length>=2&&tips.every(x=>x.why&&x.fix),id);
+    for(const s of [...tips.map(x=>x.fix),...SOC_MECH[id].c,...SOC_MECH[id].qa.map(q=>q[1])])
+      if(!/^nt_|t_tuo/.test(id))assert(!old.test(s),id+' 还在教旧打法：'+s);
   }
-  assert(CREW_RAID_TIPS.nt_dragon.length);
-  assert(!Object.values(CREW_FIX).some(s=>old.test(s)));
+  assert(khBookLose('nt_dragon').length);
   assert.equal(khAskBoss('记鼓点怎么走'),'t_tuo');assert.equal(khAskBoss('乘浪站哪'),'tq_kunpeng');
   // —— 挑战页：二十三张都在，按团本分三组，没拿到也写条件 ——
   let html='',title='',said='';

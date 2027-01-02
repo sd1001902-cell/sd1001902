@@ -86,7 +86,7 @@ function run(){
     if(raid){
       check.ok(!G.seal&&!G.khDuty&&!G.khFight&&!G.khCrew.target&&!G.khCrew.gain);
       check.ok(!e.combat&&e.hp===e.hpMax);
-      check.ok(G.khWipe.retreat&&!JSON.stringify(G.khWipe.rows).includes('18 秒未操作'));
+      check.ok(G.khWipe.retreat&&!JSON.stringify(G.khWipe.rows).includes('40 秒未操作'));
       check.ok(G.party.every(u=>!u.kb));
       if(fallen)check.ok(!fallen.alive,'撤回重整复活了已经清掉的小怪');
       check.equal(CH.khBook[e.mob].retreats,1);
@@ -120,11 +120,11 @@ function run(){
       check.deepEqual([r.tries,r.retreats,r.wipes,r.wins],[2,2,0,0]);
       check.equal(DUNGEON[id].stages[raidFrom(CH,id)].boss,e.mob);
       if(i===0){
-        // 再进同一场，原有超时撤退仍在 18 秒触发，不能误记成主动放弃。
+        // 再进同一场，原有超时撤退仍在 40 秒触发，不能误记成主动放弃。
         G=newDungeon(charStats(CH),id,991,{done:raidWeek(CH).done.slice()});
-        fight();G.t=G.khDuty.last+18.1;G.tick++;
+        fight();G.t=G.khDuty.last+KH_IDLE.out+.1;G.tick++;
         khDutyTick(G);khRecordsTick(G,CH);
-        check.ok(G.state==='wipe'&&G.khWipe.retreat&&JSON.stringify(G.khWipe.rows).includes('18 秒未操作'));
+        check.ok(G.state==='wipe'&&G.khWipe.retreat&&JSON.stringify(G.khWipe.rows).includes('40 秒未操作'));
         check.deepEqual([r.tries,r.retreats,r.wipes],[3,3,0]);
       }
     }
@@ -150,7 +150,7 @@ function run(){
       const book=CH.khBook[e.mob];options[0].fn();
       check.ok(live()&&!khCanRetreat(G)&&G.party.every(u=>u.alive)&&book.retreats&&!book.wipes);
       check.equal(FX.feed.some(f=>f.s.includes('熟练度 +1')),!!gain);
-    }else if(idle){G.khDuty.last=G.t-19;G.tick++;khDutyTick(G);crewRaidFinish(G,false)}
+    }else if(idle){G.khDuty.last=G.t-KH_IDLE.out-1;G.tick++;khDutyTick(G);crewRaidFinish(G,false)}
     check.deepEqual(xp(),old.map(n=>n+Math.max(0,gain)),secs+' 秒 '+down+' 人');
     check.equal(JSON.stringify(CH.khRel||0),mem,'撤退不结算队友关系');
     uiShow('');PAUSED=false;G=null;
