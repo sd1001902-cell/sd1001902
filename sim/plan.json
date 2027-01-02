@@ -1,64 +1,248 @@
 {
-"title": "全面测试 pl-level-r3",
+"title": "全面测试 pl-eco-5",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-level-r3_me": {
+"pl-eco-5_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-level-r3__s10_mage",
-"kind": "py",
-"ver": "pl-level-r3_me",
-"file": "pl-level-r3/real.py",
-"args": [
-"s10",
-"mage",
-"1500",
-"270",
-"mage_star_10.json"
+"name": "pl-eco-5__d2_warrior1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_pl-eco-5_ecodps2.js"
 ],
-"sec": 295,
-"env": {
-"KH_JOB": "pl-level-r3"
+"ver": "pl-eco-5_me",
+"sec": 75,
+"arg": {
+"specs": [
+"warrior1"
+],
+"secs": 150,
+"s": 10,
+"gear": "T3"
 }
 },
 {
-"name": "pl-level-r3__s20_warrior",
-"kind": "py",
-"ver": "pl-level-r3_me",
-"file": "pl-level-r3/real.py",
-"args": [
-"s20",
-"warrior",
-"1500",
-"270",
-"warrior_seal_20.json"
+"name": "pl-eco-5__d2_rogue2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_pl-eco-5_ecodps2.js"
 ],
-"sec": 295,
-"env": {
-"KH_JOB": "pl-level-r3"
+"ver": "pl-eco-5_me",
+"sec": 75,
+"arg": {
+"specs": [
+"rogue2"
+],
+"secs": 150,
+"s": 10,
+"gear": "T3"
 }
 },
 {
-"name": "pl-level-r3__s40_warrior",
-"kind": "py",
-"ver": "pl-level-r3_me",
-"file": "pl-level-r3/real.py",
-"args": [
-"s40",
-"warrior",
-"400",
-"270",
-"warrior_seal_40.json"
+"name": "pl-eco-5__d2_mage1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_pl-eco-5_ecodps2.js"
 ],
-"sec": 295,
-"env": {
-"KH_JOB": "pl-level-r3"
+"ver": "pl-eco-5_me",
+"sec": 75,
+"arg": {
+"specs": [
+"mage1"
+],
+"secs": 150,
+"s": 10,
+"gear": "T3"
+}
+},
+{
+"name": "pl-eco-5__d2_hunter0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_pl-eco-5_ecodps2.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 75,
+"arg": {
+"specs": [
+"hunter0"
+],
+"secs": 150,
+"s": 10,
+"gear": "T3"
+}
+},
+{
+"name": "pl-eco-5__d2_warlock0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_pl-eco-5_ecodps2.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 75,
+"arg": {
+"specs": [
+"warlock0"
+],
+"secs": 150,
+"s": 10,
+"gear": "T3"
+}
+},
+{
+"name": "pl-eco-5__d2_warlock1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_pl-eco-5_ecodps2.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 75,
+"arg": {
+"specs": [
+"warlock1"
+],
+"secs": 150,
+"s": 10,
+"gear": "T3"
+}
+},
+{
+"name": "pl-eco-5__d2_hunter1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_pl-eco-5_ecodps2.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 75,
+"arg": {
+"specs": [
+"hunter1"
+],
+"secs": 150,
+"s": 10,
+"gear": "T3"
+}
+},
+{
+"name": "pl-eco-5__big_0",
+"kind": "raw",
+"js": [
+"q_pl-eco-5_ecosell.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 60,
+"arg": {
+"w": 0,
+"days": 16,
+"k": 1,
+"ids": [
+"drum4",
+"satchel3",
+"case3",
+"box3",
+"bench3"
+]
+}
+},
+{
+"name": "pl-eco-5__big_1",
+"kind": "raw",
+"js": [
+"q_pl-eco-5_ecosell.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 60,
+"arg": {
+"w": 1,
+"days": 16,
+"k": 1,
+"ids": [
+"drum4",
+"satchel3",
+"case3",
+"box3",
+"bench3"
+]
+}
+},
+{
+"name": "pl-eco-5__big_2",
+"kind": "raw",
+"js": [
+"q_pl-eco-5_ecosell.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 60,
+"arg": {
+"w": 2,
+"days": 16,
+"k": 1,
+"ids": [
+"drum4",
+"satchel3",
+"case3",
+"box3",
+"bench3"
+]
+}
+},
+{
+"name": "pl-eco-5__t4_0",
+"kind": "raw",
+"js": [
+"q_pl-eco-5_ecosell.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 60,
+"arg": {
+"w": 0,
+"days": 16,
+"k": 1,
+"ids": [
+"banquet4",
+"soup4",
+"guard4",
+"sun4",
+"scale4",
+"pot4",
+"aid4"
+]
+}
+},
+{
+"name": "pl-eco-5__t4_1",
+"kind": "raw",
+"js": [
+"q_pl-eco-5_ecosell.js"
+],
+"ver": "pl-eco-5_me",
+"sec": 60,
+"arg": {
+"w": 1,
+"days": 16,
+"k": 1,
+"ids": [
+"banquet4",
+"soup4",
+"guard4",
+"sun4",
+"scale4",
+"pot4",
+"aid4"
+]
 }
 }
 ]
