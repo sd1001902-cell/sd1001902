@@ -10,6 +10,19 @@
     if(!f||t<f.start)return 0;
     return f.n?Infinity:Math.max(0,end(f)-t)
   }
+  // 血条上方的小圆圈：自己身上打架用得着的餐和药，加上正在响的战鼓。采集、骑乘那几样不占地方。
+  const worn=['爆发','雷引','餐食','兵刃','护具','药力','急救包'];
+  function badges(g,u){
+    const w=read(CH),rows=[];
+    if(!w||g!==G||u!==g?.player)return rows;
+    const t=khEco.now();
+    if(drums&&t<drums.until&&present(drums))rows.push({id:'drum4',n:'战鼓',t:(drums.until-t)/1000,T:12,d:'全队急速 +6%。'});
+    for(const slot of worn){
+      const f=w.buffs[slot],r=f&&recipes[f.id],rest=f&&!f.n?left(f,t):0;
+      if(rest>0)rows.push({id:f.id,n:r.name,t:rest/1000,T:(end(f)-f.start)/1000,d:describe(r)+'。'})
+    }
+    return rows
+  }
   // 一帧内队员共用相同结果。现场之外的模拟、竞技场、战场均不使用生活增益。
   let lastWork,lastTime,bars;
   function bonus(g,u,key){

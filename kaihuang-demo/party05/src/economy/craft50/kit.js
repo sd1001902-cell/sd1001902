@@ -21,9 +21,28 @@
   const period=r=>r.part?'加工用':r.charges?r.charges+' 次':r.minutes?
     (r.minutes<1?r.minutes*60+' 秒':r.minutes+' 分钟'):['常备','背包'].includes(r.slot)?'永久':'单次';
   const sceneKey=g=>[g?.pine?.zone,g?.zone?.id,g?.ridge?.id,g?.ql?.id].join('|');
-  let tableSite=null,medicine=null,meal=null,drums=null;
+  let tableSite=null,medicine=null,meal=null,drums=null,camps=[];
   const present=(obj,ch=CH)=>!!obj&&obj.g===G&&obj.ch===ch&&obj.area===sceneKey(G);
   const anchor=ch=>({g:G,ch,area:sceneKey(G)});
+  // 大宴、暖锅、药鼎、火盆摆在地上给人看（ui/camp-goods.js 画）。只记摆在哪，效果和时间仍看账本，离开这张图就没有。
+  const CAMP={banquet4:[-78,34],soup4:[-78,34],pot4:[76,40],brazier4:[0,74]};
+  function camp(ch,id,who=G?.player){
+    if(!CAMP[id]||!who)return;
+    const [dx,dy]=CAMP[id],at={x:who.x+dx,y:who.y+dy,r:24};
+    if(G.kind==='dungeon')clampB(G,at);
+    camps=camps.filter(o=>present(o)&&CAMP[o.id][0]!==dx).concat({...anchor(ch),id,x:at.x,y:at.y})
+  }
+  function camped(g=G){
+    if(!camps.length||g!==G)return [];
+    const w=read(CH),t=khEco.now(),rows=[];
+    for(const o of camps){
+      if(!present(o))continue;
+      const pot=o.id==='pot4',r=recipes[o.id],f=w?.buffs[r.slot];
+      const rest=pot?present(medicine)&&medicine.users.size?medicine.until-t:0:f?.id===o.id?left(f,t):0;
+      if(rest>0)rows.push({id:o.id,n:r.name,x:o.x,y:o.y,left:rest/1000,part:Math.min(1,rest/(r.minutes*60000))})
+    }
+    return rows
+  }
   const outside=()=>G?.kind==='field'&&!khTownField(G)&&!G.ks&&!G.raid&&!G.ridge?.passing;
   const paused=at=>at>khEco.now()+60000;
   const liveBench=ch=>present(tableSite,ch)&&tableSite.count>0&&!paused(clock(ch,read(ch)))&&tableSite.until>khEco.now()&&outside();
@@ -59,7 +78,8 @@
   }
   function placePot(ch,at){
     const users=[G.player,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i).slice(0,5);
-    medicine={...anchor(ch),until:at+1200000,users:new Set(users)}
+    medicine={...anchor(ch),until:at+1200000,users:new Set(users)};
+    camp(ch,'pot4')
   }
   // 居民提供的宴席和药鼎从出资者扣货。由互助事务提交真人效果与居民消耗，落盘后才激活现场物件。
   function canShare(ch,id,d=khEco.read(ch)){
@@ -81,7 +101,7 @@
     return ()=>{
       if(!ready||!present(where))return false;
       ready=false;
-      if(id==='pot4')placePot(ch,at);
+      if(id==='pot4')placePot(ch,at);else camp(ch,id);
       return true
     }
   }
@@ -117,6 +137,7 @@
     }
     if(w.buffs[r.slot]&&a.replace!==w.buffs[r.slot].id)return false;
     w.buffs[r.slot]=r.charges?{id:r.id,start:at,n:r.charges}:{id:r.id,start:at};
+    if(CAMP[r.id])after.push(()=>camp(ch,r.id));
     return true
   }
   function restore(u,hp){

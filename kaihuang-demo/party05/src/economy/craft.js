@@ -91,6 +91,6 @@ khEco.add('craft',(()=>{
       ...kitInfo(ch,r,w,at),period:period(r),part:r.part,out:r.out,legacy:r.legacy,useReason:why,
       replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
   }
-  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,hasKit,configure,consume,tick,toolBonus,harvestExtra}
+  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,paint,badges,camped,hasKit,configure,consume,tick,toolBonus,harvestExtra}
 })());
 /* @include economy/plans.js */

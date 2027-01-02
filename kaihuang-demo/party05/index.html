@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="7f8c446f6944">
+<meta name="kh-ver" content="c8e3b225ae25">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -85662,7 +85662,9 @@ const corpses=khEco.get('loot')?.skinSpots?.(g);
 return corpses?.length?list.concat(corpses):list
 }
 function mini(g,c,m,h,ox,oy,kx,ky){
-if(!khMiniOn('resource')||!wild(g))return;
+if(!wild(g))return;
+khCampDots(c,g,o=>[ox+o.x*kx,oy+o.y*ky],false,(x,y)=>x>m.x+3&&x<m.x+m.w-3&&y>m.y+3&&y<m.y+h-3);
+if(!khMiniOn('resource'))return;
 const b=book(),t=Math.max(khEco.now(),b.data?.at||0);
 const px=ox+g.player.x*kx,py=oy+g.player.y*ky,points=[];
 const hasSkill=!!b.data?.skills?.length;
@@ -85996,8 +85998,8 @@ txt(c, label, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready 
 }
 // 药瓶上方的三格只引用现有库存。普通红药由战斗步进结算，生活制品沿用原事务和脱战条件。
 const khQuickUse=(()=>{
-  const choices=['drum4','dawn4','heal1','wake2','calm3','aid4'];
-  const defaults=choices.slice(0,2),cdKey={drum4:'beat',dawn4:'dawn',heal1:'heal',wake2:'wake'};
+  const choices=['banquet4','sun4','cold4','roast3','soup4','steam3','sashimi2','edge1','guard4','scale4','drum4','dawn4','heal1','wake2','calm3','aid4'];
+  const defaults=['drum4','dawn4'],cdKey={drum4:'beat',dawn4:'dawn',heal1:'heal',wake2:'wake'};
   const valid=a=>Array.isArray(a)&&a.length===2&&a[0]!==a[1]&&choices.includes(a[0])&&choices.includes(a[1]);
   const equipped=()=>valid(CH?.khQuick)?CH.khQuick:defaults;
   const craft=()=>khEco.get('craft'),work=()=>CH?.khEco?.gather?.work;
@@ -86039,7 +86041,7 @@ const khQuickUse=(()=>{
     modal('随身快捷栏','<div class="khQuickEdit"><div class="kqSlots"><span>① 红药 · 固定</span>'+
       '<button data-qslot="0"></button><button data-qslot="1"></button></div>'+
       '<div class="kqGoods">'+choices.map(tile).join('')+'</div>'+
-      '<div class="kqNote">先选第 ② 或 ③ 格，再点要放入的物品。战鼓与制品须脱战使用。</div></div>',
+      '<div class="kqNote">先选第 ② 或 ③ 格，再点要放的东西。除了红药，都要脱战才能用。</div></div>',
       [{t:'取消'},{t:'保存',big:1,fn:()=>{
         if(khGearLocked(CH)||!valid(slots))return;
         const prev=CH.khQuick;CH.khQuick=slots;
@@ -86134,7 +86136,8 @@ const khQuickUse=(()=>{
       c.strokeStyle='#ffd18a';c.stroke();
       c.beginPath();c.ellipse(0,-6,12,5,0,0,TAU);c.fillStyle='#f5cf8f';c.fill();c.strokeStyle='#e58a46';c.stroke();
       c.beginPath();c.moveTo(-12,-14);c.lineTo(3,-5);c.moveTo(12,-14);c.lineTo(-2,-5);c.strokeStyle='#814023';c.lineWidth=2.3;c.stroke()
-    }else{
+    }else if(!['dawn4','heal1','wake2','calm3','aid4'].includes(id))craft().paint(c,id,0,0,27);
+    else{
       const col={dawn4:'#ffad3c',heal1:'#f06d71',wake2:'#54bafb',calm3:'#ba9cfb',aid4:'#5dd7af'}[id];
       rr(c,-4,-13,8,9,1.5);c.fillStyle='#a27544';c.fill();c.strokeStyle='#fbda99';c.stroke();
       c.beginPath();c.moveTo(-5,-8);c.lineTo(-5,-5);c.lineTo(-10,2);c.lineTo(-8,10);c.lineTo(0,13);c.lineTo(8,10);c.lineTo(10,2);c.lineTo(5,-5);c.lineTo(5,-8);c.closePath();
@@ -86155,7 +86158,8 @@ const khQuickUse=(()=>{
       const id=panel.ids[i],red=id==='red',drum=id==='drum4',mounted=drum&&k?.drum4;
       const count=red?p.pot:mounted?k.faces:w?.stock?.[id]||0;
       const cd=Math.ceil(red?p.potCd:((k?.[cdKey[id]]||0)-at)/1000);
-      const state=cd>0?cd+'秒':!count?(mounted?'补鼓面':'用尽'):red?p.hp>=p.hpMax?'满血':'恢复':locked?'脱战':drum?mounted?'敲鼓':'安装':'使用';
+      const live=w?.buffs?.[craft().recipes[id]?.slot]?.id===id&&craft().badges(G,p).some(e=>e.id===id);
+      const state=cd>0?cd+'秒':!count?(mounted?'补鼓面':'用尽'):red?p.hp>=p.hpMax?'满血':'恢复':live?'生效中':locked?'脱战':drum?mounted?'敲鼓':'安装':'使用';
       const y=(r.y-edit.y)/s,dim=cd>0||!count||(!red&&locked);
       rr(c,0,y,109,44,4);c.fillStyle=dim?'#24211f':red?'#512620':'#1d3934';c.fill();c.strokeStyle=dim?'#585043':red?'#af6841':'#668c76';c.stroke();
       c.globalAlpha=dim?.6:1;glyph(c,id,18,y+22);c.globalAlpha=1;
@@ -86173,14 +86177,14 @@ const khQuickUse=(()=>{
   return {begin,down,move,up,close,isOpen,layout,paint,arrow,valid}
 })();
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-.khQuickEdit{display:grid;gap:9px;width:min(485px,100%);margin:auto}
+.khQuickEdit{display:grid;gap:7px;width:min(640px,100%);margin:auto}
 .khQuickEdit button,.kqSlots span{background:linear-gradient(#392d20,#211a14);color:#f5ddaf;border:1px solid #745a3c;border-radius:4px;min-height:40px;padding:5px;display:flex;align-items:center;justify-content:center;font:600 14px var(--serif);touch-action:pan-x pan-y}
 .kqSlots,.kqGoods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .kqSlots span{color:#cda381;background:#241c16}
-.kqGoods{grid-template-columns:repeat(2,minmax(0,1fr))}
-.kqGoods button{justify-content:flex-start;gap:9px;min-height:46px}
-.kqGoods svg{width:30px;height:30px}
-.kqGoods small{margin-left:auto;margin-right:5px;font:13px sans-serif;color:#d7c199}
+.kqGoods{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kqGoods button{justify-content:flex-start;gap:6px;min-height:42px;padding:4px 6px;white-space:nowrap}
+.kqGoods svg{width:26px;height:26px;flex:none}
+.kqGoods small{margin-left:auto;font:13px sans-serif;color:#d7c199}
 .kqGoods .other{border-color:#ca9d58}
 .khQuickEdit button[aria-pressed=true]{background:linear-gradient(#2c5145,#142b23);border-color:#87c8af;color:#bafbd8}
 .kqNote{font:13px/1.4 sans-serif;color:#cbb58f;text-align:center}
@@ -87311,6 +87315,8 @@ if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstr
 if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
 if (u.cls === 'warrior' && u.role === 'dps' && u.lv >= WAR_OVF.lv && u.res >= WAR_OVF.at) add({ k: 'overflow', n: '怒溢', ic: 'sx_overflow', good: true, d: '怒气 ' + WAR_OVF.at + ' 以上：普通攻击自动多耗 ' + WAR_OVF.cost + ' 怒气、多砍一截' });
 stMarks(G, u, add);
+if(CH?.khEco?.gather?.work)for(const e of khEco.get('craft').badges(G,u))
+add({k:'craft:'+e.id,n:e.n,craft:e.id,good:true,t:e.t,T:e.T,soon:e.T>300?60:3,d:e.d});
 const pb = G.pb || {}; for (const k in pb) if (pb[k] > 0 && SK[k]) add({ k: 'pb:' + k, n: SK[k].n, ic: SK[k].ic, good: true, long: true, t: pb[k], T: Math.max(600, pb[k]), d: stSD(k) });
 }
 function stMarks(G, u, add) {
@@ -87371,10 +87377,11 @@ const stOn = G => G && G.kind !== 'arena' && G.kind !== 'bg';
 function stIcon(c, e, x, y, sz, mode) {
 const dim = mode === 'tg' && !e.good && !e.own, R = sz / 2 + .6;      // 别人挂的：暗一截
 c.globalAlpha = dim ? .5 : 1;
-drawSkillTile(c, e.ic || 'gem', x, y, sz / 27, '#e8d8ac');
+if (e.craft) { c.beginPath(); c.arc(x, y, sz / 2, 0, TAU); c.fillStyle = '#2a2018'; c.fill(); khEco.get('craft').paint(c, e.craft, x, y, sz * .82) }
+else drawSkillTile(c, e.ic || 'gem', x, y, sz / 27, '#e8d8ac');
 const base = e.good ? 'rgba(170,130,50,.95)' : mode === 'me' ? 'rgba(150,40,28,.95)' : 'rgba(10,8,6,.95)', hi = e.good ? '#ffd766' : mode === 'me' ? '#ff6a50' : '#f4ead4';
 c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 2; c.strokeStyle = base; c.stroke();
-if (!e.quiet && e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), blink = e.T >= 4 && e.t < 3 && Math.sin(NOW * 14) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
+if (!e.quiet && e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), soon = e.soon || 3, blink = e.T >= 4 && e.t < soon && Math.sin(NOW * (soon > 3 ? 5 : 14)) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
 else { c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 1.2; c.strokeStyle = hi; c.globalAlpha *= .75; c.stroke(); c.globalAlpha = dim ? .5 : 1 }
 const s = e.badge || (e.st > 1 || (e.st > 0 && e.stk) ? String(e.st) : '');
 if (s) txt(c, s, x + sz / 2 + 2, y + sz / 2 + 2, '700 ' + (sz >= 17 ? 10.5 : 9.5) + 'px ' + FONTN, e.good ? '#ffe9a8' : '#fff', 'right', 2.6);
@@ -91522,6 +91529,7 @@ if(!q?.ids)return;
 for(const id of q.ids){const u=g.byId?.[id];if(u)ftext(u.x,u.y,86,'已修好','#a9e2a0',12.5,{vx:0})}
 }
 function khMendBotDot(c,g,at,big=false,inside){
+khCampDots(c,g,at,big,inside);
 const q=khMendBotOn(g);
 if(!q)return;
 const [x,y]=at(q),r=big?6:4.2;
@@ -91542,6 +91550,99 @@ const back=()=>{if(G!==g||CH!==ch)return;syncHero();PAUSED=false;ACC=0;uiShow(''
 if(khRepairPanel('robot',back)===false)back();
 return true
 }};
+// 摆在地上的补给：山海大宴、百味暖锅、百草药鼎、野营火盆。跟修理机器人一个画法，脚下一圈是剩余时间，
+// 小地图上有点。摆在哪、剩多久由 economy/craft50/kit.js 的 camped 给（2027-01-02）。
+const khCampShort={banquet4:'大宴',soup4:'暖锅',pot4:'药鼎',brazier4:'火盆'};
+const khCampInk={banquet4:'#e9a24c',soup4:'#e27a4a',pot4:'#6cc08a',brazier4:'#ff9a3c'};
+function khCampOn(g){return g&&g===G&&CH?.khEco?.gather?.work?khEco.get('craft').camped(g):[]}
+function khCampDraw(c,g){
+  for(const o of khCampOn(g)){
+    const [X,Y]=W2S(o.x,o.y),z=VIEW.z;
+    if(X<-90||X>LW+90||Y<-30||Y>LH+90)continue;
+    const soon=o.left<(o.id==='brazier4'?20:60),t=NOW;
+    c.save();c.translate(X,Y);c.scale(z,z);c.lineJoin=c.lineCap='round';
+    const R=o.id==='banquet4'?50:33;
+    c.beginPath();c.ellipse(0,0,R,R*KY,0,0,TAU);c.fillStyle='rgba(30,20,10,.34)';c.fill();
+    c.lineWidth=2;c.strokeStyle='rgba(255,222,150,.28)';c.stroke();
+    if(!soon||Math.sin(t*5)>-.2){
+      c.beginPath();c.ellipse(0,0,R,R*KY,0,-PI/2,-PI/2+TAU*o.part);c.strokeStyle=soon?'#ff8a5c':'#ffd98a';c.stroke()
+    }
+    const shape=(fill,d,w=1.6)=>{const p=khMendBotPath(d);if(fill){c.fillStyle=fill;c.fill(p)}if(w){c.lineWidth=w;c.strokeStyle='#2a1a0e';c.stroke(p)}};
+    const line=(color,d,w)=>{c.lineWidth=w;c.strokeStyle=color;c.stroke(khMendBotPath(d))};
+    khCampArt[o.id](c,shape,line,t);
+    c.restore();
+    txt(c,khCampShort[o.id],X,Y-(o.id==='brazier4'?62:54)*z,'600 12px '+FONT,'#ffe3a4','center',3)
+  }
+}
+// 几缕热气。高低错开，飘到顶就淡掉。
+function khCampSteam(c,t,list,color){
+  for(const [x,y,s] of list){
+    const f=(t*.38+s)%1,a=Math.sin(f*PI)*.5;
+    c.globalAlpha=a;c.lineWidth=2.6;c.strokeStyle=color;c.beginPath();
+    c.moveTo(x,y-f*9);c.quadraticCurveTo(x+4*Math.sin(t*1.7+s*9),y-8-f*9,x,y-15-f*9);c.stroke()
+  }
+  c.globalAlpha=1
+}
+const khCampArt={
+  // 长案铺布，当中一条整鱼，两边各一只碗，案头一坛酒。
+  banquet4(c,shape,line,t){
+    shape('#6b4326','M-34 -6H-28V7H-34ZM28 -6H34V7H28Z');
+    shape('#8a5a33','M-42 -19H42L38 -5H-38Z');
+    shape('#a8392c','M-30 -20H30L33 -3Q24 1 16 -3Q8 1 0 -3Q-8 1 -16 -3Q-24 1 -33 -3Z',1.3);
+    line('#e8b964','M-31 -7Q-24 -3 -16 -7Q-8 -3 0 -7Q8 -3 16 -7Q24 -3 31 -7',1.4);
+    shape('#b98450','M-43 -24Q0 -33 43 -24L42 -17Q0 -24 -42 -17Z');
+    shape('#e9dcc0','M-20 -27A20 6.5 0 1 0 20 -27A20 6.5 0 1 0 -20 -27Z',1.4);
+    shape('#d9763a','M-15 -28Q-4 -37 9 -30L16 -34L15 -25L9 -27Q-4 -22 -15 -28Z',1.4);
+    line('#ffd9a0','M-5 -32L-3 -26M0 -33L2 -26M5 -32L6 -27',1.2);line('#2a1a0e','M-11 -29H-10.6',2);
+    for(const x of [-31,31]){shape('#dfe6df',`M${x-7} -29H${x+7}Q${x+6} -21 ${x} -21Q${x-6} -21 ${x-7} -29Z`,1.3);shape('#f2cf86',`M${x-7} -29A7 2.4 0 1 0 ${x+7} -29A7 2.4 0 1 0 ${x-7} -29Z`,1.1)}
+    khCampSteam(c,t,[[-31,-32,0],[-3,-37,.35],[31,-32,.7]],'#fff3da')
+  },
+  // 铜锅架在炭上，当中一根烟囱。
+  soup4(c,shape,line,t){
+    shape('#5b3a22','M-20 4L-15 -10H15L20 4H14L11 -4H-11L-14 4Z');
+    shape('#ff8a35','M-10 -2Q-8 -9 -4 -5Q-1 -12 2 -6Q6 -10 10 -2Z',0);
+    shape('#b9783a','M-25 -25H25Q24 -8 0 -7Q-24 -8 -25 -25Z');
+    line('rgba(255,233,176,.55)','M-20 -21Q-18 -12 -8 -10',2.4);
+    shape('#8f5a28','M-31 -24H-25V-18H-29ZM31 -24H25V-18H29Z',1.3);
+    shape('#d9713c','M-25 -25A25 7.5 0 1 0 25 -25A25 7.5 0 1 0 -25 -25Z');
+    shape('#f3ead2','M-16 -26A4 2 0 1 0 -8 -26A4 2 0 1 0 -16 -26Z',1);shape('#7fae5b','M9 -24Q13 -29 18 -26Q14 -21 9 -24Z',1);shape('#e7c46a','M-9 -21Q-5 -24 -1 -21Q-5 -18 -9 -21Z',1);
+    shape('#c98a45','M-6 -25V-37Q0 -40 6 -37V-25Q0 -22 -6 -25Z',1.4);shape('#4a2413','M-6 -37A6 2.2 0 1 0 6 -37A6 2.2 0 1 0 -6 -37Z',1.1);
+    khCampSteam(c,t,[[-15,-30,.1],[0,-40,.45],[15,-30,.8]],'#ffe9cf')
+  },
+  // 三足两耳，青绿药汤，几片叶子。
+  pot4(c,shape,line,t){
+    shape('#7c5527','M-17 -12L-21 5H-15L-9 -8ZM17 -12L21 5H15L9 -8ZM-3 -8V7H3V-8Z');
+    shape('#b5803c','M-22 -24Q-27 -6 0 -5Q27 -6 22 -24Z');
+    line('#e9c477','M-21 -16Q0 -9 21 -16',1.8);line('rgba(255,240,200,.5)','M-18 -21Q-18 -12 -10 -9',2.2);
+    shape('#b5803c','M-22 -25V-37H-15V-27ZM22 -25V-37H15V-27Z',1.4);
+    shape('#3f8a68','M-23 -25A23 7 0 1 0 23 -25A23 7 0 1 0 -23 -25Z');
+    shape('#8fce62','M-10 -25Q-9 -33 -1 -33Q-1 -25 -10 -25Z',1.1);shape('#6fb453','M3 -24Q6 -32 14 -30Q12 -23 3 -24Z',1.1);
+    c.fillStyle='#c9f5cf';for(const [x,s] of [[-13,0],[2,.4],[13,.75]]){const f=(t*.6+s)%1;c.globalAlpha=1-f;c.beginPath();c.arc(x,-24-f*4,1.2+f*1.6,0,TAU);c.fill()}
+    c.globalAlpha=1;khCampSteam(c,t,[[-9,-32,.2],[9,-32,.65]],'#bff0cf')
+  },
+  // 铁盆三脚，火苗两层。
+  brazier4(c,shape,line,t){
+    shape('#3b3430','M-13 -16L-20 5H-15L-7 -13ZM13 -16L20 5H15L7 -13ZM-2.5 -13V7H2.5V-13Z');
+    shape('#5a504a','M-23 -24Q-20 -9 0 -9Q20 -9 23 -24Z');line('#9a8a78','M-18 -20Q-15 -13 -6 -12',2);
+    shape('#2a211d','M-23 -24A23 6.5 0 1 0 23 -24A23 6.5 0 1 0 -23 -24Z');
+    const a=Math.sin(t*7)*2.4,b=Math.sin(t*9.3+1)*2,h=Math.sin(t*5.1)*2.6;
+    c.beginPath();c.moveTo(-15,-23);c.quadraticCurveTo(-17+b,-37,-8+a,-43-h);c.quadraticCurveTo(-7,-37,-3,-39);c.quadraticCurveTo(-3+a,-49,3+b,-55+h);c.quadraticCurveTo(4,-43,9,-41);c.quadraticCurveTo(10+a,-45,12+b,-46);c.quadraticCurveTo(18,-34,14,-23);c.quadraticCurveTo(0,-18,-15,-23);c.closePath();
+    c.fillStyle='#f0702a';c.fill();
+    c.beginPath();c.moveTo(-9,-23);c.quadraticCurveTo(-10+a,-32,-3+b,-35-h);c.quadraticCurveTo(-1,-31,2,-38+h);c.quadraticCurveTo(9+a,-31,8,-23);c.quadraticCurveTo(0,-20,-9,-23);c.closePath();
+    c.fillStyle='#ffd15c';c.fill();
+    shape('#6a3d22','M-15 -22L9 -26L11 -22L-13 -18ZM15 -22L-9 -26L-11 -22L13 -18Z',1.1)
+  }
+};
+// 小地图和大地图上的小点。跟修理机器人同一处调用（khMendBotDot）。
+function khCampDots(c,g,at,big,inside){
+  for(const o of khCampOn(g)){
+    const [x,y]=at(o),r=big?5:3.4;
+    if(inside&&!inside(x,y))continue;
+    c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=khCampInk[o.id];c.fill();c.lineWidth=1.3;c.strokeStyle='#3a2414';c.stroke();
+    c.beginPath();c.arc(x,y,r*.34,0,TAU);c.fillStyle='#fff3d6';c.fill();c.restore()
+  }
+}
+const khCampLayer={draw:khCampDraw};
 const KH_WEAR_LOW=50,KH_WEAR_BAD=20;
 let khWearMemo={at:-9,ch:null,s:null},khWearSeen={ch:null,lv:0,at:-9},khWearGo=null;
 function khWearRead(ch){
@@ -125028,8 +125129,9 @@ table(w.stock,(k,v)=>recipes[k]&&int(v,stockLimit,1))&&
 table(w.orders,(k,v)=>jobsList.includes(k)&&int(v,day(w.at)))&&
 table(w.buffs,(slot,f)=>validBuff(f,slot,w.at))
 }
+const keepOut=['维修','常备','背包'];
 function order(job,t,at){
-const i=jobsList.indexOf(job),rows=atTier(job,t).filter(r=>r.slot!=='维修');
+const i=jobsList.indexOf(job),rows=atTier(job,t).filter(r=>!keepOut.includes(r.slot));
 const r=rows[(day(at)+i)%rows.length];
 return {id:r.id,pay:Math.ceil(r.cost*1.15),day:day(at)}
 }
@@ -125134,9 +125236,27 @@ const hasKit=ch=>{const k=read(ch)?.kit;return !!(k?.case3||k?.box3||k?.drum4||k
 const period=r=>r.part?'加工用':r.charges?r.charges+' 次':r.minutes?
 (r.minutes<1?r.minutes*60+' 秒':r.minutes+' 分钟'):['常备','背包'].includes(r.slot)?'永久':'单次';
 const sceneKey=g=>[g?.pine?.zone,g?.zone?.id,g?.ridge?.id,g?.ql?.id].join('|');
-let tableSite=null,medicine=null,meal=null,drums=null;
+let tableSite=null,medicine=null,meal=null,drums=null,camps=[];
 const present=(obj,ch=CH)=>!!obj&&obj.g===G&&obj.ch===ch&&obj.area===sceneKey(G);
 const anchor=ch=>({g:G,ch,area:sceneKey(G)});
+const CAMP={banquet4:[-78,34],soup4:[-78,34],pot4:[76,40],brazier4:[0,74]};
+function camp(ch,id,who=G?.player){
+if(!CAMP[id]||!who)return;
+const [dx,dy]=CAMP[id],at={x:who.x+dx,y:who.y+dy,r:24};
+if(G.kind==='dungeon')clampB(G,at);
+camps=camps.filter(o=>present(o)&&CAMP[o.id][0]!==dx).concat({...anchor(ch),id,x:at.x,y:at.y})
+}
+function camped(g=G){
+if(!camps.length||g!==G)return [];
+const w=read(CH),t=khEco.now(),rows=[];
+for(const o of camps){
+if(!present(o))continue;
+const pot=o.id==='pot4',r=recipes[o.id],f=w?.buffs[r.slot];
+const rest=pot?present(medicine)&&medicine.users.size?medicine.until-t:0:f?.id===o.id?left(f,t):0;
+if(rest>0)rows.push({id:o.id,n:r.name,x:o.x,y:o.y,left:rest/1000,part:Math.min(1,rest/(r.minutes*60000))})
+}
+return rows
+}
 const outside=()=>G?.kind==='field'&&!khTownField(G)&&!G.ks&&!G.raid&&!G.ridge?.passing;
 const paused=at=>at>khEco.now()+60000;
 const liveBench=ch=>present(tableSite,ch)&&tableSite.count>0&&!paused(clock(ch,read(ch)))&&tableSite.until>khEco.now()&&outside();
@@ -125171,7 +125291,8 @@ default:return ''
 }
 function placePot(ch,at){
 const users=[G.player,...G.party||[]].filter((m,i,v)=>m?.alive&&v.indexOf(m)===i).slice(0,5);
-medicine={...anchor(ch),until:at+1200000,users:new Set(users)}
+medicine={...anchor(ch),until:at+1200000,users:new Set(users)};
+camp(ch,'pot4')
 }
 function canShare(ch,id,d=khEco.read(ch)){
 if(!ch||ch!==CH||!d?.gather||G?.kind!=='dungeon'||!usable(ch))return false;
@@ -125192,7 +125313,7 @@ let ready=true;
 return ()=>{
 if(!ready||!present(where))return false;
 ready=false;
-if(id==='pot4')placePot(ch,at);
+if(id==='pot4')placePot(ch,at);else camp(ch,id);
 return true
 }
 }
@@ -125228,6 +125349,7 @@ case 'dawn4':(w.kit??={}).dawn=at+90000;break
 }
 if(w.buffs[r.slot]&&a.replace!==w.buffs[r.slot].id)return false;
 w.buffs[r.slot]=r.charges?{id:r.id,start:at,n:r.charges}:{id:r.id,start:at};
+if(CAMP[r.id])after.push(()=>camp(ch,r.id));
 return true
 }
 function restore(u,hp){
@@ -125404,6 +125526,18 @@ function left(f,t){
 if(!f||t<f.start)return 0;
 return f.n?Infinity:Math.max(0,end(f)-t)
 }
+const worn=['爆发','雷引','餐食','兵刃','护具','药力','急救包'];
+function badges(g,u){
+const w=read(CH),rows=[];
+if(!w||g!==G||u!==g?.player)return rows;
+const t=khEco.now();
+if(drums&&t<drums.until&&present(drums))rows.push({id:'drum4',n:'战鼓',t:(drums.until-t)/1000,T:12,d:'全队急速 +6%。'});
+for(const slot of worn){
+const f=w.buffs[slot],r=f&&recipes[f.id],rest=f&&!f.n?left(f,t):0;
+if(rest>0)rows.push({id:f.id,n:r.name,t:rest/1000,T:(end(f)-f.start)/1000,d:describe(r)+'。'})
+}
+return rows
+}
 let lastWork,lastTime,bars;
 function bonus(g,u,key){
 if(!g||g!==G||!u||u.team!==0||(g.kind!=='field'&&g.kind!=='dungeon')||g.player?.pineActor?.duel||u.pineActor?.duel)return 0;
@@ -125469,6 +125603,18 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" strok
 '<path stroke="#f4d17b" stroke-width="1.4" fill="none" d="M3 12 4 10M29 12 28 10M8 17Q6 22 11 23M24 17Q26 22 21 23M8 28 9 26M24 28 23 26"/>'+
 '<path fill="#ffe5a3" stroke="#6d4217" stroke-width=".8" d="M14.5 16H17.5V18.5H20V21.5H17.5V24H14.5V21.5H12V18.5H14.5Z"/>'+
 '<path fill="none" stroke="#e6f794" stroke-width="1.1" d="M16 11 11 7M16 11 21 5"/></svg>'
+}
+const inkPaths=new Map();
+const ink=d=>{let p=inkPaths.get(d);if(!p)inkPaths.set(d,p=new Path2D(d));return p};
+const herb=['#bf8740','M5 10Q16 7 27 10L26 14Q31 23 21 26L22 30H19L18 26H14L13 30H10L11 26Q1 23 6 14Z','M5 10Q16 15 27 10M8 18Q16 23 24 18M16 10Q11 3 7 4M16 10Q21 2 25 3'];
+function paint(c,id,x,y,size){
+const r=recipes[id];
+if(!r)return;
+const [col,body,edge]=r.key==='pot'?herb:art[r.key]||art[r.art],k=size/32;
+c.save();c.translate(x-size/2,y-size/2);c.scale(k,k);c.lineJoin=c.lineCap='round';
+c.fillStyle=col;c.fill(ink(body));c.lineWidth=2.4;c.strokeStyle='#2b1a10';c.stroke(ink(body));
+c.lineWidth=1.7;c.strokeStyle='#ffe6aa';c.stroke(ink(edge));
+c.restore()
 }
 function icon(r){
 if(r.key==='pot')return herbPot();
@@ -125830,8 +125976,21 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
           }
 
           if(op==='order'){
-            const q=order(recipes[k].job,t,at);
-            return submit({kind:'deliver',id:k,day:q.day},'已交付'+label(recipes[k])+'，获得 '+q.pay+' 金')
+            const row=recipes[k],q=order(row.job,t,at),worth=Math.round(khEco.get('market').reference(k)||row.marketPrice||0);
+            const give=()=>submit({kind:'deliver',id:k,day:q.day},'已交付'+label(row)+'，获得 '+q.pay+' 金');
+            // 值钱的再问一句，免得顺手点掉
+            if(!(worth>=100&&worth>q.pay))return give();
+            const top=list?.scrollTop||0;
+            let asked=true;
+            const once=fn=>()=>{if(asked&&active()){asked=false;fn()}};
+            KhPlate.page('真要交付？',{bg:'bench',cap:jobs[row.job].buyer,seal:'委托'},khPlateOn(icon(row))+
+              '<div class="note">'+label(row)+' × 1，交了就没了。</div>'+
+              '<div class="plLine">委托给<em>'+q.pay+' 金</em></div><div class="plLine">拍卖行现价约<em>'+worth+' 金</em></div>',[
+              {t:'交付',fn:once(give)},
+              {t:'去拍卖行卖',big:true,fn:once(()=>{batch=1;version++;khEco.get('market').open(()=>{if(CH===ch&&G===scene)draw('',false,top)},{mat:k,sell:true})})},
+              {t:'取消',fn:once(()=>draw('',false,top))}
+            ]);
+            return
           }
         }
         if(op==='batch'){
@@ -125880,7 +126039,7 @@ input,count,max,repairMode:r.repairMode,workFee:r.workFee||0,marketPrice:r.marke
 ...kitInfo(ch,r,w,at),period:period(r),part:r.part,out:r.out,legacy:r.legacy,useReason:why,
 replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
 }
-return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,hasKit,configure,consume,tick,toolBonus,harvestExtra}
+return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,canShare,prepareShare,serve,freeStock,consumed,inspect,limit,atTier,list,modern,priorTrades,icon,paint,badges,camped,hasKit,configure,consume,tick,toolBonus,harvestExtra}
 })());
 khEco.add('plans',(()=>{
 const craft=khEco.get('craft'),catalog=Object.create(null),byTier=[[],[],[],[],[]];
@@ -131998,8 +132157,9 @@ c.restore()
 return {draw}
 })());
 khEco.add('mendbot',khMendBotLayer);
+khEco.add('camp',khCampLayer);
 const khEcoScene=(()=>{
-const layers=['field14','field23','sea','north','places','raidmap','gather','mendbot','loot','corpse'];
+const layers=['field14','field23','sea','north','places','raidmap','gather','camp','mendbot','loot','corpse'];
 function draw(c,g){
 for(const key of layers){
 const m=khEco.get(key);

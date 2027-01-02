@@ -971,6 +971,8 @@ function stCollectMe(G, u, add) {
   if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
   if (u.cls === 'warrior' && u.role === 'dps' && u.lv >= WAR_OVF.lv && u.res >= WAR_OVF.at) add({ k: 'overflow', n: '怒溢', ic: 'sx_overflow', good: true, d: '怒气 ' + WAR_OVF.at + ' 以上：普通攻击自动多耗 ' + WAR_OVF.cost + ' 怒气、多砍一截' });
   stMarks(G, u, add);
+  if(CH?.khEco?.gather?.work)for(const e of khEco.get('craft').badges(G,u))
+    add({k:'craft:'+e.id,n:e.n,craft:e.id,good:true,t:e.t,T:e.T,soon:e.T>300?60:3,d:e.d});
   const pb = G.pb || {}; for (const k in pb) if (pb[k] > 0 && SK[k]) add({ k: 'pb:' + k, n: SK[k].n, ic: SK[k].ic, good: true, long: true, t: pb[k], T: Math.max(600, pb[k]), d: stSD(k) });
 }
 /* 首领点了谁（各个副本、团本的机制各存各的，找 u 的 id） */
@@ -1036,10 +1038,11 @@ const stOn = G => G && G.kind !== 'arena' && G.kind !== 'bg';
 function stIcon(c, e, x, y, sz, mode) {
   const dim = mode === 'tg' && !e.good && !e.own, R = sz / 2 + .6;      // 别人挂的：暗一截
   c.globalAlpha = dim ? .5 : 1;
-  drawSkillTile(c, e.ic || 'gem', x, y, sz / 27, '#e8d8ac');
+  if (e.craft) { c.beginPath(); c.arc(x, y, sz / 2, 0, TAU); c.fillStyle = '#2a2018'; c.fill(); khEco.get('craft').paint(c, e.craft, x, y, sz * .82) }
+  else drawSkillTile(c, e.ic || 'gem', x, y, sz / 27, '#e8d8ac');
   const base = e.good ? 'rgba(170,130,50,.95)' : mode === 'me' ? 'rgba(150,40,28,.95)' : 'rgba(10,8,6,.95)', hi = e.good ? '#ffd766' : mode === 'me' ? '#ff6a50' : '#f4ead4';
   c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 2; c.strokeStyle = base; c.stroke();
-  if (!e.quiet && e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), blink = e.T >= 4 && e.t < 3 && Math.sin(NOW * 14) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
+  if (!e.quiet && e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), soon = e.soon || 3, blink = e.T >= 4 && e.t < soon && Math.sin(NOW * (soon > 3 ? 5 : 14)) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
   else { c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 1.2; c.strokeStyle = hi; c.globalAlpha *= .75; c.stroke(); c.globalAlpha = dim ? .5 : 1 }
   const s = e.badge || (e.st > 1 || (e.st > 0 && e.stk) ? String(e.st) : '');
   if (s) txt(c, s, x + sz / 2 + 2, y + sz / 2 + 2, '700 ' + (sz >= 17 ? 10.5 : 9.5) + 'px ' + FONTN, e.good ? '#ffe9a8' : '#fff', 'right', 2.6);

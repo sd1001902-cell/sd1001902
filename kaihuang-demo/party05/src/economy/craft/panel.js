@@ -353,8 +353,21 @@
           }
 
           if(op==='order'){
-            const q=order(recipes[k].job,t,at);
-            return submit({kind:'deliver',id:k,day:q.day},'已交付'+label(recipes[k])+'，获得 '+q.pay+' 金')
+            const row=recipes[k],q=order(row.job,t,at),worth=Math.round(khEco.get('market').reference(k)||row.marketPrice||0);
+            const give=()=>submit({kind:'deliver',id:k,day:q.day},'已交付'+label(row)+'，获得 '+q.pay+' 金');
+            // 值钱的再问一句，免得顺手点掉
+            if(!(worth>=100&&worth>q.pay))return give();
+            const top=list?.scrollTop||0;
+            let asked=true;
+            const once=fn=>()=>{if(asked&&active()){asked=false;fn()}};
+            KhPlate.page('真要交付？',{bg:'bench',cap:jobs[row.job].buyer,seal:'委托'},khPlateOn(icon(row))+
+              '<div class="note">'+label(row)+' × 1，交了就没了。</div>'+
+              '<div class="plLine">委托给<em>'+q.pay+' 金</em></div><div class="plLine">拍卖行现价约<em>'+worth+' 金</em></div>',[
+              {t:'交付',fn:once(give)},
+              {t:'去拍卖行卖',big:true,fn:once(()=>{batch=1;version++;khEco.get('market').open(()=>{if(CH===ch&&G===scene)draw('',false,top)},{mat:k,sell:true})})},
+              {t:'取消',fn:once(()=>draw('',false,top))}
+            ]);
+            return
           }
         }
         if(op==='batch'){

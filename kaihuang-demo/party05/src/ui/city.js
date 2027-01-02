@@ -10,6 +10,7 @@
    B：热点牌做成朱漆小匾，挂在场景里对应的东西上方（城门、天边的遗迹、摊子、兵器架、战鼓……），下面一个小尖指着它。 */
 /* @include ui/repair.js */
 /* @include ui/repair-bot.js */
+/* @include ui/camp-goods.js */
 /* @include ui/wear-alert.js */
 /* @include ui/city-bar.js */
 let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着 */

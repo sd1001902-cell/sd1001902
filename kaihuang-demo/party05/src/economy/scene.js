@@ -1,7 +1,8 @@
 // 世界坐标由各章提供。共用画布的屏幕像素和预警层级，不接管场景时钟。
 khEco.add('mendbot',khMendBotLayer);
+khEco.add('camp',khCampLayer);
 const khEcoScene=(()=>{
-  const layers=['field14','field23','sea','north','places','raidmap','gather','mendbot','loot','corpse'];
+  const layers=['field14','field23','sea','north','places','raidmap','gather','camp','mendbot','loot','corpse'];
   function draw(c,g){
     for(const key of layers){
       const m=khEco.get(key);

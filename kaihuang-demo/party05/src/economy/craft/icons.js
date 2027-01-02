@@ -43,6 +43,19 @@
       '<path fill="#ffe5a3" stroke="#6d4217" stroke-width=".8" d="M14.5 16H17.5V18.5H20V21.5H17.5V24H14.5V21.5H12V18.5H14.5Z"/>'+
       '<path fill="none" stroke="#e6f794" stroke-width="1.1" d="M16 11 11 7M16 11 21 5"/></svg>'
   }
+  // 战斗画布用的同一张小图，只描路径，不等图片加载。
+  const inkPaths=new Map();
+  const ink=d=>{let p=inkPaths.get(d);if(!p)inkPaths.set(d,p=new Path2D(d));return p};
+  const herb=['#bf8740','M5 10Q16 7 27 10L26 14Q31 23 21 26L22 30H19L18 26H14L13 30H10L11 26Q1 23 6 14Z','M5 10Q16 15 27 10M8 18Q16 23 24 18M16 10Q11 3 7 4M16 10Q21 2 25 3'];
+  function paint(c,id,x,y,size){
+    const r=recipes[id];
+    if(!r)return;
+    const [col,body,edge]=r.key==='pot'?herb:art[r.key]||art[r.art],k=size/32;
+    c.save();c.translate(x-size/2,y-size/2);c.scale(k,k);c.lineJoin=c.lineCap='round';
+    c.fillStyle=col;c.fill(ink(body));c.lineWidth=2.4;c.strokeStyle='#2b1a10';c.stroke(ink(body));
+    c.lineWidth=1.7;c.strokeStyle='#ffe6aa';c.stroke(ink(edge));
+    c.restore()
+  }
   function icon(r){
     if(r.key==='pot')return herbPot();
     const [col,body,edge]=art[r.key]||art[r.art];
