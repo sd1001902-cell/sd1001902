@@ -1,362 +1,483 @@
 {
-"title": "全面测试 pl-gear-8",
-"shards": 2,
+"title": "全面测试 pl-gear-10,pl-raid-12",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-gear-8_me": {
+"pl-gear-10_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+},
+"pl-raid-12_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-gear-8__d0_warrior1",
+"name": "pl-gear-10__heal_paladin1_3",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 21,
-"cls": "warrior",
-"ti": 1
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 0
+"ks": [
+3
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d2_warrior1",
+"name": "pl-gear-10__heal_paladin1_5",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 21,
-"cls": "warrior",
-"ti": 1
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 2
+"ks": [
+5
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d0_mage1",
+"name": "pl-gear-10__heal_paladin1_9",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 22,
-"cls": "mage",
-"ti": 1
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 0
+"ks": [
+9
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d2_mage1",
+"name": "pl-gear-10__heal_priest0_3",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 22,
-"cls": "mage",
-"ti": 1
-}
+"specs": [
+"priest0"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 2
+"ks": [
+3
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d0_rogue2",
+"name": "pl-gear-10__heal_priest0_5",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 23,
-"cls": "rogue",
-"ti": 2
-}
+"specs": [
+"priest0"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 0
+"ks": [
+5
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d2_rogue2",
+"name": "pl-gear-10__heal_priest0_9",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 23,
-"cls": "rogue",
-"ti": 2
-}
+"specs": [
+"priest0"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 2
+"ks": [
+9
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d0_warlock0",
+"name": "pl-gear-10__heal_priest1_3",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 24,
-"cls": "warlock",
-"ti": 0
-}
+"specs": [
+"priest1"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 0
+"ks": [
+3
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d2_warlock0",
+"name": "pl-gear-10__heal_priest1_5",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 24,
-"cls": "warlock",
-"ti": 0
-}
+"specs": [
+"priest1"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 2
+"ks": [
+5
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d0_hunter2",
+"name": "pl-gear-10__heal_priest1_9",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 5,
-"cls": "hunter",
-"ti": 2
-}
+"specs": [
+"priest1"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 0
+"ks": [
+9
+],
+"seeds": 10
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d2_hunter2",
+"name": "pl-gear-10__tank_warrior0_0",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_tank.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 5,
-"cls": "hunter",
-"ti": 2
-}
+"specs": [
+"warrior0"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 2
+"hits": [
+[
+6000,
+1.5
+]
+],
+"seeds": 8
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d0_mage0",
+"name": "pl-gear-10__tank_warrior0_1",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_tank.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 9,
-"cls": "mage",
-"ti": 0
-}
+"specs": [
+"warrior0"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 0
+"hits": [
+[
+9000,
+1.5
+]
+],
+"seeds": 8
 },
-"sec": 1150
+"sec": 120
 },
 {
-"name": "pl-gear-8__d2_mage0",
+"name": "pl-gear-10__tank_warrior0_2",
 "kind": "raw",
-"ver": "pl-gear-8_me",
+"ver": "pl-gear-10_me",
 "js": [
+"q_pl-gear-10_plg_load.js",
 "h.js",
-"q_pl-gear-8_plg_common.js",
-"raid.js",
-"q_pl-gear-8_plg_smart.js",
-"q_pl-gear-8_plg_crew.js",
-"q_pl-gear-8_plg_camp2.js"
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_tank.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 9,
-"cls": "mage",
-"ti": 0
-}
+"specs": [
+"warrior0"
 ],
-"weeks": 6,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1,
-"smart": 2
+"hits": [
+[
+16000,
+2.5
+]
+],
+"seeds": 8
 },
-"sec": 1150
+"sec": 120
+},
+{
+"name": "pl-gear-10__tank_paladin0_0",
+"kind": "raw",
+"ver": "pl-gear-10_me",
+"js": [
+"q_pl-gear-10_plg_load.js",
+"h.js",
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_tank.js"
+],
+"arg": {
+"specs": [
+"paladin0"
+],
+"hits": [
+[
+6000,
+1.5
+]
+],
+"seeds": 8
+},
+"sec": 120
+},
+{
+"name": "pl-gear-10__tank_paladin0_1",
+"kind": "raw",
+"ver": "pl-gear-10_me",
+"js": [
+"q_pl-gear-10_plg_load.js",
+"h.js",
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_tank.js"
+],
+"arg": {
+"specs": [
+"paladin0"
+],
+"hits": [
+[
+9000,
+1.5
+]
+],
+"seeds": 8
+},
+"sec": 120
+},
+{
+"name": "pl-gear-10__tank_paladin0_2",
+"kind": "raw",
+"ver": "pl-gear-10_me",
+"js": [
+"q_pl-gear-10_plg_load.js",
+"h.js",
+"q_pl-gear-10_plg_common.js",
+"q_pl-gear-10_plg_tank.js"
+],
+"arg": {
+"specs": [
+"paladin0"
+],
+"hits": [
+[
+16000,
+2.5
+]
+],
+"seeds": 8
+},
+"sec": 120
+},
+{
+"name": "pl-raid-12__u0",
+"kind": "py",
+"file": "pl-raid-12/ui2.py",
+"args": [
+"warrior",
+"0",
+"T2",
+"night",
+"0",
+"0",
+"坦克_石像鬼"
+],
+"sec": 260,
+"ver": "pl-raid-12_me",
+"env": {
+"KH_JOB": "pl-raid-12"
+}
+},
+{
+"name": "pl-raid-12__u1",
+"kind": "py",
+"file": "pl-raid-12/ui2.py",
+"args": [
+"paladin",
+"0",
+"T3",
+"night",
+"0",
+"6",
+"坦克_伪王"
+],
+"sec": 260,
+"ver": "pl-raid-12_me",
+"env": {
+"KH_JOB": "pl-raid-12"
+}
+},
+{
+"name": "pl-raid-12__u2",
+"kind": "py",
+"file": "pl-raid-12/ui2.py",
+"args": [
+"warrior",
+"0",
+"T1",
+"youdu",
+"1",
+"1",
+"坦克_梼杌英"
+],
+"sec": 260,
+"ver": "pl-raid-12_me",
+"env": {
+"KH_JOB": "pl-raid-12"
+}
+},
+{
+"name": "pl-raid-12__u3",
+"kind": "py",
+"file": "pl-raid-12/ui2.py",
+"args": [
+"priest",
+"0",
+"T2",
+"night",
+"0",
+"2",
+"治疗_伯爵"
+],
+"sec": 260,
+"ver": "pl-raid-12_me",
+"env": {
+"KH_JOB": "pl-raid-12"
+}
+},
+{
+"name": "pl-raid-12__u4",
+"kind": "py",
+"file": "pl-raid-12/ui2.py",
+"args": [
+"priest",
+"0",
+"T1",
+"youdu",
+"0",
+"7",
+"治疗_饕餮"
+],
+"sec": 260,
+"ver": "pl-raid-12_me",
+"env": {
+"KH_JOB": "pl-raid-12"
+}
+},
+{
+"name": "pl-raid-12__u5",
+"kind": "py",
+"file": "pl-raid-12/ui2.py",
+"args": [
+"mage",
+"1",
+"T1",
+"youdu",
+"0",
+"5",
+"book输出_浑沌"
+],
+"sec": 260,
+"ver": "pl-raid-12_me",
+"env": {
+"KH_JOB": "pl-raid-12"
+}
+},
+{
+"name": "pl-raid-12__u6",
+"kind": "py",
+"file": "pl-raid-12/ui2.py",
+"args": [
+"paladin",
+"0",
+"T2",
+"tianqing",
+"0",
+"3",
+"坦克_三祝"
+],
+"sec": 260,
+"ver": "pl-raid-12_me",
+"env": {
+"KH_JOB": "pl-raid-12"
+}
 }
 ]
 }
