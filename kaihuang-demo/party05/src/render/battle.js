@@ -968,7 +968,7 @@ function render(G, al) {
   // 影子、脚下的圈
   anGround(c, G, al);      /* 攻击动作落在地上的那部分：裂地、震波、尘土（41_anim.js） */
   let list = [];
-  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
+  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:Math.min(170,62+(u.r*2.1+30)*Z))) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
   if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
   if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
   if (tg && tg.alive && P.alive&&!rqQuiet(G)&&!(G.crownClimb?.id===tg.id&&(crownSiege.active(G)||crownAerie.active(G)))) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
@@ -1222,6 +1222,8 @@ function khPilotNumber(c,f,x,y,px){
   return true;
 }
 let khPilotVignette=null;
+// 某张地图自己的整层缓存。离开这张图时一起还掉内存。
+const khLayerDrops=new Set();
 function khReleaseMateTiles(){
   for(const r of RS.values())if(r.mateTile){
     khPilotFree(r.mateTile.im);khPilotFree(r.mateTile.rim?.cv);r.mateTile=null;
@@ -1231,7 +1233,8 @@ function khReleaseMateTiles(){
 function khPilotRelease(){
   khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
   khPilotScene='';khPilotRetry=0;
-  khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();
+  khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
+  for(const drop of khLayerDrops)drop();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);
   for(const item of khPilotSpare)khPilotFree(item.im);
   khPilotNumbers.clear();khPilotSpare.length=0;
@@ -1685,10 +1688,10 @@ function khSampleHero(c,tag,X,Y,L,o){
     const im=mkCv(w*d,h*d),mask=mkCv(w*d,h*d);
     khSampleTile={im,mask,g:im.getContext('2d'),m:mask.getContext('2d'),d};
   }
-  const {im,mask,g,m}=khSampleTile,now=o.t||0,key=[o.act,o.dir,o.hit>0,o.cue?.k,o.cue?.skill,o.riding].join();
+  const {im,mask,g,m}=khSampleTile,now=o.t||0,key=[o.act,o.dir,o.hit>0,o.cue?.k,o.cue?.skill,o.riding,o.qsw?.level].join();
   if(!g||!m){khPilotHeroDrop();khPilotRetry=NOW+1;drawHuman(c,X,Y,L,{...o,s});return}
-  // 姿态一秒画三十次就够看，落点照旧逐帧走。换招、转身、挨打、换装、镜头缩放马上重画。
-  const T=khSampleTile,fresh=T.L!==L||T.key!==key||T.s!==s||now<T.at||now-T.at>=.03;
+  // 出手和走路一秒画三十次，站着喘气十五次就够看，落点照旧逐帧走。换招、转身、挨打、换装、镜头缩放马上重画。
+  const T=khSampleTile,fresh=T.L!==L||T.key!==key||T.s!==s||now<T.at||now-T.at>=(o.act||o.cue||o.mv>.1||o.qsw||o.hit>0?.03:.06);
   if(fresh){
   Object.assign(T,{L,key,s,at:now,drawn:NOW});
   g.clearRect(0,0,im.width,im.height);
@@ -1699,8 +1702,9 @@ function khSampleHero(c,tag,X,Y,L,o){
   m.globalCompositeOperation='source-over';
   }
   // 主角轮廓和身体共享设备像素锚点。地形倾斜时沿用世界投影。
-  const native=d===PXS&&!bpAngle(G);
-  const left=Math.round((X-ox)*d),top=Math.round((Y-oy)*d);
+  // 泡在水里时画布会整体往下挪一点，落点跟着当前画布算。
+  const at=o.qsw&&c.getTransform?.(),native=d===PXS&&!bpAngle(G);
+  const left=Math.round((X-ox)*d+(at?at.e:0)),top=Math.round((Y-oy)*d+(at?at.f:0));
   tag.tile={im,mask,x:X-ox,y:Y-oy,w,h,alpha:c.globalAlpha,native,left,top};
   // 不改受击、套装和护盾特效的绘制次序。重叠时稍后再用这一帧已画好的姿势。
   if(native){

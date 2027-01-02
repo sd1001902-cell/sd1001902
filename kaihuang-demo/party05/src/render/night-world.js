@@ -248,6 +248,10 @@ function ntDrawCitizen(c,g,o,Z,t){
   const alpha=ntStreetAlpha(g,o,half,id==='knight'?99:cart||folk?72:id==='stall'?96:59);
   if(alpha===1)return ntCitizenBody(c,g,o,Z,t,x,y);
   // 马车与人物由许多重叠笔画组成。只在发生遮挡时合成一次，避免单笔透明叠回实色。
+  if(cart&&c===CX){
+    c.save();c.globalAlpha*=alpha;const ok=ntWagonStamp(c,g,o,Z,x,y);c.restore();
+    if(ok)return
+  }
   const s=Math.min(PXS,2),W=Math.ceil(192*Z*s),H=Math.ceil(160*Z*s);
   if(!ntCitizenLayer||ntCitizenLayer.width<W||ntCitizenLayer.height<H)
     ntCitizenLayer=mkCv(Math.ceil(W/64)*64,Math.ceil(H/64)*64);
@@ -261,8 +265,10 @@ function ntCitizenBody(c,g,o,Z,t,x,y){
   const id=o.id;
   c.save();
   if(id==='wine'||id==='empty'||id==='coffin'){
-    c.translate(x,y);c.scale(Z*.59*o.dir,Z*.59);
-    ntWagon(c,0,0,g.t,id==='wine',o.move,id==='coffin');
+    if(c!==CX||!ntWagonStamp(c,g,o,Z,x,y)){
+      c.translate(x,y);c.scale(Z*.59*o.dir,Z*.59);
+      ntWagon(c,0,0,g.t,id==='wine',o.move,id==='coffin')
+    }
   }else if(NT_FOLK[id]||id==='illusion'){
     const [cls,race,key]=NT_FOLK[id]||NT_FOLK.keeper,looks=SCENE.tiles.looks;
     const L=looks[id]||(looks[id]={...mkLook(cls,race,'seal',id==='knight'?2:0,key),G:{}});
@@ -271,7 +277,8 @@ function ntCitizenBody(c,g,o,Z,t,x,y){
     else{
       if(id==='illusion')c.globalAlpha=.35+Math.sin(t*2)*.12;
       c.fillStyle='#07091b78';c.beginPath();c.ellipse(x,y+Z,17*Z,5*Z,0,0,TAU);c.fill();
-      FIG.draw(c,x,y,L,pose);
+      // 街上的人只站着或走动，跟主城路人一样用小图。
+      if(!khBrush4(c,x,y,L,{...pose,passive:true}))FIG.draw(c,x,y,L,pose);
     }
   }else{
     c.translate(x,y);c.scale(Z,Z);
@@ -302,6 +309,29 @@ function ntCitizenBody(c,g,o,Z,t,x,y){
   c.restore();
 }
 // Local origin at the ground line. Draw the driver at x + 134 after drawing the cart.
+// 一辆车五百多笔。每种车存一张小图，走着每秒画三十次（车轮转得快），停着每秒十次。
+const ntWagonTiles=new Map();
+function ntWagonDrop(){for(const T of ntWagonTiles.values())T.cv.width=T.cv.height=1;ntWagonTiles.clear()}
+function ntWagonStamp(c,g,o,Z,x,y){
+  if(typeof document==='undefined'||NOW<khPilotRetry||bpAngle(g))return false;
+  const s=Z*PXS,key=o.id+(o.dir<0?'-':'+')+(o.move?1:0),w=Math.ceil(216*s),h=Math.ceil(168*s);
+  let T=ntWagonTiles.get(key);
+  if(!T||T.cv.width!==w||T.cv.height!==h||T.q.isContextLost?.()){
+    if(T)T.cv.width=T.cv.height=1;
+    const cv=mkCv(w,h),q=cv.getContext('2d');
+    if(!q){khPilotRetry=NOW+1;ntWagonTiles.delete(key);return false}
+    T={cv,q,at:-9};ntWagonTiles.set(key,T)
+  }
+  const ax=Math.round(w/2),ay=Math.round(h-26*s);
+  if(NOW<T.at||NOW-T.at>=(o.move?.03:.1)){
+    const q=T.q;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);
+    q.setTransform(s*.59*o.dir,0,0,s*.59,ax,ay);
+    q.save();try{ntWagon(q,0,0,g.t,o.id==='wine',o.move,o.id==='coffin')}finally{q.restore()}
+    T.at=NOW
+  }
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(T.cv,Math.round(x*PXS)-ax,Math.round(y*PXS)-ay);c.restore();
+  return true
+}
 function ntWagon(c, x, y, t, full, moving, coffin) {
   const ink = '#241827', brass = '#e2a34c', lit = '#ffe59b', iron = '#454159';
   const tau = Math.PI * 2, turn = moving ? t * 140 / 21 : .2;

@@ -2,6 +2,10 @@
 
 [设计](PROJECT.md) · [进度](PROGRESS.md) · [待办](TODO.md) · [变更](CHANGELOG.md)
 
+## 2027-01-02 · 手机减负
+
+小怪小图在 `src/render/beast-motion.js`，人物在 `src/render/actors.js` 和 `battle.js` 的 `khSampleHero`，草在 `preview/xiong/details.js`，小地图在 `src/render/five-map.js`，酒车在 `src/render/night-world.js`，帧率在 `src/core/main.js` 的 `khHandsFree`。实测见 `team/CLAUDE-0101.md`。没有真手机温度和耗电数据。正式版是否已更新，以 `ver.txt` 和提交记录为准。
+
 ## 2027-01-02 · 秘境指挥盘与绕行
 
 命令在 `src/raid/orders.js` 的 `khKsOrder`，盘在 `src/ui/orders.js`，绕行寻路在 `src/trails/pull-lead.js` 的 `khShun*`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。

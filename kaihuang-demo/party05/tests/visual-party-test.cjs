@@ -23,7 +23,7 @@ function run(){
   assert.ok(!rs(p).mateTile);assert.equal(others.filter(u=>rs(u).mateTile).length,9);
   assert.equal(new Set(others.map(u=>rs(u).mateTile.im)).size,9);
   const a=others[0],r=rs(a),tile=r.mateTile,L=heroLook(a);
-  const drawPose=(t,act,dir=1,hit=0,look=L)=>drawHuman(CX,100,150,look,{passive:true,s:.9,raidPose:r,raidId:a.id,raidLite:tile.scale===1.5,t,dir,hit,cue:act});
+  const drawPose=(t,act,dir=1,hit=0,look=L)=>drawHuman(CX,100,150,look,{passive:true,s:.9,raidPose:r,raidId:a.id,raidLite:tile.scale<2,t,dir,hit,cue:act});
   let updates=0;const clear=tile.g.clearRect;
   tile.g.clearRect=function(...args){updates++;return clear.apply(this,args)};
   for(let i=0;i<60;i++)drawPose(5+i/60,{k:'cast',skill:'m_bolt',p:i/60});

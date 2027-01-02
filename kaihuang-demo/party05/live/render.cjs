@@ -11,7 +11,6 @@ module.exports=swap=>{
   swap('function pet(c,g,u,x,y,o){\n    const dep=g?.ql?.sub?3:g?.ql?QGeo.water(u.x,u.y):0;',
        'function pet(c,g,u,x,y,o){\n    const dep=g?.ql?.sub?3:g?.ql?QGeo.water(u.x,u.y):khAtlas(g)?.petdepth?.(g,u,x,y)||0;');
   swap('const h=mob?(u.mob===', 'const h=khAtlas(g)?.draft?khAtlas(g).draft(u,dep,wx,wy):mob?(u.mob===');
-  swap('if(o.raidPose&&khRaidBrush(', 'if(!o.qsw&&o.raidPose&&khRaidBrush(');
   swap('c.moveTo(x-169*z,surf-207*z);c.lineTo(x-169*z,surf);','c.moveTo(x-420*z,surf-420*z);c.lineTo(x-420*z,surf);');
   swap('c.lineTo(x+169*z,surf);c.lineTo(x+169*z,surf-207*z);','c.lineTo(x+420*z,surf);c.lineTo(x+420*z,surf-420*z);');
   swap('foam(c,x,surf,s,z,r,mob);','c.save();khAtlas(G)?.clipfoam?.(c,x,y,z);foam(c,x,surf,s,z,r,mob);c.restore();');

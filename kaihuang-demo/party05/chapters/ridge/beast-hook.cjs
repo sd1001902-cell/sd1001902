@@ -29,7 +29,7 @@ module.exports = function beastHook(raw) {
     'drawHuman(c,X,Y,L,{...o,s});return',
     'if(beast)Ridge.Beast.body(c,X,Y,o,1);else drawHuman(c,X,Y,L,{...o,s});return'
   )+raw.slice(end);
-  const draw='if(selfMark&&!r.qsw?.surface)khSampleHero(c,selfMark,X,Y,L,o);else if(selfMark)drawHuman(c,X,Y,L,{...o,s:o.s*selfMark.scale});else drawHuman(c,X,Y,L,o)';
+  const draw='if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);else drawHuman(c,X,Y,L,o)';
   once(draw,'if(u===G.player&&G.ridge&&Ridge.Beast.form){if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);else Ridge.Beast.body(c,X,Y-Ridge.Beast.lift(),o,1)}else '+draw);
   once("key=hot?'#ff7050':'#77ffe5',radius=17.5;", "key=hot?'#ff7050':'#77ffe5',radius=Ridge.Beast.form?Ridge.Beast.radius():17.5;");
   // Human abilities, weapon auto-attacks and mount movement stay dormant

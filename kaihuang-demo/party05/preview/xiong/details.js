@@ -80,14 +80,15 @@ const xiongDetails=(()=>{
    for(let j=0;j<35;j++)add(x+(r()*2-1)*w,y+(r()+r()-1)*18,3,.54+r()*.91)
   }
  }
- return function xiongDetails(c,g,inView,t){
-  if(!atlas)prepare();
-  c.save();
+ // 草叶最多只偏一个像素，一秒重画八次就看不出停顿。整层先画进一张比屏幕略大的图，平时跟着镜头整张贴。
+ const edge=56;let layer=null;
+ const drop=()=>{if(layer)layer.cv.width=layer.cv.height=1;layer=null};
+ function plants(c,inView,t,pad){
   c.globalAlpha=.78;
   for(let n=0;n<tiles.length;n++){
-   if(!inView((n%cols+.5)*span,((n/cols|0)+.5)*span,270))continue;
+   if(!inView((n%cols+.5)*span,((n/cols|0)+.5)*span,270+pad))continue;
    for(const p of tiles[n]){
-    if(!inView(p.x,p.y,94))continue;
+    if(!inView(p.x,p.y,94+pad))continue;
     const w=p.size*pitch/unit,k=p.i>>3;
     if(k===2||k===4){
      c.drawImage(atlas,p.i%8*pitch,k*pitch,pitch,pitch,p.x-w*.5,p.y-w*.71,w,w);
@@ -98,6 +99,27 @@ const xiongDetails=(()=>{
     c.drawImage(atlas,p.i%8*pitch,k*pitch,pitch,pitch,-w*.5,-w*.71,w,w);c.restore()
    }
   }
+ }
+ return function xiongDetails(c,g,inView,t){
+  if(!atlas)prepare();
+  c.save();
+  const m=c===CX&&c.getTransform?.(),pad=edge*PXS;
+  if(!m||m.b||m.c||typeof document==='undefined'){plants(c,inView,t,0);c.restore();return}
+  const w=CV.width+2*Math.ceil(pad),h=CV.height+2*Math.ceil(pad);
+  if(!layer||layer.cv.width!==w||layer.cv.height!==h||layer.g.isContextLost?.()){
+   drop();khLayerDrops.add(drop);
+   const cv=mkCv(w,h),g=cv.getContext('2d');
+   layer=g?{cv,g,at:-9}:null
+  }
+  if(!layer){plants(c,inView,t,0);c.restore();return}
+  const L=layer;let dx=Math.round(m.e-L.e),dy=Math.round(m.f-L.f);
+  if(L.k!==m.a||!(t>=L.at&&t-L.at<.125)||Math.abs(dx)>=pad-2||Math.abs(dy)>=pad-2){
+   L.g.setTransform(1,0,0,1,0,0);L.g.clearRect(0,0,w,h);
+   L.g.setTransform(m.a,0,0,m.d,m.e+Math.ceil(pad),m.f+Math.ceil(pad));
+   plants(L.g,inView,t,edge);
+   Object.assign(L,{k:m.a,e:m.e,f:m.f,at:t});dx=dy=0
+  }
+  c.setTransform(1,0,0,1,0,0);c.drawImage(L.cv,dx-Math.ceil(pad),dy-Math.ceil(pad));
   c.restore()
  }
 })();

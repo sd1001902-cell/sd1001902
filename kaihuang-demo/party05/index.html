@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5704a77f268f">
+<meta name="kh-ver" content="ef31ecaf3c66">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -45937,7 +45937,7 @@ if(!KH_BRUSH4 || !o.passive || o.act || o.hit || !(s>0&&s<=2.35) || typeof docum
 let idx=khLooks4.get(L);if(!idx){idx=++khNext4;khLooks4.set(L,idx)}
 const r=small?1.5:2, w=r*128,h=r*116,u=r*60,v=r*102;
 const id=idx*16+(o.riding?8:0)+(small?4:0)+(step?2:0)+(o.dir<0?1:0);
-const ph=step?o.ph:0, age=o.riding?1/(small?6:9):step?1/(small?15:20):1/(small?5:8);
+const ph=step?o.ph:0, age=o.riding?1/(small?6:9):step?1/(small?12:15):1/(small?5:8);
 const slot=Math.floor(o.t/age+(idx*.618033989)%1);
 let rec=khTiles4.get(id);
 if(!rec){
@@ -45967,7 +45967,7 @@ const khMateFrame={w:168,h:144,ox:84,oy:114};
 function khRaidBrush(c,x,y,L,pose,record,id,lite){
 const {s,t,act,mv,dir,hit,effects}=pose;
 if(!KH_BRUSH4||!(s>0&&s<=2.35)||typeof document==='undefined')return false;
-const low=FX.low,scale=lite?(low?1.25:1.5):(low?1.5:2),{w,h,ox,oy}=khMateFrame;
+const low=FX.low,scale=lite?(low?1.25:1.625):(low?1.5:2),{w,h,ox,oy}=khMateFrame;
 let tile=record.mateTile;
 if(!tile||tile.scale!==scale){
 const im=mkCv(w*scale,h*scale),g=im.getContext('2d');
@@ -45976,7 +45976,7 @@ if(tile){khPilotFree(tile.im);khPilotFree(tile.rim?.cv)}
 tile=record.mateTile={im,g,scale}
 }
 const moving=mv>.13,active=!!(act||hit),phase=act?.p||0;
-const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat);
+const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat||G.ks);
 const busy=raid&&khRaidPressure(G);
 const fps=busy?(active?6:moving?5:2):raid?(active?9:moving?7:3):
 lite?(active?12:moving?10:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
@@ -45986,7 +45986,8 @@ const tilt=lite&&c===CX?bpAngle(G):0;
 const steadyTilt=tilt&&G.bp?.tilt===G.bp?.destTilt&&Math.abs(tilt)<=.14;
 const target=lite&&c===CX&&(!tilt||steadyTilt)?s*PXS:0;
 const turn=steadyTilt&&target>=.65&&target<=scale*.90?tilt:0;
-const urgent=(tile.turn||0)!==turn||tile.look!==L||t<tile.time||dir!==tile.dir||moving!==tile.moving||
+const wet=pose.qsw?.level||0;
+const urgent=(tile.turn||0)!==turn||(tile.wet||0)!==wet||tile.look!==L||t<tile.time||dir!==tile.dir||moving!==tile.moving||
 busy!==tile.busy||effects!==tile.effects||!!hit!==tile.hit||tile.kind!==act?.k||tile.skill!==act?.skill||
 tile.charging!==act?.charging||phase<tile.phase||phase>=.5&&tile.phase<.5||
 lite&&act?.k==='cast'&&phase>=.62&&tile.phase<.62;
@@ -46013,14 +46014,14 @@ tile.turn=turn;
 if(turn){g.translate(ox*scale,oy*scale);g.rotate(turn);g.translate(-ox*scale,-oy*scale)}
 try{FIG.draw(g,ox*scale,oy*scale,L,{...pose,s:tile.unit,effects:!busy&&effects})}finally{g.restore()}
 tile.rev=(tile.rev||0)+1;
-Object.assign(tile,{look:L,busy,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
+Object.assign(tile,{look:L,wet,busy,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
 }
-tile.native=native;tile.poseScale=s;tile.paintT=t;tile.px=x;tile.py=y;
-if(lite&&record.khReadTime===t&&khArtRead.active(G))khArtRead.outline(c,tile,x,y,s);
-khStampMate(c,tile,x,y,s);
+tile.native=native;tile.poseScale=s;tile.paintT=wet?-1:t;tile.px=x;tile.py=y;
+if(lite&&!wet&&record.khReadTime===t&&khArtRead.active(G))khArtRead.outline(c,tile,x,y,s);
+khStampMate(c,tile,x,y,s,tile.im,wet&&c.getTransform?.());
 return true
 }
-function khStampMate(c,tile,x,y,s,im=tile.im){
+function khStampMate(c,tile,x,y,s,im=tile.im,at=null){
 const {turn,native,scale}=tile,{w,h,ox,oy}=khMateFrame;
 if(turn){
 const m=c.getTransform(),u=x*m.a+y*m.c+m.e,v=x*m.b+y*m.d+m.f;
@@ -46033,7 +46034,7 @@ c.drawImage(im,u-ox*factor,v-oy*factor,w*factor,h*factor)
 c.restore()
 }else if(native&&Math.abs(native-tile.unit)<.0005){
 c.save();c.setTransform(1,0,0,1,0,0);
-c.drawImage(im,Math.round(x*PXS-ox*scale),Math.round(y*PXS-oy*scale));c.restore()
+c.drawImage(im,Math.round(x*PXS-ox*scale+(at?at.e:0)),Math.round(y*PXS-oy*scale+(at?at.f:0)));c.restore()
 }else{
 const f=s*scale/tile.unit;
 c.drawImage(im,x-ox*f,y-oy*f,w*f,h*f)
@@ -46052,7 +46053,7 @@ else act = { k: 'slash', p: .18 + at / .45 * .82 };
 const pose = { qsw:o.qsw,riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, stepCycle:o.stepCycle, pace:o.pace, act, hit, noShadow:o.noShadow, battle:true, effects:FX.impact!==false };
 if(L.dress===4&&!pose.qsw&&khPeach.draw(c,x,y,o.s??1,pose))return;
 if(o.bpWear)bpRegalia(c,x,y,L,pose,o.bpWear,false);
-if(!o.qsw&&o.raidPose&&khRaidBrush(c,x,y,L,pose,o.raidPose,o.raidId,o.raidLite))return;
+if(o.raidPose&&khRaidBrush(c,x,y,L,pose,o.raidPose,o.raidId,o.raidLite))return;
 if(o.qsw||!khBrush4(c,x,y,L,pose)) FIG.draw(c,x,y,L,pose);
 if(o.bpWear)bpRegalia(c,x,y,L,pose,o.bpWear,true);
 }
@@ -57081,6 +57082,10 @@ const cart=id==='wine'||id==='empty'||id==='coffin',folk=NT_FOLK[id]||id==='illu
 const half=cart?69:id==='knight'?54:folk?22:id==='stall'?62:42;
 const alpha=ntStreetAlpha(g,o,half,id==='knight'?99:cart||folk?72:id==='stall'?96:59);
 if(alpha===1)return ntCitizenBody(c,g,o,Z,t,x,y);
+if(cart&&c===CX){
+c.save();c.globalAlpha*=alpha;const ok=ntWagonStamp(c,g,o,Z,x,y);c.restore();
+if(ok)return
+}
 const s=Math.min(PXS,2),W=Math.ceil(192*Z*s),H=Math.ceil(160*Z*s);
 if(!ntCitizenLayer||ntCitizenLayer.width<W||ntCitizenLayer.height<H)
 ntCitizenLayer=mkCv(Math.ceil(W/64)*64,Math.ceil(H/64)*64);
@@ -57094,8 +57099,10 @@ function ntCitizenBody(c,g,o,Z,t,x,y){
 const id=o.id;
 c.save();
 if(id==='wine'||id==='empty'||id==='coffin'){
+if(c!==CX||!ntWagonStamp(c,g,o,Z,x,y)){
 c.translate(x,y);c.scale(Z*.59*o.dir,Z*.59);
-ntWagon(c,0,0,g.t,id==='wine',o.move,id==='coffin');
+ntWagon(c,0,0,g.t,id==='wine',o.move,id==='coffin')
+}
 }else if(NT_FOLK[id]||id==='illusion'){
 const [cls,race,key]=NT_FOLK[id]||NT_FOLK.keeper,looks=SCENE.tiles.looks;
 const L=looks[id]||(looks[id]={...mkLook(cls,race,'seal',id==='knight'?2:0,key),G:{}});
@@ -57104,7 +57111,7 @@ if(id==='knight')khDrawRider(c,x,y,L,pose,'horse');
 else{
 if(id==='illusion')c.globalAlpha=.35+Math.sin(t*2)*.12;
 c.fillStyle='#07091b78';c.beginPath();c.ellipse(x,y+Z,17*Z,5*Z,0,0,TAU);c.fill();
-FIG.draw(c,x,y,L,pose);
+if(!khBrush4(c,x,y,L,{...pose,passive:true}))FIG.draw(c,x,y,L,pose);
 }
 }else{
 c.translate(x,y);c.scale(Z,Z);
@@ -57133,6 +57140,28 @@ box(-8,-31,16,16,'#e0ac59');box(-2,-28,4,10,'#331f30');
 }
 }
 c.restore();
+}
+const ntWagonTiles=new Map();
+function ntWagonDrop(){for(const T of ntWagonTiles.values())T.cv.width=T.cv.height=1;ntWagonTiles.clear()}
+function ntWagonStamp(c,g,o,Z,x,y){
+if(typeof document==='undefined'||NOW<khPilotRetry||bpAngle(g))return false;
+const s=Z*PXS,key=o.id+(o.dir<0?'-':'+')+(o.move?1:0),w=Math.ceil(216*s),h=Math.ceil(168*s);
+let T=ntWagonTiles.get(key);
+if(!T||T.cv.width!==w||T.cv.height!==h||T.q.isContextLost?.()){
+if(T)T.cv.width=T.cv.height=1;
+const cv=mkCv(w,h),q=cv.getContext('2d');
+if(!q){khPilotRetry=NOW+1;ntWagonTiles.delete(key);return false}
+T={cv,q,at:-9};ntWagonTiles.set(key,T)
+}
+const ax=Math.round(w/2),ay=Math.round(h-26*s);
+if(NOW<T.at||NOW-T.at>=(o.move?.03:.1)){
+const q=T.q;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);
+q.setTransform(s*.59*o.dir,0,0,s*.59,ax,ay);
+q.save();try{ntWagon(q,0,0,g.t,o.id==='wine',o.move,o.id==='coffin')}finally{q.restore()}
+T.at=NOW
+}
+c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(T.cv,Math.round(x*PXS)-ax,Math.round(y*PXS)-ay);c.restore();
+return true
 }
 function ntWagon(c, x, y, t, full, moving, coffin) {
 const ink = '#241827', brass = '#e2a34c', lit = '#ffe59b', iron = '#454159';
@@ -67178,7 +67207,7 @@ o.raidPose=r;o.raidId=u.id;o.raidLite=true
 }
 if(u===G.player&&L.dress&&!FX.low&&FX.impact!==false&&!rqQuiet(G))
 KH_FUSION.dressGlow(c,X,Y,L,o,o.s*(selfMark?.scale||1),G);
-if(u===G.player&&G.ridge&&Ridge.Beast.form){if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);else Ridge.Beast.body(c,X,Y-Ridge.Beast.lift(),o,1)}else if(selfMark&&!r.qsw?.surface)khSampleHero(c,selfMark,X,Y,L,o);else if(selfMark)drawHuman(c,X,Y,L,{...o,s:o.s*selfMark.scale});else drawHuman(c,X,Y,L,o)
+if(u===G.player&&G.ridge&&Ridge.Beast.form){if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);else Ridge.Beast.body(c,X,Y-Ridge.Beast.lift(),o,1)}else if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);else drawHuman(c,X,Y,L,o)
 }
 c.globalAlpha = 1;
 if(rqQuiet(G))return;
@@ -67196,7 +67225,29 @@ if (u.hot && Math.random() < dt * 20) part({ x: fxX + (Math.random() - .5) * 20,
 function sceneFiveMap(G) {twScene(G)}
 function drawFiveGround(c,G) {if(G.tw)twGround(c,G)}
 function fiveHint(c,G) {if(G.tw)twHint(c,G)}
-function drawFiveMap(c,G,big) {if(G.tw)twMini(c,G,big)}
+let khFiveTile=null;
+function khFiveTileDrop(){if(khFiveTile)khFiveTile.cv.width=khFiveTile.cv.height=1;khFiveTile=null}
+function drawFiveMap(c,G,big) {
+if(!G.tw)return;
+const m=HUD.map,d=PXS,pad=14;
+if(big||!m||c!==CX||typeof document==='undefined'||NOW<khPilotRetry)return twMini(c,G,big);
+const x=Math.floor((m.x-pad)*d),y=Math.floor((m.y-pad)*d),w=Math.ceil((m.w+2*pad)*d)+1,h=Math.ceil((m.h+2*pad)*d)+1;
+let T=khFiveTile;
+if(!T||T.cv.width!==w||T.cv.height!==h||T.q.isContextLost?.()){
+khFiveTileDrop();
+const cv=mkCv(w,h),q=cv.getContext('2d');
+if(!q){khPilotRetry=NOW+1;return twMini(c,G,big)}
+T=khFiveTile={cv,q,at:-9}
+}
+if(T.g!==G||T.x!==x||T.y!==y||T.d!==d||T.room!==G.tw.where||NOW<T.at||NOW-T.at>=.1){
+const q=T.q;
+q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);q.setTransform(d,0,0,d,-x,-y);
+q.lineJoin=c.lineJoin;q.lineCap=c.lineCap;q.textBaseline=c.textBaseline;q.textAlign=c.textAlign;
+q.save();try{twMini(q,G,false)}finally{q.restore()}
+Object.assign(T,{g:G,x,y,d,room:G.tw.where,at:NOW})
+}
+c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(T.cv,x,y);c.restore()
+}
 const khArtRead=(()=>{
 function active(g){
 return g?.kind==='dungeon'&&(g.dgId==='xiong'||g.dgId==='liubo'||g.dgId==='xuangong')
@@ -67563,7 +67614,7 @@ if(mask)c.restore();
 for (let i = FX.rings.length - 1; i >= 0; i--) { const r = FX.rings[i]; r.t += dt; if (r.t >= r.life) { FX.rings.splice(i, 1); continue } const k = r.t / r.life, rr = lerp(r.r0, r.r1, 1 - (1 - k) * (1 - k)) * Z, [X, Y] = W2S(r.x, r.y); if(samplePaint&&(X+rr+r.w<0||X-rr-r.w>LW||Y+rr+r.w<0||Y-rr-r.w>LH))continue; c.strokeStyle = 'rgba(' + r.col + ',' + (1 - k) * .85 + ')'; c.lineWidth = r.w * (1 - k * .6); c.beginPath(); if (r.half) c.ellipse(X, Y, rr, rr * KY, 0, r.a - r.half, r.a + r.half); else c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
 anGround(c, G, al);
 let list = [];
-for (const u of G.units) { if(air&&u.team===0)continue;const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; if(khAtlas(G)?.depth?.(G,u,ux,uy))continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
+for (const u of G.units) { if(air&&u.team===0)continue;const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:Math.min(170,62+(u.r*2.1+30)*Z))) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; if(khAtlas(G)?.depth?.(G,u,ux,uy))continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
 if (!G.pine && G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
 if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
 if (tg && tg.alive && P.alive&&!rqQuiet(G)&&!(G.crownClimb?.id===tg.id&&(crownSiege.active(G)||crownAerie.active(G)))) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
@@ -67826,6 +67877,7 @@ c.drawImage(stamp.im,0,0,stamp.W,stamp.H,x-r*stamp.half,y-r*stamp.top,r*stamp.W/
 return true;
 }
 let khPilotVignette=null;
+const khLayerDrops=new Set();
 function khReleaseMateTiles(){
 for(const r of RS.values())if(r.mateTile){
 khPilotFree(r.mateTile.im);khPilotFree(r.mateTile.rim?.cv);r.mateTile=null;
@@ -67835,7 +67887,8 @@ khMatePaint.time=-1;khMatePaint.used=khMatePaint.debt=0;
 function khPilotRelease(){
 khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
 khPilotScene='';khPilotRetry=0;
-khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();
+khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
+for(const drop of khLayerDrops)drop();
 for(const item of khPilotNumbers.values())khPilotFree(item.im);
 for(const item of khPilotSpare)khPilotFree(item.im);
 khPilotNumbers.clear();khPilotSpare.length=0;
@@ -68238,9 +68291,9 @@ if(NOW<khPilotRetry){if(beast)Ridge.Beast.body(c,X,Y,o,1);else drawHuman(c,X,Y,L
 const im=mkCv(w*d,h*d),mask=mkCv(w*d,h*d);
 khSampleTile={im,mask,g:im.getContext('2d'),m:mask.getContext('2d'),d,maskWidth:w};
 }
-const {im,mask,g,m}=khSampleTile,now=o.t||0,key=[o.act,o.dir,o.hit>0,o.cue?.k,o.cue?.skill,o.riding].join();
+const {im,mask,g,m}=khSampleTile,now=o.t||0,key=[o.act,o.dir,o.hit>0,o.cue?.k,o.cue?.skill,o.riding,o.qsw?.level].join();
 if(!g||!m){khPilotHeroDrop();khPilotRetry=NOW+1;if(beast)Ridge.Beast.body(c,X,Y,o,1);else drawHuman(c,X,Y,L,{...o,s});return}
-const T=khSampleTile,fresh=T.L!==L||T.key!==key||T.s!==s||now<T.at||now-T.at>=.03;
+const T=khSampleTile,fresh=T.L!==L||T.key!==key||T.s!==s||now<T.at||now-T.at>=(o.act||o.cue||o.mv>.1||o.qsw||o.hit>0?.03:.06);
 if(fresh){
 Object.assign(T,{L,key,s,at:now,drawn:NOW});
 g.clearRect(0,0,im.width,im.height);
@@ -68250,8 +68303,8 @@ m.globalCompositeOperation='copy';m.drawImage(im,0,0);
 m.globalCompositeOperation='source-in';m.fillStyle='#baffef';m.fillRect(0,0,mask.width,mask.height);
 m.globalCompositeOperation='source-over';
 }
-const native=d===PXS&&!bpAngle(G);
-const left=Math.round((X-ox)*d),top=Math.round((Y-oy)*d);
+const at=o.qsw&&c.getTransform?.(),native=d===PXS&&!bpAngle(G);
+const left=Math.round((X-ox)*d+(at?at.e:0)),top=Math.round((Y-oy)*d+(at?at.f:0));
 tag.tile={im,mask,x:X-ox,y:Y-oy,w,h,alpha:c.globalAlpha,native,left,top};
 if(native){
 c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(im,left,top);c.restore()
@@ -83873,7 +83926,7 @@ if (u.ntPose==='down'&&!u.rqFoot) {
 c.translate(x,y);c.scale(1,.72);c.rotate(.11);c.translate(-x,-y);
 }
 const dir=an?.dir||r.dir||1;
-if (!(G?.kind==='field'&&u.kind!=='boss'&&!u.ntPose&&!u.ntBroken&&stamp(c,v,x,y-up*z,z,dir,a,p)))
+if (!((G?.kind==='field'||G?.kind==='dungeon')&&u.kind!=='boss'&&!u.ntPose&&!u.ntBroken&&stamp(c,v,x,y-up*z,z,dir,a,p)))
 paint(c,v,x,y-up*z,z*v.scale,dir,a,p,u.ntBroken);
 c.restore();
 }
@@ -130581,7 +130634,7 @@ khEco.get('gather')?.tick?.(g,dt);
 return {draw,tap,tick}
 })();
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
-const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
+const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0, touch: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 const khSamplePerf={mode:'',step:0,stress:0,easy:0,hold:0,borrowed:false,over:0};
 function khSampleResetBudget(){
 const s=khSamplePerf;
@@ -130684,6 +130737,12 @@ KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||K
 G.units.some(u=>u.team===1&&u.alive&&u.combat))PERF.active=now;
 PERF.px=p.x;PERF.py=p.y;
 return now-PERF.active>=3000;
+}
+function khHandsFree(now){
+if(khQuality()!==0||khMode(G)!==2)return false;
+if(JOY.on||khAim||PT.size||khPaintMode!=='play'||
+KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.touch=now;
+return now-PERF.touch>=6000;
 }
 function resize() {
 khQuickUse.close();
@@ -131338,10 +131397,12 @@ if(roll&&khRollWindow()&&G&&!G.player.alive)khRollYield(true);
 KH_FLOWING=false;
 }
 const city=!G&&SCREEN==='city'&&!!CH;
-const resting=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&khCampQuiet(now);
+const still=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&khCampQuiet(now),free=!!(on&&G)&&khHandsFree(now);
+const resting=still||free;
+const doze=still&&khQuality()!==1&&now-PERF.touch>=60000;
 if(city&&!resting)PERF.ema+=(dt*1000-PERF.ema)*.03;
 if(SCREEN==='city'||SCREEN==='play'){
-const span=1000/(FX.low||(on||city)&&khSamplePerf.step===3||resting?30:60);
+const span=1000/(FX.low||(on||city)&&khSamplePerf.step===3||resting?doze?15:30:60);
 if(khPaintMode!==SCREEN||now<khPaintAt)khPaintNext=now;
 else{
 if(now+.8<khPaintNext)return;
@@ -131493,7 +131554,8 @@ if(e.key!==SAVE_KEY&&e.key!==KH_GUARD_KEY)return;
 if(!document.hidden && e.newValue!==khDiskRaw)khOtherSave();
 });
 window.addEventListener('blur',khReleaseControls);
-document.addEventListener('pointerdown',()=>{PERF.active=performance.now()},true);
+document.addEventListener('pointerdown',()=>{PERF.active=PERF.touch=performance.now()},true);
+document.addEventListener('keydown',()=>{PERF.touch=performance.now()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)khSuspendGame();else khResumeGame()});
 window.addEventListener('pagehide',()=>{
 if(!khSuspended){khSuspendGame();return}
@@ -139412,7 +139474,6 @@ function hook(before,after){
 }
 hook("cue:khSkillPose(G,u,r,al),", "cue:khSkillPose(G,u,r,al),qsw:r.qsw,");
 hook("const ride=khRider(G,u);","const ride=r.qsw?'':khRider(G,u);");
-hook("if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);","if(selfMark&&!r.qsw?.surface)khSampleHero(c,selfMark,X,Y,L,o);else if(selfMark)drawHuman(c,X,Y,L,{...o,s:o.s*selfMark.scale});");
 hook("drawDy(c, X, Y, 'tiangou', { s: Z * .82 * (p.sz || 1),", "QSwim.pet(c,G,p,X,Y,{ s: Z * .82 * (p.sz || 1),");
 hook("drawHuman(c, X, Y, o.L, { passive:true,s: Z, a: o.face,", "QSwim.npc(c,G,o,X,Y,o.L,{ passive:true,s: Z,a:o.face,");
 hook("const pose = { riding:o.riding,", "const pose = { qsw:o.qsw,riding:o.riding,");
@@ -151991,14 +152052,15 @@ const xiongDetails=(()=>{
    for(let j=0;j<35;j++)add(x+(r()*2-1)*w,y+(r()+r()-1)*18,3,.54+r()*.91)
   }
  }
- return function xiongDetails(c,g,inView,t){
-  if(!atlas)prepare();
-  c.save();
+ // 草叶最多只偏一个像素，一秒重画八次就看不出停顿。整层先画进一张比屏幕略大的图，平时跟着镜头整张贴。
+ const edge=56;let layer=null;
+ const drop=()=>{if(layer)layer.cv.width=layer.cv.height=1;layer=null};
+ function plants(c,inView,t,pad){
   c.globalAlpha=.78;
   for(let n=0;n<tiles.length;n++){
-   if(!inView((n%cols+.5)*span,((n/cols|0)+.5)*span,270))continue;
+   if(!inView((n%cols+.5)*span,((n/cols|0)+.5)*span,270+pad))continue;
    for(const p of tiles[n]){
-    if(!inView(p.x,p.y,94))continue;
+    if(!inView(p.x,p.y,94+pad))continue;
     const w=p.size*pitch/unit,k=p.i>>3;
     if(k===2||k===4){
      c.drawImage(atlas,p.i%8*pitch,k*pitch,pitch,pitch,p.x-w*.5,p.y-w*.71,w,w);
@@ -152009,6 +152071,27 @@ const xiongDetails=(()=>{
     c.drawImage(atlas,p.i%8*pitch,k*pitch,pitch,pitch,-w*.5,-w*.71,w,w);c.restore()
    }
   }
+ }
+ return function xiongDetails(c,g,inView,t){
+  if(!atlas)prepare();
+  c.save();
+  const m=c===CX&&c.getTransform?.(),pad=edge*PXS;
+  if(!m||m.b||m.c||typeof document==='undefined'){plants(c,inView,t,0);c.restore();return}
+  const w=CV.width+2*Math.ceil(pad),h=CV.height+2*Math.ceil(pad);
+  if(!layer||layer.cv.width!==w||layer.cv.height!==h||layer.g.isContextLost?.()){
+   drop();khLayerDrops.add(drop);
+   const cv=mkCv(w,h),g=cv.getContext('2d');
+   layer=g?{cv,g,at:-9}:null
+  }
+  if(!layer){plants(c,inView,t,0);c.restore();return}
+  const L=layer;let dx=Math.round(m.e-L.e),dy=Math.round(m.f-L.f);
+  if(L.k!==m.a||!(t>=L.at&&t-L.at<.125)||Math.abs(dx)>=pad-2||Math.abs(dy)>=pad-2){
+   L.g.setTransform(1,0,0,1,0,0);L.g.clearRect(0,0,w,h);
+   L.g.setTransform(m.a,0,0,m.d,m.e+Math.ceil(pad),m.f+Math.ceil(pad));
+   plants(L.g,inView,t,edge);
+   Object.assign(L,{k:m.a,e:m.e,f:m.f,at:t});dx=dy=0
+  }
+  c.setTransform(1,0,0,1,0,0);c.drawImage(L.cv,dx-Math.ceil(pad),dy-Math.ceil(pad));
   c.restore()
  }
 })();

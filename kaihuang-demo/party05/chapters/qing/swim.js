@@ -7,7 +7,6 @@ function hook(before,after){
 }
 hook("cue:khSkillPose(G,u,r,al),", "cue:khSkillPose(G,u,r,al),qsw:r.qsw,");
 hook("const ride=khRider(G,u);","const ride=r.qsw?'':khRider(G,u);");
-hook("if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);","if(selfMark&&!r.qsw?.surface)khSampleHero(c,selfMark,X,Y,L,o);else if(selfMark)drawHuman(c,X,Y,L,{...o,s:o.s*selfMark.scale});");
 hook("drawDy(c, X, Y, 'tiangou', { s: Z * .82 * (p.sz || 1),", "QSwim.pet(c,G,p,X,Y,{ s: Z * .82 * (p.sz || 1),");
 hook("drawHuman(c, X, Y, o.L, { passive:true,s: Z, a: o.face,", "QSwim.npc(c,G,o,X,Y,o.L,{ passive:true,s: Z,a:o.face,");
 hook("const pose = { riding:o.riding,", "const pose = { qsw:o.qsw,riding:o.riding,");
