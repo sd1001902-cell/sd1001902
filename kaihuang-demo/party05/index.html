@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="92a29dcc588e">
+<meta name="kh-ver" content="702b41961804">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -107466,7 +107466,7 @@ const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s
 for(const a of new Set([...students,...known.slice(0,5)])){
 if(!a.r||a.r.retry)continue;
 const story=khReunionStory(W,a.p,a.r,a.style,now);
-if(story&&story.topic!=='study'){
+if(story&&!['study','student'].includes(story.topic)&&!/徒弟|师父/.test(story.x)){      // 师徒没有入口了，信里也不提
 const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
 '上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
 return post(a.p,text,story.kind,story.dg,story.topic);
@@ -122611,6 +122611,7 @@ if(R()<.25)need(socPick(['pot4','brazier4','membrane4'],R),1,1)
 if(gather>=10)need(socPick(['glove1','torch1',...(tier>=2?['basket2','pad2']:[]),
 ...(tier>=3?['wheel3','pick3','light3','hook3','pouch3','peg3','wrap3']:[]),
 ...(tier===4?['pole4','compass4']:[])],R),1,1);
+if(battle&&p.kits.includes('drum4'))need('membrane4',1);
 for(const id of fixedTools)if(goods[id]?.tier<=tier&&!p.kits.includes(id)&&p.gold>base(id)+p.reserve&&R()<.17)need(id,1);
 const cooking=p.job==='cook',apprentice=cooking&&p.xp<intermediate;
 const training=p.xp<(byJob[p.job]?.find(x=>x.t===3)?.need||0);

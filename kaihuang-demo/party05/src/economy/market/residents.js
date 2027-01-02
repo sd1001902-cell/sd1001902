@@ -771,6 +771,8 @@
       if(gather>=10)need(socPick(['glove1','torch1',...(tier>=2?['basket2','pad2']:[]),
         ...(tier>=3?['wheel3','pick3','light3','hook3','pouch3','peg3','wrap3']:[]),
         ...(tier===4?['pole4','compass4']:[])],R),1,1);
+      // 有战鼓的人身上常备一面蒙皮，跟真人进本时才敲得响（2027-01-02）
+      if(battle&&p.kits.includes('drum4'))need('membrane4',1);
       for(const id of fixedTools)if(goods[id]?.tier<=tier&&!p.kits.includes(id)&&p.gold>base(id)+p.reserve&&R()<.17)need(id,1);
       const cooking=p.job==='cook',apprentice=cooking&&p.xp<intermediate;
       // 保留初中级学徒原来的起步安排，避免积压导致高级工种无法成长。

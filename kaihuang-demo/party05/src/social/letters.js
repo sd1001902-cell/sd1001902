@@ -367,7 +367,7 @@ function khLettersTick(W,now=socNow()){
     for(const a of new Set([...students,...known.slice(0,5)])){
       if(!a.r||a.r.retry)continue;
       const story=khReunionStory(W,a.p,a.r,a.style,now);
-      if(story&&story.topic!=='study'){
+      if(story&&!['study','student'].includes(story.topic)&&!/徒弟|师父/.test(story.x)){      // 师徒没有入口了，信里也不提
         const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
           '上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
         return post(a.p,text,story.kind,story.dg,story.topic);
