@@ -6,15 +6,18 @@ async function test(){
   Date.now=()=>t;Math.random=MRND=mkRng(51273)
   boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK
   assert(addChar(newChar('seal','human','mage','装备来客')));CH.lv=40;CH.gold=10000
-  const m=khEco.get('market'),g=khGearTrade,w=socWorld(),i=30,p=w.P[i],lv=socLv(w,p,t)
-  assert(await m.prepare());assert.equal(lv,39)
-  for(const person of SAVE.khMarket.people)person.gold=person.reserve
-  Object.assign(SAVE.khMarket.people[i],{gold:100000,role:0,goal:95})
-  const id='rare6_e_mafu',slot=ITEM[id].slot,old=socEq(p,lv)[slot],piece=g.create(CH,id,{gearSource:'wild'})
+  const m=khEco.get('market'),g=khGearTrade,w=socWorld()
+  assert(await m.prepare())
+  // 居民每一刻钟来一批，由看得上又买得起的人自己来买，不指定是谁。
+  const id='rare6_e_mafu',slot=ITEM[id].slot,wore=w.P.map(z=>socEq(z,socLv(w,z,t))[slot]),piece=g.create(CH,id,{gearSource:'wild'})
+  for(const z of w.P)if(z.f!==CH.fac)SAVE.khMarket.people[z.i].gold=0
   Object.assign(piece,{roll:[76,77],dur:93,wearMs:5000})
-  g.ensure(CH);assert(g.put(CH,piece));assert.notEqual(old,id)
+  g.ensure(CH);assert(g.put(CH,piece))
   assert(m.gearTrade(CH,{kind:'sell',uid:piece.uid,price:300,seq:m.gearSnapshot(CH).seq}).ok)
-  t+=240000;assert(await m.prepare());assert.equal(CH.gold,10270)
+  for(let k=0;k<47&&CH.gold===10000;k++){t+=900000;assert(await m.prepare())}
+  assert.equal(CH.gold,10270)
+  const i=SAVE.khMarket.people.findIndex(p=>Object.values(p.worn||{}).some(v=>v.uid===piece.uid)),p=w.P[i],old=wore[i]
+  assert(i>=0&&old!==id);const lv=socLv(w,p,t)
   const offer=()=>m.dress(p,socEq(p,lv),lv).pieces[slot]
   assert.equal(offer().uid,piece.uid);assert.equal(khGuildOutfit({id:i,n:p.n,c:p.c,r:p.r},lv).eq[slot],id)
   function inspect(){

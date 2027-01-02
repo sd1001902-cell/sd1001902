@@ -74,7 +74,7 @@ async function stage(task){
       const o=order(id);
       if(o.shared){
         SAVE.khMarket.orders=SAVE.khMarket.orders.filter(v=>v.id!==o.shared);
-        delete o.shared;delete o.top;delete o.by;delete o.second;o.limit=0;o.placed=0;o.bids=[];
+        delete o.shared;delete o.top;delete o.by;delete o.second;delete o.end;o.limit=0;o.placed=0;o.bids=[];
       }
     }
     order(sold).bids=[{by:'临时买主',cap:100,at:base+5*min}];
@@ -199,24 +199,28 @@ async function stage(task){
   }
   let plans=0;
   const seen=new Set(),valid=new Set(active.map(r=>r.id));
+  let bought=false;
   for(let t=0;t<16;t++){
     now=Math.floor(now/(15*min)+1)*15*min;run();
     const fresh=state().orders.filter(o=>o.from===now&&o.seller);
-    for(const o of fresh){
+    for(const o of state().orders.filter(o=>o.seller)){
       if(khEco.catalog[o.mat])continue;
       if(p.catalog[o.mat]){assert(!p.catalog[o.mat].legacy,o.mat);plans++;continue}
       assert(valid.has(o.mat),'不能模拟补给旧物 '+o.mat);seen.add(o.mat);
     }
     const lots=fresh.filter(o=>valid.has(o.mat));
-    assert(lots.length<=30);assert.equal(new Set(lots.map(o=>o.mat)).size,lots.length);
-    for(const lot of lots)assert(SAVE.khMarket.orders.some(v=>v.id===lot.id&&Number.isInteger(v.owner)&&v.mat===lot.mat));
-    if(t===0){
+    // 每人每种只挂一组。架上的每一单都能在总账里找到真实卖家。
+    const book=new Map(m.orders().map(v=>[v.id,v]));
+    assert(SAVE.khMarket.shelf.length<=600);
+    for(const lot of lots){const v=book.get(lot.id);assert(v&&Number.isInteger(v.owner)&&v.mat===lot.mat&&v.qty===lot.qty)}
+    assert.equal(new Set([...book.values()].map(v=>v.owner+':'+v.mat)).size,book.size);
+    if(!bought&&lots.length){bought=true;
       const lot=lots[0],n=count(lot.mat),gold=CH.gold;
       const purchase={kind:'buy',id:lot.id};retryFail(purchase);run(purchase);reject(purchase);
       assert.equal(count(lot.mat),n+lot.qty);assert.equal(CH.gold,gold-lot.buy);
     }
   }
-  assert(plans>0);assert(seen.size>0&&seen.size<=active.length);reload();
+  assert(bought);assert(plans>0);assert(seen.size>0&&seen.size<=active.length);reload();
   console.log('通过 · '+(dual?'百工双目录':'原目录与旧货标记')+' · 全部制品寄售撤销、现货购买、16 批仅轮换在产商品、写盘失败回滚');
 }
 (async()=>{

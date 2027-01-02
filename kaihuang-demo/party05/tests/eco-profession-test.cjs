@@ -108,7 +108,8 @@ async function suite(){
       return peer.khEco.market.orders.find(o=>o.id===-peer.khEco.market.seq).shared
     });
     assert.equal(peerQty(id),before);
-    const row=book().orders.find(o=>o.id===shared);
+    // 别人的单不抄进本角色存档，换回来要刷新一次货架才看得到。
+    assert(trade());const row=book().orders.find(o=>o.id===shared);
     assert(row&&row.mat===id&&row.seller===peer.name&&row.qty===1);
     return row
   }
@@ -135,7 +136,10 @@ async function suite(){
   assert(make('ration1'));assert(trade(sell('ration1',1,10,100)));const sold=-book().seq;
   const o=book().orders.find(x=>x.id===sold),gold=ch.gold,peerGold=peer.gold;
   bid(o,80);
-  assert(saveGame());disk();time+=31*60000;failure(()=>trade());assert(trade());disk();assert(trade());
+  // 有人出价的半小时后落槌，没人要的挂满 12 小时才退。
+  assert(saveGame());disk();time+=31*60000;failure(()=>trade());assert(trade());
+  assert(book().orders.some(x=>x.id===expired)&&!book().orders.some(x=>x.id===sold));
+  time+=12*3600000;failure(()=>trade());assert(trade());disk();assert(trade());
   assert.equal(qty('ration1'),1);assert.equal(ch.gold,gold+9);
   assert.equal(peerQty('ration1'),1);assert.equal(peer.gold,peerGold-10);
   assert.equal(book().log.filter(r=>r.id===sold&&r.kind==='sold').length,1);

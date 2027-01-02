@@ -41,15 +41,38 @@
     const item=goods[mat];
     if(!item||item.legacy)return;
     const hist=b.sales[mat]??=[];
-    hist.push([stamp,buyer,seller,value/qty]);
-    if(hist.length>48)hist.shift()
+    hist.push([stamp,buyer,seller,Math.round(value/qty*100)/100]);
+    if(hist.length>32)hist.shift()
+  }
+  // 供需都从货架上数。需求是卖出的加上来过却没买到的，供给是卖出的加上还摆着的。
+  // 居民的货要摆 12 小时，没卖掉的只算一部分急着出手；真人的单按实数算，扫货和甩货都会推动价格。
+  const WAITING=.35;
+  function tension(b,present,committed){
+    const map=new Map();
+    const at=id=>{if(!map.has(id))map.set(id,[0,0,0,0]);return map.get(id)};
+    for(const [id,[n,heroBuy,heroSell]] of Object.entries(b.flow.sold)){
+      const r=at(id);r[0]+=n;r[1]+=n;r[2]+=heroBuy;r[3]+=heroSell
+    }
+    for(const i of present.keys()){
+      const p=b.people[i];
+      for(const id in p.plan?.c){
+        const gap=(p.wish[id]||0)-countStock(p,id)-(committed.get(i)?.[id]||0);
+        if(gap>0)at(id)[0]+=gap
+      }
+    }
+    for(const o of b.orders)if(!o.gear){
+      const r=at(o.mat),own=hero(o.owner);
+      r[1]+=o.qty*(own?1:WAITING);
+      if(own)r[3]+=o.qty
+    }
+    return map
   }
   function reprice(b,stamp,pressure,costs){
-    for(const [id,hist] of Object.entries(b.sales)){
-      const item=goods[id],plan=isPlan(item),min=plan?3:6;
-      const rows=hist.filter(x=>stamp-x[0]<(plan?28:4)*PERIOD);
-      if(!rows.length){delete b.sales[id];continue}
-      b.sales[id]=rows;
+    for(const item of items){
+      if(item.legacy){delete b.sales[item.id];continue}
+      const id=item.id,plan=isPlan(item),min=plan?3:6;
+      const rows=(b.sales[id]||[]).filter(x=>stamp-x[0]<(plan?28:4)*PERIOD);
+      if(rows.length)b.sales[id]=rows;else delete b.sales[id];
       const bids=new Set(),asks=new Set(),pairs=new Map();
       for(const [,x,y,v] of rows){
         bids.add(x);asks.add(y);
@@ -57,18 +80,25 @@
         if(!pairs.has(k))pairs.set(k,[]);
         pairs.get(k).push(v)
       }
-      if(pairs.size<min||bids.size<3||asks.size<3)continue;
-      const ref=median(Array.from(pairs.values(),median)),prev=reference(id,b);
-      const raw=item.kind==='raw',part=item.kind==='part';
+      const prev=reference(id,b),raw=item.kind==='raw',part=item.kind==='part';
       const limit=plan?.25:raw?.06:.15;
-      // 工匠按实时原料和批产分摊估算补货成本。只影响估值，不能限制真人报价。
-      const extra=fixedTools.has(id)?base(id)/2:0;
-      const replacement=costs.has(id)?(costs.get(id)/item.out+extra)/.9:base(id);
-      const estimate=plan?.15*base(id)+.85*ref:raw?.55*base(id)+.45*ref:
-        part?.2*base(id)+.45*replacement+.35*ref:.25*base(id)+.25*replacement+.5*ref;
-      const [want,offer]=pressure.get(id)||[0,0];
-      const adjustment=bounded(((5+want)/(5+offer))**.12,.87,1.16);
-      const next=bounded(estimate*adjustment,prev*(1-limit),prev*(1+limit));
-      b.prices[id]=bounded(Math.round(next*100)/100,1,MAX_PRICE-1)
+      const [want,offer,heroBuy,heroSell]=pressure.get(id)||[0,0,0,0];
+      let next;
+      if(pairs.size<min||bids.size<3||asks.size<3){
+        // 成交太少时不拿零星几单定价，只有真人扫货、甩货会推动它。推高了没人接，或有人要却没货，就慢慢回到开市价。
+        const back=prev>base(id)||want>offer?(base(id)-prev)*.05:0;
+        if(!back&&!heroBuy&&!heroSell)continue;
+        const pile=rackOf(item)[1];
+        next=(prev+back)*((pile+heroBuy)/(pile+heroSell))**.12
+      }else{
+        const ref=median(Array.from(pairs.values(),median));
+        // 工匠按实时原料和批产分摊估算补货成本。只影响估值，不能限制真人报价。
+        const extra=fixedTools.has(id)?base(id)/2:0;
+        const replacement=costs.has(id)?(costs.get(id)/item.out+extra)/.9:base(id);
+        const estimate=plan?.15*base(id)+.85*ref:raw?.55*base(id)+.45*ref:
+          part?.2*base(id)+.45*replacement+.35*ref:.25*base(id)+.25*replacement+.5*ref;
+        next=estimate*bounded(((5+want)/(5+offer))**.12,.8,1.16)
+      }
+      b.prices[id]=bounded(Math.round(bounded(next,prev*(1-limit),prev*(1+limit))*100)/100,1,MAX_PRICE-1)
     }
   }

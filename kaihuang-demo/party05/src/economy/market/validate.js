@@ -12,7 +12,7 @@
   }
 
   function validOrder(o,t){
-    const end=o.from+LIFE;
+    const end=o.from+OLD_LIFE;
     if(!int(o.from,0,t)||!int(o.start,1,MAX_PRICE-1)||!int(o.buy,o.start+1,MAX_PRICE)||
        !list(o.bids,3)||!int(o.hold,0,o.buy-1))return false;
     if(o.id>0){
@@ -43,7 +43,7 @@
     const archived=Object.hasOwn(m,'legacyAt');
     if(archived&&!int(m.legacyAt,0,m.at-1))return false;
     if(!keys(m,archived?['seq','at','orders','log','legacyAt']:['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
-       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH+PLAN_BATCH)*4+SLOTS*20)||!list(m.log,HISTORY))return false;
+       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,SHELF+SLOTS*40)||!list(m.log,HISTORY))return false;
     const ids=new Set();
     function base(row){
       if(!good(row.mat)||!int(row.qty,1,MAX_QTY)||!Number.isSafeInteger(row.id))return false;

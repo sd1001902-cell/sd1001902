@@ -28,7 +28,7 @@ async function run(){
   const before=khReadDisk(),lot=gear().offers[0],wallet=CH.gold;
   let seller,gold,tax;
   if(shared){
-    const order=SAVE.khMarket.orders.find(o=>o.id===lot.shared);
+    const order=market.orders().find(o=>o.id===lot.shared);
     assert(order&&Number.isInteger(order.owner));
     assert.deepEqual(order.gear,lot.piece);
     seller=order.owner;gold=SAVE.khMarket.people[seller].gold;tax=SAVE.khMarket.tax

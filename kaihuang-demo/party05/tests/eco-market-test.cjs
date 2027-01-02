@@ -59,21 +59,34 @@ function* trial(){
   Math.random=SOC.rnd=()=>{throw Error('不应动用游戏随机数')};
   run();
   check.equal(JSON.stringify(w),before);
+  yield '首次开市';
   const first=snapshot(),offers=m().orders;
   const rawOffers=orders=>orders.filter(o=>khEco.catalog[o.mat]);
   const madeOffers=orders=>orders.filter(o=>khEco.get('craft').recipes[o.mat]);
-  check(rawOffers(offers).length>5&&rawOffers(offers).length<=24);
-  check(madeOffers(offers).length>0&&madeOffers(offers).length<=60);
-  for(const o of offers){
-    const person=n=>w.P.find(p=>p.n===n);
-    check(socOnline(w,person(o.seller),o.from));
-    for(const b of o.bids||[])check(socOnline(w,person(b.by),b.at));
+  // 每种原料最多 9 组、每组最多 20 件，零件和成品每种最多 6 组，图纸每种最多 2 张。
+  const onShelf=orders=>{
+    const kinds={};
+    for(const o of orders)if(o.seller){
+      (kinds[o.mat]??=[]).push(o);
+      check(o.end>now&&o.end-o.from<=12*60*min&&o.start<o.buy);
+      check(o.qty>=1&&o.qty<=(khEco.catalog[o.mat]?20:khEco.get('craft').recipes[o.mat]?10:1));
+    }
+    for(const [id,lots] of Object.entries(kinds))check(lots.length<=(khEco.catalog[id]?9:khEco.get('craft').recipes[id]?6:2),id);
+  };
+  onShelf(offers);
+  check(rawOffers(offers).length>60);check(madeOffers(offers).length>20);
+  check(new Set(rawOffers(offers).map(o=>o.mat)).size>=16);
+  check(offers.some(o=>o.qty>=10));
+  let today=0;
+  for(const o of offers)if(socDayN(o.from)===w.d){
+    check(socOnline(w,w.P.find(p=>p.n===o.seller),o.from),'上架时卖家不在线');today++
   }
+  check(today>50);
   run();check.equal(snapshot(),first);
   Math.random=roll;SOC.rnd=rnd;
   restart();run();check.equal(snapshot(),first);
   check(!api.trade(ch0).ok&&!ch0.khEco);
-  const live=()=>m().orders.find(o=>o.from===base&&o.buy>o.start+1);
+  const live=()=>m().orders.find(o=>o.from===base&&o.buy>o.start+1&&khEco.catalog[o.mat]);
   const lot=live(),buy={kind:'buy',id:lot.id},bid={kind:'bid',id:lot.id,limit:lot.start};
   reject({...buy,id:'1'});reject({kind:'cancel',id:lot.id});
   for(const limit of [0,lot.buy,1.5,-1,NaN,'2',lot.start-1])reject({...bid,limit});
@@ -114,7 +127,7 @@ function* trial(){
       check(!o.seller&&!o.top);
       SAVE.khMarket.orders=SAVE.khMarket.orders.filter(v=>v.id!==o.shared);
       for(const c of SAVE.chars)if(c!==CH&&c.khEco?.market.orders)c.khEco.market.orders=c.khEco.market.orders.filter(v=>v.shared!==o.shared);
-      delete o.shared;delete o.top;delete o.second;delete o.by;o.placed=0;o.limit=0;
+      delete o.shared;delete o.top;delete o.second;delete o.by;delete o.end;o.placed=0;o.limit=0;
     }
     o.bids=offers.map(([at,cap],i)=>({at:o.from+at*min,cap,by:'试客'+i}));
     check(api.valid(m()));
@@ -189,6 +202,7 @@ function* trial(){
   pickChar(0);check(!CH.khEco);run();check.equal(m().log.length,0);check.equal(CH.gold,5000);
   check(!api.trade(active).ok);pickChar(1);check.equal(snapshot(),settled);
 
+  yield '跨日与回拨';
   // 满包流拍和中标都保留整笔，释放空间后只交付一次。
   const full=oldOffer('mine1');
   full.bids=[];full.start=1;full.buy=50;full.mat='mine1';
@@ -206,7 +220,7 @@ function* trial(){
 
   // 过期的客户端按钮与另一个已保存页面都不能扣款。
   const stale=m().orders.at(-1);
-  now=stale.from+30*min;
+  now=stale.end;
   reject({kind:'buy',id:stale.id});
   khLostFocus=true;
   try{reject()}finally{khLostFocus=false}
@@ -219,15 +233,19 @@ function* trial(){
   run();for(let i=0;i<8;i++)run({...sell(1,1,2),mat: 'mine1'});
   reject(sell(1,1,2));
   const oldGold=CH.gold;
-  now+=30*min;run();
+  // 居民每一刻钟来一批，起拍价低过别家就会出价。半天之内总有人要，出价半小时后落槌。
+  for(let i=0;i<24&&CH.gold===oldGold;i++){now+=30*min;run()}
   check(CH.gold>oldGold);
+  check.equal(m().log.find(r=>r.kind==='sold').mat,'mine1');
+  for(const o of m().orders.filter(o=>!o.seller&&!o.top))run({kind:'cancel',id:o.id});
+  now=Math.ceil(now/(30*min)+1)*30*min;run();check(!m().orders.some(o=>!o.seller));
   for(let i=0;i<55;i++){
     run(sell(1));run({kind:'cancel',id:mine().id});
   }
   check.equal(m().log.length,48);
+  yield '买卖与撤单';
   now+=30*86400000;run();restart();
-  check(rawOffers(m().orders).length<=24&&madeOffers(m().orders).length<=60);
-  check(m().orders.every(o=>o.from+30*min>now));
+  onShelf(m().orders);check(m().orders.every(o=>o.seller));
   check.equal(CH.pot,0);check.equal(CH.bag.length,0);
   if(snd.length)for(const key of ['buy','bid','sold','return'])check(snd.includes(key));
   console.log('通过 · 正式入口拍卖行，模拟供需、竞价担保、一口价、撤单、手续费、满包、回滚、变造、跨日回拨、双角色及三十天离线');
@@ -261,16 +279,15 @@ function* trial(){
   yield '图纸合计 '+checkedPlans;
   check.deepEqual(CH.khEco.mats,priorMats);check.equal(JSON.stringify(CH.khEco.gather.work),priorWork);
 
-  // 每一批只抽有限的在产图纸，不能混进制品摊位。
+  // 架上只有在产图纸，每种最多两张，不能混进制品摊位。
   let special=0,batches=0;
   for(let i=0;i<96;i++){
+    if(i&&i%24===0)yield '轮换 '+i;
     now+=15*min;run();
     const lots=sheets().filter(o=>o.from===now);
     if(!lots.length)continue;
     batches++;
-    check(lots.length<=4&&sheets().length<=8);
-    check.equal(new Set(lots.map(o=>o.mat)).size,lots.length);
-    check(madeOffers(m().orders).length<=60&&rawOffers(m().orders).length<=24);
+    onShelf(m().orders);check(SAVE.khMarket.shelf.length<=600);
     for(const o of lots){
       const item=catalog[o.mat];check.equal(o.qty,1);
       check(!item.legacy);
@@ -278,7 +295,7 @@ function* trial(){
       if(item.tier===4)special++;
     }
   }
-  check(batches>0&&special>0&&special<=4*batches);
+  check(batches>0&&special>0);
   yield '在售批次';
   const lotPlan=oldOffer('plan-hook3'),id=lotPlan.mat,key=lotPlan.id;
   const damaged=fn=>{const b=clone(m());fn(b.orders.find(o=>o.id===key));check(!api.valid(b))};
@@ -308,7 +325,8 @@ function* trial(){
   const max=more.mat;add(max,9999-count(max));
   reject({kind:'buy',id:more.id});run(listPlan(max,1,9000,9999));add(max,1);
   const pending=mine().id;reject({kind:'cancel',id:pending});
-  now+=30*min;run();restart();check(m().orders.some(o=>o.id===pending));check.equal(count(max),9999);
+  now+=30*min;run();check(m().orders.find(o=>o.id===pending).end>now);
+  now+=12*60*min;run();restart();check(m().orders.some(o=>o.id===pending));check.equal(count(max),9999);
   add(max,-1);run();run();check.equal(count(max),9999);check(!m().orders.some(o=>o.id===pending));
   check.equal(m().log.filter(x=>x.id===pending).length,1);
   check.deepEqual(CH.khEco.mats,priorMats);check.equal(JSON.stringify(CH.khEco.gather.work),priorWork);
@@ -337,12 +355,14 @@ function* trial(){
   for(let i=0;i<8;i++)run(listPlan(target,1,900000,950000));
   const oldLot=ownLots()[0].id;
   reject(relist(oldLot));check.equal(count(target),9991);
-  add(target,8);now+=31*min;run();restart();now+=86400000;run();restart();
+  // 别人的货只在开市后看得到，重读存档只带回自己的单。
+  add(target,8);now+=31*min;run();restart();now+=86400000;run();const foreign=sheets()[0].id;restart();
+  check.equal(sheets().length,0);
   check.equal(ownLots().length,8);check.equal(count(target),9999);
-  check(ownLots().every(o=>!o.top&&o.from+30*min<=now));
+  check(ownLots().every(o=>!o.top&&o.end===o.from+12*60*min&&o.end<=now));
   reject(listPlan(other));reject({kind:'cancel',id:oldLot});
   const next=relist(oldLot);
-  for(const edit of [{id:sheets()[0].id},{qty:2},{mat:other},{start:0},{buy:20},{seq:m().seq-1}])reject({...next,...edit});
+  for(const edit of [{id:foreign},{qty:2},{mat:other},{start:0},{buy:20},{seq:m().seq-1}])reject({...next,...edit});
   khWriteDisk=()=>false;try{reject(next)}finally{khWriteDisk=write}
   run(next);reject(next);reject(relist(oldLot));reject(listPlan(other));
   const newId=mine().id;
@@ -435,7 +455,7 @@ function fixture(){
         if(!result.ok)throw Error(result.error);
       }
       if(!fill())throw Error('图纸补满失败');
-      const t=khEco.now()+31*60000;
+      const t=khEco.now()+12*3600000+60000;
       khEco.now=()=>t;
       return mat;
     },
@@ -614,8 +634,10 @@ async function checkReservation(){
   const number=()=>p.count(d(),id),move=n=>assert(khEco.tx(CH,draft=>p.change(draft,id,n)));
   move(9999);run({kind:'sell',mat:id,qty:1,start:900000,buy:950000,seq:b().seq});
   const own=b().orders.find(o=>!o.seller).id,order=k=>b().orders.find(o=>o.id===k);
-  const ticket=SAVE.khMarket.orders.find(o=>o.id===lot.id);
-  ticket.start=10;ticket.buy=80;
+  // 把这张居民单改成固定报价。压成一行的单先换成完整记录，再按原单号放回总账。
+  const ledger=SAVE.khMarket,full=market.orders().find(o=>o.id===lot.id);
+  ledger.shelf=ledger.shelf.filter(r=>r[0]!==lot.id-2000000000000);
+  ledger.orders.push({...full,start:10,buy:80});
   Object.assign(order(lot.id),{start:10,buy:80});
   assert.equal(number(),9998);
   G=newDungeon(charStats(CH),'ruins',991,{auto:false,done:[]});

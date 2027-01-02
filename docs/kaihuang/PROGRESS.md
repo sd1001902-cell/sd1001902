@@ -14,6 +14,10 @@
 
 小怪小图在 `src/render/beast-motion.js`，人物在 `src/render/actors.js` 和 `battle.js` 的 `khSampleHero`，草在 `preview/xiong/details.js`，小地图在 `src/render/five-map.js`，酒车在 `src/render/night-world.js`，帧率在 `src/core/main.js` 的 `khHandsFree`。实测见 `team/CLAUDE-0101.md`。没有真手机温度和耗电数据。正式版是否已更新，以 `ver.txt` 和提交记录为准。
 
+## 2027-01-02 · 单一市场（本地分支 `kh-market`，未合主线）
+
+规则在 [经济档案](team/ECONOMY31.md) 的「单一市场」。货架在 `src/economy/market/shelf.js`，每刻钟的买卖在 `exchange.js`，结单在 `auction.js`，定价在 `prices.js`。三个种子接旧档各走 30 天：架上平均 366–516 单，最少 280；原料价中位 +5%，居民财富分布和消耗与旧版持平。界面文字和排版由另一分支改，合并时以它的 `view.js`、`gear-display.js` 为准。没上真机。
+
 ## 2027-01-02 · 秘境指挥盘与绕行
 
 命令在 `src/raid/orders.js` 的 `khKsOrder`，盘在 `src/ui/orders.js`，绕行寻路在 `src/trails/pull-lead.js` 的 `khShun*`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。

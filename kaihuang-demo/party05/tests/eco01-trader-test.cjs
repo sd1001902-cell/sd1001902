@@ -56,7 +56,7 @@ async function journalCases(arg){
   assert.equal(b.journal.at(-1).active,0);assert.deepEqual(b.journal.at(-1).consumed,{})
   // 直接观察排程形成的额度，用空出勤切断随机生产和消费。
   const probe=({wish={},stock={},kits=[],gold=50000,history=[],orders=[]}={})=>{
-    const book={...clone(SAVE.khMarket),journal:history,orders,
+    const book={...clone(SAVE.khMarket),journal:history,orders,shelf:[],
       people:[{wish,stock:{},kits,gold,reserve:1000},{wish:{},stock,kits:[]}]}
     f.workPeriod(book,{...SAVE.soc,P:[]},(book.tick+1)*period,SAVE.chars)
     return globalThis.planned
@@ -82,7 +82,7 @@ async function journalCases(arg){
     assert.equal(probe({wish:{repairbot4:1},stock:{repairbot4:4}}).repairbot4,0)
   }
   console.log('按需排程通过 · 未装且付得起才备货，托管与在途抵扣，半成品按投料，缺历史分开处理')
-  const lot=SAVE.khMarket.orders.find(o=>!o.gear)
+  const lot=m.orders().find(o=>!o.gear)
   assert(m.trade(CH,{kind:'buy',id:lot.id}).ok);assert.equal(seen().length,0)
   const draft=clone(SAVE)
   assert(m.adjustResident(draft,0,{stock:{box3:1}}));assert(m.adjustResident(draft,0,{stock:{box3:-1}}))
@@ -119,7 +119,8 @@ async function check(arg){
   if(arg.disk){
     const before=JSON.stringify(SAVE.khMarket)
     assert(m.validWorld(SAVE));assert(await m.prepare());assert.equal(JSON.stringify(SAVE.khMarket),before)
-    const lot=SAVE.khMarket.orders.find(o=>!o.gear)
+    run({kind:'refresh'})
+    const lot=m.orders().find(o=>!o.gear&&Number.isInteger(o.owner))
     const owner=SAVE.khMarket.people[lot.owner],gold=owner.gold,profit=owner.profit
     run({kind:'buy',id:lot.id})
     const p=SAVE.khMarket.people[lot.owner]
@@ -130,7 +131,7 @@ async function check(arg){
   assert.equal(m.base(id),32)
   const person=()=>({stock:{},gold:1000,held:0,profit:0,pieces:[]})
   const people=[person(),person(),person()]
-  const x={b:{people,orders:[],seq:0,tax:0,turn:0,volume:0,sales:{}},me:CH,chars:[CH],now:t,w:SAVE.soc}
+  const x={b:{people,orders:[],shelf:[],flow:f.newFlow(),seq:0,tax:0,turn:0,volume:0,sales:{}},me:CH,chars:[CH],now:t,w:SAVE.soc}
   const list=(i,n,price)=>f.startOrder(x,i,0,t,id,n,1,price)
   assert(f.alter(people[0],id,1))
   assert.equal(f.settle(x,list(0,1,40),t,1,true),'')
@@ -166,9 +167,9 @@ async function check(arg){
   const peers={life:{kin:{edges:[{a:1,b:2,k:'friend',d:5},{a:1,b:3,k:'rift',d:5}]},events:[{i:3,t,kind:'loss'}]}}
   const signals=f.socialSignals(peers,[{guild:{mem:[{i:0,trust:45},{i:1,trust:80}]}}],t,5)
   assert.equal(signals.mood.get(0),-1);assert.equal(signals.mood.get(1),1);assert.equal(signals.mood.get(3),-1)
-  const asks=[{i:3,price:10},{i:2,price:11}]
-  f.preferPeer(asks,0,signals.friends.get(1));assert.equal(asks[0].i,3)
-  asks[0].price=11;f.preferPeer(asks,0,signals.friends.get(1));assert.equal(asks[0].i,2)
+  const asks=[{owner:3,buy:10,qty:1},{owner:2,buy:11,qty:1}]
+  f.preferPeer(asks,0,signals.friends.get(1));assert.equal(asks[0].owner,3)
+  asks[0].buy=11;f.preferPeer(asks,0,signals.friends.get(1));assert.equal(asks[0].owner,2)
   const draft=clone(SAVE),member=draft.khMarket.people.findIndex(p=>p.basis||Object.keys(p.stock).length)
   const before=JSON.stringify(draft.khMarket)
   assert(!m.adjustResident(draft,member,{stock:{mine1:1,fish1:10000}}))
@@ -177,17 +178,18 @@ async function check(arg){
     const broken=clone(SAVE)
     Object.assign(broken.khMarket.people[0],bad);assert.equal(m.validWorld(broken),false)
   }
-  const oldCash=cash(SAVE.khMarket)
+  // 本时段已扣、还没记进流水的手续费要补回来再核对。
+  const books=b=>cash(b)+b.flow.tax,oldCash=books(SAVE.khMarket)
   t+=3*86400000;assert(await m.prepare());assert(m.validWorld(SAVE));assert(khCheckImport(JSON.parse(khReadDisk())))
   const net=SAVE.khMarket.journal.slice(-12).reduce((a,r)=>a+r.earned-r.repair-r.wash-r.kit-r.other-r.tax,0)
-  assert.equal(cash(SAVE.khMarket)-oldCash,net)
+  assert.equal(books(SAVE.khMarket)-oldCash,net)
   assert(globalThis.audited>0&&globalThis.salesChecked>0)
   assert(globalThis.jobsChecked>0&&globalThis.batchesChecked>0)
   for(const [i,p] of SAVE.khMarket.people.entries()){
     assert.equal(p.xp,Math.min(1000,(startXP[i]||0)+(globalThis.skillEarned[i]||0)))
   }
   console.log('生产排程通过 · 本职、等级、学图、材料、工时、工费与逐批熟练度',globalThis.jobsChecked,'个活动时段，完成',globalThis.batchesChecked,'批')
-  console.log('居民间成交通过 · 逐单核对实付实收、卖方净利、买方存货成本，核对成交',globalThis.salesChecked)
+  console.log('居民间成交通过 · 全部来自货架，且至少先摆过一刻钟，逐单核对实付实收、卖方净利、买方存货成本，核对成交',globalThis.salesChecked)
   console.log('跨商品预算通过 · 50金先买40再买6，余4；同价熟人优先、心情、七日记忆、旧库存、坏账与三日余额通过；核对实际出价',globalThis.audited)
 }
 // 六个固定世界用于排程回归。额外跑 6×30 天，单独开启，日常回归仍只核对一轮。
@@ -199,7 +201,7 @@ async function productionSample(arg){
   assert(await m.prepare());assert(m.validWorld(SAVE))
   const b=SAVE.khMarket
   assert.equal(b.people.length,230);assert.equal(b.journal.length,120)
-  assert.equal(b.people.reduce((s,p)=>s+p.gold+p.held,0),
+  assert.equal(b.people.reduce((s,p)=>s+p.gold+p.held,0)+b.flow.tax,
     b.journal.reduce((s,r)=>s+r.earned-r.repair-r.wash-r.kit-r.other-r.tax,0))
   for(const [i,p] of b.people.entries())assert.equal(p.xp,Math.min(1000,globalThis.skillEarned[i]||0))
   arg.seed=w.seed
@@ -210,15 +212,21 @@ async function main(){
   const stop=source.indexOf('async function run(){')
   const makeWorld=()=>new Function('require','__dirname','process',source.slice(0,stop)+'\nreturn {src,env,vm}')(require,__dirname,{argv:[process.execPath,__filename,file]})
   const {src,env,vm}=makeWorld()
-  const expose="return {valid,open,trade,",audit='for(const id of new Set([...offers.keys(),...needs.keys()]))'
-  assert(src.includes(expose)&&src.includes(audit))
-  const take='const basis=takeStock(seller.p,id,n);',sold='soldStock(seller.p,stamp,id,n,total-tax,basis);'
-  assert(src.includes(take)&&src.includes(sold))
-  const plan='active.push({p,i,make,uses})',craft='let cost=extra*batch,known=true;',done='p.xp=Math.min(1000,p.xp+batch*r.xp)'
-  assert([plan,craft,done,'const place=(map,id,row)=>{','if(cost>gross-fee(gross))continue;',
-    'make.push([r,extra,n]);','for(const {p,i,make,uses} of active){','report.active=active.length;'].every(key=>src.includes(key)))
-  const program=src.replace(expose,()=>'globalThis.tradeProbe={workPeriod,settle,startOrder,alter,takeStock,remember,experienceOf,budgetOrder,socialSignals,preferPeer};'+expose)
-    .replace("const place=(map,id,row)=>{",entry=>"globalThis.planned={...capacity};"+entry)
+  const expose="return {valid,open,trade,",entry='function consume(p,id,n){',audit='const plan={};\nif(make.length)'
+  const before='if(buyer.gold<total-paid)return',sold='if(!hero(k))remember(buyer,t,o.mat,-o.qty,total);'
+  const plan='report.active++',craft='let cost=extra*batch,known=true;',done='p.xp=Math.min(1000,p.xp+batch*r.xp)'
+  for(const key of [expose,entry,audit,before,sold,plan,craft,done,'if(cost>gross-fee(gross))continue;','make.push([r,extra,n]);','finish(p,i);\n','groupRuns(w,b,crew);'])
+    assert.equal(src.split(key).length,2,'探针位置变了 '+key)
+  // 只有货架一条路。旧的私下撮合入口不能再出现。
+  assert(!/gearExchange|gearStalls|function populate\(x\)/.test(src))
+  const program=src.replace(expose,()=>'globalThis.tradeProbe={workPeriod,newFlow,settle,startOrder,alter,takeStock,remember,experienceOf,budgetOrder,socialSignals,preferPeer};'+expose)
+    .replace(entry,key=>`globalThis.planned={...capacity};
+      const usedCheck={}
+      function tally(p,sign){
+        for(const [id,n] of Object.entries(p.stock))
+          if(!goods[id].legacy&&['made','part'].includes(goods[id].kind))usedCheck[id]=(usedCheck[id]||0)+sign*n
+      }
+    `+key)
     .replace('if(cost>gross-fee(gross))continue;',entry=>`{
       const copy={stock:{...p.stock},basis:{...p.basis}}
       let actual=0
@@ -246,21 +254,12 @@ async function main(){
       assert(time<=minutes-battle-gather)
       globalThis.jobsChecked++
     }`+plan)
-    .replace('for(const {p,i,make,uses} of active){',entry=>`
-      const usedCheck={}
-      function tally(sign){
-        for(const {p} of active)for(const [id,n] of Object.entries(p.stock)){
-          if(!goods[id].legacy&&['made','part'].includes(goods[id].kind))usedCheck[id]=(usedCheck[id]||0)+sign*n
-        }
-      }
-      tally(1)
-    `+entry)
-    .replace('report.active=active.length;',entry=>`
-      tally(-1)
+    .replace('finish(p,i);\n',()=>'tally(p,1);finish(p,i);tally(p,-1);\n')
+    .replace('groupRuns(w,b,crew);',key=>`
       for(const id in usedCheck)if(!usedCheck[id])delete usedCheck[id]
       assert.deepEqual(report.consumed,usedCheck)
       globalThis.usageChecked++
-    `+entry)
+    `+key)
     .replace(craft,()=>`const wasGold=p.gold,wasXp=p.xp,output=countStock(p,r.id)
       const inputs=r.input.map(([id])=>countStock(p,id))
       assert(batch>0&&batch<=n&&batch*extra<=wasGold)
@@ -274,24 +273,26 @@ async function main(){
       usedCheck[r.id]=(usedCheck[r.id]||0)+batch*r.out
       globalThis.outputByItem[r.id]=(globalThis.outputByItem[r.id]||0)+batch*r.out
       globalThis.batchesChecked+=batch;`)
-    .replace(take,()=>`const oldBuyer=buyer.p.gold,oldSeller=seller.p.gold,prior=seller.p.profit;
-      const [known,cost]=buyer.p.basis?.[id]||[0,0];`+take)
-    .replace(sold,()=>sold+`{
-      assert.equal(buyer.p.gold,oldBuyer-total)
-      assert.equal(seller.p.gold,oldSeller+total-tax)
-      assert.deepEqual(buyer.p.basis[id],[known+n,cost+total])
-      const margin=basis[0]?Math.floor((total-tax)*basis[0]/n)-basis[1]:null
-      assert.equal(seller.p.recent[0][4],margin)
-      assert.equal(seller.p.profit,Math.max(-100000,Math.min(100000,prior+(margin??0))))
+    .replace(before,key=>`const watch=!hero(k)&&!hero(owner)&&!o.gear&&b.journal?{buyer:buyer.gold,seller:seller.gold,prior:seller.profit,had:(buyer.basis?.[o.mat]||[0,0]).slice()}:null;
+      `+key)
+    .replace(sold,()=>sold+`if(watch){
+      const n=o.qty,basis=o.basis
+      assert(o.from<t&&o.from%900000===0&&t%900000===0,'居民之间绕过了货架')
+      assert.equal(buyer.gold,watch.buyer-total)
+      assert.equal(seller.gold,watch.seller+total-cost)
+      assert.deepEqual(buyer.basis[o.mat],[watch.had[0]+n,watch.had[1]+total])
+      const margin=basis[0]?Math.floor((total-cost)*basis[0]/n)-basis[1]:null
+      assert.equal(seller.recent[0][4],margin)
+      assert.equal(seller.profit,Math.max(-100000,Math.min(100000,watch.prior+(margin??0))))
       globalThis.salesChecked++
     }`)
     .replace(audit,()=>`{
-      const totals=new Map()
-      for(const orders of needs.values())for(const row of orders){
-        const cost=(totals.get(row.i)||0)+row.n*row.cap
-        assert(row.n>0&&cost<=row.p.gold-row.reserve)
-        totals.set(row.i,cost);globalThis.audited++
+      let cost=0
+      for(const id in caps){
+        const n=p.wish[id]-countStock(p,id)-(pending[id]||0)
+        assert(n>0);cost+=n*caps[id];globalThis.audited++
       }
+      assert(cost<=Math.max(0,p.gold-reserve))
     }`+audit)
   async function trial(context,test,state){
     Object.assign(context,{costChecks:0,usageChecked:0,skillEarned:[],outputByItem:{},jobsChecked:0,batchesChecked:0,audited:0,salesChecked:0})

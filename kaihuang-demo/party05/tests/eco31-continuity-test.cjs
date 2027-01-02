@@ -137,7 +137,7 @@ async function check({codecs,archives=false}){
   assert.equal(await restore(),'restored');assert.equal(sum(),10000);assertDisk();
   const returned=SAVE.chars[1].khEco.market;
   assert.equal(returned.seq,stale.seq);assert.deepEqual(returned.log,stale.log);
-  assert.deepEqual(SAVE.chars[0].khEco.market,other);
+  assert.deepEqual(clone(SAVE.chars[0].khEco.market),other);
   if(m.validWorld){
     assert.equal(returned.at,SAVE.khMarket.at);
     const own=other.orders.find(o=>!o.seller);
@@ -166,6 +166,7 @@ async function check({codecs,archives=false}){
   assert(khEco.tx(CH,d=>p.change(d,sheet,1,CH)));
   trade({kind:'sell',mat:sheet,qty:1,start:800,buy:950,seq:m.snapshot(CH).seq});
   const id=due().id;
+  assert.equal(m.snapshot(CH).orders.find(o=>o.shared===id).end,t+43200000,'新单应挂 12 小时');
   pickChar(2);trade();bid(id,900);
   assert.equal(CH.gold,9100);assert.equal(due().leader,third.id);
   assert(khEco.tx(CH,d=>p.change(d,sheet,9999,CH)));
@@ -214,7 +215,8 @@ async function check({codecs,archives=false}){
   await reenter(1);await reenter(2);assert.equal(CH.gold,buyer-321);
   assert.equal(slots()[0].gold,seller+288);assert.deepEqual(g.find(CH,piece.uid),piece);assert.equal(copies(piece.uid),1);
   assert(gear('sell',piece.uid,900000).ok);fill(CH);assert(!gear('cancel',piece.uid).ok);
-  t+=31*60000;await reenter(1);assert.equal(copies(piece.uid),1);assert(!g.find(slots()[2],piece.uid));
+  t+=31*60000;await reenter(1);assert(m.gearSnapshot(slots()[2]).orders[0].end>t);
+  t+=12*3600000;await reenter(1);assert.equal(copies(piece.uid),1);assert(!g.find(slots()[2],piece.uid));
   assert(!delChar(2));pickChar(2);free(CH);
   await reenter(0);await reenter(1);assert.equal(copies(piece.uid),1);
   assert.deepEqual(g.find(slots()[2],piece.uid),piece);assert.equal(slots()[2].bag.length,max);
