@@ -307,7 +307,7 @@ const CROWN_PALACE=(()=>{
     }
     c.restore()
   }
-  // 直接用大教堂底图的真管风琴。合唱前后管口发光，安魂时前排的烛焰熄灭。
+  // 直接用大教堂底图的真管风琴。放声浪时管口发光，唱哀歌时前排的烛焰熄灭。
   function choirStall(c){
     const folds=shade(c,-25,-33,20,-44,'#0d1723','#457286','#303553','#1e2247','#606989');
     poly(c,[-29,-3,-14,-44,-17,-64,-4,-84,9,-77,17,-60,12,-48,26,-8,16,-3,8,-9,-3,-4,-9,-7],folds,'#131427',3);
@@ -321,9 +321,9 @@ const CROWN_PALACE=(()=>{
     line(c,42,0,42,-51,'#795131',8);line(c,43,-1,43,-51,'#ead3a4',4)
   }
   function siren(c,g,z,b,n,r,t){
-    const j=n?.cast,song=j?.kind==='note',mute=j?.kind==='hush'&&t>=j.go;
+    const j=n?.cast,song=j?.kind==='songRing',mute=j?.kind==='dirge';
     const silenced=mute||n?.weak>t||!b?.alive;
-    const beat=song?unit(1-(j.beat-t)/1.55):0;
+    const beat=song?t/1.55%1:0;
     for(const s of [-1,1]){
       const x=s*199;
       if(song){
@@ -338,7 +338,7 @@ const CROWN_PALACE=(()=>{
         }
         c.restore()
       }
-      // 唱诗席是装饰，真修女的移动、静音区和祷词施法条由战斗层绘制。
+      // 唱诗席是装饰，真修女、石柱和声浪由战斗层绘制。
       for(let i=0;i<5;i++){
         c.save();c.translate(s*(459-i*i*5),[-314,-212,243,345,447][i]);c.scale(-s,1/KY);
         disk(c,0,0,33,8,'#110d27aa');
@@ -358,26 +358,6 @@ const CROWN_PALACE=(()=>{
         c.restore()
       }
     }
-    if(!song)return;
-    const x=b.x-z.x,y=b.y-z.y;
-    // 镜头里水纹和真实的合唱圈同速。每个静音区分别裁剪，重叠处也不漏光。
-    c.save();
-    for(const q of n.hush){
-      c.beginPath();c.rect(-775,-875,1550,1750);c.moveTo(q.x-z.x+q.r,q.y-z.y);
-      c.arc(q.x-z.x,q.y-z.y,q.r,0,turn);c.clip('evenodd')
-    }
-    const k=beat||((t-j.t0)%1.55)/1.55;
-    c.globalAlpha*=beat?.74:.24;
-    for(let i=0;i<3;i++){
-      const radius=20+420*k-i*24;if(radius<=0)continue;
-      c.beginPath();
-      for(let j=0;j<=144;j++){
-        const a=turn*j/144,amp=radius+(4+i*2)*sin(t*9+a*18);
-        c.lineTo(x+cos(a)*amp,y+sin(a)*amp)
-      }
-      stroke(c,['#fbbce7','#d798ff','#ab82ed'][i],3-i*.6)
-    }
-    c.restore()
   }
 
   function orrery(c){

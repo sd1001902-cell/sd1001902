@@ -49,10 +49,10 @@ const shatter=frame(w);
 w.g.t=6.6;const settled=frame(w);
 assert.ok(shatter.length>settled.length);
 w.g.night.cast={kind:'mirror',shards:[{x:130,y:152,done:true}]};frame(w);
-const h=state('nt_siren');h.g.night={type:h.z.boss,cast:{kind:'note',beat:6,t0:4},hush:[{x:-2100,y:-960,r:115},{x:-2092,y:-970,r:115}]};
-assert.equal(count(frame(h),'clip'),2);
-h.g.night.cast={kind:'hush',go:4};
-assert.equal(count(frame(h),'clip'),0);
+const h=state('nt_siren');h.g.night={type:h.z.boss,cast:{kind:'songRing',t0:4}};
+const pipes=count(frame(h),'createRadialGradient');
+h.g.night.cast={kind:'dirge',t0:4};
+assert.ok(pipes>count(frame(h),'createRadialGradient'),'放声浪时管口发光，唱哀歌时烛焰熄灭');
 const v=state('nt_count');
 v.g.night={type:v.z.boss,t0:2,stage:1,manor:{energy:40}};
 const normal=frame(v);v.g.night.stage=2;frame(v);v.g.t+=2;
@@ -71,4 +71,4 @@ assert.equal(frame(state('nt_rider')).length,0);
 const cached=seq;
 for(let i=0;i<10;i++)for(const s of [w,h,v,k]){s.g.t+=.033;frame(s)}
 assert.equal(seq,cached);
-console.log('内廷四关渲染通过，含静音区重合、灭团重置、已击杀存档、技能夺回与缓存复用。')
+console.log('内廷四关渲染通过，含管风琴与烛火、灭团重置、已击杀存档、技能夺回与缓存复用。')
