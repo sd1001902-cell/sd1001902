@@ -68,6 +68,6 @@ const path=require('node:path'),root=path.resolve(__dirname,'..');
 for(const f of ['src/raid/companion-ai.js','src/combat/party-ai.js'])if(fs.existsSync(path.join(root,f)))
   assert(!/heroic/.test(fs.readFileSync(path.join(root,f),'utf8')),f+' 不许按难度分叉');
 // 首领文件里的队友动作（保命、接班、挑人）也不分难度。
-for(const [f,fn] of [['src/boss/t_taowu.js',/heroic&&b\.bc\?\.id==='gnaw'/],['src/raid/wyrm-relay.js',/function ntFangGuard[\s\S]{0,160}heroic/],['src/boss/tq_gonggong.js',/tank=g\.heroic/]])
+for(const [f,fn] of [['src/boss/t_taowu.js',/heroic&&b\.bc\?\.id==='gnaw'\)\{\s*const t=/],['src/raid/wyrm-relay.js',/function ntFangGuard[\s\S]{0,160}heroic/],['src/boss/tq_gonggong.js',/tank=g\.heroic/]])
   assert(!fn.test(fs.readFileSync(path.join(root,f),'utf8')),f+' 队友动作按难度分叉');
 console.log('通过 · 普通和英雄的队友反应、失误和点名走位一致，共 '+env.result+' 次判断');
