@@ -32,15 +32,9 @@ async function run(){
   for(const u of known){
     const w=r.crewWear(u);
     assert.equal(w.min,0,u.name);assert(w.off>0);
-<<<<<<< HEAD
-    assert(u.crit<before.get(u).crit,'归零后暴击要掉');
-    u.alive=true;u.hp=u.hpMax
-  }
-=======
     u.alive=true;u.hp=u.hpMax
   }
   assert(known.some(u=>u.crit<before.get(u).crit||JSON.stringify(u.sec.rating)!==before.get(u).sec),'归零后绿字要失效');
->>>>>>> origin/main
   // 看得到：队友卡、装备页、全队耐久。
   const broke=known[0];
   openCrewCard(broke);assert(shown().includes('耐久<b>0</b>'),shown().slice(0,900));
