@@ -7,8 +7,8 @@
   const TURN=PI/2,R0=42,THICK=26;
   // 两档难度只差这张表：唱多久、转多快、缺口多宽、掉多少血、第几次失误灭团。队友怎么走是同一套。
   const RULE={
-    normal:{dirge:7.5,bare:1.2,echo:.5,grow:.03,wind:3.4,gap:3.1,speed:[170,170,170],half:.52,ring:.85,rest:[28,24,21],slip:2,cap:3},
-    heroic:{dirge:6,bare:1.7,echo:.8,grow:.09,wind:3,gap:2.9,speed:[190,190,255],half:.45,ring:1.2,rest:[26,21,18],slip:2,cap:2}
+    normal:{dirge:7.5,bare:1.2,echo:.5,grow:.04,wind:3.4,gap:3.1,speed:[170,170,170],half:.52,ring:.85,rest:[28,24,21],slip:2,cap:3},
+    heroic:{dirge:6,bare:1.7,echo:.45,grow:.155,wind:3,gap:2.9,speed:[190,190,255],half:.45,ring:1.2,rest:[26,21,18],slip:2,cap:2}
   };
   // 声浪没散之前治疗只剩这么多。撞一圈救得回来，连撞两圈就难了。
   const MEND=.35;
@@ -131,7 +131,7 @@
     }
     log(n,'哀歌');log(n,'躲柱人次',liveP(g).length);log(n,'没躲住',bare.length);
     if(bare.includes(g.player))log(n,'玩家没躲住');
-    // 每唱一轮，余音重一分。拖得越久越难抬。
+    // 躲好的人只该掉一到三成，和没躲的七八成拉开。每唱一轮重一分，输出不够拖太久就抬不住。
     const echo=r.echo+r.grow*n.round;
     for(const a of held.values())for(const u of a)hurt(g,b,u,echo,'哀歌余音');
     for(const u of bare){
