@@ -176,7 +176,7 @@ function verify(){
     pair(id,119);pair(id,120,3)
   }
   pair('tq_gonggong',120,5);
-  // 英雄双坦同圈按本轮分工接柱。靠队伍顺序接撞的旧问题会让主坦一直叠伤。
+  // 双坦同圈按本轮分工接柱，普通英雄一样。靠队伍顺序接撞的旧问题会让主坦一直叠伤。
   for(const mode of ['both','offMiss','nobody','lower','normal','stale','blue']){
     const {g,b,s,t,o}=scene('tq_gonggong',mode!=='normal');
     const old={until:g.t+(mode==='stale'?0:30),n:1};
@@ -192,7 +192,7 @@ function verify(){
       assert.equal(s.count,1);assert.equal(s.blocked,0);
       continue
     }
-    const target=['lower','normal','offMiss'].includes(mode)?t:o;
+    const target=['lower','offMiss'].includes(mode)?t:o;
     assert.equal(s.blocked,1);assert.equal(s.count,0);
     assert.equal(s.bruise[target.id].n,1);
     assert.equal(g.ev.find(e=>e.k==='dmg'&&e.n==='撞伤').t,target.id)

@@ -82,6 +82,13 @@ function rhGround(c,g,b,t){
     }
   }
 }
+// 固定镜头要照顾到的那一头：拖身子的看断首在哪，拽断首的看身子在哪，去挡线的看站位，其他人看断首。
+function rhSight(g,p,b){
+  const h=g.rideQuest.head,a=rhHead(g);
+  if(!a)return;
+  if(h.link?.by===p.id)return rhBlockSpot(g,b,h,p);
+  return isTank(g,p)&&b.target!==p.id&&!rhSolo(g)?b:a
+}
 function rhTop(c,g,b,t){
   const q=g.rideQuest,h=q?.head,a=rhHead(g),z=VIEW.z;
   for(const f of q?.fx||[])rhFx(c,g,f);
