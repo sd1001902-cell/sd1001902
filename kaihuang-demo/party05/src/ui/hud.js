@@ -755,6 +755,10 @@ function khSkyHint(c,G){
     if(B.m7arm)s='铁甲 · 装弩破甲 '+Math.ceil(B.m7arm.t)+'秒';
     else if(phase.duel)s=phase.duel.id===G.player.id?'横扫退 · 直刺闪 · 后撤追':'保护单挑者 · 坦克接亲卫';
     else if(phase.armor>0)s='准备装弩';
+  } else if (phase?.id==='tq_chiyou') {
+    const n=phase.posts.length-phase.taken.size;
+    if(phase.open>0){s='破防 · 伤害全吃 '+Math.ceil(phase.open)+'秒';col='#ffe578'}
+    else s=phase.bare?'兵器全碎 · 放开打':'铜头铁额 · 只吃'+Math.round(B.guardK*100)+'% · 剩 '+n+' 件兵器';
   }
   if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);HUD.skyBottom=y+17;
 }
@@ -1022,7 +1026,8 @@ function stCollectFoe(G, e, add) {
   if (e.fly) g('fly', '腾空', 'sx_fly', e.fly.land ? '要落下来了！落点会砸一圈' : '飞上去了，打不到——先打小怪');
   if (e.m6egg) g('egg', '火茧', 'sx_egg', '化成了火茧：时间到之前把它打破，不然它带着更多血重生', { t: e.m6egg.t, T: e.m6egg.dur });
   if (e.down > 0) g('down', '垂死', 'sx_down', '打不动了：另一只也倒下才真死', { t: e.down });
-  if (e.guardK > 0) { const tw = G.twins && G.twins.indexOf(e) >= 0, n = tw ? '护羽' : e.veil ? (e.veil.a && e.veil.a.n) || '护幕' : '有帮手护着', why = tw ? '先打另一只' : e.veil ? '把护着它的' + e.veil.n + ' 个东西打掉' : '先打死身边的帮手'; g('guard', n, 'sx_guard', '受到的伤害只算 ' + stPct(e.guardK) + '——' + why, e.veil ? { t: e.veil.t, T: e.veil.dur } : null) }
+  if (e.guardK > 0 && e.khArmor) g('guard', e.khArmor, 'sx_guard', '受到的伤害只算 ' + stPct(e.guardK) + '——捅碎他的兵器就松一层');
+  else if (e.guardK > 0) { const tw = G.twins && G.twins.indexOf(e) >= 0, n = tw ? '护羽' : e.veil ? (e.veil.a && e.veil.a.n) || '护幕' : '有帮手护着', why = tw ? '先打另一只' : e.veil ? '把护着它的' + e.veil.n + ' 个东西打掉' : '先打死身边的帮手'; g('guard', n, 'sx_guard', '受到的伤害只算 ' + stPct(e.guardK) + '——' + why, e.veil ? { t: e.veil.t, T: e.veil.dur } : null) }
   if (e.m5k > 0) g('shell', '缩壳', 'sx_shell', '缩进壳里：只挨 ' + stPct(e.m5k) + '，打它的人挨回一半——先停手', e.bc && e.bc.id === 'm5shell' ? { t: Math.max(0, e.bc.dur - e.bc.t), T: e.bc.dur } : null);
   if (e.m6fl) g('scale', '鳞甲', 'sx_scale', '一身鳞甲只露一面：打在鳞甲上只算三成半——绕到鳞缝那一面打');
   if (e.m7k > 0 && e.m7k < 1) g('m7k', e.m7c ? '同源' : '首护身', 'sx_guard', '受到的伤害只算 ' + stPct(e.m7k) + (e.m7c ? '——把三个祝拉开' : '——先打它的头'));
