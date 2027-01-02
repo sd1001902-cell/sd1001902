@@ -153,8 +153,9 @@ async function outfitCases(){
    })
    assert(person,'本时段没有合适的买家')
    const i=person.i,lv=socLv(w,person,t),p=b.people[i],until=t+(24-first)*900000
-   // 只看装备这一笔，不让他顺手买别的。
+   // 只看装备这一笔，不让他顺手买别的，自己挂着的货也先撤掉。
    p.gold=100000;p.role=0;p.goal=95;delete p.plan
+   b.shelf=b.shelf.filter(r=>r[1]!==i);b.orders=b.orders.filter(o=>o.owner!==i)
    const offer=qa.offerGear(person,p,piece,worth,b.seed,lv)
    assert(offer&&offer.cap>=300)
    const {slot}=offer,uid=piece.uid,price=300
