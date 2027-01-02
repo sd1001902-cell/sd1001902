@@ -1,458 +1,2940 @@
 {
-"title": "全面测试 f3-gear-l1",
-"shards": 4,
+"title": "全面测试 f3-eco-b1",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-gear-l1_old": {
+"f3-eco-b1_old": {
 "ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
 },
-"f3-gear-l1_new": {
-"ref": "e31e7e16de80ddf7a871d8ff002b095819fbfccc"
+"f3-eco-b1_new": {
+"ref": "601a387474b824b31c0ab08451397420778767e7"
 }
 },
 "tasks": [
 {
-"name": "f3-gear-l1__old_warrior_N",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warrior",
-"seal",
-"7008",
-"N"
+"name": "f3-eco-b1__r_old",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-eco-b1_f3buff.js",
+"rv.js"
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"ver": "f3-eco-b1_old",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "改前",
+"eco": {}
+}
+]
 }
 },
 {
-"name": "f3-gear-l1__old_mage_N",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"mage",
-"star",
-"7005",
-"N"
+"name": "f3-eco-b1__r_new",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-eco-b1_f3buff.js",
+"rv.js"
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"ver": "f3-eco-b1_new",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__old_hunter_N",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"hunter",
-"seal",
-"7007",
-"N"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
 }
 },
 {
-"name": "f3-gear-l1__old_paladin_N",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"paladin",
-"seal",
-"7008",
-"N"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
 }
 },
 {
-"name": "f3-gear-l1__old_priest_N",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"priest",
-"seal",
-"7007",
-"N"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__old_rogue_N",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"rogue",
-"star",
-"7006",
-"N"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__old_warlock_N",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warlock",
-"star",
-"7008",
-"N"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
 }
 },
 {
-"name": "f3-gear-l1__old_warrior_E",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warrior",
-"seal",
-"7008",
-"E"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
 }
 },
 {
-"name": "f3-gear-l1__old_mage_E",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"mage",
-"star",
-"7005",
-"E"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__old_hunter_E",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"hunter",
-"seal",
-"7007",
-"E"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__old_warrior_J",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warrior",
-"seal",
-"7008",
-"J"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
 }
 },
 {
-"name": "f3-gear-l1__old_mage_J",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"mage",
-"star",
-"7005",
-"J"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
 }
 },
 {
-"name": "f3-gear-l1__old_hunter_J",
-"kind": "py",
-"ver": "f3-gear-l1_old",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"hunter",
-"seal",
-"7007",
-"J"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__new_warrior_N",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warrior",
-"seal",
-"7008",
-"N"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__new_mage_N",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"mage",
-"star",
-"7005",
-"N"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
 }
 },
 {
-"name": "f3-gear-l1__new_hunter_N",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"hunter",
-"seal",
-"7007",
-"N"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
 }
 },
 {
-"name": "f3-gear-l1__new_paladin_N",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"paladin",
-"seal",
-"7008",
-"N"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__new_priest_N",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"priest",
-"seal",
-"7007",
-"N"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__new_rogue_N",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"rogue",
-"star",
-"7006",
-"N"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
 }
 },
 {
-"name": "f3-gear-l1__new_warlock_N",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warlock",
-"star",
-"7008",
-"N"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
 }
 },
 {
-"name": "f3-gear-l1__new_warrior_E",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warrior",
-"seal",
-"7008",
-"E"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__new_mage_E",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"mage",
-"star",
-"7005",
-"E"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__new_hunter_E",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"hunter",
-"seal",
-"7007",
-"E"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
 }
 },
 {
-"name": "f3-gear-l1__new_warrior_J",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"warrior",
-"seal",
-"7008",
-"J"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
 }
 },
 {
-"name": "f3-gear-l1__new_mage_J",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"mage",
-"star",
-"7005",
-"J"
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 0,
+"tag": "T1",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
 }
 },
 {
-"name": "f3-gear-l1__new_hunter_J",
-"kind": "py",
-"ver": "f3-gear-l1_new",
-"file": "f3-gear-l1/lv3.py",
-"args": [
-"hunter",
-"seal",
-"7007",
-"J"
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
 ],
-"sec": 150,
-"limit": 1200,
-"env": {
-"KH_JOB": "f3-gear-l1"
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T2",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药",
+"eco": {}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓残血",
+"eco": {
+"drum": "hp"
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "红药+鼓开场",
+"eco": {
+"drum": "start"
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐",
+"eco": {
+"eat": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+10
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "全队吃齐+鼓",
+"eco": {
+"eat": 1,
+"drum": "hp"
+}
+}
+]
 }
 }
 ]
