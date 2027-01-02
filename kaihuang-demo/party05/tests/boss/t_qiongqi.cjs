@@ -1,5 +1,7 @@
 module.exports=function(g,b,s,assert){
   g.t=s.next;s.plan.tick(g,b,s,TICK);const w=s.wave,p=g.player;
+  // 队伍里有谁跟着当天日期变。只查机制，每段开头全队抬满、去掉盾。
+  const full=()=>{for(const u of g.party)if(u.alive){u.hp=u.hpMax;u.shield=0;u.habs=0}};
   assert.equal(w.items.length,3);
   for(const u of g.party){u.x=b.x;u.y=b.y}
   Object.assign(p,{x:w.items[0].x,y:w.items[0].y});
@@ -18,7 +20,7 @@ module.exports=function(g,b,s,assert){
   assert.equal(w.parties.length,2);assert(!w.parties.some(q=>q.group.includes(p)));
   const q=w.parties[0];
   for(const h of w.parties)for(const u of h.group)Object.assign(u,{x:h.home.x,y:h.home.y});
-  Object.assign(p,{x:q.home.x,y:q.home.y});g.t=w.end;
+  Object.assign(p,{x:q.home.x,y:q.home.y});g.t=w.end;full();
   const dmg=ydMeatHits(g,b,s,w).find(h=>h[0]===p);assert(dmg);assert.equal(dmg[1],khFeast(g).share/q.group.length);
   assert(s.hard===false,'吃过又闯进分摊圈');s.hard=true;
   s.plan.tick(g,b,s,TICK);
@@ -29,9 +31,9 @@ module.exports=function(g,b,s,assert){
     assert(khFeast(g).catch>1.5*KH_FEAST.normal.catch&&khFeast(g).gather<KH_FEAST.normal.gather);
     kill(g,s.chase.team[0],p);ydMeatCheck(g,b,s);assert.equal(s.front.killed,1)
   }
-  assert(!s.chase);b.hp=b.hpMax*.48;s.plan.tick(g,b,s,TICK);
+  assert(!s.chase);full();b.hp=b.hpMax*.48;s.plan.tick(g,b,s,TICK);
   assert.equal(s.wave.items.length,6);assert.equal(s.plan.damage(g,b,s,p,b,100),0);
-  g.t=s.wave.share;s.plan.tick(g,b,s,TICK);assert(s.wave.parties.length)
+  full();g.t=s.wave.share;s.plan.tick(g,b,s,TICK);assert(s.wave.parties.length);full()
 
   if(g.heroic){
     // 漏一次只影响分摊。连续漏掉才会反噬本人，回到圈内立即清零。
@@ -41,7 +43,7 @@ module.exports=function(g,b,s,assert){
     p.hp=p.hpMax;p.x=mark.x+180;p.y=mark.y;
     const share=()=>ydMeatEnd(g,b,s,{parties:[{mark,group:[...others,p],need:others.length+1}]});
     share();assert.equal(s.miss[p.id],1);assert.equal(p.hp,p.hpMax);
-    share();assert.equal(s.miss[p.id],2);assert(p.hp<p.hpMax);
+    full();share();assert.equal(s.miss[p.id],2);assert(p.hp<p.hpMax);
     p.x=mark.x;p.hp=p.hpMax;share();assert.equal(s.miss[p.id],0)
   }
 }
