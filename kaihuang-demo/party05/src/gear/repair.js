@@ -73,7 +73,7 @@ const khGearRepair=(()=>{
   }
   function place(g,owner,person){
     const at=khEco.now(),u=person?g.party.find(v=>resident(v)===person):g.player;
-    machines.set(g,{ch:CH,kind:g.kind,scene:scene(g),party:g.party,owner,person,at,until:at+300000,x:(u||g.player).x+38,y:(u||g.player).y+12});
+    machines.set(g,{ch:CH,kind:g.kind,scene:scene(g),party:g.party,owner,person,at,until:at+300000,x:(u||g.player).x+82,y:(u||g.player).y+14});
     g.khMendPlaced=crewUse(g,true);
     return true
   }
