@@ -1,19 +1,19 @@
 {
-"title": "全面测试 cool-t2",
+"title": "全面测试 garg-t1",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"cool-t2_me": {
-"ref": "c8995e35bfc7fa060fc381b70e71e71904f24395"
+"garg-t1_me": {
+"ref": "391fc18361757664e6d363284e8d451ce79678e4"
 }
 },
 "tasks": [
 {
-"name": "cool-t2__all",
+"name": "garg-t1__all",
 "kind": "test",
-"ver": "cool-t2_me",
+"ver": "garg-t1_me",
 "sec": 11000
 }
 ]
