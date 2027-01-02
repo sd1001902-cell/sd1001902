@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ccbe09660fbd">
+<meta name="kh-ver" content="ebeef00ba62a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -99527,6 +99527,13 @@ if(it&&!kit.log.some(r=>r.id===eq[slot])&&khCanSlot(who,it,slot)&&itemScore(it,w
 }
 return {...kit,lv,eq};
 }
+function khKitSwap(p,kit,eq){
+const next={...kit,eq};
+if(!kit.reserve||!kit.eq)return next;
+const reserve=khCrewKeep(p,kit,eq);
+if(reserve.length)next.reserve=reserve;else delete next.reserve;
+return next
+}
 function khBotProfile(ch,id,n,c,r,level,source,loan=false){
 if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
 const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
@@ -99540,7 +99547,7 @@ lv=Math.max(lv,saved?.lv||0);
 }
 const personal=khCrewGrowth(p,saved,lv);
 const eq=khWorldEq(p,lv,personal,source,loan);
-return {p,key,lv,kit:personal?.eq===eq?personal:{log:[],...personal,eq}};
+return {p,key,lv,kit:personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq)};
 }
 function khKitKnown(p,kit,id){
 const match=v=>v.id===id||v.old===id;
@@ -99630,7 +99637,7 @@ function khGuildKit(p,lv){
   }
   // 入会、训练、分装时落实离线成长。旧会员丢掉的初装逐件找回，保留原来的换装记录。
   const eq=khWorldEq(p,lv,p.kit);
-  if(eq!==p.kit.eq)p.kit={...p.kit,eq};
+  if(eq!==p.kit.eq)p.kit=khKitSwap(p,p.kit,eq);
   return p.kit;
 }
 function khGuildPerson(id,n,c){
