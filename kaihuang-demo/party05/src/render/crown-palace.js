@@ -236,7 +236,8 @@ const CROWN_PALACE=(()=>{
     if(waiting||!r.glass)r.glass={x:waiting?b.x-z.x:0,y:waiting?b.y-z.y:0};
     const X=r.glass.x,Y=r.glass.y;
     glassWay(c,g,z,t);
-    if(b?.alive){
+    // 认真身的时候，真身在地上没有倒影。
+    if(b?.alive&&n?.cast?.kind!=='veil'){
       c.save();c.translate(b.x-z.x,b.y-z.y+6);c.scale(1,-.83/KY);c.globalAlpha*=.15;
       drawDyBoss(c,0,0,'nt_witch',{actor:b,royal:true,s:.84,t,dir:cos(b.face||0)<0?-1:1});
       c.restore()

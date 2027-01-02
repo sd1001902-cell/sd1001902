@@ -116,7 +116,7 @@ function run(){
       const [key,goal]=court[boss],stats=n.court.stats;
       assert.deepEqual([...beats],[1,2,3],boss+' 未走完三段节奏');
       assert(stats[key]>=2&&stats.crush>=4,boss+' 未重复触发交错机制或坦克重击');
-      if(boss==='nt_witch')assert(stats.glass>stats.mirror,'后半场未连续留下残像');
+      if(boss==='nt_witch')assert(n.tally.full>=2&&n.tally.veil>=1,'照镜或认真身没走到');
       assert(minTank<.75&&minParty<.92,boss+' 坦克或全团缺少承伤压力');
       if(!heroic)assert(Math.abs(g.t-goal)<goal*.16,boss+' 时长明显偏离 '+goal+' 秒');
       seconds+=g.t;

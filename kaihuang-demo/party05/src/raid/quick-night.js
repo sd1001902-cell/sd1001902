@@ -58,10 +58,14 @@ function khQuickNight(g,b,id,offer){
       return !!(m?.burn?.length||m?.drops?.length)
     }
     case 'nt_witch':
-      if(h?.kind==='mirror'&&t-h.t>=1.4)fill('mirror','守镜心',h.t,h.z,h.r,2,h.at,null,u=>u.id===h.owner);
       if(j?.kind==='mirror'){
-        const mirror=n.manor?.adds?.find(m=>m.u.alive);
-        focus('glass','集火银镜','自己拾片',mirror?.u,j.until,j.t0);
+        // 轮到自己拾镜就不再催着打银镜，只管走路。
+        if(j.owner!==g.player.id)focus('glass','集火银镜','队友在拾镜',n.manor?.adds?.find(m=>m.u.alive)?.u,j.until,j.t0);
+        return true
+      }
+      if(j?.kind==='veil'){
+        // 真身没认出来之前不给按钮，免得替人找。
+        if(j.found&&g.player.target!==b.id)focus('veil','集火真身','真身现形',b,j.until,j.t0,90,'select');
         return true
       }
       weak('镜甲破碎');

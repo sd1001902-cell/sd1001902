@@ -12,8 +12,8 @@ const KH_QUICK={cut:.6,k:.7};
 const khQuick=(G,u)=>(u===G.player||khPartyUnit(G,u))&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
 function khOrCd(G,u,id){const c=Math.max(0,skv(u,id,'cd')-(id==='pl_strike'&&khQuick(G,u)?KH_QUICK.cut:0));return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}      /* 橙装改冷却（combat/orange.js） */
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
-// 九尾幻身：真身要自己认。没点中之前手上空着，基础自动和按键都不替人挑最近的一只，那多半是幻象。
-const khFoxHide = (G, u) => !!G.m4?.mir && u === G.player && !G.auto;
+// 九尾幻身、女巫三影：真身要自己认。没点中之前手上空着，基础自动和按键都不替人挑最近的一只，那多半是幻象。
+const khFoxHide = (G, u) => !!(G.m4?.mir || G.night?.cast?.kind === 'veil' && !G.night.cast.found) && u === G.player && !G.auto;
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
   const inR = p => p.alive && dist(u, p) <= HEAL_RANGE && (!G.night?.drake||ntSameBank(G,u,p)), ft = G.byId[u.ftarget];
