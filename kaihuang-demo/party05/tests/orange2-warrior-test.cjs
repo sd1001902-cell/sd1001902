@@ -10,9 +10,9 @@ function run(){
   const read=(id,t,re)=>{const m=text(id,t).match(re);ok(m,id+' '+t+' 阶的说明里找不到 '+re);return {一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9}[m[1]]||+m[1]};
   const A={cut:read('khor_warrior_0',1,/缩短 (\d+) 秒/),dmg:read('khor_warrior_0',2,/提高 (\d+)%/)/100,back:read('khor_warrior_0',2,/多回 (\d+) 点/),
     max:read('khor_warrior_0',2,/最多叠 (\d+) 层/),cut3:read('khor_warrior_0',3,/缩短铁壁 (\d+) 秒/),long:read('khor_warrior_0',3,/多持续 (\d+) 秒/)};
-  const B={need:read('khor_warrior_1',1,/命中 (\d+) 下/),back:read('khor_warrior_1',2,/返还 (\d+) 点/),need3:read('khor_warrior_1',3,/每 (\d+) 下/)};
+  const B={need:read('khor_warrior_1',1,/命中 (\d+) 下/),back:read('khor_warrior_1',2,/返还 (\d+) 点/),need3:read('khor_warrior_1',3,/每 (\d+) 下/),shade:read('khor_warrior_1',2,/再打(.)成的伤害/)/10};
   const C={back:read('khor_warrior_2',1,/暴击回 (\d+) 点/),mul:1+read('khor_warrior_2',1,/提高 (\d+)%/)/100,side:read('khor_warrior_2',1,/各受(.)成/)/10,
-    full:read('khor_warrior_2',2,/回 (\d+) 点/),mul3:1+read('khor_warrior_2',3,/提高 (\d+)%/)/100};
+    full:read('khor_warrior_2',2,/回 (\d+) 点/),mul3:1+read('khor_warrior_2',3,/提高 (\d+)%/)/100,spin:read('khor_warrior_2',2,/身边的敌人再挨 (\d+)%/)/100};
   const D={rage:read('khor_common_warrior',1,/每花 (\d+) 点/),heal:read('khor_common_warrior',1,/自身 (\d+)%/)/100,low:read('khor_common_warrior',2,/低于 (\d+)%/)/100,
     cap:read('khor_common_warrior',3,/最多 (\d+)%/)/100,keep:read('khor_common_warrior',3,/持续 (\d+) 秒/)};
   ok(text('khor_warrior_1',1).includes('普攻和技能都算'));ok(text('khor_common_warrior',2).includes('翻倍'));
@@ -125,6 +125,24 @@ function run(){
     }
   }
   {
+    // 斧影：断岳砍中的每个敌人晚一点再挨一成，不算直接命中、不暴击、不再回怒。一阶没有
+    for(const tier of [1,2,3]){
+      const {g,p,t,cast,mob,pulses}=setup(1,{core:tier}),all=[t,mob(35,30),mob(35,-30)],hp=all.map(e=>e.hp);
+      g.led=ledNew();eq(cast(cleave),'ok');
+      const first=all.map((e,i)=>hp[i]-e.hp),n=S(p).n,res=p.res;ok(first.every(v=>v>0));
+      khOrTick(g);eq(pulses('axe').length,0);
+      g.t+=.25;khOrTick(g);
+      const more=all.map((e,i)=>hp[i]-e.hp-first[i]);
+      if(tier===1){eq(more[0]+more[1]+more[2],0);eq(pulses('axe').length,0);continue}
+      for(const i of [0,1,2])near(more[i],first[i]*B.shade,1,'斧影');
+      eq(pulses('axe').length,1);eq(pulses('axe')[0].t,t.id);eq(S(p).n,n);eq(p.res,res);
+      eq(g.led.m[p.id].d.khor_warrior_1,more[0]+more[1]+more[2]);
+      g.t+=1;khOrTick(g);eq(pulses('axe').length,1);
+      // 人倒了就不再劈
+      cast(cleave);const h=t.hp;khOrReset(g,p);g.t+=1;khOrTick(g);eq(t.hp,h);
+    }
+  }
+  {
     // 没点猝死天赋也必亮。没点天赋时几率那种手动和全自动都不亮，点了两边都能用，对战开自动不算
     const {g,p,t,hits,ready}=setup(1);delete p.flags.t_warpath;
     hits(B.need);ok(khWarSudden(g,p));
@@ -190,6 +208,21 @@ function run(){
       ok(!g.ev.some(e=>e.k==='dmg'&&e.crit));eq(p.stk?.n,stk);ok(!S(p).gift);
       p.gcd=0;p.cds.w_bloodblade=0;p.res=100;g.ev.length=0;
       const h=l.hp;eq(castSk(g,p,blade,true),'ok');ok(p.res<100);eq(l.hp,h);eq(pulses('wave').length,0);
+    }
+    {
+      // 血环多转一圈：晚一点，身边交战的全挨主目标那一下的 12%，身后的也算，太远和没开打的不算。一阶没有
+      const {g,p,t,cast,mob,pulses,lost}=setup(2,{core:tier}),back=mob(-70,0),calm=mob(90,20,false),far=mob(330,0);
+      const all=[t,back,calm,far];S(p).gift=true;g.led=ledNew();
+      const main=lost(()=>eq(cast(blade),'ok')),hp=all.map(e=>e.hp),res=p.res;
+      khOrTick(g);eq(pulses('whirl').length,0);g.t+=.31;khOrTick(g);
+      const got=all.map((e,i)=>hp[i]-e.hp);
+      if(tier===1){eq(got[0]+got[1],0);eq(pulses('whirl').length,0)}
+      else{
+        for(const i of [0,1])near(got[i],main*C.spin,1,'血环');
+        eq(got[2]+got[3],0);eq(pulses('whirl').length,1);eq(pulses('whirl')[0].t,p.id);eq(p.res,res);
+        // 普通血刃不转
+        cast(blade);g.t+=1;khOrTick(g);eq(pulses('whirl').length,1);
+      }
     }
     {
       // 开狂暴：回怒、血怒直接叠满
