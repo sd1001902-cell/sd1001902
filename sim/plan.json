@@ -1,47 +1,64 @@
 {
-"title": "全面测试 pl-level-r2",
+"title": "全面测试 pl-level-r3",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-level-r2_me": {
+"pl-level-r3_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-level-r2__new_mage",
+"name": "pl-level-r3__s10_mage",
 "kind": "py",
-"ver": "pl-level-r2_me",
-"file": "pl-level-r2/real.py",
+"ver": "pl-level-r3_me",
+"file": "pl-level-r3/real.py",
 "args": [
-"new",
+"s10",
 "mage",
-"2400",
-"410",
-"star"
+"1500",
+"270",
+"mage_star_10.json"
 ],
-"sec": 435,
+"sec": 295,
 "env": {
-"KH_JOB": "pl-level-r2"
+"KH_JOB": "pl-level-r3"
 }
 },
 {
-"name": "pl-level-r2__new_warrior",
+"name": "pl-level-r3__s20_warrior",
 "kind": "py",
-"ver": "pl-level-r2_me",
-"file": "pl-level-r2/real.py",
+"ver": "pl-level-r3_me",
+"file": "pl-level-r3/real.py",
 "args": [
-"new",
+"s20",
 "warrior",
-"2400",
-"410",
-"seal"
+"1500",
+"270",
+"warrior_seal_20.json"
 ],
-"sec": 435,
+"sec": 295,
 "env": {
-"KH_JOB": "pl-level-r2"
+"KH_JOB": "pl-level-r3"
+}
+},
+{
+"name": "pl-level-r3__s40_warrior",
+"kind": "py",
+"ver": "pl-level-r3_me",
+"file": "pl-level-r3/real.py",
+"args": [
+"s40",
+"warrior",
+"400",
+"270",
+"warrior_seal_40.json"
+],
+"sec": 295,
+"env": {
+"KH_JOB": "pl-level-r3"
 }
 }
 ]
