@@ -1,19 +1,19 @@
 {
-"title": "全面测试 corpse-suite1",
-"shards": 2,
+"title": "全面测试 siren-s1",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"corpse-suite1_me": {
-"ref": "53623718676b57c5144dca6e9768c18aa87d17d0"
+"siren-s1_new": {
+"ref": "7946ee78d718c4d0af737a927d27254415c1a933"
 }
 },
 "tasks": [
 {
-"name": "corpse-suite1__all",
+"name": "siren-s1__all",
 "kind": "test",
-"ver": "corpse-suite1_me",
+"ver": "siren-s1_new",
 "sec": 11000
 }
 ]
