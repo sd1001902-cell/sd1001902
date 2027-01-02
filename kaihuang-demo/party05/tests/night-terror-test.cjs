@@ -97,27 +97,16 @@ function run(){
       assert(socMechA(SOC_MECH[id],key+'怎么做',true)[0].includes(KH_PLANS[id].notes[2]),key);
     }
   }
-  // 避息圈临时离开、重新接手，同一轮只判一次。新任务能重新判，英雄仍直接响应。
-  for(const xp of [0,12]){
-    const {g,n}=scene('nt_dragon',false);
+  // 点到名就走，生手熟手、普通英雄一个样（用户 2027-01-02：操作平权，不许两套逻辑）。
+  for(const heroic of [false,true])for(const xp of [0,12]){
+    const {g,n}=scene('nt_dragon',heroic);
     const u=g.party.find(u=>u.kind==='bot'&&roleOf(u)==='dps');
     u.skill={k:.62,me:.38};u.khCrewXP={nt_dragon:xp};u.khCrewStyle=null;
-    const job=()=>({kind:'breath',walls:[{x:u.x+140,y:u.y,r:30}]});
-    let ok=0;const size=2500;
-    for(let i=0;i<size;i++){
-      g.t+=5;const cur=n.cast=job();mechDuty(g,u);
-      const first=u.ai.sk.d;
-      assert.equal(first.task,cur);assert.equal(first.key,'breath');
-      g.t+=.5;
-      if(mechDuty(g,u))ok++;
-      n.cast=null;g.t+=.9;mechDuty(g,u);
-      n.cast=cur;mechDuty(g,u);
-      assert.equal(u.ai.sk.d,first);assert(Math.abs(first.t0-(g.t-1.4))<.001);
+    for(let i=0;i<200;i++){
+      g.t+=5;n.cast={kind:'breath',walls:[{x:u.x+140,y:u.y,r:30}]};u.mx=u.my=0;
+      assert(mechDuty(g,u),'避息要马上动');assert(u.mx>.9,'不许走反');
+      n.cast=null
     }
-    console.log('普通避息分工，熟练度',xp,'半秒内行动',ok+'/'+size);
-    assert(ok/size>=(xp?.95:.85)&&ok/size<=(xp?.99:.92));
-    g.heroic=true;n.cast=job();assert(mechDuty(g,u));
-    assert.notEqual(u.ai.sk.d.task,n.cast);
     count++;
   }
   for(const heroic of [false,true]){

@@ -78,7 +78,7 @@ function ntFangSettle(g,b,n){
 }
 function ntFangGuard(g,b,n,u){
   const d=n.drake,v=d.relay,q=d.windup;
-  if(!g.heroic||n.stage===1||!u.alive||u.stun>0||u.dash||u.kb||u.swal>0)return;
+  if(n.stage===1||!u.alive||u.stun>0||u.dash||u.kb||u.swal>0)return;
   // 仅嘲讽之前给原坦安排保命，接手者仍保留嘲讽的公共冷却。
   const m=q?.id===u.id&&q.at-g.t<.62&&q.at>=g.t&&hasBuff(u,'gnaw')?.n>=1?q:
     v?.from===u.id&&g.t<v.cut?v:null;

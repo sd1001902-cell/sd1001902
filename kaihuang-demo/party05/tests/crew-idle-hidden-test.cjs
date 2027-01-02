@@ -30,10 +30,10 @@ function run(){
     check.ok(khPveParty(G));
     const a=look(width),name=DUNGEON[dg].n+' '+width;
     check.ok(!a.head[3]&&!a.rows[3]&&!a.idle,name+' 还留着发呆');
-    check.equal(a.n,3);
+    check.equal(a.n,4);
     // 同一场改成竞技，走原来的四格五行，用来比位置。
     G.mode='arena';const b=look(width);G.mode='';
-    check.ok(b.head[3]&&b.rows[3]&&b.idle&&b.n===4,name+' 其他场景应照旧');
+    check.ok(b.head[3]&&b.rows[3]&&b.idle&&b.n===5,name+' 其他场景应照旧');
     check.equal(a.head[2][1],b.head[3][1],name+' 最右一列要顶到原来的位置');
     const last=a.rows[4][2],old=b.rows[4][2],step=a.rows[1][2]-a.rows[0][2],was=b.rows[1][2]-b.rows[0][2];
     check.ok(step>was*1.2&&Math.abs(last+step/2-old-was/2)<1.5,name+' 四行要铺满面板');

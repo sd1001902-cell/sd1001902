@@ -252,6 +252,7 @@ function ntAtlasDraw(c,g,m,big){
       dot(X(a.x),Y(a.y),2.5,!b?'#628b82':(g.khLand?!khLandLock(g,M.zones.find(v=>v.boss===a.boss)):ntUnlocked(g,b))?'#ffac87':'#815965','#161626');
     }
     for(const u of g.party)if(u.alive&&u!==p)dot(X(u.x),Y(u.y),1,'#74d1b0');
+    khMendBotDot(c,g,o=>[X(o.x),Y(o.y)]);
     if(g.ntRoute)dot(X(g.ntRoute.x),Y(g.ntRoute.y),3.7,'#6f5025',gold,1.4);
     dot(X(p.x),Y(p.y),3,'#fff6d9','#0f1826',1.4);
     text((g.heroic?'英雄 · ':'')+(here?.n||g.region.n),m.x+m.w/2,m.y+m.h-5,10,cream,'center',m.w-2);
