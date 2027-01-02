@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="93242f27383a">
+<meta name="kh-ver" content="e6762eceea09">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -94921,6 +94921,10 @@ throw Error('此版本无法核对'+label+'记录，请更新后再导入');
 }
 }
 }
+function khSpareKey(kit,cls,id){
+const it=typeof id==='string'&&Object.hasOwn(ITEM,id)&&ITEM[id];
+return it&&it.q!==4&&KH_CREW_PIECES.includes(it.slot)&&kit.eq?.[it.slot]!==id&&khCanSlot({cls,lv:LV_CAP,eq:kit.eq||{}},it,it.slot)?it.slot+':'+(it.setTier||0):''
+}
 function khCheckImport(save,repair=false){
 const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
 const num=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isFinite(v)&&v>=lo&&v<=hi;
@@ -95018,10 +95022,8 @@ function kitHistory(kit,cls){
 if(kit.reserve!==undefined){
 const slots=new Set();
 need(list(kit.reserve,24)&&kit.reserve.every(id=>{
-const it=item(id)&&ITEM[id],key=it?.slot+':'+(it?.setTier||0);
-if(!it||it.q===4||!KH_CREW_PIECES.includes(it.slot)||kit.eq[it.slot]===id||
-!khCanSlot({cls,lv:LV_CAP,eq:kit.eq},it,it.slot)||slots.has(key))return false;
-slots.add(key);return true;
+const key=khSpareKey(kit,cls,id);
+return !!key&&!slots.has(key)&&!!slots.add(key)
 }),'伙伴备用装备异常');
 }
 if(kit.path!==undefined){
@@ -95436,9 +95438,15 @@ if(!unknown(id))return true;
 lost(path+'.'+key,id,r);return false;
 });
 }
-function kit(v,path){
+function kit(v,path,cls){
 if(!map(v))return;
-gear(v.eq,path+'.eq');filter(v,'reserve',path);filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
+gear(v.eq,path+'.eq');filter(v,'reserve',path);
+if(Array.isArray(v.reserve)&&map(v.eq)&&Object.hasOwn(CLS,cls)){
+const seen=new Set();
+v.reserve=v.reserve.filter(id=>{const key=khSpareKey(v,cls,id);return !!key&&!seen.has(key)&&!!seen.add(key)}).slice(0,24);
+if(!v.reserve.length)delete v.reserve
+}
+filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
 if(Array.isArray(v.log)){
 const prior=[...arr(v.seen),...arr(v.past),...v.log.flatMap(r=>[r?.id,r?.old])];
 v.log=v.log.slice(0,6);
@@ -95458,7 +95466,7 @@ for(const p of arr(W.P))if(p?.wk>W.d-W.d0+1)p.wk=1;
 }
 chat(W?.log?.seal);chat(W?.log?.star);
 for(const p of arr(W?.P)){
-kit(p?.kit,'soc.'+p?.i);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
+kit(p?.kit,'soc.'+p?.i,p?.c);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
 }
 for(const c of arr(save.chars)){
 if(!map(c))continue;
@@ -95493,7 +95501,7 @@ return false;
 }
 filter(c.soc,'bl',path+'.soc');
 for(const [i,p] of arr(c.khFits).entries()){plain(p,'name');gear(p?.eq,path+'.fit.'+i)}
-for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id);
+for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id,id.split('|')[0]);
 for(const [slot,r] of Object.entries(c.vanity||{}))if(missing(r?.id)){
 lost(path+'.vanity.'+slot,r.id,r);delete c.vanity[slot];
 }
