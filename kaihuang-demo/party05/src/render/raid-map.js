@@ -149,6 +149,8 @@ function raidCtx() {
   if(G?.crownTransfer){HUD.ctxOn=null;return}
   if(G?.rideQuest&&['break','fall','crypt'].includes(G.rideQuest.phase)){HUD.ctxOn=null;return}
   if (G.state !== 'play') return;
+  const body=khEco.get('corpse').offer(G);
+  if(body!==undefined){HUD.ctxOn=body;return}
   const g=G, ward=g.khLand?khLandAction(g):g.dgId==='night'&&ntWardAction(g);
   if(ward){
     HUD.ctxOn={s:ward.label,fn:()=>{

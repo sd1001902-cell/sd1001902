@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="61143a889d83">
+<meta name="kh-ver" content="5c71ee3a322f">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -14521,6 +14521,7 @@ ntDeckBound(g,u);ntStableBound(u);ntIslandBound(g,u);
 if(g.crown&&!(g.crownKing&&u.id===g.crownKing.id&&g.crownKing.phase!=='ready'))crownHallBound(u);
 }
 function ntTerrainPath(g,u,x,y){
+if(g.crownFallen&&u.x>=4610&&x>=4610&&u.y<0&&y<0&&crownWalkable(g)===CROWN_BROKEN)return crownBreachPath(u,x,y);
 if(g.crown&&Math.min(x,u.x)<3500&&Math.max(x,u.x)>1750&&u.y<0&&y<0){
 const edge=CROWN_HALL.line+u.r+28;
 if(u.x<1750&&x>=1750&&u.y<edge)return [1720,edge+80];
@@ -25116,7 +25117,7 @@ function khSlotBase(s){return s==='ring2'?'ring':s==='trinket2'?'trinket':s}
 function khGearLocked(ch){
 if(typeof G==='undefined'||!G||!G.player||ch!==CH)return false;
 if(G.kind==='arena'||G.kind==='bg')return true;
-if(G.state==='done'||G.state==='ending'||G.cleared||CH.khLoot?.[0]?.boss&&G.khCredited?.[CH.khLoot[0].boss])return false;
+if(G.state==='done'||G.state==='ending'||G.cleared||CH.khLoot?.[0]?.boss&&G.khCredited?.[CH.khLoot[0].boss]&&!khEco.get('corpse').holds(G,CH.khLoot[0]))return false;
 return !!G.player.combat||!!G.boss?.combat&&!!G.boss?.alive||!!G.units?.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
 }
 const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.khOrange||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
@@ -55584,6 +55585,7 @@ unit(e,false)
 }
 for(const u of g.party)if(u.alive&&u!==p)unit(u,true);
 khMendBotDot(c,g,o=>[X(o.x),Y(o.y)],false,inside);
+khEco.get('corpse').dot(c,g,o=>[X(o.x),Y(o.y)],inside);
 for(const e of g.bossU)if(e.alive){
 const a=X(e.x),b=Y(e.y);
 if(!inside(a,b))continue;
@@ -56286,6 +56288,8 @@ function raidCtx() {
 if(G?.crownTransfer){HUD.ctxOn=null;return}
 if(G?.rideQuest&&['break','fall','crypt'].includes(G.rideQuest.phase)){HUD.ctxOn=null;return}
 if (G.state !== 'play') return;
+const body=khEco.get('corpse').offer(G);
+if(body!==undefined){HUD.ctxOn=body;return}
 const g=G, ward=g.khLand?khLandAction(g):g.dgId==='night'&&ntWardAction(g);
 if(ward){
 HUD.ctxOn={s:ward.label,fn:()=>{
@@ -67151,7 +67155,7 @@ if(u===G.player&&CH?.khBossWear)o.bpWear=bpTrim(CH);
 const ride=r.qsw?'':khRider(G,u);
 if(L.dress===4)r.peachWater=!!o.qsw;
 const body=u.khSu?khSuCanvas.body(G,u):1;
-const job=u===G.player&&G.kind==='field'&&khEco.get('gather')?.motion?.(G);
+const job=u===G.player&&khEco.get(G.kind==='field'?'gather':'corpse')?.motion?.(G);
 const focus=u===G.player&&G.kind==='field'&&!o.qsw;
 const painter=(job||focus)&&khEco.get('art'),zoom=body*Z*(selfMark?.scale||1);
 if(!focus&&r.khBoard)r.khBoard=null;
@@ -87646,11 +87650,11 @@ return {snap:(x,y)=>on(DT.snap(z,x/d.K,y/d.KY)),path:(p,to)=>(DT.path(z,off(p),o
 return null
 }
 const shade=(p,at)=>Object.assign(Object.create(p),{dash:null},at);
+const foot=(g,x,y)=>{const to=shade(g.player,{x,y,px:x,py:y});clampB(g,to);return {x:to.x,y:to.y}};
 function go(g,x,y){
 const p=g.player,field=land(g);
-let to,road=null;
-if(field){to=field.snap(x,y)}
-else{to=shade(p,{x,y,px:x,py:y});clampB(g,to);to={x:to.x,y:to.y}}
+const to=field?field.snap(x,y):foot(g,x,y);
+let road=null;
 if(!to||Math.hypot(to.x-x,to.y-y)>90){toast('这里过不去');return false}
 if(Math.hypot(to.x-p.x,to.y-p.y)<12)return true;
 if(field){
@@ -87708,7 +87712,7 @@ c.strokeStyle='rgba(255,230,155,.85)';c.beginPath();c.ellipse(x,y,17*z,17*z*KY,0
 c.strokeStyle='rgba(255,245,187,'+(1-k)*.8+')';c.beginPath();c.ellipse(x,y,(17+14*k)*z,(17+14*k)*z*KY,0,0,TAU);c.stroke();
 c.restore()
 }
-return {tap,go,stop,step,draw,quick,nearKeys,fighting,get goal(){return goal}}
+return {tap,go,foot,stop,step,draw,quick,nearKeys,fighting,get goal(){return goal}}
 })();
 function khTacticSlot(i){
 const w=110;
@@ -91123,7 +91127,7 @@ if(QFerry.active())return QFerry.result();
 
 khPalFinish(G);
 crewAfterRun(G);
-const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
+const P = G.player, t = G.khWon||G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
 const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 28, 26) + '<span class="nm"><span>' + (u === P ? '你' : esc(u.name)) + ' · ' + clsN(u.cls, u.fac) + '</span>' + khPalButton(G,u) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
 saveGame(); sfx('win');
 popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="pbWin">' + pbWinPic(G.dgId, raidBosses(G.dgId).pop(), G.dg.n, '通关', 1) +
@@ -91262,7 +91266,7 @@ const all=raidBosses(id), done=raidWeek(CH,heroic).done.filter(b=>all.includes(b
 return (id==='night'?'T3':id==='youdu'?'T1':'T2')+' · '+(heroic?'英雄':'普通')+' · '+done+'/'+all.length;
 }
 function raidResultRows(G) {
-const P = G.player, t = Math.max(1, G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
+const P = G.player, t = Math.max(1, G.khWon||G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
 return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '') + '" data-bust="1"', 24, 22) + '<span class="nm"><span>' + (u === P ? '你' : esc(u.name)) + '</span>' + khPalButton(G,u) + '</span>' +
 '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }
@@ -99210,7 +99214,7 @@ if(G?.five?.loot===q){
 delete G.five.loot;
 if(auto)khFiveReceipts(G.five,q);
 }
-if (CH.khLoot?.length) {khRunLoot(done);return}
+if (CH.khLoot?.length&&!khEco.get('corpse').holds(G,CH.khLoot[0])) {khRunLoot(done);return}
 if (G) syncHero(); else PAUSED=false;
 done();
 }
@@ -125916,14 +125920,17 @@ khEco.add('loot',(()=>{
     }
   }
   // 整箱只在原队列里。触碰首领可以提前进入同一分装流程，保留原来不点也会继续的定时入口。
+  // 团本没有定时入口，尸体交给 economy/corpse.js，摸过才掷点。
   function link(g,q){
     if(!g||g!==G||g.ks||!current(CH))return;
     const s=scene(g);
     const b=s.bodies.findLast(v=>v.kind==='boss'&&v.mob===q.boss)||
       trace(g,{mob:q.boss,boss:1,x:g.boss?.x,y:g.boss?.y});
     if(b){b.q=q;b.end=s.t+9}
+    if(g.raid)khEco.get('corpse').lay(g,q,b)
   }
   function unlink(g,q){
+    khEco.get('corpse').release(g,q);
     const s=scenes.get(g),b=s?.bodies.find(v=>v.q===q);
     if(b){b.q=null;b.end=s.t+FADE}
   }
@@ -126100,7 +126107,7 @@ khEco.add('loot',(()=>{
     if(!s||s.owner!==CH||g!==G||!g.player?.alive||!live()||g.ks||g.pine?.voyage||g.pine?.ui?.open())return false;
     let hit=null,score=Infinity;
     for(const b of s.bodies){
-      if(b.zone!==zone(g)||!b.row&&!b.q&&!skinnable(b))continue;
+      if(b.zone!==zone(g)||!b.row&&(!b.q||g.raid)&&!skinnable(b))continue;
       const [u,v]=W2S(b.x,b.y),d=Math.hypot(x-u,y-v+5);
       if(d>(b.q?44:28))continue;
       const cost=d+(b.q?0:b.row?50:100);
@@ -126155,6 +126162,213 @@ khEco.add('loot',(()=>{
     }
   }
   return {killGold,valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,planLabel,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap,skinSpots}
+})());
+khEco.add('corpse',(()=>{
+const REACH=96,STAND=48,NEAR=450,FAR=900,SEARCH=1.3,IDLE=4;
+const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let scene=null;
+const at=g=>g&&g===G&&scene?.g===g?scene:null;
+function lay(g,q,b){
+const p=g.player;
+if(scene?.g!==g)scene={g,spots:[],job:null,want:null,goal:null,idle:0,x:p.x,y:p.y};
+scene.spots.push({q,b,name:q.title.replace('英雄 · ',''),x:b?b.x:p.x,y:b?b.y:p.y,t:g.t,bag:!b,ready:false,miss:0})
+}
+function hold(g,e){
+if(!at(g)?.spots.some(v=>v.q.boss===e.boss))return false;
+if(e.last){g.state='play';g.khWon=g.t}
+return true
+}
+const holds=(g,q)=>!!at(g)?.spots.some(v=>v.q===q);
+function release(g,q){
+const s=at(g);
+if(s)s.spots=s.spots.filter(v=>v.q!==q)
+}
+function farewell(g){
+if(!at(g)||!g.khWon)return false;
+scene=null;PEND=null;g.state='done';
+showRoll(g.stage.boss,showResult);
+return true
+}
+const staged=g=>!!(g.crownTransfer||g.rideQuest);
+const calm=g=>g.state==='play'&&g.player.alive&&!staged(g)&&!(g.player.swal>0)&&!g.seal&&!raidFighting(g);
+const moving=g=>!!(g.player.moving||g.input.mx||g.input.my);
+function bring(g,v){
+const p=g.player,a=Math.atan2(v.y-p.y,v.x-p.x);
+Object.assign(v,{x:p.x,y:p.y,bag:true,lost:false,miss:0});
+for(const turn of [0,.7,-.7,1.4,-1.4,2.2,-2.2,PI]){
+const q=khWalk.foot(g,p.x+Math.cos(a+turn)*90,p.y+Math.sin(a+turn)*90);
+if(gap(p,q)>60){v.x=q.x;v.y=q.y;break}
+}
+if(v.fell&&v.b){v.b.x=v.x;v.b.y=v.y;v.bag=v.fell=false}
+}
+function settle(g,v){
+const q=khWalk.foot(g,v.x,v.y);
+if(v.bag||v.fell||gap(q,v)>REACH)bring(g,v);else Object.assign(v,q);
+v.ready=g.t
+}
+const nearest=(g,range)=>at(g).spots.filter(v=>v.ready&&gap(g.player,v)<=range).sort((a,b)=>gap(g.player,a)-gap(g.player,b))[0];
+function approach(g,v){
+const s=at(g),p=g.player,d=gap(p,v);
+if(g.ntRoute)ntAtlasStop(g);
+if(g.ydRaid)g.ydPath=g.ydDest=null;
+s.want=v;
+if(d>STAND+14&&!khWalk.go(g,v.x+(p.x-v.x)/d*STAND,v.y+(p.y-v.y)/d*STAND))bring(g,v);
+s.goal=khWalk.goal
+}
+function pursue(g,s){
+const v=s.want,d=gap(g.player,v),goal=khWalk.goal;
+if(!calm(g)||goal&&goal!==s.goal){s.want=null;return}
+if(goal)return;
+if(moving(g)){if(d>REACH)s.want=null;return}
+s.want=null;
+if(d<=REACH)search(g,s,v);
+else if(++v.miss>1)bring(g,v)
+}
+function search(g,s,v){
+const p=g.player;
+if(g.khRide)khDismount(g);
+s.job={v,t:0,x:p.x,y:p.y,rustle:0}
+}
+function rummage(g,s,dt){
+const a=s.job,I=g.input;
+if(!calm(g)||moving(g)||gap(g.player,a)>3||I.press.length||g.player.cast){
+s.job=null;toast('停下了，站住再摸一次','khCorpse');return
+}
+if(a.t>=a.rustle){khEco.get('sound')?.play?.('gather');a.rustle+=.55}
+a.t+=dt;
+if(a.t<SEARCH)return;
+const v=a.v;
+s.job=null;
+sfx('loot');
+ring(v.x,v.y,8,76,.55,'255,214,128',3);
+burst(v.x,v.y,16,FX.low?8:20,'gold',120,4.5,.8,110);
+PEND={corpse:v,t:.5,fn:()=>open(g,v)}
+}
+function open(g,v){
+const list=CH.khLoot,i=list?.indexOf(v.q);
+if(i>0){list.splice(i,1);list.unshift(v.q)}
+showRoll(v.q.boss,()=>{PAUSED=false;ACC=0;uiShow('')})
+}
+function tick(g,dt){
+const s=at(g);
+if(!s||g.state==='ending'){scene=null;return}
+if(g.state!=='play')return;
+const p=g.player,jump=Math.hypot(p.x-s.x,p.y-s.y)>REACH*4;
+s.x=p.x;s.y=p.y;
+s.spots=s.spots.filter(v=>CH.khLoot?.includes(v.q));
+if(g.khWon&&!PEND&&!s.spots.some(v=>v.q.last)){scene=null;g.state='ending';g.endIn=.4;return}
+for(const v of s.spots){
+if(jump&&gap(p,v)>FAR)v.lost=true;
+if(v.ready){if(v.lost&&calm(g))bring(g,v)}
+else if(g.rideQuest)v.fell=true;
+else if(g.t-v.t>=1.2&&p.alive&&!staged(g))settle(g,v)
+}
+if(s.job)return rummage(g,s,dt);
+if(s.want)return pursue(g,s);
+s.idle=JOY.on||PT.size||moving(g)||PEND||!calm(g)?0:s.idle+dt;
+if(s.idle<IDLE||!khMode(g))return;
+const v=nearest(g,FAR);
+s.idle=0;
+if(v)approach(g,v)
+}
+function offer(g){
+const s=at(g);
+if(!s||!calm(g))return;
+if(s.job||s.want||PEND)return null;
+const v=nearest(g,NEAR);
+return v&&{s:(v.bag?'翻战利品':'摸尸体')+' · '+v.name,fn(){
+if(!holds(g,v.q)||s.job||s.want)return;
+HUD.ctxOn=null;approach(g,v)
+}}
+}
+function tap(g,x,y){
+const s=at(g);
+if(!s||s.job||PEND||!live()||g.state!=='play'||!g.player.alive||staged(g))return false;
+const z=VIEW.z,v=s.spots.find(v=>{
+if(!v.ready)return false;
+const [X,Y]=W2S(v.x,v.y);
+return Math.abs(x-X)<=Math.max(28,38*z)&&y>=Y-Math.max(40,76*z)&&y<=Y+Math.max(20,26*z)
+});
+if(!v)return false;
+if(!calm(g)){toast('先收拾掉身边的敌人','khCorpse');return false}
+sfx('click',.6);
+approach(g,v);
+return true
+}
+function motion(g){
+const a=at(g)?.job;
+if(!a)return null;
+const [x,y]=W2S(a.v.x,a.v.y);
+return {skill:'search',x,y,elapsed:a.t,total:SEARCH}
+}
+function draw(c,g){
+const s=at(g);
+if(!s||staged(g))return;
+const z=VIEW.z,t=NOW;
+for(const v of s.spots){
+if(!v.ready)continue;
+const [x,y]=W2S(v.x,v.y),r=34*z,h=128*z,k=clamp((g.t-v.ready)/.7,0,1),breath=.86+.14*Math.sin(t*2.4);
+if(x<-60||x>LW+60||y<-20||y>LH+h)continue;
+c.save();c.globalAlpha*=k;
+if(v.bag)bundle(c,x,y,z);
+c.lineWidth=2;c.strokeStyle='rgba(255,217,138,.9)';
+c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);c.stroke();
+c.lineWidth=1.2;c.setLineDash([7*z,9*z]);c.lineDashOffset=-t*9;
+c.beginPath();c.ellipse(x,y,r*1.24,r*1.24*KY,0,0,TAU);c.stroke();c.setLineDash([]);
+c.globalCompositeOperation='lighter';
+for(const [w,a] of [[r*.8,.16],[r*.52,.18],[r*.2,.42]]){
+const light=c.createLinearGradient(0,y,0,y-h*k);
+light.addColorStop(0,'rgba(255,206,112,'+a*breath+')');light.addColorStop(.55,'rgba(255,214,138,'+a*.5*breath+')');light.addColorStop(1,'rgba(255,226,170,0)');
+c.fillStyle=light;c.beginPath();
+c.moveTo(x-w,y);c.ellipse(x,y,w,w*KY,0,PI,0,true);c.lineTo(x+w*.72,y-h*k);c.lineTo(x-w*.72,y-h*k);c.fill()
+}
+c.restore();
+LIGHTS.push({x,y:y-10*z,r:74*z,c:'gold',a:.34*k*breath});
+if(Math.random()<FDT*(FX.low?2:7)){
+const a=Math.random()*TAU,d=Math.sqrt(Math.random())*30;
+part({x:v.x+Math.cos(a)*d,y:v.y+Math.sin(a)*d,z:2,vz:26+Math.random()*26,life:1.5,r:2.6,c:'gold'})
+}
+}
+}
+function bundle(c,x,y,z){
+c.save();c.translate(x,y);c.scale(z,z);c.lineJoin=c.lineCap='round';c.strokeStyle='#2a1a0e';c.lineWidth=1.8;
+const shape=(d,fill)=>{const p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}c.stroke(p)};
+c.fillStyle='rgba(20,14,10,.4)';c.beginPath();c.ellipse(0,1,24,9,0,0,TAU);c.fill();
+shape('M-20 -1Q-26 -14 -14 -21Q0 -27 14 -21Q26 -14 20 -1Q0 6 -20 -1Z','#8b5f38');
+shape('M-15 -4Q-18 -13 -9 -17L-5 -4Q-10 -2 -15 -4Z','#a67a4b');
+shape('M-9 -22Q-13 -31 -5 -31L0 -26L6 -32Q14 -30 9 -22Q0 -26 -9 -22Z','#b88a55');
+shape('M-20 -9Q0 -3 20 -9');
+c.strokeStyle='#ffd98a';c.lineWidth=1.6;shape('M-8 -23Q0 -19 8 -23');
+c.restore()
+}
+function note(c,g){
+const s=at(g);
+if(!s||staged(g)||HUD.mapBig)return;
+const z=VIEW.z;
+for(const v of s.spots){
+if(!v.ready||s.job?.v===v||PEND?.corpse===v)continue;
+const [x,y]=W2S(v.x,v.y),top=y-136*z+Math.sin(NOW*2.4)*2;
+if(x>-40&&x<LW+40&&top>0&&y<LH+40)txt(c,v.bag?'战利品':'摸尸体',x,top,'700 14px '+FONTS,'#ffe3a4','center',3.4)
+}
+if(!s.job)return;
+const [x,y]=W2S(g.player.x,g.player.y),top=Math.max(24,y-Math.max(88,90*z));
+const text='翻找 · '+s.job.v.name,w=Math.max(102,text.length*13+4);
+c.save();c.textBaseline='middle';
+rr(c,x-w/2-7,top-12,w+14,27,5);c.fillStyle='rgba(24,20,17,.92)';c.fill();c.strokeStyle='#8f7443';c.lineWidth=1;c.stroke();
+txt(c,text,x,top-1,'600 13px '+FONTS,'#f8dfae','center');
+c.fillStyle='#4a3d2c';c.fillRect(x-w/2,top+7,w,4);
+c.fillStyle='#ffd27a';c.fillRect(x-w/2,top+7,w*Math.min(1,s.job.t/SEARCH),4);
+c.restore()
+}
+function dot(c,g,px,inside){
+for(const v of at(g)?.spots||[]){
+const [x,y]=px(v);
+if(!v.ready||!inside(x,y))continue;
+c.beginPath();c.arc(x,y,3.6,0,TAU);c.fillStyle='#ffd27a';c.fill();c.lineWidth=1.4;c.strokeStyle='#3a2710';c.stroke()
+}
+}
+const spots=g=>at(g)?.spots.slice()||[];
+return {spots,lay,hold,holds,release,farewell,tick,offer,tap,motion,draw,note,dot}
 })());
 (()=>{
 const atlas={
@@ -129224,6 +129438,14 @@ nod=.09*brace+.045*slide;
 gx=25+30*brace-43*slide;gy=-91+25*brace-12*slide;
 angle=.72+.36*brace-.4*slide;
 free=[47+33*brace,-90+21*brace];hit=p<.57?(p-.29)/.23:(p-.62)/.23
+}else if(skill==='search'){
+const crouch=bell(0,.17,.8,1),dig=crouch*Math.sin(p*19),lift=bell(.76,.9,.94,1);
+lean=.05+.56*crouch-.24*lift;
+dip=50*crouch-12*lift;shift=9*crouch-6*lift;
+nod=.14*crouch-.1*lift;
+gx=27+33*crouch+13*dig-10*lift;gy=-90+34*crouch+9*dig-44*lift;
+angle=.9;
+free=[49+36*crouch-13*dig-16*lift,-88+34*crouch-9*dig-20*lift];hit=(p-.74)/.25
 }else{
 const wind=bell(0,.1,.11,.21),load=bell(.11,.24,.69,.855),pull=bell(.705,.83,.885,1);
 const breathe=load*Math.sin(p*27);
@@ -129293,7 +129515,7 @@ c.save();setup(c);
 if(k==='fish'){
 const [tx,ty]=target(A,w);
 rod(c,w,tx-18,ty-30)
-}else{
+}else if(k!=='search'){
 c.save();c.translate(x,y);c.rotate(a);
 if(k==='herb'){
 c.scale(1.88,2.42);sickle(c)
@@ -129305,7 +129527,8 @@ c.scale(2.34,2.81);chopTool(c,k==='wood')
 c.restore()
 }
 fist(A,u,v,w.free ? .18 : a);fist(A,x,y,a);
-if(!w.low&&hit>0&&hit<1){
+if(k==='search'&&hit>0&&hit<1)star(c,x+4,y-16,26*Math.sin(hit*Math.PI),'#ffe7a2');
+else if(!w.low&&hit>0&&hit<1){
 const [tx,ty]=target(A,w);
 c.save();c.translate(tx,ty);c.rotate(-w.lean);
 if(k==='mine'||k==='wood'){
@@ -129352,7 +129575,7 @@ c.restore()
 function activity(m,x,y,facing,scale){
 if(!m||!Number.isFinite(m.x)||!Number.isFinite(m.y)||!Number.isFinite(m.elapsed)||
 !Number.isFinite(m.total)||m.total<=0||m.elapsed<0||m.elapsed>=m.total||!(scale>0)||
-!khEco.catalog[m.skill+'1'])return null;
+m.skill!=='search'&&!khEco.catalog[m.skill+'1'])return null;
 const w=workPose(m.skill,m.elapsed/m.total);
 w.dir=Math.abs(m.x-x)>1?Math.sign(m.x-x):facing<0?-1:1;
 w.dx=(m.x-x)*w.dir/(scale*FIG_K);w.dy=(m.y-y)/(scale*FIG_K);
@@ -129395,7 +129618,7 @@ if(look.dress===4&&typeof khPeach!=='undefined'){
 if(w.skill==='fish'){
 if(peachFish(c,x,y,scale,opts))return
 }else if(khPeach.draw(c,x,y,scale,{...opts,act:{k:'cast',p:w.p},effects:false})){
-action(c,w.skill,x+w.dir*28*scale,y-14*scale,37*scale,w.p*1.72);return
+if(w.skill!=='search')action(c,w.skill,x+w.dir*28*scale,y-14*scale,37*scale,w.p*1.72);return
 }
 }
 KH_FUSION.draw(c,x,y,look,opts)
@@ -130678,7 +130901,7 @@ return {draw}
 })());
 khEco.add('mendbot',khMendBotLayer);
 const khEcoScene=(()=>{
-const layers=['field14','field23','sea','north','places','raidmap','gather','mendbot','loot'];
+const layers=['field14','field23','sea','north','places','raidmap','gather','mendbot','loot','corpse'];
 function draw(c,g){
 for(const key of layers){
 const m=khEco.get(key);
@@ -130688,10 +130911,11 @@ try{m.draw(c,g)}finally{c.restore()}
 }
 }
 function tap(g,x,y){
-return !!(khEco.get('loot')?.tap?.(g,x,y)||khEco.get('mendbot')?.tap(g,x,y)||khEco.get('gather')?.tap?.(g,x,y))
+return !!(khEco.get('corpse')?.tap(g,x,y)||khEco.get('loot')?.tap?.(g,x,y)||khEco.get('mendbot')?.tap(g,x,y)||khEco.get('gather')?.tap?.(g,x,y))
 }
 function tick(g,dt){
 khEco.get('loot')?.tick?.(g,dt);
+khEco.get('corpse')?.tick(g,dt);
 khEco.get('gather')?.tick?.(g,dt);
 }
 return {draw,tap,tick}
@@ -130853,7 +131077,7 @@ function khDungeonFighting(g) {
 return g?.kind==='dungeon' && g.state==='play' && (g.big ? raidFighting(g) : g.pull && !g.cleared);
 }
 function khCanRetreat(g, fighting=khDungeonFighting(g)) {
-return !!fighting && !HUD.mapBig && !PEND && !CH?.khLoot?.length;
+return !!fighting && !HUD.mapBig && !PEND && (g.raid || !CH?.khLoot?.length);
 }
 function khRaidLost(g) {
 return !!g?.raid && g.party.filter(u=>!u.alive).length>=3 && khRaidDiary.left(g)>40;
@@ -131039,7 +131263,7 @@ if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live()){if(!QMates.meet(r.folkAt)&&!Q
 
 if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;PineField.tap(G,r.pineAt,khWalk.quick())}
 
-if(spot&&!G.pine&&!G.ql&&!G.tw)khWalk.tap(G,spot.x,spot.y);
+if(spot&&!G.pine&&!G.ql&&!G.tw)khEco.get('corpse').tap(G,spot.x,spot.y)||khWalk.tap(G,spot.x,spot.y);
 }
 function khReleaseControls(keepMap=false){
 khQuickUse.close();
@@ -131154,6 +131378,7 @@ if(QFerry.active())return QFerry.leave();
 
 if(!after&&G?.southRuins&&G.dgId==='ruins'&&!G.ks)after=South.returnFromRuins;
 
+if(khEco.get('corpse').farewell(G))return;
 let news='';
 const readyCity=()=>{
 if(typeof after==='function')after();else uiShow('city');
@@ -131306,7 +131531,7 @@ dirty = true;
 if (e.last && !G.ks) khPostClear(G);
 if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break }
 if (e.boss) khQueueLoot(e.boss, !!e.last);
-if (e.boss && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
+if (e.boss && !khEco.get('corpse').hold(G,e) && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
 break;
 case 'ksDone': dirty = true; khPostClear(G); break;
 case 'wipe':
@@ -131498,6 +131723,7 @@ const ui=khFieldHudBegin(CX,G);
 try{
 if(khTripHud(G.crownTransfer))khDrawTripHud(ui,G);
 else{
+khEco.get('corpse').note(ui,G);
 drawHud(ui, G);
 khEco.get('loot')?.drawSwitch?.(ui,G);
 if(!(khHasAtlas(G)&&HUD.mapBig)){

@@ -1,7 +1,7 @@
 // 世界坐标由各章提供。共用画布的屏幕像素和预警层级，不接管场景时钟。
 khEco.add('mendbot',khMendBotLayer);
 const khEcoScene=(()=>{
-  const layers=['field14','field23','sea','north','places','raidmap','gather','mendbot','loot'];
+  const layers=['field14','field23','sea','north','places','raidmap','gather','mendbot','loot','corpse'];
   function draw(c,g){
     for(const key of layers){
       const m=khEco.get(key);
@@ -11,10 +11,11 @@ const khEcoScene=(()=>{
     }
   }
   function tap(g,x,y){
-    return !!(khEco.get('loot')?.tap?.(g,x,y)||khEco.get('mendbot')?.tap(g,x,y)||khEco.get('gather')?.tap?.(g,x,y))
+    return !!(khEco.get('corpse')?.tap(g,x,y)||khEco.get('loot')?.tap?.(g,x,y)||khEco.get('mendbot')?.tap(g,x,y)||khEco.get('gather')?.tap?.(g,x,y))
   }
   function tick(g,dt){
     khEco.get('loot')?.tick?.(g,dt);
+    khEco.get('corpse')?.tick(g,dt);
     khEco.get('gather')?.tick?.(g,dt);
   }
   return {draw,tap,tick}
