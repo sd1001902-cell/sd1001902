@@ -5,19 +5,19 @@
 (()=>{
   const DELAY=3;          // 倒影慢几秒
   const BODY=30,LINE=13;  // 碰到倒影、踩到影线的距离
-  const HOLE=55,PULL=150; // 黑洞半径；女巫离镜子不到这么远就多开一个洞
+  const HOLE=55,PULL=150; // 黑洞半径；女巫离镜子不到这么远就算贴着镜子
   const HOLES=2,CAP=1300; // 黑洞个数；一轮最好走的路不超过这么长
-  // 普通和英雄是同一套招、同一套队友走法，只差伤害和宽松程度（用户 2027-01-02）。touch、hole、wrong 是真正掉的血。
+  // 普通和英雄是同一套招、同一套队友走法，只差伤害和宽松程度（用户 2027-01-02）。touch、hole、wrong、glare 是真正掉的血。
   // rest 是留给看图、愣神和走偏的秒数，限时跟着这一轮的路长走；born 是倒影晚几秒才记；life 是影线几秒散；slips 是第几次失误灭团。
   const RULE={
-    normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,need:.010,slips:3},
-    heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,need:.012,slips:2}
+    normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,glare:.24,need:.010,slips:3},
+    heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,glare:.34,need:.013,slips:2}
   };
   const rule=g=>g.heroic?RULE.heroic:RULE.normal;
   // 镜片只落在这几处（相对场地中心），路也只在 BOX 里找。都在画面里，躲开队伍框、技能键和脚下的血条。
   const EDGE=[[-360,50],[-335,185],[-335,-130],[-225,-285],[65,-320],[235,-295],[335,-160],[350,30],[325,175],[-150,200],[150,200]];
   const BOX=[-430,410,-350,250],inBox=(a,x,y,k=0)=>x-a.x>=BOX[0]-k&&x-a.x<=BOX[1]+k&&y-a.y>=BOX[2]-k&&y-a.y<=BOX[3]+k;
-  const TRIO=[[-290,50],[0,-185],[290,50]];
+  const TRIO=[[-272,112],[0,-4],[272,112]];      // 三个女巫的站位，相对玩家镜头的中心，别钻到按键和血条底下
   const hurt=(g,b,u,pct,name)=>raidHit(g,b,u,pct/(b.khRaidTune?.[2]||1),name);
   const count=(n,k)=>{n.tally[k]=(n.tally[k]||0)+1};
 
@@ -244,7 +244,10 @@
     for(const a of n.manor.adds)if(a.u.alive)ntDismiss(g,a.u.id);
     n.manor.adds=[];ntDrop(g);count(n,ok?'full':'short');if(mine&&ok)count(n,'myFull');
     const late=n.stage>=2;
-    if(ok){n.weak=g.t+7;n.weakK=1.30;ntNote(g,true,'镜甲已碎 · 七秒易伤')}
+    // 拾镜结束女巫还赖在紫圈里：坦克这一招没做，单独记一次关键失误，收齐了也没有易伤。
+    j.stuck=dist(b,j)<PULL&&g.t-j.t0>4;
+    if(ok&&j.stuck){count(n,'stuck');ntPlanFail(g,'mirror','女巫没拖出紫圈',false);ntFaultWave(g,'mirror','女巫没拖出紫圈')}
+    else if(ok){n.weak=g.t+7;n.weakK=1.30;ntNote(g,true,'镜甲已碎 · 七秒易伤')}
     else{ntPlanFail(g,'mirror','漏收 '+(3-j.found)+' 片碎镜',false);ntFaultWave(g,'mirror','漏收镜片')}
     // 前半场：照镜、回响、棱光轮着来。后半场棱光停掉，换成认真身。
     n.veilAt=late?g.t+8:Infinity;
@@ -263,9 +266,16 @@
       j.owner=u.id;j.route=null;j.reacts={};j.until=Math.max(j.until,t+3+3*left.length);fresh(j,t+1);
       ntSay(g,u===g.player?'换你拾镜 · 别走回头路':u.name+'接着拾镜',j.until)
     }
-    if(t>=j.check&&dist(b,j)<PULL&&j.extra){
-      j.holes.push({...j.extra,next:t+1.2});j.extra=null;j.check=Infinity;count(n,'extra');
-      khCall(g,'mirrorHole','女巫贴着镜子 · 多开一个黑洞',-1)
+    // 坦克的活：四秒多还没把女巫拖出紫圈，镜光先照伤全队、多开一个黑洞，提醒快拖。赖着不走，每四秒再照一次。
+    if(t>=j.check){
+      if(dist(b,j)>=PULL)j.check=t+.25;
+      else{
+        j.check=t+4;count(n,'glare');
+        if(j.extra){j.holes.push({...j.extra,next:t+1.2});j.extra=null;count(n,'extra')}
+        khCall(g,'mirrorHole','女巫贴着镜子 · 快拖出紫圈',-1);
+        for(const v of g.party)if(v.alive&&g.state==='play')hurt(g,b,v,rule(g).glare,'镜光灼身');
+        if(!u.alive||g.state!=='play')return
+      }
     }
     for(const z of j.holes)if(dist(u,z)<HOLE&&!(z.next>t)){
       z.next=t+1.4;count(n,'hole');hurt(g,b,u,rule(g).hole,'黑镜洞');
@@ -287,8 +297,10 @@
     n.veilAt=Infinity;count(n,'veil');
     b.swing=null;b.bc=null;b.act='raise';b.actT=0;
     Object.assign(j,{unlit:b.id,fakes:[],found:0,dealt:0,need:b.hpMax*R.need,wrong:0,tries:0});
+    // 镜头在玩家和场地中心之间（render/crown.js 的 crownFocus），照着它摆。
+    const me=g.player,cx=a.x+.42*(me.x-a.x),cy=a.y+10+.27*(me.y-a.y);
     TRIO.forEach(([x,y],i)=>{
-      const p=ntNear(b,a.x+x,a.y+y,50);
+      const p=ntNear(b,cx+x,cy+y,50);
       ev(g,{k:'boom',x:p.x,y:p.y,r:60});
       if(i===real){b.x=b.px=p.x;b.y=b.py=p.y;b.face=PI/2;return}
       const f=ntMinion(g,b,'nt_veil',p,'nt_witch','镜中女巫');
@@ -486,7 +498,7 @@
         const [x,y]=W2S(e.x,e.y),z=VIEW.z;
         c.save();c.fillStyle='rgba(6,0,18,.78)';c.beginPath();c.ellipse(x,y,62*z,62*z*KY,0,0,TAU);c.fill();
         // 影子朝画面下方拖出去，不会被身子挡住。
-        if(cv){c.translate(x,y+3);c.transform(1,0,.62,-.50,0,0);c.globalAlpha=.82;c.drawImage(cv,-150*z,-218*z*.98,300*z,254*z*.98)}
+        if(cv){c.translate(x,y+3);c.transform(1,0,.36,-.46,0,0);c.globalAlpha=.82;c.drawImage(cv,-150*z,-218*z*.98,300*z,254*z*.98)}
         c.restore()
       }
       if(j.found)ntDisk(c,b,64,'#ffe07a','#ffd45a2e',4);
@@ -499,7 +511,7 @@
       ntDisk(c,d,HOLE,'#c08bff','#0b061af0',mine?3:2);ntDisk(c,d,40,'#5b2f99','#06050c');ntDisk(c,d,20,'#1f1537','#020106')
     }
     // 女巫还贴着镜子时亮出紫圈，坦克一看就知道要拖出去。
-    if(j.extra&&dist(b,j)<PULL+6)ntDisk(c,j,PULL,tank?'#ff8bf0':'#c68bff99',tank?'#b04bff2e':null,tank?4:2);
+    if(dist(b,j)<PULL+6)ntDisk(c,j,PULL,tank?'#ff8bf0':'#c68bff99',tank?'#b04bff2e':null,tank?4:2);
     ntDisk(c,j,17,'#fff5db','#7ee1ff84');
     const [x,y]=W2S(j.x,j.y),r=26*VIEW.z;
     c.fillStyle='#71ceff70';c.strokeStyle='#ecdfbd';c.lineWidth=2;
@@ -546,7 +558,7 @@
   KH_RELAY_DUTIES.nt_witch=['镜子一出就把女巫拖出紫圈，两坦合接反刺','盯住拾镜的人，双坦合接前预铺','拾镜别走回头路，没影子的才是真身'];
   KH_REVIEW.witch=['没打破真身','没影子的是真身，认出来全队马上转火；万镜回响一读就断'];
   ntPlan('nt_witch',{
-    name:'拾镜',ask:'倒影(?!反刺)|影子|镜片|照镜|真身|真假',title:'镜外人',hardTip:'每次拾镜都不碰倒影，并亲手点中一次真身',remove:['碎镜'],terror:['prism'],
+    rule:RULE,name:'拾镜',ask:'倒影(?!反刺)|影子|镜片|照镜|真身|真假',title:'镜外人',hardTip:'每次拾镜都不碰倒影，并亲手点中一次真身',remove:['碎镜'],terror:['prism'],
     // 照镜、回响、认真身快到了就不出棱光。半血后不再出棱光。
     pause:(g,b,n)=>n.stage>=2||n.manor.cast<=g.t+.1||n.next-g.t<4.5,
     notes:['镜子一出就把女巫拖出紫圈','盯住拾镜的人，打断万镜回响','拾镜别走回头路。半血后没影子的才是真身'],
@@ -559,7 +571,7 @@
       rest(g,b,n,e){return n.cast?.kind==='veil'&&(e===b||e.ntOwner===b.id)},
       status(g,b,n){
         const j=n.cast,s=j?Math.max(0,Math.ceil(j.until-g.t)):0;
-        return j?.kind==='veil'?(j.found?'集火真身 · ':'找没影子的女巫 · ')+s+'秒':j?'拾镜 '+j.found+'/3 · '+s+'秒':
+        return j?.kind==='veil'?(j.found?'集火真身 · ':'有影子的是假的 · ')+s+'秒':j?'拾镜 '+j.found+'/3 · '+s+'秒':
           n.weak>g.t?'镜甲已碎 · 集火':n.manor.read?'打断万镜回响':'镜甲完好'
       }
     }

@@ -67,7 +67,7 @@ function witch(){
   // 2 倒影：站着不动被追上、走回头路被撞、撞上掉一片；摇杆往哪推就往哪走。
   for(const heroic of [true,false]){
     const r=still('mage',heroic,45119),{g,b,p}=r,j=open(r);r.keep=true;
-    assert.equal(j.owner,p.id,'头一轮是玩家');p.x=p.px=b.arena.x+200;p.y=p.py=b.arena.y;j.holes.length=0;j.extra=null;j.shards.forEach(q=>q.x+=3000);
+    assert.equal(j.owner,p.id,'头一轮是玩家');p.x=p.px=b.arena.x+200;p.y=p.py=b.arena.y;j.holes.length=0;j.check=Infinity;j.shards.forEach(q=>q.x+=3000);
     j.until=g.t+60;run(r,(heroic?1.6:2.2)+2.8);assert.equal(j.hits,0,'三秒没到不该撞');
     run(r,.5);assert.equal(j.hits,1,'站着不动三秒后要被自己的倒影追上');
     // 掉一片：手上有一片，撞了就掉回地上，落点仍然走得到。
@@ -97,7 +97,7 @@ function witch(){
     const r=still('mage',heroic,50852),{g,p,n}=r,low=[];
     for(let turn=1;turn<=3&&g.state==='play';turn++){
       for(const u of g.party)u.hp=u.hpMax;
-      const j=open(r);assert.equal(j?.kind,'mirror');j.extra=null;j.holes.length=0;j.trail=[];j.born=Infinity;j.shards.forEach(q=>q.x+=3000);
+      const j=open(r);assert.equal(j?.kind,'mirror');j.check=Infinity;j.holes.length=0;j.trail=[];j.born=Infinity;j.shards.forEach(q=>q.x+=3000);
       n.court.next=Infinity;run(r,j.until-g.t+.05);
       if(g.state!=='play')break;
       assert(!n.cast);assert.equal(n.faults,turn);for(const u of g.party)u.hp=u.hpMax;
@@ -107,6 +107,18 @@ function witch(){
     console.log(heroic?'英雄':'普通','漏收镜片一次掉血',low.map(v=>v.toFixed(2)).join(' '),'，第',n.faults,'次灭团');
     assert.notEqual(g.state,'play','一直不做必须灭团');assert.equal(n.faults,heroic?2:3);
     assert(low[0]>(heroic?.45:.2)&&low[0]<.85,'第一次失误掉血 '+low)
+  }
+
+  // 坦克的活：女巫四秒多还贴着镜子，全队被照伤、多开一个洞；拖出去就没事。
+  for(const heroic of [true,false])for(const out of [false,true]){
+    const r=still('mage',heroic,47030),{g,b,p,n}=r,j=open(r);j.trail=[];j.born=Infinity;n.court.next=Infinity;j.shards.forEach(q=>q.x+=3000);
+    const c=datan2(j.pull.y-j.y,j.pull.x-j.x);if(out){b.x=j.x+170*dcos(c);b.y=j.y+170*dsin(c)}
+    p.x=b.arena.x;p.y=b.arena.y+150;j.holes.length=0;run(r,4.9);
+    const lost=1-g.party.at(-1).hp/g.party.at(-1).hpMax;
+    if(out){assert(lost<.02&&j.extra&&!n.tally.glare,'拖出去了不该挨照')}
+    else{assert(lost>(heroic?.2:.12)&&lost<.5,'贴着镜子要挨照 '+lost.toFixed(2));assert.equal(j.holes.length,1);run(r,4);assert.equal(n.tally.glare,2,'赖着不走每四秒一次')}
+    for(const u of g.party)u.hp=u.hpMax;j.check=Infinity;for(const q of j.shards)q.done=true;j.found=3;tick(r);assert(!n.cast);
+    assert.equal(n.faults||0,out?0:1,'拾镜结束还在圈里算一次关键失误');assert.equal(n.weak>g.t,out,'没拖开就没有易伤')
   }
 
   // 4 三个女巫：长得一样，只差影子。点错挨一下，点对全队转火，超时算失误。
@@ -136,7 +148,7 @@ function witch(){
       while(g.t<200&&g.state==='play'){
         const n=g.night;if(n){NT_TERROR.mute(n);n.faults=n.slips=0;if(n.court)n.court.clock=null}
         if(g.t>95&&b.hp>b.hpMax*.45)b.hp=b.hpMax*.45;
-        if(n?.cast?.need)n.cast.need=Math.min(n.cast.need,b.hpMax*.0001);
+        if(n?.cast?.need)n.cast.need=Math.min(n.cast.need,b.hpMax*1e-6);      // 白板装，只查会不会认、会不会转火
         botAI(g,p,TICK);g.input.mx=p.mx;g.input.my=p.my;for(const u of g.party)u.hp=u.hpMax;
         tickG(g);g.ev.length=0
       }
@@ -144,9 +156,10 @@ function witch(){
       kill(g,b,p);tickG(g);assert(!g.units.some(u=>u.alive&&u.ntOwner===b.id),'打完还留着假女巫或银镜')
     }
     console.log(heroic?'英雄':'普通','队友实走',JSON.stringify(sum));
-    assert(sum.theirs>=6&&sum.veil>=8);
+    const done=(sum.veilWon||0)+(sum.veilLost||0);      // 停表时还没结算的那次不算
+    assert(sum.theirs>=6&&done>=6);
     assert((sum.short||0)<=sum.mirror*.1,'没收齐太多');assert((sum.extra||0)<=sum.mirror*.1,'坦克没把女巫拖开');
-    assert(sum.veilWon>=sum.veil*.9&&sum.botSpot>=sum.veil*.9,'队友认不出真身')
+    assert(sum.veilWon>=done*.9&&sum.botSpot>=done*.9,'队友认不出真身')
   }
   console.log('通过 · 镜中女巫影子追你、认真身、两难度同一套招')
 }

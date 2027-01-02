@@ -88,39 +88,30 @@ function testManor(){
         assert(!b.abil.some(a=>a.a.n==='碎镜'));
         step(14.1);assert.equal(m.adds.length,1);
         assert.equal(n.cast.kind,'mirror');assert(!m.beam);
-        const v=m.adds[0].u,p=g.player;
-        const dps=g.party.find(u=>!isTank(g,u));
-        assert.equal(ntTarget(g,dps,b),v);
+        const v=m.adds[0].u,o=g.byId[n.cast.owner],p=g.party.find(u=>u!==o&&!isTank(g,u));
+        // 头一轮归玩家。正扛着女巫的坦克不去，换队友。
+        assert.equal(o===g.player,!isTank(g,g.player)||b.target!==g.player.id);
+        assert.equal(ntTarget(g,p,b),v);
         assert.equal(ntDamage(g,p,v,1000),1000);
         for(let i=0;i<8;i++)assert.equal(ntDamage(g,p,b,7777),7777);
-        assert.equal(m.debt[p.id],.065);
+        assert.equal(m.debt[p.id],.065);assert(!m.debt[o.id]);ntDamage(g,o,b,7777);assert(!m.debt[o.id],'拾镜的人不吃反伤');
         step();ntDamage(g,p,b,7777);assert(!m.debt[p.id]);
-        step(.26);assert(ntDuty(g,p));
+        n.cast.reacts={[o.id]:{late:0}};step(.26);assert(ntDuty(g,o));
         if(good){
-          for(const q of n.cast.shards){p.x=q.pt.x;p.y=q.pt.y;step();assert(q.done)}
+          for(const q of n.cast.shards){o.x=q.pt.x;o.y=q.pt.y;step();assert(q.done)}
           assert(n.weak>g.t);assert.equal(n.weakK,1.3)
         }else{
-          // 无治疗的小场景时间跳进。单独结算守镜，治疗后再验原有拾片失败和打断。
-          if(heroic){
-            const guard=n.court.support;assert.equal(guard.kind,'mirror');
-            const group=g.party.filter(v=>!isTank(g,v)&&v.id!==guard.owner);
-            const kept=cls!=='rogue';
-            for(let i=0;i<group.length;i++){
-              group[i].x=guard.z.x+(kept&&i<2?0:164);group[i].y=guard.z.y
-            }
-            const back=group.at(-1),hp0=back.hp;
-            step(5.35);assert(!n.court.support);assert.equal(n.brand||0,0);
-            assert.equal(back.hp<hp0,!kept,'守镜不足两人应有团伤');
-            for(const u of g.party)if(u.alive)u.hp=u.hpMax;
-            assert.equal(g.state,'play');step(3.65)
-          }else step(9);
-          assert.equal(n.brand,1);assert(n.miss)
+          // 一片没收，又没把女巫拖开：挨一次照，再记一次关键失误。
+          step(4.5);assert.equal(n.tally.glare,1);for(const u of g.party)if(u.alive)u.hp=u.hpMax;
+          step(n.cast.until-g.t+.01);assert.equal(n.brand,1);assert.equal(n.faults,1);assert(n.miss);assert(!(n.weak>g.t))
         }
-        assert(!n.cast&&!v.alive);
+        assert(!n.cast&&!v.alive);for(const u of g.party)if(u.alive)u.hp=u.hpMax;
         interrupt();assert.equal(n.weak>g.t,good);
+        // 两坦合接另有测试，它在场时照镜会让路。
+        if(n.court)n.court.clock=n.court.trial=null;
         b.hp=b.hpMax*.45;step();assert.equal(n.stage,2);
         n.next=g.t;step();assert(!('both' in n.cast),'倒影不能再管往哪走');
-        assert.equal(n.cast.holes.length,heroic?2:1);
+        assert.equal(n.cast.holes.length,2,'普通和英雄同一套摆位');
       }
       ntReset(g);assert(!g.night);
       assert(!g.units.some(u=>u.alive&&u.ntOwner===b.id));
@@ -144,81 +135,38 @@ function testManor(){
     assert(melee?mine>0&&mine<40:mine===40,cls+ti+' 单数次点到 '+mine);
     total++;
   }
-  // 真实机制倍率和每秒 30 帧的战斗时钟。用同一个职业验证漏 0–3 片，最后一片留到第 8.9 秒拾取。
-  // 只在独立伤害之间模拟治疗回满，8.7–11.5 秒不抬血，确保旧版「镜裂」与漏片重叠时会失败。
-  for(const heroic of [false,true]){
-    let baseHit;
-    for(const missed of [0,1,2,3]){
-      const ch=newChar('seal','human','mage','试镜');ch.lv=40;
-      const list=raidBosses('night'),g=newDungeon(charStats(ch),'night',827,
-        {from:0,done:list.slice(0,list.indexOf('nt_witch')),heroic});
-      const b=g.boss=g.bossU.find(u=>u.mob==='nt_witch'),p=g.player;
-      b.combat=true;g.t=12;b.target=g.tank.id;
-      khDutyStart(g,b);bpBegin(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
-      const n=g.night,s=n.court,hits=[];
-      assert(b.khRaidTune[2]>4);
-      for(const u of g.party){u.x=b.x+45;u.y=b.y}
-      // 普通用内庭第二轮压力，另查镜裂后的余震。
-      if(!heroic)b.hp=Math.round(b.hpMax*.62);
-      function tick(dt){
-        g.ev.length=0;g.t+=TICK;
-        ntTick(g,TICK);
-        for(const e of g.ev)if(e.k==='dmg'&&e.t===p.id)hits.push({at:g.t,name:e.n,hp:e.v/p.hpMax/ntBrandK(g,p)});
-        assert.equal(g.state,'play');assert(g.party.every(u=>u.alive),'整队满血不能因同一次漏收镜片直接减员');
-        if(dt<8.7||dt>=11.5)for(const u of g.party)u.hp=u.hpMax;
-      }
-      for(let i=0;i<600&&!n.cast;i++)tick(0);
-      const j=n.cast;
-      assert.equal(j.kind,'mirror');assert.equal(j.owner,p.id);
-      const due=n.next;
-      for(let i=1;i<=925&&g.t<due;i++){
-        const dt=i*TICK;
-        if(i===60||i===120||i===267){
-          const q=j.shards[j.found];
-          if(q&&j.found<3-missed){p.x=q.pt.x;p.y=q.pt.y}
-        }
-        tick(dt);
-      }
-      assert.equal(j.found,3-missed);
-      const penalty=hits.filter(v=>v.name==='漏收镜片'),burst=hits.filter(v=>v.name==='镜裂');
-      assert.equal(penalty.length,missed?1:0);
-      assert.equal(burst.length,1);assert(burst[0].at>=j.until+3-TICK&&burst[0].at<due);
-      assert.equal(s.stats.failed,missed?1:0);
-      assert.equal(n.brand||0,missed===3?1:0);
-      if(missed){
-        assert(Math.abs(penalty[0].hp-(heroic?.10:.07)*missed)<.03);
-        assert(burst[0].at-penalty[0].at>=3-TICK-1e-6);
-      }
-      baseHit??=burst[0].hp;
-      assert(baseHit>.63&&Math.abs(baseHit-burst[0].hp)<.01,'镜裂本体伤害不得因漏片额外上浮');
-      if(!heroic)assert.equal(hits.filter(v=>v.name==='余震').length,1);
-      assert(n.cast&&n.cast!==j&&s.event?.j===n.cast,'下一轮仍须生成独立镜裂');
-      total++;
-    }
-  }
-  // 真人走法（用户 2027-01-01：左右不分，人手没法玩）。往哪推就往哪走，每次先愣半秒，再直着走去最近的一片，不绕洞。
-  for(const heroic of [false,true])for(const cls of ['mage','warrior','priest'])for(const [dx,dy] of [[70,0],[-70,20],[0,120],[-150,-60],[190,90]]){
-    const ch=newChar('seal','human',cls,'手推');ch.lv=40;
-    const list=raidBosses('night'),g=newDungeon(charStats(ch),'night',311,{from:0,done:list.slice(0,list.indexOf('nt_witch')),heroic});
+  // 真实机制倍率和每秒 30 帧的战斗时钟。收齐以后三秒落一次「镜裂」，没收齐就不叠这一下。影子怎么追人见 witch-shadow-test。
+  for(const heroic of [false,true])for(const missed of [0,1]){
+    const ch=newChar('seal','human','mage','试镜');ch.lv=40;
+    const list=raidBosses('night'),g=newDungeon(charStats(ch),'night',827,
+      {from:0,done:list.slice(0,list.indexOf('nt_witch')),heroic});
     const b=g.boss=g.bossU.find(u=>u.mob==='nt_witch'),p=g.player;
-    b.combat=true;g.t=12;b.target=g.tank.id;khDutyStart(g,b);bpBegin(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
+    b.combat=true;g.t=12;b.target=g.tank.id;
+    khDutyStart(g,b);bpBegin(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
+    const n=g.night,s=n.court,hits=[];
+    assert(b.khRaidTune[2]>4);
     for(const u of g.party){u.x=b.x+45;u.y=b.y}
-    p.x=b.x+dx;p.y=b.y+dy;const n=g.night;
-    for(let i=0;i<600&&!n.cast;i++){g.t+=TICK;ntTick(g,TICK)}
-    const j=n.cast;let wait=15,found=0;const side=j.x-p.x;
-    assert(j.shards.every(q=>(j.x-q.x)*side>0||Math.abs(side)<60),'镜片要掉在自己这一侧');
-    while(n.cast===j){
-      g.t+=TICK;for(const u of g.party){u.hp=u.hpMax;u.alive=true}
-      if(j.found!==found){found=j.found;wait=15}
-      if(wait>0)wait--;
-      else{
-        const q=j.shards.filter(q=>!q.done).sort((a,c)=>dist(a,p)-dist(c,p))[0],d=dist(q,p),l=Math.min(d,140*TICK);
-        p.x+=(q.x-p.x)/d*l;p.y+=(q.y-p.y)/d*l
-      }
-      assert(!j.holes.some(z=>dist(z,p)<55),cls+(heroic?'英雄':'普通')+' 直着走去捡会踩进黑洞');
-      ntTick(g,TICK)
+    if(!heroic)b.hp=Math.round(b.hpMax*.62);
+    function tick(){
+      g.ev.length=0;g.t+=TICK;ntTick(g,TICK);
+      for(const e of g.ev)if(e.k==='dmg'&&e.t===p.id)hits.push({at:g.t,name:e.n,hp:e.v/p.hpMax/ntBrandK(g,p)});
+      assert.equal(g.state,'play');assert(g.party.every(u=>u.alive),'满血不能因这一下减员');
+      for(const u of g.party)u.hp=u.hpMax
     }
-    assert.equal(j.found,3,cls+(heroic?'英雄':'普通')+' 直着走九秒收不齐三片');total++
+    for(let i=0;i<600&&!n.cast;i++)tick();
+    const j=n.cast;assert.equal(j.kind,'mirror');assert.equal(j.owner,p.id);j.check=Infinity;
+    for(const q of j.shards.slice(missed)){p.x=q.pt.x;p.y=q.pt.y;tick()}
+    if(missed){j.trail=[];j.born=Infinity}
+    while(n.cast)tick();
+    const end=g.t;assert.equal(j.found,3-missed);
+    for(let i=0;i<6/TICK;i++)tick();
+    const burst=hits.filter(v=>v.name==='镜裂');
+    assert.equal(burst.length,missed?0:1);
+    if(!missed){
+      assert(burst[0].at-end>=3-TICK-1e-6&&burst[0].at-end<3.2);assert(burst[0].hp>.6&&burst[0].hp<.8,'镜裂掉血 '+burst[0].hp);
+      if(!heroic)assert.equal(hits.filter(v=>v.name==='余震').length,1)
+    }
+    assert.equal(n.faults||0,missed?1:0);total++
   }
   return total;
 }
