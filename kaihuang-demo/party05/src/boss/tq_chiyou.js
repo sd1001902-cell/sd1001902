@@ -7,7 +7,7 @@
  MOB[id].m7=[];
  // 两个数的是 [普通, 英雄]，只放宽限时和捅刺窗口。走法、分工、喝断的规矩两种难度同一套，玩家和队友也同一套。
  const K={
-   first:12,rest:18,limit:[16,12],open:[1.8,1.05],gap:2,late:10,calm:3.6,last:2.6,
+   first:12,rest:18,retry:10,limit:[16,12],open:[1.8,1.2],gap:2,late:10,calm:3.6,last:2.6,
    ring:58,hold:.6,turn:.3,zone:116,half:1.08,chop:.65,leap:.55,mark:88,light:150,guard:[.38,.46,.55,.65]
  };
  const hard=(g,k)=>K[k][g.heroic?1:0];
@@ -103,7 +103,8 @@
  function finish(g,b,s,q,ok){
    s.log.push({n:s.turns,id:q.id,me:q.by===g.player||q.first===g.player.id,who:q.by?.id,ok,fog:q.fog,turns:q.wins,chops:q.chops,blocks:q.blocks,sec:+q.t.toFixed(1),ran:+(q.ran||0).toFixed(1),at:q.at||[]});
    s.fog=s.q=s.cart=null;s.tauntCue=undefined;
-   s.cd=K.rest+(ok?8:0);
+   // 没捅出去的那件很快再亮，输在做错上，不输在干等上。
+   s.cd=ok?K.rest+8:K.retry;
    calm(g,b)
  }
  function fail(g,b,s,q){
