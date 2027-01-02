@@ -1,223 +1,256 @@
 {
-"title": "全面测试 pl-ks-uia,pl-ks-leash",
-"shards": 2,
+"title": "全面测试 pl-ks-uib,pl-long-mem2,pl-level-h5",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-ks-uia_me": {
+"pl-ks-uib_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 },
-"pl-ks-leash_me": {
+"pl-long-mem2_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+},
+"pl-level-h5_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-ks-uia__panel",
+"name": "pl-ks-uib__end",
 "args": [
-"panel",
+"end",
 "844",
 "390"
 ],
-"sec": 70,
+"sec": 140,
 "kind": "py",
-"file": "pl-ks-uia/ui.py",
-"ver": "pl-ks-uia_me",
+"file": "pl-ks-uib/ui.py",
+"ver": "pl-ks-uib_me",
 "env": {
-"KH_JOB": "pl-ks-uia"
+"KH_JOB": "pl-ks-uib"
 }
 },
 {
-"name": "pl-ks-uia__wheel",
-"args": [
-"wheel",
-"844",
-"390"
-],
-"sec": 90,
-"kind": "py",
-"file": "pl-ks-uia/ui.py",
-"ver": "pl-ks-uia_me",
-"env": {
-"KH_JOB": "pl-ks-uia"
-}
-},
-{
-"name": "pl-ks-uia__wheelS",
-"args": [
-"wheel",
-"667",
-"375"
-],
-"sec": 90,
-"kind": "py",
-"file": "pl-ks-uia/ui.py",
-"ver": "pl-ks-uia_me",
-"env": {
-"KH_JOB": "pl-ks-uia"
-}
-},
-{
-"name": "pl-ks-uia__w_taotie",
+"name": "pl-ks-uib__w_xingtian",
 "args": [
 "war",
 "844",
 "390",
-"taotie",
+"xingtian",
+"tiangui"
+],
+"sec": 140,
+"kind": "py",
+"file": "pl-ks-uib/ui.py",
+"ver": "pl-ks-uib_me",
+"env": {
+"KH_JOB": "pl-ks-uib"
+}
+},
+{
+"name": "pl-ks-uib__w_bifang",
+"args": [
+"war",
+"844",
+"390",
+"bifang",
+"liubo"
+],
+"sec": 140,
+"kind": "py",
+"file": "pl-ks-uib/ui.py",
+"ver": "pl-ks-uib_me",
+"env": {
+"KH_JOB": "pl-ks-uib"
+}
+},
+{
+"name": "pl-ks-uib__w_jiuying",
+"args": [
+"war",
+"844",
+"390",
+"jiuying",
 "xiong"
 ],
 "sec": 140,
 "kind": "py",
-"file": "pl-ks-uia/ui.py",
-"ver": "pl-ks-uia_me",
+"file": "pl-ks-uib/ui.py",
+"ver": "pl-ks-uib_me",
 "env": {
-"KH_JOB": "pl-ks-uia"
+"KH_JOB": "pl-ks-uib"
 }
 },
 {
-"name": "pl-ks-uia__w_xiangliu",
-"args": [
-"war",
-"844",
-"390",
-"xiangliu",
-"ruins"
-],
-"sec": 140,
+"name": "pl-long-mem2__m2",
 "kind": "py",
-"file": "pl-ks-uia/ui.py",
-"ver": "pl-ks-uia_me",
-"env": {
-"KH_JOB": "pl-ks-uia"
-}
-},
-{
-"name": "pl-ks-uia__w_kunhua",
+"file": "pl-long-mem2/mem2.py",
 "args": [
-"war",
-"844",
-"390",
-"kunhua",
-"xuangong"
+"a",
+"11"
 ],
-"sec": 140,
-"kind": "py",
-"file": "pl-ks-uia/ui.py",
-"ver": "pl-ks-uia_me",
+"ver": "pl-long-mem2_me",
+"sec": 720,
 "env": {
-"KH_JOB": "pl-ks-uia"
+"KH_JOB": "pl-long-mem2"
 }
 },
 {
-"name": "pl-ks-leash__l_ruins",
-"kind": "raw",
-"ver": "pl-ks-leash_me",
-"js": [
-"q_pl-ks-leash_kx.js",
-"q_pl-ks-leash_cmd.js",
-"q_pl-ks-leash_leash.js"
+"name": "pl-level-h5__star_mage_5",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 5}"
 ],
-"arg": {
-"only": [
-"x"
-],
-"n": 3,
-"rs": [
-{
-"dg": "ruins"
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
 }
-]
-},
-"sec": 80
 },
 {
-"name": "pl-ks-leash__l_xiong",
-"kind": "raw",
-"ver": "pl-ks-leash_me",
-"js": [
-"q_pl-ks-leash_kx.js",
-"q_pl-ks-leash_cmd.js",
-"q_pl-ks-leash_leash.js"
+"name": "pl-level-h5__star_mage_11",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 11}"
 ],
-"arg": {
-"only": [
-"x"
-],
-"n": 3,
-"rs": [
-{
-"dg": "xiong"
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
 }
-]
-},
-"sec": 80
 },
 {
-"name": "pl-ks-leash__l_xuangong",
-"kind": "raw",
-"ver": "pl-ks-leash_me",
-"js": [
-"q_pl-ks-leash_kx.js",
-"q_pl-ks-leash_cmd.js",
-"q_pl-ks-leash_leash.js"
+"name": "pl-level-h5__star_hunter_5",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"hunter\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 5}"
 ],
-"arg": {
-"only": [
-"x"
-],
-"n": 3,
-"rs": [
-{
-"dg": "xuangong"
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
 }
-]
-},
-"sec": 80
 },
 {
-"name": "pl-ks-leash__l_liubo",
-"kind": "raw",
-"ver": "pl-ks-leash_me",
-"js": [
-"q_pl-ks-leash_kx.js",
-"q_pl-ks-leash_cmd.js",
-"q_pl-ks-leash_leash.js"
+"name": "pl-level-h5__star_hunter_11",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"hunter\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 11}"
 ],
-"arg": {
-"only": [
-"x"
-],
-"n": 3,
-"rs": [
-{
-"dg": "liubo"
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
 }
-]
-},
-"sec": 80
 },
 {
-"name": "pl-ks-leash__l_tiangui",
-"kind": "raw",
-"ver": "pl-ks-leash_me",
-"js": [
-"q_pl-ks-leash_kx.js",
-"q_pl-ks-leash_cmd.js",
-"q_pl-ks-leash_leash.js"
+"name": "pl-level-h5__star_warrior_5",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 5}"
 ],
-"arg": {
-"only": [
-"x"
-],
-"n": 3,
-"rs": [
-{
-"dg": "tiangui"
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
 }
-]
 },
-"sec": 80
+{
+"name": "pl-level-h5__star_warrior_11",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 11}"
+],
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
+}
+},
+{
+"name": "pl-level-h5__star_priest_5",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"priest\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 5}"
+],
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
+}
+},
+{
+"name": "pl-level-h5__star_priest_11",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"priest\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 11}"
+],
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
+}
+},
+{
+"name": "pl-level-h5__star_rogue_5",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"rogue\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 5}"
+],
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
+}
+},
+{
+"name": "pl-level-h5__star_rogue_11",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"rogue\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 11}"
+],
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
+}
+},
+{
+"name": "pl-level-h5__star_paladin_5",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"paladin\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 5}"
+],
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
+}
+},
+{
+"name": "pl-level-h5__star_paladin_11",
+"kind": "py",
+"ver": "pl-level-h5_me",
+"file": "pl-level-h5/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"paladin\", \"secs\": 900, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\", \"seed\": 11}"
+],
+"sec": 12,
+"env": {
+"KH_JOB": "pl-level-h5"
+}
 }
 ]
 }
