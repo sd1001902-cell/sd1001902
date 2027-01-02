@@ -86,7 +86,9 @@ function rhTop(c,g,b,t){
   const q=g.rideQuest,h=q?.head,a=rhHead(g),z=VIEW.z;
   for(const f of q?.fx||[])rhFx(c,g,f);
   if(!h||!a)return;
-  const [x,y]=W2S(a.x,a.y),d=dist(a,b),[col]=rhTone(d),top=Math.max(112,y-62*z-12),k=clamp(a.hp/a.hpMax,0,1),W=78;
+  const [ax,y]=W2S(a.x,a.y),d=dist(a,b),[col]=rhTone(d),top=Math.max(112,y-62*z-12),k=clamp(a.hp/a.hpMax,0,1),W=78;
+  // 右上角有「集火断首」按钮，头飞到那边时，血条贴着按钮左边画。
+  const x=top<160?Math.min(ax,LW-310):ax;
   // 头上的血条单独画大，和首领血条分得开。
   c.fillStyle='#0c0e16e0';c.fillRect(x-W/2-2,top-2,W+4,10);
   c.fillStyle='#4b2a2a';c.fillRect(x-W/2,top,W,6);c.fillStyle=col;c.fillRect(x-W/2,top,W*k,6);

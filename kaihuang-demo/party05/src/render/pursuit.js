@@ -13,7 +13,7 @@ function rqZoom(g,z,x,y){
   }
   if(q.phase==='grave'){
     const a=rhHead(g);
-    if(a&&b)return clamp((LW-385)/(Math.max(x,a.x,b.x)-Math.min(x,a.x,b.x)+150),.43,.506);
+    if(a&&b)return clamp((LW-385)/(Math.max(x,a.x,b.x)-Math.min(x,a.x,b.x)+150),.4,.506);
     return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506)
   }
   if(q.phase==='break')return .506+.134*rqSoft(age/2);
@@ -36,7 +36,7 @@ function rqFocus(g,x,y,fx,fy,z){
     if(a&&b){
       // 断首在场时，身子、断首和自己都放进左右按键中间的空当，头不能藏在技能键下面。
       const xs=[x,a.x,b.x],ys=[y,a.y,b.y];
-      return [(Math.min(...xs)+Math.max(...xs))/2+.083*LW/z,clamp((Math.min(...ys)+Math.max(...ys))/2-48,y-190,y+150)]
+      return [(Math.min(...xs)+Math.max(...xs))/2+.083*LW/z,clamp((Math.min(...ys)+Math.max(...ys))/2-48,y-250,y+190)]
     }
     const x0=lerp(x,b?.x||4720,.43),y0=lerp(y,b?.y||1000,.38);
     return [clamp(lerp(x0,4740,.61),x-(h-207)/z,x+(h-225)/z),clamp(lerp(y0,859,.76),y-180,y+150)]

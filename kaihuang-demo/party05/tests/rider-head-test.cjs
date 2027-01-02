@@ -36,26 +36,30 @@ function head(){
   const until=(s,f,o,max=120)=>{const end=s.g.t+max;while(!f()&&s.g.t<end&&s.g.state==='play')tick(s,o);return f()};
   const clearAdds=s=>{for(const i of s.g.rideQuest.deadmen||[]){const e=s.g.byId[i];if(e?.alive)kill(s.g,e,s.p)}};
   const out=[];
-  // 一、队友会做。两种难度、输出和坦克各带一次，连着四颗头都要打碎，坦克不能被追上，魂线九成有人挡。
+  // 一、队友会做。两种难度、输出和坦克各带一次，每场四颗头，十六颗里至少十五颗要打碎，魂线九成有人挡，断首每颗都有人拽。
+  let broke=0,joined=0;
   for(const [cls,ti,heroic,seed] of [['mage',1,true,45119],['warlock',0,false,47030],['paladin',0,true,48941],['warrior',0,false,51377]]){
     const s=scene(cls,ti,heroic,seed),{g,b}=s,tag=[cls,heroic?'英雄':'普通'].join(' ');
     until(s,()=>g.rideQuest.burstAt,{heal:1});
-    let heads=0,held=0,leak=0,last=null,slow=0,bridge=0;
+    let heads=0,held=0,leak=0,last=null,slow=0,bridge=0,pulls=0;
     while(heads<4&&g.t<400&&g.state==='play')tick(s,{heal:1,hp:.55,each(){
       const q=g.rideQuest,h=q.head;
       if(!q)return;
       if(h)for(const u of g.party)if(u.alive&&dist(u,RH_YARD)>RH_YARD.out+1)bridge++;
-      if(last&&!h){heads++;slow=Math.max(slow,g.t-last.t0)}
+      if(last&&!h){heads++;pulls+=last.pulls;slow=Math.max(slow,g.t-last.t0)}
       for(const [a,c] of q.soul||[]){held+=a;leak+=c}
       q.soul=[];last=h
     }});
     assert.equal(g.state,'play',tag);assert.equal(heads,4,tag+' 头没按时来');
-    assert(!g.rideQuest.joins,tag+' 队友让头身合体了');
+    joined+=g.rideQuest.joins||0;broke+=heads-(g.rideQuest.joins||0);
+    assert((g.rideQuest.joins||0)<2,tag+' 队友让头身合体了两次');
+    assert(pulls>=heads*1.5,tag+' 断首没人拽 '+pulls);
     assert(slow<34,tag+' 打头太慢 '+slow);
     assert(held+leak>=20&&held/(held+leak)>=.9,tag+' 魂线挡住 '+held+'/'+(held+leak));
     assert(!bridge,tag+' 有人掉出墓园');
-    out.push(tag+' 挡线 '+Math.round(held*100/(held+leak))+'% 最慢 '+slow.toFixed(1)+' 秒')
+    out.push(tag+' 挡线 '+Math.round(held*100/(held+leak))+'% 拽 '+(pulls/heads).toFixed(1)+' 次 最慢 '+slow.toFixed(1)+' 秒')
   }
+  assert(broke>=15,'十六颗头只碎了 '+broke+' 颗，合体 '+joined+' 次');
   // 二、剩一个坦克也有活路：头明显放慢，还是追不上。
   {
     const s=scene('mage',1,true,53219),{g}=s;
@@ -66,7 +70,22 @@ function head(){
     until(s,()=>!g.rideQuest.head,{heal:1,hp:.55});
     assert(!g.rideQuest.joins,'单坦被追上了');
   }
-  // 三、不拖：头碰到身子就合体。第一次重伤，英雄第二次、普通第三次灭团。
+  // 二之二、两个坦克各管一边。副坦嘲讽断首，它掉头跟他走，离身子越来越远，一次比一次短。拖身子的坦克嘲讽不算数。
+  for(const heroic of [true,false]){
+    const s=scene('mage',1,heroic,45119),{g,b}=s;
+    until(s,()=>g.rideQuest.head&&g.t>g.rideQuest.head.go+.2,{heal:1,hp:.55});
+    const h=g.rideQuest.head,a=g.byId[h.id],body=g.byId[b.target],hand=g.tanks.find(u=>u!==body),long=[];
+    assert(isTank(g,body)&&hand.alive);
+    addBuff(a,'taunt',5,{by:body.id});tick(s,{heal:1,hp:.55});assert(!h.grip,'拖身子的坦克把头招到身子上了');
+    assert(rhPairKeep(g,hand,b)&&rhPairKeep(g,body,a)&&!rhPairKeep(g,hand,a)&&!rhPairKeep(g,body,b),'群嘲会抢走搭档那一边');
+    let was=null,gap=0;
+    until(s,()=>{const k=h.grip;if(k&&k!==was){was=k;gap=dist(a,b);long.push(k.all)}
+      if(was&&!h.grip&&gap){assert(dist(a,b)>gap+60||dist(a,b)>600||was.all<2.5,'拽了没拉远 '+[gap,dist(a,b)]);gap=0}
+      return long.length>=3||!g.rideQuest.head},{heal:1,hp:.55});
+    assert(long.length>=2&&long.every((v,i)=>!i||v<long[i-1]),'拽住的时间该越来越短 '+long);
+    assert.equal(b.target,body.id,'两个坦克串了位');
+  }
+  // 三、不拖也不拽：头碰到身子就合体。第一次重伤，英雄第二次、普通第三次灭团。
   for(const heroic of [true,false]){
     const s=scene('mage',1,heroic,55813),{g,b}=s,tag=heroic?'英雄':'普通';
     rhTankDuty=()=>0;

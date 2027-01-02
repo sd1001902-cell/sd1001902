@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5a4263cc1d29">
+<meta name="kh-ver" content="d3676fd6999d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -16136,8 +16136,8 @@ return null;
 }
 const RH_YARD={x:4770,y:985,r:470,out:600};
 const RH_CFG={
-normal:{first:15,gap:17,hp:.070,v0:90,v1:114,ramp:10,rush:12,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.74,heal:.0045,burn:[.022,.013],join:[.50,.60],bump:.38},
-heroic:{first:13,gap:15,hp:.072,v0:96,v1:118,ramp:10,rush:13,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.76,heal:.0055,burn:[.030,.018],join:[.56,.46],bump:.50}
+normal:{first:15,gap:17,hp:.070,v0:90,v1:124,ramp:10,rush:20,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.74,heal:.0045,burn:[.022,.013],join:[.50,.60],bump:.38},
+heroic:{first:13,gap:15,hp:.075,v0:96,v1:130,ramp:10,rush:30,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.76,heal:.0055,burn:[.030,.018],join:[.56,.46],bump:.50}
 };
 const RH_TOUCH=66,RH_NEAR=190,RH_LINK={warn:1.6,on:5,first:4.2,again:15,w:22};
 const rhCfg=g=>g.heroic?RH_CFG.heroic:RH_CFG.normal;
@@ -59008,7 +59008,8 @@ function rhTop(c,g,b,t){
 const q=g.rideQuest,h=q?.head,a=rhHead(g),z=VIEW.z;
 for(const f of q?.fx||[])rhFx(c,g,f);
 if(!h||!a)return;
-const [x,y]=W2S(a.x,a.y),d=dist(a,b),[col]=rhTone(d),top=Math.max(112,y-62*z-12),k=clamp(a.hp/a.hpMax,0,1),W=78;
+const [ax,y]=W2S(a.x,a.y),d=dist(a,b),[col]=rhTone(d),top=Math.max(112,y-62*z-12),k=clamp(a.hp/a.hpMax,0,1),W=78;
+const x=top<160?Math.min(ax,LW-310):ax;
 c.fillStyle='#0c0e16e0';c.fillRect(x-W/2-2,top-2,W+4,10);
 c.fillStyle='#4b2a2a';c.fillRect(x-W/2,top,W,6);c.fillStyle=col;c.fillRect(x-W/2,top,W*k,6);
 const hold=rhHolder(g,b,h),dazed=g.t<h.daze&&!h.link,hit=d<RH_NEAR&&!h.link,
@@ -59060,7 +59061,7 @@ return lerp(.515,s,rqSoft(age/1.5));
 }
 if(q.phase==='grave'){
 const a=rhHead(g);
-if(a&&b)return clamp((LW-385)/(Math.max(x,a.x,b.x)-Math.min(x,a.x,b.x)+150),.43,.506);
+if(a&&b)return clamp((LW-385)/(Math.max(x,a.x,b.x)-Math.min(x,a.x,b.x)+150),.4,.506);
 return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506)
 }
 if(q.phase==='break')return .506+.134*rqSoft(age/2);
@@ -59082,7 +59083,7 @@ if(q.phase==='grave'){
 const a=rhHead(g);
 if(a&&b){
 const xs=[x,a.x,b.x],ys=[y,a.y,b.y];
-return [(Math.min(...xs)+Math.max(...xs))/2+.083*LW/z,clamp((Math.min(...ys)+Math.max(...ys))/2-48,y-190,y+150)]
+return [(Math.min(...xs)+Math.max(...xs))/2+.083*LW/z,clamp((Math.min(...ys)+Math.max(...ys))/2-48,y-250,y+190)]
 }
 const x0=lerp(x,b?.x||4720,.43),y0=lerp(y,b?.y||1000,.38);
 return [clamp(lerp(x0,4740,.61),x-(h-207)/z,x+(h-225)/z),clamp(lerp(y0,859,.76),y-180,y+150)]
@@ -88892,14 +88893,14 @@ act:['2.6 秒内走出{红圈}。'],bad:'一下掉近七成血。'}
 ]
 },
 nt_rider:{
-key:'落马后头和身子分家。断首一直朝身子飘，坦克拖着身子绕场跑，其他人限时把断首打碎。头碰到身子就合体，全队重伤。',
+key:'落马后头和身子分家。断首一直朝身子飘，一个坦克拖着身子绕场，一个坦克把断首往外拽，其他人限时把断首打碎。头碰到身子就合体，全队重伤。',
 lose:[
 '没先打断首：它一飞出来就换目标，按「集火断首」最快。打它的伤害骑士照样掉，不吃亏。',
-'坦克原地站着拉：断首越飞越快，十来秒后就比骑士还快。全程贴着场边绕圈，别停。',
+'两个坦克挤在一起：断首越飞越快，十来秒后就比骑士还快。一个拖身子贴着场边绕圈，一个嘲讽断首往反方向跑。',
 '魂线没人挡：绿线一连上骑士就回血，漏一条能回半成血。看到「你去挡」就站到线上。',
 '断首碎了没爆发：骑士跪地那几秒多受四成多伤害，大招留到这时。'
 ],
-tank:'进墓园后副坦接住四个亡兵。断首飞出后，骑士追谁，谁就贴着场边绕圈跑，脚下的{黄箭头}指着该往哪拖。另一个坦克跑到前头等，头追近了就嘲讽，断首会愣一下。你不用去挡魂线。',
+tank:'进墓园后副坦接住四个亡兵。断首飞出后，骑士追谁，谁就贴着场边绕圈拖。另一个坦克跟住断首，追近了就嘲讽它，往骑士的反方向跑，它会跟着你。两边都看脚下的{黄箭头}。你不用去挡魂线。',
 tankH:'城门外的「亡骑回斩」时副坦嘲讽接走骑士。落马后不再有这招。',
 heal:'断首在场时，先抬拖身子的坦克，再抬正在挡魂线的人。头身合体后有 2.6 秒把全队抬起来。平时看到横着的{红线}就把全队抬满，「亡军战鼓」会一起响。',
 dps:'前面最多打到 51% 血。骑马追的 13 秒他只吃三成伤害，也打不到 35% 以下，别交爆发。断首在场时打骑士只有三成伤害，先碎断首，再趁骑士跪地交爆发。',
@@ -88921,7 +88922,7 @@ act:['副坦接住，拉到一起。','输出先清掉它们，再打骑士。']
 bad:'单个不疼，留着会一直挥斩，挡在骑士旁边碍事。'},
 {n:'断首归身',who:'全队',at:'落马后 15 秒左右第一颗，碎掉以后 21 到 24 秒再来一颗',
 see:'最远的坟里飞出一颗头，地上一条虚线从头指着骑士。{青线}还远，{橙线}追近了，{红线}快碰上。头上有单独的血条。',
-act:['坦克：骑士追着你，你就贴着场边绕圈拖，别停也别往场中间走。','副坦：跑到骑士前头等着。线变{橙色}就嘲讽接手，断首会愣 1 秒多。','其他人：马上换目标打断首，二十几秒内打碎。别站在它正前方那一截{红影}里，会被撞。'],
+act:['骑士追着你：贴着场边绕圈拖，别停也别往场中间走。','另一个坦克：贴住断首，线变{橙色}就嘲讽它，再往骑士反方向跑。第一次拽得住 4 秒，后面一次比一次短。','其他人：马上换目标打断首，二十几秒内打碎。别站在它正前方那一截{红影}里，会被撞。'],
 good:'断首碎了，骑士跪地 6 到 7 秒，受到的伤害多四成多。',
 bad:'断首越飞越快。碰到骑士就是头身合体。被它撞一下掉三成血。',
 nx:'只剩一个坦克时断首会慢下来，一样能拖。',
@@ -119727,7 +119728,7 @@ bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
 bpTune('nt_count', [3.80, 3.53, 3.39], [2.55, 4.56, 4.14]);
 bpTune('nt_witch', [5.35, 3.71, 4.54], [4.56, 4.08, 4.75]);
-bpTune('nt_rider', [2.70, 3.18, 3.17], [2.06, 3.50, 3.17]);
+bpTune('nt_rider', [2.70, 3.18, 3.17], [2.06, 2.98, 3.17]);
 bpTune('nt_siren', [3.20, 3.25, 3.26], [3.30, 3.57, 3.26]);
 bpTune('nt_king', [4.40, 2.84, 2.90], [3.45, 3.12, 2.90]);
 bpTune('nt_dragon', [1.35, 3.17, 2.84], [1.83, 3.48, 2.84]);
