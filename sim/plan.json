@@ -1,20 +1,89 @@
 {
-"title": "全面测试 chiyou-suite1",
-"shards": 2,
+"title": "全面测试 pl-ks-cmd",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"chiyou-suite1_new": {
-"ref": "d5354ffc474e36ae19624d3defd93a848270b35a"
+"pl-ks-cmd_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "chiyou-suite1__all",
-"kind": "test",
-"ver": "chiyou-suite1_new",
-"sec": 11000
+"name": "pl-ks-cmd__next",
+"kind": "raw",
+"ver": "pl-ks-cmd_me",
+"js": [
+"q_pl-ks-cmd_kx.js",
+"q_pl-ks-cmd_cmd.js"
+],
+"arg": {
+"only": [
+"next"
+]
+},
+"sec": 100
+},
+{
+"name": "pl-ks-cmd__follow",
+"kind": "raw",
+"ver": "pl-ks-cmd_me",
+"js": [
+"q_pl-ks-cmd_kx.js",
+"q_pl-ks-cmd_cmd.js"
+],
+"arg": {
+"only": [
+"follow"
+]
+},
+"sec": 100
+},
+{
+"name": "pl-ks-cmd__skip",
+"kind": "raw",
+"ver": "pl-ks-cmd_me",
+"js": [
+"q_pl-ks-cmd_kx.js",
+"q_pl-ks-cmd_cmd.js"
+],
+"arg": {
+"only": [
+"skip"
+]
+},
+"sec": 100
+},
+{
+"name": "pl-ks-cmd__focus",
+"kind": "raw",
+"ver": "pl-ks-cmd_me",
+"js": [
+"q_pl-ks-cmd_kx.js",
+"q_pl-ks-cmd_cmd.js"
+],
+"arg": {
+"only": [
+"focus"
+]
+},
+"sec": 100
+},
+{
+"name": "pl-ks-cmd__cancel",
+"kind": "raw",
+"ver": "pl-ks-cmd_me",
+"js": [
+"q_pl-ks-cmd_kx.js",
+"q_pl-ks-cmd_cmd.js"
+],
+"arg": {
+"only": [
+"cancel"
+]
+},
+"sec": 100
 }
 ]
 }
