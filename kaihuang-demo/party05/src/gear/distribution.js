@@ -97,10 +97,10 @@ function khStashOpen(back) {
   function draw() {
     const list=ch.khStash||[];
     if (!list.length) {back();return}
-    const room=Math.max(0,khBagCap(ch)-ch.bag.length);
+    const room=Math.max(0,khBagCap(ch)-ch.bag.length),ups=khUps(ch).stash;
     const rows=list.map((r,i)=>{
       const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||ch.khFinds?.[r.id]?.source||'旧藏';
-      return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+'</b><small>装等 '+it.il+' · '+khDropBindLabel(it,khStashSource(r))+'</small>'+
+      return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+(ups.has(r)?' <i class="ok">↑</i>':'')+'</b><small>装等 '+it.il+' · '+khDropBindLabel(it,khStashSource(r))+'</small>'+
         '<span>'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
         '<button class="ktPlank" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
     }).join('');
@@ -117,7 +117,7 @@ function khStashOpen(back) {
     if(room>0&&list.length>1)actions.push({t:'领取 '+Math.min(list.length,room)+' 件',big:1,fn:()=>take(order.slice(0,room))});
     actions.push({t:'返回背包',fn:back});
     popup('待领取 · '+list.length,khPlateBeside({bg:'stone',cap:'替你收着'},'<div class="khKeepTip">'+
-      (room>0?'背包剩余 '+room+' 格，可选择领取。':'<b class="bad">请先返回背包腾出空位。</b>')+'这里的装备会一直为你保留。</div>'+rows),actions);
+      (room>0?'背包剩余 '+room+' 格，可选择领取。':'<b class="bad">请先返回背包腾出空位。</b>')+'这里的装备会一直为你保留。'+(ups.size?'带 ↑ 的比身上的好，回背包点「换上更好的」会自动领出来穿上。':'')+'</div>'+rows),actions);
     for(const b of $('#pbody').querySelectorAll('[data-stash]')){
       const row=order[+b.dataset.stash];b.onclick=()=>take([row]);
     }
@@ -191,9 +191,9 @@ function khRollPanel(q,view,fresh) {
   const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?'<span class="lrTry">'+cvs('data-wear="'+it.id+'"',46,52)+'<small>穿上</small></span>':'';
   const prev='<span class="lrOld">'+(view!==undefined?'原来穿':'比身上的')+(old?cvs('data-it="'+old.id+'"',18)+itName(old.id):'　空着')+'</span>';
   const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
-  const plain=!it.legend&&!it.khOrange&&!it.setCls;
+  const plain=!it.legend&&!it.khOrange&&!it.setCls,suit=view===undefined&&use?khSetUp(CH,it.id):0,wait=view===undefined&&use?khSetWait(CH,it):0;
   const [label,mood]=view!==undefined?['掷点时对比','']:!use?[canUse(CH.cls,it)?'等级不足':'职业不符','bad']:!mayEquip(CH,it)?[it.lv+' 级可穿戴','']:hasItem(CH,it.id)?['已拥有同款','bad']:
-    khSetUp(CH,it.id)?['可凑齐 T'+it.setTier+' 六件','good']:isUp(CH,it.id)?['属性提升','good']:plain&&old?['不如身上的','bad']:['',''];
+    suit?[suit===6?'可凑齐 T'+it.setTier+' 六件':'可配成 T'+it.setTier+' '+suit+' 件','good']:isUp(CH,it.id)?['属性提升','good']:wait?['攒套装，还差 '+wait+' 件','']:plain&&old?['不如身上的','bad']:['',''];
   const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
   const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
   const glow=['#d8d0c0','#8fe08a','#7fb4ff','#d79cff','#ffb45c','#8ff5e6'][it.q]||'#ffe2a0';
@@ -390,7 +390,9 @@ function khRunLoot(done,boss) {
     const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend&&!khSealed(old)?'原传说装备的特效将失效。':'')||khOrangeCaution(CH,it);
     // 同类橙装已经穿着一件时，看哪件对得上主修，不比属性
     const same=it.khOrange&&khOrangeWorn(CH,it.khOrange.common);
-    const gain=use&&!caution&&(same?khOrangeFits(CH,it):itemScore(it,CH)>itemScore(ITEM[old],CH));
+    const gain=use&&!caution&&(same?khOrangeFits(CH,it):khSingleUp(CH,it.id));
+    // 会跟着整套换上的、正在攒的新套装，掷点时也先推荐需求
+    const want=gain||use&&!same&&!hasItem(CH,it.id)&&(isUp(CH,it.id)||khSetWait(CH,it)>0);
     if(!r.announced&&(it.legend&&!khSealed(it)||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
@@ -415,7 +417,7 @@ function khRunLoot(done,boss) {
       if(quiet)return choose('greed');
       if(skipWeak&&khMayPass(CH,r))return choose('pass');
       for (const choice of ['need','greed','pass']) btn.push({
-        t:KH_CHOICE[choice], big:choice===(gain?'need':khOtherSuit(CH,r.id)?'pass':'greed'), disabled:choice==='need' && !use,
+        t:KH_CHOICE[choice], big:choice===(want?'need':khOtherSuit(CH,r.id)?'pass':'greed'), disabled:choice==='need' && !use,
         fn:()=>choose(choice)
       });
     } else if (r.won && !r.claim) {

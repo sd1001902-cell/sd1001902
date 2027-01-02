@@ -665,7 +665,12 @@ function PineFight(d,g,K) {
     g.input.target=a.id;return true
   }
   function skill(id){const i=P.sk.indexOf(id);if(i<0)return false;g.input.press.push(i);return true}
-  return {enter,info,battle,safe,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
+  // 荒原的三只：任务做过以后才出来，倒下两分半再来
+  const elites=()=>lairs.filter(([area,at])=>at&&quest.passed(LAIRS[area][2])).map(([area,at])=>{
+    const [mob,lv]=LAIRS[area],a=roaming[area],left=a?0:Math.max(0,(d.state.eliteNext?.[area]||0)-clock());
+    return {mob,lv,x:a?a.x:at.x,y:a?a.y:at.y,left,u:a?.u}
+  });
+  return {enter,elites,info,battle,safe,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
     killer:()=>index[g.ev.filter(e=>e.k==='dmg'&&e.t===P.id).at(-1)?.s]||player.hurtBy,
     adds,duelHit,duelStart,
     habitats:()=>nests,pick,skill,potion:()=>{g.input.pot=1}};

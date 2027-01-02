@@ -82,7 +82,7 @@ const khBag=(()=>{
     const labels=Object.entries(tabs).map(([key,title])=>
       '<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+khMenuArt.icon(key)+title+' <b>'+counts[key]+'</b></button>').join('');
     return '<nav class="kbTabs">'+labels+'<i></i>'+
-      (stash?'<button class="kbStash" data-khf="stash">'+khMenuArt.icon('stash')+'待领取 '+stash+'</button>':'')+
+      (stash?'<button class="kbStash" data-khf="stash">'+khMenuArt.icon('stash')+'待领取 '+stash+(khUps(ch).stash.size?'<u>↑</u>':'')+'</button>':'')+
       '<span class="gold">'+cvs('data-ui="gold"',16)+num(ch.gold)+'</span><span>'+cvs('data-ui="pot"',16)+ch.pot+'</span></nav>'
   }
   function gear(ch,up){
@@ -94,13 +94,13 @@ const khBag=(()=>{
       btn('best',lock?'脱战再换装':'换上更好的',!up||lock)+btn('junk','卖掉杂物',!hasJunk)+'</div>';
     const order=ch.bag.map((_,i)=>i);
     if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
-    const pieces=khGearEnsure(ch).bag;
+    const pieces=khGearEnsure(ch).bag,ups=khUps(ch).bag;
     const tiles=order.map(j=>{
       const x=ch.bag[j],item=khGearView(ITEM[x],ch),p=pieces[j],protect=khFitProtected(ch,x)&&!khFitSpares(ch,x,j);
       const bind=khGearBindLabel(p,protect),title=esc(item.n+(bind?' · '+bind:''));
       const tag=p.pending?'待':protect?'藏':!p.bound?'拍':p.source==='legacy'||p.template===p.id?'绑':'拾';
       return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+title+'" title="'+title+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
-        cvs('data-it="'+x+'"',46)+(bind?'<span class="kbBind" data-bind="'+tag+'">'+tag+'</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
+        cvs('data-it="'+x+'"',46)+(bind?'<span class="kbBind" data-bind="'+tag+'">'+tag+'</span>':'')+(ups.has(j)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
     }).join('')+'<div class="khFItem e"></div>'.repeat(Math.max(0,khBagCap(ch)-order.length));
     return body(tools,tiles,khFitBagDetails(),'gear')
   }

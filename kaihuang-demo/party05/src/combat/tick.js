@@ -221,7 +221,8 @@ function tickG(G) {
   if (G.kind === 'dungeon') mechTick(G, dt);
   // 地上的范围到点就炸
   for (let i = G.zones.length - 1; i >= 0; i--) {
-    const z = G.zones[i]; z.t -= dt; if (z.t > 0) continue;
+    const z = G.zones[i]; if (!z) continue;      // 上一个圈炸完，施法的怪被反伤打死，它的圈会一起没掉
+    z.t -= dt; if (z.t > 0) continue;
     if (z.kind === 'soak') { G.zones.splice(i, 1); soakHit(G, z); if (G.state !== 'play') break; continue }
     G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
     if(z.rqHonor&&G.crown&&G.bp?.id==='nt_rider'&&G.bp.boss===src){

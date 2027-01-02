@@ -252,14 +252,14 @@ function buildCreate() {
   }
 }
 /* —— 主城 —— */
-function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
+function hasDot() { return CH && (talLeft(CH) > 0 || khAnyUp(CH)) }
 // 副本只看等级，8 级开放。
 function dgOpen() { return !!CH && CH.lv >= 8 }
 /* @include ui/map-filters.js */
 /* @include ui/menu-art/icons.js */
 /* @include ui/menu-art/settings.js */
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
-function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
+function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || khAnyUp(CH) : false }
 function buildCity() {
   const F = FAC[CH.fac], S = CITY_SPOT[CH.fac], cap = CH.lv >= LV_CAP;
   $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级　' + khSexLabel(CH) + ' · ' + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级</span>' : '<span class="xp"><i style="' + (khRestLeft(CH)?'background:#287cce;':'') + 'width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i><em>' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</em></span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n.split(' · ').pop() + ' · ' + F.city + '</span>';      /* 一行排开：经验数字写在条里，阵营只写「逐星 · 扶桑营」（61_city.js 的样式） */
@@ -295,7 +295,7 @@ function rewardHtml(Q) { const r = Q.rew, it = qRewardItem(CH, Q); return '<div 
 function buildMenu() {
   $('#mtabs').innerHTML = TABS.map(([k, n]) => '<button class="tab' + (k === MENU_TAB ? ' on' : '') + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + khMenuArt.icon(k) + n + '</button>').join('');
   for (const b of $$('#mtabs .tab')) b.onclick = () => { sfx('click'); MENU_TAB = b.dataset.k; ITEM_SEL = null; buildMenu() };
-  const B = $('#mbody'), C = CLS[CH.cls], st = charStats(CH), up = CH.bag.some(id => isUp(CH, id)); let h = '';
+  const B = $('#mbody'), C = CLS[CH.cls], st = charStats(CH), up = khAnyUp(CH); let h = '';
   if (MENU_TAB === 'char') {
     h = khFitCharPage(st);
   } else if (MENU_TAB === 'bag') {

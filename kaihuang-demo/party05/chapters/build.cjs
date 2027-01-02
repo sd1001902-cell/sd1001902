@@ -69,7 +69,7 @@ if(ferry.includes('/*QL_FERRY_BEGIN'))Function('src','once','hook',ferry.split('
 const qnames=['points','geometry','land','swim','content','depths','layers','tide','dive','mates','posts','tour','atlas','panel','ferry'];
 const q=qnames.map(n=>read('qing/'+n+'.js')).join('\n;\n');
 require('./hooks.cjs')({once,after,before});
-before(boot,q+'\n;'+read('journey.js')+'\n;'+read('city-stations.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('region.js'));
+before(boot,q+'\n;'+read('journey.js')+'\n;'+read('city-stations.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('elites.js')+'\n;'+read('region.js'));
 const css=['south/nativeUI.css','qing/panel.css','journey.css','capital.css','world.css','region.css'].map(name=>read(name)).join('\n');
 head=head.replace('</head>',()=>'<style>'+css+'</style></head>').replace('<div id="ui">','<div id="ui"><section class="scr" id="s-region"></section><section class="scr" id="s-world"></section><section class="scr" id="s-ql"></section><div id="qloading">正在渡泽…</div>');
 // 野外 AI 的头像框：每帧对一次位置，脚下一圈，头顶一句话。顶部正中的横幅和提示给它让位。

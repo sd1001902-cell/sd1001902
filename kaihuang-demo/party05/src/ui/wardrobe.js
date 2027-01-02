@@ -132,17 +132,20 @@ function khFitCharPage(st) {
   }
   return page+'</div>'
 }
-// 用试穿后的完整面板估计持续输出，不修改身上装备。随机特效和连招不参与估算。
-function khFitDamage(ch,eq){
-  function estimate(s){
-    const v=s.sec,weights=KH_STAT_W[s.cls+khSpec(ch)?.ti]||[.5,.5,0,0,.45];
-    const [crit,haste,mastery,,pen]=weights;
-    return s.pow*s.dmgP*(1+v.crit*crit)*(1+v.haste*haste)*(1+v.mastery*mastery)*(1+v.pen*pen);
-  }
-  const before=estimate(charStats(ch)),after=estimate(charStats({...ch,eq}));
-  if(!before||!after)return '';
-  const delta=+(100*(after/before-1)).toFixed(1);
-  return '<div title="按面板估算，未计随机特效和技能循环" class="'+(delta>0?'ok':delta<0?'bad':'dim')+'">总伤害约 '+(delta>0?'+':'')+delta+'% · 面板估算</div>'
+// 试穿估值和「换上更好的」是同一把尺子：单件分加套装效果的实测值，所以箭头亮着的不会写成变弱。
+// 木桩核对：拆掉六件效果的散件 75 次，方向全对，一半误差在 0.6% 以内，所以只写整数。
+// 坦克、治疗没有量过，橙装和稀有的特效、两阶套装混搭也估不准，这些不写数。piece 是换到 slot 上的那一件实物。
+function khFitDamage(ch,eq,piece,slot){
+  const key=ch.cls+khSpec(ch)?.ti;if(!KH_STAT_W[key])return '';
+  const me={...ch,eq,...(piece&&ch.khGear?{khGear:{...ch.khGear,eq:{...ch.khGear.eq,[slot]:piece}}}:{})};
+  const fx=id=>ITEM[id]?.effect&&!khSealed(ITEM[id]);
+  if(SLOTS.some(s=>eq[s]!==ch.eq[s]&&(fx(eq[s])||fx(ch.eq[s]))))return '';
+  const a=khSuitCounts(ch),b=khSuitCounts(me),mixed=c=>c[3]<4&&[1,2,3].filter(t=>c[t]>1).length>1;
+  if([1,2,3].some(t=>a[t]>>1!==b[t]>>1)&&(mixed(a)||mixed(b)))return '';
+  const sum=c=>SLOTS.reduce((n,s)=>n+(c.eq[s]?itemScore(khWornItem(c,s),c):0),0);
+  const delta=(sum(me)-sum(ch))/KH_SUIT_PT+khSuitWorth(key,b)-khSuitWorth(key,a),n=Math.round(Math.abs(delta));
+  if(!delta)return '';
+  return '<div title="按木桩实测估算，连套装效果一起算" class="'+(!n?'dim':delta>0?'ok':'bad')+'">'+(n?'总伤害约 '+(delta>0?'+':'-')+n+'%':'总伤害差不到 1%')+'</div>'
 }
 function khFitDelta(ch,it,old){
   it=khGearView(it,ch);old=khGearView(old,ch);
@@ -207,11 +210,12 @@ function khFitBagDetails(){
     const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
     const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,khBagItem(CH,i),khWornItem(CH,slot));
     const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
-    const together=khSetUp(CH,id)?'<div class="ok">T'+it.setTier+' 已凑齐，点「换上更好的」可一次穿齐六件。</div>':'';
+    const suit=khSetUp(CH,id),wait=suit?0:khSetWait(CH,it);
+    const together=suit?'<div class="ok">T'+it.setTier+' 攒到 '+suit+' 件，点「换上更好的」一次换好。</div>':wait?'<div class="gold">T'+it.setTier+' 再攒 '+wait+' 件就整套换上，先别分解。</div>':'';
     const sealed=khSealed(it);
     const compare=use?'<div class="khFCompare">'+
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-        (old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
+        (old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+together+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id},plan?null:piece,slot):'')+cmp+(loss?'<div class="bad">'+(suit?'只换这一件，':'')+loss+'</div>':'')+'</div>':'';
     h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare,piece})+
       (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':piece?.pending?'<div class="khFSeal">选定洗练结果后才能出售</div>':protect?'<div class="khFSeal">换装方案已保护这件装备，不能出售</div>':spare?'<div class="khFSeal">换装有同款可用，这件可卖给商人。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
@@ -416,7 +420,13 @@ function khFitBind(B,scope=B){
         break
       }
       case 'stats':popup('详细属性',khStatSheet(CH),[{t:'返回',fn:khFitBack}]);break;
-      case 'best':if(equipBest(CH))update();else sfx('fail');break;
+      case 'best':{
+        const log={},n=equipBest(CH,log);
+        if(n||log.sold)update();else sfx('fail');
+        const say=[n?'换上 '+n+' 件':'',log.sold?'卖掉 '+log.sold+' 件杂物，得 '+num(log.gold)+' 金':'',log.left?'背包满了，还有更好的在待领取':''].filter(Boolean);
+        if(say.length)toast(say.join('　'));
+        break
+      }
       case 'junk':{
         const junk=()=>CH.bag.filter(x=>isJunk(CH,x));
         const items=junk(),total=items.reduce((sum,x)=>sum+ITEM[x].price,0);

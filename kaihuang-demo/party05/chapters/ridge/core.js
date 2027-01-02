@@ -182,6 +182,15 @@ const QL=(()=>{
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
  }
+ // 地图上标的就是它们。任务要打同名的、把它让开的时候不标
+ const elites=()=>{
+   const now=Date.now();
+   return patrols.filter(a=>a[0][0]===zone()).flatMap(([id,mob,x,y])=>{
+     const at=smooth(id,x,y),u=G.units.find(e=>e.mob===mob&&e.alive&&!e.postJob);
+     if(!u&&Posts.crowded(mob,at))return [];
+     return [{mob,lv:u?.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1)),x:u?.x??at.x,y:u?.y??at.y,left:u?0:Math.max(0,((state.eliteNext?.[mob]||0)-now)/1000),u}]
+   })
+ };
  // 名册里的人先站好，同名的和挤在一处的旧居民就不摆了。
  function spawnField(g){
   g.spawns=[];g.npcs=[];
@@ -329,6 +338,17 @@ const QL=(()=>{
    return true
  }
 
+ // 全自动时被撞进石缝：他够不着怪，怪也够不着他，脱不了战，带路又要等脱战，就一直僵着。僵满五秒挪到旁边接得上路的地方
+ let jam=0;
+ function unjam(g,dt){
+   const p=g.player;
+   if(!g.auto||Flight.active||QGeo.landing(p.x,p.y)){jam=0;return}
+   const foes=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+   if(!foes.length||foes.some(e=>QGeo.clear(p.x,p.y,e.x,e.y))){jam=0;return}
+   if((jam+=dt)<5)return;
+   jam=0;const out=wayOut(p,foes[0]);
+   if(out)Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0})
+ }
  function tick(g){
    state.clock+=TICK;const p=g.player,q=g.ridge;
    if(!p.alive)return;
@@ -337,6 +357,7 @@ const QL=(()=>{
    QWild.tick(g,TICK);Posts.tick(g,TICK);if(g!==G)return;
    if(q.ally&&!q.ally.alive&&g.calm>4){let u=q.ally;u.x=u.px=p.x;u.y=u.py=p.y;u.hp=u.hpMax;u.alive=true;u.buffs=[];u.act=''}
    if(g.tick%5)return;
+   unjam(g,5*TICK);
    for(let j=g.units.length-1;j>=0;j--){const u=g.units[j];if(!u.alive&&u.team===1&&u.deadT>8){g.units.splice(j,1);delete g.byId[u.id]}}
    const point=QNear(p.x,p.y);
    if(q.id!==point.id){q.id=point.id;status()}
@@ -562,5 +583,5 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
+ return {releaseArt,elites,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
 })();

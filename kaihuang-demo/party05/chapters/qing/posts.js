@@ -184,7 +184,7 @@ const QPosts=(()=>{
   if(QTide.active(G)){const e=QTide.target(G,QTide.active(G));if(e)G.player.pick=G.input.target=e.id;return}
   if(id&&id!=='npc')KhPosts.focus(CHAP,CH,id);
   const v=view();
-  if(v.phase==='end'&&CH.lv>=book.to)return WorldAtlas.open();
+  if(v.phase==='end'&&CH.lv>=book.to)return KhPosts.leap(CH);
   if(QL.locked()){
    // 只换目标，不碰 input.target：那算玩家自己动手，会把正在走的路线停掉。打完由 follow 接着带。
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
@@ -228,8 +228,8 @@ const QPosts=(()=>{
   if(!r)return;
   KhPosts.tick(r);
   if(r.full){sfx('quest');if(g.ql.chase)g.ql.next=true}else KhPosts.focus(CHAP,CH,r.job.id);
-  // 岸上的做完就停手。水下的做完了，全自动自己浮上来回去交；另外两档等他点「浮出」。
-  if(r.all)g.ql.chase=g.ql.next=!!(g.ql.sub&&g.auto);
+  // 都做完了，全自动自己回去交，在水下就先浮上来；另外两档停手，等他点「浮出」或任务栏。
+  if(r.all)g.ql.chase=g.ql.next=!!g.auto;
   QL.status();if(r.full)QL.save()
  }
  function events(g){
@@ -278,6 +278,7 @@ const QPosts=(()=>{
  // 摇杆推开一小段还接着带路，走远了就算玩家自己要逛。
  function follow(g,v){
   const q=g.ql,p=g.player,I=g.input,stick=Math.hypot(I.mx,I.my)>.05;
+  if(g.auto&&!q.wasAuto&&(v.phase==='turnin'||v.phase==='offer'))q.chase=q.next=true;
   if(g.auto&&!q.wasAuto&&v.phase==='work'&&v.at?.k!=='dungeon'&&(!q.sub||wet(v.at))){
    q.chase=true;
    const c=live(v,'kill').filter(j=>near(at(j.at),p)<900).sort((a,b)=>near(at(a.at),p)-near(at(b.at),p))[0];
@@ -290,7 +291,7 @@ const QPosts=(()=>{
   if(g.t<(q.idle||0))return;
   q.hand=null;
   if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0)||busy(g))return;
-  if(v.phase!=='work'||q.ask){if(q.next)lead(v);else q.chase=false;return}
+  if(v.phase!=='work'||q.ask){if(q.next||g.auto&&v.phase==='turnin')lead(v);else q.chase=false;return}      // 回去路上被怪打断，打完接着回
   const j=v.at,on=g.auto||q.next;
   if(!on||j.k==='dungeon'&&!q.next)return;
   if(wet(j)){if(!q.sub||j.k==='look'||fit())lead(v);return}

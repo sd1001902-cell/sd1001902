@@ -912,7 +912,7 @@ function ksCrewDrops(ch,g,layer,inTime,rnd){
     const fit=eq=>{
       const worn=khCrewDress(p,{...kit,eq:khWorldEq(p,lv,{eq},null,true)},role,ti);
       const effect=khGuildEffect(p,lv,worn,role,ti);
-      return {il:khGuildIl(worn),score:effect.score+khCrewBonus(effect.counts)}
+      return {il:khGuildIl(worn),score:effect.score+khCrewBonus(effect.counts,p.c+ti)}
     };
     let best=null,before;
     // 连续三次没有提升后，在下次有可用装备时兑现。落后部位优先，不扩大掉落池。

@@ -121,7 +121,7 @@ function khBotImprovement(profile,it,role,ti){
   if(!it.setTier&&value<=.001)return null;
   const eq=suit?khCrewDress(p,kit,role,ti,it.id):{...start,[slot]:it.id};
   const a=khGuildEffect(p,lv,start,role,ti),b=khGuildEffect(p,lv,eq,role,ti);
-  const bonus=khCrewBonus(b.counts)-khCrewBonus(a.counts),gain=b.score-a.score+bonus;
+  const bonus=khCrewBonus(b.counts,p.c+ti)-khCrewBonus(a.counts,p.c+ti),gain=b.score-a.score+bonus;
   if(eq[slot]===it.id&&gain>.00001)
     return {...profile,role,slot,old,eq,a,b,gain,value:Math.max(.001,value+bonus*1200)};
   // 还未凑套的低面板单件只走贪婪，不和任何人的需求竞争。

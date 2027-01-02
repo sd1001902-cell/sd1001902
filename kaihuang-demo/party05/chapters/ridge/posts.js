@@ -146,9 +146,10 @@ const Posts=(()=>{
     n.till=g.t+30;q.pick=null;sfx('click');
     tell(KhPosts.hit(chap(),CH,n.job.id))
   }
-  /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务后开始，推摇杆就停。 */
+  /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务、开全自动后开始，推摇杆就停。
+     全自动里推摇杆只是暂时接手，松手三秒接着走。autoOn 这次全自动已经带过了，held 推开前正在走，hand 几时还手。 */
   // mine 是带路替玩家锁的那只，和玩家亲手点的分开。
-  let run=false,wait=0,falls=0,mine=0;
+  let run=false,wait=0,falls=0,mine=0,held=false,hand=0,autoOn=false,lastG=null;
   const walk=(...a)=>{if(!QL.nav(...a))run=false};
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
   const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
@@ -204,7 +205,7 @@ const Posts=(()=>{
     if(id)KhPosts.focus(chap(),CH,id);
     if(aloft())return Ridge.QL.quest.go();
     const v=view();
-    if(v.phase==='end')return WorldAtlas.open();
+    if(v.phase==='end')return KhPosts.leap(CH);
     run=true;wait=G.t+.8;
     if(v.phase!=='work'){
       if(near())return talk();
@@ -262,8 +263,17 @@ const Posts=(()=>{
   const on=()=>!!CH&&!!G?.ridge;
   const talk=()=>{const h=host();return h?KhPosts.talk(h):false};
   function halt(){run=false;Ridge.QL.cancel()}
+  // 换了地图、自己在云上逛、正在滑翔的时候不拽人。
+  function resume(g){
+    if(lastG!==g){lastG=g;autoOn=g.auto;held=false}
+    if(!g.auto)autoOn=held=false;
+    if(Math.hypot(g.input.mx,g.input.my)>.05){held=held||run;run=false;hand=g.t+3;return}
+    if(!g.auto||run||autoOn&&!(held&&g.t>=hand)||aloft()||Flight.active||Ridge.QL.locked())return;
+    autoOn=true;held=false;
+    const v=view();if(v.phase==='offer'||v.phase==='turnin'||v.phase==='work'&&v.at.k!=='dungeon')go()
+  }
   function tick(g,dt){
-    if(Math.hypot(g.input.mx,g.input.my)>.05)run=false;
+    resume(g);
     for(const j of todo(view()))if(j.k==='look'&&!j.trip&&gap(at(j.at),g.player)<LOOK)tell(KhPosts.hit(chap(),CH,j.id));
     gather(g,dt);if(!aloft())Beast.serve(g);
     if(g.tick%6===0)drive(g)
