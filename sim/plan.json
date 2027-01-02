@@ -1,231 +1,32 @@
 {
-"title": "全面测试 pl-ks-camp",
-"shards": 2,
+"title": "全面测试 pl-long-2a",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-ks-camp_me": {
+"pl-long-2a_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-ks-camp__c1",
+"name": "pl-long-2a__a60",
 "kind": "raw",
-"ver": "pl-ks-camp_me",
 "js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
+"q_pl-long-2a_raid.js",
+"q_pl-long-2a_long.js"
 ],
+"ver": "pl-long-2a_me",
 "arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 1,
-"cls": "mage",
-"ti": 0,
-"gear": "T1",
-"haul": 2
-}
-]
+"days": 60,
+"seed": 1,
+"tries": 5,
+"keys": 2,
+"field": 4,
+"dumpEvery": 3
 },
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c2",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 2,
-"cls": "hunter",
-"ti": 1,
-"gear": "T1",
-"haul": 3
-}
-]
-},
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c3",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 3,
-"cls": "warrior",
-"ti": 1,
-"gear": "T2",
-"haul": 2
-}
-]
-},
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c4",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 4,
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"haul": 1
-}
-]
-},
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c5",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 5,
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"haul": 2
-}
-]
-},
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c6",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 6,
-"cls": "paladin",
-"ti": 0,
-"gear": "T2",
-"haul": 2
-}
-]
-},
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c7",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 7,
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"haul": 2
-}
-]
-},
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c8",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 8,
-"cls": "warlock",
-"ti": 0,
-"gear": "T3c",
-"haul": 3
-}
-]
-},
-"sec": 620
-},
-{
-"name": "pl-ks-camp__c9",
-"kind": "raw",
-"ver": "pl-ks-camp_me",
-"js": [
-"q_pl-ks-camp_kx.js",
-"q_pl-ks-camp_kx2.js",
-"q_pl-ks-camp_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 42,
-"per": 7,
-"w": 9,
-"cls": "mage",
-"ti": 0,
-"gear": "T3c",
-"haul": 3,
-"lv0": 14
-}
-]
-},
-"sec": 620
+"sec": 600
 }
 ]
 }
