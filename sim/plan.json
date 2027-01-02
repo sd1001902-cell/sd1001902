@@ -1,56 +1,20 @@
 {
-"title": "全面测试 pl-soc-4",
-"shards": 1,
+"title": "全面测试 par-suite5",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-soc-4_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+"par-suite5_me": {
+"ref": "01d93c84bdab6341c41f63aee7d66ec9c2a8f2c7"
 }
 },
 "tasks": [
 {
-"name": "pl-soc-4__qa",
-"kind": "raw",
-"ver": "pl-soc-4_me",
-"js": [
-"raid.js",
-"q_pl-soc-4_base.js",
-"q_pl-soc-4_qa.js"
-],
-"arg": {
-"w": 1
-},
-"sec": 200
-},
-{
-"name": "pl-soc-4__on",
-"kind": "raw",
-"ver": "pl-soc-4_me",
-"js": [
-"raid.js",
-"q_pl-soc-4_base.js",
-"q_pl-soc-4_on.js"
-],
-"arg": {
-"w": 1
-},
-"sec": 120
-},
-{
-"name": "pl-soc-4__il",
-"kind": "raw",
-"ver": "pl-soc-4_me",
-"js": [
-"raid.js",
-"q_pl-soc-4_base.js",
-"q_pl-soc-4_il.js"
-],
-"arg": {
-"w": 1
-},
-"sec": 60
+"name": "par-suite5__all",
+"kind": "test",
+"ver": "par-suite5_me",
+"sec": 11000
 }
 ]
 }
