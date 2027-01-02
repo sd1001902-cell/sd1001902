@@ -471,7 +471,7 @@
   function resident(i,save=SAVE){
     const b=save?.khMarket,r=b?.people?.[i];
     if(!int(i,0,9999)||!r||r.who!==save.soc?.P[i]?.n)return null;
-    return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve,kits:r.kits}
+    return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve,kits:r.kits.slice()}
   }
   // 供团队道具及互助的外层事务调用。只替换传入草稿中的账本，外层负责保存或还原旧引用。
   function adjustResident(save,i,delta){

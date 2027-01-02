@@ -27,6 +27,16 @@ function khDrumKey(c,t,faded){
   const s=on>0?Math.ceil(on)+'':rest?rest>=60?Math.ceil(rest/60)+'分':Math.ceil(rest)+'':'×'+skins;
   txt(c,s,b.x+b.r*.95,b.y+b.r*.95,'700 11px '+FONTN,on>0?'#ffd9a0':ready?'#f6d89a':'#c9bda6','right',2.6)
 }
+// 火光只烤一次存成小图，十个人每帧只贴图，不给手机添热。
+let khDrumLight=null;
+function khDrumSprite(){
+  if(khDrumLight)return khDrumLight;
+  const cv=document.createElement('canvas');cv.width=128;cv.height=160;
+  const c=cv.getContext('2d'),g=c.createRadialGradient(64,64,6,64,64,62);
+  g.addColorStop(0,'rgba(255,170,70,.54)');g.addColorStop(.6,'rgba(255,120,40,.2)');g.addColorStop(1,'rgba(255,90,20,0)');
+  c.scale(1,1.25);c.fillStyle=g;c.fillRect(0,0,128,128);
+  return khDrumLight=cv
+}
 // 每个人脚下一圈剩余时间，身后一团火光往上冒。画在地面那一层，不盖住人和预警。
 function khDrumGlow(c,g){
   const a=Math.min(1,ACC/TICK),z=VIEW.z,t=NOW;
@@ -37,9 +47,7 @@ function khDrumGlow(c,g){
     if(X<-60||X>LW+60||Y<-20||Y>LH+90)continue;
     const fade=b.t<3?.45+.55*Math.abs(Math.sin(t*6)):1,beat=.5+.5*Math.sin(t*6.4);
     c.save();c.translate(X,Y);c.scale(z,z);c.globalAlpha=fade;
-    const light=c.createRadialGradient(0,-26,4,0,-26,40);
-    light.addColorStop(0,'rgba(255,170,70,'+(.42+.12*beat)+')');light.addColorStop(.6,'rgba(255,120,40,.2)');light.addColorStop(1,'rgba(255,90,20,0)');
-    c.save();c.scale(1,1.25);c.fillStyle=light;c.fillRect(-42,-68,84,84);c.restore();
+    c.globalAlpha=fade*(.78+.22*beat);c.drawImage(khDrumSprite(),-42,-84,84,105);c.globalAlpha=fade;
     c.beginPath();c.ellipse(0,0,25,25*KY,0,0,TAU);c.lineWidth=5;c.strokeStyle='rgba(255,120,40,.3)';c.stroke();
     c.lineWidth=1.4;c.strokeStyle='rgba(60,24,8,.7)';c.stroke();
     c.beginPath();c.ellipse(0,0,25,25*KY,0,-PI/2,-PI/2+TAU*Math.min(1,b.t/KH_DRUM.sec));c.lineWidth=3;c.strokeStyle='#ffb45c';c.stroke();

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="82f2059b8ae4">
+<meta name="kh-ver" content="4fe3acf078b6">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -91684,6 +91684,15 @@ if(on>0){c.beginPath();c.arc(b.x,b.y,b.r,-PI/2,-PI/2+TAU*on/KH_DRUM.sec);c.strok
 const s=on>0?Math.ceil(on)+'':rest?rest>=60?Math.ceil(rest/60)+'分':Math.ceil(rest)+'':'×'+skins;
 txt(c,s,b.x+b.r*.95,b.y+b.r*.95,'700 11px '+FONTN,on>0?'#ffd9a0':ready?'#f6d89a':'#c9bda6','right',2.6)
 }
+let khDrumLight=null;
+function khDrumSprite(){
+if(khDrumLight)return khDrumLight;
+const cv=document.createElement('canvas');cv.width=128;cv.height=160;
+const c=cv.getContext('2d'),g=c.createRadialGradient(64,64,6,64,64,62);
+g.addColorStop(0,'rgba(255,170,70,.54)');g.addColorStop(.6,'rgba(255,120,40,.2)');g.addColorStop(1,'rgba(255,90,20,0)');
+c.scale(1,1.25);c.fillStyle=g;c.fillRect(0,0,128,128);
+return khDrumLight=cv
+}
 function khDrumGlow(c,g){
 const a=Math.min(1,ACC/TICK),z=VIEW.z,t=NOW;
 for(const u of g.party||[]){
@@ -91693,9 +91702,7 @@ const [X,Y]=W2S(lerp(u.px??u.x,u.x,a),lerp(u.py??u.y,u.y,a));
 if(X<-60||X>LW+60||Y<-20||Y>LH+90)continue;
 const fade=b.t<3?.45+.55*Math.abs(Math.sin(t*6)):1,beat=.5+.5*Math.sin(t*6.4);
 c.save();c.translate(X,Y);c.scale(z,z);c.globalAlpha=fade;
-const light=c.createRadialGradient(0,-26,4,0,-26,40);
-light.addColorStop(0,'rgba(255,170,70,'+(.42+.12*beat)+')');light.addColorStop(.6,'rgba(255,120,40,.2)');light.addColorStop(1,'rgba(255,90,20,0)');
-c.save();c.scale(1,1.25);c.fillStyle=light;c.fillRect(-42,-68,84,84);c.restore();
+c.globalAlpha=fade*(.78+.22*beat);c.drawImage(khDrumSprite(),-42,-84,84,105);c.globalAlpha=fade;
 c.beginPath();c.ellipse(0,0,25,25*KY,0,0,TAU);c.lineWidth=5;c.strokeStyle='rgba(255,120,40,.3)';c.stroke();
 c.lineWidth=1.4;c.strokeStyle='rgba(60,24,8,.7)';c.stroke();
 c.beginPath();c.ellipse(0,0,25,25*KY,0,-PI/2,-PI/2+TAU*Math.min(1,b.t/KH_DRUM.sec));c.lineWidth=3;c.strokeStyle='#ffb45c';c.stroke();
@@ -122331,7 +122338,7 @@ return holds
 function resident(i,save=SAVE){
 const b=save?.khMarket,r=b?.people?.[i];
 if(!int(i,0,9999)||!r||r.who!==save.soc?.P[i]?.n)return null;
-return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve,kits:r.kits}
+return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve,kits:r.kits.slice()}
 }
 function adjustResident(save,i,delta){
 const b=save?.khMarket,p=b?.people?.[i];
