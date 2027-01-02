@@ -1,19 +1,136 @@
 {
-"title": "全面测试 rider-s3",
-"shards": 5,
+"title": "全面测试 rider-f1,rider-s4",
+"shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"rider-s3_new": {
-"ref": "0b3b2a5fa58f83b264b674a536af46c2fcb3cd73"
+"rider-f1_new": {
+"ref": "f6de69478d380d4f1dc63e553d0c53d07230824f"
+},
+"rider-s4_new": {
+"ref": "f6de69478d380d4f1dc63e553d0c53d07230824f"
 }
 },
 "tasks": [
 {
-"name": "rider-s3__all",
+"name": "rider-f1__r_new",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_rider-f1_rh.js"
+],
+"ver": "rider-f1_new",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 1,
+"tag": "站桩英T3",
+"play": "still"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 1,
+"tag": "站桩英T3",
+"play": "still"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 1,
+"tag": "站桩英T3",
+"play": "still"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "站桩普T2",
+"play": "still"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "站桩普T2",
+"play": "still"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "站桩普T2",
+"play": "still"
+}
+]
+}
+},
+{
+"name": "rider-s4__all",
 "kind": "test",
-"ver": "rider-s3_new",
+"ver": "rider-s4_new",
 "sec": 11000
 }
 ]
