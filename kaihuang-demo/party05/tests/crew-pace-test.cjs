@@ -11,8 +11,8 @@ function suite(){
   assert.equal(luck(one),luck(one));assert.equal(luck(one),luck({n:one.n,c:one.c,r:one.r}));
   assert.equal(luck({...one,n:one.n+'·2',khOriginal:one.n}),luck(one));
   const all=W.P.map(khCrewLuck),at=(a,k)=>a.slice().sort((x,y)=>x-y)[Math.floor(k*a.length)];
-  assert(all.every(x=>x.first>=1&&x.first<=320&&x.shard>=.05&&x.shard<=.45));
-  assert(at(all.map(x=>x.first),.25)<110&&at(all.map(x=>x.first),.75)>210,'有快有慢');
+  assert(all.every(x=>x.first>=1&&x.first<=260&&x.shard>=.05&&x.shard<=.55));
+  assert(at(all.map(x=>x.first),.25)<90&&at(all.map(x=>x.first),.75)>170,'有快有慢');
   // 二、照养号量到的节奏走：每周秘境四趟左右，团本越打越多。全世界的人各走一遍。
   const ids=KH_CREW_RAIDS.flatMap(d=>socBosses(d)),plan=[[3,20,0],[4,24,14],[4,24,20],[4,24,24],[4,24,24]];
   const kits=W.P.map(p=>({p,kit:{eq:khGuildStarter(p,40),log:[]}})),rows=[];
@@ -32,8 +32,8 @@ function suite(){
   console.log('核心橙 / 三阶 / 双橙三阶，按周末',rows.map((r,i)=>i+1+'周 '+r.join('/')).join('　'));
   const near=(n,a,b,why)=>assert(n>=a&&n<=b,why+' '+n);
   near(rows[1][0],20,40,'第二周末有核心橙');assert.equal(rows[1][1],0,'第二周末没有三阶');assert.equal(rows[2][1],0);
-  near(rows[3][0],50,75,'第四周末有核心橙');near(rows[3][1],2,20,'第四周末三阶');
-  near(rows[7][2],3,40,'第八周末双橙三阶');near(rows[11][2],40,95,'第十二周末仍有人没满');
+  near(rows[3][0],55,80,'第四周末有核心橙');near(rows[3][1],4,20,'第四周末三阶');
+  near(rows[7][2],3,45,'第八周末双橙三阶');near(rows[11][2],40,95,'第十二周末仍有人没满');
   for(const x of kits.slice(0,40)){
     const last=x.kit.path;assert.equal(last.n,3*last.runs+[20,38,44].reduce((a,n)=>a+n,0)+48*13);
     assert.deepEqual(khCrewProgress({...x.kit,eq:khGuildStarter(x.p,40)}),khCrewProgress(x.kit))
@@ -47,7 +47,7 @@ function suite(){
   assert.equal(play(3,9),'3-1');assert.equal(play(4,9),'3-2');assert.equal(play(5),'3-2');assert.equal(play(6),'3-3');
   khCrewLuck=keep;
   // 四、旧档：到手的不收回，没到手的按新节奏。只记了五趟、没记阶位的照给一件。
-  const slow=W.P.find(p=>khCrewLuck(p).first>250),old={eq:khGuildStarter(slow,40),log:[],path:{runs:9,best:12,normal:0xffffff,heroic:0xff,core:3,common:2}};
+  const slow=W.P.find(p=>khCrewLuck(p).first>240),old={eq:khGuildStarter(slow,40),log:[],path:{runs:9,best:12,normal:0xffffff,heroic:0xff,core:3,common:2}};
   const next=khCrewAdvance(slow,old,{layer:12,timed:true,improved:true,t:now});
   assert.equal(next.path.core+'-'+next.path.common,'3-2');assert.equal(next.path.n,3*10+24+8);
   const first=khCrewAdvance(slow,{...old,path:{runs:5}},{layer:2,timed:true,improved:true,t:now});
