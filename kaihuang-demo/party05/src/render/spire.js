@@ -19,8 +19,7 @@ function ntSpireAir(c,g,z){
     const x=(m-.5)*z.w+Math.cos(a*.56)*28;
     const y=(petals?v-.5:.5-v)*(z.id===2?800:z.h)+15*Math.sin(a);
     c.globalAlpha=(.33+s*.4)*Math.sin(v*Math.PI);
-    c.fillStyle=petals?(i%3?'#dd425e':'#f1a397'):cinders?'#ffaf43':KH_SPIRE_TRIM[z.id];
-    c.beginPath();c.ellipse(x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*s,a,0,TAU);c.fill();
+    khMote(c,petals?(i%3?'#dd425e':'#f1a397'):cinders?'#ffaf43':KH_SPIRE_TRIM[z.id],x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*s,a);
   }
   c.restore()
 }

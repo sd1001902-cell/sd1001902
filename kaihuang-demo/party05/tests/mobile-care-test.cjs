@@ -123,16 +123,17 @@ async function check(){
     p.x=9;assert.ok(!khCampQuiet(3200));assert.ok(khCampQuiet(6200));
     foe.combat=true;assert.ok(!khCampQuiet(6300));foe.combat=false;assert.ok(khCampQuiet(9300));
     JOY.on=true;assert.ok(!khCampQuiet(9400));JOY.on=false;assert.ok(khCampQuiet(12400));
-    G.kind='dungeon';assert.ok(khCampQuiet(12500));G.night={};assert.ok(!khCampQuiet(99999));G=held;
+    G.kind='dungeon';assert.ok(!khCampQuiet(99999),'副本里一直六十次');G=held;
   }
   {
-    // 全自动挂着没碰屏幕，六秒后半帧。碰一下、推摇杆、按键当帧恢复。基础自动、画质选正常都不降
-    const held=G;G={kind:'dungeon',auto:true,raid:null};khPaintMode='play';PERF.touch=100;
+    // 野外全自动挂着没碰屏幕，六秒后半帧。碰一下、推摇杆、按键当帧恢复。基础自动、画质选正常、副本里都不降
+    const held=G;G={kind:'field',auto:true,raid:null};khPaintMode='play';PERF.touch=100;
     assert.ok(!khHandsFree(6099));assert.ok(khHandsFree(6100));
     PERF.touch=7000;assert.ok(!khHandsFree(7001),'刚碰过屏幕');assert.ok(!khHandsFree(6990),'同一帧里触屏时间比帧时间晚一点');
     JOY.on=true;assert.ok(!khHandsFree(20000));JOY.on=false;assert.ok(!khHandsFree(25999));assert.ok(khHandsFree(26000));
     KEYS.d=1;assert.ok(!khHandsFree(30000));delete KEYS.d;assert.ok(khHandsFree(36000));
     SAVE.set.quality=1;assert.ok(!khHandsFree(99999));SAVE.set.quality=0;
+    G.kind='dungeon';assert.ok(!khHandsFree(99999),'副本全自动也是六十次');G.kind='field';
     G.auto=false;G.khBasic=true;assert.ok(!khHandsFree(99999));G=held;
   }
   console.log('通过 · 30 Hz 低负载保持清晰、40 Hz 重负载自动降档、恢复与手动档、主城 3 秒闲置');

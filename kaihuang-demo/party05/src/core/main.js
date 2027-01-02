@@ -101,9 +101,10 @@ function khCityQuiet(now){
      KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.active=now;
   return now-PERF.active>=3000;
 }
-// 野外和五人本里站着没打架，三秒后一秒画三十次。走路、出手、怪冲过来、坐船坐鸢立刻回到六十次。
+// 野外站着没打架，三秒后一秒画三十次。走路、出手、怪冲过来、坐船坐鸢立刻回到六十次。
+// 五人本、秘境、团本一直六十次（用户 2027-01-02：帧数明显变低，发热也没好）。
 function khCampQuiet(now){
-  if(G.kind!=='field'&&(G.kind!=='dungeon'||G.night)||khTownField(G))return false;
+  if(G.kind!=='field'||khTownField(G))return false;
   const p=G.player;
   if(khPaintMode!=='play'||JOY.on||p.moving||p.combat||p.cast||p.dash||p.x!==PERF.px||p.y!==PERF.py||khAim||
      KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown||
@@ -111,10 +112,10 @@ function khCampQuiet(now){
   PERF.px=p.x;PERF.py=p.y;
   return now-PERF.active>=3000;
 }
-// 全自动挂着、手没碰屏幕，六秒后一秒画三十次。手指一落下、推摇杆或按键，当帧回到六十次。
-// 战斗照旧每秒算三十拍。画质选「正常」时一直六十次。
+// 野外全自动挂着、手没碰屏幕，六秒后一秒画三十次。手指一落下、推摇杆或按键，当帧回到六十次。
+// 战斗照旧每秒算三十拍。画质选「正常」时一直六十次。副本里不降。
 function khHandsFree(now){
-  if(khQuality()!==0||khMode(G)!==2)return false;
+  if(G.kind!=='field'||khQuality()!==0||khMode(G)!==2)return false;
   if(JOY.on||khAim||PT.size||khPaintMode!=='play'||
      KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.touch=now;
   return now-PERF.touch>=6000;
@@ -136,7 +137,7 @@ function resize() {
   const ui = $('#ui'); ui.style.width = LW + 'px'; ui.style.height = LH + 'px'; ui.style.transform = 'scale(' + k + ')';
   const cs = getComputedStyle($('#probe')), sl = parseFloat(cs.paddingLeft) || 0, sr = parseFloat(cs.paddingRight) || 0, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
   SAFE.b = Math.min(36,(ROT ? sr : sb) / k); SAFE.l = Math.min(54, (ROT ? st : sl) / k); SAFE.r = Math.min(54, (ROT ? sb : sr) / k); ui.style.setProperty('--sb', SAFE.b + 'px'); ui.style.setProperty('--sl', SAFE.l + 'px'); ui.style.setProperty('--sr', SAFE.r + 'px');
-  khFieldHudDrop();hudLayout();
+  khFieldHudDrop();khHudLayerDrop();hudLayout();
   if(khTownField(G))Capital.refresh();
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
@@ -260,6 +261,7 @@ function onDown(e) {
   if (!inTown&&statusTap(p)) return;      /* 乙：点状态栏的图标看说明（52_status.js）；点别处只收起小卡、照常往下走 */
   if (G.kind === 'dungeon' && khBossBarTap(G, p)) return;      /* 多首领同场：点血条选中那个首领（ui/hud.js） */
   if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { if(khHasAtlas(G))return ntAtlasOpen(G); HUD.mapBig = true; sfx('open'); return } }
+  if(khRateTap(p.x,p.y))return;
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   if(!inTown){
@@ -673,6 +675,7 @@ function khPrepareEconomy(now){
 }
 function khFrame(now) {
   if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
+  khRateBeat(now);
   const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
   if(khPilotScene&&(!G||SCREEN==='home'||SCREEN==='transfer'))khPilotRelease();
   if(SCREEN==='home'||SCREEN==='transfer')return;
@@ -685,7 +688,7 @@ function khFrame(now) {
   if (on) {
     KH_FLOWING=!!roll;
     khEcoScene.tick(G,dt);
-    ACC += dt; let n = 0;
+    ACC += dt; let n = 0;const tickAt=performance.now();
     while (ACC >= TICK && n++ < 6) { ACC -= TICK;      // 先扣时间：抛错以后不会原地重来
       if(!roll)keyInput();
       const input=G.input, slope=bpAngle(G);
@@ -698,6 +701,7 @@ function khFrame(now) {
       try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}      // 不管成不成，这一拍的事只结算一次
       if(!G||KH_FAULT.open)break;
       if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()&&!(roll&&khRollWindow())) break }
+    khRate.cpu+=performance.now()-tickAt;
     if(KH_FAULT.open)return;
     if (n >= 6) ACC = 0;
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
@@ -731,7 +735,7 @@ function khFrame(now) {
     if(now-khPaintAt<32)return;
     FDT=clamp((now-khPaintAt)/1000,0,.1)
   }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
-  khPaintAt=now;khPaintMode=SCREEN;
+  khPaintAt=now;khPaintMode=SCREEN;khRate.rest=resting?doze?2:1:0;
   const scene=khViewScene(G);
   khSampleSync(!!live()||city,scene);
   const sampleScene=G?scene:'';
@@ -744,8 +748,7 @@ function khFrame(now) {
   }
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
-  const ui=khFieldHudBegin(CX,G);
-  try{
+  const paintHud=ui=>{
     if(khTripHud(G.crownTransfer))khDrawTripHud(ui,G);
     else{
       khEco.get('corpse').note(ui,G);
@@ -758,9 +761,14 @@ function khFrame(now) {
         if(!khTownField(G))drawChatHud(ui, G);      /* 左边一条很淡的最新消息（66_social.js） */
       }
     }
-  }finally{khFieldHudEnd(CX,ui)}
+    khRateDraw(ui)
+  };
+  if(!khHudPaint(CX,G,paintHud)){
+    const ui=khFieldHudBegin(CX,G);
+    try{paintHud(ui)}finally{khFieldHudEnd(CX,ui)}
+  }
   if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */
-  if(drawStart!==null)khPaintCost(performance.now()-drawStart);
+  if(drawStart!==null){const ms=performance.now()-drawStart;khRate.paint++;khRate.draw+=ms;khPaintCost(ms)}
   if (SCREEN !== 'play') { CX.fillStyle = roll?'rgba(8,7,6,.3)':'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
 function khRollSeen(){return SCREEN==='pop'||SCREEN==='menu'||SCREEN==='ql'&&!!$('#s-ql').querySelector?.('.ktBox')}

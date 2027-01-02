@@ -334,6 +334,7 @@ function buildMenu() {
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
   on('#khAimSet',()=>{SAVE.set.khAim=khAimOn()?0:1;saveGame();sfx('click');buildMenu()});
+  on('#khRateSet',()=>{SAVE.set.fps=khRateOn()?0:1;saveGame();sfx('click');buildMenu()});
   on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });
 }
 /* —— 通用弹窗 —— */

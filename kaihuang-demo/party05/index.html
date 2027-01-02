@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="f1cf832dfe9a">
+<meta name="kh-ver" content="707ea791d4ca">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -46360,8 +46360,8 @@ tile=record.mateTile={im,g,scale}
 const moving=mv>.13,active=!!(act||hit),phase=act?.p||0;
 const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat||G.ks);
 const busy=raid&&khRaidPressure(G);
-const fps=busy?(active?6:moving?5:2):raid?(active?9:moving?7:3):
-lite?(active?12:moving?10:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
+const fps=busy?(active?14:moving?12:4):raid?(active?20:moving?18:5):
+lite?(active?20:moving?18:5):(active?(low?12:16):moving?(low?10:14):(low?5:7));
 const slot=Math.floor(t*fps+(id*.618033989)%1);
 const due=tile.slot!==slot&&(!lite||t-tile.time>=(raid ? .8 : .45)/fps);
 const tilt=lite&&c===CX?bpAngle(G):0;
@@ -46377,7 +46377,7 @@ let paint=urgent||due;
 if(lite){
 const frame=khMatePaint;
 if(frame.time!==t){frame.used=t>frame.time&&t-frame.time<.25?frame.debt:0;frame.debt=0;frame.time=t}
-const limit=raid?2:typeof FDT==='number'&&FDT<.024?3:4;
+const limit=busy?3:typeof FDT==='number'&&FDT<.024?4:6;
 if(urgent||tile.waiting&&tile.waitAt!==t){
 paint=true;
 }else if(due&&frame.used>=limit){
@@ -54249,8 +54249,7 @@ for(let i=0;i<17;i++){
 const k=r(),p=t*(.038+.05*r())+r(),h=p%1;
 const x=l+2*b*k+Math.sin(t*.55+i)*15,y=a+45+(leaves?h:1-h)*(-a*1.48);
 c.globalAlpha=(sand?.65:.39)*Math.sin(h*Math.PI);
-c.fillStyle=leaves?'#eed08a':pal.glow;
-c.beginPath();c.ellipse(x,y,leaves?5:1.7,leaves?2.6:3,Math.sin(t+i),0,TAU);c.fill()
+khMote(c,leaves?'#eed08a':pal.glow,x,y,leaves?5:1.7,leaves?2.6:3,Math.sin(t+i))
 }
 c.restore()
 }
@@ -54707,7 +54706,7 @@ const radius=2+5*r();
 oval(c,x,y,radius,radius,body+'9d');oval(c,x-1,y-radius*.4,radius*.52,radius*.35,light+'b9')
 }else{
 const len=1+r()*(fire?6:2);
-form(c,light,x-1.8,y,x+1,y+1,x+3,y-len,x,y-len-1)
+khMote(c,light,x+.6,y-len/2,1.9,len/2+1)
 }
 }
 c.restore()
@@ -57720,8 +57719,7 @@ const v=(t*(.033+R()*.034)+R())%1,m=R(),s=R(),a=R()*6.28+t*1.2;
 const x=(m-.5)*z.w+Math.cos(a*.56)*28;
 const y=(petals?v-.5:.5-v)*(z.id===2?800:z.h)+15*Math.sin(a);
 c.globalAlpha=(.33+s*.4)*Math.sin(v*Math.PI);
-c.fillStyle=petals?(i%3?'#dd425e':'#f1a397'):cinders?'#ffaf43':KH_SPIRE_TRIM[z.id];
-c.beginPath();c.ellipse(x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*s,a,0,TAU);c.fill();
+khMote(c,petals?(i%3?'#dd425e':'#f1a397'):cinders?'#ffaf43':KH_SPIRE_TRIM[z.id],x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*s,a);
 }
 c.restore()
 }
@@ -67735,8 +67733,8 @@ let khFiveTile=null;
 function khFiveTileDrop(){if(khFiveTile)khFiveTile.cv.width=khFiveTile.cv.height=1;khFiveTile=null}
 function drawFiveMap(c,G,big) {
 if(!G.tw)return;
-const m=HUD.map,d=PXS,pad=14;
-if(big||!m||c!==CX||typeof document==='undefined'||NOW<khPilotRetry)return twMini(c,G,big);
+const m=HUD.map,d=c===CX?PXS:c.getTransform?.().a,pad=14;
+if(big||!m||c!==CX&&c!==khHudLayer?.q||typeof document==='undefined'||NOW<khPilotRetry)return twMini(c,G,big);
 const x=Math.floor((m.x-pad)*d),y=Math.floor((m.y-pad)*d),w=Math.ceil((m.w+2*pad)*d)+1,h=Math.ceil((m.h+2*pad)*d)+1;
 let T=khFiveTile;
 if(!T||T.cv.width!==w||T.cv.height!==h||T.q.isContextLost?.()){
@@ -68383,6 +68381,18 @@ c.drawImage(stamp.im,0,0,stamp.W,stamp.H,x-r*stamp.half,y-r*stamp.top,r*stamp.W/
 return true;
 }
 let khPilotVignette=null;
+const khMoteTiles=new Map();
+function khMote(c,color,x,y,rx,ry,turn=0){
+let im=khMoteTiles.get(color);
+if(!im&&typeof document!=='undefined'&&khMoteTiles.size<40){
+im=mkCv(24,24);const g=im.getContext('2d');
+if(g?.arc){g.fillStyle=color;g.beginPath();g.arc(12,12,11,0,TAU);g.fill();khMoteTiles.set(color,im)}else im=null
+}
+if(!im){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,turn,0,TAU);c.fill();return}
+const w=rx*12/11,h=ry*12/11;
+if(turn){c.save();c.translate(x,y);c.rotate(turn);c.drawImage(im,-w,-h,w*2,h*2);c.restore()}
+else c.drawImage(im,x-w,y-h,w*2,h*2)
+}
 const khLayerDrops=new Set();
 function khReleaseMateTiles(){
 for(const r of RS.values())if(r.mateTile){
@@ -68393,7 +68403,7 @@ khMatePaint.time=-1;khMatePaint.used=khMatePaint.debt=0;
 function khPilotRelease(){
 khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
 khPilotScene='';khPilotRetry=0;
-khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
+khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khHudLayerDrop();khFiveTileDrop();ntWagonDrop();
 for(const drop of khLayerDrops)drop();
 khLayerDrops.clear();
 for(const item of khPilotNumbers.values())khPilotFree(item.im);
@@ -88135,6 +88145,88 @@ const late=s.left<=3;
 khWlRing(c,x,y,R,s.left/s.T,col,late,t,true);
 khWlTag(c,String(Math.ceil(s.left)),X,Y,col,ink,late)
 }
+const khRate={t:0,raf:0,paint:0,cpu:0,draw:0,fps:0,sys:0,ms:0,dms:0,rest:0,open:false,was:false};
+const khRateOn=()=>SAVE.set.fps!==0;
+function khRateBeat(now){
+const r=khRate,on=SCREEN==='play'&&!!G&&!PAUSED;
+if(!on||!r.was||now<r.t||now-r.last>500){r.was=on;r.t=now;r.raf=r.paint=r.cpu=r.draw=0;r.last=now;return}
+r.last=now;r.raf++;
+const span=now-r.t;
+if(span<500)return;
+const k=r.fps?.5:1,mix=(a,b)=>a+(b-a)*k;
+r.fps=mix(r.fps,r.paint*1000/span);r.sys=mix(r.sys,r.raf*1000/span);
+r.ms=mix(r.ms,r.cpu/Math.max(1,r.raf));r.dms=mix(r.dms,r.draw/Math.max(1,r.paint));
+r.t=now;r.raf=r.paint=r.cpu=r.draw=0
+}
+function khRateWhy(){
+const r=khRate;
+if(r.sys&&r.sys<40&&r.ms+r.dms<20)return '手机太热或开了低电量，系统只给 '+Math.round(r.sys)+' 帧';
+if(khQuality()===2)return '画质选了省电，最多 30 帧';
+if(r.rest)return r.rest===2?'一分钟没碰屏幕，先画 15 帧':'野外没在操作，先画 30 帧省电';
+if(FX.low||khSamplePerf.mode&&khSamplePerf.step===3)return '画面太重，自动降到 30 帧';
+return r.fps&&r.fps<50?'手机画不过来，每帧要 '+(r.ms+r.dms).toFixed(0)+' 毫秒':'正常'
+}
+function khRateBox(){
+const m=HUD.menu,pvp=G?.kind==='bg'||G?.kind==='arena';
+return {x:m.x,y:m.y+(pvp?43:27)}
+}
+function khRateTap(x,y){
+if(!khRateOn()||!HUD.menu)return false;
+const b=khRateBox();
+if(Math.abs(x-b.x)>24||y<b.y-7||y>b.y+13)return false;
+khRate.open=!khRate.open;sfx('click',.5);return true
+}
+function khRateDraw(c){
+if(!khRateOn()||!HUD.menu||SCREEN!=='play'||!khRate.fps)return;
+const r=khRate,b=khRateBox(),n=Math.min(Math.round(r.fps),120),col=n>=50?'#b9dfae':n>=38?'#ffd77d':'#ff9a7c';
+txt(c,n+' 帧',b.x,b.y+4,'600 10.5px '+FONTN,col,'center',2.5);
+if(!r.open)return;
+const rows=[['手机给',Math.round(r.sys)+' 帧'],['战斗计算',r.ms.toFixed(1)+' 毫秒'],['画一帧',r.dms.toFixed(1)+' 毫秒'],
+['清晰度',(CV.width/CSSW).toFixed(2)+' 倍 · '+['自动','正常','省电'][khQuality()]]],why=khRateWhy();
+c.font='10px '+FONT;
+const w=Math.max(132,c.measureText(why).width+16),left=HUD.map&&!HUD.mapBig?Math.min(HUD.map.x,b.x-24):b.x-24,x=left-w-6,y=62,h=rows.length*14+24;
+rr(c,x,y,w,h,5);c.fillStyle='rgba(14,13,12,.9)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(214,190,140,.5)';c.stroke();
+rows.forEach(([k,v],i)=>{
+txt(c,k,x+8,y+14+i*14,'10px '+FONT,'#b9ab8e','left',2);txt(c,v,x+w-8,y+14+i*14,'600 10px '+FONTN,'#f1e6cd','right',2)
+});
+txt(c,why,x+8,y+h-8,'10px '+FONT,why==='正常'?'#b9dfae':'#ffd77d','left',2)
+}
+let khHudLayer=null,khHudRetry=0;
+function khHudLayerDrop(){
+if(khHudLayer)khPilotFree(khHudLayer.cv);
+khHudLayer=null;khHudRetry=0
+}
+function khHudPaint(c,g,paint){
+if(g?.kind!=='dungeon'||FX.low||khQuality()===2||typeof document==='undefined'||NOW<khHudRetry){
+if(khHudLayer&&g?.kind!=='dungeon')khHudLayerDrop();
+return false
+}
+const d=Math.max(CV.width/CSSW,Math.min(window.devicePixelRatio||1,2)),w=Math.round(CSSW*d),h=Math.round(CSSH*d);
+if(!w||!h||w*h>2600000)return false;
+let L=khHudLayer;
+if(L&&(L.cv.width!==w||L.cv.height!==h||L.q.isContextLost?.())){khHudLayerDrop();L=null}
+if(!L){
+let cv=null,q=null;
+try{cv=mkCv(w,h);q=cv.getContext('2d')}catch{}
+if(!q){if(cv)khPilotFree(cv);khHudRetry=NOW+2;return false}
+L=khHudLayer={cv,q,at:-9,dt:0,key:''}
+}
+L.dt+=FDT;
+const key=[SCREEN,PT.size,!!HUD.mapBig,g.state,g.nid>0&&g.seed,HUD.down?.join()].join('|');
+if(L.g!==g||L.key!==key||NOW<L.at||NOW-L.at>=.03){
+const q=L.q,s=CSSH/LH*d,now=FDT;
+q.save();q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);q.setTransform(s,0,0,s,0,0);
+q.lineJoin=c.lineJoin;q.lineCap=c.lineCap;q.textBaseline=c.textBaseline;
+FDT=Math.min(.1,L.dt);
+try{paint(q)}finally{FDT=now;q.restore()}
+L.g=g;L.key=key;L.at=NOW;L.dt=0
+}
+c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+if(L.cv.width===c.canvas.width)c.drawImage(L.cv,0,0);
+else{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.drawImage(L.cv,0,0,c.canvas.width,c.canvas.height)}
+c.restore();
+return true
+}
 function hudMeterFill(c,x,y,w,h,f,color){
 const filled=w*Math.max(0,Math.min(1,f));
 c.save();
@@ -91399,7 +91491,7 @@ const extra=(G?.landProgress?'<button class="btn" id="marchPace">推进策略 ·
 return '<div class="set kaSettings scroll">'+
 '<section><h3>'+glyph('set')+'常用设置</h3><div class="kaPairs">'+
 toggle('ssnd','声音',SND_ON)+'<button class="btn" id="khmix">配乐与音效</button>'+
-toggle('khAimSet','拖技能键选怪',khAimOn())+
+toggle('khAimSet','拖技能键选怪',khAimOn())+toggle('khRateSet','显示帧数',khRateOn())+
 '<button class="btn" id="slow">画质 · '+['自动','正常','省电'][khQuality()]+'</button>'+
 '</div><div class="kaCamera">'+khSampleSelect()+'</div></section>'+
 '<section><h3>'+glyph('quest')+'冒险与帮助</h3><div class="kaPairs">'+
@@ -91480,6 +91572,7 @@ for(const key of $$('#mbody [data-kh-view]'))key.onclick=()=>{khSampleSet(key.da
 on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
 on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
 on('#khAimSet',()=>{SAVE.set.khAim=khAimOn()?0:1;saveGame();sfx('click');buildMenu()});
+on('#khRateSet',()=>{SAVE.set.fps=khRateOn()?0:1;saveGame();sfx('click');buildMenu()});
 on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit);
 if(G?.pine?.ui)G.pine.ui.bindMenu(B,MENU_TAB);if(G?.ql&&MENU_TAB==='quest')QL.bindQuest(B);
 if(G?.ridge&&MENU_TAB==='quest')Ridge.QL.bindQuest(B);
@@ -95601,6 +95694,7 @@ if(save.khLegendMageGift!==undefined)need(save.khLegendMageGift===1,'赠礼记�
 if(save.set!==undefined){
 need(obj(save.set),'游戏设置损坏');
 if(save.set.quality!==undefined)need(int(save.set.quality,0,2),'画质设置异常');
+if(save.set.fps!==undefined)need(int(save.set.fps,0,1),'帧数显示设置异常');
 for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');
 for(const k of ['music','wind','cue','fx'])if(k in save.set)need(num(save.set[k],0,100),'音量设置异常');
 }
@@ -133036,7 +133130,7 @@ KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||K
 return now-PERF.active>=3000;
 }
 function khCampQuiet(now){
-if(G.kind!=='field'&&(G.kind!=='dungeon'||G.night)||khTownField(G))return false;
+if(G.kind!=='field'||khTownField(G))return false;
 const p=G.player;
 if(khPaintMode!=='play'||JOY.on||p.moving||p.combat||p.cast||p.dash||p.x!==PERF.px||p.y!==PERF.py||khAim||
 KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown||
@@ -133045,7 +133139,7 @@ PERF.px=p.x;PERF.py=p.y;
 return now-PERF.active>=3000;
 }
 function khHandsFree(now){
-if(khQuality()!==0||khMode(G)!==2)return false;
+if(G.kind!=='field'||khQuality()!==0||khMode(G)!==2)return false;
 if(JOY.on||khAim||PT.size||khPaintMode!=='play'||
 KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.touch=now;
 return now-PERF.touch>=6000;
@@ -133066,7 +133160,7 @@ const dpr = khSampleDpr(); PXS = k * dpr; CV.width = Math.round(CSSW * dpr); CV.
 const ui = $('#ui'); ui.style.width = LW + 'px'; ui.style.height = LH + 'px'; ui.style.transform = 'scale(' + k + ')';
 const cs = getComputedStyle($('#probe')), sl = parseFloat(cs.paddingLeft) || 0, sr = parseFloat(cs.paddingRight) || 0, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
 SAFE.b = Math.min(36,(ROT ? sr : sb) / k); SAFE.l = Math.min(54, (ROT ? st : sl) / k); SAFE.r = Math.min(54, (ROT ? sb : sr) / k); ui.style.setProperty('--sb', SAFE.b + 'px'); ui.style.setProperty('--sl', SAFE.l + 'px'); ui.style.setProperty('--sr', SAFE.r + 'px');
-khFieldHudDrop();hudLayout();
+khFieldHudDrop();khHudLayerDrop();hudLayout();
 if(khTownField(G))Capital.refresh();
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
@@ -133192,6 +133286,7 @@ if (!inTown&&statusTap(p)) return;
 if (G.kind === 'dungeon' && khBossBarTap(G, p)) return;
 if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { if(G.kind==="field"){sfx("open");return Journey.localMap()}
 if(khHasAtlas(G))return ntAtlasOpen(G); HUD.mapBig = true; sfx('open'); return } }
+if(khRateTap(p.x,p.y))return;
 if(G.pine?.ui?.taskTap(p))return;
 if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
 if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
@@ -133673,6 +133768,7 @@ if(G?.ql&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}
 if(G?.pine?.pendingExit&&live()&&PineField.finishRoute(G.pine)){LAST=now;return}
 
 if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
+khRateBeat(now);
 const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
 if(khPilotScene&&(!G||SCREEN==='home'||SCREEN==='transfer'))khPilotRelease();
 if(SCREEN==='home'||SCREEN==='transfer')return;
@@ -133684,7 +133780,7 @@ const on = live()||!!roll;
 if (on) {
 KH_FLOWING=!!roll;
 khEcoScene.tick(G,dt);
-ACC += dt; let n = 0;
+ACC += dt; let n = 0;const tickAt=performance.now();
 while (ACC >= TICK && n++ < 6) { ACC -= TICK;
 if(!roll)keyInput();
 const input=G.input, slope=bpAngle(G);
@@ -133697,6 +133793,7 @@ try{metaEvents()}catch(e){khFault('meta',e)}
 try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}
 if(!G||KH_FAULT.open)break;
 if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()&&!(roll&&khRollWindow())) break }
+khRate.cpu+=performance.now()-tickAt;
 if(KH_FAULT.open)return;
 if (n >= 6) ACC = 0;
 SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
@@ -133725,7 +133822,7 @@ if(!khRollSeen())return;
 if(now-khPaintAt<32)return;
 FDT=clamp((now-khPaintAt)/1000,0,.1)
 }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
-khPaintAt=now;khPaintMode=SCREEN;
+khPaintAt=now;khPaintMode=SCREEN;khRate.rest=resting?doze?2:1:0;
 const scene=khViewScene(G);
 khSampleSync(!!live()||city,scene);
 const sampleScene=G?scene:'';
@@ -133738,8 +133835,7 @@ return;
 }
 if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
 try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
-const ui=khFieldHudBegin(CX,G);
-try{
+const paintHud=ui=>{
 if(khTripHud(G.crownTransfer))khDrawTripHud(ui,G);
 else{
 khEco.get('corpse').note(ui,G);
@@ -133752,9 +133848,14 @@ if(SCREEN==='play'&&(G.raid||G.ks))khDrawOrders(ui,G);
 if(!khTownField(G))drawChatHud(ui, G);
 }
 }
-}finally{khFieldHudEnd(CX,ui)}
+khRateDraw(ui)
+};
+if(!khHudPaint(CX,G,paintHud)){
+const ui=khFieldHudBegin(CX,G);
+try{paintHud(ui)}finally{khFieldHudEnd(CX,ui)}
+}
 if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);
-if(drawStart!==null)khPaintCost(performance.now()-drawStart);
+if(drawStart!==null){const ms=performance.now()-drawStart;khRate.paint++;khRate.draw+=ms;khPaintCost(ms)}
 if (SCREEN !== 'play') { CX.fillStyle = roll?'rgba(8,7,6,.3)':'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
 function khRollSeen(){return SCREEN==='pop'||SCREEN==='menu'||SCREEN==='ql'&&!!$('#s-ql').querySelector?.('.ktBox')}

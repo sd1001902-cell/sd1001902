@@ -287,7 +287,7 @@ const khLandAmbience=(()=>{
           oval(c,x,y,radius,radius,body+'9d');oval(c,x-1,y-radius*.4,radius*.52,radius*.35,light+'b9')
         }else{
           const len=1+r()*(fire?6:2);
-          form(c,light,x-1.8,y,x+1,y+1,x+3,y-len,x,y-len-1)
+          khMote(c,light,x+.6,y-len/2,1.9,len/2+1)
         }
       }
       c.restore()
