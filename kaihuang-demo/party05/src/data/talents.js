@@ -58,7 +58,7 @@ const TREE = {
   ],
   priest: [
     { n: '祈愈', role: 'heal', d: '治疗 · 加得多，加得久', t: [
-      { id: 'p11', n: '妙手', max: 3, sk: 'p_mend', dmg: .08, d: '愈合治疗量 +8%', alt: ['t_a_give', '主修咒时，放灼魂，每点给血最少的队友回 1% 生命'] }, { id: 'p12', n: '绵长', max: 2, sk: 'p_hot', dur: 2, d: '抚慰多持续 2 秒', alt: ['t_a_flow', '主修咒时，放灼魂后 6 秒里，每点让自己每秒回 0.5% 生命'] },
+      { id: 'p11', n: '妙手', max: 3, sk: 'p_mend', dmg: .08, d: '愈合治疗量 +8%', alt: ['t_a_give', '主修咒时，放灼魂，每点给血最少的队友回 1% 生命'] }, { id: 'p12', n: '绵长', max: 2, sk: 'p_hot', dur: 2, d: '抚慰多持续 2 秒', alt: ['t_a_hp', '主修咒时，每点最大生命 +2%'] },
       { id: 'p13', n: '齐心', max: 1, row: 1, sk: 'p_prayer', cd: -4, d: '群愈的冷却缩短 4 秒' }, { id: 'p14', n: '回春', max: 1, row: 2, learn: 'p_bloom', rep: 'p_purify', d: '学会「回春」：全队 10 秒内持续回血' }] },
     { n: '护佑', role: 'heal', d: '治疗 · 先套盾，少挨打', t: [
       { id: 'p21', n: '厚盾', max: 3, sk: 'p_ward', dmg: .1, d: '庇护能挡的伤害 +10%', alt: ['t_a_shell', '主修咒时，放灼魂给自己套一层盾，每点能挡 100 伤害'] }, { id: 'p22', n: '勤护', max: 2, sk: 'p_ward', cd: -2, d: '庇护的冷却缩短 2 秒', alt: ['t_a_guard', '主修咒时，身上有盾，每点受到的伤害 −3%'] },
@@ -204,7 +204,7 @@ const TREE_MORE = {
       { id: 'p1a', n: '滋养', max: 3, row: 4, flag: 't_nourish', ic: 'st_regen', d: '你的抚慰、回春给血量低于一半的人，加得多 15%' },
       { id: 'p1b', n: '灵木', max: 1, row: 5, flag: 't_grove', ic: 'bloom', col: '#7fe08a', on: 'p_bloom', d: '回春改成种下一棵灵木：12 秒，树下 200 码的队友每秒回血，每秒给你攒一层春意' }],
     [ // 护佑：庇护碎了回血、套五次全队一起套，群愈变成全队薄盾，招牌是金钟罩一片
-      { id: 'p25', n: '反哺', max: 3, row: 1, flag: 't_wardbreak', ic: 'ward', col: '#f0e0a0', on: 'p_ward', d: '你的庇护被打碎时，给被护的人回 3% 生命', alt: ['t_a_break', '主修咒时，身上的盾被打碎，每点回 1% 生命'] },
+      { id: 'p25', n: '反哺', max: 3, row: 1, flag: 't_wardbreak', ic: 'ward', col: '#f0e0a0', on: 'p_ward', d: '你的庇护被打碎时，给被护的人回 3% 生命', alt: ['t_a_break', '主修咒时，身上的盾被打碎，每点回 2% 生命'] },
       { id: 'p26', n: '钟鸣', max: 3, row: 2, sk: 'p_bell', cd: -5, d: '金钟的冷却缩短 5 秒' },
       { id: 'p27', n: '普护', max: 1, row: 3, flag: 't_massward', ic: 'ward', col: '#ffe8a0', on: 'p_ward', d: '每套 4 次庇护，第 5 次变成全队一起套上（别人各六成）' },
       { id: 'p28', n: '守身', max: 3, row: 3, flag: 't_autobell', ic: 'bell', col: '#c0d0e0', d: '生命掉到四成以下时，自动给自己罩上金钟。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },

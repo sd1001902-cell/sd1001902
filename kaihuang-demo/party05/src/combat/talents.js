@@ -141,7 +141,7 @@ function tal2Hit(G, src, tg, d, crit, o, abs) {
     const f = tg.flags, C = tg.t2c;
     if (tg.hp <= 0 && f.t_laststand && !(C.ls > 0)) { tg.hp = Math.round(tg.hpMax * .1); addBuff(tg, 'wall', 4); C.ls = [120, 90, 60][f.t_laststand - 1]; ev(G, { k: 't2', e: 'laststand', u: tg.id }) }      // 不退
   }
-  if (abs > 0 && tg.shield <= 0 && tg.hp > 0 && tg.flags?.t_a_break) tal2Mend(G, tg, tg, .01 * tg.flags.t_a_break);
+  if (abs > 0 && tg.shield <= 0 && tg.hp > 0 && tg.flags?.t_a_break) tal2Mend(G, tg, tg, .02 * tg.flags.t_a_break);
   if (abs > 0 && tg.shield <= 0 && tg.t2ward) { const w = G.byId[tg.t2ward]; tg.t2ward = 0; if (w && w.alive && w.flags.t_wardbreak && tg.hp > 0) { healU(G, w, tg, tg.hpMax * .03 * w.flags.t_wardbreak, 1); ev(G, { k: 't2', e: 'wardbreak', u: tg.id }) } }      // 反哺
   if (!src || !src.t2 || src.team === tg.team) return;
   const f = src.flags, S = src.t2s;
@@ -506,12 +506,11 @@ function tal2AltLow(G, u) {
   return low
 }
 function tal2AltAfter(G, u, id) {
-  const f = u.flags, S = u.t2s;
+  const f = u.flags;
   if (id === 'pl_strike') tal2Mend(G, u, u, .005 * (f.t_a_strike || 0) * (f.t_a_brave && u.hp < u.hpMax * .5 ? 2 : 1));
   else if (id === 'pl_judge') { if (f.t_a_judge) tal2Mend(G, u, tal2AltLow(G, u), .005 * f.t_a_judge) }
   else if (id === 'p_drain') {
     if (f.t_a_give) tal2Mend(G, u, tal2AltLow(G, u), .01 * f.t_a_give);
-    if (f.t_a_flow) S.flow = 6;
     const v = 100 * (f.t_a_shell || 0) * u.pow;
     if (v && u.shield < v) { u.khWardSource = null; u.t2ward = 0; u.shU = u.id; u.shK = id; u.shield = v; u.shieldT = 8; u.wardBy = 0 }
   } else if (id === 'p_soulburn' && f.t_a_rain) for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) tal2Mend(G, u, p, .01 * f.t_a_rain);
@@ -525,10 +524,8 @@ function tal2AltTick(G, u) {      // 余荫：快不行了自动套一层庇护�
   if (f.wardmend) healU(G, u, u, u.hpMax * .08, 1);
   ev(G, { k: 't2', e: 'altward', u: u.id })
 }
-function tal2AltSec(G, u) {
-  const f = u.flags, S = u.t2s;
-  if (f.t_a_ground && G.fz.some(z => z.by === u.id && z.k === 'holy' && len2(u.x - z.x, u.y - z.y) <= z.r)) tal2Mend(G, u, u, .01);
-  if (S.flow > 0) { S.flow--; tal2Mend(G, u, u, .005 * f.t_a_flow) }
+function tal2AltSec(G, u) {      // 燎原：站在自己的灼地里
+  if (u.flags.t_a_ground && G.fz.some(z => z.by === u.id && z.k === 'holy' && len2(u.x - z.x, u.y - z.y) <= z.r)) tal2Mend(G, u, u, .01)
 }
 /* ---------- 放完技能顺手的事（原来那段和上面 tal2Do 放完都走这里） ---------- */
 function tal2After(G, u, id, tg) {
@@ -612,7 +609,7 @@ function t2EndEffects(u) {
   const S = u.t2s;
   u.t2z.length = 0;
   S.quake = S.phx = S.rl = S.loc = null;
-  S.bz = S.dis = S.flow = 0;
+  S.bz = S.dis = 0;
 }
 function tal2Tick(G, u, dt) {
   const f = u.flags, S = u.t2s, C = u.t2c;
@@ -646,7 +643,7 @@ function tal2Tick(G, u, dt) {
     else if (B.acc <= 0) { B.acc += 1; const c = G.byId[u.target]; if (t2ok(u, c) && dist(u, c) < 560) { const bx = u.x + dcos(B.a) * 42, by = u.y + dsin(B.a) * 26; G.proj.push({ id: G.nid++, k: 'fire', x: bx, y: by, px: bx, py: by, tid: c.id, s: u.id, spd: 640, dmg: 560 * T2K.phoenix * B.m * u.pow, phys: 0, slow: 0, hs: f.hotstreak ? 1 : 0, t2bird: 1, khFrom:'m_phoenix' }); if (c.threat && !c.combat) engage(G, c, u) } }
   }
   if (hasBuff(u, 't_storm') && u.stk && u.stk.id === 'charge' && u.stk.t < 1) u.stk.t = 1;      // 九霄：充能不散
-  if ((f.t_searproc || f.t_plague || f.t_scorch || f.t_a_ground || f.t_a_flow) && (S.sec = (S.sec || 0) + dt) >= 1) {      // 每秒算一次的：燎魂、百毒、炽壤、燎原、绵长
+  if ((f.t_searproc || f.t_plague || f.t_scorch || f.t_a_ground) && (S.sec = (S.sec || 0) + dt) >= 1) {      // 每秒算一次的：燎魂、百毒、炽壤、燎原
     S.sec -= 1; tal2AltSec(G, u);
     let pz = 0;      /* 百毒：只要有怪中着我的毒就掷一次（以前是每只中毒的怪各掷一次——一群怪全中毒时爆裂陷阱几乎每秒都好，跟毒爆一起无限循环） */
     for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) {

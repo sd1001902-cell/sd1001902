@@ -5,9 +5,9 @@ const {createCanvas,Path2D}=require('@napi-rs/canvas'),fs=require('node:fs'),{Sc
 function checkOrange2(){
   initGlow();SAVE.set.impact=1;SCREEN='play';SND_ON=false;
   const WL=['flute','cauldron','nightpass'];
-  const KINDS={warrior:['guardcd','wave','bulwark'],paladin:['bounce','grace','duet','dawn'],hunter:['howl','gale','return'],
-    rogue:['shadow','venom','night','knife'],priest:['spirit','rise','atone','lamp','calm'],mage:['phoenix','spike','echo','orb','haste']};
-  const SELF=['guardcd','bulwark','grace','duet','dawn','howl','gale','night','spirit','rise','calm','haste'];
+  const KINDS={warrior:['guardcd','wave','whirl','axe','bulwark'],paladin:['bounce','grace','duet','dawn'],hunter:['howl','gale','return'],
+    rogue:['shadow','venom','night','knife'],priest:['spirit','rise','atone','lamp','calm'],mage:['phoenix','spike','shatter','echo','orb','haste']};
+  const SELF=['guardcd','whirl','bulwark','grace','duet','dawn','howl','gale','night','spirit','rise','calm','haste'];
   const all=Object.values(KINDS).flat();   // 术士三种触发由 warlock-gear、warlock-suit 两项测
   assert.deepEqual(Object.keys(KH_OR_FX).filter(k=>!WL.includes(k)).sort(),[...all].sort(),'KH_OR_FX 要和 ORANGE2.md 的 kind 表一致');
   assert.deepEqual(Object.keys(KH_OR_DRAW).filter(k=>!WL.includes(k)).sort(),[...all].sort(),'每种 kind 都要有画法');
@@ -248,4 +248,4 @@ const env={canvas:createCanvas,Path2D,console,assert,window:{addEventListener(){
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(){return createCanvas(1,1)}}};
 new Script(src.replace('/* party05-end */',()=>'globalThis.sheet=('+checkOrange2.toString()+')();'),{filename:'orange2-fx'}).runInNewContext(env,{timeout:180000});
 if(process.argv[3])fs.writeFileSync(process.argv[3],env.sheet.toBuffer('image/png'));
-console.log('通过 · 双橙画面 24 种（两档画质、预警压底、播完和清场不残留、同屏 8 个、队友只留光），冰面与小像，灵体，核心格与时空图标，技能键发亮与变招');
+console.log('通过 · 双橙画面 27 种（两档画质、预警压底、播完和清场不残留、同屏 8 个、队友只留光），冰面与小像，灵体，核心格与时空图标，技能键发亮与变招');
