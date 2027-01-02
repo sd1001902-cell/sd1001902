@@ -704,11 +704,14 @@ function khFrame(now) {
   }
   // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
   const city=!G&&SCREEN==='city'&&!!CH;
-  const resting=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&!!(khCampQuiet(now)|khHandsFree(now));
+  const still=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&khCampQuiet(now),free=!!(on&&G)&&khHandsFree(now);
+  const resting=still||free;
+  // 站着不动又一分钟没碰屏幕，多半是放着没看，一秒画十五次就够。
+  const doze=still&&khQuality()!==1&&now-PERF.touch>=60000;
   // 静止时主动限帧，不能把空闲间隔当成绘制超时。主城的实际互动另行计费。
   if(city&&!resting)PERF.ema+=(dt*1000-PERF.ema)*.03;
   if(SCREEN==='city'||SCREEN==='play'){
-    const span=1000/(FX.low||(on||city)&&khSamplePerf.step===3||resting?30:60);
+    const span=1000/(FX.low||(on||city)&&khSamplePerf.step===3||resting?doze?15:30:60);
     if(khPaintMode!==SCREEN||now<khPaintAt)khPaintNext=now;
     else{
       if(now+.8<khPaintNext)return;

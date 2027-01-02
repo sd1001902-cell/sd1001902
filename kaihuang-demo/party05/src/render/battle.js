@@ -1222,6 +1222,8 @@ function khPilotNumber(c,f,x,y,px){
   return true;
 }
 let khPilotVignette=null;
+// 某张地图自己的整层缓存。离开这张图时一起还掉内存。
+const khLayerDrops=new Set();
 function khReleaseMateTiles(){
   for(const r of RS.values())if(r.mateTile){
     khPilotFree(r.mateTile.im);khPilotFree(r.mateTile.rim?.cv);r.mateTile=null;
@@ -1232,6 +1234,7 @@ function khPilotRelease(){
   khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
   khPilotScene='';khPilotRetry=0;
   khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
+  for(const drop of khLayerDrops)drop();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);
   for(const item of khPilotSpare)khPilotFree(item.im);
   khPilotNumbers.clear();khPilotSpare.length=0;

@@ -82,6 +82,7 @@ const xiongDetails=(()=>{
  }
  // 草叶最多只偏一个像素，一秒重画八次就看不出停顿。整层先画进一张比屏幕略大的图，平时跟着镜头整张贴。
  const edge=56;let layer=null;
+ const drop=()=>{if(layer)layer.cv.width=layer.cv.height=1;layer=null};
  function plants(c,inView,t,pad){
   c.globalAlpha=.78;
   for(let n=0;n<tiles.length;n++){
@@ -106,7 +107,7 @@ const xiongDetails=(()=>{
   if(!m||m.b||m.c||typeof document==='undefined'){plants(c,inView,t,0);c.restore();return}
   const w=CV.width+2*Math.ceil(pad),h=CV.height+2*Math.ceil(pad);
   if(!layer||layer.cv.width!==w||layer.cv.height!==h||layer.g.isContextLost?.()){
-   if(layer)layer.cv.width=layer.cv.height=1;
+   drop();khLayerDrops.add(drop);
    const cv=mkCv(w,h),g=cv.getContext('2d');
    layer=g?{cv,g,at:-9}:null
   }

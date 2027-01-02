@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="79d5d4f08ec3">
+<meta name="kh-ver" content="ef31ecaf3c66">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -67877,6 +67877,7 @@ c.drawImage(stamp.im,0,0,stamp.W,stamp.H,x-r*stamp.half,y-r*stamp.top,r*stamp.W/
 return true;
 }
 let khPilotVignette=null;
+const khLayerDrops=new Set();
 function khReleaseMateTiles(){
 for(const r of RS.values())if(r.mateTile){
 khPilotFree(r.mateTile.im);khPilotFree(r.mateTile.rim?.cv);r.mateTile=null;
@@ -67887,6 +67888,7 @@ function khPilotRelease(){
 khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
 khPilotScene='';khPilotRetry=0;
 khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
+for(const drop of khLayerDrops)drop();
 for(const item of khPilotNumbers.values())khPilotFree(item.im);
 for(const item of khPilotSpare)khPilotFree(item.im);
 khPilotNumbers.clear();khPilotSpare.length=0;
@@ -131395,10 +131397,12 @@ if(roll&&khRollWindow()&&G&&!G.player.alive)khRollYield(true);
 KH_FLOWING=false;
 }
 const city=!G&&SCREEN==='city'&&!!CH;
-const resting=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&!!(khCampQuiet(now)|khHandsFree(now));
+const still=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&khCampQuiet(now),free=!!(on&&G)&&khHandsFree(now);
+const resting=still||free;
+const doze=still&&khQuality()!==1&&now-PERF.touch>=60000;
 if(city&&!resting)PERF.ema+=(dt*1000-PERF.ema)*.03;
 if(SCREEN==='city'||SCREEN==='play'){
-const span=1000/(FX.low||(on||city)&&khSamplePerf.step===3||resting?30:60);
+const span=1000/(FX.low||(on||city)&&khSamplePerf.step===3||resting?doze?15:30:60);
 if(khPaintMode!==SCREEN||now<khPaintAt)khPaintNext=now;
 else{
 if(now+.8<khPaintNext)return;
@@ -152050,6 +152054,7 @@ const xiongDetails=(()=>{
  }
  // 草叶最多只偏一个像素，一秒重画八次就看不出停顿。整层先画进一张比屏幕略大的图，平时跟着镜头整张贴。
  const edge=56;let layer=null;
+ const drop=()=>{if(layer)layer.cv.width=layer.cv.height=1;layer=null};
  function plants(c,inView,t,pad){
   c.globalAlpha=.78;
   for(let n=0;n<tiles.length;n++){
@@ -152074,7 +152079,7 @@ const xiongDetails=(()=>{
   if(!m||m.b||m.c||typeof document==='undefined'){plants(c,inView,t,0);c.restore();return}
   const w=CV.width+2*Math.ceil(pad),h=CV.height+2*Math.ceil(pad);
   if(!layer||layer.cv.width!==w||layer.cv.height!==h||layer.g.isContextLost?.()){
-   if(layer)layer.cv.width=layer.cv.height=1;
+   drop();khLayerDrops.add(drop);
    const cv=mkCv(w,h),g=cv.getContext('2d');
    layer=g?{cv,g,at:-9}:null
   }
