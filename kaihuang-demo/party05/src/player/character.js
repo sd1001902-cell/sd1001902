@@ -59,7 +59,7 @@ function charStats(ch,pvp=false) {
   }
   if (ch.cls === 'warlock') { o.flags.wl_ti = khWlTi(ch) + 1; if (o.flags.wl_tough) sta *= 1 + .03 * o.flags.wl_tough }
   const sp=typeof khSpec==="function"&&khSpec(ch); if(sp){o.flags.khBranch=sp.ti+1;o.flags.khInvest=sp.pts}
-  if (sp && sp.ti === TAL_ALT_TI[ch.cls]) {      // 惩戒、咒主修：副系天赋另给的那一句（data/talents.js 的 alt）
+  if (sp && pvp !== true && sp.ti === TAL_ALT_TI[ch.cls]) {      // 惩戒、咒主修：副系天赋另给的那一句（data/talents.js 的 alt）。对战不算
     const f = o.flags;
     for (const id in ch.tal) { const a = ch.tal[id] > 0 && TAL[id]?.alt; if (a) f[a[0]] = ch.tal[id] }
     if (f.t_a_hp) sta *= 1 + .02 * f.t_a_hp;

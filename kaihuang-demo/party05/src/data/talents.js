@@ -86,7 +86,8 @@ const TREE = {
    id 接着原来的往下排（w15…w1b），原来的 id 一个没动，旧存档多出来的点数可以直接投到新层。
    内核效果都在 21_tal2.js（按 flag 名字找）；新学的主动技能在下面的 SK 里（t2: 1）。col 是天赋页上图标圈的颜色。 */
 /* 惩戒、咒的副系全是坦克、治疗的天赋，输出点了用不上。alt 是给这两系主修另加的一句：[flag, 说明]，只在主修是 TAL_ALT_TI 那一系时
-   生效（charStats 写进 flags，效果在 combat/talents.js，都以 t_a_ 开头），原来的效果照旧。坦克、治疗主修读不到。只管保命和资源，不加伤害。 */
+   生效（charStats 写进 flags，效果在 combat/talents.js，都以 t_a_ 开头），原来的效果照旧。坦克、治疗主修读不到。只管保命和资源，不加伤害。
+   只在野外和副本里算，和套装、橙装一样：竞技场按原来的天赋调过，带进去惩戒胜率会从四成半涨到八成。 */
 const TAL_ALT_TI = { paladin: 2, priest: 2 };
 const TAL_NEED = [0, 3, 5, 10, 15, 20];      // 第几层（row）要这一系先投几点
 const TREE_MORE = {

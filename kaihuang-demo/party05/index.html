@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="21b137dca159">
+<meta name="kh-ver" content="6276c49ed004">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -24784,7 +24784,7 @@ if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg
 }
 if (ch.cls === 'warlock') { o.flags.wl_ti = khWlTi(ch) + 1; if (o.flags.wl_tough) sta *= 1 + .03 * o.flags.wl_tough }
 const sp=typeof khSpec==="function"&&khSpec(ch); if(sp){o.flags.khBranch=sp.ti+1;o.flags.khInvest=sp.pts}
-if (sp && sp.ti === TAL_ALT_TI[ch.cls]) {
+if (sp && pvp !== true && sp.ti === TAL_ALT_TI[ch.cls]) {
 const f = o.flags;
 for (const id in ch.tal) { const a = ch.tal[id] > 0 && TAL[id]?.alt; if (a) f[a[0]] = ch.tal[id] }
 if (f.t_a_hp) sta *= 1 + .02 * f.t_a_hp;
@@ -85166,7 +85166,7 @@ const st = charStats(CH); return t.d.replace('200', Math.round(200 * st.pow));
 function talAlt(t, main) {
 if (!t.alt) return '';
 const on = main?.ti === TAL_ALT_TI[t.cls];
-return '<br><span class="' + (on ? 'ok' : 'dim') + '">' + (t.alt[0] === 't_a_shell' ? t.alt[1].replace('100', Math.round(100 * charStats(CH).pow)) : t.alt[1]) + '</span>'
+return '<br><span class="' + (on ? 'ok' : 'dim') + '">' + (t.alt[0] === 't_a_shell' ? t.alt[1].replace('100', Math.round(100 * charStats(CH).pow)) : t.alt[1]) + '</span><span class="dim">　对战不算</span>'
 }
 const talTop = tr => tr.t.find(t => t.row === 5 && !t.enh) || tr.t[tr.t.length - 1];
 const khEnhShut = t => !!t.enh && (CH.tal[t.id] || 0) < t.max && khEnhSpent(CH, t.tree) >= KH_ENH_MAX;

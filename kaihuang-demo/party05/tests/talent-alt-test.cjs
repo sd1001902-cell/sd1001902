@@ -29,6 +29,14 @@ async function run(){
     assert.equal(Object.keys(now.flags).some(k=>k.startsWith('t_a_')),out,cls+ti);
     if(out){near(now.hpMax/old.hpMax,cls==='paladin'?1.06:1.04,.001,'生命');for(const k of ['pow','crit','dmgP','armor'])assert.equal(now[k],old[k],k)}
   }
+  // 竞技场、战场不算：对战的面板和拿掉 alt 一样
+  for(const cls of ['paladin','priest']){
+    const c=hero(cls,2);for(const b of botTrees(cls,2))for(const t of TREE[cls][b].t)while(talCan(c,t.id)&&talAdd(c,t.id));
+    assert.equal(view(charStats(c,true)),view(strip(()=>charStats(c,true))),cls+' 对战');
+    assert.equal(view(arenaStats(c)),view(strip(()=>arenaStats(c))));
+    const old=outfit=>view(strip(()=>outfit())),foe=()=>arenaFoe(c,mkRng(5),{cls,tree:2,tier:2}).ps;assert.equal(view(foe()),old(foe),cls+' 对手');
+    const T=bgTeams(c,mkRng(5));for(const ps of [...T.a,...T.b].map(x=>x.ps||x))assert(!Object.keys(ps.flags||{}).some(k=>k.startsWith('t_a_')),'战场');
+  }
   // 三、面板：仇恨反过来减，回蓝变快
   {
     const a=charStats(hero('paladin',2)),b=charStats(hero('paladin',2,['l12','l22']));
@@ -91,7 +99,7 @@ async function run(){
   // 七、天赋页：正在主修时是绿字，没主修是灰字，坦克看不出自己变了
   {
     const c=hero('paladin',2);CH=c;const on=talAlt(TAL.l11,khSpec(c)),off=talAlt(TAL.l11,khSpec(hero('paladin',0)));
-    assert(on.includes('class="ok"')&&off.includes('class="dim"')&&on.includes('最大生命 +2%'));assert.equal(talAlt(TAL.l15,khSpec(c)),'');
+    assert(on.includes('class="ok"')&&off.includes('class="dim"')&&on.includes('最大生命 +2%')&&on.includes('对战不算'));assert.equal(talAlt(TAL.l15,khSpec(c)),'');
     CH=hero('priest',2);assert(talAlt(TAL.p21,khSpec(CH)).includes('能挡 '+Math.round(100*charStats(CH).pow)+' 伤害'),'写自己现在能挡多少');
   }
   console.log('通过 · 惩戒、咒主修的 14 个副系天赋各有一句用处，别的主修面板一模一样，秒伤不变，队友同一套')

@@ -18,7 +18,7 @@ function talText(t) {
 function talAlt(t, main) {
   if (!t.alt) return '';
   const on = main?.ti === TAL_ALT_TI[t.cls];
-  return '<br><span class="' + (on ? 'ok' : 'dim') + '">' + (t.alt[0] === 't_a_shell' ? t.alt[1].replace('100', Math.round(100 * charStats(CH).pow)) : t.alt[1]) + '</span>'
+  return '<br><span class="' + (on ? 'ok' : 'dim') + '">' + (t.alt[0] === 't_a_shell' ? t.alt[1].replace('100', Math.round(100 * charStats(CH).pow)) : t.alt[1]) + '</span><span class="dim">　对战不算</span>'
 }
 // 这一系的招牌：第六层里不是强化的那一个
 const talTop = tr => tr.t.find(t => t.row === 5 && !t.enh) || tr.t[tr.t.length - 1];
