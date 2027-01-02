@@ -1,5 +1,6 @@
 /* 无头骑士 · 墓园核心招「断首归身」。
-   断首从最远的那座坟里飞出来，一直朝身子飘。坦克拖着身子绕场跑，输出限时把头打碎。
+   断首从最远的那座坟里飞出来，一直朝身子飘。两个坦克各管一边：一个拖着身子绕场跑，
+   一个嘲讽断首，把它往反方向拽。拽一次比一次短，输出得赶在拽不住之前把头打碎。
    头会停下来连一条魂线给身子回血，要有人站到线上挡，越挡越疼，得轮着来。
    头碰到身子就合体，算一次关键失误；头碎了，骑士跪地易伤，过一阵再长一颗。
    状态全挂在 g.rideQuest 上（head、joins、sever），重整时随 rqReset 一起丢掉。 */
@@ -8,8 +9,8 @@ const RH_YARD={x:4770,y:985,r:470,out:600};
 const RH_CFG={
   // join 是合体当下和两秒半后的重击各多少。
   // first 首次、gap 头碎后到下一颗；v0→v1 在 ramp 秒内加速，再往后每秒快 rush；solo 只剩一个坦克时的速度折扣。
-  normal:{first:15,gap:17,hp:.070,v0:90,v1:114,ramp:10,rush:12,kneel:7,weak:1.4,solo:.74,heal:.0045,burn:[.022,.013],join:[.50,.60],bump:.38},
-  heroic:{first:13,gap:15,hp:.072,v0:96,v1:118,ramp:10,rush:13,kneel:6,weak:1.45,solo:.76,heal:.0055,burn:[.030,.018],join:[.56,.46],bump:.50}
+  normal:{first:15,gap:17,hp:.070,v0:90,v1:114,ramp:10,rush:12,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.74,heal:.0045,burn:[.022,.013],join:[.50,.60],bump:.38},
+  heroic:{first:13,gap:15,hp:.072,v0:96,v1:118,ramp:10,rush:13,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.76,heal:.0055,burn:[.030,.018],join:[.56,.46],bump:.50}
 };
 const RH_TOUCH=66,RH_NEAR=190,RH_LINK={warn:1.6,on:5,first:4.2,again:15,w:22};
 const rhCfg=g=>g.heroic?RH_CFG.heroic:RH_CFG.normal;
@@ -63,13 +64,13 @@ function rhStart(g,b,n){
   u.name='断首';u.r=20;u.khFirm=1;u.prio=2;u.combat=true;
   u.hp=u.hpMax=Math.round(b.hpMax*c.hp);
   const j=ntJob(g,b,'sever',90);n.until=0;
-  q.head={id:u.id,t0:g.t,go:g.t+1.3,held:0,gap:dist(u,b),low:1e9,swap:g.t,daze:0,links:0,link:null,hit:{},from:b.target,tank:{},job:j};
+  q.head={id:u.id,t0:g.t,go:g.t+1.3,held:0,gap:dist(u,b),low:1e9,pulls:0,pulled:0,grip:null,daze:0,links:0,link:null,hit:{},job:j};
   n.title='断首归身';
   b.swing=null;b.bc=null;
   // 归身期间身子不吃减速和定身。不然法师一放冰封，等于自己人把身子绊住，等着头追上来。
   b.khFirm=1;rmBuff(b,'slow');rmBuff(b,'root');
   const me=g.player,tank=isTank(g,me);
-  ntSay(g,tank?'断首飞出 · 拖着身子跑':roleOf(me)==='heal'?'断首飞出 · 看好拖怪的坦克':'断首飞出 · 快打碎它',g.t+4);
+  ntSay(g,tank?b.target===me.id||rhSolo(g)?'断首飞出 · 你拖着身子跑':'断首飞出 · 你去嘲讽断首':roleOf(me)==='heal'?'断首飞出 · 看好拖怪的坦克':'断首飞出 · 快打碎它',g.t+4);
   rhFlash(g,'rise',p)
 }
 function rhClear(g,n){
@@ -138,7 +139,7 @@ function rhFlow(x,y,hx,hy,s){
 }
 // 顺着这个方向拖八秒，头最近能追到多近。坦克要绕着身子转向，掉头那一两秒身子走不快。
 function rhTrial(g,b,h,s){
-  const u=g.byId[h.id],cur=g.byId[b.target],w=h.link?0:rhSpeed(g,h);
+  const u=g.byId[h.id],cur=g.byId[b.target],w=h.link||h.grip?0:rhSpeed(g,h);
   let x=b.x,y=b.y,hx=u.x,hy=u.y,f=cur?datan2(cur.y-b.y,cur.x-b.x):b.face,low=1e9;
   for(let i=0;i<40;i++){
     const d=angDiff(f,rhFlow(x,y,hx,hy,s)),v=b.spd*.2*(Math.abs(d)>.9?.15:1),c=len2(x-hx,y-hy)||1;
@@ -185,11 +186,48 @@ function rhTankDuty(g,b,n,u,h){
     if(rhTaunt(g,b,u))return 2;
     return ntWalkTo(g,u,b,b.r+u.r+22)
   }
-  // 接力的坦克等在前头。头追近了就嘲讽，身子一转头，断首会愣一下。
-  const gap=dist(head,b),age=g.t-h.swap;
-  if(g.t>h.go+1&&!h.link&&(gap<235&&age>3||gap<330&&age>6.5)&&!hasBuff(b,'taunt')&&rhTaunt(g,b,u))return 2;
-  const w=rhWay(g,b,h),f=w.a+w.s*.3;
-  return ntWalkTo(g,u,rhSpot(b.x+dcos(f)*215,b.y+dsin(f)*215,10),26)
+  return rhHoldDuty(g,b,n,u,h,head)
+}
+/* ---- 拽断首 ----
+   不在拖身子的那个坦克嘲讽断首，它就掉头追他，往哪走跟到哪。越拽越短，到点又朝身子飞。
+   拖身子的坦克嘲讽没用：头跟着他走，等于往身子上带。 */
+const rhHolder=(g,b,h)=>{const u=h.grip&&g.byId[h.grip.u];return u?.alive&&isTank(g,u)&&u.id!==b.target?u:null};
+function rhGrip(g,b,h,a){
+  const t=hasBuff(a,'taunt'),by=t&&g.byId[t.by];
+  if(h.grip&&(g.t>=h.grip.end||!rhHolder(g,b,h)))h.grip=null;
+  if(!by||h.link||g.t<h.go)return;
+  rmBuff(a,'taunt');
+  if(!by.alive||!isTank(g,by))return;
+  if(by.id===b.target){if(by===g.player)ntSay(g,'你拖身子 · 断首让另一个坦克拽',g.t+2);return}
+  const c=rhCfg(g).grip,t0=c[Math.min(h.pulls,c.length-1)];
+  h.pulls++;h.grip={u:by.id,t0:g.t,end:g.t+t0,all:t0};rhFlash(g,'grip',a);
+  if(by===g.player)ntSay(g,'拽住了 · 往反方向跑',g.t+2)
+}
+// 把头往哪拽：身子对面的场边。身子在场中就直接背着它走。
+function rhFar(b,a){
+  const c=RH_YARD,x=b.x-c.x,y=b.y-c.y,d=len2(x,y),g=dist(a,b)||1;
+  if(d<130)return rhSpot(a.x+(a.x-b.x)/g*260,a.y+(a.y-b.y)/g*260,40);
+  return {x:c.x-x/d*(c.r-50),y:c.y-y/d*(c.r-50)}
+}
+function rhHoldDuty(g,b,n,u,h,a){
+  u.target=a.id;
+  if(h.grip?.u===u.id){
+    // 领着它走，只比它快一步。
+    const p=rhFar(b,a),d=dist(p,a)||1,k=Math.min(d,a.r+u.r+70);
+    return ntWalkTo(g,u,{x:a.x+(p.x-a.x)/d*k,y:a.y+(p.y-a.y)/d*k},8)
+  }
+  // 省着用：头还远就不急着嘲讽，逼近了再拽。
+  const r=ntReacts(g,u,h.hold??={});
+  if(!h.link&&g.t>h.go+1+r.late&&h.gap<380&&rhTaunt(g,a,u))return 2;
+  const d=dist(a,b)||1,m=a.r+u.r+10;
+  return ntWalkTo(g,u,{x:a.x+(a.x-b.x)/d*m,y:a.y+(a.y-b.y)/d*m},12)
+}
+// 头身各归一个坦克。群嘲、弹射这类溅到的不算，玩家亲手点的照算。
+function rhPairKeep(g,u,e){
+  const h=g.rideQuest.head,b=g.byId[g.rideQuest.b];
+  if(!isTank(g,u)||e.id!==h.id&&e.id!==b.id||rhSolo(g)||u===g.player&&u.target===e.id)return false;
+  const cur=g.byId[b.target];
+  return e.id!==(b.target===u.id||!cur?.alive||!isTank(g,cur)?b.id:h.id)
 }
 /* ---- 魂线 ---- */
 function rhLinkStart(g,b,n,h){
@@ -299,19 +337,20 @@ function rhTick(g,b,n,dt){
   if(!u?.alive)return rhBreak(g,b,n);
   rhHush(g,b,n,2.4);
   u.stun=0;
-  // 两个坦克换手，身子突然转向，断首愣一下。五秒内只认一次。
-  const cur=g.byId[b.target];
-  if(cur?.alive&&isTank(g,cur)&&cur.id!==h.from){
-    if(g.t>h.go&&g.t-h.swap>5){h.swap=g.t;h.daze=g.t+1.3;rhFlash(g,'daze',u)}
-    h.from=cur.id
-  }
+  rhGrip(g,b,h,u);
   // 玩家自己拖的时候，脚下的箭头和电脑坦克走的是同一条路。
   if(b.target===g.player.id&&isTank(g,g.player))rhWay(g,b,h);
   const gap=h.gap=dist(u,b);
   if(h.link)rhLinkTick(g,b,n,h,dt);
   else if(g.t>=h.go){
     const age=g.t-h.go-h.held;
-    if(gap>250&&(h.links===0&&age>=RH_LINK.first||h.links===1&&age>=RH_LINK.again))rhLinkStart(g,b,n,h);
+    if(!h.grip&&gap>250&&(h.links===0&&age>=RH_LINK.first||h.links===1&&age>=RH_LINK.again))rhLinkStart(g,b,n,h);
+    else if(h.grip){
+      // 被拽着走，追到脸上就停。
+      const p=g.byId[h.grip.u],d=dist(u,p),step=clamp(d-u.r-p.r-6,0,c.pull*dt);
+      if(step>0){u.x+=(p.x-u.x)/d*step;u.y+=(p.y-u.y)/d*step;u.moving=1;u.walk+=step*.11}
+      h.pulled+=dt
+    }
     else if(g.t>=h.daze){
       const step=Math.min(rhSpeed(g,h)*dt,gap),k=step/(gap||1),cx=(b.x-u.x)*k,cy=(b.y-u.y)*k;
       u.x+=cx;u.y+=cy;u.moving=1;u.walk+=step*.11;
@@ -325,7 +364,7 @@ function rhTick(g,b,n,dt){
     }
   }
   if(g.state!=='play'||q.head!==h)return;
-  u.face=datan2(b.y-u.y,b.x-u.x);
+  {const to=rhHolder(g,b,h)||b;u.face=datan2(to.y-u.y,to.x-u.x)}
   h.gap=dist(u,b);h.low=Math.min(h.low,h.gap);
   if(h.gap<=RH_TOUCH&&g.t>h.go)rhJoin(g,b,n)
 }
@@ -382,6 +421,9 @@ function rhStatus(g,b,n){
     if(L.by===me.id)return L.blk===me.id?'你在挡魂线 · 已扛 '+(L.n[me.id]||0)+' 下':'去挡魂线 · 站到线上';
     if(L.n[me.id]&&L.blk!==me.id)return '有人接上了 · 退开';
   }
-  if(isTank(g,me))return b.target===me.id?'拖着身子跑 · 头还差 '+gap:h.gap<300?'嘲讽接手 · 头会愣一下':'到前头等着接手';
+  if(isTank(g,me)){
+    if(b.target===me.id||rhSolo(g))return '拖着身子跑 · 头还差 '+gap;
+    return h.grip?.u===me.id?'拽住 '+Math.max(0,h.grip.end-g.t).toFixed(1)+' 秒 · 往反方向跑':'嘲讽断首 · 往反方向拽'
+  }
   return '打碎断首 '+Math.ceil(a.hp/a.hpMax*100)+'% · 离身子 '+gap
 }

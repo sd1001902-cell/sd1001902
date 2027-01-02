@@ -27,7 +27,8 @@ function rhGround(c,g,b,t){
   const beat=d<RH_NEAR?.5+.5*Math.sin(t*13):0;
   // 身子脚下这一圈就是碰上的距离。
   ntDisk(c,b,RH_TOUCH+beat*7,col,fill,2.5+beat*2.5);
-  if(!L&&g.t>h.go){
+  const hold=rhHolder(g,b,h);
+  if(!L&&!hold&&g.t>h.go){
     // 头前面这一截会撞人。
     const wide=a.r+15,far=Math.min(98,d-RH_TOUCH),P=(u,v)=>W2S(a.x+cx*u-cy*v,a.y+cy*u+cx*v);
     if(far>20){
@@ -66,11 +67,17 @@ function rhGround(c,g,b,t){
       }
     }
   }
-  // 自己拖着身子时，脚下三道箭头指往哪拖。
-  if(h.way&&b.target===g.player.id&&g.player.alive&&g.t-h.way.t<.2){
-    const f=h.way.a;
+  if(hold){
+    // 拽着它的坦克和头之间一条金链，剩多少时间链子就有多粗。
+    const [X,Y]=W2S(hold.x,hold.y),k=clamp((h.grip.end-g.t)/h.grip.all,0,1);
+    rhStroke(c,...W2S(a.x,a.y),X,Y,2.5+4*k,'#ffd766',[7,6],-t*30)
+  }
+  // 自己管哪一边，脚下三道箭头就指着该往哪带。
+  const mine=g.player.alive&&(b.target===g.player.id?h.way&&g.t-h.way.t<.2?[b,h.way.a]:null:hold===g.player?[a,(p=>datan2(p.y-a.y,p.x-a.x))(rhFar(b,a))]:null);
+  if(mine){
+    const [o,f]=mine;
     for(let i=0;i<3;i++){
-      const k=82+((i+t*1.5)%3)*30,[x,y]=W2S(b.x+dcos(f)*k,b.y+dsin(f)*k);
+      const k=82+((i+t*1.5)%3)*30,[x,y]=W2S(o.x+dcos(f)*k,o.y+dsin(f)*k);
       rhChevron(c,x,y,f,11*Math.max(.8,z*1.5),'#ffe27a',clamp((k-76)/26,.2,1))
     }
   }
@@ -83,8 +90,9 @@ function rhTop(c,g,b,t){
   // 头上的血条单独画大，和首领血条分得开。
   c.fillStyle='#0c0e16e0';c.fillRect(x-W/2-2,top-2,W+4,10);
   c.fillStyle='#4b2a2a';c.fillRect(x-W/2,top,W,6);c.fillStyle=col;c.fillRect(x-W/2,top,W*k,6);
-  const dazed=g.t<h.daze&&!h.link,hit=d<RH_NEAR&&!h.link;
-  txt(c,dazed?'愣住了':(hit?'快碰上了 ':'断首 ')+Math.ceil(k*100)+'%',x,top-6,'700 13px '+FONT,dazed?'#bff6ff':hit?'#ff9c86':'#fff1cf','center',3.5);
+  const hold=rhHolder(g,b,h),dazed=g.t<h.daze&&!h.link,hit=d<RH_NEAR&&!h.link,
+    duty=!hold&&!h.link&&g.t>h.go&&isTank(g,g.player)&&g.player.alive&&b.target!==g.player.id&&!rhSolo(g);
+  txt(c,hold?'拽住了 '+Math.max(0,h.grip.end-g.t).toFixed(1):duty?'嘲讽它，往外拽':dazed?'愣住了':(hit?'快碰上了 ':'断首 ')+Math.ceil(k*100)+'%',x,top-6,'700 13px '+FONT,hold?'#ffe38a':dazed?'#bff6ff':hit||duty?'#ff9c86':'#fff1cf','center',3.5);
   const L=h.link;
   if(!L)return;
   const blk=g.byId[L.blk],left=Math.max(0,(g.t<L.on?L.on:L.end)-g.t).toFixed(1),mid=W2S((a.x+b.x)/2,(a.y+b.y)/2);
@@ -94,8 +102,8 @@ function rhTop(c,g,b,t){
     txt(c,(me?'你在挡 ':'挡线 ')+(hot?'· 快换人':'×'+n),X,Y-56*z-8,'700 '+(me?14:12)+'px '+FONT,hot?'#ff8a72':'#ffe7a0','center',3.5)
   }
 }
-// 碎、合体、愣神、撞人各一小段，按发生的时刻算，不进粒子池。
-const RH_FX={break:1,join:1.25,daze:.6,bump:.45,rise:.9};
+// 碎、合体、拽住、撞人各一小段，按发生的时刻算，不进粒子池。
+const RH_FX={break:1,join:1.25,grip:.6,bump:.45,rise:.9};
 function rhFx(c,g,f){
   const age=g.t-f.t,life=RH_FX[f.k];
   if(!(age>=0&&age<life))return;

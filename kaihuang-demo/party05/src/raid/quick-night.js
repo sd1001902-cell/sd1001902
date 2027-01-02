@@ -70,7 +70,7 @@ function khQuickNight(g,b,id,offer){
       const ride=g.rideQuest;
       if(ride?.phase==='grave'){
         // 断首在场时它最急，亡兵先放一放。碎了就提示趁跪地爆发。
-        if(ride.head)focus('sever','集火断首','坦克拖开身子',enemy(ride.head.id),undefined,ride.head.id,90);
+        if(ride.head)focus('sever','集火断首','坦克拉开头身',enemy(ride.head.id),undefined,ride.head.id,90);
         else if(ride.kneel>t)weak('骑士跪地');
         const add=!ride.head&&ride.deadmen?.map(enemy).find(u=>u?.alive);
         if(add)focus('fallen','集火亡兵','墓园落马',add,undefined,ride.burstAt);
