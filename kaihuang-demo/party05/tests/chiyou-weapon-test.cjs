@@ -93,7 +93,17 @@ function check(){
     }
     assert.equal(g.state,'wipe',(heroic?'英雄':'普通')+' 第'+cap+'次没灭');assert(g.bpWhy.includes('没捅出去'))
   }
-  // 五、玩家当坦克：喊早了不算，半秒后还给他；亮灯以后按才算。灯一直亮到时间快走完，远不止 1.2 秒。
+  // 五、点到玩家却站着不动：队友替他夺、替他捅，但算一次失误，一轮最多一次。普通攒满三次灭团。
+  for(const heroic of [true,false]){
+    const r=start('mage',heroic,45119),{g,p}=r,cap=heroic?2:3,idle=()=>{g.input.mx=g.input.my=0;p.mx=p.my=0;if(g.bp&&!g.bp.q)p.x=p.px=g.bp.car.x};
+    assert(until(r,()=>g.bp,20));const s=g.bp;
+    assert(until(r,()=>s.q,60,idle));const q=s.q;assert.equal(q.by,p);
+    assert(until(r,()=>q.by!==p,14,idle),'没换人');assert(q.t>=10&&q.t<12);assert.equal(s.strikes,1);
+    assert(until(r,()=>s.q!==q,40,idle));assert(s.taken.has(q.id),'替补的队友没捅中');assert.equal(s.strikes,1);
+    for(let i=0;i<200*30&&g.state==='play';i++){if(s.bare&&!s.forged)r.b.hp=r.b.hpMax*.49;step(r,idle)}
+    assert.equal(g.state,'wipe',(heroic?'英雄':'普通')+' 站着不动也能混过去');assert.equal(s.strikes,cap);assert(g.bpWhy.includes('没人去夺'))
+  }
+  // 六、玩家当坦克：喊早了不算，半秒后还给他；亮灯以后按才算。灯一直亮到时间快走完，远不止 1.2 秒。
   {
     const r=start('warrior',true,45119),{g,b,p}=r,sk=TANK_TAUNT.warrior;
     assert(until(r,()=>g.bp?.q?.stage==='run',60));const s=g.bp,q=s.q,slot=p.sk.indexOf(sk);assert(slot>=0);
@@ -107,7 +117,7 @@ function check(){
     step(r,press);step(r);step(r);assert(q.turn||s.taken.has(q.id),'亮灯后按就喝住');
     assert(until(r,()=>s.q!==q,4));assert(s.taken.has(q.id));assert.equal(s.mine,1)
   }
-  console.log('通过 · 蚩尤两种难度同一套走法、六件全中、倒地接手、单坦与无坦、失误灭团、玩家当坦克的嘲讽窗口、打完清场')
+  console.log('通过 · 蚩尤两种难度同一套走法、六件全中、倒地接手、单坦与无坦、失误灭团、点名不去也灭团、玩家当坦克的嘲讽窗口、打完清场')
 }
 const node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
 const env={assert,console,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},

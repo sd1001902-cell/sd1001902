@@ -109,7 +109,8 @@
  function fail(g,b,s,q){
    finish(g,b,s,q,false);
    s.fx={k:'fail',t:g.t,x:b.x,y:b.y};
-   bpStrike(g,names[q.id]+'没捅出去')
+   // 一轮最多记一次，没去夺已经记过的不再加。
+   if(!q.struck)bpStrike(g,names[q.id]+'没捅出去')
  }
  function stab(g,b,s,q,u){
    finish(g,b,s,q,true);
@@ -151,13 +152,15 @@
    q.hold=u?q.hold+dt:0;
    if(u&&q.hold>=K.hold)return take(g,b,s,q,u);
    const wait=q.t-(q.t0||0);
+   if(q.by===p&&wait>K.late-4&&!q.warn&&dist(p,q.spot)>K.ring){q.warn=1;say(g,p,'快去夺'+names[q.id]+'，再不去算失误','',-1)}
    if(alive(q.by)&&wait<K.late&&!(q.by!==p&&wait>5&&dist(q.by,q.spot)>K.ring*2&&!(q.swap>q.t)))return;
    // 人倒了、走丢了、半天没动身：换一个队友去。
    const old=q.by,next=bearer(g,s,q.spot,old||p);
    if(!next||next===old)return wait>25?fail(g,b,s,q):undefined;
-   if(old===p)s.hard=false;
    q.by=next;q.t0=q.t;q.swap=q.t+5;
-   say(g,next,'你去夺'+names[q.id],next.name+'替你去夺'+names[q.id],old===p?-1:undefined)
+   say(g,next,'你去夺'+names[q.id],next.name+'替你去夺'+names[q.id],old===p?-1:undefined);
+   // 点到玩家却没去：队友照样替他做完，但算一次失误。倒下的人不算。
+   if(old===p&&alive(p)&&!q.struck){q.struck=1;bpStrike(g,'没人去夺'+names[q.id])}
  }
  function chase(g,b,s,q,dt){
    const u=q.by,p=g.player,T=q.turn;
