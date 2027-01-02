@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="81c61a300bc1">
+<meta name="kh-ver" content="128430d55627">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -27212,9 +27212,10 @@ for(let t=1;t<4;t++)for(let i=0;i<(counts[t]||0)>>1;i++)n+=w[t-1][i];
 return n
 }
 const khGearEdge=v=>Math.min(3,Math.max(0,v)*.04);
-function khSuitSwap(now,next){
+const khSuitNeed=key=>key==='paladin1'?6:4;
+function khSuitSwap(key,now,next){
 const more=[1,2,3].filter(t=>next[t]>>1>now[t]>>1),less=[1,2,3].some(t=>next[t]>>1<now[t]>>1);
-return !less||!more.length||next[3]>=4||more.some(t=>next[t]===6)
+return !less||!more.length||next[3]>=khSuitNeed(key)||more.some(t=>next[t]===6)
 }
 function khSuitBest(key,rows){
 const now=[0,0,0,0];
@@ -27233,7 +27234,7 @@ states=next
 const live=rows.map(r=>r[0]),sum=live.reduce((n,x)=>n+x.v,0),two=c=>[1,2,3].filter(t=>c[t]>1).length>1?1:0,had=khSuitWorth(key,now)-two(now);
 let best={pick:live,counts:now,now},top=sum+KH_SUIT_PT*had+.001;
 for(const [m,s] of states){
-const c=[0,m&7,m>>3&7,m>>6&7];if(!khSuitSwap(now,c))continue;
+const c=[0,m&7,m>>3&7,m>>6&7];if(!khSuitSwap(key,now,c))continue;
 const loose=[1,2,3].some(t=>c[t]>>1<now[t]>>1)&&![1,2,3].some(t=>c[t]>>1>now[t]>>1);
 const v=s.v+KH_SUIT_PT*(khSuitWorth(key,c)-Math.max(two(c),+loose))-(s.pick.some((x,i)=>x.t!==live[i].t)?khGearEdge(sum):0);
 if(v>top){top=v;best={pick:s.pick,counts:c,now}}
@@ -27278,7 +27279,7 @@ return p.pick.some(x=>x.id===id)&&p.counts[t]>>1>p.now[t]>>1?p.counts[t]:0
 }
 function khSetWait(ch,it){
 const t=it?.setTier;if(!t||ch.lv<LV_CAP||it.setCls!==ch.cls||khSetUp(ch,it.id))return 0;
-const now=khSuitCounts(ch),need=t===3&&now[3]<4?4:6;if(![1,2].some(k=>k<t&&now[k]>1))return 0;
+const now=khSuitCounts(ch),at=khSuitNeed(ch.cls+khSpec(ch)?.ti),need=t===3&&now[3]<at?at:6;if(![1,2].some(k=>k<t&&now[k]>1))return 0;
 const have=KH_CREW_PIECES.filter(s=>[ch.eq[s],...ch.bag,...(ch.khStash||[]).map(r=>r.id)].some(id=>ITEM[id]?.setTier===t&&ITEM[id].slot===s&&ITEM[id].setCls===ch.cls)).length;
 return Math.max(0,need-have)
 }

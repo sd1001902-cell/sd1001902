@@ -24,10 +24,12 @@ function khSuitWorth(key,counts){
 // 同类的新件要高出这么多分才换。绿字权重是平均值，差两三分分不出好坏。低等级的装备分数小，按百分之四算
 const khGearEdge=v=>Math.min(3,Math.max(0,v)*.04);
 /* 身上的套装什么时候可以拆：新套装里 T3 到了四件，或者新的一阶六件齐了。
-   两三件新套装先攒着。木桩上 T1、T2 混搭有几个主修反而变弱，最多少 6%。 */
-function khSuitSwap(now,next){
+   两三件新套装先攒着。木桩上 T1、T2 混搭有几个主修反而变弱，最多少 6%。
+   圣疗骑的 T2 六件救急快，真打祝融时 T2 两件加 T3 四件只赢五成，T2 六件赢七成半，所以 T3 也要六件齐了才换。 */
+const khSuitNeed=key=>key==='paladin1'?6:4;
+function khSuitSwap(key,now,next){
   const more=[1,2,3].filter(t=>next[t]>>1>now[t]>>1),less=[1,2,3].some(t=>next[t]>>1<now[t]>>1);
-  return !less||!more.length||next[3]>=4||more.some(t=>next[t]===6)
+  return !less||!more.length||next[3]>=khSuitNeed(key)||more.some(t=>next[t]===6)
 }
 /* 六个部位各挑一件。rows[i] 是第 i 个部位能穿的：{v 单件分, t 套装几阶，散件是 0}，第一件是身上这件。
    每种件数组合只留单件总分最高的一套，三个 3 位计数记 0 到 6 件。 */
@@ -49,7 +51,7 @@ function khSuitBest(key,rows){
   const live=rows.map(r=>r[0]),sum=live.reduce((n,x)=>n+x.v,0),two=c=>[1,2,3].filter(t=>c[t]>1).length>1?1:0,had=khSuitWorth(key,now)-two(now);
   let best={pick:live,counts:now,now},top=sum+KH_SUIT_PT*had+.001;
   for(const [m,s] of states){
-    const c=[0,m&7,m>>3&7,m>>6&7];if(!khSuitSwap(now,c))continue;
+    const c=[0,m&7,m>>3&7,m>>6&7];if(!khSuitSwap(key,now,c))continue;
     // 两种情况要多赚 1% 才算数：为散件拆掉已经激活的效果，两阶套装混着穿。差不多的时候六件齐的优先
     const loose=[1,2,3].some(t=>c[t]>>1<now[t]>>1)&&![1,2,3].some(t=>c[t]>>1>now[t]>>1);
     const v=s.v+KH_SUIT_PT*(khSuitWorth(key,c)-Math.max(two(c),+loose))-(s.pick.some((x,i)=>x.t!==live[i].t)?khGearEdge(sum):0);
@@ -100,7 +102,7 @@ function khSetUp(ch,id){
 // 攒着的新套装还差几件才会换。已经会换、或者没必要攒的返回 0
 function khSetWait(ch,it){
   const t=it?.setTier;if(!t||ch.lv<LV_CAP||it.setCls!==ch.cls||khSetUp(ch,it.id))return 0;
-  const now=khSuitCounts(ch),need=t===3&&now[3]<4?4:6;if(![1,2].some(k=>k<t&&now[k]>1))return 0;
+  const now=khSuitCounts(ch),at=khSuitNeed(ch.cls+khSpec(ch)?.ti),need=t===3&&now[3]<at?at:6;if(![1,2].some(k=>k<t&&now[k]>1))return 0;
   const have=KH_CREW_PIECES.filter(s=>[ch.eq[s],...ch.bag,...(ch.khStash||[]).map(r=>r.id)].some(id=>ITEM[id]?.setTier===t&&ITEM[id].slot===s&&ITEM[id].setCls===ch.cls)).length;
   return Math.max(0,need-have)
 }

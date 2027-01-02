@@ -75,6 +75,12 @@ function run(){
     ch.eq[s]=own.id;ch.bag=t.slice();
     check.ok(equipBest(ch)>=5,s);check.ok(khSetCount(ch,3)>=5,s);check.equal(equipBest(ch),0);
   }
+  // 圣疗骑的 T2 六件救急快，T3 五件也不拆，六件齐了才换
+  {
+    const ch=hero('paladin',2),t=pieces('paladin',3);khTalTop(ch,1);check.equal(khSpec(ch).ti,1);ch.bag=t.slice(0,5);
+    check.equal(equipBest(ch),0);check.equal(khSetWait(ch,ITEM[t[0]]),1);ch.bag.push(t[5]);
+    check.equal(equipBest(ch),6);check.equal(khSetCount(ch,3),6);
+  }
   // T1 换 T2：五件不拆，凑齐六件一次换
   {
     const ch=hero('mage',1),t=pieces('mage',2);ch.bag=t.slice(0,5);
