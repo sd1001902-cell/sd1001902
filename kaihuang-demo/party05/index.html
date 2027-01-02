@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5d9a48efdd9f">
+<meta name="kh-ver" content="b48eb338ebf7">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -122919,6 +122919,7 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket .mkPrice .gold{font-size:15px}
   #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
+  #khMarket .mkWait{flex:1;align-self:stretch;display:grid;place-content:center}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
   #khMarket input{width:46%;height:40px;font-size:16px;min-width:0;text-align:right;background:#0e0e0e;border:1px solid #987545;color:#ffe5af;box-shadow:inset 0 2px 3px #090606}
   #khMarket input:focus{border-color:#ffdc78;outline:1px solid #977958}
@@ -123425,7 +123426,7 @@ const editions={old:'旧物',new:'现行'};
 const sorts={'':'默认',soon:'即将结束',unit:'单价低',bid:'竞价低'};
 const gearSorts={'':'强的在前',soon:sorts.soon,unit:'价格低'};
 const most=item=>MAX_QTY,FIRST=12;
-let draft=null,wearOnly=true,hiding=0;
+let draft=null,wearOnly=true,hiding=0,waiting=false;
 const opened=new Set(target?[target.id]:[]);
 let d,m,gm,t,shelf,rows=[],lots=[],shown=0,rowH=0,spot=0,seat=0,o=null;
 const stamps=new Map();
@@ -123568,8 +123569,9 @@ function update(a,said=''){
 if(!active())return;
 const was=tab;
 if(!a&&(job?.save===SAVE||SAVE.khMarket&&khEco.now()/PERIOD-SAVE.khMarket.tick>120)){
-ready=false;notice='正在核对离线交易，完成后自动刷新';draw();
+ready=false;waiting=true;notice='正在核对离线交易，完成后自动刷新';draw();
 prepare().then(ok=>{
+waiting=false;
 if(!active())return;
 if(ok)update();
 else {notice='核账中断，钱物已保留，请重新刷新';draw()}
@@ -123748,7 +123750,7 @@ let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><span class="mk
 (held?'　冻结 '+money(held):'')+'</span>'+button('back','关闭')+'</header><nav>'+
 Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
 '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
-if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试。</div>';
+if(!ready)html+='<div class="mkEmpty mkWait">'+(waiting?'正在核对你离开这段时间的买卖<br>好了会自动打开，不用点刷新':'暂时无法读取行情，请刷新重试。')+'</div>';
 else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
 else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
 listed()+'</div></div><aside class="scroll">'+side()+'</aside></section>';

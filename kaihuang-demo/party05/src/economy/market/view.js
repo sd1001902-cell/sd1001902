@@ -100,7 +100,7 @@
     // most 是自己上架时一单最多几件，规则若按货分上限，只改这一处。FIRST 是首屏行数，往下滑再接着画。
     const most=item=>MAX_QTY,FIRST=12;
     // wearOnly 只看能穿的，默认开。opened 记着哪几种货点开了，成交、刷新后还开着。
-    let draft=null,wearOnly=true,hiding=0;
+    let draft=null,wearOnly=true,hiding=0,waiting=false;
     const opened=new Set(target?[target.id]:[]);
     // 当前这份行情和铺好的行。o 是右边正在看的那一单，买的就是它。
     let d,m,gm,t,shelf,rows=[],lots=[],shown=0,rowH=0,spot=0,seat=0,o=null;
@@ -252,8 +252,9 @@
       if(!active())return;
       const was=tab;
       if(!a&&(job?.save===SAVE||SAVE.khMarket&&khEco.now()/PERIOD-SAVE.khMarket.tick>120)){
-        ready=false;notice='正在核对离线交易，完成后自动刷新';draw();
+        ready=false;waiting=true;notice='正在核对离线交易，完成后自动刷新';draw();
         prepare().then(ok=>{
+          waiting=false;
           if(!active())return;
           if(ok)update();
           else {notice='核账中断，钱物已保留，请重新刷新';draw()}
@@ -444,7 +445,7 @@
         (held?'　冻结 '+money(held):'')+'</span>'+button('back','关闭')+'</header><nav>'+
         Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
         '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
-      if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试。</div>';
+      if(!ready)html+='<div class="mkEmpty mkWait">'+(waiting?'正在核对你离开这段时间的买卖<br>好了会自动打开，不用点刷新':'暂时无法读取行情，请刷新重试。')+'</div>';
       else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
       else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
         listed()+'</div></div><aside class="scroll">'+side()+'</aside></section>';
