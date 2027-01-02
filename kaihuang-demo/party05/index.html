@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="8d8907121cce">
+<meta name="kh-ver" content="c3ebb19e0b82">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -88419,7 +88419,7 @@ moves:[
 see:'女妖开始读条，四根石柱背后各亮出一片{蓝影}，写着几个人，例如 2/4。你站进去会变成{绿影}，头顶写「躲好了」。满四个人的变成{红影}。',
 act:['开唱前 4 秒就有影子了，先看好离你最近的一根。','走到石柱背后，让石柱挡在你和女妖中间。','看见 4/4 就换一根。队友会给你让位置，你走到哪根，多出来的人会自己挪开。','站住别动，可以照常打、照常加血。'],
 good:'躲住的人只挨一点余音。',
-bad:'没躲住掉七八成血，3 秒放不出技能。你自己没躲住，或者三个人以上没躲住，都算一次关键失误，全队叠一层「永夜烙印」，之后挨打都更疼。',
+bad:'没躲住掉七八成血，3 秒放不出技能。你自己没躲住，算一次关键失误。三个人以上没躲住也算一次，全队还要叠一层「永夜烙印」，之后挨打都更疼。',
 nx:'读条 7.5 秒。第三次关键失误全团倒下。',
 hx:'读条 6 秒。第二次关键失误全团倒下。'},
 {n:'三圈声浪',who:'全队',at:'哀歌一唱完就来，连着三圈，每圈隔两秒多',
@@ -94897,6 +94897,10 @@ throw Error('此版本无法核对'+label+'记录，请更新后再导入');
 }
 }
 }
+function khSpareKey(kit,cls,id){
+const it=typeof id==='string'&&Object.hasOwn(ITEM,id)&&ITEM[id];
+return it&&it.q!==4&&KH_CREW_PIECES.includes(it.slot)&&kit.eq?.[it.slot]!==id&&khCanSlot({cls,lv:LV_CAP,eq:kit.eq||{}},it,it.slot)?it.slot+':'+(it.setTier||0):''
+}
 function khCheckImport(save,repair=false){
 const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
 const num=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isFinite(v)&&v>=lo&&v<=hi;
@@ -94994,10 +94998,8 @@ function kitHistory(kit,cls){
 if(kit.reserve!==undefined){
 const slots=new Set();
 need(list(kit.reserve,24)&&kit.reserve.every(id=>{
-const it=item(id)&&ITEM[id],key=it?.slot+':'+(it?.setTier||0);
-if(!it||it.q===4||!KH_CREW_PIECES.includes(it.slot)||kit.eq[it.slot]===id||
-!khCanSlot({cls,lv:LV_CAP,eq:kit.eq},it,it.slot)||slots.has(key))return false;
-slots.add(key);return true;
+const key=khSpareKey(kit,cls,id);
+return !!key&&!slots.has(key)&&!!slots.add(key)
 }),'伙伴备用装备异常');
 }
 if(kit.path!==undefined){
@@ -95412,9 +95414,15 @@ if(!unknown(id))return true;
 lost(path+'.'+key,id,r);return false;
 });
 }
-function kit(v,path){
+function kit(v,path,cls){
 if(!map(v))return;
-gear(v.eq,path+'.eq');filter(v,'reserve',path);filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
+gear(v.eq,path+'.eq');filter(v,'reserve',path);
+if(Array.isArray(v.reserve)&&map(v.eq)&&Object.hasOwn(CLS,cls)){
+const seen=new Set();
+v.reserve=v.reserve.filter(id=>{const key=khSpareKey(v,cls,id);return !!key&&!seen.has(key)&&!!seen.add(key)}).slice(0,24);
+if(!v.reserve.length)delete v.reserve
+}
+filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
 if(Array.isArray(v.log)){
 const prior=[...arr(v.seen),...arr(v.past),...v.log.flatMap(r=>[r?.id,r?.old])];
 v.log=v.log.slice(0,6);
@@ -95434,7 +95442,7 @@ for(const p of arr(W.P))if(p?.wk>W.d-W.d0+1)p.wk=1;
 }
 chat(W?.log?.seal);chat(W?.log?.star);
 for(const p of arr(W?.P)){
-kit(p?.kit,'soc.'+p?.i);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
+kit(p?.kit,'soc.'+p?.i,p?.c);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
 }
 for(const c of arr(save.chars)){
 if(!map(c))continue;
@@ -95469,7 +95477,7 @@ return false;
 }
 filter(c.soc,'bl',path+'.soc');
 for(const [i,p] of arr(c.khFits).entries()){plain(p,'name');gear(p?.eq,path+'.fit.'+i)}
-for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id);
+for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id,id.split('|')[0]);
 for(const [slot,r] of Object.entries(c.vanity||{}))if(missing(r?.id)){
 lost(path+'.vanity.'+slot,r.id,r);delete c.vanity[slot];
 }
@@ -99499,6 +99507,13 @@ if(it&&!kit.log.some(r=>r.id===eq[slot])&&khCanSlot(who,it,slot)&&itemScore(it,w
 }
 return {...kit,lv,eq};
 }
+function khKitSwap(p,kit,eq){
+const next={...kit,eq};
+if(!kit.reserve||!kit.eq)return next;
+const reserve=khCrewKeep(p,kit,eq);
+if(reserve.length)next.reserve=reserve;else delete next.reserve;
+return next
+}
 function khBotProfile(ch,id,n,c,r,level,source,loan=false){
 if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
 const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
@@ -99512,7 +99527,7 @@ lv=Math.max(lv,saved?.lv||0);
 }
 const personal=khCrewGrowth(p,saved,lv);
 const eq=khWorldEq(p,lv,personal,source,loan);
-return {p,key,lv,kit:personal?.eq===eq?personal:{log:[],...personal,eq}};
+return {p,key,lv,kit:personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq)};
 }
 function khKitKnown(p,kit,id){
 const match=v=>v.id===id||v.old===id;
@@ -99602,7 +99617,7 @@ function khGuildKit(p,lv){
   }
   // 入会、训练、分装时落实离线成长。旧会员丢掉的初装逐件找回，保留原来的换装记录。
   const eq=khWorldEq(p,lv,p.kit);
-  if(eq!==p.kit.eq)p.kit={...p.kit,eq};
+  if(eq!==p.kit.eq)p.kit=khKitSwap(p,p.kit,eq);
   return p.kit;
 }
 function khGuildPerson(id,n,c){
@@ -115450,7 +115465,10 @@ const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP
 if(bad){
 const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
 log(n,'哀歌失误');
-ntFaultWave(g,'dirge',why);
+if(own&&bare.length<3){
+n.faults=(n.faults||0)+1;
+if(n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团')
+}else ntFaultWave(g,'dirge',why);
 if(g.state!=='play'||!liveP(g).length)return;
 const tip=(own?'你没躲住':bare.length+' 人没躲住')+(r.cap-n.faults===1?' · 再错一次团灭':' · 还能错一次');
 if(own)ntPlanFail(g,'dirge',tip);else{khReviewFault(g,'dirge');ntNote(g,false,tip)}
