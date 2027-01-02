@@ -98,7 +98,7 @@ khOrDefine('paladin1',{
   },
   // 剩下的窗口不够再读完一次圣疗，就先补裁决。圣疗瞬发的时候等窗口关了再补。有人命悬一线时先救人
   want(g,u,s,t,foes){
-    const K=KH_OR_PAL.egg,read=hasBuff(u,'t_corona')||khBurstKey(g,u)==='pl_beacon'?0:skv(u,'pl_light','cast')*(u.sec?.speed||1);
+    const K=KH_OR_PAL.egg,read=hasBuff(u,'t_corona')||khBurstKey(g,u)==='pl_beacon'?0:skv(u,'pl_light','cast')*khPace(g,u);
     if(s.until-g.t>read||!khPalReady(u,'pl_strike'))return;
     const low=khHolyLow(g,u);
     if(low&&low.hp<low.hpMax*K.low)return;

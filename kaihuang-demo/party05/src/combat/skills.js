@@ -290,7 +290,7 @@ function castSk(G, u, id, loud, basic = false) {
     if(takeBasic&&!chan)cancelCast(G,u);      // 抽魂不掐断，下面 khWlPause 收着，放完接回去
   }
   if(ct>0 && !(form>0) && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
-  if(ct>0&&u.sec)ct*=u.sec.speed;
+  if(ct>0)ct*=khPace(G,u);
   if(ct>0 && G.ks)ct*=ksSwift(G);
   if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
   const ice=(khOrHas(u)||G.night?.chase||G.rideQuest?.phase==='run')&&khOrSkate(G,u,id);
@@ -301,7 +301,7 @@ function castSk(G, u, id, loud, basic = false) {
   if(chan&&(sk.gcd||ct>0))khWlPause(G,u,id);
   if(!basic&&u.khFocus)u.khFocus=null;
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
-  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+  if (sk.gcd) { u.gcd = GCD * khPace(G,u) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
   if (ct > 0) {
     u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
     if (sk.chan) u.cast.chan = true;

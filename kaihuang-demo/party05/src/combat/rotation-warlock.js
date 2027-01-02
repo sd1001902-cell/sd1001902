@@ -18,7 +18,7 @@ function khWlAI(g,u,tg,foes,still){
       // 强化突袭回两魄。仅满魄且窗口充足时先用号令，临期立即追击。
       // 若等一轮公共冷却会让当前目标的凶威断档，先用突袭续上增伤。
       const mark=u.wl.prey===t.id?u.wl.preyT-g.t:0;
-      const renew=mark>0&&mark<=GCD*(u.sec?.speed||1)*(g.ks?ksSwift(g):1);
+      const renew=mark>0&&mark<=GCD*khPace(g,u)*(g.ks?ksSwift(g):1);
       if(!renew&&u.res>=u.resMax&&u.res>=khSkillCost(g,u,'wl_order')&&rush.until-g.t>2&&go('wl_order'))return true;
       if(go('wl_pounce'))return true;
     }

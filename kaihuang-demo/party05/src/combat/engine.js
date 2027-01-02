@@ -67,7 +67,9 @@ function behind(src, tg) {
   // 黑龙与固定部件无法绕背，正被它盯住的人仍按正面判定。
   if(tg.mob==='nt_dragon'||tg.ntDragonPart)return tg.target!==src.id;
   return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
-const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1) / (1+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+// 急速：装备绿字、破晓药水、夔牛战鼓合成一个数，平砍、读条、公共冷却、抽魂、诅咒、异兽都按它走（2027-01-02 修，以前药和鼓只加快平砍）。
+const khPace=(G,u)=>(u.sec?.speed||1)/(1+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;

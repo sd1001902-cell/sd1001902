@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="98809ad82485">
+<meta name="kh-ver" content="7f8c446f6944">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4277,7 +4277,8 @@ function addStk(u, id, max, dur) { if (!u.stk || u.stk.id !== id) u.stk = { id, 
 function behind(src, tg) {
 if(tg.mob==='nt_dragon'||tg.ntDragonPart)return tg.target!==src.id;
 return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
-const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1) / (1+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const khPace=(G,u)=>(u.sec?.speed||1)/(1+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));
 function heroMul(G, src, tg, o) {
 let k = src.dmgP || 1;
 if(tg.mob&&typeof khCraftBonus==='function'){
@@ -4983,7 +4984,7 @@ ct=0;
 if(takeBasic&&!chan)cancelCast(G,u);
 }
 if(ct>0 && !(form>0) && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
-if(ct>0&&u.sec)ct*=u.sec.speed;
+if(ct>0)ct*=khPace(G,u);
 if(ct>0 && G.ks)ct*=ksSwift(G);
 if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));
 const ice=(khOrHas(u)||G.night?.chase||G.rideQuest?.phase==='run')&&khOrSkate(G,u,id);
@@ -4993,7 +4994,7 @@ if(G.khRide&&(u===G.player||sk.tg==='enemy'&&u.team===0&&G.kind==='dungeon'))khD
 if(chan&&(sk.gcd||ct>0))khWlPause(G,u,id);
 if(!basic&&u.khFocus)u.khFocus=null;
 if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
-if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+if (sk.gcd) { u.gcd = GCD * khPace(G,u) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
 if (ct > 0) {
 u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
 if (sk.chan) u.cast.chan = true;
@@ -6459,7 +6460,7 @@ if(!khWaterRules(G).jadeAllowed(G,u,tg))return;
 if (!A.melee && u.moving) return;
 if (khSaddled(G,u)) { if (u !== G.player || u.moving) return; khDismount(G) }
 const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
-u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+u.autoT = (weapon?.iv||A.iv) * khPace(G,u) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
 if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
 if (G.led) G.led.at(u.id, 'auto');
 if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1, khFrom:'auto',khAuto:1 }); if (u.cls === 'warrior') gainRes(u, 8 * (u.rageK || 1)); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
@@ -9369,7 +9370,7 @@ function khWlTick(G,t,b,dt){
 const u=G.byId[b.by];
 if(!u?.wl||t.reset){b.t=0;return}
 if(b.id==='wl_husk'){b.n=khWlHusks(G,t,b.by);return}
-b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/(u.sec?.speed||1);
+b.acc+=dt*(khBurstKey(G,u)==='wl_frenzy'?KH_WL.fast:1)/khPace(G,u);
 while(b.acc>=1-1e-7&&t.alive){b.acc-=1;khWlBite(G,u,t,b,0)}
 }
 function khWlSpreadOf(u,t){ return WL_IDS.map(id=>hasBuff(t,id,u.id)).filter(b=>b&&b.t>0) }
@@ -9394,7 +9395,7 @@ function khWlFull(G,u){
 const c=u.cast,t=c?.chan&&G.byId[c.tid];
 if(t?.alive&&u.res>=KH_WL.need-1e-7){u.res=Math.max(0,u.res-KH_WL.need);khWlPeel(G,u,t)}
 }
-const khWlBeat=(G,u)=>KH_WL.drain.beat*(u.sec?.speed||1)*(G.ks?ksSwift(G):1);
+const khWlBeat=(G,u)=>KH_WL.drain.beat*khPace(G,u)*(G.ks?ksSwift(G):1);
 function khWlDrain(G,u,c,t){
 if(dist(u,t)-t.r>SK.wl_drain.range+40)return cancelCast(G,u);
 const s=u.wl,D=KH_WL.drain;
@@ -9591,7 +9592,7 @@ return !detour&&d<=stop+16;
 }
 function khWlBeasts(G,u,dt){
 if(u.wl.beasts.some(b=>len2(b.x-u.x,b.y-u.y)>760))khWlRecall(u);
-const s=u.wl,rate=khOrFold(G,u,'rate',(khBurstKey(G,u)==='wl_king'?KH_WL.haste:1)/(u.sec?.speed||1));
+const s=u.wl,rate=khOrFold(G,u,'rate',(khBurstKey(G,u)==='wl_king'?KH_WL.haste:1)/khPace(G,u));
 for(let i=s.beasts.length-1;i>=0;i--){
 const b=s.beasts[i];
 b.px=b.x;b.py=b.y;b.actT+=dt;
@@ -9770,7 +9771,7 @@ if(u.wl.ti===1){
 const rush=khReady(g,'wl_pounce',u);
 if(rush?.data.wlRush){
 const mark=u.wl.prey===t.id?u.wl.preyT-g.t:0;
-const renew=mark>0&&mark<=GCD*(u.sec?.speed||1)*(g.ks?ksSwift(g):1);
+const renew=mark>0&&mark<=GCD*khPace(g,u)*(g.ks?ksSwift(g):1);
 if(!renew&&u.res>=u.resMax&&u.res>=khSkillCost(g,u,'wl_order')&&rush.until-g.t>2&&go('wl_order'))return true;
 if(go('wl_pounce'))return true;
 }
@@ -21810,7 +21811,7 @@ healMul(g,u,s,x,t,raw,periodic){
 if(s.until>g.t&&(!raw||periodic))return x*khPalN(s,KH_OR_PAL.egg.heal)
 },
 want(g,u,s,t,foes){
-const K=KH_OR_PAL.egg,read=hasBuff(u,'t_corona')||khBurstKey(g,u)==='pl_beacon'?0:skv(u,'pl_light','cast')*(u.sec?.speed||1);
+const K=KH_OR_PAL.egg,read=hasBuff(u,'t_corona')||khBurstKey(g,u)==='pl_beacon'?0:skv(u,'pl_light','cast')*khPace(g,u);
 if(s.until-g.t>read||!khPalReady(u,'pl_strike'))return;
 const low=khHolyLow(g,u);
 if(low&&low.hp<low.hpMax*K.low)return;
