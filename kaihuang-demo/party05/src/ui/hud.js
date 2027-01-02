@@ -270,7 +270,7 @@ function khHeroRageHud(c,clock,t,right,y) {
 // 其他团本若有两只以上首领同时在战斗中且离得近，也分开列。双首领五人本仍用 drawTwinHud。
 const KH_GROUP_ORDER = { tq_chao: 0, tq_xing: 1, tq_chen: 2 };
 function khBossGroup(G, B) {
-  if (!B || G.twins || G.kind !== 'dungeon') return null;
+  if (!B || G.twins || G.kind !== 'dungeon' || G.night?.cast?.unlit) return null;      // 女巫三影只留一条血，分开列会露底
   const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
   let L;
   if (main && main.m7c && typeof m7Council === 'function') L = m7Council(G, main);

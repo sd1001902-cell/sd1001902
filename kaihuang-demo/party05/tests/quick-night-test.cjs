@@ -90,13 +90,16 @@ function verify(){
       n.manor.energy=99;assert(!pick('feast'))
     }
     {
-      const {g,b,n,s,pick}=scene('nt_witch',heroic);
-      g.t=n.next+.01;ntArea(n.type).tick(g,b,n,TICK);
+      const {g,b,n,scan,pick}=scene('nt_witch',heroic);
+      // 轮到自己拾镜只管走路，不催着打银镜；轮到队友才催。
+      g.t=n.next+.01;ntArea(n.type).tick(g,b,n,TICK);assert.equal(n.cast.owner,g.player.id);
+      assert(scan().block&&!pick('glass'));
+      ntDrop(g);n.next=g.t;ntArea(n.type).tick(g,b,n,TICK);assert.notEqual(n.cast.owner,g.player.id);
       assert.equal(pick('glass').target.name,'银镜');
-      if(heroic){
-        g.t+=1.5;assert.equal(pick('mirror').fill.need,2);
-        assert(!pick('mirror').fill.valid(g.byId[s.support.owner]));
-      }
+      // 三个女巫：真身没认出来之前不给按钮，认出来才给。
+      ntDrop(g);b.hp=b.hpMax*.4;n.next=Infinity;n.stage=2;n.veilAt=g.t;ntArea(n.type).tick(g,b,n,TICK);
+      assert.equal(n.cast.kind,'veil');assert(scan().block&&!pick('veil'));
+      n.cast.found=g.t;g.player.target=0;assert.equal(pick('veil').target,b);
     }
     {
       const {g,b,n,pick}=scene('nt_rider',heroic);

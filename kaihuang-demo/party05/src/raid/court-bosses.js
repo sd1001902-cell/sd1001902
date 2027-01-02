@@ -59,27 +59,9 @@
         }break
       }
       case 'nt_witch':
-        // 取第一片后原地留印。向下一片移动即可避开，后半场第二片也会留印。
-        if(j?.kind==='mirror'){
-          if(j!==s.mirror){
-            s.mirror=j;s.found=0;
-            if(s.clock){
-              const z={x:j.x,y:j.y};
-              const ids=liveP(g).filter(v=>!isTank(g,v)&&v.id!==j.owner).sort((x,y)=>dist(x,z)-dist(y,z)).slice(0,3).map(v=>v.id);
-              s.support={kind:'mirror',z,r:92,owner:j.owner,ids,t:g.t,at:g.t+5.3,j,text:'两人守镜心'}
-            }
-            // 镜片有完整九秒可拾取，留三秒抬血再结算镜裂。下一轮照镜间隔三十秒。
-            mark(g,s,'mirror','镜裂 · 离开残像再拾片',j.until-g.t+3,{j});
-          }
-          if(j.found>s.found){
-            s.found=j.found;
-            if(j.found===1||s.phase>=2&&j.found===2){
-              const u=g.byId[j.owner];
-              addZone(g,{s:b.id,kind:'circle',x:u.x,y:u.y,r:g.heroic?82:68,t:2.35,n:'镜片残像',dmg:1200*b.pow});
-              s.stats.glass=(s.stats.glass||0)+1;
-            }
-          }
-        }break;
+        // 照镜只管走路。收齐后镜子才裂，没收齐、没拖开另有重伤，不叠这一下。
+        if(old?.kind==='mirror'&&j!==old&&old.found>=3&&!old.stuck)mark(g,s,'mirror','镜裂 · 抬满团血',3);
+        break;
       case 'nt_rider':{
         const q=g.rideQuest;
         if(q?.phase==='grave'&&q.danger&&q.danger!==s.lock){
@@ -143,7 +125,7 @@
         pct=Math.min(.83,pct+.035*a.miss);
         break;
       case 'mirror':
-        failed=a.j.found<3;break;
+        break;
       case 'ride':
         failed=liveP(g).some(u=>Math.abs(u.y-a.y)<(g.heroic?71:60));
         if(s.clock&&g.rideQuest?.phase==='grave'){
@@ -176,8 +158,7 @@
       }
     }
     if(failed)s.stats.failed++;
-    // 漏片按片数在拾取结束时扣血。失败照常记入统计，镜裂只打自身的团伤。
-    if(pct)pulse(g,b,pct+(failed&&a.k!=='mirror'?.17:0),name);
+    if(pct)pulse(g,b,pct+(failed?.17:0),name);
     if(s.phase>=2)s.echo={at:g.t+1.6,repeat:s.phase===3&&a.k!=='song'};
   }
   function tick(g,b,n,s,old){
@@ -285,11 +266,6 @@
       if(s?.trial?.failed)return s.trial.rescue+' · 连震 '+s.trial.strikes+'/3';
       if(s?.support)return s.support.text+' '+Math.max(0,s.support.at-g.t).toFixed(1)+'秒';
       if(s?.trial)return s.trial.name+' · '+s.trial.hint;
-      if(s?.event?.k==='mirror'){
-        const j=s.event.j;
-        if(n.cast===j&&g.t<j.until)return '离开残像 · 拾片 '+j.found+'/3 · '+Math.ceil(j.until-g.t)+'秒';
-        return '镜裂 · 抬满团血 '+Math.max(0,s.event.at-g.t).toFixed(1)+'秒'
-      }
       if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
       if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
       if(s?.crush)return rules[id][0]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';

@@ -4,6 +4,7 @@ const KH_FOE_BAR = { gap: 8, rows: 5 };
 const khFoeSeen = new Map(); let khFoeGame = null, khFoeLast = new Map();
 // 王庭有几位开打前蹲在雕像座上、藏在镜子里，身子不画在自己站的地方，血条也先不画
 function khFoeAway(g, u) {
+  if (g.night?.cast?.unlit && u.mob === 'nt_witch') return true;      // 三个女巫里找真身，头顶血条都收起来
   return !!g.crown && (u.mob === 'nt_witch' ? crownCustom(g, u) : !u.combat && (crownCustom(g, u) || crownOuterShadow(g, u)));
 }
 function khFoeBarLayout(g, list, al, z, faces=null) {
