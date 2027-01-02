@@ -1,158 +1,203 @@
 {
-"title": "全面测试 pl-long-2c",
+"title": "全面测试 par3",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-long-2c_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+"par3_old": {
+"ref": "a799b05f8a20e6bbf673770d26298f76354980b7"
+},
+"par3_new": {
+"ref": "540a10069bcf2454d831354b8b6ecced3f8afcf0"
 }
 },
 "tasks": [
 {
-"name": "pl-long-2c__tank40",
-"kind": "raw",
+"name": "par3__r_old",
+"kind": "rv",
 "js": [
-"q_pl-long-2c_raid.js",
-"q_pl-long-2c_long.js"
+"raid.js",
+"rv.js"
 ],
-"ver": "pl-long-2c_me",
+"ver": "par3_old",
+"sec": 2.4,
+"chunk": 10,
 "arg": {
-"days": 40,
-"seed": 21,
-"cls": "warrior",
-"ti": 0,
-"gear": "T1",
-"skip": [
-12,
-13,
-14,
-15,
-16,
-17,
-18,
-19,
-20,
-21,
-22,
-23
-],
-"dumpEvery": 10
+"com": {
+"master": 6
 },
-"sec": 900
-},
+"cells": [
 {
-"name": "pl-long-2c__heal30",
-"kind": "raw",
-"js": [
-"q_pl-long-2c_raid.js",
-"q_pl-long-2c_long.js"
-],
-"ver": "pl-long-2c_me",
-"arg": {
-"days": 30,
-"seed": 22,
-"cls": "priest",
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T1",
+"cls": "mage",
 "ti": 1,
-"gear": "T2",
-"skip": [
-7,
-8,
-9
+"heroic": true,
+"n": [
+0,
+16
 ],
-"dumpEvery": 10
-},
-"sec": 700
+"core": 0,
+"comt": 0,
+"tag": "hero"
 },
 {
-"name": "pl-long-2c__lazy60",
-"kind": "raw",
-"js": [
-"q_pl-long-2c_raid.js",
-"q_pl-long-2c_long.js"
-],
-"ver": "pl-long-2c_me",
-"arg": {
-"days": 60,
-"seed": 23,
-"cls": "rogue",
-"ti": 0,
+"dg": "youdu",
+"boss": "t_taowu",
 "gear": "T1",
-"keys": 0,
-"field": 3,
-"tries": 2,
-"repair": 1,
-"raids": [
-[
-"youdu",
-false
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+16
 ],
-[
-"tianqing",
-false
-],
-[
-"night",
-false
-],
-[
-"youdu",
-false
-],
-[
-"tianqing",
-false
-],
-[
-"night",
-false
-],
-[
-"youdu",
-false
-]
-],
-"skip": [
-1,
-2,
-3,
-4,
-8,
-9,
-10,
-11,
-15,
-16,
-17,
-18,
-22,
-23,
-24,
-25,
-29,
-30,
-31,
-32,
-36,
-37,
-38,
-39,
-43,
-44,
-45,
-46,
-50,
-51,
-52,
-53,
-57,
-58,
-59
-],
-"dumpEvery": 10
+"core": 0,
+"comt": 0,
+"tag": "hero"
 },
-"sec": 700
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+16
+],
+"core": 0,
+"comt": 0,
+"tag": "hero"
+}
+]
+}
+},
+{
+"name": "par3__r_new",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"ver": "par3_new",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+16
+],
+"core": 0,
+"comt": 0,
+"tag": "hero"
+},
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+16
+],
+"core": 0,
+"comt": 0,
+"tag": "hero"
+},
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+16
+],
+"core": 0,
+"comt": 0,
+"tag": "hero"
+}
+]
+}
+},
+{
+"name": "par3__t0",
+"kind": "cmd",
+"file": "land-fair-mechanics-test.cjs",
+"args": [
+"index.html"
+],
+"ver": "par3_new",
+"sec": 60
+},
+{
+"name": "par3__t1",
+"kind": "cmd",
+"file": "dragon-tank-swap-test.cjs",
+"args": [
+"index.html"
+],
+"ver": "par3_new",
+"sec": 60
+},
+{
+"name": "par3__t2",
+"kind": "cmd",
+"file": "crew-mend-test.cjs",
+"args": [
+"index.html"
+],
+"ver": "par3_new",
+"sec": 60
+},
+{
+"name": "par3__t3",
+"kind": "cmd",
+"file": "save-spare-test.cjs",
+"args": [
+"index.html"
+],
+"ver": "par3_new",
+"sec": 60
+},
+{
+"name": "par3__t4",
+"kind": "cmd",
+"file": "guild-gear-test.cjs",
+"args": [
+"index.html"
+],
+"ver": "par3_new",
+"sec": 60
+},
+{
+"name": "par3__t5",
+"kind": "cmd",
+"file": "tank-lead-test.cjs",
+"args": [
+"index.html"
+],
+"ver": "par3_new",
+"sec": 60
 }
 ]
 }
