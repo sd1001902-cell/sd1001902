@@ -340,7 +340,9 @@ function strikeTest(){
       }
       assert.equal(dead(g),0);assert.equal(g.state,'play');
       const q=bpStrikes(g);
-      if(two.includes(mob)&&heroic)assert.deepEqual({...q},{n:i,cap:2});else assert.equal(q,null,label+' 不画失误格');
+      if(two.includes(mob)&&heroic)assert.deepEqual({...q},{n:i,cap:2});
+      else if(!heroic&&NT_SOFT[mob])assert.deepEqual({...q},{n:mob==='nt_rider'?0:i,cap:3},label+' 普通三格');
+      else assert.equal(q,null,label+' 不画失误格');
       const tip=!isFinite(cap)?'':i===cap-1?' · 再错一次团灭':' · 还能错一次';
       assert.equal(d.wave.reason,name+tip,label);
       // 预警期内的连锁只算一次。

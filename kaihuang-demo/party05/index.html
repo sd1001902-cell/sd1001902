@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b3102e1a0703">
+<meta name="kh-ver" content="cde1b8b44b2d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -87112,7 +87112,7 @@ const mk = (R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id
 }
 function khStrikeHud(c,G,x,y,t){
 const courtNight=G.night;
-const q=bpStrikes(G)||(G.state==='play'&&courtNight&&(G.heroic?courtNight.court?.clock:isFinite(ntFaultCap(G,courtNight)))?{n:courtNight.faults||0,cap:ntFaultCap(G,courtNight)}:null);if(!q)return;
+const q=bpStrikes(G)||(G.heroic&&G.state==='play'&&courtNight?.court?.clock?{n:courtNight.faults||0,cap:ntFaultCap(G,courtNight)}:null);if(!q)return;
 c.save();
 for(let i=0;i<q.cap;i++){
 const X=x-i*17,used=i<q.n,last=q.n>0&&i===q.cap-1;
@@ -114975,10 +114975,14 @@ g.bpWhy=why;
 ev(g,{k:'bpWipe',u:b.id,why});
 for(const u of g.party)if(u.alive)kill(g,u,b);
 }
+const NT_SOFT={nt_witch:g=>g.night.faults,nt_siren:g=>g.night.faults,nt_rider:g=>g.rideQuest?.joins};
 function bpStrikes(g){
 if(!g||g.state!=='play')return null;
-if(!g.heroic)return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null;
 const n=g.night;
+if(!g.heroic){
+if(n){const count=NT_SOFT[n.type];return count?{n:count(g)||0,cap:3}:null}
+return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null
+}
 if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
 if(g.bp?.id==='t_tuo')return {n:g.bp.landPlan?.stats.drumBreaches||0,cap:2};
 return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:bpCap(true,g.bp.plan)}:null
