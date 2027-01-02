@@ -355,6 +355,7 @@ const QL=(()=>{
      const dx=(e.x-p.x)*kx,dy=(e.y-p.y)*ky;
      if(Math.abs(dx)<w/2-2&&Math.abs(dy)<h*.38){c.beginPath();c.arc(cx+dx,cy+dy,e.elite?3:1.7,0,PI*2);c.fill()}
    }
+   if(khMiniOn('foe'))KhElites.mini(c,G,a=>{const dx=(a.x-p.x)*kx,dy=(a.y-p.y)*ky;return Math.abs(dx)<w/2-4&&Math.abs(dy)<h*.38&&[cx+dx,cy+dy]});
    c.fillStyle='#071e20e8';c.fillRect(x,y+h-17,w,18);
    const tag=HUD.mark&&khMiniOn('quest')?KhPosts.badge():'';
    if(tag)KhPosts.pin(c,cx+(HUD.mark[0]-p.x)*kx,cy+(HUD.mark[1]-p.y)*ky-3,tag,16);
@@ -417,5 +418,11 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
+ // 岸上有名的精英：据点做过去以后留在老地方，倒下四分钟再来
+ const elites=()=>sub()?[]:G.spawns.flatMap((s,i)=>{
+   if(!MOB[s.mob].elite)return [];
+   const u=G.units.find(e=>e.spawnI===i&&e.alive),left=u?0:Math.max(0,G.respawn.find(r=>r.i===i)?.t||0);
+   return [{mob:s.mob,lv:s.lv,x:u?.x??s.x,y:u?.y??s.y,left,u}]
+ });
+ return {save,elites,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
 })();

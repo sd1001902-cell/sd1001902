@@ -234,10 +234,9 @@ const khSingleUp=(ch,id,bi)=>{
  const was=itemScore(old,ch);
  return itemScore(it,ch)>was+khGearEdge(was)+.001
 };
-// 这件会不会被换上：单件就更好，或者跟着整套一起换
+// 按下「换上更好的」，这件会不会上身。套装六个部位一起配，别的部位单件更好就算
 const isUp=(ch,id,bi)=>{
- if(khSingleUp(ch,id,bi))return true;
- if(!KH_CREW_PIECES.includes(ITEM[id]?.slot))return false;
+ if(!KH_CREW_PIECES.includes(ITEM[id]?.slot))return khSingleUp(ch,id,bi);
  if(bi!=null)return khUps(ch).bag.has(bi);
  const own=ch.bag.includes(id)||ch.khStash?.some(r=>r.id===id);
  return khOutfit(ch,own?{}:{extra:id}).pick.some(x=>x.id===id)

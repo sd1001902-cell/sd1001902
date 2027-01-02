@@ -18,6 +18,7 @@ const TerrainMap=(()=>{
    c.beginPath();c.arc(X,Y,r,0,TAU);c.fillStyle=color;c.fill();c.strokeStyle=edge;c.lineWidth=.9;c.stroke()
   };
   if(khMiniOn('foe'))for(const e of g.units)if(e.team===1&&e.alive)dot(e,e.elite?3:2.1,'#f45d43');
+  if(khMiniOn('foe')&&!a)KhElites.mini(c,g,q=>{const [X,Y]=project(q.x,q.y);return Math.abs(X-cx)<w/2-4&&Math.abs(Y-cy)<H/2-4&&[X,Y]});
   if(khMiniOn('place'))for(const n of g.npcs)dot(n,2.15,'#aafca1');
   const mark=a?Flight.data.aim:HUD.mark&&{x:HUD.mark[0],y:HUD.mark[1]};
   if(mark&&khMiniOn('quest')){

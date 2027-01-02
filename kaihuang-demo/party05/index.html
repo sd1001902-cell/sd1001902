@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b25e7393ea9d">
+<meta name="kh-ver" content="ae303e6dbb82">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1611,6 +1611,10 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-x pan-y}
 .ra-row b{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:500}
 .ra-row i{font:600 11px var(--num);color:#ffde99;border-radius:50%;display:grid;place-items:center;border:1px solid #aa8858aa;width:19px;height:19px;flex:none}
+.ra-skull svg{width:13px;height:13px;fill:#fff0cf}
+#s-region .ra-skull{background:#6d1713;border-color:#ffcf58}
+.ra-elite{display:inline-flex;align-items:center;gap:4px}
+.ra-elite i{display:grid;place-items:center;width:16px;height:16px;border:1px solid;border-radius:50%}
 .ra-row small{font-size:11px;max-width:38%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 #s-region .ra-row [data-fast]{padding:4px;font-size:12px;color:#e6c48d;min-width:38px;min-height:31px;background:#302619;border:1px solid #80623d;border-radius:3px}
 .ra-task{color:#fbd886;background:#392d1b}
@@ -25192,8 +25196,7 @@ const was=itemScore(old,ch);
 return itemScore(it,ch)>was+khGearEdge(was)+.001
 };
 const isUp=(ch,id,bi)=>{
-if(khSingleUp(ch,id,bi))return true;
-if(!KH_CREW_PIECES.includes(ITEM[id]?.slot))return false;
+if(!KH_CREW_PIECES.includes(ITEM[id]?.slot))return khSingleUp(ch,id,bi);
 if(bi!=null)return khUps(ch).bag.has(bi);
 const own=ch.bag.includes(id)||ch.khStash?.some(r=>r.id===id);
 return khOutfit(ch,own?{}:{extra:id}).pick.some(x=>x.id===id)
@@ -27227,11 +27230,11 @@ if(!next.has(n)||next.get(n).v<sum)next.set(n,{v:sum,pick:[...s.pick,x]})
 states=next
 }
 const live=rows.map(r=>r[0]),sum=live.reduce((n,x)=>n+x.v,0),two=c=>[1,2,3].filter(t=>c[t]>1).length>1?1:0,had=khSuitWorth(key,now)-two(now);
-let best={pick:live,counts:now,now},top=sum+KH_SUIT_PT*had+khGearEdge(sum);
+let best={pick:live,counts:now,now},top=sum+KH_SUIT_PT*had+.001;
 for(const [m,s] of states){
 const c=[0,m&7,m>>3&7,m>>6&7];if(!khSuitSwap(now,c))continue;
 const loose=[1,2,3].some(t=>c[t]>>1<now[t]>>1)&&![1,2,3].some(t=>c[t]>>1>now[t]>>1);
-const v=s.v+KH_SUIT_PT*(khSuitWorth(key,c)-Math.max(two(c),+loose));
+const v=s.v+KH_SUIT_PT*(khSuitWorth(key,c)-Math.max(two(c),+loose))-(s.pick.some((x,i)=>x.t!==live[i].t)?khGearEdge(sum):0);
 if(v>top){top=v;best={pick:s.pick,counts:c,now}}
 }
 return best
@@ -27260,10 +27263,10 @@ function khUps(ch){
 const g=ch.khGear,p=x=>x?x.roll+(x.pending?'!':''):'';
 const key=[ch.cls,ch.lv,khSpec(ch)?.ti,...SLOTS.map(s=>(ch.eq[s]||'')+p(g?.eq?.[s])),'|',...ch.bag.map((id,i)=>id+p(g?.bag?.[i])),'|',...(ch.khStash||[]).map(r=>r.id)].join();
 const last=khUpsMemo.get(ch);if(last?.key===key)return last;
-const plan=khOutfit(ch),out={key,bag:new Set(),stash:new Set()};
-ch.bag.forEach((id,i)=>{if(!g?.bag?.[i]?.pending&&khSingleUp(ch,id,i))out.bag.add(i)});
-for(const r of ch.khStash||[])if(khSingleUp(ch,r.id))out.stash.add(r);
-for(const x of plan.pick)if(x.row)out.stash.add(x.row);else out.bag.add(x.bi);
+const out={key,bag:new Set(),stash:new Set()},one=id=>!KH_CREW_PIECES.includes(ITEM[id]?.slot);
+ch.bag.forEach((id,i)=>{if(one(id)&&!g?.bag?.[i]?.pending&&khSingleUp(ch,id,i))out.bag.add(i)});
+for(const r of ch.khStash||[])if(one(r.id)&&khSingleUp(ch,r.id))out.stash.add(r);
+for(const x of khOutfit(ch).pick)if(x.row)out.stash.add(x.row);else out.bag.add(x.bi);
 khUpsMemo.set(ch,out);return out
 }
 const khAnyUp=ch=>{const u=khUps(ch);return u.bag.size+u.stash.size>0};
@@ -27379,6 +27382,9 @@ const KH_MOUNT_PITY=25, KH_MOUNT_RAID=['t_qiongqi','t_taotie','tq_kunpeng','tq_g
 function khMountDue(ch,boss){
 return !!ch&&KH_MOUNT_RAID.includes(boss)&&ch.dg?.[boss]>=KH_MOUNT_PITY&&!khMountOwned(ch,khMountDrop(boss))
 }
+const KH_WOLF_PITY=60;
+const khEliteTotal=ch=>Object.entries(ch?.khEliteKills||{}).reduce((n,[id,k])=>n+(MOB[id]?.elite&&!MOB[id].boss&&k>0?k:0),0);
+const khWolfDue=ch=>!!ch&&khEliteTotal(ch)>=KH_WOLF_PITY&&!khMountOwned(ch,'wolf');
 function khMountChance(boss,ch){
 if(!khMountDrop(boss))return 0;
 if(KH_MOUNT_RAID.includes(boss))return khMountDue(ch,boss)?1:.02;
@@ -28186,7 +28192,7 @@ const ride=info.mount&&random()<info.mount?info.mounts[0].id:'';
 return {picks,ride};
 }
 function khExtraElite(ch,e,kills,out,random=MRND,drop=null){
-const {picks,ride}=khDrawLoot(e.mob,null,ch.cls,random);
+const {picks,ride:luck}=khDrawLoot(e.mob,null,ch.cls,random),ride=luck||(khWolfDue(ch)?'wolf':'');
 if(drop){
 if(picks[0])drop.items.push(picks[0].id);
 if(ride&&!khMountOwned(ch,ride)&&!ch.khCorpses?.rows?.some(r=>r.ride===ride))drop.ride=ride;
@@ -85864,6 +85870,7 @@ for (const f of ['seal', 'star']) if (f !== CH.fac) { const [x, y] = mp(Z.camp[f
 if (khMiniOn('place')) { const [x, y] = mp(G.camp[0], G.camp[1]); c.fillStyle = '#e8d8ac'; c.beginPath(); c.moveTo(x - 4 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 4 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '营地', x, y + 17, '600 10.5px ' + FONT, '#f0e4c4', 'center', 2.6) }
 if (Z.gate && khMiniOn('place')) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 11px ' + FONT, '#bfeeff', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
 if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 11px ' + FONT, '#c8f0e0', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
+if (G.pine && !big && khMiniOn('foe')) KhElites.mini(c,G,a=>{const x=m.x+a.x*G.pine.K*kx,y=m.y+a.y*G.pine.KY*ky;return x>m.x+4&&x<m.x+m.w-4&&y>m.y+4&&y<m.y+m.h-12&&[x,y]});
 if (HUD.mark && khMiniOn('quest')) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5), tag = KhPosts.badge(); if (tag) KhPosts.pin(c, x, y - 5 * k, tag, 16 * k); else { c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill() } if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
 if (khMiniOn('me')) { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
 if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
@@ -101759,7 +101766,8 @@ function khMountPage(back,selected) {
     }
     const raid=KH_MOUNT_RAID.find(b=>khMountDrop(b)===id),beat=raid&&CH.dg?.[raid]||0;
     let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+
-      (raid?'<br>已打倒 '+beat+' 次，'+(beat<KH_MOUNT_PITY?'满 '+KH_MOUNT_PITY+' 次没出，':'')+'下次必给':'')+'</span>';
+      (raid?'<br>已打倒 '+beat+' 次，'+(beat<KH_MOUNT_PITY?'满 '+KH_MOUNT_PITY+' 次没出，':'')+'下次必给':'')+
+      (id==='wolf'?'<br>野外精英累计击倒 <b class="gold">'+Math.min(KH_WOLF_PITY,khEliteTotal(CH))+' / '+KH_WOLF_PITY+'</b>，满了必给':'')+'</span>';
     if(owned)info='<span>'+esc(meta.source||M.source)+(meta.time?'　'+new Date(meta.time).toLocaleDateString('zh-CN'):'')+'</span>';
     else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=8?'「好马认主，把缰绳交给你了。」':'升到 8 级，来这里领取第一匹马。')+'</span>';
     else if(id==='deer')info='<span>踏遍四野 · '+ZONE_LIST.map(k=>(CH.khTrail?.[k]?'✓':'○')+ZONES[k].n).join('　')+'</span>';
@@ -136154,7 +136162,7 @@ const SouthPosts=d=>{
     count(r);
     if(chain===j.id&&r&&!r.full)go();else chain=''
   }
-  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完就回去，走到发任务的人跟前开口交差。
+  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完就回去交差，该去下一个据点也自己走过去。
   // 只看有没有离开原地，不看脚下动没动，免得来回蹭两步就一直不走。
   function roam(dt,v){
     const g=d.nativeGame,u=g.player;
@@ -136165,7 +136173,7 @@ const SouthPosts=d=>{
     if(back){if((rest+=dt)>=1){back=false;rest=0;go()}return}
     // 要下井的事一路包到底：走到井口下去，打完上来，回去找人交。
     const same=v.phase==='work'&&zoneOf(v,v.at)===d.zone;
-    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():v.phase==='turnin'?npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
+    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():v.phase!=='work'?npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
     if((rest+=dt)<1.4)return;
     rest=0;
     const t=target(v);
@@ -136211,6 +136219,8 @@ const SouthPosts=d=>{
   }
   function tick(dt){
     const v=now();
+    // 包里、待领取里有比身上好的，提醒一次就够
+    if(!s.tips.gear&&d.t>=guideUntil&&ch.lv>=3&&!battle()&&khAnyUp(ch))clue('gear','有更好的装备，打开背包点「换上更好的」',7);
     idle=p.moving||d.trip?0:idle+dt;
     if(d.handPressed||battle())chain='';
     if(d.zone!=='hollow')folk.tick(dt);
@@ -138726,7 +138736,12 @@ function PineFight(d,g,K) {
     g.input.target=a.id;return true
   }
   function skill(id){const i=P.sk.indexOf(id);if(i<0)return false;g.input.press.push(i);return true}
-  return {enter,info,battle,safe,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
+  // 荒原的三只：任务做过以后才出来，倒下两分半再来
+  const elites=()=>lairs.filter(([area,at])=>at&&quest.passed(LAIRS[area][2])).map(([area,at])=>{
+    const [mob,lv]=LAIRS[area],a=roaming[area],left=a?0:Math.max(0,(d.state.eliteNext?.[area]||0)-clock());
+    return {mob,lv,x:a?a.x:at.x,y:a?a.y:at.y,left,u:a?.u}
+  });
+  return {enter,elites,info,battle,safe,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
     killer:()=>index[g.ev.filter(e=>e.k==='dmg'&&e.t===P.id).at(-1)?.s]||player.hurtBy,
     adds,duelHit,duelStart,
     habitats:()=>nests,pick,skill,potion:()=>{g.input.pot=1}};
@@ -142398,6 +142413,7 @@ const QPosts=(()=>{
  // 摇杆推开一小段还接着带路，走远了就算玩家自己要逛。
  function follow(g,v){
   const q=g.ql,p=g.player,I=g.input,stick=Math.hypot(I.mx,I.my)>.05;
+  if(g.auto&&!q.wasAuto&&(v.phase==='turnin'||v.phase==='offer'))q.chase=q.next=true;
   if(g.auto&&!q.wasAuto&&v.phase==='work'&&v.at?.k!=='dungeon'&&(!q.sub||wet(v.at))){
    q.chase=true;
    const c=live(v,'kill').filter(j=>near(at(j.at),p)<900).sort((a,b)=>near(at(a.at),p)-near(at(b.at),p))[0];
@@ -142913,6 +142929,7 @@ const QL=(()=>{
      const dx=(e.x-p.x)*kx,dy=(e.y-p.y)*ky;
      if(Math.abs(dx)<w/2-2&&Math.abs(dy)<h*.38){c.beginPath();c.arc(cx+dx,cy+dy,e.elite?3:1.7,0,PI*2);c.fill()}
    }
+   if(khMiniOn('foe'))KhElites.mini(c,G,a=>{const dx=(a.x-p.x)*kx,dy=(a.y-p.y)*ky;return Math.abs(dx)<w/2-4&&Math.abs(dy)<h*.38&&[cx+dx,cy+dy]});
    c.fillStyle='#071e20e8';c.fillRect(x,y+h-17,w,18);
    const tag=HUD.mark&&khMiniOn('quest')?KhPosts.badge():'';
    if(tag)KhPosts.pin(c,cx+(HUD.mark[0]-p.x)*kx,cy+(HUD.mark[1]-p.y)*ky-3,tag,16);
@@ -142975,7 +142992,13 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
+ // 岸上有名的精英：据点做过去以后留在老地方，倒下四分钟再来
+ const elites=()=>sub()?[]:G.spawns.flatMap((s,i)=>{
+   if(!MOB[s.mob].elite)return [];
+   const u=G.units.find(e=>e.spawnI===i&&e.alive),left=u?0:Math.max(0,G.respawn.find(r=>r.i===i)?.t||0);
+   return [{mob:s.mob,lv:s.lv,x:u?.x??s.x,y:u?.y??s.y,left,u}]
+ });
+ return {save,elites,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
 })();
 
 ;
@@ -143500,6 +143523,29 @@ const WorldAtlas=(()=>{
   return {open,close}
 })();
 
+;/* 野外精英的地图标记。大地图、右栏、小地图都从这里取：老地方在哪、叫什么、倒下以后还有多久再来。
+   只管怎么标，刷新还是各章自己管：陨星荒原 nativeFight、青岚泽 tour、幽都山和涿鹿 ridge/core 的 patrols。 */
+const KhElites=(()=>{
+ const SKULL='M12 2.5C6.9 2.5 3.5 6 3.5 10.4C3.5 13.2 4.9 15.2 7 16.3V20.5H9.6V18.4H11V20.5H13V18.4H14.4V20.5H17V16.3C19.1 15.2 20.5 13.2 20.5 10.4C20.5 6 17.1 2.5 12 2.5ZM8.6 8.9A2.1 2.1 0 1 1 8.6 13.1A2.1 2.1 0 1 1 8.6 8.9ZM15.4 8.9A2.1 2.1 0 1 1 15.4 13.1A2.1 2.1 0 1 1 15.4 8.9Z';
+ // 每只：{mob,n,lv,x,y 本章地图坐标, left 还有几秒再来，在场的是 0, u 眼下站在场上的那只}
+ const list=g=>((g?.pine?g.pine.fight?.elites?.():g?.ql?QL.elites():g?.ridge?Ridge.QL.elites():null)||[]).map(a=>({...a,n:MOB[a.mob].n.split(' · ').pop(),elite:1,stop:70}));
+ const wait=s=>s<60?'不到 1 分钟再来':Math.ceil(s/60)+' 分钟后再来';
+ const label=a=>a.n+(a.left>0?' '+wait(a.left):' '+a.lv);
+ let path=null;
+ // 金边骷髅。倒下的灰掉
+ function draw(c,x,y,r,down){
+  path||=new Path2D(SKULL);
+  c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=down?'#3b3733':'#6d1713';c.fill();
+  c.lineWidth=Math.max(1.2,r*.18);c.strokeStyle=down?'#8d8678':'#ffcf58';c.stroke();
+  c.translate(x-r*.72,y-r*.72);c.scale(r*.06,r*.06);c.fillStyle=down?'#a59d8f':'#fff0cf';c.fill(path,'evenodd');c.restore()
+ }
+ // 小地图。put 把本章坐标换成小地图上的点，出了边框返回空
+ function mini(c,g,put){
+  for(const a of list(g)){const p=put(a.u?.pineActor||a.u||a);if(p)draw(c,p[0],p[1],5.2,a.left>0)}
+ }
+ return {list,wait,label,draw,mini,SKULL}
+})();
+
 ;// 主城、南境、青岚泽和原野外共用这一套地图。场景只提供坐标、地标和移动规则。
 const RegionAtlas=(()=>{
  let dispose=null;
@@ -143710,9 +143756,10 @@ const RegionAtlas=(()=>{
  }
  const read=g=>g.pine?south(g):g.ql?qRegion(g):Ridge.QL.region(g);
  function enemies(g,m){
-   const foes=[];
+   // 有名有姓的精英单独标，这里不重复画
+   const foes=[],named=new Set((m.elites=KhElites.list(g)).map(a=>a.u));
    for(const e of g.units){
-     if(e.team!==1||!e.alive||e.reset||!Number.isFinite(e.x+e.y)||g.pine&&!e.mob)continue;
+     if(e.team!==1||!e.alive||e.reset||!Number.isFinite(e.x+e.y)||g.pine&&!e.mob||named.has(e))continue;
      const pt=m.foePoint?m.foePoint(e):e;
      foes.push({x:pt.x,y:pt.y,n:e.name||e.def?.n||e.pineActor?.name||'敌方',lv:e.lv,elite:e.elite,stop:Math.min(72,(e.aggro||56)*.78)})
    }
@@ -143728,6 +143775,7 @@ const RegionAtlas=(()=>{
    const hasGoal=m.goal&&Number.isFinite(m.goal.x+m.goal.y);
    if(hasGoal)all.push({...m.goal,id:'tracked',n:m.goalName||'任务目标',icon:'◆',task:true});
    all.push(...(m.extra||[]).filter(a=>a.service),...m.sites,...(m.extra||[]).filter(a=>!a.service));
+   all.push(...m.elites.map(a=>({...a,id:'elite-'+a.mob,caption:a.left>0?KhElites.wait(a.left):'精英 '+a.lv+'级'})));
    const resources=!m.town&&typeof khResourceMap!=='undefined'?khResourceMap:null;
    const legend=resources?.legend(g);
    const group=a=>a.service||'sites';
@@ -143737,7 +143785,7 @@ const RegionAtlas=(()=>{
      if(a.service)return personRow(a,i);
      const name=esc(a.n),status=a.current?'当前':a.caption||(!a.fast&&a.lv?a.lv+'级':'');
      return '<div class="ra-row'+(a.task?' ra-task':a.current?' ra-here':'')+'">'+
-       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i>'+esc(a.icon||a.num)+'</i><b>'+name+'</b>'+
+       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i'+(a.elite?' class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg>':'>'+esc(a.icon||a.num))+'</i><b>'+name+'</b>'+
        (status?'<small>'+esc(status)+'</small>':'')+'</button>'+
        (a.fast?'<button data-fast="'+i+'" aria-label="'+a.fastName+' · '+name+'">'+a.fastName+'</button>':'')+'</div>'
    }
@@ -143758,7 +143806,7 @@ const RegionAtlas=(()=>{
      '<div class="ra-tools"><button aria-label="缩小地图">−</button><button aria-label="放大地图">＋</button><button>复位</button><button aria-pressed="false">纯图</button></div></aside></div>'+
      '<footer><span class="ra-me">自己</span><span class="ra-quest">任务</span>'+
        (m.town?'<div class="ra-key"></div><small>点图标或右栏寻路　·　推摇杆取消</small>':
-         '<span class="ra-foe">敌方</span>'+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
+         '<span class="ra-foe">敌方</span>'+(m.elites.length?'<span class="ra-elite"><i class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg></i>精英</span>':'')+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
      '</footer>'+filterMenu()+'</section>';
    PAUSED=true;HUD.mapBig=false;uiShow('region');khKeepRolling(close);
    const frame=el.querySelector('.ra-frame'),canvas=frame.querySelector('canvas'),c=canvas.getContext('2d');
@@ -143897,6 +143945,12 @@ const RegionAtlas=(()=>{
            pin(a,'place',12)
          }
        }
+       // 精英常驻，挨着地名编号就往旁边挪一点
+       if(filters.on('foe'))for(const a of m.elites){
+         const p=pixel(a);if(!inside(p))continue;
+         const [ox,oy]=[[0,0],[19,-9],[-19,-9],[0,21],[0,-21]].find(([i,j])=>pins.every(b=>gap(b,{x:p.x+i,y:p.y+j})>=19))||[0,0];
+         const q={x:p.x+ox,y:p.y+oy,a,type:'elite',r:13};pins.push(q);blocks.push(q)
+       }
        if(filters.on('foe'))for(const a of foes){
          const p=pixel(a);
          if(!inside(p)||showMe&&gap(p,player)<14||pins.some(b=>gap(p,b)<(b.type==='foe'?bound((m.tile?58:39)/scale,12,58):18)))continue;
@@ -143910,6 +143964,7 @@ const RegionAtlas=(()=>{
            c.save();c.translate(x,y);c.rotate(Math.PI/4);c.lineWidth=2;c.strokeStyle='#482f0d';c.fillStyle='#ffda60';
            c.fillRect(-6,-6,12,12);c.strokeRect(-6,-6,12,12);c.fillStyle='#57401a';c.fillRect(-2.3,-2.3,4.6,4.6);c.restore()
          }else if(type==='dest')circle(x,y,5,'#fff2b1','#674508',2);
+         else if(type==='elite')KhElites.draw(c,x,y,9,a.left>0);
          else if(type==='foe'){
            circle(x,y,a.elite?7:6,'#a32220',a.elite?'#ffda75':'#ffb596',1.4);
            c.beginPath();c.moveTo(x-2.4,y-2.4);c.lineTo(x+2.4,y+2.4);c.moveTo(x+2.4,y-2.4);c.lineTo(x-2.4,y+2.4);
@@ -143922,13 +143977,13 @@ const RegionAtlas=(()=>{
        c.font='600 12px '+FONT;
        // 初始只展开疏散的地名。所有编号始终可以直接点，放大后再显示密集地名和敌人名称。
        const sparse=m.sites.length>9&&scale<1.45;
-       const labels=pins.filter(p=>p.type==='place'||p.type==='foe');
-       labels.sort((a,b)=>(a.type==='foe')-(b.type==='foe')||Number(!!b.a.current)-Number(!!a.a.current)||gap(a,player)-gap(b,player));
+       const labels=pins.filter(p=>['place','foe','elite'].includes(p.type));
+       labels.sort((a,b)=>(b.type==='elite')-(a.type==='elite')||(a.type==='foe')-(b.type==='foe')||Number(!!b.a.current)-Number(!!a.a.current)||gap(a,player)-gap(b,player));
        for(const p of labels){
          if(sparse&&tags.length>=8)break;
-         const enemy=p.type==='foe';
-         if(enemy?scale<2.2:p.type!=='place')continue;
-         const name=enemy?p.a.n+(p.a.lv?' '+p.a.lv:''):p.a.n;
+         const enemy=p.type==='foe',elite=p.type==='elite';
+         if(enemy&&scale<2.2)continue;
+         const name=elite?KhElites.label(p.a):enemy?p.a.n+(p.a.lv?' '+p.a.lv:''):p.a.n;
          const width=Math.ceil(c.measureText(name).width)+12;
          if(width>w-10)continue;
          for(const [sx,sy] of [[0,-21],[0,21],[width/2+12,0],[-width/2-12,0]]){
@@ -143936,9 +143991,10 @@ const RegionAtlas=(()=>{
            if(y<11||y>h-11||blocks.some(o=>Math.abs(x-o.x)<width/2+10&&Math.abs(y-o.y)<20))continue;
            if(tags.some(o=>Math.abs(x-o.x)<(width+o.w)/2+(sparse?26:4)&&Math.abs(y-o.y)<(sparse?42:22)))continue;
            p.tag={x,y,w:width};tags.push(p.tag);
-           rr(c,x-width/2,y-9,width,18,3);c.fillStyle=enemy?'#321716ed':'#181714e0';c.fill();
-           c.lineWidth=.8;c.strokeStyle=enemy?'#ad614f':'#d2ad6b9e';c.stroke();
-           c.fillStyle=enemy?'#ffdac6':'#fff2ce';c.fillText(name,x,y+.6);break
+           rr(c,x-width/2,y-9,width,18,3);c.fillStyle=enemy||elite?'#321716ed':'#181714e0';c.fill();
+           const down=elite&&p.a.left>0;
+           c.lineWidth=elite?1.2:.8;c.strokeStyle=down?'#8d8678':elite?'#ffcf58':enemy?'#ad614f':'#d2ad6b9e';c.stroke();
+           c.fillStyle=down?'#cfc6b4':elite?'#ffe7a8':enemy?'#ffdac6':'#fff2ce';c.fillText(name,x,y+.6);break
          }
        }
      }
@@ -143991,6 +144047,7 @@ const RegionAtlas=(()=>{
      Object.assign(me,{x:now.me.x,y:now.me.y});
      m.route=now.route;m.dest=now.dest;
      foes.splice(0,foes.length,...enemies(g,now));
+     m.elites=now.elites;
      foes.sort((a,b)=>(+!!b.elite- +!!a.elite)||gap(a,me)-gap(b,me));
      draw()
    },250);
@@ -146773,6 +146830,7 @@ const TerrainMap=(()=>{
    c.beginPath();c.arc(X,Y,r,0,TAU);c.fillStyle=color;c.fill();c.strokeStyle=edge;c.lineWidth=.9;c.stroke()
   };
   if(khMiniOn('foe'))for(const e of g.units)if(e.team===1&&e.alive)dot(e,e.elite?3:2.1,'#f45d43');
+  if(khMiniOn('foe')&&!a)KhElites.mini(c,g,q=>{const [X,Y]=project(q.x,q.y);return Math.abs(X-cx)<w/2-4&&Math.abs(Y-cy)<H/2-4&&[X,Y]});
   if(khMiniOn('place'))for(const n of g.npcs)dot(n,2.15,'#aafca1');
   const mark=a?Flight.data.aim:HUD.mark&&{x:HUD.mark[0],y:HUD.mark[1]};
   if(mark&&khMiniOn('quest')){
@@ -148450,6 +148508,15 @@ const QL=(()=>{
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
  }
+ // 地图上标的就是它们。任务要打同名的、把它让开的时候不标
+ const elites=()=>{
+   const now=Date.now();
+   return patrols.filter(a=>a[0][0]===zone()).flatMap(([id,mob,x,y])=>{
+     const at=smooth(id,x,y),u=G.units.find(e=>e.mob===mob&&e.alive&&!e.postJob);
+     if(!u&&Posts.crowded(mob,at))return [];
+     return [{mob,lv:u?.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1)),x:u?.x??at.x,y:u?.y??at.y,left:u?0:Math.max(0,((state.eliteNext?.[mob]||0)-now)/1000),u}]
+   })
+ };
  // 名册里的人先站好，同名的和挤在一处的旧居民就不摆了。
  function spawnField(g){
   g.spawns=[];g.npcs=[];
@@ -148830,7 +148897,7 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
+ return {releaseArt,elites,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
 })();
 
 ;// 十八幅地标的近景。坐标沿用 QXY 的 864 × 400 构图，山路与碰撞由原章管理。

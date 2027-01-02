@@ -278,6 +278,7 @@ const QPosts=(()=>{
  // 摇杆推开一小段还接着带路，走远了就算玩家自己要逛。
  function follow(g,v){
   const q=g.ql,p=g.player,I=g.input,stick=Math.hypot(I.mx,I.my)>.05;
+  if(g.auto&&!q.wasAuto&&(v.phase==='turnin'||v.phase==='offer'))q.chase=q.next=true;
   if(g.auto&&!q.wasAuto&&v.phase==='work'&&v.at?.k!=='dungeon'&&(!q.sub||wet(v.at))){
    q.chase=true;
    const c=live(v,'kill').filter(j=>near(at(j.at),p)<900).sort((a,b)=>near(at(a.at),p)-near(at(b.at),p))[0];

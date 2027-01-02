@@ -182,6 +182,15 @@ const QL=(()=>{
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
  }
+ // 地图上标的就是它们。任务要打同名的、把它让开的时候不标
+ const elites=()=>{
+   const now=Date.now();
+   return patrols.filter(a=>a[0][0]===zone()).flatMap(([id,mob,x,y])=>{
+     const at=smooth(id,x,y),u=G.units.find(e=>e.mob===mob&&e.alive&&!e.postJob);
+     if(!u&&Posts.crowded(mob,at))return [];
+     return [{mob,lv:u?.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1)),x:u?.x??at.x,y:u?.y??at.y,left:u?0:Math.max(0,((state.eliteNext?.[mob]||0)-now)/1000),u}]
+   })
+ };
  // 名册里的人先站好，同名的和挤在一处的旧居民就不摆了。
  function spawnField(g){
   g.spawns=[];g.npcs=[];
@@ -562,5 +571,5 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
+ return {releaseArt,elites,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
 })();

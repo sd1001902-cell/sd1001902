@@ -45,14 +45,14 @@ function khSuitBest(key,rows){
     });
     states=next
   }
-  // 先拿身上这套当底，总分要高出一截才动，免得两件装备来回倒
+  // 先拿身上这套当底。哪一格换了阶，总分也要高出一截才动，免得两件装备来回倒
   const live=rows.map(r=>r[0]),sum=live.reduce((n,x)=>n+x.v,0),two=c=>[1,2,3].filter(t=>c[t]>1).length>1?1:0,had=khSuitWorth(key,now)-two(now);
-  let best={pick:live,counts:now,now},top=sum+KH_SUIT_PT*had+khGearEdge(sum);
+  let best={pick:live,counts:now,now},top=sum+KH_SUIT_PT*had+.001;
   for(const [m,s] of states){
     const c=[0,m&7,m>>3&7,m>>6&7];if(!khSuitSwap(now,c))continue;
     // 两种情况要多赚 1% 才算数：为散件拆掉已经激活的效果，两阶套装混着穿。差不多的时候六件齐的优先
     const loose=[1,2,3].some(t=>c[t]>>1<now[t]>>1)&&![1,2,3].some(t=>c[t]>>1>now[t]>>1);
-    const v=s.v+KH_SUIT_PT*(khSuitWorth(key,c)-Math.max(two(c),+loose));
+    const v=s.v+KH_SUIT_PT*(khSuitWorth(key,c)-Math.max(two(c),+loose))-(s.pick.some((x,i)=>x.t!==live[i].t)?khGearEdge(sum):0);
     if(v>top){top=v;best={pick:s.pick,counts:c,now}}
   }
   return best
@@ -84,10 +84,10 @@ function khUps(ch){
   const g=ch.khGear,p=x=>x?x.roll+(x.pending?'!':''):'';
   const key=[ch.cls,ch.lv,khSpec(ch)?.ti,...SLOTS.map(s=>(ch.eq[s]||'')+p(g?.eq?.[s])),'|',...ch.bag.map((id,i)=>id+p(g?.bag?.[i])),'|',...(ch.khStash||[]).map(r=>r.id)].join();
   const last=khUpsMemo.get(ch);if(last?.key===key)return last;
-  const plan=khOutfit(ch),out={key,bag:new Set(),stash:new Set()};
-  ch.bag.forEach((id,i)=>{if(!g?.bag?.[i]?.pending&&khSingleUp(ch,id,i))out.bag.add(i)});
-  for(const r of ch.khStash||[])if(khSingleUp(ch,r.id))out.stash.add(r);
-  for(const x of plan.pick)if(x.row)out.stash.add(x.row);else out.bag.add(x.bi);
+  const out={key,bag:new Set(),stash:new Set()},one=id=>!KH_CREW_PIECES.includes(ITEM[id]?.slot);
+  ch.bag.forEach((id,i)=>{if(one(id)&&!g?.bag?.[i]?.pending&&khSingleUp(ch,id,i))out.bag.add(i)});
+  for(const r of ch.khStash||[])if(one(r.id)&&khSingleUp(ch,r.id))out.stash.add(r);
+  for(const x of khOutfit(ch).pick)if(x.row)out.stash.add(x.row);else out.bag.add(x.bi);
   khUpsMemo.set(ch,out);return out
 }
 const khAnyUp=ch=>{const u=khUps(ch);return u.bag.size+u.stash.size>0};

@@ -36,6 +36,10 @@ const KH_MOUNT_PITY=25, KH_MOUNT_RAID=['t_qiongqi','t_taotie','tq_kunpeng','tq_g
 function khMountDue(ch,boss){
   return !!ch&&KH_MOUNT_RAID.includes(boss)&&ch.dg?.[boss]>=KH_MOUNT_PITY&&!khMountOwned(ch,khMountDrop(boss))
 }
+// 赤鬃狼不挑首领，野外精英累计倒下 60 只还没有，第 60 只倒下就给。次数读各只精英的累计击杀，旧档接着算
+const KH_WOLF_PITY=60;
+const khEliteTotal=ch=>Object.entries(ch?.khEliteKills||{}).reduce((n,[id,k])=>n+(MOB[id]?.elite&&!MOB[id].boss&&k>0?k:0),0);
+const khWolfDue=ch=>!!ch&&khEliteTotal(ch)>=KH_WOLF_PITY&&!khMountOwned(ch,'wolf');
 function khMountChance(boss,ch){
   if(!khMountDrop(boss))return 0;
   if(KH_MOUNT_RAID.includes(boss))return khMountDue(ch,boss)?1:.02;
