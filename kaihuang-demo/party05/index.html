@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e6762eceea09">
+<meta name="kh-ver" content="1ef029552da3">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -126223,10 +126223,10 @@ const staged=g=>!!(g.crownTransfer||g.rideQuest);
 const calm=g=>g.state==='play'&&g.player.alive&&!staged(g)&&!(g.player.swal>0)&&!g.seal&&!raidFighting(g);
 const moving=g=>!!(g.player.moving||g.input.mx||g.input.my);
 function bring(g,v){
-const p=g.player,a=Math.atan2(v.y-p.y,v.x-p.x);
+const p=g.player;
 Object.assign(v,{x:p.x,y:p.y,bag:true,lost:false,miss:0});
-for(const turn of [0,.7,-.7,1.4,-1.4,2.2,-2.2,PI]){
-const q=khWalk.foot(g,p.x+Math.cos(a+turn)*90,p.y+Math.sin(a+turn)*90);
+for(const a of [-.35,PI+.35,-.95,PI+.95,-PI/2,.4,PI-.4,PI/2]){
+const q=khWalk.foot(g,p.x+Math.cos(a)*96,p.y+Math.sin(a)*96);
 if(gap(p,q)>60){v.x=q.x;v.y=q.y;break}
 }
 if(v.fell&&v.b){v.b.x=v.x;v.b.y=v.y;v.bag=v.fell=false}

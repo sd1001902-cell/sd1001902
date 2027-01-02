@@ -37,10 +37,11 @@ khEco.add('corpse',(()=>{
   const moving=g=>!!(g.player.moving||g.input.mx||g.input.my);
   // 塌了地、换了区、龙头挂在城外，走不过去的由队友抬到玩家身边。
   function bring(g,v){
-    const p=g.player,a=Math.atan2(v.y-p.y,v.x-p.x);
+    const p=g.player;
     Object.assign(v,{x:p.x,y:p.y,bag:true,lost:false,miss:0});
-    for(const turn of [0,.7,-.7,1.4,-1.4,2.2,-2.2,PI]){
-      const q=khWalk.foot(g,p.x+Math.cos(a+turn)*90,p.y+Math.sin(a+turn)*90);
+    // 先往两侧和身后放，脚下那一块会被互动键挡住。
+    for(const a of [-.35,PI+.35,-.95,PI+.95,-PI/2,.4,PI-.4,PI/2]){
+      const q=khWalk.foot(g,p.x+Math.cos(a)*96,p.y+Math.sin(a)*96);
       if(gap(p,q)>60){v.x=q.x;v.y=q.y;break}
     }
     // 骑士和大家一起掉下去的，尸体就在身边。
