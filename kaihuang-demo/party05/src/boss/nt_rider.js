@@ -140,6 +140,7 @@ const ntYardTrack=(()=>{
   function duty(g,b,n,u){
     const q=n.chase;
     if(g.rideQuest?.phase==='run'){u.target=b.id;dutyHold(u);return 2}
+    if(g.rideQuest?.head)return rhDuty(g,b,n,u);
     if(!q)return NT_CHAPEL.duty(g,b,n,u);
     u.target=b.id;dutyHold(u);u.mx=u.my=0;
     if(q.blade&&g.t>=q.blade.t+ntReacts(g,u,q.blade).late)q.side[u.id]=-q.blade.side;
@@ -163,6 +164,7 @@ const ntYardTrack=(()=>{
     return 2
   }
   function ground(c,g,n,b,t){
+    if(g.rideQuest?.phase==='grave')rhGround(c,g,b,t);
     const q=n.chase;if(!q)return NT_CHAPEL.ground(c,g,n,b,t);
     c.save();ntYardClip(c,b.arena);
     c.lineJoin='round';c.setLineDash([8,7]);c.beginPath();
@@ -177,20 +179,26 @@ const ntYardTrack=(()=>{
     for(let i=0;i<=28;i++)c.lineTo(...W2S(b.x+230*dcos(a+k*i*PI/28),b.y+230*dsin(a+k*i*PI/28)));
     c.closePath();c.fillStyle='#f1354578';c.strokeStyle='#ff776e';c.fill();c.stroke();c.restore()
   }
-  function top(c,g,n,b){
+  function top(c,g,n,b,t){
+    if(g.rideQuest?.phase==='grave')rhTop(c,g,b,t);
     const q=n.chase;if(!q)return;
     const [px,py]=W2S(b.x,b.y);
     c.translate(px,py);c.scale(VIEW.z,VIEW.z*KY);c.rotate(b.face);
     c.beginPath();c.moveTo(132,-16);c.lineTo(150,0);c.lineTo(132,16);
     c.lineWidth=6;c.strokeStyle='#fbe3a2';c.stroke()
   }
+  // 合体算关键失误。重击比例由 raid/ride-head.js 按难度填。
+  NT_HERO_FAULT.join=['头身合体',.46];
   ntPlan('nt_rider',{
     name:'破门疾驰',title:'无头马',hardTip:'城门、翻车处和桥尾都在骑士330码内，躲过墓园首次锁魂',notes:['躲开亮道，墓园接住亡兵','跟骑过桥，落马时照看坦克','追过石桥，落马后转火亡兵、躲锁魂'],
     fault:['没跟上骑士','躲开亮道，松开摇杆跟骑，落马后离开脚下红圈'],
     area:{...NT_CHAPEL,start,tick,duty,ground,top,
-      rest(g,b,n,e){return g.rideQuest?.phase==='run'&&e===b||NT_CHAPEL.rest(g,b,n,e)},
+      // 断首只会飘，不挑目标、不出手。
+      rest(g,b,n,e){return g.rideQuest?.phase==='run'&&e===b||e.id===g.rideQuest?.head?.id||NT_CHAPEL.rest(g,b,n,e)},
+      target(g,b,n,u,tg){return rhTarget(g,u)||NT_CHAPEL.target(g,b,n,u,tg)},
+      damage(g,b,n,src,tg,d,o){return g.rideQuest?rhDamage(g,b,src,tg,d,o):NT_CHAPEL.damage(g,b,n,src,tg,d,o)},
       reset(g,b,n){delete b.ntHorse;n.chase=null;NT_CHAPEL.reset(g,b,n)},
-      status(g,b,n){return g.rideQuest?.phase==='run'?'追上骑士':g.rideQuest?.phase==='grave'?(g.rideQuest.danger?'离开红圈':'击败无头骑士'):n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
+      status(g,b,n){return g.rideQuest?.phase==='run'?'追上骑士':g.rideQuest?.phase==='grave'?rhStatus(g,b,n)||(g.rideQuest.danger?'离开红圈':g.rideQuest.kneel?'骑士跪地 · 全力输出':'击败无头骑士'):n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
     },
     reset(g,b,s){if(!s.triple)s.hard=false},
     // 追马时近战跟着跑，出手总被拉断，给一段加速补回来。
@@ -202,8 +210,11 @@ const ntYardTrack=(()=>{
       if(n?.head)return tear?1.45:1;
       return q&&g.t>=q.go&&dist(u,b)<=220?tear?1.45:1.12:1
     },
-    task:g=>g.night?.chase?.blade||g.night?.cast,
+    // 拖身子的坦克只在第一次反应，不能每颗头都重新愣神。
+    task:(g,b,s,u)=>g.night?.chase?.blade||g.rideQuest?.head&&isTank(g,u)&&(g.rideQuest.lead??={})||g.night?.cast,
     damage(g,b,s,src,tg,d){
+      // 每合体一次，骑士打人重两成。
+      if(src===b&&tg.team===0&&g.rideQuest?.joins)d*=1+.2*g.rideQuest.joins;
       if(!g.night?.chase||tg!==b||src?.team!==0)return d;
       return d*(dist(src,b)>220?.35:1)*(src.cls==='mage'?.90:src.cls==='rogue'?1.1:1)
     }

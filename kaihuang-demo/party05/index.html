@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="61143a889d83">
+<meta name="kh-ver" content="db49a9f1e72c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -11260,10 +11260,12 @@ break;
 case 'nt_rider':{
 const ride=g.rideQuest;
 if(ride?.phase==='grave'){
-const add=ride.deadmen?.map(enemy).find(u=>u?.alive);
+if(ride.head)focus('sever','集火断首','坦克拖开身子',enemy(ride.head.id),undefined,ride.head.id,90);
+else if(ride.kneel>t)weak('骑士跪地');
+const add=!ride.head&&ride.deadmen?.map(enemy).find(u=>u?.alive);
 if(add)focus('fallen','集火亡兵','墓园落马',add,undefined,ride.burstAt);
 if(a?.k==='ride')guard('ride','亡军战鼓',a.at);
-return !!(ride.danger||a?.k==='ride')
+return !!(ride.danger||a?.k==='ride'||ride.head?.link)
 }
 if(n.head)focus('head','集火头颅','骑士落马',enemy(n.head),n.wake,n.head);
 return !!(ride&&ride.phase!=='yard'||n.chase||j?.wave)
@@ -16122,6 +16124,334 @@ if(near(cart.x,cart.y,250))return {label:'随车走墓道',run:()=>ntPassage(g,[
 }
 return null;
 }
+const RH_YARD={x:4770,y:985,r:470,out:600};
+const RH_CFG={
+normal:{first:15,gap:17,hp:.040,v0:80,v1:98,ramp:17,rush:6,kneel:7,weak:1.4,solo:.74,heal:.0035,burn:[.035,.022],join:.70,bump:.38},
+heroic:{first:13,gap:15,hp:.056,v0:92,v1:112,ramp:13,rush:10,kneel:6,weak:1.45,solo:.76,heal:.0055,burn:[.045,.030],join:.46,bump:.50}
+};
+const RH_TOUCH=66,RH_NEAR=190,RH_LINK={warn:1.6,on:5,first:4.2,again:12.5,w:22};
+const rhCfg=g=>g.heroic?RH_CFG.heroic:RH_CFG.normal;
+const rhHead=g=>{const h=g.rideQuest?.head,u=h&&g.byId[h.id];return u?.alive?u:null};
+function rhSpot(x,y,pad=0){
+const a=RH_YARD,dx=x-a.x,dy=y-a.y,d=len2(dx,dy),r=a.r-pad;
+return d>r?{x:a.x+dx*r/d,y:a.y+dy*r/d}:{x,y}
+}
+function rhBound(u){
+const a=RH_YARD,r=a.out-(u.r||0),dx=u.x-a.x,dy=u.y-a.y,d=len2(dx,dy);
+if(d<=r||u.px==null||len2(u.px-a.x,u.py-a.y)>r+1)return;
+u.x=a.x+dx*r/d;u.y=a.y+dy*r/d
+}
+function rhHush(g,b,n,t){
+const q=g.rideQuest,s=n.court;
+if(q.next)q.next=Math.max(q.next,g.t+t);
+if(s){s.next=Math.max(s.next,g.t+t);if(s.clock)s.clock.cool=Math.max(s.clock.cool,g.t+t)}
+for(const a of b.abil)a.t=Math.max(a.t,t)
+}
+function rhBusy(g,b,n){
+const s=n.court;
+return !!(n.cast||g.rideQuest.danger||b.bc||b.stun>0||g.khDuty?.wave||g.khDuty?.bolt||s&&(s.trial||s.event||s.echo||s.support||s.crush)||
+g.zones.some(z=>z.s===b.id&&z.team===0))
+}
+function rhCourt(n){
+const c=n.court?.clock;if(!c)return;
+c.marks=c.marks.slice(0,c.index);c.queue=[]
+}
+function rhFlash(g,k,u){
+const f=g.rideQuest.fx??=[];
+f.push({k,t:g.t,x:u.x,y:u.y});if(f.length>6)f.shift()
+}
+const rhSolo=g=>g.tanks.filter(u=>u.alive).length<2;
+function rhSpeed(g,h){
+const c=rhCfg(g),one=rhSolo(g),t=g.t-h.go-h.held,late=Math.max(0,t-c.ramp-(one?5:0));
+return lerp(c.v0,c.v1,clamp(t/c.ramp,0,1))*(one?c.solo:1)+late*c.rush
+}
+function rhStart(g,b,n){
+const q=g.rideQuest,c=rhCfg(g);
+let pick=0,far=-1;
+q.tombs.forEach((p,i)=>{const d=dist(p,b)-(i===q.tomb?130:0);if(d>far){far=d;pick=i}});
+q.tomb=pick;q.round=(q.round||0)+1;
+const p=q.tombs[pick],u=ntSpawn(g,b,'nt_head',p);
+u.name='断首';u.r=20;u.khFirm=1;u.prio=2;u.combat=true;
+u.hp=u.hpMax=Math.round(b.hpMax*c.hp);
+const j=ntJob(g,b,'sever',90);n.until=0;
+q.head={id:u.id,t0:g.t,go:g.t+1.3,held:0,gap:dist(u,b),low:1e9,swap:g.t,daze:0,links:0,link:null,hit:{},from:b.target,tank:{},job:j};
+n.title='断首归身';
+b.swing=null;b.bc=null;
+const me=g.player,tank=isTank(g,me);
+ntSay(g,tank?'断首飞出 · 拖着身子跑':roleOf(me)==='heal'?'断首飞出 · 看好拖怪的坦克':'断首飞出 · 快打碎它',g.t+4);
+rhFlash(g,'rise',p)
+}
+function rhClear(g,n){
+const q=g.rideQuest,h=q.head;if(!h)return;
+q.head=null;
+const u=g.byId[h.id];
+if(u?.alive)ntDismiss(g,h.id);
+for(const p of g.party)if(p.target===h.id)p.target=n.b;
+if(n.cast===h.job)ntDrop(g)
+}
+function rhBreak(g,b,n){
+const q=g.rideQuest,c=rhCfg(g);
+rhFlash(g,'break',g.byId[q.head.id]||b);
+rhClear(g,n);
+q.sever=g.t+c.kneel+c.gap;
+q.kneel=g.t+c.kneel;
+b.stun=c.kneel;b.ntPose='down';b.swing=null;
+n.weak=q.kneel;n.weakK=c.weak;
+rhHush(g,b,n,c.kneel+1.6);
+for(const a of b.abil)a.t=c.kneel+6;
+if(n.court)n.court.next=Math.max(n.court.next,g.t+c.kneel+9);
+if(q.next)q.next=g.t+c.kneel+2.2;
+ntResult(g,true,'断首碎了 · 全力打骑士');
+}
+function rhJoin(g,b,n){
+const q=g.rideQuest,c=rhCfg(g);
+rhClear(g,n);
+q.joins=(q.joins||0)+1;q.sever=g.t+c.gap+5;
+rhHush(g,b,n,4.5);
+rhFlash(g,'join',b);
+const d=g.khDuty;
+if(d){d.wave=null;d.waveCd=0}
+NT_HERO_FAULT.join[1]=c.join;
+if(!g.heroic&&q.joins>=3){ntWipe(g,'头身合体 · 第三次，永夜吞没全团');return}
+ntPlanFail(g,'chase','头身合体 · 快开团减');
+ntFaultWave(g,'join')
+}
+function rhFlow(x,y,hx,hy,s){
+const a=RH_YARD,R=a.r-85;
+let rx=x-a.x,ry=y-a.y;
+const ro=len2(rx,ry),gap=len2(x-hx,y-hy)||1,ax=(x-hx)/gap,ay=(y-hy)/gap;
+if(ro<30){rx=ax;ry=ay}else{rx/=ro;ry/=ro}
+const t=clamp(ro/170,.15,1)*s,k=clamp((360-gap)/170,0,1.3);
+const out=(ax*rx+ay*ry)*k,o=clamp((R-ro)/120,-1.3,1.1)-Math.max(0,out)*clamp((ro-R+60)/90,0,1);
+return datan2(rx*t+ry*o+ay*k,-ry*t+rx*o+ax*k)
+}
+function rhTrial(g,b,h,s){
+const u=g.byId[h.id],cur=g.byId[b.target],w=h.link?0:rhSpeed(g,h);
+let x=b.x,y=b.y,hx=u.x,hy=u.y,f=cur?datan2(cur.y-b.y,cur.x-b.x):b.face,low=1e9;
+for(let i=0;i<40;i++){
+const d=angDiff(f,rhFlow(x,y,hx,hy,s)),v=b.spd*.2*(Math.abs(d)>.9?.15:1),c=len2(x-hx,y-hy)||1;
+f+=clamp(d,-.24,.24);x+=dcos(f)*v;y+=dsin(f)*v;
+hx+=(x-hx)/c*w*.2;hy+=(y-hy)/c*w*.2;
+low=Math.min(low,len2(x-hx,y-hy))
+}
+return low
+}
+function rhWay(g,b,h){
+const w=h.way||(h.way={s:0,next:0,t:-1,a:0});
+if(w.t===g.t)return w;
+if(g.t>=w.next){
+w.next=g.t+.4;
+const l=rhTrial(g,b,h,-1),r=rhTrial(g,b,h,1);
+if(!w.s)w.s=r>=l?1:-1;
+else if((w.s>0?r:l)<105&&(w.s>0?l-r:r-l)>45)w.s=-w.s
+}
+const u=g.byId[h.id];
+w.a=rhFlow(b.x,b.y,u.x,u.y,w.s);w.t=g.t;
+return w
+}
+function rhLead(g,b,h,u){
+const now=datan2(u.y-b.y,u.x-b.x),f=now+clamp(angDiff(now,rhWay(g,b,h).a),-1.05,1.05),r=b.r+u.r+78;
+return ntWalkTo(g,u,rhSpot(b.x+dcos(f)*r,b.y+dsin(f)*r,-80),6)
+}
+function rhTaunt(g,b,u){
+const k=TANK_TAUNT[u.cls];
+if(!k||u.cds[k]>0||dist(u,b)-b.r>SK[k].range-8)return false;
+const t=u.target,one=u.m7one;
+u.target=b.id;u.m7one=1;
+const ok=castSk(g,u,k)==='ok';
+u.target=t;u.m7one=one;
+return ok
+}
+function rhTankDuty(g,b,n,u,h){
+u.target=b.id;dutyHold(u);
+const one=rhSolo(g),cur=g.byId[b.target],head=g.byId[h.id];
+if(b.target===u.id)return rhLead(g,b,h,u);
+if(one||!cur?.alive||!isTank(g,cur)){
+if(rhTaunt(g,b,u))return 2;
+return ntWalkTo(g,u,b,b.r+u.r+22)
+}
+const gap=dist(head,b),age=g.t-h.swap;
+if(g.t>h.go+1&&!h.link&&(gap<235&&age>3||gap<330&&age>6.5)&&!hasBuff(b,'taunt')&&rhTaunt(g,b,u))return 2;
+const w=rhWay(g,b,h),f=w.a+w.s*.3;
+return ntWalkTo(g,u,rhSpot(b.x+dcos(f)*215,b.y+dsin(f)*215,10),26)
+}
+function rhLinkStart(g,b,n,h){
+const k=h.links++;
+h.link={k,t0:g.t,on:g.t+RH_LINK.warn,end:g.t+RH_LINK.warn+RH_LINK.on,tick:g.t+RH_LINK.warn+.5,n:{},by:0,nx:0,order:null,slot:-1,
+blk:0,leak:0,held:0,bare:0};
+rhPick(g,b,h);
+n.until=h.link.on;
+const me=g.player,mine=h.link.by===me.id;
+ntSay(g,mine?'魂线要连上 · 你去挡':isTank(g,me)?'魂线 · 你别挡，接着拖':'魂线要连上 · 有人去挡',h.link.on)
+}
+function rhPick(g,b,h){
+const L=h.link,u=g.byId[h.id];
+const pick=skip=>{
+let best=null,low=1e9;
+for(const p of g.party){
+if(!p.alive||isTank(g,p)||p.stun>0||p.swal>0||skip.includes(p.id))continue;
+const melee=CLS[p.cls].auto?.melee,role=roleOf(p),hp=p.hp/p.hpMax,me=p===g.player;
+const s=dist(p,u)+(role==='heal'?520:melee?190:0)+(1-hp)*240+(hp<.5?900:0)+(L.n[p.id]||0)*260+
+(me&&role==='dps'&&L.k%2===0&&!L.by?-2000:me?700:0);
+if(s<low){low=s;best=p}
+}
+return best?.id||0
+};
+const old=L.by,nx=g.byId[L.nx];
+L.by=nx?.alive&&!(nx.stun>0)&&nx.id!==old?nx.id:pick([old]);
+L.nx=pick([old,L.by]);
+L.slot=(L.slot+1)%4;
+L.order={t:g.t,k:'soul'};
+}
+function rhOnLine(u,a,b){
+const dx=b.x-a.x,dy=b.y-a.y,d=len2(dx,dy)||1,c=dx/d,s=dy/d,x=u.x-a.x,y=u.y-a.y;
+const along=x*c+y*s,off=Math.abs(-x*s+y*c);
+return off<=RH_LINK.w+u.r&&along>a.r*.6&&along<d-b.r*.6?along:0
+}
+const RH_SLOTS=[136,106,78,52];
+function rhBlockSpot(g,b,h,u){
+const a=g.byId[h.id],L=h.link,d=dist(a,b)||1;
+let k=RH_SLOTS[L.slot];
+const blk=g.byId[L.blk];
+if(blk&&blk!==u)k=Math.min(k,Math.max(a.r+u.r+4,rhOnLine(blk,a,b)-26));
+k=Math.min(k,Math.max(a.r+u.r+4,d-b.r-40));
+return {x:a.x+(b.x-a.x)/d*k,y:a.y+(b.y-a.y)/d*k}
+}
+function rhLinkTick(g,b,n,h,dt){
+const L=h.link,u=g.byId[h.id],c=rhCfg(g);
+let blk=null,near=1e9;
+for(const p of g.party)if(p.alive){const k=rhOnLine(p,u,b);if(k&&k<near){near=k;blk=p}}
+L.blk=blk?.id||0;
+const by=g.byId[L.by],on=g.t>=L.on;
+if(by&&(!by.alive||by.stun>0)||!by)rhPick(g,b,h);
+else if(on){
+L.bare=blk?0:L.bare+dt;
+if(L.bare>.55){L.bare=-.5;rhPick(g,b,h)}
+else if(blk&&blk.id===L.by&&((L.n[blk.id]||0)>=(blk===g.player?5:4)||blk.hp<blk.hpMax*.42)&&L.end-g.t>.6)rhPick(g,b,h)
+}
+if(!on)return;
+if(!L.said){L.said=1;n.until=L.end;
+ntSay(g,L.by===g.player.id?'站在魂线上 · 疼了就换人':isTank(g,g.player)?'魂线回血中 · 接着拖':'魂线回血中 · 轮着挡',L.end)}
+if(g.t>=L.tick){
+L.tick+=.5;
+if(blk){
+const k=L.n[blk.id]||0;L.n[blk.id]=k+1;L.held++;
+raidHit(g,b,blk,(c.burn[0]+c.burn[1]*k)/b.khRaidTune[2],'魂线灼身');
+if(g.state!=='play')return
+}else{
+const v=Math.min(b.hpMax-b.hp,Math.round(b.hpMax*c.heal));
+L.leak++;b.hp+=v;ev(g,{k:'mheal',t:b.id,v})
+}
+}
+if(g.t>=L.end){
+(g.rideQuest.soul??=[]).push([L.held,L.leak]);
+h.daze=g.t+1;h.held+=g.t-L.t0+1;h.link=null;n.until=0;n.goal=''
+}
+}
+function rhBlockDuty(g,b,n,u,h){
+const L=h.link;
+if(!L||L.by!==u.id&&L.nx!==u.id)return 0;
+const r=ntReacts(g,u,L.nx===u.id?L.ready??={k:'soul'}:L.order);
+if(r.forgot)return 0;
+u.target=h.id;dutyHold(u);
+const p=rhBlockSpot(g,b,h,u);
+if(L.by===u.id)return g.t<L.order.t+r.late?0:ntWalkTo(g,u,p,7);
+const a=g.byId[h.id],d=dist(a,b)||1,nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d,side=(u.x-a.x)*nx+(u.y-a.y)*ny>=0?58:-58;
+return ntWalkTo(g,u,{x:p.x+nx*side,y:p.y+ny*side},10)
+}
+function rhTick(g,b,n,dt){
+const q=g.rideQuest,h=q.head,c=rhCfg(g);
+if(q.kneel&&g.t>=q.kneel){q.kneel=0;b.ntPose='foot'}
+if(!h){
+if(!q.burstAt)return;
+q.sever??=q.burstAt+c.first;
+if(g.t<q.sever-3)return;
+rhHush(g,b,n,1.6);
+if(g.t>=q.sever&&!rhBusy(g,b,n)&&g.tanks.some(u=>u.alive)&&b.hp>b.hpMax*.03)rhStart(g,b,n);
+return
+}
+const u=g.byId[h.id];
+if(!u?.alive)return rhBreak(g,b,n);
+rhHush(g,b,n,2.4);
+u.stun=0;
+const cur=g.byId[b.target];
+if(cur?.alive&&isTank(g,cur)&&cur.id!==h.from){
+if(g.t>h.go&&g.t-h.swap>5){h.swap=g.t;h.daze=g.t+1.3;rhFlash(g,'daze',u)}
+h.from=cur.id
+}
+if(b.target===g.player.id&&isTank(g,g.player))rhWay(g,b,h);
+const gap=h.gap=dist(u,b);
+if(h.link)rhLinkTick(g,b,n,h,dt);
+else if(g.t>=h.go){
+const age=g.t-h.go-h.held;
+if(gap>250&&(h.links===0&&age>=RH_LINK.first||h.links===1&&age>=RH_LINK.again))rhLinkStart(g,b,n,h);
+else if(g.t>=h.daze){
+const step=Math.min(rhSpeed(g,h)*dt,gap),k=step/(gap||1),cx=(b.x-u.x)*k,cy=(b.y-u.y)*k;
+u.x+=cx;u.y+=cy;u.moving=1;u.walk+=step*.11;
+for(const p of g.party)if(p.alive&&!isTank(g,p)&&!(h.hit[p.id]>g.t)&&dist(p,u)<u.r+p.r+5&&(p.x-u.x)*cx+(p.y-u.y)*cy>0){
+h.hit[p.id]=g.t+2.5;q.bumps=(q.bumps||0)+1;
+raidHit(g,b,p,c.bump/b.khRaidTune[2],'断首撞击');
+rhFlash(g,'bump',p);
+if(g.state!=='play')return
+}
+}
+}
+if(g.state!=='play'||q.head!==h)return;
+u.face=datan2(b.y-u.y,b.x-u.x);
+h.gap=dist(u,b);h.low=Math.min(h.low,h.gap);
+if(h.gap<=RH_TOUCH&&g.t>h.go)rhJoin(g,b,n)
+}
+function rhDuty(g,b,n,u){
+const h=g.rideQuest?.head,a=rhHead(g);
+if(!h||!a)return 0;
+if(isTank(g,u))return rhTankDuty(g,b,n,u,h);
+const job=rhBlockDuty(g,b,n,u,h);
+if(job)return job;
+const C=CLS[u.cls],heal=roleOf(u)==='heal';
+u.target=a.id;
+const d=dist(a,b)||1,cx=(b.x-a.x)/d,cy=(b.y-a.y)/d,x=u.x-a.x,y=u.y-a.y,on=x*cx+y*cy,off=-x*cy+y*cx;
+const r=ntReacts(g,u,h),late=g.t<h.t0+.4+r.late;
+const melee=C.auto?.melee&&!heal;
+if(!late&&!h.link&&on>-8&&on<98&&Math.abs(off)<u.r+a.r+13){
+dutyHold(u);u.mx=u.my=0;
+const k=off>=0?1:-1,w=melee?-.55:0;
+moveTo(u,u.x+(-cy*k+cx*w)*60,u.y+(cx*k+cy*w)*60,2);
+return 1
+}
+if(melee){
+const k=g.party.indexOf(u)%2?1:-1,f=datan2(-cy,-cx)+k*.75,m=a.r+u.r+9;
+const w=ntWalkTo(g,u,{x:a.x+dcos(f)*m,y:a.y+dsin(f)*m},9);
+return d&&dist(u,a)-a.r<=u.r+MELEE_R-3?2:w
+}
+const tank=g.byId[b.target],far=dist(u,a)-a.r>C.rng-28||heal&&tank?.alive&&dist(u,tank)>HEAL_RANGE-25;
+const c=RH_YARD,i=g.party.indexOf(u),p={x:c.x+dcos(i*2.4)*(70+i%3*42),y:c.y+dsin(i*2.4)*(70+i%3*42)};
+if(!far&&dist(u,c)<235||dist(u,p)<16)return dutyStand(g,u);
+return ntWalkTo(g,u,p,14)
+}
+function rhTarget(g,u){
+const a=rhHead(g);
+return a&&!isTank(g,u)?a:null
+}
+function rhDamage(g,b,src,tg,d,o){
+const h=g.rideQuest?.head;
+if(!h||o.ntMirror)return d;
+if(tg.id===h.id){
+if(src?.team===0)dealDmg(g,null,b,Math.min(d,Math.max(0,tg.hp))*1.15,{raw:1,khEcho:1,nocrit:1,ntMirror:1});
+return b.alive?d:0
+}
+return tg===b&&src?.team===0&&!o.khEcho?d*.3:d
+}
+function rhStatus(g,b,n){
+const q=g.rideQuest,h=q.head,a=rhHead(g),me=g.player;
+if(!h||!a)return '';
+const L=h.link,gap=Math.max(0,Math.round(h.gap-RH_TOUCH));
+if(L){
+if(L.by===me.id)return L.blk===me.id?'你在挡魂线 · 已扛 '+(L.n[me.id]||0)+' 下':'去挡魂线 · 站到线上';
+if(L.n[me.id]&&L.blk!==me.id)return '有人接上了 · 退开';
+}
+if(isTank(g,me))return b.target===me.id?'拖着身子跑 · 头还差 '+gap:h.gap<300?'嘲讽接手 · 头会愣一下':'到前头等着接手';
+return '打碎断首 '+Math.ceil(a.hp/a.hpMax*100)+'% · 离身子 '+gap
+}
 const RQ_ROUTE=[[2650,1120,.13],[2800,1130,0],[3110,1090,-.3],[3490,800,-.36],
 [3800,745,0],[4160,745,0],[4460,910,.5],[4720,1000,0]];
 function rqRoadY(x){
@@ -16154,6 +16484,7 @@ function rqTerrain(g,u){
 const q=g.rideQuest;
 if(!q||u.y<0||u.x<=2680||u.team===1&&u.id!==q.b&&u.ntOwner!==q.b)return false;
 const r=u.r||0;
+if(q.phase==='grave')rhBound(u);
 const free=(x,y)=>{
 const center=rqRoadY(x);
 let h=222;
@@ -16243,7 +16574,7 @@ rqHonor(g,b,q);
 if(!q.gateAt&&b.x>=2800)q.gateAt=g.t;
 if(!q.cartAt&&b.x>=3490)q.cartAt=g.t;
 if(q.d<rqRoadPoint.lengthPx)return;
-rqPhase(g,'grave');q.dismountAt=g.t;
+rqPhase(g,'grave');q.dismountAt=g.t;rhCourt(n);
 delete b.ntHorse;b.rqFoot=true;b.pow=q.power*.62;b.ntPose='down';b.moving=0;b.stun=1.15;b.face=PI;
 n.title='墓园惊变';
 for(const a of b.abil)a.t=5.8;
@@ -16262,6 +16593,8 @@ e.name='守墓亡兵';e.stun=.36;e.abil[0].t=3.7+i*.88;return e.id;
 q.next=g.t+1.45;
 }
 if(q.danger&&g.t>=q.danger.until)q.danger=null;
+rhTick(g,b,n,dt);
+if(q.head||g.state!=='play')return;
 if(q.next&&g.t>=q.next){
 const p=g.player.alive?g.player:liveP(g)[0];
 if(!p)return;
@@ -16344,6 +16677,7 @@ u.mx=dx/step;u.my=dy/step;u.togo=d;
 function rqAfterTick(g){
 const q=g.rideQuest,b=g.byId[q.b];
 if(q.phase==='crypt'){
+for(const e of q.reserved)if(!g.units.includes(e))g.units.push(e);
 const out=g.player.x<4140||g.player.x>5600||g.player.y<0;
 if(out||g.t-q.at>=2-1e-6){
 rqReset(g);
@@ -16371,12 +16705,16 @@ rqPhase(g,'crypt');q.cryptAt=g.t;
 }
 const RQ_FORM=[[-75,-65],[-85,64],[-156,6],[-174,-105],[-175,106],[-238,-53],[-260,70],[-325,-101],[-337,18]];
 function rqRangedGoal(g,u,b,a){
-for(const shift of [0,.32,-.32,.64,-.64,.96,-.96]){
-const spot={x:b.x+dcos(a+shift)*310,y:b.y+dsin(a+shift)*310,r:20};
+let back=null,score=-1e9;
+for(const shift of [0,.32,-.32,.64,-.64,.96,-.96,1.5,-1.5,2.2,-2.2,PI]){
+const p=rhSpot(b.x+dcos(a+shift)*310,b.y+dsin(a+shift)*310,20),spot={x:p.x,y:p.y,r:20};
 clampB(g,spot);
-if(spot.x<4340||dist(spot,b)<210||g.zones.some(z=>inZone(z,spot.x,spot.y,20)))continue;
-if(!g.party.some(v=>v!==u&&v.alive&&(dist(spot,v)<68||v.ai?.goal&&dist(spot,v.ai.goal)<68)))return spot;
+const d=dist(spot,b),hot=g.zones.some(z=>inZone(z,spot.x,spot.y,20));
+if(d>=210&&!hot&&!g.party.some(v=>v!==u&&v.alive&&(dist(spot,v)<68||v.ai?.goal&&dist(spot,v.ai.goal)<68)))return spot;
+const s=Math.min(d,300)-Math.abs(shift)*25-(hot?400:0);
+if(s>score){score=s;back=spot}
 }
+return back
 }
 function rqMotion(g,u){
 const q=g.rideQuest,me=u===g.player;
@@ -16400,7 +16738,7 @@ if(me&&u.alive&&len2(g.input.mx,g.input.my)>.05)return;
 const b=g.byId[q.b];
 if(!b?.alive)return;
 if(q.phase==='grave'){
-if(u.x<4340)moveTo(u,4530,950,18);
+if(u.x<4340&&dist(u,RH_YARD)>RH_YARD.out-15)moveTo(u,4530,950,18);
 return;
 }
 if(!q.form[u.id])return;
@@ -58524,6 +58862,118 @@ return {ground,front,pass,draw(c,g,id,x,y,w,h){prepare(g);if(!sheet)return false
 function rqFallGround(c,g,q){RQ_SHAFT.ground(c,g,q)}
 function rqFallFront(c,g,q){RQ_SHAFT.front(c,g,q)}
 function rqShaftSprite(c,g,id,x,y,w,h=w){return RQ_SHAFT.draw(c,g,id,x,y,w,h)}
+const RH_INK='#0b0f18c8';
+const rhTone=d=>d>330?['#86f7e6','#2fd6c033',4]:d>RH_NEAR?['#ffc65c','#f5a02a3d',5.5]:['#ff6350','#f0301f55',7.5];
+function rhChevron(c,x,y,f,s,col,a=1){
+c.save();c.translate(x,y);c.scale(1,KY);c.rotate(f);c.globalAlpha*=a;
+c.beginPath();c.moveTo(-s,-s);c.lineTo(s*.5,0);c.lineTo(-s,s);
+c.lineJoin='round';c.lineWidth=s*.95;c.strokeStyle=RH_INK;c.stroke();
+c.lineWidth=s*.52;c.strokeStyle=col;c.stroke();c.restore()
+}
+function rhStroke(c,x,y,X,Y,w,col,dash,off=0){
+c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);
+c.lineCap='round';c.lineWidth=w+4;c.strokeStyle=RH_INK;c.stroke();
+if(dash){c.setLineDash(dash);c.lineDashOffset=off}
+c.lineWidth=w;c.strokeStyle=col;c.stroke();c.setLineDash([])
+}
+function rhGround(c,g,b,t){
+const q=g.rideQuest,h=q?.head,a=rhHead(g),z=VIEW.z;
+if(q?.kneel>g.t){
+const k=(q.kneel-g.t)/rhCfg(g).kneel;
+ntDisk(c,b,b.r+46,'#ffdf7a','#f6b73a2e',3);ntDisk(c,b,b.r+8+38*k,'#fff3c0',null,2)
+}
+if(!h||!a)return;
+const d=dist(a,b)||1,cx=(b.x-a.x)/d,cy=(b.y-a.y)/d,L=h.link;
+const [col,fill,w]=rhTone(d),[x0,y0]=W2S(a.x+cx*24,a.y+cy*24),[x1,y1]=W2S(b.x-cx*RH_TOUCH,b.y-cy*RH_TOUCH);
+const beat=d<RH_NEAR?.5+.5*Math.sin(t*13):0;
+ntDisk(c,b,RH_TOUCH+beat*7,col,fill,2.5+beat*2.5);
+if(!L&&g.t>h.go){
+const wide=a.r+15,far=Math.min(98,d-RH_TOUCH),P=(u,v)=>W2S(a.x+cx*u-cy*v,a.y+cy*u+cx*v);
+if(far>20){
+c.beginPath();c.moveTo(...P(8,-wide));c.lineTo(...P(far,-wide*.5));c.lineTo(...P(far,wide*.5));c.lineTo(...P(8,wide));c.closePath();
+c.fillStyle='#ff4b3a4a';c.fill();c.lineWidth=1.6;c.strokeStyle='#ff8d78';c.stroke()
+}
+}
+if(d>RH_TOUCH+40&&!(L&&g.t>=L.on)){
+rhStroke(c,x0,y0,x1,y1,w,col,[13,10],-t*46);
+const n=Math.max(1,Math.min(4,Math.round(d/190))),f=datan2(cy,cx);
+for(let i=0;i<n;i++){
+const k=((i+t*.55)%n+.35)/n;if(k>1)continue;
+rhChevron(c,lerp(x0,x1,k),lerp(y0,y1,k),f,(8+w)*Math.max(.8,z*1.5),col)
+}
+}
+if(L){
+const u=g.byId[L.by],blk=g.byId[L.blk],me=g.player;
+if(g.t>=L.on){
+const to=blk?.alive?blk:b,[X,Y]=W2S(to.x-cx*(to===b?30:8),to.y-cy*(to===b?30:8)),green=to===b;
+rhStroke(c,x0,y0,X,Y,10+2*Math.sin(t*17),green?'#54e87a':'#ffc44d');
+rhStroke(c,x0,y0,X,Y,3.4,'#fbfff0',[16,12],-t*120);
+if(green)for(let i=0;i<3;i++){
+const k=(t*.9+i/3)%1,x=lerp(x0,X,k),y=lerp(y0,Y,k);
+c.strokeStyle='#0f3a1c';c.lineWidth=6;c.beginPath();c.moveTo(x-7,y);c.lineTo(x+7,y);c.moveTo(x,y-7);c.lineTo(x,y+7);c.stroke();
+c.strokeStyle='#d5ffd9';c.lineWidth=2.8;c.stroke()
+}
+}
+if(u?.alive&&L.blk!==u.id){
+const p=rhBlockSpot(g,b,h,u),mine=u===me,[X,Y]=W2S(p.x,p.y);
+ntDisk(c,p,24+3*Math.sin(t*9),mine?'#ffe066':'#cfe9ff',mine?'#ffcf3f66':'#9fd0ff26',mine?4:2);
+if(mine){
+const [ux,uy]=W2S(me.x,me.y);
+if(len2(X-ux,Y-uy)>26)rhStroke(c,ux,uy,X,Y,3,'#ffe066',[7,7],-t*40);
+txt(c,'站这里挡',X,Y+24*z+15,'700 13px '+FONT,'#ffeb9c','center',3.5)
+}
+}
+}
+if(h.way&&b.target===g.player.id&&g.player.alive&&g.t-h.way.t<.2){
+const f=h.way.a;
+for(let i=0;i<3;i++){
+const k=82+((i+t*1.5)%3)*30,[x,y]=W2S(b.x+dcos(f)*k,b.y+dsin(f)*k);
+rhChevron(c,x,y,f,11*Math.max(.8,z*1.5),'#ffe27a',clamp((k-76)/26,.2,1))
+}
+}
+}
+function rhTop(c,g,b,t){
+const q=g.rideQuest,h=q?.head,a=rhHead(g),z=VIEW.z;
+for(const f of q?.fx||[])rhFx(c,g,f);
+if(!h||!a)return;
+const [x,y]=W2S(a.x,a.y),d=dist(a,b),[col]=rhTone(d),top=Math.max(112,y-62*z-12),k=clamp(a.hp/a.hpMax,0,1),W=78;
+c.fillStyle='#0c0e16e0';c.fillRect(x-W/2-2,top-2,W+4,10);
+c.fillStyle='#4b2a2a';c.fillRect(x-W/2,top,W,6);c.fillStyle=col;c.fillRect(x-W/2,top,W*k,6);
+const dazed=g.t<h.daze&&!h.link,hit=d<RH_NEAR&&!h.link;
+txt(c,dazed?'愣住了':(hit?'快碰上了 ':'断首 ')+Math.ceil(k*100)+'%',x,top-6,'700 13px '+FONT,dazed?'#bff6ff':hit?'#ff9c86':'#fff1cf','center',3.5);
+const L=h.link;
+if(!L)return;
+const blk=g.byId[L.blk],left=Math.max(0,(g.t<L.on?L.on:L.end)-g.t).toFixed(1),mid=W2S((a.x+b.x)/2,(a.y+b.y)/2);
+txt(c,g.t<L.on?'魂线 '+left:blk?'挡住了 '+left:'没人挡 · 在回血 '+left,mid[0],mid[1]-13,'700 13px '+FONT,g.t<L.on?'#ffe9a8':blk?'#ffd675':'#8dffa6','center',3.5);
+if(blk?.alive&&g.t>=L.on){
+const [X,Y]=W2S(blk.x,blk.y),n=L.n[blk.id]||0,hot=n>=4,me=blk===g.player;
+txt(c,(me?'你在挡 ':'挡线 ')+(hot?'· 快换人':'×'+n),X,Y-56*z-8,'700 '+(me?14:12)+'px '+FONT,hot?'#ff8a72':'#ffe7a0','center',3.5)
+}
+}
+const RH_FX={break:1,join:1.25,daze:.6,bump:.45,rise:.9};
+function rhFx(c,g,f){
+const age=g.t-f.t,life=RH_FX[f.k];
+if(!(age>=0&&age<life))return;
+const k=age/life,z=VIEW.z,[x,y]=W2S(f.x,f.y);
+c.save();c.globalAlpha*=1-k*k;
+if(f.k==='join'||f.k==='break'||f.k==='rise'){
+const bad=f.k==='join',R=(bad?620:f.k==='rise'?120:210)*z*rqSoft(k);
+c.lineWidth=(bad?15:9)*(1-k)+2;c.strokeStyle=bad?'#ff4b38':'#8efbe8';
+c.beginPath();c.ellipse(x,y,R,R*KY,0,0,TAU);c.stroke();
+if(f.k==='break'){
+for(let i=0;i<14;i++){
+const a=i*2.4,v=(60+i*13%90)*z*rqSoft(k),s=(4+i%4*2)*(1-k*.5);
+c.save();c.translate(x+Math.cos(a)*v,y+Math.sin(a)*v*KY-46*z*Math.sin(k*PI));c.rotate(a+k*7);
+c.fillStyle=i%3?'#a9c0cc':'#6ff5e2';c.fillRect(-s,-s*.6,s*2,s*1.2);c.restore()
+}
+}
+txt(c,bad?'头身合体！':f.k==='break'?'碎了 · 全力打骑士':'断首飞出',x,y-96*z-24*k,'700 '+(bad?21:16)+'px '+FONT,bad?'#ff8b78':'#c9fff3','center',4)
+}else{
+c.lineWidth=5*(1-k)+1;c.strokeStyle=f.k==='bump'?'#ff7a5e':'#c8f7ff';
+const R=(f.k==='bump'?46:64)*z*(.4+k);c.beginPath();c.ellipse(x,y-16*z,R,R*KY,0,0,TAU);c.stroke()
+}
+c.restore()
+}
 function rqHere(g){
 return !!g.rideQuest||g.dgId==='night'&&g.player.x>1080&&g.player.x<2850&&g.player.y>0&&g.bossU.some(b=>b.mob==='nt_rider'&&b.alive)
 }
@@ -58535,7 +58985,11 @@ if(q.phase==='run'){
 const s=clamp((LW-395)/(Math.abs(b.x-x)+265),.393,.543);
 return lerp(.515,s,rqSoft(age/1.5));
 }
-if(q.phase==='grave')return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506);
+if(q.phase==='grave'){
+const a=rhHead(g);
+if(a&&b)return clamp((LW-385)/(Math.max(x,a.x,b.x)-Math.min(x,a.x,b.x)+150),.43,.506);
+return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506)
+}
 if(q.phase==='break')return .506+.134*rqSoft(age/2);
 if(q.phase==='fall')return .64-.11*rqSoft((age-.42)/.54);
 return .53
@@ -58552,6 +59006,11 @@ const turn=rqSoft(age/1.29);
 return [lerp(2070,mx,turn),lerp(932,my,turn)]
 }
 if(q.phase==='grave'){
+const a=rhHead(g);
+if(a&&b){
+const xs=[x,a.x,b.x],ys=[y,a.y,b.y];
+return [(Math.min(...xs)+Math.max(...xs))/2+.083*LW/z,clamp((Math.min(...ys)+Math.max(...ys))/2-48,y-190,y+150)]
+}
 const x0=lerp(x,b?.x||4720,.43),y0=lerp(y,b?.y||1000,.38);
 return [clamp(lerp(x0,4740,.61),x-(h-207)/z,x+(h-225)/z),clamp(lerp(y0,859,.76),y-180,y+150)]
 }
@@ -58941,6 +59400,12 @@ cue('foot',q.dismountAt,'shock',.72);cue('grave',q.burstAt,'quake',1.2);
 cue('break',q.breakAt,'quake',1.2,.55);cue('crack',q.breakAt,'smash',1.2,.94);
 cue('hole',q.breakAt,'quake',1.16,1.83);cue('slip',q.fallAt,'boom',1.44);
 cue('land',q.cryptAt,'quake',1.4);cue('tile',q.cryptAt,'smash',.85,.11);
+const heard=q.fx?.at(-1);
+if(heard&&memo.fx!==heard){
+memo.fx=heard;
+const s={rise:['quake',.8],break:['smash',1.35],join:['boom',1.5],daze:['clang',.5],bump:['hit',.9]}[heard.k];
+if(s&&g.t-heard.t<.3)sfx(...s)
+}
 if(q.phase==='run'){
 const step=Math.floor((g.t-q.at)*2.63);
 if(memo.step!==step){
@@ -115584,6 +116049,7 @@ if(noJob&&n.cast?.wave&&!n.cast.wave.back)n.next=g.t+24
 function duty(g,b,n,u){
 const q=n.chase;
 if(g.rideQuest?.phase==='run'){u.target=b.id;dutyHold(u);return 2}
+if(g.rideQuest?.head)return rhDuty(g,b,n,u);
 if(!q)return NT_CHAPEL.duty(g,b,n,u);
 u.target=b.id;dutyHold(u);u.mx=u.my=0;
 if(q.blade&&g.t>=q.blade.t+ntReacts(g,u,q.blade).late)q.side[u.id]=-q.blade.side;
@@ -115606,6 +116072,7 @@ if(d>7){u.mx=(to.x-u.x)/Math.max(d,45);u.my=(to.y-u.y)/Math.max(d,45);u.togo=d}
 return 2
 }
 function ground(c,g,n,b,t){
+if(g.rideQuest?.phase==='grave')rhGround(c,g,b,t);
 const q=n.chase;if(!q)return NT_CHAPEL.ground(c,g,n,b,t);
 c.save();ntYardClip(c,b.arena);
 c.lineJoin='round';c.setLineDash([8,7]);c.beginPath();
@@ -115620,20 +116087,24 @@ c.beginPath();c.moveTo(...W2S(b.x,b.y));
 for(let i=0;i<=28;i++)c.lineTo(...W2S(b.x+230*dcos(a+k*i*PI/28),b.y+230*dsin(a+k*i*PI/28)));
 c.closePath();c.fillStyle='#f1354578';c.strokeStyle='#ff776e';c.fill();c.stroke();c.restore()
 }
-function top(c,g,n,b){
+function top(c,g,n,b,t){
+if(g.rideQuest?.phase==='grave')rhTop(c,g,b,t);
 const q=n.chase;if(!q)return;
 const [px,py]=W2S(b.x,b.y);
 c.translate(px,py);c.scale(VIEW.z,VIEW.z*KY);c.rotate(b.face);
 c.beginPath();c.moveTo(132,-16);c.lineTo(150,0);c.lineTo(132,16);
 c.lineWidth=6;c.strokeStyle='#fbe3a2';c.stroke()
 }
+NT_HERO_FAULT.join=['头身合体',.46];
 ntPlan('nt_rider',{
 name:'破门疾驰',title:'无头马',hardTip:'城门、翻车处和桥尾都在骑士330码内，躲过墓园首次锁魂',notes:['躲开亮道，墓园接住亡兵','跟骑过桥，落马时照看坦克','追过石桥，落马后转火亡兵、躲锁魂'],
 fault:['没跟上骑士','躲开亮道，松开摇杆跟骑，落马后离开脚下红圈'],
 area:{...NT_CHAPEL,start,tick,duty,ground,top,
-rest(g,b,n,e){return g.rideQuest?.phase==='run'&&e===b||NT_CHAPEL.rest(g,b,n,e)},
+rest(g,b,n,e){return g.rideQuest?.phase==='run'&&e===b||e.id===g.rideQuest?.head?.id||NT_CHAPEL.rest(g,b,n,e)},
+target(g,b,n,u,tg){return rhTarget(g,u)||NT_CHAPEL.target(g,b,n,u,tg)},
+damage(g,b,n,src,tg,d,o){return g.rideQuest?rhDamage(g,b,src,tg,d,o):NT_CHAPEL.damage(g,b,n,src,tg,d,o)},
 reset(g,b,n){delete b.ntHorse;n.chase=null;NT_CHAPEL.reset(g,b,n)},
-status(g,b,n){return g.rideQuest?.phase==='run'?'追上骑士':g.rideQuest?.phase==='grave'?(g.rideQuest.danger?'离开红圈':'击败无头骑士'):n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
+status(g,b,n){return g.rideQuest?.phase==='run'?'追上骑士':g.rideQuest?.phase==='grave'?rhStatus(g,b,n)||(g.rideQuest.danger?'离开红圈':g.rideQuest.kneel?'骑士跪地 · 全力输出':'击败无头骑士'):n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
 },
 reset(g,b,s){if(!s.triple)s.hard=false},
 haste(g,b,s,u){
@@ -115643,8 +116114,9 @@ const tear=u.cls==='warrior'&&u.flags?.khBranch===2;
 if(n?.head)return tear?1.45:1;
 return q&&g.t>=q.go&&dist(u,b)<=220?tear?1.45:1.12:1
 },
-task:g=>g.night?.chase?.blade||g.night?.cast,
+task:(g,b,s,u)=>g.night?.chase?.blade||g.rideQuest?.head&&isTank(g,u)&&(g.rideQuest.lead??={})||g.night?.cast,
 damage(g,b,s,src,tg,d){
+if(src===b&&tg.team===0&&g.rideQuest?.joins)d*=1+.2*g.rideQuest.joins;
 if(!g.night?.chase||tg!==b||src?.team!==0)return d;
 return d*(dist(src,b)>220?.35:1)*(src.cls==='mage'?.90:src.cls==='rogue'?1.1:1)
 }
@@ -119154,7 +119626,7 @@ bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
 bpTune('nt_count', [3.80, 3.53, 3.39], [2.55, 4.56, 4.14]);
 bpTune('nt_witch', [5.35, 3.71, 4.54], [4.56, 4.08, 4.75]);
-bpTune('nt_rider', [3.10, 3.18, 3.17], [2.46, 3.50, 3.17]);
+bpTune('nt_rider', [2.46, 3.18, 3.17], [2.06, 3.50, 3.17]);
 bpTune('nt_siren', [3.20, 3.25, 3.26], [3.30, 3.57, 3.26]);
 bpTune('nt_king', [4.40, 2.84, 2.90], [3.45, 3.12, 2.90]);
 bpTune('nt_dragon', [1.35, 3.17, 2.84], [1.83, 3.48, 2.84]);
