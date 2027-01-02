@@ -1,82 +1,231 @@
 {
-"title": "全面测试 pl-soc-2",
+"title": "全面测试 pl-long-2b,pl-raid-2b",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-soc-2_me": {
+"pl-long-2b_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+},
+"pl-raid-2b_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-soc-2__a",
+"name": "pl-long-2b__b60",
 "kind": "raw",
-"ver": "pl-soc-2_me",
 "js": [
-"raid.js",
-"q_pl-soc-2_base.js",
-"q_pl-soc-2_life.js"
+"q_pl-long-2b_raid.js",
+"q_pl-long-2b_long.js"
 ],
+"ver": "pl-long-2b_me",
 "arg": {
-"w": 1,
-"days": 30
-},
-"sec": 1400
-},
-{
-"name": "pl-soc-2__b",
-"kind": "raw",
-"ver": "pl-soc-2_me",
-"js": [
-"raid.js",
-"q_pl-soc-2_base.js",
-"q_pl-soc-2_life.js"
-],
-"arg": {
-"w": 2,
-"days": 30,
+"days": 60,
+"seed": 2,
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"gear": "T0",
+"tries": 5,
+"keys": 2,
+"field": 4,
+"dumpEvery": 3
 },
-"sec": 1400
-},
-{
-"name": "pl-soc-2__c",
-"kind": "raw",
-"ver": "pl-soc-2_me",
-"js": [
-"raid.js",
-"q_pl-soc-2_base.js",
-"q_pl-soc-2_life.js"
-],
-"arg": {
-"w": 3,
-"days": 30,
-"guild": 0,
-"cls": "priest",
-"ti": 0
-},
-"sec": 1400
+"sec": 450
 },
 {
-"name": "pl-soc-2__e",
+"name": "pl-long-2b__gap",
 "kind": "raw",
-"ver": "pl-soc-2_me",
 "js": [
-"raid.js",
-"q_pl-soc-2_base.js",
-"q_pl-soc-2_life.js"
+"q_pl-long-2b_raid.js",
+"q_pl-long-2b_long.js"
 ],
+"ver": "pl-long-2b_me",
 "arg": {
-"w": 4,
-"days": 30,
-"up": 4,
+"days": 45,
+"seed": 3,
 "cls": "hunter",
-"ti": 0
+"ti": 0,
+"gear": "T1",
+"tries": 4,
+"keys": 2,
+"field": 4,
+"dumpEvery": 3,
+"skip": [
+3,
+4,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+22,
+30,
+31,
+32,
+33,
+34,
+35,
+36,
+37,
+38,
+39,
+40,
+41,
+42
+]
 },
-"sec": 1400
+"sec": 450
+},
+{
+"name": "pl-long-2b__mid",
+"kind": "raw",
+"js": [
+"q_pl-long-2b_raid.js",
+"q_pl-long-2b_long.js"
+],
+"ver": "pl-long-2b_me",
+"arg": {
+"days": 30,
+"seed": 4,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"tries": 4,
+"keys": 2,
+"field": 3,
+"dumpEvery": 3,
+"start": "2027-01-04T22:40"
+},
+"sec": 450
+},
+{
+"name": "pl-raid-2b__L_mage2",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-2b_nt.js",
+"q_pl-raid-2b_go.js"
+],
+"arg": {
+"seed": 2,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"youdu",
+false
+],
+[
+"tianqing",
+false
+],
+[
+"night",
+false
+]
+],
+"maxTry": 12,
+"giveUp": "skip",
+"open": 1,
+"hours": 3,
+"gold": 8000
+},
+"sec": 170,
+"ver": "pl-raid-2b_me"
+},
+{
+"name": "pl-raid-2b__L_warrior2",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-2b_nt.js",
+"q_pl-raid-2b_go.js"
+],
+"arg": {
+"seed": 2,
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"youdu",
+false
+],
+[
+"tianqing",
+false
+],
+[
+"night",
+false
+]
+],
+"maxTry": 12,
+"giveUp": "skip",
+"open": 1,
+"hours": 3,
+"gold": 8000
+},
+"sec": 170,
+"ver": "pl-raid-2b_me"
+},
+{
+"name": "pl-raid-2b__L_priest2",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-2b_nt.js",
+"q_pl-raid-2b_go.js"
+],
+"arg": {
+"seed": 2,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"youdu",
+false
+],
+[
+"tianqing",
+false
+],
+[
+"night",
+false
+]
+],
+"maxTry": 12,
+"giveUp": "skip",
+"open": 1,
+"hours": 3,
+"gold": 8000
+},
+"sec": 170,
+"ver": "pl-raid-2b_me"
 }
 ]
 }
