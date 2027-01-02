@@ -338,6 +338,7 @@ KH_OR_DRAW.shatter=[.86,(c,g,q,Z,t,low,glow)=>{
   if(flash>0){
     c.save();c.translate(...at(r.end/2));c.rotate(r.rad);c.globalAlpha*=.62*flash;c.fillStyle='#dff7ff';
     c.beginPath();c.ellipse(0,0,r.end/2,24*Z,0,0,TAU);c.fill();c.restore();
+    if(!low)for(let i=0;i<4;i++)khOrStamp(c,'iceAir',...at(r.end*(i+.5)/4,-22*Z),Z*1.25,.8*flash,0,1,.7);
   }
   for(let i=0;i<n;i++){
     const v=t-.028*i;if(v<0)continue;

@@ -168,7 +168,7 @@ function run(){
     const main=dmg(p,e)[0],side=dmg(p,b)[0];late.y=late.py=20;b.y=b.py=300;
     run(g,sec(KH_MG.field-1.7));seen.length=0;check.equal(kinds('shatter').length,0);run(g,sec(.5));
     if(tier===1){check.equal(kinds('shatter').length+dmg(p,e).length,0,'一阶没有冰面');continue}
-    const k=kinds('shatter');check.equal(k.length,1);check.equal(k[0].fx,-200);check.equal(k[0].x,-200+KH_MG.len);check.equal(k[0].pts,2);
+    const k=kinds('shatter');check.equal(k.length,1);check.equal(k[0].fx,-200);check.equal(k[0].x,0,'字出在挨打的敌人那里');check.equal(k[0].y,0);check.equal(k[0].pts,2);
     near(dmg(p,e)[0],main*KH_MG.crack,'主目标',1);near(dmg(p,late)[0],main*KH_MG.side*KH_MG.crack,'后来站上来的',1);check.equal(dmg(p,b).length,0,'走开的不挨');check.ok(side>0);
     check.ok(!seen.some(o=>o.k==='dmg'&&o.crit));
     for(let i=0;i<3;i++)spike(g,p);run(g,2);check.equal(kinds('shatter').length,2,'第三条挤炸最早那条');check.equal(S(p).list.length,KH_MG.fields);

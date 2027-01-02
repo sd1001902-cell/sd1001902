@@ -110,13 +110,13 @@ function khMgFlyTick(g,s){
 // 冰面到时间（或被第三条挤掉）就炸开，伤到还站在上面的敌人。没挨过那根冰刺的按副目标算
 function khMgCrack(g,u,s,f){
   if(!f.q)return;
-  const hit=[],main=f.q.done[f.q.tid]||0;
+  const hit=[],main=f.q.done[f.q.tid]||0;let on=0;
   for(const e of g.units){
     if(!khOrFoe(e)||!e.combat)continue;
     const x=e.x-f.x,y=e.y-f.y,al=x*f.dx+y*f.dy;
-    if(al>-e.r&&al<KH_MG.len+e.r&&Math.abs(x*f.dy-y*f.dx)<=45+e.r)hit.push([e,(f.q.done[e.id]||main*KH_MG.side)*KH_MG.crack])
+    if(al>-e.r&&al<KH_MG.len+e.r&&Math.abs(x*f.dy-y*f.dx)<=45+e.r)hit.push([e,(f.q.done[e.id]||main*KH_MG.side)*KH_MG.crack]),on=on||al
   }
-  khOrPulse(g,u,hit[0]?.[0]||null,'shatter',hit.length,{fx:f.x,fy:f.y,x:f.x+KH_MG.len*f.dx,y:f.y+KH_MG.len*f.dy});
+  khOrPulse(g,u,hit[0]?.[0]||null,'shatter',hit.length,{fx:f.x,fy:f.y,x:f.x+Math.max(40,on)*f.dx,y:f.y+Math.max(40,on)*f.dy});      // x、y 是冰面上挨打的那一点，出字用
   for(const [e,v] of hit)khOrQueue(g,u,e,v,{s})
 }
 function khMgOnIce(g,u,s){

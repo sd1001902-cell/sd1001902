@@ -261,10 +261,11 @@ KH_OR_DRAW.axe=[.58,(c,g,q,Z,t,low,glow)=>{
   const u=g.byId?.[q.t],[x,y0]=u?W2S(lerp(u.px??u.x,u.x,khOrAl),lerp(u.py??u.y,u.y,khOrAl)):W2S(q.x,q.y),dir=q.x>=q.fx?1:-1;
   const k=khOr01(t/.16)**2,fade=khOr01((.56-t)*5)*khOr01(t*40),y=y0-34*Z;
   khOrBeat(q,t-.15,low?1.2:3,low?4:12,'fire',170,80);
-  c.save();c.translate(x-dir*52*Z,y-38*Z);c.scale(dir*Z,Z);
+  // 握柄在人这一侧，斧头从头顶抡下来，正好落在敌人身上。半透明，不挡数字
+  c.save();c.translate(x-dir*92*Z,y0-14*Z);c.scale(dir*Z,Z);
   for(let i=low?0:3;i>=0;i--){
-    const r=-1.25+2.15*Math.max(0,k-i*.13);
-    c.save();c.rotate(r);khOrStamp(c,'axeShade',0,-58,.92,fade*(i?.3-.06*i:.95),0,-1,1);c.restore()
+    const r=-.75+2.05*Math.max(0,k-i*.16);
+    c.save();c.rotate(r);khOrStamp(c,'axeShade',0,-44,.66,fade*(i?.28-.06*i:.78),0,-1,1);c.restore()
   }
   c.restore();
   if(t>.13){

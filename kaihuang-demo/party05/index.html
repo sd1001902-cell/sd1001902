@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="9fb4dece2c42">
+<meta name="kh-ver" content="21b137dca159">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -22528,13 +22528,13 @@ hot:mine?['m_pyro']:[],swap:mine?{m_pyro:{n:'焚天炎爆'}}:null};
 }
 function khMgCrack(g,u,s,f){
 if(!f.q)return;
-const hit=[],main=f.q.done[f.q.tid]||0;
+const hit=[],main=f.q.done[f.q.tid]||0;let on=0;
 for(const e of g.units){
 if(!khOrFoe(e)||!e.combat)continue;
 const x=e.x-f.x,y=e.y-f.y,al=x*f.dx+y*f.dy;
-if(al>-e.r&&al<KH_MG.len+e.r&&Math.abs(x*f.dy-y*f.dx)<=45+e.r)hit.push([e,(f.q.done[e.id]||main*KH_MG.side)*KH_MG.crack])
+if(al>-e.r&&al<KH_MG.len+e.r&&Math.abs(x*f.dy-y*f.dx)<=45+e.r)hit.push([e,(f.q.done[e.id]||main*KH_MG.side)*KH_MG.crack]),on=on||al
 }
-khOrPulse(g,u,hit[0]?.[0]||null,'shatter',hit.length,{fx:f.x,fy:f.y,x:f.x+KH_MG.len*f.dx,y:f.y+KH_MG.len*f.dy});
+khOrPulse(g,u,hit[0]?.[0]||null,'shatter',hit.length,{fx:f.x,fy:f.y,x:f.x+Math.max(40,on)*f.dx,y:f.y+Math.max(40,on)*f.dy});
 for(const [e,v] of hit)khOrQueue(g,u,e,v,{s})
 }
 function khMgOnIce(g,u,s){
@@ -65951,6 +65951,7 @@ const flash=khOr01(t*22)*khOr01((.3-t)*6);
 if(flash>0){
 c.save();c.translate(...at(r.end/2));c.rotate(r.rad);c.globalAlpha*=.62*flash;c.fillStyle='#dff7ff';
 c.beginPath();c.ellipse(0,0,r.end/2,24*Z,0,0,TAU);c.fill();c.restore();
+if(!low)for(let i=0;i<4;i++)khOrStamp(c,'iceAir',...at(r.end*(i+.5)/4,-22*Z),Z*1.25,.8*flash,0,1,.7);
 }
 for(let i=0;i<n;i++){
 const v=t-.028*i;if(v<0)continue;
@@ -66274,10 +66275,10 @@ KH_OR_DRAW.axe=[.58,(c,g,q,Z,t,low,glow)=>{
 const u=g.byId?.[q.t],[x,y0]=u?W2S(lerp(u.px??u.x,u.x,khOrAl),lerp(u.py??u.y,u.y,khOrAl)):W2S(q.x,q.y),dir=q.x>=q.fx?1:-1;
 const k=khOr01(t/.16)**2,fade=khOr01((.56-t)*5)*khOr01(t*40),y=y0-34*Z;
 khOrBeat(q,t-.15,low?1.2:3,low?4:12,'fire',170,80);
-c.save();c.translate(x-dir*52*Z,y-38*Z);c.scale(dir*Z,Z);
+c.save();c.translate(x-dir*92*Z,y0-14*Z);c.scale(dir*Z,Z);
 for(let i=low?0:3;i>=0;i--){
-const r=-1.25+2.15*Math.max(0,k-i*.13);
-c.save();c.rotate(r);khOrStamp(c,'axeShade',0,-58,.92,fade*(i?.3-.06*i:.95),0,-1,1);c.restore()
+const r=-.75+2.05*Math.max(0,k-i*.16);
+c.save();c.rotate(r);khOrStamp(c,'axeShade',0,-44,.66,fade*(i?.28-.06*i:.78),0,-1,1);c.restore()
 }
 c.restore();
 if(t>.13){
