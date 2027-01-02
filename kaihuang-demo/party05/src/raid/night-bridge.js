@@ -33,6 +33,14 @@ function bridgeGuide(g,skip){
   return g.player.alive && roleOf(g.player)==='dps' && !khMeleeDps(g.player) && g.player!==skip ? g.player :
     ntBuddy(g,skip)||liveP(g).find(u=>u!==skip);
 }
+// 双生石像一坦一只。撞完两只叠在一起，群嘲和弹射会把搭档那只也抢过来，这里拦掉。
+// 搭档倒了不拦。玩家亲手点的那只不拦，只拦溅到的。
+function ntPairKeep(g,u,e){
+  const n=g.night;
+  if(!n?.twin||!isTank(g,u)||e.id!==n.twin&&e.id!==n.b||g.tanks.filter(v=>v.alive).length<2)return false;
+  if(u===g.player&&u.target===e.id)return false;
+  return e.id!==(u===g.tank?n.b:n.twin);
+}
 function bridgePair(g,b,n){
   const q=g.byId[n.twin];
   return n.cast?.stone===q?.id?[q,b]:[b,q];
@@ -195,7 +203,7 @@ const NT_BRIDGE={
       // 独立的副坦目标，沿用同一套仇恨及普通近战判定，不新增首领结算。
       q.def={...q.def,noauto:0,ranged:0,dmg:860,iv:2.2,spd:108};
       q.spd=q.def.spd;q.pow=b.pow;
-      q.hp=q.hpMax=b.hpMax;n.twin=q.id;
+      q.hp=q.hpMax=b.hpMax;q.khFirm=1;n.twin=q.id;
       n.title='双翼分守';
       ntSay(g,isTank(g,g.player)?'分拉双翼 · 背对队友':'避开双翼正面与崩石',t+5);
     }else{

@@ -53,19 +53,48 @@
     }
     NT_BRIDGE.tick(g,b,n,dt);
   }
+  // 只嘲自己那只。够不着先追过去，别站在远处干等冷却。
+  function grab(g,u,q){
+    if(q.target===u.id||hasBuff(q,'taunt'))return 0;
+    const k=TANK_TAUNT[u.cls],far=dist(u,q)-q.r>300;
+    if(!(u.cds[k]>0)&&!far){const old=u.m7one;u.m7one=1;castSk(g,u,k);u.m7one=old}
+    return q.target===u.id?0:ntWalkTo(g,u,q,q.r+u.r+26)
+  }
+  // 从石躯往外找一块够远的空地，正后方是墙就往两边偏。
+  function away(b,a,r){
+    let best,score=-1e9;
+    for(let i=0;i<=16;i++){
+      const k=(i+1>>1)*(i%2?1:-1)*.2,p=ntNear(b,b.x+r*dcos(a+k),b.y+r*dsin(a+k),36),v=Math.min(dist(p,b),r)-Math.abs(k)*46;
+      if(v>score+1){score=v;best=p}
+    }
+    return best
+  }
+  // 领着石翼走：永远只比它快一步，它跟上来再往前，绝不丢下它先跑。
+  function lead(g,u,q,to){
+    const dx=to.x-q.x,dy=to.y-q.y,d=len2(dx,dy)||1,step=Math.min(d,q.r+u.r+74);
+    return ntWalkTo(g,u,{x:q.x+dx/d*step,y:q.y+dy/d*step},10)
+  }
   function duty(g,b,n,u){
     const q=g.byId[n.twin];
-    if(n.cast||!q?.alive||!isTank(g,u)||g.t<n.rise)return NT_BRIDGE.duty(g,b,n,u);
-    const a=b.arena;
-    if(u===g.tank){
-      u.target=b.id;
-      return ntWalkTo(g,u,{x:a.x-72,y:a.y},20)
+    if(n.cast||!q?.alive||!isTank(g,u)||g.tanks.filter(v=>v.alive).length<2)return NT_BRIDGE.duty(g,b,n,u);
+    const a=b.arena,main=u===g.tank,own=main?b:q,d=dist(q,b);
+    u.target=own.id;
+    const run=grab(g,u,own);
+    if(run)return run;
+    const out=d>8?datan2(q.y-b.y,q.x-b.x):datan2(u.y-b.y,u.x-b.x)+(main?PI:0);
+    // 撞完两只叠在一起。趁它们没起身先站到外侧，一起身就各自往两头带。
+    if(d<205){
+      if(main)return lead(g,u,b,ntNear(b,b.x-230*dcos(out),b.y-230*dsin(out),36));
+      return lead(g,u,q,away(b,out,330))
     }
-    u.target=q.id;
-    if(q.target!==u.id&&!hasBuff(q,'taunt'))castSk(g,u,TANK_TAUNT[u.cls]);
-    const part=n.plan.part||pieces[0],face=b.face+(part==='wing'?PI:part==='horn'?0:PI/2);
-    const dest=ntNear(b,b.x+317*dcos(face),b.y+317*dsin(face),36);
-    return ntWalkTo(g,u,dest,12)
+    // 撞中哪一块只看石翼在石躯的哪一面。石翼拉远后不用再绕大圈，主坦围着石躯转半圈就能把要拆的那块对过去。
+    if(!main)return d<262?lead(g,u,q,away(b,out,335)):ntWalkTo(g,u,{x:q.x+(q.r+u.r+10)*dcos(out),y:q.y+(q.r+u.r+10)*dsin(out)},14);
+    const part=n.plan.part||pieces[0],now=datan2(u.y-b.y,u.x-b.x);
+    let face=part==='wing'?out+PI:part==='horn'?out:out+PI/2;
+    if(part==='leg'&&Math.abs(angDiff(now,out-PI/2))<Math.abs(angDiff(now,face)))face=out-PI/2;
+    // 先把石躯带回场中，给石翼留地方。离下一次冲撞不到九秒就专心对准。
+    if(n.next-g.t>9&&dist(b,a)>125)return ntWalkTo(g,u,{x:a.x+(b.r+u.r)*dcos(face),y:a.y+(b.r+u.r)*dsin(face)},16);
+    return ntWalkTo(g,u,ntNear(b,b.x+(b.r+u.r+12)*dcos(face),b.y+(b.r+u.r+12)*dsin(face),24),12)
   }
   function ground(c,g,n,b,t){
     NT_BRIDGE.ground(c,g,n,b,t);

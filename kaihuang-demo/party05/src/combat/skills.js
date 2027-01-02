@@ -217,6 +217,8 @@ function castSk(G, u, id, loud, basic = false) {
   if (!u.alive) return 'dead';
   if (!u.sk.includes(execute?'w_rend':id)) return 'unknown';
   if (u.stun > 0 || u.dash) return fail('stun');
+  // 双生石像一坦一只，电脑坦克不去嘲搭档手里那只。
+  if (id===TANK_TAUNT[u.cls] && u!==G.player && u.target && ntPairKeep(G,u,{id:u.target})) return 'skip';
   if (!basic && khOrHas(u)) {      /* 橙装（combat/orange.js）：先问它要不要自己处理 */
     const r = khOrCall(G, u, 'use', id, !!loud); if (typeof r === 'string') return khManualCastResult(u,r);
     if (!loud && u.queue?.id !== id && khOrCall(G, u, 'skip', id) === true) return 'cd';
@@ -337,7 +339,7 @@ function finishCast(G, u) {
   // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
   u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = khReady(G,c.id,u)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
-function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
+function stunMob(e, t) { if (e.kind === 'mob' && e.alive && !e.khFirm) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {
   if(id==='r_exec'&&u.flags?.khForm==='rogue0'&&khLegendReady(G,u))khLegendState(u).hit=0;
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
