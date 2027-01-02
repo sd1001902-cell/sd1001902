@@ -1,184 +1,730 @@
 {
-"title": "全面测试 f3-eco-l1",
-"shards": 3,
+"title": "全面测试 f3-eco-h1",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-eco-l1_old": {
+"f3-eco-h1_old": {
 "ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
 },
-"f3-eco-l1_new": {
-"ref": "e54152d45f467dd5fda8d63e3798ac1d4064c97d"
+"f3-eco-h1_new": {
+"ref": "a5e8c96f6f06b018145c7b0459c81ad6e056814c"
 }
 },
 "tasks": [
 {
-"name": "f3-eco-l1__old_idle_0",
+"name": "f3-eco-h1__old_warrior0",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_old",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 0,
-"days": 30
+"specs": [
+"warrior0"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__old_idle_1",
+"name": "f3-eco-h1__old_warrior1",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_old",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 1,
-"days": 30
+"specs": [
+"warrior1"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__old_idle_2",
+"name": "f3-eco-h1__old_warrior2",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_old",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 2,
-"days": 30
+"specs": [
+"warrior2"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__old_idle_3",
+"name": "f3-eco-h1__old_hunter0",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_old",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 3,
-"days": 30
+"specs": [
+"hunter0"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__old_raid_0",
+"name": "f3-eco-h1__old_hunter1",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_old",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "raid",
-"w": 0,
-"days": 30
+"specs": [
+"hunter1"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__old_raid_1",
+"name": "f3-eco-h1__old_hunter2",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_old",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "raid",
-"w": 1,
-"days": 30
+"specs": [
+"hunter2"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__new_idle_0",
+"name": "f3-eco-h1__old_rogue0",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_new",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 0,
-"days": 30
+"specs": [
+"rogue0"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__new_idle_1",
+"name": "f3-eco-h1__old_rogue1",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_new",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 1,
-"days": 30
+"specs": [
+"rogue1"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__new_idle_2",
+"name": "f3-eco-h1__old_rogue2",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_new",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 2,
-"days": 30
+"specs": [
+"rogue2"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__new_idle_3",
+"name": "f3-eco-h1__old_mage0",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_new",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "idle",
-"w": 3,
-"days": 30
+"specs": [
+"mage0"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__new_raid_0",
+"name": "f3-eco-h1__old_mage1",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_new",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "raid",
-"w": 0,
-"days": 30
+"specs": [
+"mage1"
+],
+"secs": 180,
+"s": 12
 }
 },
 {
-"name": "f3-eco-l1__new_raid_1",
+"name": "f3-eco-h1__old_mage2",
 "kind": "raw",
 "js": [
-"q_f3-eco-l1_eco30.js"
+"lib.js",
+"q_f3-eco-h1_haste2.js"
 ],
-"ver": "f3-eco-l1_new",
-"sec": 240,
+"ver": "f3-eco-h1_old",
+"sec": 40,
 "arg": {
-"who": "raid",
-"w": 1,
-"days": 30
+"specs": [
+"mage2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_priest0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"priest0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_priest1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"priest1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_priest2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"priest2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_warlock0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"warlock0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_warlock1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"warlock1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_warlock2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"warlock2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_paladin0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"paladin0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_paladin1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"paladin1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__old_paladin2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_old",
+"sec": 40,
+"arg": {
+"specs": [
+"paladin2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_warrior0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"warrior0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_warrior1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"warrior1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_warrior2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"warrior2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_hunter0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"hunter0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_hunter1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"hunter1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_hunter2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"hunter2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_rogue0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"rogue0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_rogue1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"rogue1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_rogue2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"rogue2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_mage0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"mage0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_mage1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"mage1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_mage2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"mage2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_priest0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"priest0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_priest1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"priest1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_priest2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"priest2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_warlock0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"warlock0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_warlock1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"warlock1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_warlock2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"warlock2"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_paladin0",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"paladin0"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_paladin1",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"paladin1"
+],
+"secs": 180,
+"s": 12
+}
+},
+{
+"name": "f3-eco-h1__new_paladin2",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_f3-eco-h1_haste2.js"
+],
+"ver": "f3-eco-h1_new",
+"sec": 40,
+"arg": {
+"specs": [
+"paladin2"
+],
+"secs": 180,
+"s": 12
 }
 }
 ]
