@@ -87,9 +87,10 @@ async function suite(){
   c.tick(G,u,.6);assert.equal(count('heal1'),h-1);assert(u.hp>u.hpMax*.25);c.tick(G,u,.6);assert.equal(count('heal1'),h-1);
   assert(config('hp',0));assert(config('mp',0));
   assert(use('aid4'));now+=91000;u.hp=u.hpMax*.05;c.tick(G,u,.6);assert(!w().buffs['急救包']);assert(u.hp>u.hpMax*.1);
+  const calm=khPace(G,u);
   assert(config('beat'));assert.equal(info('drum4').remaining,1);reject(()=>config('beat'));
-  assert.equal(b('haste'),.06);now+=12000;assert.equal(b('haste'),0);
-  assert(use('dawn4'));assert.equal(b('haste'),.1);now+=15000;assert.equal(b('haste'),0);reject(()=>use('dawn4'));
+  assert(Math.abs(calm/khPace(G,u)-1.25)<1e-6,'敲了鼓全部动作快两成半');assert.equal(hasBuff(u,'khDrum').t,30);rmBuff(u,'khDrum');
+  assert(use('dawn4'));assert.equal(b('haste'),.1);assert(Math.abs(calm/khPace(G,u)-1.1)<1e-6);now+=15000;assert.equal(b('haste'),0);reject(()=>use('dawn4'));
   assert(use('dry1'));const before=u.hp;for(let i=0;i<5;i++)c.tick(G,u,1);assert(u.hp>=before+u.hpMax*.39);
   reject(()=>make('dry1'));assert(use('peg3'));assert.equal(info('bench3').remaining,5);
   failure(()=>make('dry1'));assert.equal(info('bench3').remaining,5);
@@ -144,10 +145,10 @@ async function suite(){
   const foe=G.units.find(e=>e.team===1&&e.mob&&e.alive&&!e.reset&&!e.pineActor?.gone);
   assert(foe);u.x=foe.x;u.y=foe.y;assert(G.pine.fight.canHit(foe,u));now+=3600000;
   const auto=()=>heroMul(G,u,foe,{khAuto:1}),other=()=>heroMul(G,u,foe,{}),crit=()=>critChance(G,u,foe,{});
-  const k=auto(),skill=other(),rate=crit(),pace=hasteK(u);
+  const k=auto(),skill=other(),rate=crit(),pace=khPace(G,u);
   assert(use('edge1'));assert(Math.abs(auto()/k-1.05)<1e-6);assert.equal(other(),skill);
   assert(use('sashimi2'));assert(Math.abs(crit()-rate-.02)<1e-6);
-  assert(use('dawn4'));assert(Math.abs(pace/hasteK(u)-1.1)<1e-6);
+  assert(use('dawn4'));assert(Math.abs(pace/khPace(G,u)-1.1)<1e-6);
   assert(use('guard4'));assert(use('bolt4'));G.rnd=()=>.99;
   const hit=()=>{u.hp=u.hpMax;return dealDmg(G,foe,u,Math.ceil(u.hpMax*.3),{nocrit:1,melee:1})};
   const guarded=hit();assert(guarded>0&&!w().buffs['护具']);assert(guarded<hit());
@@ -159,8 +160,12 @@ async function suite(){
   const hero=G.player;hero.combat=false;
   now+=3600000;
   const boss={team:1,alive:true,kind:'boss',combat:true};G.units.push(boss);
-  reject(()=>config('beat'));G.units.pop();assert(config('beat'));reject(()=>config('beat'));
+  hero.combat=true;assert(config('beat'),'首领打着也能敲');G.units.pop();hero.combat=false;
+  for(const m of G.party)if(m.alive)assert.equal(hasBuff(m,'khDrum')?.t,30,'全队都有');
   assert.equal(info('drum4').remaining,0);
+  // 十分钟一次，差一秒都不行。鼓面用完了直接用身上的蒙皮
+  now+=599000;reject(()=>config('beat'));now+=1000;
+  const skins=count('membrane4');assert(skins>0);assert(config('beat'));assert.equal(count('membrane4'),skins-1);now+=3600000;
   const meals=count('sashimi2');
   c.tick(G,hero,1);assert.equal(count('sashimi2'),meals-1);
   c.tick(G,hero,1);assert.equal(count('sashimi2'),meals-1);assert.equal(khCraftBonus(G,hero,'crit'),.02);

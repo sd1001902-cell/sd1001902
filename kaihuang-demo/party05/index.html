@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="d19fbd33f366">
+<meta name="kh-ver" content="93faacf8baa3">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -126322,9 +126322,11 @@ if(r.t===2)item.quest=Object.freeze({name:names[r.job],item:craft.atTier(r.job,1
 catalog[id]=Object.freeze(item);if(!r.legacy)byTier[r.t].push(id)
 }
 Object.freeze(catalog);
-function roll(t,v,source=t===3?'elite':'heroic'){
+function roll(t,v,source=t===3?'elite':'heroic',ch=null){
 if(!Object.hasOwn(chances,source)||kind[source]!==t||!Number.isFinite(v)||v<0||v>=chances[source])return '';
-const list=byTier[t];
+const d=ch&&khEco.read(ch),trades=d?.gather?.trades||[];
+const own=trades.length?byTier[t].filter(id=>trades.includes(catalog[id].job)&&!d.gather.plans?.known?.[id]&&!count(d,id)&&!pending(ch,id)):[];
+const list=own.length?own:byTier[t];
 return list[Math.min(list.length-1,Math.floor(v/chances[source]*list.length))]
 }
 const stockMax=9999;
@@ -127130,7 +127132,7 @@ khEco.add('loot',(()=>{
     const p=khEco.get('plans');
     if(!p?.roll)return '';
     const tier=source==='normal'||source==='elite'?3:4;
-    const id=p.roll(tier,randomPlan(),source),item=planItem(id);
+    const id=p.roll(tier,randomPlan(),source,ch),item=planItem(id);
     if(item?.tier!==tier||item.legacy)return '';
     if(planTotal(ch,id)>=p.stockMax){
       toast(item.name+'已达持有上限');
