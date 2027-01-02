@@ -1,20 +1,158 @@
 {
-"title": "全面测试 corpse-suite3",
-"shards": 3,
+"title": "全面测试 pl-long-2c",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"corpse-suite3_me": {
-"ref": "41d0db3ebba124bf0929f2eceb82ad4a988de806"
+"pl-long-2c_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "corpse-suite3__all",
-"kind": "test",
-"ver": "corpse-suite3_me",
-"sec": 11000
+"name": "pl-long-2c__tank40",
+"kind": "raw",
+"js": [
+"q_pl-long-2c_raid.js",
+"q_pl-long-2c_long.js"
+],
+"ver": "pl-long-2c_me",
+"arg": {
+"days": 40,
+"seed": 21,
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"skip": [
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+19,
+20,
+21,
+22,
+23
+],
+"dumpEvery": 10
+},
+"sec": 900
+},
+{
+"name": "pl-long-2c__heal30",
+"kind": "raw",
+"js": [
+"q_pl-long-2c_raid.js",
+"q_pl-long-2c_long.js"
+],
+"ver": "pl-long-2c_me",
+"arg": {
+"days": 30,
+"seed": 22,
+"cls": "priest",
+"ti": 1,
+"gear": "T2",
+"skip": [
+7,
+8,
+9
+],
+"dumpEvery": 10
+},
+"sec": 700
+},
+{
+"name": "pl-long-2c__lazy60",
+"kind": "raw",
+"js": [
+"q_pl-long-2c_raid.js",
+"q_pl-long-2c_long.js"
+],
+"ver": "pl-long-2c_me",
+"arg": {
+"days": 60,
+"seed": 23,
+"cls": "rogue",
+"ti": 0,
+"gear": "T1",
+"keys": 0,
+"field": 3,
+"tries": 2,
+"repair": 1,
+"raids": [
+[
+"youdu",
+false
+],
+[
+"tianqing",
+false
+],
+[
+"night",
+false
+],
+[
+"youdu",
+false
+],
+[
+"tianqing",
+false
+],
+[
+"night",
+false
+],
+[
+"youdu",
+false
+]
+],
+"skip": [
+1,
+2,
+3,
+4,
+8,
+9,
+10,
+11,
+15,
+16,
+17,
+18,
+22,
+23,
+24,
+25,
+29,
+30,
+31,
+32,
+36,
+37,
+38,
+39,
+43,
+44,
+45,
+46,
+50,
+51,
+52,
+53,
+57,
+58,
+59
+],
+"dumpEvery": 10
+},
+"sec": 700
 }
 ]
 }
