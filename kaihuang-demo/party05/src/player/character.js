@@ -216,6 +216,10 @@ function khEquipSlot(ch,it){
 }
 const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
 // 收进换装方案只保护实物不被卖掉。换上新装备时原件退回背包，方案仍可还原。
+// 橙装和有特效的不让按钮换下。稀有紫装一般也护着，旧到比新件低十个装等就放手
+const khGearKept=it=>it.q===4||!!it.effect&&!it.khRare&&!khSealed(it);
+const khRareOld=(old,it)=>it.il>=old.il+10;
+// 一个部位单独比。套装六个部位要放在一起看，见 gear/outfit.js
 const khSingleUp=(ch,id,bi)=>{
  const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!mayEquip(ch,it))return false;
  const slot=khEquipSlot(ch,it),old=khWornItem(ch,slot),same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
@@ -225,11 +229,19 @@ const khSingleUp=(ch,id,bi)=>{
  if(old?.id===id)return bi!=null&&itemScore(it,ch)>itemScore(old,ch)+.001;
  if(!old)return true;
  if(old.setTier&&khSetLoss(ch,it))return false;
- if(old.q===4||old.khRare||old.effect&&!khSealed(old))return false;
+ if(khGearKept(old)||old.khRare&&!khRareOld(old,it))return false;
  if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
- return itemScore(it,ch)>itemScore(old,ch)+.001
+ const was=itemScore(old,ch);
+ return itemScore(it,ch)>was+khGearEdge(was)+.001
 };
-const isUp=(ch,id,bi)=>khSingleUp(ch,id,bi)||khSetUp(ch,id);
+// 这件会不会被换上：单件就更好，或者跟着整套一起换
+const isUp=(ch,id,bi)=>{
+ if(khSingleUp(ch,id,bi))return true;
+ if(!KH_CREW_PIECES.includes(ITEM[id]?.slot))return false;
+ if(bi!=null)return khUps(ch).bag.has(bi);
+ const own=ch.bag.includes(id)||ch.khStash?.some(r=>r.id===id);
+ return khOutfit(ch,own?{}:{extra:id}).pick.some(x=>x.id===id)
+};
 const isJunk=(ch,id,bi)=>{
  if(bi!=null&&ch.khGear?.bag?.[bi]?.pending)return false;
  const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
@@ -264,27 +276,6 @@ function khUnequip(ch,slot){
  const d=khGearEnsure(ch);if(d.eq[slot].pending)return false;
  d.bag.push(d.eq[slot]);delete d.eq[slot];
  ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
-}
-function equipBest(ch){
- if(khGearLocked(ch))return 0;
- let count=0;
- // 整套先试换，六个部位全部可用才落回原角色。未凑齐时仍按单件规则防止拆套。
- const set=khFullSetUpgrade(ch,3)||khFullSetUpgrade(ch,2);
- if(set){
-  const next=khGearDraft(ch);
-  for(const id of set)if(!equip(next,next.bag.indexOf(id)))return 0;
-  khGearAdopt(ch,next);count=set.length;
- }
- for(let pass=0;pass<SLOTS.length;pass++){
-  let best=-1,score=-1;
-  for(let j=0;j<ch.bag.length;j++){
-   const id=ch.bag[j];if(ch.khGear?.bag?.[j]?.pending||!khSingleUp(ch,id,j))continue;
-   const s=itemScore(khBagItem(ch,j),ch);if(s>score){score=s;best=j}
-  }
-  if(best<0||!equip(ch,best))break;
-  count++
- }
- return count
 }
 function sellAt(ch,bi,confirmed=false){
  const it=ITEM[ch.bag[bi]];

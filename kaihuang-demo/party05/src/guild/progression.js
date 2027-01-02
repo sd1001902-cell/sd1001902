@@ -29,15 +29,8 @@ function khCrewPromote(kit){
   return {...kit,path:{...kit.path,core,common}};
 }
 
-// 套装效果按同阶独立计数，普通与英雄可拼。这里只估值排序，不重复叠进实战面板。
-// 使用总装备分的一部分估计 2/4/6 件收益，成套后仍允许明显更好的组合接替。
-const KH_CREW_PIECES=['hands','feet','shoulder','legs','head','chest'];
-const KH_CREW_VALUES=[[0],[0,.025,.061,.102],[0,.041,.10,.157],[0,.059,.145,.232]];
-function khCrewBonus(counts){
-  let n=0;
-  for(let i=1;i<=3;i++)n+=KH_CREW_VALUES[i][(counts[i]||0)>>1];
-  return n;
-}
+// 套装效果按同阶独立计数，普通与英雄可拼。分装时和单件面板加在一起比，不重复叠进实战面板。
+const khCrewBonus=(counts,key)=>khSuitWorth(key,counts)/100;
 // 每个部位保存各阶最佳件和一件散装。只收已经得到的装备，旧日志不作为库存。
 function khCrewKeep(p,kit,eq,id){
   const who={cls:p.c,lv:LV_CAP,eq}, pool=new Map();
@@ -50,7 +43,7 @@ function khCrewKeep(p,kit,eq,id){
   }
   return Array.from(pool.values(),it=>it.id);
 }
-// 每一组件数只保留单件总分最高的一套。三个 3 位计数足够表示 0..6 件。
+// 身上的和备用的一起配，算法和玩家的「换上更好的」是同一个 khSuitBest。
 // 仅在配装、查看、换装时计算，不进战斗帧。无备装时直接沿用当前穿戴。
 function khCrewDress(p,kit,role,ti,extra){
   const eq=kit.eq;
@@ -58,30 +51,14 @@ function khCrewDress(p,kit,role,ti,extra){
   ti=khGuildSpecIndex(p,role,{tree:ti});
   role=role||TREE[p.c][ti].role||'dps';
   const who={cls:p.c,lv:LV_CAP,eq,role,tree:ti,flags:{khBranch:ti+1}};
-  const slots=KH_CREW_PIECES,other=[...(kit.reserve||[]),extra].map(id=>ITEM[id]).filter(Boolean);
-  let states=new Map([[0,{score:0,ids:[]}]]),budget=0;
-  for(const s of SLOTS)if(!slots.includes(s))budget+=Math.max(0,itemScore(ITEM[eq[s]],who));
-  for(const s of slots){
-    const live=ITEM[eq[s]], choices=[live];
-    if(live?.q!==4)for(const it of other)if(it.slot===s&&it.id!==live?.id&&khCanSlot(who,it,s))choices.push(it);
-    const next=new Map();let peak=0;
-    for(const it of choices){
-      const v=itemScore(it,who),bit=it?.setTier?1<<(it.setTier-1)*3:0;
-      peak=Math.max(peak,v);
-      for(const [mask,row] of states){
-        const n=mask+bit,score=row.score+v;
-        if(!next.has(n)||next.get(n).score<score)next.set(n,{score,ids:[...row.ids,it?.id]});
-      }
-    }
-    budget+=peak;states=next;
-  }
-  let best=-Infinity,ids;
-  for(const [m,row] of states){
-    const v=row.score+budget*khCrewBonus([0,m&7,m>>3&7,m>>6&7]);
-    if(v>best){ids=row.ids;best=v}
-  }
+  const other=[...(kit.reserve||[]),extra].map(id=>ITEM[id]).filter(Boolean);
+  const rows=KH_CREW_PIECES.map(s=>{
+    const live=ITEM[eq[s]],row=[live];
+    if(live?.q!==4)for(const it of other)if(it.slot===s&&it.id!==live?.id&&khCanSlot(who,it,s))row.push(it);
+    return row.map(it=>({id:it?.id,v:it?itemScore(it,who):0,t:it?.setTier||0}))
+  });
   const out={...eq};
-  for(let i=0;i<slots.length;i++)if(ids[i])out[slots[i]]=ids[i];
+  khSuitBest(p.c+ti,rows).pick.forEach((x,i)=>{if(x.id)out[KH_CREW_PIECES[i]]=x.id});
   return out;
 }
 // 所有活动复用同一奖励口。秘境由整本结算调用，自主训练不能累积或消耗跟队保底。
