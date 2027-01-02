@@ -52,19 +52,22 @@ function bpFail(g,u){
 /* 英雄卡点首领的强机制：第一次没做好，全团重伤；第二次炸团。
    按生命比例结算，装备高一档也躲不掉。只看整招有没有做成，差一个队友还能硬扛。普通难度每次只震掉四成血，不会炸团。 */
 const BP_STRIKE={cap:2,pct:.60,normal:.42,gap:7};
+// 方案可以自己写 cap:[普通,英雄] 和 pct:[普通,英雄]。没写的照旧：英雄两次炸团，普通只受震不炸团。
+const bpCap=(hero,plan)=>plan.cap?plan.cap[hero?1:0]:hero?BP_STRIKE.cap:0;
 const bpMissed=(g,list)=>list.includes(g.player)||list.length>=2;
 function bpStrike(g,why){
   const s=g.bp,b=s?.boss;
   if(!s?.plan.deadly||!b.alive||!b.combat||g.state!=='play'||g.t<(s.strikeAt??-99)+BP_STRIKE.gap)return false;
   s.strikeAt=g.t;s.strikes=(s.strikes||0)+1;s.hard=false;
-  const last=g.heroic;
+  const cap=bpCap(g.heroic,s.plan),last=cap>0,left=cap-s.strikes;
   khReviewFault(g,s.id);
-  if(last&&s.strikes>=BP_STRIKE.cap){bpWipe(g,b,why+' · 第二次失误，全团覆灭');return true}
+  if(last&&left<=0){bpWipe(g,b,why+' · 第'+(cap===2?'二':'三')+'次失误，全团覆灭');return true}
   const d=g.khDuty;if(!d)return true;
-  d.wave={reason:why+(last?' · 再错一次炸团':' · 全团受震'),pct:(last?BP_STRIKE.pct:BP_STRIKE.normal)/3,beats:3,at:g.t+1.4};
+  const warn=last?' · 再错'+(left===1?'一':'两')+'次炸团':'';
+  d.wave={reason:why+(warn||' · 全团受震'),pct:(s.plan.pct?.[g.heroic?1:0]??(last?BP_STRIKE.pct:BP_STRIKE.normal))/3,beats:3,at:g.t+1.4};
   d.waveCd=g.t+6.5;
   ev(g,{k:'khShockWarning',u:b.id,reason:why,beats:3});
-  khCall(g,'strike',why+(last?' · 再错一次炸团':' · 下次补上'),-1);
+  khCall(g,'strike',why+(warn||' · 下次补上'),-1);
   return true
 }
 function bpWipe(g,b,why){
@@ -72,13 +75,19 @@ function bpWipe(g,b,why){
   ev(g,{k:'bpWipe',u:b.id,why});
   for(const u of g.party)if(u.alive)kill(g,u,b);
 }
+// 普通王庭也会因失误灭团的三位，各数各的账，都是第三次灭。骑士只数头身合体。
+const NT_SOFT={nt_witch:g=>g.night.faults,nt_siren:g=>g.night.faults,nt_rider:g=>g.rideQuest?.joins};
 // 首领条旁边的失误格：几格、已经用掉几格。没有炸团规则的首领返回空。
 function bpStrikes(g){
-  if(!g?.heroic||g.state!=='play')return null;
+  if(!g||g.state!=='play')return null;
   const n=g.night;
+  if(!g.heroic){
+    if(n){const count=NT_SOFT[n.type];return count?{n:count(g)||0,cap:3}:null}
+    return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null
+  }
   if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
   if(g.bp?.id==='t_tuo')return {n:g.bp.landPlan?.stats.drumBreaches||0,cap:2};
-  return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:BP_STRIKE.cap}:null
+  return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:bpCap(true,g.bp.plan)}:null
 }
 function bpBegin(g,b){
   const plan=KH_PLANS[b.mob];
@@ -223,10 +232,6 @@ const BP_GUIDES={
     return g.player.id===b.target&&g.m7?.cores.length?[[g.m7.cores,'核','#ff9a46']]:[[all.filter(q=>!(q.cd>0)),'砧','#ffcf97']]
   },
   tq_ge(g,b){return b.m7arm?[[g.m7.balls.filter(q=>q.s===b.id),'弩','#ffd766']]:[]},
-  tq_chiyou(g,b,s){
-    const f=s.fog,p=g.player;if(!f)return [];
-    return f.by===p&&dist(p,f)<=140?[[(s.posts||[]).filter(q=>!s.taken.has(q.id)),'兵','#ffeac3']]:[[[f],'车','#ffe4a3']]
-  },
   tq_gonggong(g,b,s){
     const r=s.ram,seat=s.wave?.places?.[g.player.id];
     if(seat)return [[[seat],'避','#e9ffff']];

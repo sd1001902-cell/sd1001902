@@ -353,7 +353,7 @@ function showTut(kind, done) {
     ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
     ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与主修。固定队可以保存，下次换人不用重新排全队。'],
-    ['dice','掷点','需求优先于贪婪','职业不符的自动贪婪，别的逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
+    ['dice','掷点','先摸尸体再掷点','首领倒下后走到金光边摸一下尸体，掷点窗才打开。没摸就离开，回城会补给你。需求优先于贪婪，职业不符的自动贪婪，同档点数最高者获得，平点加掷。'],
     ['arm','职业套装','幽都 T1 · 天倾 T2 · 王庭 T3','头、肩、胸、手、腿、脚可跨阶混穿，2、4、6 件按各自门槛激活。队友也可触发。主城点副本里的职业套装查看每件来源。'],
     ['skull','开荒册','团灭复盘再试','复盘先看哪一招倒的人最多、没完成的职责和首领剩余血量。进度按周保存，团灭后可在复活点重整。']
   ] : kind === 'dg' ? [
@@ -432,7 +432,7 @@ const pbGains = ids => ids?.length ? '<div class="pbGains">' + ids.filter(id => 
 function showResult() {
   khPalFinish(G);
   crewAfterRun(G);      /* 子：记住每个队友这趟打得怎么样（67_party.js） */
-  const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
+  const P = G.player, t = G.khWon||G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 28, 26) + '<span class="nm"><span>' + (u === P ? '你' : esc(u.name)) + ' · ' + clsN(u.cls, u.fac) + '</span>' + khPalButton(G,u) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; saveGame(); sfx('win');
   popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="pbWin">' + pbWinPic(G.dgId, raidBosses(G.dgId).pop(), G.dg.n, '通关', 1) +
@@ -579,7 +579,7 @@ function raidTag(id,heroic=false) {
   return (id==='night'?'T3':id==='youdu'?'T1':'T2')+' · '+(heroic?'英雄':'普通')+' · '+done+'/'+all.length;
 }
 function raidResultRows(G) {
-  const P = G.player, t = Math.max(1, G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
+  const P = G.player, t = Math.max(1, G.khWon||G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '') + '" data-bust="1"', 24, 22) + '<span class="nm"><span>' + (u === P ? '你' : esc(u.name)) + '</span>' + khPalButton(G,u) + '</span>' +
     '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }

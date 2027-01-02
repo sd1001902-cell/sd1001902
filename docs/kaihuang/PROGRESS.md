@@ -2,6 +2,10 @@
 
 [设计](PROJECT.md) · [进度](PROGRESS.md) · [待办](TODO.md) · [变更](CHANGELOG.md)
 
+## 2027-01-02 · 第二批：王庭加难、摸尸体、单一市场、技能键倒数
+
+蚩尤在 `src/boss/tq_chiyou.js`，女巫、女妖、骑士在 `src/boss/nt_witch.js`、`nt_siren.js`、`nt_rider.js`。摸尸体在 `src/economy/corpse.js`。货架在 `src/economy/market/shelf.js`，每刻钟的买卖在 `exchange.js`，结单在 `auction.js`，定价在 `prices.js`，界面在 `view.js`，规则见 [经济档案](team/ECONOMY31.md)。技能键倒数在 `src/ui/dot-keys.js`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。
+
 ## 2027-01-02 · 队友修装备与平权
 
 自费修理在 `src/gear/repair.js` 的 `mendParty`、`crewUse`，耐久界面在 `src/ui/repair.js` 的 `khTeamWear` 和 `src/social/party.js`，地上的机器人在 `src/ui/repair-bot.js`。队友分工统一在 `src/combat/ruins-marsh.js` 的 `mechDuty` 和 `src/raid/night.js` 的 `ntDuty`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。

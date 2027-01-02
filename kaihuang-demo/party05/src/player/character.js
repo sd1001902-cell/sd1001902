@@ -160,7 +160,7 @@ function khSlotBase(s){return s==='ring2'?'ring':s==='trinket2'?'trinket':s}
 function khGearLocked(ch){
  if(typeof G==='undefined'||!G||!G.player||ch!==CH)return false;
  if(G.kind==='arena'||G.kind==='bg')return true;
- if(G.state==='done'||G.state==='ending'||G.cleared||CH.khLoot?.[0]?.boss&&G.khCredited?.[CH.khLoot[0].boss])return false;
+ if(G.state==='done'||G.state==='ending'||G.cleared||CH.khLoot?.[0]?.boss&&G.khCredited?.[CH.khLoot[0].boss]&&!khEco.get('corpse').holds(G,CH.khLoot[0]))return false;
  return !!G.player.combat||!!G.boss?.combat&&!!G.boss?.alive||!!G.units?.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
 }
 const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.khOrange||it.minLv)||ch.lv>=(it.minLv||it.lv||1));

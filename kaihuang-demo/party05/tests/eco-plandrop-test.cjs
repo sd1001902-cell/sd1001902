@@ -257,7 +257,7 @@ async function suite(){
     assert.equal(snap(),waiting);
     const cancel=trade({kind:'cancel',id:own.id});assert(!cancel.ok&&cancel.rejected);assert.match(cancel.error,/空间|上限/);
     assert.equal(snap(),waiting);assert.equal(JSON.stringify(SAVE.khMarket),ledger);assert.equal(khReadDisk(),disk);
-    time+=31*60000;
+    time+=12*3600000+60000; // 新单挂 12 小时
     const retained=()=>{
       const found=book().orders.some(o=>o.id===own.id);
       if(shared)assert.equal(!!escrow(),found);

@@ -28,7 +28,7 @@ const KH_RELAY_DUTIES={
   tq_chen:["双坦145码，分拉两祝300码","分开照顾两坦，染血改群疗","先潮祝再腥祝，回流离坛"],
   tq_zhurong:["炎吐对熔核，沸腾前开盾","焚心到八成，坦克失守补到七成","借火铸兵，及时打断焚天"],
   tq_ge:["圈外护旗，双坦靠拢接斩","先保决斗者，合接前稳住双坦","上弩车破甲，决斗圈外护旗"],
-  tq_chiyou:["雾中跟车，归阵换坦","追击前护住原坦，照顾落队者","随车先夺钺，再躲车辙箭雨"],
+  tq_chiyou:["绕到背后喝断，归阵换坦","盯住被追的人，归阵前护住原坦","夺兵溜住他，喝断就捅背"],
   tq_gonggong:["少层接柱，双坦贴近分伤","护住接柱坦，倒灌进圈","四人倒灌，先躲涡再补位"],
   nt_gargoyle:["双坦分拉，夹击时拉开110码","分开照顾双坦，碎岩前抬团血","侧闪后集合，撞偏先拆甲"],
   nt_wolf:["接住幼狼，反扑时换坦","追猎目标抬过八成，换坦保原坦","月痕离群避旧印，优先打幼狼"],
@@ -280,9 +280,10 @@ const NT_BLOW={
   heroic:{hit:1.3,second:2.4,floor:.82,brand:.15},
   cap:3
 };
-// 英雄卡点首领第二次关键失误就团灭，其余英雄首领第三次。普通王庭只重击、叠烙印，不会因失误团灭。
+// 英雄卡点首领第二次关键失误就团灭，其余英雄首领第三次。普通王庭只重击、叠烙印，女巫、骑士、女妖另算，第三次灭团（boss/common.js 的 NT_SOFT）。
 const NT_DEADLY=new Set(['nt_witch','nt_rider','nt_king','nt_dragon']);
-const ntFaultCap=(g,n)=>!g.heroic?Infinity:NT_DEADLY.has(n.type)?2:3;
+// 方案里写了 cap:[普通,英雄] 的首领，普通也有次数上限（唱诗女妖三次）。
+const ntFaultCap=(g,n)=>!g.heroic?NT_PLANS[n.type]?.cap?.[0]||Infinity:NT_DEADLY.has(n.type)?2:3;
 const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
 function ntFaultWave(g,key,label){
   const n=g.night,rule=NT_HERO_FAULT[key];

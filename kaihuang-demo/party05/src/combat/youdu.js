@@ -219,7 +219,10 @@ function mech3Tick(G, dt) {
     else if(R.swap?.by===P.id)relay=R.swap.relay||'';
     me=relay||R.swap?.by===P.id||R.swal?.by===P.id||tt?.alive&&!isTank(G,tt)?1:0;
   }
-  if(me&&!R.tauntMe)ev(G,{k:'tauntMe',why:relay?'swap':R.swal?'swal':R.swap?'swap':'loose',relay});
+  // 首领方案自己管嘲讽时机的（蚩尤喝断），按方案亮灯，不喊通用的换坦词。
+  const cue=G.bp?.tauntCue;
+  if(cue!==undefined)me=cue;
+  if(me&&!R.tauntMe&&cue===undefined)ev(G,{k:'tauntMe',why:relay?'swap':R.swal?'swal':R.swap?'swap':'loose',relay});
   R.tauntMe=me;
   const S = R.spread; if (S) { const src = G.byId[S.s]; if (!src || !src.alive) R.spread = null; else if ((S.t -= dt) <= 0) {      // 凶顽：圈里每多一个别人，多挨一下
     R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n, S.n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }

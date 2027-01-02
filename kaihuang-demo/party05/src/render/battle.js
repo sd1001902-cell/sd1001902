@@ -707,7 +707,7 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   // 水面画笔结束即还原 qsw，帧外发射点仍应和这一帧显示的游泳姿势一致。
   if(L.dress===4)r.peachWater=!!o.qsw;
   const body=u.khSu?khSuCanvas.body(G,u):1;
-  const job=u===G.player&&G.kind==='field'&&khEco.get('gather')?.motion?.(G);
+  const job=u===G.player&&khEco.get(G.kind==='field'?'gather':'corpse')?.motion?.(G);
   const focus=u===G.player&&G.kind==='field'&&!o.qsw;
   const painter=(job||focus)&&khEco.get('art'),zoom=body*Z*(selfMark?.scale||1);
   if(!focus&&r.khBoard)r.khBoard=null;
@@ -964,7 +964,7 @@ function render(G, al) {
   // 影子、脚下的圈
   anGround(c, G, al);      /* 攻击动作落在地上的那部分：裂地、震波、尘土（41_anim.js） */
   let list = [];
-  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:Math.min(170,62+(u.r*2.1+30)*Z))) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
+  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:Math.min(170,62+(u.r*2.1+30)*Z))) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || G.night?.cast?.unlit === u.id || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
   if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
   if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
   if (tg && tg.alive && P.alive&&!rqQuiet(G)&&!(G.crownClimb?.id===tg.id&&(crownSiege.active(G)||crownAerie.active(G)))) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
@@ -1231,6 +1231,7 @@ function khPilotRelease(){
   khPilotScene='';khPilotRetry=0;
   khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
   for(const drop of khLayerDrops)drop();
+  khLayerDrops.clear();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);
   for(const item of khPilotSpare)khPilotFree(item.im);
   khPilotNumbers.clear();khPilotSpare.length=0;
@@ -1350,6 +1351,7 @@ function khRaidPoint(g,p,b,mode){
   }
   if(s?.landPlan?.event)return khSampleTask(g,mode)?.[0];
   if(g.rideQuest?.phase==='run')return b;
+  if(g.rideQuest?.head)return rhSight(g,p,b);
 }
 function khSampleZoom(g,p,b,z,x,y,dt,mode=khRaidLens(g)) {
   if (!mode||khRaidCut(g)) return z;

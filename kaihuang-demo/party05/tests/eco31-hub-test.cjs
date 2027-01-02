@@ -25,18 +25,23 @@ async function run(){
   const shared=typeof market.gearSnapshot==='function';
   const gear=()=>shared?market.gearSnapshot(CH):CH.khGearMarket;
   const materials=()=>shared?market.snapshot(CH):CH.khEco.market;
-  const before=khReadDisk(),lot=gear().offers[0],wallet=CH.gold;
+  // 默认只列能穿的，先关掉开关。货多时首屏只画十二行，所以买画出来的第一件，按实物编号点那一行。
+  tap('kind','gear');assert.match(root.innerHTML,/data-act="wear" aria-pressed="true"/);
+  tap('act','wear');assert.match(root.innerHTML,/data-act="wear" aria-pressed="false"/);
+  const first=root.innerHTML.match(/data-piece="([^"]+)"/)[1];
+  const before=khReadDisk(),lot=gear().offers.find(o=>o.piece.uid===first),wallet=CH.gold;
   let seller,gold,tax;
   if(shared){
-    const order=SAVE.khMarket.orders.find(o=>o.id===lot.shared);
+    const order=market.orders().find(o=>o.id===lot.shared);
     assert(order&&Number.isInteger(order.owner));
     assert.deepEqual(order.gear,lot.piece);
     seller=order.owner;gold=SAVE.khMarket.people[seller].gold;tax=SAVE.khMarket.tax
   }
-  assert(lot);tap('kind','gear');assert.match(root.innerHTML,/data-pick="slot"/);
+  const aim=()=>tap('lot',root.innerHTML.match(new RegExp('data-lot="(\\d+)" data-piece="'+lot.piece.uid+'"'))[1]);
+  assert(lot);aim();assert.match(root.innerHTML,/data-pick="slot"/);
   assert.match(root.innerHTML,/data-pick="grade"/);assert.doesNotMatch(root.innerHTML,/<select/);
   tap('act','piece');assert.match(button('act','piece').textContent,/确认付/);
-  tap('kind','raw');assert(!button('act','piece'));tap('kind','gear');
+  tap('kind','raw');assert(!button('act','piece'));tap('kind','gear');aim();
   assert.equal(khReadDisk(),before);assert.equal(closed,0);
   tap('act','piece');assert.equal(CH.gold,wallet);
   tap('act','piece');assert.equal(CH.gold,wallet-lot.price);

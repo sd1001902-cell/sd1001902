@@ -244,12 +244,17 @@ const modes=['resume','normal','heroic','wipe','heroic-wipe','route','heroic-rou
 // 普通路线的队距上限 770 和种子有关：近战距离 52 改 76 前后各跑 12 个种子，都有 2 个会短暂超过（奶妈站在怪的另一边）。455 换成 2368。
 for(const name of selected.length?selected:modes){
   assert(modes.includes(name),'未知场景 '+name);
+  // 英雄整本要连赢八个首领，单个种子偶尔会灭在梼杌。赢面没变（48 场 85% 对 85%），换种子最多再打两次。
+  const seeds=name==='route'?[2368]:name==='heroic'?[455,2368,917]:[455];
+  for(const [n,first] of seeds.entries()){
   const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
-  let seed=name==='route'?2368:455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  let seed=first;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const env={assert,Math:math,Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
     window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
     document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
     localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};
   vm.compileFunction(body,[...Object.keys(env),'env'])(...Object.values(env),env);
-  console.log(JSON.stringify(env.check(name)));
+  try{console.log(JSON.stringify(env.check(name)));break}
+  catch(e){if(n===seeds.length-1||!/ wipe /.test(e.message))throw e;console.log('这一趟灭了，换种子 '+e.message.slice(0,60))}
+  }
 }

@@ -170,7 +170,7 @@ function khDungeonFighting(g) {
   return g?.kind==='dungeon' && g.state==='play' && (g.big ? raidFighting(g) : g.pull && !g.cleared);
 }
 function khCanRetreat(g, fighting=khDungeonFighting(g)) {
-  return !!fighting && !HUD.mapBig && !PEND && !CH?.khLoot?.length;
+  return !!fighting && !HUD.mapBig && !PEND && (CH?.khLoot||[]).every(q=>khEco.get('corpse').holds(g,q));
 }
 // 团本倒下三个以上、首领还剩四成多血，这把基本翻不回来，左侧旗帜改为优先「撤退重来」
 function khRaidLost(g) {
@@ -315,7 +315,7 @@ function onUp(e) {
   if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
   const spot=JOY.on&&e.pointerId===JOY.id&&e.type==='pointerup'&&live()&&khWalk.quick()&&JOY.tap;
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
-  if(spot&&!G.pine&&!G.ql&&!G.tw)khWalk.tap(G,spot.x,spot.y);
+  if(spot&&!G.pine&&!G.ql&&!G.tw)khEco.get('corpse').tap(G,spot.x,spot.y)||khWalk.tap(G,spot.x,spot.y);
 }
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(keepMap=false){
@@ -421,6 +421,7 @@ function khWakeRest(){
   return r&&r.h>=.15?r:null
 }
 function enterCity(after) {
+  if(khEco.get('corpse').farewell(G))return;
   // 秘境续队返回集合石时，先处理跨日、战利品和离线结算，再打开目标页。
   let news='';
   // 结算完先执行续队或返回遗迹的回调。它们需要尚未加载其他场景的角色。
@@ -555,7 +556,8 @@ function metaEvents() {
       // 秘境只保留逐王核心橙装和整趟结算，不能从尸体再开一箱。
       if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break }
       if (e.boss) khQueueLoot(e.boss, !!e.last);
-      if (e.boss && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
+      // 团本先摸尸体再掷点（economy/corpse.js），没东西可摸才照旧排掷点窗。
+      if (e.boss && !khEco.get('corpse').hold(G,e) && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
       break;
     case 'ksDone': dirty = true; khPostClear(G); break;      // 秘境以整趟打通为准，进度没满时打倒尾王不算
     case 'wipe':
@@ -746,6 +748,7 @@ function khFrame(now) {
   try{
     if(khTripHud(G.crownTransfer))khDrawTripHud(ui,G);
     else{
+      khEco.get('corpse').note(ui,G);
       drawHud(ui, G);
       khEco.get('loot')?.drawSwitch?.(ui,G);
       if(!(khHasAtlas(G)&&HUD.mapBig)){

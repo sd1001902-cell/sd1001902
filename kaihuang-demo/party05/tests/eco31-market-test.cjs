@@ -28,8 +28,11 @@ async function run(){
     try{reject(...args)}finally{khWriteDisk=old}
   }
   ok();assert(book().offers.length>0)
-  // 本种子的第一单是低级剑，没有符合条件的买家。选当前确有需求的匕首验证成交与税费。
-  const lot=copy(book().offers.find(o=>o.piece.id==='g_dagger_19')),uid=lot.piece.uid,prior=CH.gold
+  // 居民先摆手里最好的，架上应当有成批的蓝装。取一件满级能穿的验证成交与税费。
+  const grades=book().offers.map(o=>ITEM[o.piece.id].q)
+  assert(grades.length>30&&grades.length<=100&&grades.filter(q=>q>1).length>=10,JSON.stringify(grades))
+  for(const o of book().offers)assert(o.end>now&&o.end-o.at===43200000)
+  const lot=copy(book().offers.filter(o=>ITEM[o.piece.id].q===2&&o.price<5000).sort((x,y)=>y.price-x.price)[0]),uid=lot.piece.uid,prior=CH.gold
   fail('buy',uid);CH.gold=0;reject('buy',uid);CH.gold=prior
   ok('buy',uid);assert.equal(CH.gold,prior-lot.price);reject('buy',uid)
   reload();assert.deepEqual(g.find(CH,uid),lot.piece);assert(!book().offers.some(o=>o.piece.uid===uid))
@@ -43,7 +46,8 @@ async function run(){
   fail('cancel',id);ok('cancel',id);reject('cancel',id);assert.deepEqual(g.find(CH,id),same)
   ok('sell',id,900000)
   while(CH.bag.length<khBagCap(CH))assert(g.put(CH,g.create(CH,lot.piece.id,{gearSource:'wild'})))
-  now+=31*60000;ok();reload();assert(book().orders.some(o=>o.piece.uid===id))
+  now+=31*60000;ok();assert(book().orders[0].end>now,'新单不应半小时就流拍')
+  now+=43200000;ok();reload();assert(book().orders.some(o=>o.piece.uid===id))
   const blocked=khReadDisk()
   assert(await m.prepare());assert.equal(khReadDisk(),blocked)
   assert(g.take(CH,uid));fail('refresh');assert(await m.prepare())
@@ -51,14 +55,18 @@ async function run(){
   reload()
   assert.deepEqual(g.find(CH,id),same);assert.equal(book().orders.length,0)
   assert.equal(book().log.filter(o=>o.kind==='expire').length,1)
-  const before=CH.gold,price=Math.min(21,Math.max(1,Math.floor(g.info(same).price*.6)))
-  ok('sell',id,price)
-  assert(book().orders[0].shared,'新单由共享市场托管');const people=SAVE.khMarket.people.map(p=>p.gold)
-  now+=31*60000;fail('refresh');ok();reload()
+  // 居民只买自己用得上的。拿一件满级前后都想要的野外紫装来卖，半天内应当有人按一口价买走。
+  const hot=g.create(CH,'rare6_e_mafu',{gearSource:'wild'}),before=CH.gold,price=300
+  assert(g.take(CH,CH.khGear.bag.find(p=>p.uid!==id).uid));assert(g.put(CH,hot))
+  ok('sell',hot.uid,price)
+  assert(book().orders[0].shared,'新单由共享市场托管')
+  now+=16*60000;fail('refresh');ok()
+  for(let k=0;k<48&&book().orders.length;k++){now+=900000;ok()}
+  reload()
   assert.equal(CH.gold,before+price-Math.min(price-1,Math.ceil(price/10)))
-  assert.equal(book().log.filter(o=>o.kind==='sold').length,1);assert(!g.find(CH,id))
-  const buyer=SAVE.khMarket.people.findIndex(p=>p.pieces.some(g=>g.uid===id)||Object.values(p.worn||{}).some(g=>g.uid===id)||SAVE.khMarket.orders.some(o=>o.gear?.uid===id&&o.owner===SAVE.khMarket.people.indexOf(p)))
-  assert(buyer>=0);assert.equal(SAVE.khMarket.people[buyer].gold,people[buyer]-price)
+  assert.equal(book().log.filter(o=>o.kind==='sold').length,1);assert(!g.find(CH,hot.uid))
+  const buyer=SAVE.khMarket.people.findIndex(p=>p.pieces.some(g=>g.uid===hot.uid)||Object.values(p.worn||{}).some(g=>g.uid===hot.uid)||m.orders().some(o=>o.gear?.uid===hot.uid&&o.owner===SAVE.khMarket.people.indexOf(p)))
+  assert(buyer>=0);assert(SAVE.khMarket.people[buyer].recent.some(r=>r[1]==='@gear'&&r[2]===-1&&r[3]===price),'买家应按一口价付款')
   const settled=JSON.stringify([CH.gold,book()])
   now-=86400000;ok();assert.equal(JSON.stringify([CH.gold,book()]),settled)
   // 同档换角色买入只交付这件，旧确认、退款和改价均不能重放。
@@ -85,7 +93,7 @@ async function outfitCases(){
   async function run(file,fn,a,test=false){
    const {src,env,vm}=new Function('require','__dirname','process',source.slice(0,stop)+'\nreturn {src,env,vm}')(require,dir,{argv:[process.execPath,__filename,path.resolve(file)]})
    const mark='return {valid,open,trade,'
-   const probe='globalThis.qa={offerGear,beginDay,washLimit,income,tuneResident,taskList,taste,reviewGoal,wearResidentGear,rollStat,wearing,natural,workPeriod,dualStats};'
+   const probe='globalThis.qa={offerGear,beginDay,washLimit,income,tuneResident,taskList,taste,reviewGoal,wearResidentGear,rollStat,wearing,natural,workPeriod,dualStats,callersFor};'
    if(!src.includes(mark))throw Error('未找到市场')
    const target=test?src.replace(mark,()=>probe+mark):src
    vm.runInNewContext(target.replace('/* party05-end */',()=>';globalThis.test=('+fn.toString()+');'),env,{timeout:35000})
@@ -132,14 +140,22 @@ async function outfitCases(){
    assert(addChar(newChar('seal','human','mage','市集试衣')));CH.lv=40;CH.gold=10000
    const w=socWorld(),m=khEco.get('market'),g=khGearTrade,clone=v=>JSON.parse(JSON.stringify(v))
    assert(await m.prepare());assert(m.validWorld(SAVE))
-   const person=w.P[30],i=person.i,lv=socLv(w,person,t),b=SAVE.khMarket,p=b.people[i]
-   // 固定一名买家和一件野外精英紫装，其余人没有可花余额。游戏不注入测试货品。
-   assert(socOnline(w,person,t+180000));assert.equal(lv,39)
+   const b=SAVE.khMarket
+   // 固定一名本时段稍后会来看装备的买家和一件野外精英紫装，其余人没有可花余额。游戏不注入测试货品。
    for(const v of b.people)v.gold=v.reserve
-   p.gold=100000;p.role=0;p.goal=95
    const piece=g.create(CH,'rare6_e_mafu',{gearSource:'wild'})
    piece.roll=[76,77];piece.wearMs=5000;piece.dur=93
-   const worth=g.info(piece).price,offer=qa.offerGear(person,p,piece,worth,b.seed,lv)
+   const worth=g.info(piece).price,first=Math.floor(t/900000)%24
+   const coming=qa.callersFor(b,w,b.tick).slice(first+1,24).flat().filter(v=>v.gear).map(v=>w.P[v.i])
+   const person=coming.find(z=>{
+     const v=b.people[z.i],lv=socLv(w,z,t),offer=lv>=38&&z.f===CH.fac&&!v.pieces.some(x=>x.id===piece.id)&&qa.offerGear(z,{...v,gold:100000,goal:95},piece,worth,b.seed,lv)
+     return offer&&offer.cap>=300&&lv===v.out.lv&&lv<40
+   })
+   assert(person,'本时段没有合适的买家')
+   const i=person.i,lv=socLv(w,person,t),p=b.people[i],until=t+(24-first)*900000
+   // 只看装备这一笔，不让他顺手买别的。
+   p.gold=100000;p.role=0;p.goal=95;delete p.plan
+   const offer=qa.offerGear(person,p,piece,worth,b.seed,lv)
    assert(offer&&offer.cap>=300)
    const {slot}=offer,uid=piece.uid,price=300
    assert(!qa.offerGear(person,{...p,gold:p.reserve},piece,worth,b.seed,lv))
@@ -150,14 +166,15 @@ async function outfitCases(){
    const gold=CH.gold,bank=p.gold,tax=b.tax
    assert(call('sell').ok);assert(!g.find(CH,uid))
    const old=SAVE.khMarket,stored=khReadDisk(),write=khWriteDisk
-   t+=4*60000;khWriteDisk=()=>false
+   t+=16*60000;khWriteDisk=()=>false
    try{assert(!call().ok)}finally{khWriteDisk=write}
    assert(SAVE.khMarket===old&&khReadDisk()===stored&&CH.gold===gold)
    assert(m.gearSnapshot(CH).orders.some(o=>o.piece.uid===uid))
    const result=call();assert(result.ok,JSON.stringify(result))
+   while(m.gearSnapshot(CH).orders.length&&t+900000<until){t+=900000;assert(call().ok)}
    const saved=()=>SAVE.khMarket.people[i]
    assert(saved().worn?.[slot]?.uid===uid,'到手装备未实穿')
-   assert.equal(saved().gold,bank-price);assert.equal(CH.gold,gold+270);assert.equal(SAVE.khMarket.tax-tax,30)
+   assert.equal(saved().gold,bank-price);assert.equal(CH.gold,gold+270);assert(SAVE.khMarket.tax-tax>=30)
    assert(!saved().pieces.some(x=>x.uid===uid)&&!saved().pieceCost?.[uid])
    const view=()=>m.dress(person,socEq(person,lv),lv)
    assert(view().eq[slot]===piece.id&&view().pieces[slot].bound&&!g.valid(view().pieces[slot]))

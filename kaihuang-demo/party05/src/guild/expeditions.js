@@ -31,14 +31,14 @@ const KH_AUTO_TASK={
   tq_chen:[['tether','move','沉锁没靠拢'],['council','swap','两祝靠得太近，同源回血']],
   tq_zhurong:[['pyre','tank','熔核没烧掉'],['kindle','heal','焚心血线没抬起来']],
   tq_ge:[['armor','dps','没有上弩车破甲'],['duel','heal','决斗队友阵亡']],
-  tq_chiyou:[['fog','move','大雾里掉队'],['stance','tank','五兵朝向失控']],
+  tq_chiyou:[['fog','move','夺到的兵器没捅出去'],['stance','tank','坦克没绕到背后喝断']],
   tq_gonggong:[['ram','swap','没人接触柱'],['lanes','move','没躲过天裂']],
   nt_gargoyle:[['stone','light','石像鬼撞偏，没能击破石甲']],
   nt_wolf:[['wolf','light','狼王没踩全猎索，嚎叫伤及全队']],
   nt_count:[['coffin','dps','血池没放远，伯爵汲血']],
-  nt_witch:[['witch','light','银镜化身未破，反伤压垮队伍']],
+  nt_witch:[['witch','light','拾镜走了回头路，被倒影追上']],
   nt_rider:[['horse','swap','未能及时避开幽骑冲锋']],
-  nt_siren:[['note','light','合唱时没躲进静音区']],
+  nt_siren:[['note','light','哀歌时没躲到石柱背后']],
   nt_king:[['king','light','影卫献星成功，技能继续被封锁']],
   nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };

@@ -275,6 +275,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include economy/market.js */
 /* @include economy/gather.js */
 /* @include economy/loot.js */
+/* @include economy/corpse.js */
 /* @include economy/field14.js */
 /* @include economy/field23.js */
 /* @include economy/sea.js */

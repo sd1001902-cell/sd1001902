@@ -19,8 +19,8 @@
       if(!keys(o,gearFields)||!int(o.at,0,m.at)||!int(o.price,1,MAX_PRICE)||!api.valid(o.piece)||seen.has(o.piece.uid))return false;
       seen.add(o.piece.uid);
       if(group===m.offers){
-        if(!name(o.who)||o.deal!==0||o.at!==Math.floor(m.at/LIFE)*LIFE||o.piece.source!=='wild')return false
-      }else if(o.deal===0?o.who!=='':!name(o.who)||!int(o.deal,m.at+1,o.at+LIFE-1))return false
+        if(!name(o.who)||o.deal!==0||o.at!==Math.floor(m.at/OLD_LIFE)*OLD_LIFE||o.piece.source!=='wild')return false
+      }else if(o.deal===0?o.who!=='':!name(o.who)||!int(o.deal,m.at+1,o.at+OLD_LIFE-1))return false
     }
     let last=m.at;
     for(const r of m.log){
@@ -46,7 +46,7 @@
       if(!gearService()?.valid(p)||uids.has(p.uid))return false;
       uids.add(p.uid);return true
     };
-    return !b||b.people.every(p=>p.pieces.every(check))&&b.orders.every(o=>!o.gear||check(o.gear))
+    return !b||b.people.every(p=>p.pieces.every(check))&&lots(b).every(o=>!o.gear||check(o.gear))
   }
   function gearBook(c,at){
     const m=c.khGearMarket??={v:1,at,seq:0,offers:[],orders:[],log:[]};
@@ -57,15 +57,15 @@
     const m=c.khGearMarket;
     if(!m)return;
     m.at=now;
-    m.offers=m.offers.filter(o=>o.at+LIFE>now);
+    m.offers=m.offers.filter(o=>o.at+OLD_LIFE>now);
     m.orders=m.orders.filter(o=>{
       if(o.deal&&o.deal<=now){
         c.gold+=o.price-fee(o.price,o);
         gearLog(m,o,'sold',o.deal);
         return false
       }
-      if(now>=o.at+LIFE&&gearService().put(c,o.piece)){
-        gearLog(m,o,'expire',o.at+LIFE);
+      if(now>=o.at+OLD_LIFE&&gearService().put(c,o.piece)){
+        gearLog(m,o,'expire',o.at+OLD_LIFE);
         return false
       }
       return true
@@ -76,10 +76,10 @@
     if(!b)return m;
     m.at=b.at;
     m.seq+=b.seq;
-    for(const o of b.orders)if(o.gear){
+    for(const o of lots(b))if(o.gear){
       const mine=o.owner===ch.id;
-      if(!mine&&o.from+LIFE<=b.at)continue;
-      (mine?m.orders:m.offers).push({piece:copy(o.gear),price:o.buy,at:o.from,
+      if(!mine&&endOf(o)<=b.at)continue;
+      (mine?m.orders:m.offers).push({piece:copy(o.gear),price:o.buy,at:o.from,end:endOf(o),
         who:mine?'':actorName(save.soc,save.chars,o.owner,b),shared:o.id,tax:10})
     }
     return m
@@ -95,39 +95,21 @@
     if(piece&&api.valid(piece))p.pieces.push(piece)
   }
   // 部位、职业和装等由模板决定，成交价按该件绿字与耐久折算。同档互拍不入样。
+  // 同一件实物在架上会被反复看，绿字和耐久没变就不重算。
+  const worths=new WeakMap();
   function pieceValue(p){
-    return Math.max(1,gearService().info(p).price*(.75+.25*p.dur/100))
+    const key=p.id+p.roll.join()+','+p.dur;
+    let known=worths.get(p);
+    if(known?.key!==key)worths.set(p,known={key,value:Math.max(1,gearService().info(p).price*(.75+.25*p.dur/100))});
+    return known.value
   }
   function piecePrice(p,b=SAVE?.khMarket){
-    const sample=new Map();
+    let sample=null;
     for(const [at,id,i,rate] of b?.gearSales||[]){
-      if(p.id===id&&b.at-at<28*PERIOD)sample.set(i,rate)
+      if(p.id===id&&b.at-at<28*PERIOD)(sample??=new Map()).set(i,rate)
     }
-    const factor=sample.size<3?1:.6+.4*bounded(median([...sample.values()]),.5,2);
+    const factor=!sample||sample.size<3?1:.6+.4*bounded(median([...sample.values()]),.5,2);
     return bounded(Math.round(pieceValue(p)*factor),1,MAX_PRICE)
-  }
-  function gearStalls(x,s,people,R){
-    if(s%2||!gearService())return;
-    let n=0;
-    for(const [i] of people.map(i=>[i,R()]).sort((a,b)=>a[1]-b[1])){
-      const p=x.b.people[i];
-      if(!p.pieces.length||slots(x,i,false)>=SLOTS||x.b.orders.some(o=>o.owner===i&&o.gear))continue;
-      const gear=p.pieces.shift(),value=piecePrice(gear,x.b);
-      const ask=bounded(Math.ceil(value*(1.15+.5*R())),1,MAX_PRICE);
-      startOrder(x,i,0,s*STEP,gearKey,1,ask,ask,gear);
-      if(++n===6)break
-    }
-  }
-  function gearDemand(x,o,t,phase){
-    const it=ITEM[o.gear.id],worth=piecePrice(o.gear,x.b);
-    const R=socR(x.b.seed,Math.floor(o.from/LIFE),phase,740),start=Math.floor(R()*x.b.people.length);
-    for(let k=0;k<x.b.people.length;k++){
-      const i=(start+k)%x.b.people.length,p=x.b.people[i],person=x.w.P[i];
-      if(!socOnline(x.w,person,t)||!canUse(person.c,it)||p.gold-o.buy<p.reserve*.3||
-        p.pieces.length>=5||p.pieces.some(g=>g.id===o.gear.id)||x.b.orders.some(v=>v.owner===i&&v.gear?.id===o.gear.id))continue;
-      if(o.buy>Math.ceil(worth*(.76+.5*R())*bounded((it.il+6)/person.L,.55,1.1)))continue;
-      if(!settle(x,o,t,i,true))return
-    }
   }
   function gearTrade(ch,a={kind:'refresh'}){
     const api=gearService();
@@ -149,13 +131,13 @@
         const idx=arr.findIndex(o=>o.piece.uid===a.uid);
         if(idx>=0){
           const o=arr[idx];
-          if(x.now>=o.at+LIFE||buy&&c.gold<o.price)return '订单已结束或金币不足';
+          if(x.now>=o.at+OLD_LIFE||buy&&c.gold<o.price)return '订单已结束或金币不足';
           if(!api.put(c,o.piece))return '背包已满或无法接收，装备仍保留';
           if(buy)c.gold-=o.price;
           arr.splice(idx,1);gearLog(m,o,a.kind,x.now)
         }else{
           const o=x.b.orders.find(v=>v.gear?.uid===a.uid);
-          if(!o||x.now>=o.from+LIFE||buy===(o.owner===c.id))return '订单已结束或归属已变，请刷新';
+          if(!o||x.now>=endOf(o)||buy===(o.owner===c.id))return '订单已结束或归属已变，请刷新';
           if(buy){
             const error=settle(x,o,x.now,c.id,true);
             if(error)return error

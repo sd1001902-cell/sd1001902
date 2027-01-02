@@ -96,7 +96,8 @@ function khAskExit(){
   const tip=g.ks?(g.ks.done?'本次秘境已经结算。':'没打完就走，这把不算。'+ksLeaveTip(g)):
     g.courtProgress||g.landProgress?'守军、精英和首领的击杀按难度保存，本周可从已开放的区域继续。':
     g.big?'已击败的首领保留本周进度。':'离开后下次要从头打。';
-  KhPlate.page('离开副本？',{view:1,cap:khPlaceName(),seal:'归途'},tip,[
+  const left=khEco.get('corpse').spots(g).length;
+  KhPlate.page('离开副本？',{view:1,cap:khPlaceName(),seal:'归途'},tip+(left?'<br>还有 '+left+' 具首领没摸，离开时先给你掷点。':''),[
     {t:'接着打',big:1,fn:()=>{if(g===G)closeMenu()}},
     {t:'离开',fn:()=>{if(g===G)enterCity()}}
   ]);

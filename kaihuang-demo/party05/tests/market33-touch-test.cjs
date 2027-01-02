@@ -39,8 +39,12 @@ async function exercise(browser,width,height){
     assert.equal(await market.locator('select').count(),0);
     const session=await ctx.newCDPSession(page);
     const trace=async(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
-    const state=()=>list.evaluate(a=>({top:a.scrollTop,lot:a.querySelector('[aria-pressed=true]')?.dataset.lot,
-      same:a===window.marketList&&a.firstChild===window.marketFirst}));
+    // 同一种货合成一行后，没点开的行记货名，单独一单的行记行号。
+    const state=()=>list.evaluate(a=>{
+      const b=a.querySelector('[aria-pressed=true]');
+      return {top:a.scrollTop,lot:b?.dataset.lot??b?.dataset.pile,goods:b?.closest('.mkPile')?.dataset.goods,
+        same:a===window.marketList&&a.firstChild===window.marketFirst}
+    });
     const touch=async(n,delta)=>{
       const el=page.locator('.mkLot').nth(n);
       const pt=await el.boundingBox(),x=pt.x+pt.width*.5,y=pt.y+pt.height*.5;
@@ -58,6 +62,7 @@ async function exercise(browser,width,height){
     for(const k of ['','raw','gear','plan']){
       if(k==='plan')await tap('[data-tab=sell]');
       await tap('[data-kind="'+k+'"]');
+      if(k==='gear')await act('wear');
       await list.evaluate(a=>{window.marketList=a;window.marketFirst=a.firstChild});
       const before=await state();
       assert(await list.evaluate(a=>a.scrollHeight>a.clientHeight+24),'商品太少 '+k);
@@ -66,15 +71,26 @@ async function exercise(browser,width,height){
       assert(moved.same&&moved.lot===before.lot&&moved.top>20,'上滑失败 '+k+JSON.stringify(moved));
       const pick=await list.evaluate(a=>{
         const r=a.getBoundingClientRect();
-        const row=[...a.children].find(b=>{const p=b.getBoundingClientRect();return p.top>=r.top-1&&p.left>=r.left-1&&p.bottom<=r.bottom+1&&p.right<=r.right+1&&b.getAttribute('aria-pressed')!=='true'});
-        return row.dataset.lot
+        const row=[...a.querySelectorAll('.mkLot')].find(b=>{const p=b.getBoundingClientRect();return p.top>=r.top-1&&p.left>=r.left-1&&p.bottom<=r.bottom+1&&p.right<=r.right+1&&b.getAttribute('aria-pressed')!=='true'});
+        return row.dataset.lot??row.dataset.pile
       });
-      await tap('[data-lot="'+pick+'"]');
-      const picked=await state();
-      assert(picked.same&&picked.lot===pick&&Math.abs(picked.top-moved.top)<2,'点选重绘或跳动 '+k);
+      const pile=!/^\d+$/.test(pick),head=page.locator('[data-pile="'+pick+'"]');
+      await tap(pile?'[data-pile="'+pick+'"]':'[data-lot="'+pick+'"]');
+      let picked=await state();
+      if(pile){
+        // 点开后右边换成这种货最便宜的一单。再点一下收起，仍停在这种货上。
+        assert(picked.same&&picked.goods===pick,'点开没选中 '+k+JSON.stringify(picked));
+        assert.equal(await head.getAttribute('aria-expanded'),'true');
+        assert(await page.locator('.mkPile[data-goods="'+pick+'"] .mkSub').count()>1);
+        await head.tap();assert.equal(await head.getAttribute('aria-expanded'),'false');
+        picked=await state();assert.equal(picked.lot,pick)
+      }else assert(picked.same&&picked.lot===pick&&Math.abs(picked.top-moved.top)<2,'点选重绘或跳动 '+k);
       await list.evaluate(a=>{a.scrollTop=0});await touch(1,8);
       assert.equal((await state()).lot,pick,'短拖误选');
-      await tap('[data-lot="0"]');assert.equal((await state()).lot,'0','拖后首次轻点无效')
+      const first=page.locator('#mkRows .mkLot').first();
+      await first.tap();
+      assert(await first.evaluate(b=>b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-expanded')==='true'),'拖后首次轻点无效');
+      if(await first.getAttribute('aria-expanded')==='true')await first.tap()
     }
     await tap('[data-tab=browse]');await tap('[data-kind=""]');await act('filter');
     assert(await mask.isVisible());
@@ -87,7 +103,7 @@ async function exercise(browser,width,height){
     await act('filter');await pick('job','mine');await pick('sort','unit');
     const n=Number((await mask.locator('[data-act=apply]').innerText()).split('·')[1]);
     await shot('chosen');await act('apply');
-    assert.equal(await list.locator('.mkLot').count(),n);
+    assert.equal(+await list.getAttribute('data-total'),n);
     assert((await list.locator('.mkLot b').allTextContents()).every(t=>t.includes('矿')));
     await act('filter');await act('resetPicker');await act('apply');
     assert.equal(await market.locator('.mkSummary').count(),0);

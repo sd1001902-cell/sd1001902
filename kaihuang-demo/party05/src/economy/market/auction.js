@@ -7,10 +7,14 @@
       o.basis=gear?takePieceCost(p,gear):takeStock(p,mat,qty);
       if(!o.basis)throw Error('寄售库存不足')
     }
-    b.orders.push(o);
+    b.orders.push(o);shelve(rackFor(b),o);
     return o
   }
-  function popOrder(b,o){b.orders.splice(b.orders.indexOf(o),1)}
+  function popOrder(b,o){
+    const j=b.orders.indexOf(o);
+    if(j<0)return;
+    unshelve(rackFor(b),o);b.orders.splice(j,1)
+  }
   function nameFor(x,key){return actorName(x.w,x.chars,key,x.b)}
   function wallet(x,key){return account(x.b,x.w,x.chars,key)}
   function entry(x,o,k,kind,at,by,amount=0,refund=0){
@@ -52,7 +56,7 @@
   }
   function slots(x,k,bidding){
     const old=hero(k)?wallet(x,k).khEco.market.orders.filter(v=>bidding?v.hold:!v.seller).length:0;
-    return old+(hero(k)&&!bidding?wallet(x,k).khGearMarket?.orders.length||0:0)+x.b.orders.filter(v=>(bidding?v.leader:v.owner)===k).length
+    return old+(hero(k)&&!bidding?wallet(x,k).khGearMarket?.orders.length||0:0)+(bidding?x.b.orders.filter(v=>v.leader===k):ownLots(rackFor(x.b),k)).length
   }
   function placeBid(x,o,k,value,t){
     const buyer=wallet(x,k);
@@ -66,6 +70,8 @@
     }
     refund(x,o,t);
     o.second=o.top;o.top=value;o.leader=k;
+    // 有人出价后，最多再等半小时就落槌，不让竞拍人的金币冻上大半天。后来的加价不再延长。
+    if(o.second===0&&endOf(o)>t+OLD_LIFE){o.end=t+OLD_LIFE;expect(rackFor(x.b),o)}
     frozen(x,k,value);
     if(k===x.me.id)x.events.push('bid');
     return ''
@@ -74,7 +80,8 @@
     const {b}=x,owner=o.owner,seller=wallet(x,owner);
     if(k===null){
       if(!receive(x,o,owner))return '存放空间不足，原单仍然保留';
-      if(!hero(owner))remember(seller,t,o.mat,0,0);
+      // 只记占着本钱的货没卖掉。白采来的流拍不算吃亏，也不冲掉真正的买卖记录。
+      if(!hero(owner)&&o.basis?.[1])remember(seller,t,o.mat,0,0);
       entry(x,o,owner,'expire',t,'');
     }else{
       const total=instant?o.buy:price(o),cost=fee(total),paid=o.leader===k?o.top:0;
@@ -90,7 +97,11 @@
       entry(x,o,k,instant?'buy':'won',t,nameFor(x,owner),total,Math.max(0,paid-total));
       b.tax+=cost;b.turn+=total;
       if(!hero(k)||!hero(owner)){
-        b.volume++;
+        b.volume++;b.flow.trades++;b.flow.turn+=total;b.flow.tax+=cost;
+        if(!o.gear){
+          const r=b.flow.sold[o.mat]??=[0,0,0];
+          r[0]+=o.qty;if(hero(k))r[1]+=o.qty;if(hero(owner))r[2]+=o.qty
+        }
         if(o.gear){
           b.gearSales.push([t,o.gear.id,hero(k)?owner:k,total/pieceValue(o.gear)]);
           if(b.gearSales.length>HISTORY)b.gearSales.shift()
@@ -100,96 +111,16 @@
     popOrder(b,o);
     return ''
   }
-  // 摊位出售实体库存，空缺不强制补货。换人或重新打开不重掷已售商品。
-  function populate(x){
-    const {b,w,now}=x,slot=Math.floor(now/STEP);
-    for(let s=Math.max(slot-1,b.slot+1,0);s<=slot;s++){
-      const from=s*STEP;
-      advanceBook(x,from);
-      const people=w.P.filter(p=>socOnline(w,p,from)).map(p=>p.i);
-      if(!people.length)continue;
-      const R=socR(b.seed,s,8808);
-      const stock=new Map();
-      for(const i of people){
-        const p=b.people[i];
-        for(const id of Object.keys(p.stock)){
-          if(goods[id].legacy||p.stock[id]<=(p.wish[id]||0))continue;
-          if(!stock.has(id))stock.set(id,[]);
-          stock.get(id).push(i)
-        }
-      }
-      function group(list,max){
-        const rows=list.filter(g=>stock.has(g.id)).map(g=>[g,R()]).sort((x,y)=>x[1]-y[1]);
-        for(const [item] of rows){
-          if(!max)break;
-          const id=item.id,candidates=stock.get(id),i=socPick(candidates,R);
-          if(slots(x,i,false)>=SLOTS)continue;
-          const p=b.people[i],isMat=item.kind==='raw';
-          const qty=Math.min(isMat?1+Math.floor(R()*7):1,countStock(p,id)-(p.wish[id]||0));
-          if(qty<1)continue;
-          const ref=reference(id,b)*qty;
-          const start=bounded(Math.floor(ref*(.81+.16*R())),1,MAX_PRICE-1);
-          const buy=bounded(Math.ceil(ref*(1.11+.25*R())),start+1,MAX_PRICE);
-          startOrder(x,i,0,from,id,qty,start,buy);max--
-        }
-      }
-      gearStalls(x,s,people,R);
-      group(materials,BATCH);group(supplyGoods,CRAFT_BATCH);group(supplySheets,PLAN_BATCH)
-    }
-    b.slot=slot
+  // 到点的单按截止时刻结清：有人出价就成交，没人要就原物退回。真人存放不下的留在账上，腾出位置再交。
+  function closeDue(x,T,all=false){
+    const {b}=x,r=rackFor(b),key=Math.floor(T/STEP);
+    const due=(all?b.orders:r.ends.get(key)||[]).filter(o=>endOf(o)<=T&&!(x.quiet&&(hero(o.owner)||hero(o.leader))));
+    r.ends.delete(key);
+    for(const o of due.sort((p,q)=>endOf(p)-endOf(q)||p.id-q.id))if(all||ownLots(r,o.owner).includes(o))settle(x,o,endOf(o))
   }
-  function outfitDemand(x,o,t,phase){
-    const it=ITEM[o.gear.id],worth=piecePrice(o.gear,x.b);
-    if(o.buy>worth*5)return;
-    const R=socR(x.b.seed,Math.floor(o.from/LIFE),phase,740),start=Math.floor(R()*x.b.people.length);
-    for(let k=0;k<x.b.people.length;k++){
-      const i=(start+k)%x.b.people.length,p=x.b.people[i],person=x.w.P[i];
-      if(!canUse(person.c,it)||p.gold-p.reserve<o.buy||!socOnline(x.w,person,t)||
-        p.pieces.length>=6||p.pieces.some(g=>g.id===o.gear.id)||x.b.orders.some(v=>v.owner===i&&v.gear?.id===o.gear.id))continue;
-      // 转售留在货包，须有税后余量；自用成交则当场绑定，退出可售库存。
-      const deal=p.pieces.length<5&&p.role===4&&o.buy<worth-fee(worth)&&o.buy<=.15*(p.gold-p.reserve)&&experienceOf(p,gearKey,t).risk<=0;
-      const offer=deal?null:offerGear(person,p,o.gear,worth,x.b.seed,socLv(x.w,person,t));
-      if(!deal&&(!offer||offer.cap<o.buy))continue;
-      if(!settle(x,o,t,i,true)){
-        if(offer){
-          bindPurchase(p,o.gear,offer.slot);
-          outfitCache.delete(p);
-          if(offer.lasting)p.fresh=o.gear.uid
-        }
-        return
-      }
-    }
-  }
-  function solicit(x,o,t,phase){
-    const {b,w}=x;
-    if(!hero(o.owner)&&!hero(o.leader))return;
-    if(o.gear)return outfitDemand(x,o,t,phase);
-    const item=goods[o.mat],slot=Math.floor(o.from/STEP),ref=reference(o.mat,b);
-    const R=socR(b.seed,slot,items.indexOf(item),phase,8809),start=Math.floor(R()*b.people.length);
-    for(let z=0;z<b.people.length;z++){
-      const i=(z+start)%b.people.length,p=b.people[i];
-      const n=(p.wish[o.mat]||0)-countStock(p,o.mat);
-      if(o.owner===i||n<o.qty||!socOnline(w,w.P[i],t)||o.leader===i)continue;
-      const onOrder=b.orders.reduce((sum,v)=>sum+(v.leader===i&&v.mat===o.mat?v.qty:0),0);
-      if(n-onOrder<o.qty)continue;
-      const value=Math.min(o.buy,p.gold-Math.floor(p.reserve*.22),
-        Math.round(ref*o.qty*(.78+.35*R()+(p.gold>3*p.reserve?.12:0))));
-      if(value<minimum(o))continue;
-      if(value===o.buy)settle(x,o,t,i,true);
-      else placeBid(x,o,i,value,t);
-      return
-    }
-  }
-  function advanceBook(x,now){
-    const b=x.b;
-    for(const o of b.orders.slice()){
-      if(o.from>now)continue;
-      const end=o.from+LIFE;
-      while(o.checked<3&&b.orders.includes(o)){
-        const t=o.from+[3,13,26][o.checked]*60000;
-        if(t>now)break;
-        solicit(x,o,t,o.checked++)
-      }
-      if(now>=end&&b.orders.includes(o))settle(x,o,end)
-    }
+  // 把市场推进到 to。离线、在线、界面刷新都走这一条路，同一刻钟只走一次。
+  function advance(x,to){
+    const {b}=x,last=Math.floor(to/STEP);
+    while(b.slot<last)marketStep(x,b.slot+1);
+    closeDue(x,to,true)
   }

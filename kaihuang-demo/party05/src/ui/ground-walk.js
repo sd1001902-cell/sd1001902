@@ -25,11 +25,12 @@ const khWalk=(()=>{
   }
   // 照着玩家做一个影子去试探，落脚点和方向写在影子上，不动真人。
   const shade=(p,at)=>Object.assign(Object.create(p),{dash:null},at);
+  // 把一个点收进站得住人的地面。
+  const foot=(g,x,y)=>{const to=shade(g.player,{x,y,px:x,py:y});clampB(g,to);return {x:to.x,y:to.y}};
   function go(g,x,y){
     const p=g.player,field=land(g);
-    let to,road=null;
-    if(field){to=field.snap(x,y)}
-    else{to=shade(p,{x,y,px:x,py:y});clampB(g,to);to={x:to.x,y:to.y}}
+    const to=field?field.snap(x,y):foot(g,x,y);
+    let road=null;
     if(!to||Math.hypot(to.x-x,to.y-y)>90){toast('这里过不去');return false}
     if(Math.hypot(to.x-p.x,to.y-p.y)<12)return true;
     if(field){
@@ -91,5 +92,5 @@ const khWalk=(()=>{
     c.strokeStyle='rgba(255,245,187,'+(1-k)*.8+')';c.beginPath();c.ellipse(x,y,(17+14*k)*z,(17+14*k)*z*KY,0,0,TAU);c.stroke();
     c.restore()
   }
-  return {tap,go,stop,step,draw,quick,nearKeys,fighting,get goal(){return goal}}
+  return {tap,go,foot,stop,step,draw,quick,nearKeys,fighting,get goal(){return goal}}
 })();

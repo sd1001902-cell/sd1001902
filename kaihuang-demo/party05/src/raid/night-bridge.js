@@ -37,6 +37,7 @@ function bridgeGuide(g,skip){
 // 搭档倒了不拦。玩家亲手点的那只不拦，只拦溅到的。
 function ntPairKeep(g,u,e){
   const n=g.night;
+  if(g.rideQuest?.head)return rhPairKeep(g,u,e);
   if(!n?.twin||!isTank(g,u)||e.id!==n.twin&&e.id!==n.b||g.tanks.filter(v=>v.alive).length<2)return false;
   if(u===g.player&&u.target===e.id)return false;
   return e.id!==(u===g.tank?n.b:n.twin);
