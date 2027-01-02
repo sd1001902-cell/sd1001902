@@ -1,132 +1,474 @@
 {
-"title": "全面测试 pl-soc-5",
+"title": "全面测试 pl-eco-13a",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-soc-5_me": {
+"pl-eco-13a_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-soc-5__mail",
-"kind": "raw",
-"ver": "pl-soc-5_me",
+"name": "pl-eco-13a__boss",
+"kind": "rv",
 "js": [
 "raid.js",
-"q_pl-soc-5_base.js",
-"q_pl-soc-5_save30.js",
-"q_pl-soc-5_after2.js"
+"q_pl-eco-13a_ecobuff.js",
+"rv.js"
 ],
+"ver": "pl-eco-13a_me",
+"sec": 3,
+"chunk": 10,
 "arg": {
-"w": 1,
-"mode": "mail"
+"com": {
+"master": 6
 },
-"sec": 250
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "none",
+"tag": "英T1"
 },
 {
-"name": "pl-soc-5__wish",
-"kind": "raw",
-"ver": "pl-soc-5_me",
-"js": [
-"raid.js",
-"q_pl-soc-5_base.js",
-"q_pl-soc-5_save30.js",
-"q_pl-soc-5_after2.js"
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
 ],
-"arg": {
-"w": 1,
-"mode": "wish"
-},
-"sec": 200
-},
-{
-"name": "pl-soc-5__g1",
-"kind": "raw",
-"ver": "pl-soc-5_me",
-"js": [
-"raid.js",
-"q_pl-soc-5_base.js",
-"q_pl-soc-5_life.js"
+"etag": "假想全队吃",
+"tag": "英T1",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
 ],
-"arg": {
-"days": 30,
-"light": 1,
-"tries": 2,
-"extra": [
-"(()=>{const q={drafts:{},preferred:{},faces:new Map(),heroic:false};MEET.roster(q,'night',0);const L=q.pool.map(m=>[m.n,m.c,m.id!==undefined?1:0,khGuildOutfit(m,LV_CAP).il,m.id!==undefined&&khGuildOwn(CH,SAVE.soc.P[m.id])?1:0]);return L.sort((a,b)=>b[3]-a[3]).slice(0,45)})()"
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
 ],
-"w": 5
-},
-"sec": 700
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
 },
 {
-"name": "pl-soc-5__g0",
-"kind": "raw",
-"ver": "pl-soc-5_me",
-"js": [
-"raid.js",
-"q_pl-soc-5_base.js",
-"q_pl-soc-5_life.js"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
 ],
-"arg": {
-"days": 30,
-"light": 1,
-"tries": 2,
-"extra": [
-"(()=>{const q={drafts:{},preferred:{},faces:new Map(),heroic:false};MEET.roster(q,'night',0);const L=q.pool.map(m=>[m.n,m.c,m.id!==undefined?1:0,khGuildOutfit(m,LV_CAP).il,m.id!==undefined&&khGuildOwn(CH,SAVE.soc.P[m.id])?1:0]);return L.sort((a,b)=>b[3]-a[3]).slice(0,45)})()"
-],
-"w": 5,
-"guild": 0
-},
-"sec": 600
+"etag": "none",
+"tag": "英T1"
 },
 {
-"name": "pl-soc-5__h1",
-"kind": "raw",
-"ver": "pl-soc-5_me",
-"js": [
-"raid.js",
-"q_pl-soc-5_base.js",
-"q_pl-soc-5_life.js"
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T1",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
 ],
-"arg": {
-"days": 30,
-"light": 1,
-"tries": 2,
-"extra": [
-"(()=>{const q={drafts:{},preferred:{},faces:new Map(),heroic:false};MEET.roster(q,'night',0);const L=q.pool.map(m=>[m.n,m.c,m.id!==undefined?1:0,khGuildOutfit(m,LV_CAP).il,m.id!==undefined&&khGuildOwn(CH,SAVE.soc.P[m.id])?1:0]);return L.sort((a,b)=>b[3]-a[3]).slice(0,45)})()"
+"etag": "假想全队吃",
+"tag": "英T1",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
 ],
-"w": 6,
-"cls": "warrior",
-"ti": 2
-},
-"sec": 700
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
 },
 {
-"name": "pl-soc-5__h0",
-"kind": "raw",
-"ver": "pl-soc-5_me",
-"js": [
-"raid.js",
-"q_pl-soc-5_base.js",
-"q_pl-soc-5_life.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
 ],
-"arg": {
-"days": 30,
-"light": 1,
-"tries": 2,
-"extra": [
-"(()=>{const q={drafts:{},preferred:{},faces:new Map(),heroic:false};MEET.roster(q,'night',0);const L=q.pool.map(m=>[m.n,m.c,m.id!==undefined?1:0,khGuildOutfit(m,LV_CAP).il,m.id!==undefined&&khGuildOwn(CH,SAVE.soc.P[m.id])?1:0]);return L.sort((a,b)=>b[3]-a[3]).slice(0,45)})()"
-],
-"w": 6,
-"cls": "warrior",
-"ti": 2,
-"guild": 0
+"etag": "none",
+"tag": "英T2"
 },
-"sec": 600
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "假想全队吃",
+"tag": "英T2",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
+],
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "none",
+"tag": "英T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "假想全队吃",
+"tag": "英T2",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
+],
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "none",
+"tag": "英T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"gear": "T2",
+"heroic": true,
+"core": 0,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "假想全队吃",
+"tag": "英T2",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
+],
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 1,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "none",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 1,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "假想全队吃",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
+],
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 1,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "none",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 1,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "假想全队吃",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
+],
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "none",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 0,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "假想全队吃",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
+],
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 1,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "none",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "T3",
+"heroic": true,
+"core": 1,
+"comt": 1,
+"cls": "mage",
+"ti": 1,
+"n": [
+24,
+40
+],
+"etag": "假想全队吃",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4",
+"sun4",
+"guard4",
+"aid4"
+],
+"case3": 1,
+"drum": 1,
+"pot": 1,
+"act": [
+"dawn4"
+],
+"crew": 1,
+"crewDawn": 1,
+"combatDawn": 1
+}
+}
+]
+}
 }
 ]
 }
