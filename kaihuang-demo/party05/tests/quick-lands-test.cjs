@@ -37,7 +37,7 @@ function test(){
   tq_chen: [{all:[{...foe(15),mob:'tq_chao'},b]},'focus'],
   tq_zhurong: [{used:1},'burst'],
   tq_ge: [{armor:4},'hold'],
-  tq_chiyou: [{fog:{by:p,x:0,y:0,t:11},taken:new Set()},'fill'],
+  tq_chiyou: [{open:6,taken:new Set()},'burst'],
   tq_gonggong: [{ph:2,roar:1},'guard']
  };
  assert.equal(Object.keys(watchers).length,16);

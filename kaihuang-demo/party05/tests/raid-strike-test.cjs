@@ -106,13 +106,22 @@ function strikeTest(){
       });
       assert.equal(s.duel,null);c.ok=d.ok;assert(miss?d.ok<=3:d.ok>=4,'拆对 '+d.ok)
     },
+    // 玩家拿着矛被追。做对：坦克站到背后喝断，玩家进背后扇形。没做成：没人绕到背后，时间走完。
     tq_chiyou(c,miss){
-      const {g,b}=c,s=g.bp;
-      s.fog=null;s.cd=0;run(c,TICK);const f=s.fog,out=c.out=who(g,miss);
-      f.t=8;
-      f.n=miss==='empty'?0:1;      // 查掉队时兵器算已经拿到
-      run(c,8.2,()=>{for(const u of g.party)at(u,f,u.id%5*8);if(miss!=='empty')out.forEach(u=>at(u,f,170))});
-      assert(!s.fog||dead(g)===10)      // 半路炸团就停在那一拍
+      const {g,b,p}=c,s=g.bp;
+      s.q=s.fog=s.cart=null;s.open=0;s.cd=0;s.turns=0;s.bare=false;s.taken=new Set(['axe','yue','hook']);
+      b.bc=null;b.stun=0;b.hp=b.hpMax*.9;
+      run(c,TICK);const q=s.q;assert(q.by===p&&q.id==='spear');
+      run(c,.8,()=>at(p,q.spot));assert.equal(q.stage,'run');
+      c.out=miss?[p]:[];
+      run(c,24,()=>{
+        if(s.q!==q)return;
+        for(const u of g.tanks)s.plan.duty(g,b,s,u);
+        for(const u of g.party)at(u,b,0,260);
+        at(p,b,q.turn?.t>.3?90:150);
+        for(const u of g.tanks)at(u,b,miss?90:-85)
+      });
+      assert(!s.q||dead(g)===10);assert.equal(s.taken.has('spear'),!miss)
     },
     tq_gonggong(c,miss,low=false){
       const {g,b}=c,s=g.bp;
@@ -137,7 +146,7 @@ function strikeTest(){
       assert.equal(s.wave,null)
     }
   };
-  const words={t_qiongqi:'噬义缺人',t_hundun:'怒视',t_taotie:'胃结未破',tq_ge:'斩将失手',tq_chiyou:'雾中掉队',tq_gonggong:'换边浪'};
+  const words={t_qiongqi:'噬义缺人',t_hundun:'怒视',t_taotie:'胃结未破',tq_ge:'斩将失手',tq_chiyou:'矛没捅出去',tq_gonggong:'换边浪'};
   const six=Object.keys(act);
   assert.deepEqual(Object.keys(KH_PLANS).filter(id=>KH_PLANS[id].deadly).sort(),six.slice().sort(),'六个卡点首领');
   const count=c=>c.g.bp?.strikes||0;
@@ -226,14 +235,8 @@ function strikeTest(){
     const c=scene('tq_ge'),{g}=c,s=g.bp;s.cd=0;run(c,TICK);Object.assign(s.duel,{n:5,ok,elapsed:12});run(c,TICK);
     assert.equal(s.duel,null);assert.equal(count(c),ok===3?1:0,'拆对 '+ok);checks++
   }
-  // 蚩尤：玩家在雾里满六秒，或四个人一起掉队，或一整趟没夺到兵器。两个人掉队不算。
-  expect('tq_chiyou',1,'玩家掉队','me');expect('tq_chiyou',0,'两个队友掉队',2);expect('tq_chiyou',0,'三个队友掉队',3);expect('tq_chiyou',1,'四个队友掉队',4);
-  expect('tq_chiyou',1,'一件兵器没夺到','empty');
-  {
-    const c=scene('tq_chiyou'),{g}=c,s=g.bp;s.cd=0;run(c,TICK);const f=s.fog;f.n=1;let out=5.4;
-    run(c,6,()=>{for(const u of g.party)at(u,f,u.id%5*8);if((out-=TICK)>0)at(g.player,f,170)});
-    assert(f.out>=4&&f.out<6);assert.equal(count(c),0,'在雾里不到六秒');checks++
-  }
+  // 蚩尤：拿到兵器没捅出去就算。
+  expect('tq_chiyou',1,'没捅出去','me');
   // 共工水涡：玩家泡满三秒，或三个队友泡满三秒。
   for(const [miss,want] of [['me',1],[2,0],[3,1]]){
     const c=scene('tq_gonggong'),{g,b}=c,s=g.bp;
@@ -272,7 +275,8 @@ function strikeTest(){
     assert.equal(dead(g),0,label+' 满血不死');assert.equal(g.state,'play');
     // 坦克和护身天赋有减伤，其余人掉六成上下。装备高一档也一样，因为按最大生命算。
     const mid=loss.slice().sort((x,y)=>x-y)[5];
-    assert(Math.abs(mid-BP_STRIKE.pct)<.08&&Math.max(...loss)<.75&&Math.min(...loss)>.25,label+' '+loss.map(v=>v.toFixed(2)));
+    const pct=KH_PLANS[mob].pct?.[1]??BP_STRIKE.pct;
+    assert(Math.abs(mid-pct)<.08&&Math.max(...loss)<pct+.15&&Math.min(...loss)>.25,label+' '+loss.map(v=>v.toFixed(2)));
     // 过了七秒再犯：全团覆灭，弹窗写明是哪一招、第几次。
     g.t=Math.max(g.t,first+BP_STRIKE.gap+.01);full(g);act[mob](c,'me');
     assert.equal(dead(g),10,label+' 第二次覆灭');assert.equal(wipes(g),1);assert(b.alive);
@@ -293,10 +297,21 @@ function strikeTest(){
   // 普通难度：同样的失误全队震掉四成多血，几次都不炸团，不画失误格。
   for(const mob of six){
     const c=scene(mob,{heroic:false}),{g}=c,d=g.khDuty;
+    // 蚩尤普通也会灭，只是多给一次机会。
+    if(mob==='tq_chiyou'){
+      for(let i=1;i<4;i++){
+        act[mob](c,'me');
+        if(i<3){
+          assert.deepEqual({...bpStrikes(g)},{n:i,cap:3});casualties(c,'普通'+MOB[mob].n);
+          const mid=wave(g).sort((x,y)=>x-y)[5];assert(Math.abs(mid-.6)<.08,'普通蚩尤 '+mid);assert.equal(dead(g),0);g.t+=8
+        }
+      }
+      assert.equal(dead(g),10);assert.equal(wipes(g),1);checks++;continue
+    }
     for(let i=0;i<3;i++){
       act[mob](c,'me');casualties(c,'普通'+MOB[mob].n);
-      // 蚩尤要三个人一起掉队才算，共工普通没有换边浪：本人一个人错，只罚本人。
-      if(['tq_chiyou','tq_gonggong'].includes(mob)){assert(!g.bp.strikes);g.t+=8;continue}
+      // 共工普通没有换边浪：本人一个人错，只罚本人。
+      if(mob==='tq_gonggong'){assert(!g.bp.strikes);g.t+=8;continue}
       assert(d.wave&&d.wave.reason.includes('全团受震'),mob+' 普通 '+d.wave?.reason);
       const mid=wave(g).sort((x,y)=>x-y)[5];assert(Math.abs(mid-BP_STRIKE.normal)<.08,mob+' 普通 '+mid);
       assert.equal(dead(g),0,mob+' 普通满血不死');g.t+=8

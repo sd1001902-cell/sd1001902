@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ebeef00ba62a">
+<meta name="kh-ver" content="c83cd14298cd">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3645,7 +3645,7 @@ wards:[
 ['叛军弩营','击败弩手，在南侧扭转弩车，驱散战壕巡兵。'],
 ['斗将台','铁甲亮起时操作场边弩车。南门通往残基。'],
 ['迷雾战壕','执钺兵正在巡逻。扭转弩车能掩护队伍入场。'],
-['五兵古阵','雾中跟紧指南车，避开五兵的矛与斧。'],
+['五兵古阵','夺下他的兵器捅背后，起雾后留在光圈里。'],
 ['天河闸','打穿闸口守兵，在西岸截流，冲走下游水精。'],
 ['断柱残基','守住断柱，天倾时向上坡移动。']
 ],
@@ -7406,7 +7406,9 @@ else if(court?.mode==='swap'&&court.off===P&&G.t>=court.at-1.25)relay=court.name
 else if(R.swap?.by===P.id)relay=R.swap.relay||'';
 me=relay||R.swap?.by===P.id||R.swal?.by===P.id||tt?.alive&&!isTank(G,tt)?1:0;
 }
-if(me&&!R.tauntMe)ev(G,{k:'tauntMe',why:relay?'swap':R.swal?'swal':R.swap?'swap':'loose',relay});
+const cue=G.bp?.tauntCue;
+if(cue!==undefined)me=cue;
+if(me&&!R.tauntMe&&cue===undefined)ev(G,{k:'tauntMe',why:relay?'swap':R.swal?'swal':R.swap?'swap':'loose',relay});
 R.tauntMe=me;
 const S = R.spread; if (S) { const src = G.byId[S.s]; if (!src || !src.alive) R.spread = null; else if ((S.t -= dt) <= 0) {
 R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n, S.n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
@@ -11178,14 +11180,9 @@ offer({key:'geHold',kind:'hold',label:'保留爆发',hint:'破甲再开',end:t+(
 }else if(!s.duel)expose('弩车破甲');
 return !!s.duel;
 case 'tq_chiyou':
-if(s.fog){
-const v=s.fog,team=g.party.filter(outside),here=team.filter(u=>dist(u,v)<=140).length;
-if(v.t<15&&!v.punished)fill('fog','跟紧车队',!s.taken.has('yue')?'优先夺钺':'雾中掉队',v,t+v.t,v,140,team.length-2,here,team.filter(u=>u!==v.by));
-return true
-}
-if(!s.cart&&s.taken.has('yue')&&me.hp<me.hpMax*.30)
-offer({key:'axeFinish',kind:'burst',label:'全力爆发',hint:'夺钺增伤',token:s,priority:50});
-return !!s.cart;
+if(s.open>0)burst('破防',t+s.open,s.rounds);
+else if(s.bare)burst('兵器全碎',t+30,s.turns);
+return !!(s.fog||s.cart);
 case 'tq_gonggong':
 if(s.roar>0)guard('怒潮',t+s.roar,me.bc||s.ph);
 if(!s.wave&&!s.jump&&!s.ram)expose('断柱易伤');
@@ -13574,7 +13571,7 @@ tq_xiangliu: ['稳住本体，巨口朝外，亮红就侧移', '齐啸前抬血�
 tq_chen: ['拉住沉祝，和腥祝分开', '照看两坦，逆潮避开直线', '先潮祝，再腥祝，最后沉祝'],
 tq_zhurong: ['对准熔核引炎吐，覆盖后转向下一颗', '焚心先救点名，抬到八成血', '躲炎吐，焚心分散，留打断给焚天'],
 tq_ge: ['斩将时拉住亲卫，别进决斗圈', '斩将优先保住决斗的人', '铁甲十秒内去弩车破甲，别闯决斗圈'],
-tq_chiyou: ['雾里沿亮圈前缘拉怪，别朝向人群', '跟着指南车走，照顾掉队的人', '躲开斧矛，大雾跟着指南车走'],
+tq_chiyou: ['绕到他背后喝断，让他转过身', '盯住被追的人，挨刀马上抬', '夺下兵器溜住他，转身就捅背'],
 tq_gonggong: ['触柱看分工，轮到你就站进金圈', '触柱保接撞的坦克，天倾往高处走', '让开触柱路线，天倾往高处走']
 };
 function khCall(G, task, text, status) {
@@ -13586,7 +13583,6 @@ ev(G, o);
 function khDutyStart(G, e) {
 const role = roleOf(G.player), notes = khDutyNotes(e.mob,G.heroic);
 G.khDuty = { id: e.id, mob: e.mob, role, poll: 0, last: G.t };
-if(e.mob==='tq_chiyou'&&G.heroic){const k=role==='dps'?1:.86;if((e.khMate||1)!==k){const q=e.hp/e.hpMax;e.hpMax=Math.round(e.hpMax*k/(e.khMate||1));e.hp=Math.round(e.hpMax*q);e.khMate=k}}
 if (G.heroic) {
 G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
 const cap=KH_HEROIC.enrage[e.mob];
@@ -16447,7 +16443,7 @@ tq_xiangliu:["巨口朝外，齐发前开减伤","主坦守四成，失守补到
 tq_chen:["双坦145码，分拉两祝300码","分开照顾两坦，染血改群疗","先潮祝再腥祝，回流离坛"],
 tq_zhurong:["炎吐对熔核，沸腾前开盾","焚心到八成，坦克失守补到七成","借火铸兵，及时打断焚天"],
 tq_ge:["圈外护旗，双坦靠拢接斩","先保决斗者，合接前稳住双坦","上弩车破甲，决斗圈外护旗"],
-tq_chiyou:["雾中跟车，归阵换坦","追击前护住原坦，照顾落队者","随车先夺钺，再躲车辙箭雨"],
+tq_chiyou:["绕到背后喝断，归阵换坦","盯住被追的人，归阵前护住原坦","夺兵溜住他，喝断就捅背"],
 tq_gonggong:["少层接柱，双坦贴近分伤","护住接柱坦，倒灌进圈","四人倒灌，先躲涡再补位"],
 nt_gargoyle:["双坦分拉，夹击时拉开110码","分开照顾双坦，碎岩前抬团血","侧闪后集合，撞偏先拆甲"],
 nt_wolf:["接住幼狼，反扑时换坦","追猎目标抬过八成，换坦保原坦","月痕离群避旧印，优先打幼狼"],
@@ -68769,7 +68765,7 @@ const [X, Y] = W2S(e.x, e.y);
 if (e.fix) { const f = G.byId[e.fix.id]; if (f && f.alive) { const [X1, Y1] = W2S(f.x, f.y); c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,70,50,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X, Y - 20 * Z); c.lineTo(X1, Y1 - 20 * Z); c.stroke(); c.setLineDash([]); mark(f, f === G.player ? '盯上你了 · 跑' : '被追', '#ff5a48') } }
 if (e.bc && e.bc.id === 'pcharge') { const f = G.byId[e.bc.tid]; if (f && f.alive) mark(f, f === G.player ? '瞄着你 · 躲柱子' : '被瞄', '#ffb040') }
 if (e.kind !== 'boss') continue;
-if (e.guardK > 0 && !e.def.twin && !e.veil) { c.strokeStyle = 'rgba(120,190,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 30 * Z, (e.r + 44) * Z, (e.r + 56) * Z, 0, 0, TAU); c.stroke(); txt(c, '帮手活着 · 打不动', X, Y - (e.r * 2 + 96) * Z, '700 12px ' + FONT, '#9fd0ff', 'center', 3) }
+if (e.guardK > 0 && !e.def.twin && !e.veil && !e.khArmor) { c.strokeStyle = 'rgba(120,190,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 30 * Z, (e.r + 44) * Z, (e.r + 56) * Z, 0, 0, TAU); c.stroke(); txt(c, '帮手活着 · 打不动', X, Y - (e.r * 2 + 96) * Z, '700 12px ' + FONT, '#9fd0ff', 'center', 3) }
 if (e.vulnT > 0 && !e.def.twin) { if (!G.bp) { c.strokeStyle = 'rgba(255,214,102,' + (.55 + .4 * pu) + ')'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(X, Y, (e.r + 30) * Z, (e.r + 30) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } /* 团本首领的破绽圈在 bpGround，画在人下面 */ txt(c, '破绽 ' + Math.ceil(e.vulnT), X, Math.max(G.bp ? G.khDuty?.wave ? 158 : 136 : 0, Y - (e.r * 2 + 96) * Z), '700 14px ' + FONT, '#ffd766', 'center', 3) }
 }
 drawMechTop2(c, G, t);
@@ -86633,6 +86629,10 @@ s=cues.join(' · ')||(phase.lost.size?'留意承咒':'分开拉 · 选目标集�
 if(B.m7arm)s='铁甲 · 装弩破甲 '+Math.ceil(B.m7arm.t)+'秒';
 else if(phase.duel)s=phase.duel.id===G.player.id?'横扫退 · 直刺闪 · 后撤追':'保护单挑者 · 坦克接亲卫';
 else if(phase.armor>0)s='准备装弩';
+} else if (phase?.id==='tq_chiyou') {
+const n=phase.posts.length-phase.taken.size;
+if(phase.open>0){s='破防 · 伤害全吃 '+Math.ceil(phase.open)+'秒';col='#ffe578'}
+else s=phase.bare?'兵器全碎 · 放开打':'铜头铁额 · 只吃'+Math.round(B.guardK*100)+'% · 剩 '+n+' 件兵器';
 }
 if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);HUD.skyBottom=y+17;
 }
@@ -87346,7 +87346,8 @@ if (e.frz) g('frz', '发狂', 'sx_frenzy', '血量到线发狂了：攻击快五
 if (e.fly) g('fly', '腾空', 'sx_fly', e.fly.land ? '要落下来了！落点会砸一圈' : '飞上去了，打不到——先打小怪');
 if (e.m6egg) g('egg', '火茧', 'sx_egg', '化成了火茧：时间到之前把它打破，不然它带着更多血重生', { t: e.m6egg.t, T: e.m6egg.dur });
 if (e.down > 0) g('down', '垂死', 'sx_down', '打不动了：另一只也倒下才真死', { t: e.down });
-if (e.guardK > 0) { const tw = G.twins && G.twins.indexOf(e) >= 0, n = tw ? '护羽' : e.veil ? (e.veil.a && e.veil.a.n) || '护幕' : '有帮手护着', why = tw ? '先打另一只' : e.veil ? '把护着它的' + e.veil.n + ' 个东西打掉' : '先打死身边的帮手'; g('guard', n, 'sx_guard', '受到的伤害只算 ' + stPct(e.guardK) + '——' + why, e.veil ? { t: e.veil.t, T: e.veil.dur } : null) }
+if (e.guardK > 0 && e.khArmor) g('guard', e.khArmor, 'sx_guard', '受到的伤害只算 ' + stPct(e.guardK) + '——捅碎他的兵器就松一层');
+else if (e.guardK > 0) { const tw = G.twins && G.twins.indexOf(e) >= 0, n = tw ? '护羽' : e.veil ? (e.veil.a && e.veil.a.n) || '护幕' : '有帮手护着', why = tw ? '先打另一只' : e.veil ? '把护着它的' + e.veil.n + ' 个东西打掉' : '先打死身边的帮手'; g('guard', n, 'sx_guard', '受到的伤害只算 ' + stPct(e.guardK) + '——' + why, e.veil ? { t: e.veil.t, T: e.veil.dur } : null) }
 if (e.m5k > 0) g('shell', '缩壳', 'sx_shell', '缩进壳里：只挨 ' + stPct(e.m5k) + '，打它的人挨回一半——先停手', e.bc && e.bc.id === 'm5shell' ? { t: Math.max(0, e.bc.dur - e.bc.t), T: e.bc.dur } : null);
 if (e.m6fl) g('scale', '鳞甲', 'sx_scale', '一身鳞甲只露一面：打在鳞甲上只算三成半——绕到鳞缝那一面打');
 if (e.m7k > 0 && e.m7k < 1) g('m7k', e.m7c ? '同源' : '首护身', 'sx_guard', '受到的伤害只算 ' + stPct(e.m7k) + (e.m7c ? '——把三个祝拉开' : '——先打它的头'));
@@ -89431,59 +89432,75 @@ act:['2.6 秒内走出{红圈}。'],bad:'一下掉七八成血。'}
 ]
 },
 tq_chiyou:{
-key:'起雾后指南车跟着你走。走进一件兵器的{黄圈}站住，车会自己开过来，停满 4 秒，兵器就拔掉了。每轮雾至少拔一件。',
+key:'轮到你就去场边亮着{光柱}的兵器旁站半秒，拿起来就跑。坦克在他背后喊出「喝断」，他一转身，冲进背后那块{绿扇形}就自动捅出去。',
 lose:[
-'一件兵器都没夺到：起雾就动身，走进兵器的{黄圈}站住别走。看到「拔矛 4」这种倒数才算数，数完再走。',
-'把车甩在后面：车比你慢一半多。离车超过 140 码，每秒掉两成多血，3 秒后车就改跟队友。走几步就等一等。',
-'起雾后站着不动：车跟着你，你不走它也不走，18 秒白白过去。',
-'被「钺」砍倒：它专砍血最少的人，一下近八成。血不满就喝药，治疗先抬最低的那个。'
+'点到你却不去夺：站着不动等别人，10 秒一到全队重伤一次，攒满就团灭。',
+'兵器没捅出去：头顶的数字走完还没捅中，全队重伤一次。别光顾着跑远，和他隔开三四个身位，坦克一开始倒数「喝断」就掉头。',
+'跑得太远：离他 285 码以外，坦克不会喊，喊了你也冲不回来。看到「离他近一点」就往回靠。',
+'站着等坦克：他会跳过来砸你脚下那个{红圈}。一直在走就砸不到。',
+'从正面捅：正面没有绿扇形，冲上去只会挨刀。等他转过身再上。'
 ],
-tank:'起雾前把蚩尤拉到场地中间附近，起雾后拉进亮圈，跟着车一起挪。让他背对人群，「矛」和「斧」都是正面。「破军」落下前开减伤。',
+tank:'平时让他背对人群，「矛」和「斧」都是正面。有人拿了兵器，马上绕到蚩尤背后，和拿兵器的人一前一后把他夹在中间。嘲讽键亮了就按，按早了不算，半秒后还给你。',
 tankH:'「百兵归阵」的重击一落下，副坦马上嘲讽接走蚩尤。',
-heal:'「钺」每 6 秒砍一次血最少的人，全队血线要压在八成以上。雾里站在车旁边奶，别掉队。雾散后「雾散伏兵」全队掉两成左右，留群疗。',
+heal:'拿兵器的人挨一刀掉六成多，先盯住他。夺兵时坦克不挨打，正好把全队抬满。捅碎后破防 8 秒，跟着一起输出也行。',
 healH:'「百兵归阵」前后四下，加起来差不多一管血，两个群疗错开用，原坦提前上盾。',
-dps:'车一开始总是跟你。先拔「矛」，后面每拔一件全队伤害更高。雾里站在兵器旁边也能照常打蚩尤，别为了多读一个技能不走路。',
+dps:'他平时只吃三成八的伤害，爆发留到「碎了！破防八秒」再开。每碎一件铁额松一层，四件全碎就一直吃满。拿着兵器跑的时候放瞬发，别停下来读条。',
 moves:[
-{n:'大雾',who:'全队',at:'开打 16 秒第一次，每次 18 秒',
-see:'全场变黑，只有指南车周围的{黄圈}是亮的。一条线从车连到牵车的人，一开始总是你。',
-act:['全队待在{黄圈}里，半径 140 码。','牵车的人走几步就等一等，等车靠近了再走。','坦克把蚩尤也拉进圈，近战才打得到。','车跟了别人，你贴到车边站 1 秒，它又会跟你。'],
-bad:'在圈外每秒掉两成多血。',
-nx:'之后每 36 秒一次。起雾 6 秒后，同时有三个人在圈外，全队连震三下，共掉三四成。',
-hx:'之后每 40 秒一次，起雾前 4 秒半先亮出「车位」，提前站过去。起雾 7 秒后四个人同时在圈外，或者你自己一轮挨满 6 下雾伤，算一次关键失误。'},
-{n:'夺兵',who:'你',at:'每次大雾期间',
-see:'场上立着几件兵器，外面一个{黄圈}，上面写着「矛」「斧」「钺」。车停好后写「拔矛」和倒数。',
-act:['起雾就走向离车最近的那件兵器。','走进兵器的{黄圈}就站住，车会开到兵器跟前。','倒数 4 秒数完，兵器消失，中途别走远。','马上走向下一件。走得顺，一轮能拔两件。'],
-good:'「矛」全队伤害多 2%，之后每拔一件再多 2%，最多 6%。「斧」全队少挨 6%。「钺」让蚩尤三成血以下多挨 12%。拔掉的兵器他不再用，全拔完就只剩普通攻击。',
-bad:'每拔一件，剩下的兵器更疼一点，所以别停在一两件。雾散时一件没拔到，全队受罚。',
-nx:'一共三件。整轮一件没拔到，全队连震三下，共掉三四成血。',
-hx:'一共四件，多一件「戈」，拔掉后全队跑得快一成。整轮一件没拔到，算一次关键失误，攒两次直接团灭。'},
-{n:'矛和斧',who:'坦克、近战',at:'蚩尤拿着这件兵器时，每 3 到 4 秒一次，十几秒换一件',
-see:'他正在用的兵器，场上那个字是红色的。「矛」是又窄又长的{红扇形}，「斧」短一些但很宽。',
+{n:'铜头铁额',who:'全队',at:'一直都在',
+see:'血条下面写着「铜头铁额 · 只吃 38%」和还剩几件兵器。',
+act:['爆发别在这时候开，留给捅碎后的 8 秒。','每碎一件多吃一点：38%、46%、55%、65%，四件全碎吃满。'],
+bad:'没有伤害，只是打得慢。'},
+{n:'夺兵',who:'你和队友轮流',at:'开打 12 秒第一次，捅碎以后隔二十多秒再来一件，没捅出去 10 秒就再来',
+see:'场边一件兵器亮起{光柱}，写着「来夺矛」。第一件总是你去，下一件换队友，你是坦克就全由队友去。',
+act:['走进{黄圈}站半秒，兵器自己到手。','10 秒没去拿，队友会替你去，但算你一次关键失误。'],
+good:'捅碎的那件，他对应的招就没了：矛是长刺，斧是横劈，钺是斩最低血，戈是把人勾过去。',
+bad:'点到你却没去，全队掉六成多血，和没捅出去记在同一排格子里。一轮最多记一次。'},
+{n:'追杀',who:'拿兵器的人',at:'兵器一到手就开始',
+see:'蚩尤头上写「追 你」，一条{红虚线}连着你和他，脚下圆环是剩下的时间。',
+act:['你比平时慢一成多，但比他快一点点，边走边放瞬发就溜得住。','离他一百多码最好，太远坦克喊了你也赶不回来。','地上出{红圈}就走出去，他要跳过来。{红扇形}是贴身劈，别钻他正面。','别的人站到他面前能拖住他一秒多，挡满三次他会踉跄转身。'],
+bad:'挨一劈掉六成多，挨一跳掉五成半。人倒了兵器掉在原地，最近的人接着拿，多给 4 秒。'},
+{n:'喝断',who:'坦克',at:'开始追以后四五秒，没捅中就隔两秒再来',
+see:'队友当坦克时，他脚下{金环}转一圈，头上写「喝断」倒数 1 秒。你当坦克时，背后有块{金扇形}，亮了写「现在嘲讽！」。',
+act:['坦克站到蚩尤背后，和拿兵器的人正好相对。','亮了就按嘲讽，他会转过来看你。','拿兵器的人看到倒数就掉头往他背后冲。'],
+bad:'没绕到背后、或者拿兵器的人太远，喊了没用。'},
+{n:'捅背',who:'拿兵器的人',at:'蚩尤被喝住的一小会儿',
+see:'他背后露出一块{绿扇形}，写着「捅！」和「背后空了」倒数。',
+act:['冲进{绿扇形}，不用按键，自己捅出去。'],
+good:'兵器碎掉，他晕住 8 秒，破防吃满伤害，还多吃一成半。',
+bad:'头顶时间走完还没捅中，算一次关键失误。',
+nx:'窗口差不多 2 秒。一共给 16 秒，够喊三回。失误掉六成血，攒三次团灭。',
+hx:'窗口 1 秒多一点。一共给 12 秒，够喊两回。失误掉近七成血，攒两次直接团灭。'},
+{n:'重铸起雾',who:'全队',at:'蚩尤打到半血',
+see:'四道{金光}，四件兵器全插回场边。指南车停在场中，照出一圈{光}，别处全黑。',
+act:['不拿兵器的人待在{光圈}里，半径 150 码。','轮到你就照车上的{大箭头}跑，走近了兵器才看得见。','拿到后可以一路溜回光圈里。'],
+bad:'光圈外每秒掉一成血，拿兵器的人只掉半成。'},
+{n:'矛和斧',who:'坦克、近战',at:'两次夺兵之间，每 3 到 4 秒一次',
+see:'「矛」是又窄又长的{红扇形}，「斧」短一些但很宽。',
 act:['坦克让他背对人群。','其他人站他背后，看到红扇形就走出来。'],bad:'坦克掉一成左右，其他人掉七成左右。'},
-{n:'钺',who:'治疗、你',at:'蚩尤拿着钺时，每 6 秒一次',
+{n:'钺',who:'治疗、你',at:'两次夺兵之间，他拿着钺时每 6 秒一次',
 see:'没有预警，直接砍 520 码内血最少的人，坦克不会被砍。',
-act:['治疗先抬血最少的那个人。','自己血不满就喝药或者上盾。','起雾时离「钺」近，就优先把它拔掉。'],
+act:['治疗先抬血最少的那个人。','自己血不满就喝药或者上盾。'],
 bad:'一下掉近八成，血低于八成就会倒。'},
-{n:'勾戈',only:'hero',who:'远程、治疗',at:'蚩尤拿着戈时，每 7 秒一次',
+{n:'勾戈',who:'远程、治疗',at:'两次夺兵之间，他拿着戈时每 7 秒一次',
 see:'离他最远的人被一下拉到他身边。',
-act:['被拉的人马上走开，别留在他正面。','治疗补他一口。'],bad:'掉五六成血，接着很容易吃到正面的招。'},
-{n:'雾散伏兵',who:'全队',at:'每次大雾一结束',
-see:'车停的地方和离蚩尤最远的人脚下，出现{红圈}，写着「雾散伏兵」倒数。',
-act:['雾一散就从车旁边走开，3 秒左右落地。'],
-bad:'站哪都掉两成左右，站在圈里再多掉三成。拔的兵器越少越疼。蚩尤 68% 血以下还有一下余震。'},
-{n:'破军',who:'主坦、治疗',at:'开打 9 秒第一次，之后每 18 到 25 秒，血越少越勤',
+act:['被拉的人马上走开，别留在他正面。','治疗补他一口。'],bad:'掉六成多血，接着很容易吃到正面的招。'},
+{n:'兵冢伏兵',who:'全队',at:'两次夺兵之间的空档',
+see:'离蚩尤最远的两个人脚下出现{红圈}，写着「兵冢伏兵」倒数。',
+act:['3 秒左右落地，走出红圈。'],
+bad:'站哪都掉两成左右，站在圈里再多掉三成。碎的兵器越少越疼。蚩尤 68% 血以下还有一下余震。'},
+{n:'破军',who:'主坦、治疗',at:'两次夺兵之间，开打 9 秒第一次',
 see:'主坦脚下{红圈}，头上写「破军」倒数。',
 act:['坦克在数到零之前开减伤，治疗提前抬满。'],bad:'开了减伤掉三成左右，没开掉五六成。'},
-{n:'百兵归阵',only:'hero',who:'双坦、治疗',at:'蚩尤血量到 81%、53%、24% 时各一次，起雾前后会往后推',
+{n:'百兵归阵',only:'hero',who:'双坦、治疗',at:'蚩尤血量到 81%、53%、24% 时各一次，正在夺兵就往后推',
 see:'提示「百兵归阵 · 副坦嘲讽」。原坦脚下{红圈}，头上写「破军」倒数，4.7 秒后重击。',
 act:['原坦开减伤，治疗提前上盾。重击前后他受到的治疗只剩四分之一。','副坦在重击落下后 2.6 秒内嘲讽，让蚩尤盯着自己。','全队抬满血，前后要吃四下团伤。','只剩一个坦克时，五个以上的人站进他脚下的{黄圈}，站稳 1 秒，再扛三下。'],
-good:'「钺」已经拔掉，提示后面会写「已削弱」，伤害低一截。',
+good:'已经捅碎两件，提示后面会写「已削弱」，伤害低一截。',
 bad:'没人接手，原坦被连追三下。再过 4 秒多还没接住，全队掉七成多，算一次关键失误。'},
-{n:'英雄落雷',only:'hero',who:'你',at:'开打 15 秒第一次，之后大约每 22 秒一次，雾里也会来',
+{n:'英雄落雷',only:'hero',who:'你',at:'开打 15 秒第一次，之后大约每 22 秒一次，夺兵时不会来',
 see:'你脚下出现{红圈}，提示「英雄落雷」。圈不会跟着你走。',
-act:['2.6 秒内走出{红圈}，牵车时别一下跑太远。'],bad:'一下掉四成左右的血。'},
+act:['2.6 秒内走出{红圈}。'],bad:'一下掉四成左右的血。'},
 {n:'狂暴',only:'hero',who:'全队',at:'开打 5 分 22 秒还没打死',
-see:'屏幕提示首领狂暴。',act:['「矛」早点拔，「钺」在三成血以前拔，爆发留到三成血以下。'],
+see:'屏幕提示首领狂暴。',act:['每次破防的 8 秒都要开爆发。','少失误一次，就多一次破防。'],
 bad:'蚩尤伤害变成两倍半，再过 8 秒没打死就直接团灭。'}
 ]
 },
@@ -90052,7 +90069,7 @@ function khMapRaidGuide(g,id){
 if(id==='tq_chao'||id==='tq_xing')id='tq_chen';
 const hero=!!g?.heroic,book=khBossBook(id,hero);if(!book)return null;
 const limit=hero&&KH_HEROIC.enrage[id],time=s=>Math.floor(s/60)+' 分'+(s%60?' '+s%60+' 秒':'钟');
-const cap=!hero?0:id.startsWith('nt_')?ntFaultCap(g,{type:id}):id==='t_tuo'||KH_PLANS[id]?.deadly?BP_STRIKE.cap:0;
+const cap=!hero?KH_PLANS[id]?.cap?.[0]||0:id.startsWith('nt_')?ntFaultCap(g,{type:id}):id==='t_tuo'?BP_STRIKE.cap:KH_PLANS[id]?.deadly?bpCap(hero,KH_PLANS[id]):0;
 book.extra=(limit?'开打 '+time(limit)+'还没打完，首领狂暴，全团很快倒光。':'没有总时限，稳着打。')+
 (cap?'血条左边的格子记关键失误，记满'+(cap===2?'两':'三')+'次直接团灭。':'');
 return book
@@ -100279,7 +100296,7 @@ const mechanics=[
 [/抵角|撼林|引牛|倒树/,'tq_xiqu'],[/乘浪|裂冰|坠海|抖翅|同翼|分翼/,'tq_kunpeng'],
 [/断颈|封颈|领唱|养头|齐啸/,'tq_xiangliu'],[/染血|回流|沉水|承咒/,'tq_chen'],
 [/焚心|熔核|砧/,'tq_zhurong'],[/斩将|单挑|退闪追|弩车|叛将铁甲/,'tq_ge'],
-[/天倾.*滑|触柱|水涡|换边浪|洪荒/,'tq_gonggong'],[/指南车|五兵|夺兵|牵车/,'tq_chiyou'],
+[/天倾.*滑|触柱|水涡|换边浪|洪荒/,'tq_gonggong'],[/指南车|五兵|夺兵|喝断|捅背|铜头铁额/,'tq_chiyou'],
 [/裂岩翼|石化冲撞|双翼共鸣|碎岩余震/,'nt_gargoyle'],[/血痕|猎索|金索|幼狼/,'nt_wolf'],
 [/血蔷薇|鲜血沸腾|鲜血虹吸|撕裂之爪|血月盛宴|血池|越线排池/,'nt_count'],[/碎镜|贯镜光|万镜回响|银镜|金镜|镜盾/,'nt_witch'],
 [/破门疾驰|亡者锁魂|幽骑/,'nt_rider'],[/静音区|祷词|修女|合唱/,'nt_siren'],
@@ -103888,7 +103905,7 @@ tq_xiangliu:[['chorus','dps','断颈没封住，蛇首再生']],
 tq_chen:[['tether','move','沉锁没靠拢'],['council','swap','两祝靠得太近，同源回血']],
 tq_zhurong:[['pyre','tank','熔核没烧掉'],['kindle','heal','焚心血线没抬起来']],
 tq_ge:[['armor','dps','没有上弩车破甲'],['duel','heal','决斗队友阵亡']],
-tq_chiyou:[['fog','move','大雾里掉队'],['stance','tank','五兵朝向失控']],
+tq_chiyou:[['fog','move','夺到的兵器没捅出去'],['stance','tank','坦克没绕到背后喝断']],
 tq_gonggong:[['ram','swap','没人接触柱'],['lanes','move','没躲过天裂']],
 nt_gargoyle:[['stone','light','石像鬼撞偏，没能击破石甲']],
 nt_wolf:[['wolf','light','狼王没踩全猎索，嚎叫伤及全队']],
@@ -114354,19 +114371,21 @@ s.hard=false;
 if(!u||u===g.player)khReviewFault(g,s.id);
 }
 const BP_STRIKE={cap:2,pct:.60,normal:.42,gap:7};
+const bpCap=(hero,plan)=>plan.cap?plan.cap[hero?1:0]:hero?BP_STRIKE.cap:0;
 const bpMissed=(g,list)=>list.includes(g.player)||list.length>=2;
 function bpStrike(g,why){
 const s=g.bp,b=s?.boss;
 if(!s?.plan.deadly||!b.alive||!b.combat||g.state!=='play'||g.t<(s.strikeAt??-99)+BP_STRIKE.gap)return false;
 s.strikeAt=g.t;s.strikes=(s.strikes||0)+1;s.hard=false;
-const last=g.heroic;
+const cap=bpCap(g.heroic,s.plan),last=cap>0,left=cap-s.strikes;
 khReviewFault(g,s.id);
-if(last&&s.strikes>=BP_STRIKE.cap){bpWipe(g,b,why+' · 第二次失误，全团覆灭');return true}
+if(last&&left<=0){bpWipe(g,b,why+' · 第'+(cap===2?'二':'三')+'次失误，全团覆灭');return true}
 const d=g.khDuty;if(!d)return true;
-d.wave={reason:why+(last?' · 再错一次炸团':' · 全团受震'),pct:(last?BP_STRIKE.pct:BP_STRIKE.normal)/3,beats:3,at:g.t+1.4};
+const warn=last?' · 再错'+(left===1?'一':'两')+'次炸团':'';
+d.wave={reason:why+(warn||' · 全团受震'),pct:(s.plan.pct?.[g.heroic?1:0]??(last?BP_STRIKE.pct:BP_STRIKE.normal))/3,beats:3,at:g.t+1.4};
 d.waveCd=g.t+6.5;
 ev(g,{k:'khShockWarning',u:b.id,reason:why,beats:3});
-khCall(g,'strike',why+(last?' · 再错一次炸团':' · 下次补上'),-1);
+khCall(g,'strike',why+(warn||' · 下次补上'),-1);
 return true
 }
 function bpWipe(g,b,why){
@@ -114375,11 +114394,12 @@ ev(g,{k:'bpWipe',u:b.id,why});
 for(const u of g.party)if(u.alive)kill(g,u,b);
 }
 function bpStrikes(g){
-if(!g?.heroic||g.state!=='play')return null;
+if(!g||g.state!=='play')return null;
+if(!g.heroic)return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null;
 const n=g.night;
 if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
 if(g.bp?.id==='t_tuo')return {n:g.bp.landPlan?.stats.drumBreaches||0,cap:2};
-return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:BP_STRIKE.cap}:null
+return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:bpCap(true,g.bp.plan)}:null
 }
 function bpBegin(g,b){
 const plan=KH_PLANS[b.mob];
@@ -114511,10 +114531,6 @@ if(hot.length)return [[hot,'兵','#ffe177']];
 return g.player.id===b.target&&g.m7?.cores.length?[[g.m7.cores,'核','#ff9a46']]:[[all.filter(q=>!(q.cd>0)),'砧','#ffcf97']]
 },
 tq_ge(g,b){return b.m7arm?[[g.m7.balls.filter(q=>q.s===b.id),'弩','#ffd766']]:[]},
-tq_chiyou(g,b,s){
-const f=s.fog,p=g.player;if(!f)return [];
-return f.by===p&&dist(p,f)<=140?[[(s.posts||[]).filter(q=>!s.taken.has(q.id)),'兵','#ffeac3']]:[[[f],'车','#ffe4a3']]
-},
 tq_gonggong(g,b,s){
 const r=s.ram,seat=s.wave?.places?.[g.player.id];
 if(seat)return [[[seat],'避','#e9ffff']];
@@ -117381,157 +117397,484 @@ txt(c,['退','闪','追'][m.type],x,y-104*VIEW.z,'700 24px '+FONT,'#ffe59d','cen
 })
 })();
 (()=>{
-const {alive,near,angle,pt,walk,hit,line,label,circle}=tqPlanKit;
+const {alive,near,angle,pt,walk,stun,line,label,circle,sector,sound}=tqPlanKit;
 const id='tq_chiyou',names={spear:'矛',axe:'斧',yue:'钺',hook:'戈'};
 MOB[id].m7=[];
+const K={
+first:12,rest:18,retry:10,limit:[16,12],open:[1.8,1.12],gap:2,late:10,calm:3.6,last:2.6,
+ring:58,hold:.6,turn:.3,zone:116,half:1.08,chop:.65,leap:.55,mark:88,light:150,guard:[.38,.46,.55,.65]
+};
+const hard=(g,k)=>K[k][g.heroic?1:0];
+const hurt=(g,b,u,k,n)=>{if(alive(u)&&g.state==='play')raidHit(g,b,u,k*m7K(b)/(b.khRaidTune?.[2]||1),n)};
+const off=(a,b)=>Math.abs(angDiff(a,b));
+const room=(g,p,m)=>inBox(fightBox(g),p.x,p.y,m);
+const armor=s=>s.bare?0:K.guard[Math.min(3,s.taken.size)];
+const say=(g,u,mine,text,status)=>khCall(g,'chiyou',u===g.player?mine:text,status);
 function weapon(g,b,s){
 const q=s.posture,t=g.byId[b.target];
 if(!q||!alive(t)||b.bc||b.stun>0)return;
-const k=(1+.15*s.taken.size)*b.pow*m7K(b),a=angle(b,t);
+const k=(1+.12*s.taken.size)*b.pow*m7K(b),a=angle(b,t);
 if(q.id==='spear'||q.id==='axe'){
 const axe=q.id==='axe';b.face=a;
 addZone(g,{kind:'cone',x:b.x,y:b.y,r:axe?178:306,a,half:axe?.93:.38,
 t:axe?1.1:1.2,dmg:(axe?1600:1750)*k,s:b.id,n:names[q.id],phys:1});
 }else if(q.id==='hook'){
 const p=m7Far(g,b,{});
-if(p){p.x=p.px=b.x+50;p.y=p.py=b.y;clampB(g,p);hit(g,b,p,.25*(1+.15*s.taken.size),'勾戈')}
+if(p){p.x=p.px=b.x+50;p.y=p.py=b.y;clampB(g,p);tqPlanKit.hit(g,b,p,.25*(1+.12*s.taken.size),'勾戈')}
 }else{
 const p=g.party.filter(p=>alive(p)&&!isTank(g,p)&&dist(p,b)<520).sort((u,v)=>u.hp/u.hpMax-v.hp/v.hpMax)[0];
-if(p)hit(g,b,p,.55*(1+.15*s.taken.size),'钺')
+if(p)tqPlanKit.hit(g,b,p,.3*(1+.12*s.taken.size),'钺')
 }
-s.strike={spear:3.2,axe:4.1,yue:6,hook:7}[q.id];
+s.strike={spear:3.2,axe:4.1,yue:6,hook:7}[q.id]
 }
 function advance(s){
 const i=s.posts.indexOf(s.posture),next=s.posts.slice(i+1).concat(s.posts.slice(0,i+1)).find(q=>!s.taken.has(q.id));
-s.posture=next;s.change=s.taken.size?12:16;s.strike=next?.id==='hook'?7:3
+s.posture=next;s.change=12;s.strike=next?.id==='hook'?6:3
 }
-function take(g,b,s,f,q){
-s.taken.add(q.id);
-if(s.taken.has('spear')&&s.taken.size<=3)khCall(g,'chiSpear','矛 · 全团增伤 '+2*s.taken.size+'%');
-f.n++;
-if(f.by===g.player)s.mine++;
-s.hard=s.mine===s.posts.length;
-if(s.posture===q)advance(s);
-s.change=Math.min(s.change,12);
-f.stop=null;f.want=null;f.held=0;
+const tanks=g=>g.tanks.filter(alive);
+function bearer(g,s,spot,skip){
+const p=g.player;
+if(!skip&&!isTank(g,p)&&alive(p)&&s.turns%2===1)return p;
+const pool=g.party.filter(u=>u!==p&&u!==skip&&alive(u)&&!isTank(g,u));
+const dps=pool.filter(u=>roleOf(u)==='dps');
+return near(spot,dps.filter(u=>u.hp>u.hpMax*.6).length?dps.filter(u=>u.hp>u.hpMax*.6):dps.length?dps:pool)||(!isTank(g,p)&&alive(p)?p:null)
 }
-function drive(g,b,s,f,dt){
-const p=g.player,d=dist(f,p);
-if(f.by===p){
-f.away=d>140?f.away+dt:0;
-if(f.away>=3||!alive(p))f.by=null
-}else{
-f.back=alive(p)&&d<85?f.back+dt:0;
-if(f.back>=1){f.by=p;f.want=null;f.back=f.away=0}
+function guards(g,q){
+const n=tanks(g).length?1:3;
+return g.party.filter(u=>u!==g.player&&u!==q.by&&alive(u)&&!isTank(g,u)&&roleOf(u)==='dps')
+.sort((u,v)=>(CLS[v.cls].auto?.melee?1:0)-(CLS[u.cls].auto?.melee?1:0)||v.hp/v.hpMax-u.hp/u.hpMax).slice(0,n).map(u=>u.id)
 }
-if(!alive(f.by)){
-f.by=g.party.filter(u=>u!==p&&alive(u)).sort((a,b)=>khCrewMastery(g,b)-khCrewMastery(g,a))[0];
-f.away=f.back=0;f.want=null
+function caller(g,b,q){
+const p=g.player,list=tanks(g);
+if(list.includes(p))return p;
+const back=angle(q.by,b);
+return list.sort((u,v)=>off(angle(b,u),back)-off(angle(b,v),back))[0]
 }
-const u=f.by;if(!u)return;
-const available=s.posts.filter(q=>!s.taken.has(q.id));
-if(!f.want)f.want=(u===p&&available.find(q=>q.id===s.strategy))||near(f,available);
-const close=near(f,available);
-const stopped=close&&dist(f,close)<80&&dist(u,close)<118;
-if(stopped){
-if(f.stop!==close){f.stop=close;f.held=0;if(!f.castUsed)f.instant=u.id}
-f.held+=dt;
-if(f.held>=4)take(g,b,s,f,close)
-}else{
-f.stop=null;f.held=0;f.instant=0;
-const spot=near(u,available),here=spot&&dist(u,spot)<95?spot:u;
-const step=Math.min((g.heroic?65:75)*dt,Math.max(0,dist(here,f)-70));
-const a=angle(f,here);f.x+=step*dcos(a);f.y+=step*dsin(a)
+const refund=(v,t=0)=>{const sk=TANK_TAUNT[v.cls];if(sk)v.cds[sk]=Math.min(v.cds[sk]||0,t)};
+function light(g,b,s){
+bpRound(g);s.turns++;
+const left=s.posts.filter(q=>!s.taken.has(q.id)),away=left.filter(q=>dist(q,b)>200),pool=away.length?away:left;
+const post=pool[Math.floor(g.rnd()*pool.length)],fog=!!s.cart;
+const q=s.fog=s.q={id:post.id,spot:post,stage:'lit',t:0,hold:0,by:null,fog,pulse:1,chops:0,blocks:0,wins:0,guards:[]};
+q.by=bearer(g,s,post);
+if(!q.by){s.fog=s.q=s.cart=null;s.cd=5;return}
+q.first=q.by.id;
+if(fog)b.act='raise',b.actT=0;
+say(g,q.by,(fog?'大雾！照箭头去夺':'你去夺')+names[q.id]+'，站一下就拿',fog?'大雾！留在光里，'+q.by.name+'去夺'+names[q.id]:q.by.name+'去夺'+names[q.id]);
+sound(g,'warn')
 }
-if(f.instant===u.id&&u.cast){u.cast.t=u.cast.dur;f.instant=0;f.castUsed=true}
-if((f.pulse-=dt)<=0){
-f.pulse+=1;let lost=0;
-for(const v of g.party)if(alive(v)&&dist(v,f)>140){
-hit(g,b,v,.10,'迷雾');lost++;if(v===p){f.out=(f.out||0)+1;khReviewFault(g,id)}
+function take(g,b,s,q,u){
+q.by=u;q.stage='run';q.ran=0;q.cd=0;q.chopCd=.9;q.leapCd=1.5;q.leap=null;q.calm=K.calm+g.rnd()*1.1;q.blockCd=0;q.ready=0;q.h=null;
+q.left=q.left===undefined?hard(g,'limit'):Math.min(hard(g,'limit'),q.left+4);
+q.guards=guards(g,q);
+b.swing=null;b.face=angle(b,u);b.act='raise';b.actT=0;
+b.bc={id:'chiRage',n:'夺我兵器',t:0,dur:.8,hard:1};q.still=.8;
+rmBuff(b,'taunt');
+for(const v of tanks(g))refund(v);
+const p=g.player;
+khCall(g,'chiyou',u===p?'快跑！等坦克把他喝住':isTank(g,p)&&alive(p)?'绕到他背后，亮了就嘲讽':u.name+'被追，挡在前面能拖住他');
+sound(g,'roar')
 }
-if(!f.punished&&(g.heroic?lost>=4&&f.t<11||f.out>=6:lost>=3&&f.t<12)){
-f.punished=true;if(!bpStrike(g,'雾中掉队'))khAftershock(g,b,'雾中掉队',.68)
+const calm=(g,b)=>{
+const t=alive(g.tank)?g.tank:tanks(g)[0];
+rmBuff(b,'taunt');
+if(b.bc?.id?.startsWith('chi'))b.bc=null;
+if(t){t2taunt(g,t,b,3);b.target=t.id}
+};
+function finish(g,b,s,q,ok){
+s.log.push({n:s.turns,id:q.id,me:q.by===g.player||q.first===g.player.id,who:q.by?.id,ok,fog:q.fog,turns:q.wins,chops:q.chops,blocks:q.blocks,sec:+q.t.toFixed(1),ran:+(q.ran||0).toFixed(1),at:q.at||[]});
+s.fog=s.q=s.cart=null;s.tauntCue=undefined;
+s.cd=ok?K.rest+8:K.retry;
+calm(g,b)
+}
+function fail(g,b,s,q){
+finish(g,b,s,q,false);
+s.fx={k:'fail',t:g.t,x:b.x,y:b.y};
+if(!q.struck)bpStrike(g,names[q.id]+'没捅出去')
+}
+function stab(g,b,s,q,u){
+finish(g,b,s,q,true);
+s.taken.add(q.id);s.open=8;
+if(u===g.player||q.call===g.player.id)s.mine++;
+if(s.posture?.id===q.id||!s.posture)advance(s);
+b.guardK=0;stun(b,8,1.15,8);
+u.dash={tid:b.id,t:0};
+s.fx={k:'break',t:g.t,x:b.x,y:b.y,a:angle(b,u)};
+dealDmg(g,u,b,Math.round(b.hpMax*.008),{raw:1,nocrit:1,khExtra:1,khWeapon:1,khN:'捅穿'});
+const last=s.bare=s.taken.size===s.posts.length;
+if(last)b.atkK=1.3;
+khCall(g,'chiyou',names[q.id]+'碎了！'+(last?'铁额全碎，放开打':'破防八秒，开爆发'),1);
+sound(g,'smash')
+}
+function turn(g,b,s,q,t){
+q.wins++;q.call=t.id;q.shout=q.chop=q.leap=null;q.ready=0;q.cue=false;
+if(s.tauntCue)s.tauntCue=0;
+q.turn={t:0,dur:K.turn+hard(g,'open'),from:b.face,to:angle(b,t),by:t.id};
+b.swing=null;b.act='stag';b.actT=0;
+b.bc={id:'chiTurn',n:'被喝住',t:0,dur:q.turn.dur,hard:1};
+ev(g,{k:'taunt3',u:t.id});
+say(g,q.by,'他转身了，冲上去捅！',t===g.player?'喝住了，等队友捅':q.by.name+'去捅他背后');
+sound(g,'taunt')
+}
+function drop(g,b,s,q){
+const p={x:q.by.x,y:q.by.y,r:12};clampB(g,p);
+q.stage='drop';q.spot=p;q.hold=0;q.shout=q.turn=q.chop=q.leap=null;q.t0=q.t;
+s.tauntCue=undefined;calm(g,b);
+const dead=q.by;q.by=near(p,g.party.filter(u=>u!==dead&&alive(u)&&!isTank(g,u)));
+if(!q.by)return fail(g,b,s,q);
+say(g,q.by,names[q.id]+'掉了，快去接着拿',names[q.id]+'掉了，'+q.by.name+'去捡',-1)
+}
+function reach(g,b,s,q,dt){
+const p=g.player,on=u=>alive(u)&&!isTank(g,u)&&dist(u,q.spot)<=K.ring,u=on(q.by)?q.by:on(p)?p:null;
+q.hold=u?q.hold+dt:0;
+if(u&&q.hold>=K.hold)return take(g,b,s,q,u);
+const wait=q.t-(q.t0||0);
+if(q.by===p&&wait>K.late-4&&!q.warn&&dist(p,q.spot)>K.ring){q.warn=1;say(g,p,'快去夺'+names[q.id]+'，再不去算失误','')}
+if(alive(q.by)&&wait<K.late&&!(q.by!==p&&wait>5&&dist(q.by,q.spot)>K.ring*2&&!(q.swap>q.t)))return;
+const old=q.by,next=bearer(g,s,q.spot,old||p);
+if(!next||next===old)return wait>25?fail(g,b,s,q):undefined;
+q.by=next;q.t0=q.t;q.swap=q.t+5;
+say(g,next,'你去夺'+names[q.id],next.name+'替你去夺'+names[q.id],old===p?-1:undefined);
+if(old===p&&alive(p)&&!q.struck){q.struck=1;bpStrike(g,'没人去夺'+names[q.id])}
+}
+function chase(g,b,s,q,dt){
+const u=q.by,p=g.player,T=q.turn;
+if(!alive(u))return drop(g,b,s,q);
+q.ran+=dt;
+const tb=hasBuff(b,'taunt'),who=!T&&tb&&tb.by!==u.id&&g.byId[tb.by],gap=dist(b,u),back=angle(u,b),by=caller(g,b,q);
+const pressed=who&&isTank(g,who)&&alive(who)&&who,posed=v=>off(angle(b,v),back)<.85&&dist(v,b)<250,close=gap<285;
+const open=q.cd<=0&&(close&&q.ran>=q.calm||q.left<K.last),ready=by&&posed(by)&&open;q.cue=ready&&!T;
+if(T){
+T.t+=dt;q.left-=dt;b.face=T.from+angDiff(T.from,T.to)*Math.min(1,T.t/K.turn);
+addBuff(b,'taunt',.5,{by:T.by});b.target=T.by;b.autoT=Math.max(b.autoT,.6);
+T.gap??=Math.round(gap);
+if(T.t>=K.turn*.8&&gap<=K.zone&&off(angle(b,u),T.to+PI)<=K.half){(q.at??=[]).push([T.gap,+T.t.toFixed(2)]);return stab(g,b,s,q,u)}
+if(T.t<T.dur)return;
+(q.at??=[]).push([T.gap,0]);
+q.turn=null;b.bc=null;q.cd=K.gap;q.chopCd=.7;
+for(const v of tanks(g))refund(v,K.gap);
+if(q.left>1)say(g,u,'没赶上，再溜一圈','没捅中，再来一次',-1)
+}
+addBuff(b,'taunt',.5,{by:u.id});b.target=u.id;b.autoT=Math.max(b.autoT,.6);b.swing=null;
+q.left-=dt;q.cd-=dt;q.chopCd-=dt;q.leapCd-=dt;q.blockCd-=dt;
+s.tauntCue=by===p?(ready?1:0):undefined;
+if(pressed){
+if(posed(pressed)&&open)return turn(g,b,s,q,pressed);
+refund(pressed,.5);
+if(pressed===p)khCall(g,'chiyou',!posed(p)?'先绕到他背后再嘲讽':!close?'等队友靠近再嘲讽':'他正红眼，等一下再喝',-1)
+}
+if(q.chop){
+if((q.chop.t-=dt)>0)return;
+const a=q.chop.a;q.chop=null;b.bc=null;q.chopCd=1.9;
+for(const v of g.party)if(alive(v)&&dist(v,b)<=b.r+88&&off(angle(b,v),a)<.8){
+if(v===u)q.chops++;hurt(g,b,v,isTank(g,v)?.25:K.chop,'怒劈');
+if(v===p){khReviewFault(g,id);if(alive(v))khCall(g,'chiyou','挨了一刀，别停下来',-1)}
+}
+return
+}
+if(q.leap){
+const v=q.leap;v.t-=dt;
+if(v.t<=.22){const k=Math.min(1,dt/Math.max(dt,v.t+dt));b.x+=(v.x-b.x)*k;b.y+=(v.y-b.y)*k;clampB(g,b)}
+if(v.t>0)return;
+q.leap=null;b.bc=null;q.chopCd=Math.max(q.chopCd,.8);s.fx={k:'land',t:g.t,x:b.x,y:b.y};sound(g,'smash');
+for(const w of g.party)if(alive(w)&&dist(w,v)<=K.mark+w.r*.5){
+if(w===u)q.chops++;hurt(g,b,w,isTank(g,w)?.25:K.leap,'跃斩');
+if(w===p){khReviewFault(g,id);if(alive(w))khCall(g,'chiyou','别站着等，他会跳过来',-1)}
+}
+return
+}
+if(q.still>0){if((q.still-=dt)>0)return;if(b.bc?.id?.startsWith('chi'))b.bc=null}
+if(b.bc&&q.left>0)return;
+if(q.blockCd<=0)for(const v of g.party){
+if(v===u||!alive(v)||v!==p&&!q.guards.includes(v.id)||dist(v,b)>b.r+v.r+34||off(angle(b,v),angle(b,u))>.75||dist(v,b)>gap+8)continue;
+q.blocks++;q.blockCd=tanks(g).length?3.2:1.7;q.chopCd=Math.max(q.chopCd,1.5);
+b.act='cleave';b.actT=0;b.bc={id:'chiBlock',n:'被挡住',t:0,dur:1.3,hard:1};q.still=1.3;
+hurt(g,b,v,isTank(g,v)?.2:.36,'挡刀');
+if(q.blocks>=3){q.blocks=0;turn(g,b,s,q,{id:v.id,x:2*b.x-u.x,y:2*b.y-u.y});return}
+if(v===p)khCall(g,'chiyou','挡住了，再挡 '+(3-q.blocks)+' 次他就踉跄',1);
+return
+}
+if(q.chopCd<=0&&gap<=b.r+u.r+24){
+b.act='cleave';b.actT=0;b.face=angle(b,u);
+q.chop={t:.5,a:b.face};b.bc={id:'chiChop',n:'怒劈',t:0,dur:.6,hard:1};sound(g,'swing');return
+}
+if(q.leapCd<=0&&!q.shout&&gap>105&&gap<340&&q.left>1.5){
+q.leapCd=4.6;q.leap={x:u.x,y:u.y,t:.8,dur:.8};b.face=angle(b,u);b.act='charge';b.actT=0;
+b.bc={id:'chiLeap',n:'跃斩',t:0,dur:.9,hard:1};sound(g,'rush');return
+}
+if(q.shout&&g.t-q.shout.at>2.2)q.shout=null;
+if(q.left<=0&&!q.shout)fail(g,b,s,q)
+}
+function mist(g,b,s,q,dt){
+if(!q.fog||(q.pulse-=dt)>0)return;
+q.pulse+=1;
+for(const v of g.party)if(alive(v)&&dist(v,s.car)>K.light+v.r)hurt(g,b,v,v===q.by?.05:isTank(g,v)?.035:.1,'迷雾')
+}
+function forge(g,b,s){
+s.forged=true;s.bare=false;b.atkK=1;s.taken.clear();advance(s);
+s.cart=s.car;s.cd=5;s.fx={k:'forge',t:g.t,at:s.posts};
+b.act='raise';b.actT=0;
+khCall(g,'cart','他重铸四件兵器，快进光圈');sound(g,'roar')
+}
+function kite(g,b,s,q,u){
+if(q.turn)return walk(g,u,pt(b,q.turn.to+PI,b.r+u.r+12),6);
+const d=dist(u,b),want=q.ran>5?150:170,next=pt(b,angle(b,u),Math.min(55,d*.4));
+dutyHold(u);u.ai.goal=null;
+if(d>want+34&&dist(next,u)>want&&!q.chop&&!q.leap&&q.leapCd>.3){u.mx=u.my=0;return dutyStand(g,u)}
+let best=null,bv=-1e9;
+for(let i=0;i<16;i++){
+const h=i*TAU/16,p=pt(u,h,70),n=dist(p,next);
+if(!room(g,p,u.r+12))continue;
+const v=-Math.abs(n-want)*(n<want?2.3:.9)-(room(g,pt(u,h,170),u.r)?0:60)+(q.h===null?0:16*dcos(h-q.h))-(q.leap?3*Math.max(0,K.mark+40-dist(p,q.leap)):0);
+if(v>bv){bv=v;best=h}
+}
+if(best===null)return walk(g,u,s.car,10);
+q.h=best;u.mx=dcos(best);u.my=dsin(best);return 1
+}
+function shout(g,b,q,u){
+const v=q.shout;
+if(!v||v.by!==u.id){
+q.ready=q.cue?q.ready+TICK:0;
+if(q.ready>=.12+.5*(1-khPartyFamiliarity(g,u)/KH_MASTERY_CAP))q.shout={by:u.id,t:1,dur:1,at:g.t};
+return
+}
+if((v.t-=TICK)>0||!q.cue)return;
+const old=u.target;u.target=b.id;
+if(castSk(g,u,TANK_TAUNT[u.cls])==='ok')q.shout=null;
+u.target=old
+}
+function flank(g,b,q,u){
+if(q.turn)return q.turn.by===u.id?2:0;
+if(caller(g,b,q)===u)shout(g,b,q,u);
+const list=tanks(g).filter(v=>v!==g.player),want=angle(q.by,b)+(list.length>1&&list[1]===u?.45:0),now=angle(b,u),d=angDiff(now,want),r=b.r+u.r+26;
+if(Math.abs(d)>.7&&dist(u,b)<r+70)return walk(g,u,pt(b,now+Math.sign(d)*.7,r+14),6);
+return walk(g,u,pt(b,want,r),9)
+}
+function seat(g,b,s,u){
+const c=s.car,side=angle(b.arena,s.q?.spot||b)+PI/2;
+if(u.id===b.target&&isTank(g,u))return walk(g,u,dist(b,c)>70?pt(c,angle(b,c),45):pt(c,side,88),16);
+if(dist(u,c)<K.light-34&&dist(u,b)>b.r+u.r)return 0;
+return walk(g,u,pt(c,side+PI+dsin(u.id*2.4)*1.1,92),14)
+}
+function duty(g,b,s,u){
+const q=s.q;
+if(!q){
+if(s.cart)return seat(g,b,s,u);
+if(isTank(g,u)&&u.id===b.target&&dist(b,s.car)>190&&!(b.stun>0)&&!s.landPlan?.sky?.job&&!s.landPlan?.heavy)return walk(g,u,pt(s.car,angle(b,s.car),70),16);
+return 0
+}
+if(q.stage!=='run')return u===q.by?walk(g,u,q.spot,q.stage==='lit'?16:10):q.fog?seat(g,b,s,u):0;
+if(u===q.by)return kite(g,b,s,q,u);
+if(q.leap&&dist(u,q.leap)<K.mark+u.r+6)return walk(g,u,pt(q.leap,dist(u,q.leap)>4?angle(q.leap,u):angle(b,q.leap)+PI/2,K.mark+u.r+22),6);
+if(q.chop&&!q.guards.includes(u.id)&&dist(u,b)<b.r+100&&off(angle(b,u),q.chop.a)<.95)return walk(g,u,pt(b,q.chop.a+(angDiff(q.chop.a,angle(b,u))>=0?1.25:-1.25),Math.max(b.r+u.r+8,dist(u,b))),6);
+if(isTank(g,u))return flank(g,b,q,u);
+if(q.guards.includes(u.id)&&!q.turn){
+const a=angle(b,q.by),risk=!tanks(g).length||dist(b,q.by)<122&&!q.shout||q.by.hp<q.by.hpMax*.35;
+if(q.blockCd<=.4&&risk)return walk(g,u,pt(b,a,b.r+u.r+18),8);
+if(!q.fog){
+const now=angle(b,u),sd=angDiff(a,now)>=0?1:-1;
+return walk(g,u,pt(b,a+sd*1.15,b.r+u.r+22),14)
 }
 }
-if((f.t-=dt)<=0){
-s.fog=null;
-if(f.left&&!f.n&&!f.punished)bpStrike(g,'一件兵器没夺到')
-}
+return q.fog?seat(g,b,s,u):0
 }
 khPlan(id,{
-name:'牵车夺兵',deadly:1,title:'指南车',hardTip:'亲自牵车，拔完全部兵器',
-notes:['把蚩尤拉回亮圈，跟着车转','注意低血钺击，留技能接落雾','车跟你走，在兵器前停四秒'],
-fault:['雾中掉队','离车不要超过一百四十码，到兵器旁停稳'],
+name:'夺兵捅背',deadly:1,cap:[3,2],pct:[.6,.68],title:'指南车',hardTip:'亲手捅碎三件，全场零失手',
+notes:['绕到他背后喝断，让他转过身','盯住被追的人，挨刀马上抬','夺下兵器溜住他，转身就捅背'],
+fault:['兵器没捅出去','溜在他前面一百多码，坦克一喝断就掉头捅背后'],
 init(g,b,s){
-const base=g.rnd()*TAU,ids=g.heroic?Object.keys(names):['spear','axe','yue'];
+const base=g.rnd()*TAU,ids=Object.keys(names);
 for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
-Object.assign(s,{hard:false,mine:0,cd:16,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
-s.posture=s.posts[Math.floor(g.rnd()*s.posts.length)];advance(s)
+Object.assign(s,{mine:0,turns:0,cd:K.first,open:0,taken:new Set(),log:[],q:null,fog:null,cart:null,bare:false,forged:false,
+car:{x:b.arena.x,y:b.arena.y},posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.74*b.arena.r),id:k}))});
+s.posture=s.posts[3];advance(s);
+b.khArmor='铜头铁额';b.guardK=armor(s)
 },
-damage(g,b,s,src,tg,n){
-if(tg.team===0)return s.taken.has('axe')?n*.94:n;
-if(tg===b&&src?.team===0){
-const spear=s.taken.has('spear')?1+.02*Math.min(3,s.taken.size):1;
-return n*spear*(s.taken.has('yue')&&b.hp<b.hpMax*.30?1.12:1)
-}
-return n
+reset(g,b,s){
+s.hard=s.hard&&s.mine>=3;
+if(s.q)rmBuff(b,'taunt');
+if(b.bc?.id?.startsWith('chi'))b.bc=null;
+b.guardK=0;b.atkK=1;delete b.khArmor
 },
-speed(g,b,s,u){return u.team===0&&s.taken.has('hook')?1.1:1},
-task(g,b,s,u){return s.fog?.want||s.fog||s.cart},
+speed(g,b,s,u){
+const q=s.q;if(q?.stage!=='run')return 1;
+if(u===b)return 1.1+.16*clamp(1-q.left/hard(g,'limit'),0,1);
+if(u===q.by)return q.turn?1.15:.86;
+return 1
+},
+task(g,b,s,u){const q=s.q;return q?q.turn&&u===q.by?q.turn:q:s.cart},
 tick(g,b,s,dt){
+const a=s.landPlan,d=g.khDuty,sky=a?.sky,q=s.q;
+if(s.open>0)s.open-=dt;
+b.guardK=s.open>0?0:armor(s);
+if(a&&(q||s.open>0||s.cart)){
+a.swing=Math.max(a.swing,g.t+2.5);a.rest=Math.max(a.rest,g.t+1.5);
+if(a.loose&&q)a.loose.next=Math.max(a.loose.next,g.t+1)
+}
+if(d&&(q||s.cart||s.cd<3))d.nextBolt=Math.max(d.nextBolt||0,g.t+4);
+if(q){
+q.t+=dt;
+if(q.stage==='run')chase(g,b,s,q,dt);else reach(g,b,s,q,dt);
+if(s.q===q&&g.state==='play')mist(g,b,s,q,dt);
+return
+}
+if(s.open>0){s.cd-=dt;return}
+if(!s.bare&&!sky?.job){
 if((s.change-=dt)<=0)advance(s);
-if((s.strike-=dt)<=0)weapon(g,b,s);
-if(!g.heroic&&s.rounds===2&&!s.fog&&s.cd<=16&&b.hp<=b.hpMax*.25)s.cd=0;
-if(g.heroic&&s.landPlan&&s.cd<=4.5&&!s.cart){
-const a=b.arena,q=near(b,s.posts.filter(v=>!s.taken.has(v.id)))||near(b,s.posts);
-s.cart=pt(a,angle(a,q),a.r*.25);khCall(g,'cart','将起雾 · 向车位靠拢')
+if((s.strike-=dt)<=0&&s.cd>1.5)weapon(g,b,s)
 }
-if((s.cd-=dt)<=0){
-bpRound(g);s.cd+=g.heroic?40:36;
-const a=b.arena,q=near(b,s.posts.filter(q=>!s.taken.has(q.id)))||near(b,s.posts);
-const start=s.cart||pt(a,angle(a,q),a.r*.25);s.cart=null;
-s.fog={...start,by:bpLeader(g),t:18,n:0,left:s.posts.length-s.taken.size,pulse:1,away:0,back:0,held:0}
-}
-if(s.fog)drive(g,b,s,s.fog,dt)
+if(sky?.job||a?.heavy||d?.wave)s.cd=Math.max(s.cd,s.cart?.6:4.2);
+if(!s.forged&&b.hp<=b.hpMax*.5&&!sky?.job)forge(g,b,s);
+if(s.bare)return;
+if(s.forged&&!s.cart&&s.cd<=4){s.cart=s.car;khCall(g,'cart','要起雾了，都进光圈')}
+if((s.cd-=dt)<=0)light(g,b,s)
 },
-duty(g,b,s,u){
-const f=s.fog;if(!f)return s.cart?walk(g,u,s.cart,75):0;
-if(f.by===u&&f.want){
-if(dist(u,f)>175)return walk(g,u,f,92);
-if(dist(u,f)>120)return 2;
-return walk(g,u,pt(f.want,angle(f,f.want),27),12)
-}
-const tank=u.id===b.target;
-if(dist(u,f)<95&&!tank&&dist(u,b)<=b.r+95)return 0;
-const side=angle(b.arena,f)+PI/2;
-const goal=tank?(dist(b,f)>135?pt(f,angle(b,f),35):pt(f,side,105)):pt(f,side+PI+dsin(u.id*2.4)*.96,52);
-return walk(g,u,goal,24)
+duty,
+guide(g,b,s){
+const q=s.q,p=g.player;
+if(!q)return s.cart?[[[s.car],'光','#ffe4a3']]:[];
+if(q.stage!=='run'){
+if(q.by===p)return q.fog&&q.t<7&&dist(p,s.car)<K.light+60?[]:[[[q.spot],'夺','#ffe08a']];
+}else if(q.by===p)return [[[b],'尤','#ff846d']];
+else if(isTank(g,p))return [[[pt(b,angle(q.by,b),110)],'喝','#ffd766']];
+return q.fog&&dist(p,s.car)>K.light?[[[s.car],'光','#ffe4a3']]:[]
 },
-ground(c,g,b,s){
-const f=s.fog;
-if(s.cart)circle(c,s.cart,140,'#ffe4a3','#ffd46417');
-if(f){
-const [x,y]=W2S(f.x,f.y),r=140*VIEW.z;
-c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU);c.fillStyle='#050616bf';c.fill('evenodd');
-circle(c,f,140,'#ffe4a3','#ffd46417');
+ground(c,g,b,s,t){
+const q=s.q,p=g.player,lit=q&&q.stage!=='run'?q:null;
+if(s.cart&&!q)circle(c,s.car,K.light,'#ffe4a3','#ffd46422',3);
+if(q?.fog){
+const [x,y]=W2S(s.car.x,s.car.y),r=K.light*VIEW.z;
+c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU,true);
+if(q.by&&dist(q.by,s.car)>K.light+96){const [u,v]=W2S(q.by.x,q.by.y),k=92*VIEW.z;c.moveTo(u+k,v);c.ellipse(u,v,k,k*KY,0,0,TAU,true)}
+c.fillStyle='#050616c9';c.fill();
+circle(c,s.car,K.light,'#ffe4a3','#ffd46414',2.5)
 }
-for(const q of s.posts)if(!s.taken.has(q.id)){
-circle(c,q,80,'#eabd777a','#fcdf8333');line(c,q,{x:q.x,y:q.y-31},'#eab35b',4)
+for(const v of s.posts)if(!s.taken.has(v.id)){
+const now=lit?.spot===v,gone=q?.id===v.id&&!now;
+if(gone||q?.fog&&!(now&&dist(p,v)<150))continue;
+if(now)beacon(c,v,t,q.hold/K.hold,q.by===p);
+arm(c,v,v.id,now?1:.72,now)
 }
-if(f){
-const [x,y]=W2S(f.x,f.y);
-c.fillStyle='#41261c';c.fillRect(x-13,y-9,26,17);c.fillStyle='#efbb6a';c.fillRect(x-11,y-7,22,6);
-for(const k of [-1,1]){c.beginPath();c.arc(x+9*k,y+8,5,0,TAU);c.fillStyle='#724627';c.fill();c.strokeStyle='#f1c58d';c.stroke()}
-}
+if(lit?.stage==='drop'){beacon(c,q.spot,t,q.hold/K.hold,q.by===p);arm(c,q.spot,q.id,1,true)}
+if(s.cart||q?.fog)cart(c,g,s,q,t);
+if(q?.stage==='run')hunted(c,g,b,s,q,t)
 },
-draw(c,g,b,s){
-const f=s.fog;
-if(s.cart)label(c,s.cart,'车位 '+Math.ceil(s.cd),'#ffe9a0',-21);
-if(f?.by)line(c,f,f.by,'#f6e5ae',2);
-for(const q of s.posts)if(!s.taken.has(q.id))label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25);
-if(f?.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)
+draw(c,g,b,s,t){
+const q=s.q,p=g.player;
+if(s.fx&&g.t-s.fx.t<1)shards(c,s.fx,g.t-s.fx.t);
+if(!q)return s.cart?label(c,s.car,'进光圈 '+Math.max(0,s.cd).toFixed(0),'#ffe9a0',-44):undefined;
+if(q.stage!=='run'){
+const mine=q.by===p;
+if(!q.fog||dist(p,q.spot)<150)
+label(c,q.spot,mine?'来夺'+names[q.id]:(q.by?.name||'队友')+' · 夺'+names[q.id],mine?'#fff0a8':'#e8d6a8',-104*VIEW.z);
+return
 }
-})
+const u=q.by,T=q.turn;
+held(c,u,q.id,t);
+const [x,y]=W2S(u.x,u.y);
+if(!T)txt(c,Math.max(0,q.left).toFixed(q.left<5?1:0),x,y+30*VIEW.z+8,'700 '+(u===p?17:13)+'px '+FONT,q.left<4?'#ff7a5c':'#ffe7a6','center',3.5);
+if(u===p&&!T&&dist(u,b)>285)label(c,u,'离他近一点','#9fe6ff',46);
+const v=q.shout&&g.byId[q.shout.by];
+if(v)label(c,v,'喝断 '+Math.max(0,q.shout.t).toFixed(1),'#ffe27a',-84*VIEW.z);
+const top=Math.max(136,W2S(b.x,b.y)[1]-(b.r*2+96)*VIEW.z),bx=W2S(b.x,b.y)[0];
+txt(c,T?'背后空了 '+Math.max(0,T.dur-T.t).toFixed(1):b.bc?.id==='chiBlock'?'被挡住':'追 '+(u===p?'你':u.name),bx,top,'700 14px '+FONT,T?'#9dffc2':'#ff8f78','center',3.5);
+if(T){
+const z=pt(b,T.to+PI,b.r+62);
+c.setLineDash([9,5]);sector(c,b,T.to+PI,K.half,K.zone,null,'#eafff0',b.r+4);c.setLineDash([]);
+if(u===p&&dist(u,z)>34){
+const a=angle(u,z),e=pt(u,a,Math.min(dist(u,z)-14,74)),[X,Y]=W2S(e.x,e.y),w=Math.atan2(dsin(a)*KY,dcos(a));
+line(c,pt(u,a,24),e,'#12301fcc',9);line(c,pt(u,a,24),e,'#9dffc2',5);
+c.save();c.translate(X,Y);c.rotate(w);c.beginPath();c.moveTo(15,0);c.lineTo(-3,-10);c.lineTo(-3,10);c.closePath();c.fillStyle='#9dffc2';c.fill();c.lineWidth=2;c.strokeStyle='#12301f';c.stroke();c.restore()
+}
+label(c,z,u===p?'捅！':'背后',u===p?'#f4fff2':'#c9ffdc',4)
+}
+}
+});
+function arm(c,p,k,al,lit){
+const [x,y]=W2S(p.x,p.y);c.save();c.globalAlpha*=al;c.translate(x,y);c.scale(VIEW.z,VIEW.z);
+c.fillStyle='#1a120c99';c.beginPath();c.ellipse(0,0,17,7,0,0,TAU);c.fill();
+c.rotate(.13);blade(c,k,lit);c.restore()
+}
+function blade(c,k,lit){
+c.lineCap='round';c.lineJoin='round';
+const stroke=(w,col)=>{c.lineWidth=w;c.strokeStyle=col;c.stroke()};
+c.beginPath();c.moveTo(0,2);c.lineTo(0,-82);stroke(7,'#20130c');stroke(4,'#8a5a32');
+const metal=lit?'#ffe9a6':'#c9b892',edge=lit?'#fffdf0':'#eee3c8';
+c.beginPath();
+if(k==='spear'){c.moveTo(0,-118);c.lineTo(9,-92);c.lineTo(0,-78);c.lineTo(-9,-92)}
+else if(k==='axe'){c.moveTo(-3,-84);c.quadraticCurveTo(16,-92,26,-104);c.quadraticCurveTo(38,-78,24,-54);c.quadraticCurveTo(14,-64,-3,-66)}
+else if(k==='yue'){c.moveTo(-4,-88);c.quadraticCurveTo(-22,-92,-31,-106);c.quadraticCurveTo(-40,-76,-29,-50);c.quadraticCurveTo(-18,-62,-4,-62);c.lineTo(4,-62);c.lineTo(10,-75);c.lineTo(4,-88)}
+else{c.moveTo(-4,-90);c.lineTo(38,-84);c.lineTo(-2,-76);c.lineTo(-3,-58);c.lineTo(-11,-60);c.lineTo(-10,-90)}
+c.closePath();c.fillStyle=metal;c.fill();stroke(2.4,'#20130c');
+c.beginPath();
+if(k==='spear'){c.moveTo(0,-113);c.lineTo(0,-84)}else if(k==='axe'){c.moveTo(27,-98);c.quadraticCurveTo(34,-78,24,-60)}
+else if(k==='yue'){c.moveTo(-31,-99);c.quadraticCurveTo(-37,-76,-29,-57)}else{c.moveTo(2,-85);c.lineTo(31,-84)}
+stroke(1.8,edge);
+c.beginPath();c.moveTo(0,-76);c.lineTo(8,-62);c.lineTo(3,-60);c.lineTo(5,-48);c.lineTo(-3,-62);c.closePath();c.fillStyle='#c8322a';c.fill()
+}
+function beacon(c,p,t,k,mine){
+const [x,y]=W2S(p.x,p.y),z=VIEW.z,r=K.ring*z,col=mine?'#ffe27a':'#e9c184';
+c.fillStyle=mine?'#ffe27a38':'#ffe27a20';
+for(const [w,h] of [[30,90],[22,170],[12,250]])c.fillRect(x-w*z,y-h*z,w*2*z,h*z);
+circle(c,p,K.ring+(mine?4+4*dsin(t*6):0),col,mine?'#ffd24a3d':'#ffd24a1f',mine?3.5:2);
+if(k>0){c.beginPath();c.ellipse(x,y,r*.8,r*.8*KY,0,-PI/2,-PI/2+TAU*Math.min(1,k));c.strokeStyle='#fff6cf';c.lineWidth=6;c.stroke()}
+}
+function cart(c,g,s,q,t){
+const [x,y]=W2S(s.car.x,s.car.y),z=VIEW.z;
+if(q&&q.stage!=='run'){
+const a=angle(s.car,q.spot),col=q.by===g.player?'#ffe27a':'#d8b676';
+c.save();c.translate(x,y);c.scale(z,z*KY);c.rotate(a);
+const go=8*dsin(t*5);
+c.beginPath();c.moveTo(52,-13);c.lineTo(112+go,-13);c.lineTo(112+go,-34);c.lineTo(168+go,0);c.lineTo(112+go,34);c.lineTo(112+go,13);c.lineTo(52,13);c.closePath();
+c.fillStyle=col;c.fill();c.lineWidth=4;c.strokeStyle='#2a1a0c';c.stroke();c.restore()
+}
+c.fillStyle='#41261c';c.fillRect(x-17*z,y-12*z,34*z,22*z);c.fillStyle='#efbb6a';c.fillRect(x-14*z,y-9*z,28*z,8*z);
+for(const k of [-1,1]){c.beginPath();c.arc(x+12*k*z,y+11*z,7*z,0,TAU);c.fillStyle='#724627';c.fill();c.lineWidth=1.6;c.strokeStyle='#f1c58d';c.stroke()}
+const a=q?angle(s.car,q.spot):-PI/2;
+c.beginPath();c.moveTo(x,y-12*z);c.lineTo(x,y-34*z);c.moveTo(x,y-28*z);c.lineTo(x+dcos(a)*17*z,y-28*z+dsin(a)*8*z);c.lineWidth=4;c.strokeStyle='#f6d38e';c.stroke();
+c.beginPath();c.arc(x,y-38*z,5.5*z,0,TAU);c.fillStyle='#f6d38e';c.fill()
+}
+function hunted(c,g,b,s,q,t){
+const u=q.by,p=g.player,T=q.turn;
+if(T){
+const k=1-T.t/T.dur,on=dist(b,u)<=K.zone+30&&off(angle(b,u),T.to+PI)<=K.half;
+sector(c,b,T.to+PI,K.half,K.zone,on?'#a8ffc8b8':'#4cf09a6b','#f1fff5',b.r+4);
+sector(c,b,T.to+PI,K.half,b.r+4+(K.zone-b.r-4)*Math.max(0,k),'#eafff03d',null,b.r+4);
+return
+}
+const reach=b.r+u.r+24;
+if(q.leap){
+const k=clamp(1-q.leap.t/q.leap.dur,0,1);
+circle(c,q.leap,K.mark,'#ffb19c','#ff3b2a4d',3);circle(c,q.leap,K.mark*k,null,'#ff3b2a66');
+line(c,b,q.leap,'#ff6a52',4)
+}else if(q.chop)sector(c,b,q.chop.a,.8,b.r+88,'#ff3b2a7a','#ffb19c');
+else circle(c,b,reach,'#ff6a52','#ff3b2a1c',2.5);
+c.setLineDash([7,7]);line(c,b,u,'#ff6a52aa',2);c.setLineDash([]);
+if(u.alive)bpFootRing(c,u,15,q.left<4?'#ff6a52':'#ffe27a',4,clamp(q.left/hard(g,'limit'),.02,1));
+const v=q.shout&&g.byId[q.shout.by];
+if(v){
+const z=angle(v,b),k=1-Math.max(0,q.shout.t)/q.shout.dur;
+sector(c,b,z,K.half,K.zone,'#ffd94a30','#ffe27a',b.r+4);
+bpFootRing(c,v,16,'#1a120ccc',8);bpFootRing(c,v,16,'#ffe27a',5,Math.max(.03,k))
+}else if(caller(g,b,q)===p){
+const z=angle(u,b),ok=s.tauntCue;
+sector(c,b,z,.85,200,ok?'#ffe27a66':'#ffe27a24',ok?'#fff3b8':'#d9b45a',b.r+10);
+label(c,pt(b,z,132),ok?'现在嘲讽！':'站到这儿',ok?'#fff6cf':'#f0d28a',4)
+}
+}
+function held(c,u,k,t){
+const [x,y]=W2S(u.x,u.y);
+c.save();c.translate(x,y-34*VIEW.z);c.scale(.82*VIEW.z,.82*VIEW.z);c.rotate(-.55+.06*dsin(t*9));c.translate(0,34);blade(c,k,true);c.restore()
+}
+function shards(c,f,t){
+const [x,y]=W2S(f.x,f.y),z=VIEW.z;c.save();c.globalAlpha=Math.max(0,1-t);
+if(f.k==='forge')for(const v of f.at||[]){const [X,Y]=W2S(v.x,v.y);c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-260*z);c.strokeStyle='#ffb45e';c.lineWidth=(1-t)*22*z;c.stroke()}
+else if(f.k==='break')for(let i=0;i<12;i++){
+const a=i*.53+.3,r=(30+170*t)*(.6+.4*((i*7%5)/4))*z,X=x+dcos(a)*r,Y=y-44*z+dsin(a)*r*.62+90*t*t*z;
+c.beginPath();c.moveTo(X,Y-7*z);c.lineTo(X+6*z,Y+2*z);c.lineTo(X-4*z,Y+6*z);c.closePath();c.fillStyle=i%3?'#ffe3a0':'#d8583c';c.fill()
+}else{const w=f.k==='land'?130:420;c.beginPath();c.ellipse(x,y,(60+w*t)*z,(60+w*t)*z*KY,0,0,TAU);c.strokeStyle='#ff6a52';c.lineWidth=7;c.stroke()}
+c.restore()
+}
 })();
 (()=>{
 const pieces=['horn','leg','wing'],color={wing:'#87e8c2',horn:'#ffb765',leg:'#aea9ff'};
@@ -119182,7 +119525,7 @@ bpTune('tq_xiangliu', [6.36, 2.51, 2.34], [6.15, 3.08, 2.57]);
 bpTune('tq_chen', [3.23, 2.70, 2.38], [2.44, 3.79, 3.46]);
 bpTune('tq_zhurong', [3.90, 3.01, 2.70], [3.36, 3.32, 2.95]);
 bpTune('tq_ge', [4.00, 3.41, 3.14], [3.26, 5.54, 5.08]);
-bpTune('tq_chiyou', [4.09, 3.69, 2.62], [3.18, 3.15, 2.62]);
+bpTune('tq_chiyou', [2.85, 3.69, 2.62], [2.76, 3.15, 2.62]);
 bpTune('tq_gonggong', [3.27, 4.48, 3.42], [2.94, 5.12, 3.42]);
 bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
@@ -119502,7 +119845,7 @@ case 'tq_xiangliu':return s.silenced>g.t||!s.necks.length&&s.heads.length<3;
 case 'tq_chen':return s.lost.has('tq_chen')||s.dryUntil>g.t;
 case 'tq_zhurong':return (!g.m7.cores.length&&s.quenched>g.t)||s.shieldUntil>g.t;
 case 'tq_ge':return s.bannerUntil>g.t;
-case 'tq_chiyou':return s.taken.has('yue');
+case 'tq_chiyou':return s.taken.size>1;
 case 'tq_gonggong':return !s.pressure&&s.blocked>0||s.drained>g.t
 }
 }
@@ -119725,7 +120068,7 @@ tq_xiangliu:['毒脉','封颈与断歌优先，喷发前再离开毒血。留在
 tq_chen:['逆流滩','回流结束后离开旧影落点。每倒下一祝，波及的位置就多一处。','水锤'],
 tq_zhurong:['熔核余烬','熔核出现时避开余烬，尽快借炎吐清核。剩余熔核会增加全团火伤。','熔锤'],
 tq_ge:['护旗','单挑时其余队员在决斗圈外集合护旗，决斗者只管拆招。','斩甲'],
-tq_chiyou:['雾散伏兵','雾散后马上离开车辙与箭雨落点，夺到兵器能削弱伏兵。','破军'],
+tq_chiyou:['兵冢伏兵','夺兵的空档才来，离开箭雨落点。捅碎的兵器越多，箭雨越轻。','破军'],
 tq_gonggong:['倒灌','撞柱后靠内圈集合挡住洪流，末段还能缓解水压。石柱断裂时，先上石墩避浪。','决堤']
 };
 (()=>{
@@ -119793,7 +120136,7 @@ const p=pt(b.arena,datan2(b.arena.y-s.duel.y,b.arena.x-s.duel.x),Math.max(300,b.
 ring(p,126,g.heroic?4:3);q.skip=s.duel?.id;break
 }
 case 'tq_chiyou':
-q.plus=Math.max(0,3-s.taken.size)*.045;plant(g,b,s,q,[...splash(1),old.fog]);break;
+q.plus=Math.max(0,3-s.taken.size)*.03;plant(g,b,s,q,splash());break;
 case 'tq_gonggong':{
 const v=b.arena,dir=datan2(b.y-v.y,b.x-v.x);
 ring(g.heroic?pt(v,dir,Math.min(140,dist(v,b))):v,175,g.heroic?4:3);
@@ -119872,7 +120215,7 @@ case 'tq_xiangliu':return old.song&&!s.song;
 case 'tq_chen':return old.back&&!s.back;
 case 'tq_zhurong':return g.m7.cores.length&&s.core<21&&s.core>15;
 case 'tq_ge':return !old.duel&&s.duel;
-case 'tq_chiyou':return old.fog&&!s.fog||!s.fog&&g.t>a.next;
+case 'tq_chiyou':return !s.fog&&!s.cart&&!(s.open>0)&&s.cd>6.5&&g.t>a.next;
 case 'tq_gonggong':return old.jump&&!s.jump&&!s.wave||old.wave&&!s.wave||!s.ram&&!s.jump&&!s.wave&&!s.roar&&g.t>a.next;
 }
 }

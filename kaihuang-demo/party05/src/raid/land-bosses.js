@@ -17,7 +17,7 @@ const KH_LAND_BEATS={
   tq_chen:['逆流滩','回流结束后离开旧影落点。每倒下一祝，波及的位置就多一处。','水锤'],
   tq_zhurong:['熔核余烬','熔核出现时避开余烬，尽快借炎吐清核。剩余熔核会增加全团火伤。','熔锤'],
   tq_ge:['护旗','单挑时其余队员在决斗圈外集合护旗，决斗者只管拆招。','斩甲'],
-  tq_chiyou:['雾散伏兵','雾散后马上离开车辙与箭雨落点，夺到兵器能削弱伏兵。','破军'],
+  tq_chiyou:['兵冢伏兵','夺兵的空档才来，离开箭雨落点。捅碎的兵器越多，箭雨越轻。','破军'],
   tq_gonggong:['倒灌','撞柱后靠内圈集合挡住洪流，末段还能缓解水压。石柱断裂时，先上石墩避浪。','决堤']
 };
 (()=>{
@@ -88,7 +88,7 @@ const KH_LAND_BEATS={
         ring(p,126,g.heroic?4:3);q.skip=s.duel?.id;break
       }
       case 'tq_chiyou':
-        q.plus=Math.max(0,3-s.taken.size)*.045;plant(g,b,s,q,[...splash(1),old.fog]);break;
+        q.plus=Math.max(0,3-s.taken.size)*.03;plant(g,b,s,q,splash());break;
       case 'tq_gonggong':{
         // 让集合点沿内圈朝本次落点转动。治疗进圈后仍能照顾柱前的坦克。
         const v=b.arena,dir=datan2(b.y-v.y,b.x-v.x);
@@ -172,7 +172,7 @@ const KH_LAND_BEATS={
       case 'tq_chen':return old.back&&!s.back;
       case 'tq_zhurong':return g.m7.cores.length&&s.core<21&&s.core>15;
       case 'tq_ge':return !old.duel&&s.duel;
-      case 'tq_chiyou':return old.fog&&!s.fog||!s.fog&&g.t>a.next;
+      case 'tq_chiyou':return !s.fog&&!s.cart&&!(s.open>0)&&s.cd>6.5&&g.t>a.next;
       case 'tq_gonggong':return old.jump&&!s.jump&&!s.wave||old.wave&&!s.wave||!s.ram&&!s.jump&&!s.wave&&!s.roar&&g.t>a.next;
     }
   }

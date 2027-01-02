@@ -20,24 +20,12 @@ function verify(){
   };
   const said=g=>g.ev.filter(e=>e.k==='khDuty').map(e=>e.text).join('｜');
   const bad=[],ok=(v,t)=>{if(!v)bad.push(t)};
-  // 1 蚩尤：站在兵器圈里任何一个地方，车都会开过来，拔得掉
+  // 1 蚩尤：站在亮着的兵器圈里任何一侧，半秒多就拿到手，不用对准正中
   for(const heroic of [false,true])for(const side of [0,1,2,3]){
-    const {g,b,s,p}=scene('tq_chiyou',heroic,'tianqing');
-    s.cd=0;s.cart=null;g.auto=false;
-    let q=null;
-    for(let i=0;i<30*17&&!s.taken.size&&g.state==='play';i++){
-      for(const u of g.party){u.hp=u.hpMax;u.alive=true;u.stun=0;u.kb=null}b.hp=b.hpMax*.9;s.strike=9;
-      const f=s.fog;
-      if(f){
-        // 只走到兵器圈的边上，朝车的那一侧、背车的一侧和左右两侧各试一遍
-        q??=s.posts.slice().sort((a,c)=>dist(a,f)-dist(c,f))[0];
-        const a=(q.from??=datan2(f.y-q.y,f.x-q.x))+side*PI/2,to={x:q.x+dcos(a)*66,y:q.y+dsin(a)*66},d=dist(p,to),l=Math.min(d,dist(p,f)>128?0:5);
-        if(d>1){p.x+=(to.x-p.x)/d*l;p.y+=(to.y-p.y)/d*l}
-        f.by=p;f.away=0
-      }
-      g.input.mx=g.input.my=0;tickG(g);g.ev.length=0
-    }
-    ok(s.taken.size,'蚩尤'+(heroic?'英雄':'普通')+' 站在兵器圈的第 '+side+' 侧，车一直够不着')
+    const {g,s,p}=scene('tq_chiyou',heroic,'tianqing');
+    s.cd=0;tickG(g);const q=s.q,a=side*PI/2;
+    for(let i=0;i<24&&q.stage==='lit';i++){p.x=p.px=q.spot.x+dcos(a)*50;p.y=p.py=q.spot.y+dsin(a)*50;g.input.mx=g.input.my=0;tickG(g);g.ev.length=0}
+    ok(q.stage==='run'&&q.by===p,'蚩尤'+(heroic?'英雄':'普通')+' 站在兵器圈的第 '+side+' 侧，拿不起来')
   }
   // 2 梼杌：铁链挣断，普通不能比英雄疼
   const snap=heroic=>{
