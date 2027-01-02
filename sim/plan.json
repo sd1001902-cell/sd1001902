@@ -1,24 +1,24 @@
 {
-"title": "全面测试 f3-raid-z5",
+"title": "全面测试 f3-raid-z6",
 "shards": 5,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-raid-z5_new": {
-"ref": "b879af120b1befeee234d2b52bf78245d4453754"
+"f3-raid-z6_new": {
+"ref": "1bc809a8135e88e27fa29987c4c5cec077928e68"
 }
 },
 "tasks": [
 {
-"name": "f3-raid-z5__qa",
+"name": "f3-raid-z6__qa",
 "kind": "rv",
 "js": [
 "raid.js",
-"q_f3-raid-z5_npre.js",
+"q_f3-raid-z6_npre.js",
 "rv.js"
 ],
-"ver": "f3-raid-z5_new",
+"ver": "f3-raid-z6_new",
 "sec": 3,
 "chunk": 10,
 "arg": {
@@ -26,7 +26,7 @@
 "master": 6,
 "feast": {
 "chase": 0.016,
-"catch": 0.6
+"catch": 0.65
 }
 },
 "cells": [
@@ -184,22 +184,22 @@
 }
 },
 {
-"name": "f3-raid-z5__Qa_10",
+"name": "f3-raid-z6__Qa_10",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_f3-raid-z5_npre.js",
-"q_f3-raid-z5_prego.js",
-"q_f3-raid-z5_cell.js"
+"q_f3-raid-z6_npre.js",
+"q_f3-raid-z6_prego.js",
+"q_f3-raid-z6_cell.js"
 ],
-"ver": "f3-raid-z5_new",
+"ver": "f3-raid-z6_new",
 "sec": 150,
 "arg": {
 "com": {
 "master": 6,
 "feast": {
 "chase": 0.016,
-"catch": 0.6
+"catch": 0.65
 }
 },
 "cells": [
@@ -255,14 +255,258 @@
 }
 },
 {
-"name": "f3-raid-z5__qb",
+"name": "f3-raid-z6__qb",
 "kind": "rv",
 "js": [
 "raid.js",
-"q_f3-raid-z5_npre.js",
+"q_f3-raid-z6_npre.js",
 "rv.js"
 ],
-"ver": "f3-raid-z5_new",
+"ver": "f3-raid-z6_new",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"chase": 0.016,
+"catch": 0.78
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+}
+]
+}
+},
+{
+"name": "f3-raid-z6__Qb_10",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-z6_npre.js",
+"q_f3-raid-z6_prego.js",
+"q_f3-raid-z6_cell.js"
+],
+"ver": "f3-raid-z6_new",
+"sec": 150,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"chase": 0.016,
+"catch": 0.78
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "b_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+16
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "b_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+16
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "b_e10"
+}
+]
+}
+},
+{
+"name": "f3-raid-z6__qc",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-z6_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-z6_new",
 "sec": 3,
 "chunk": 10,
 "arg": {
@@ -270,7 +514,7 @@
 "master": 6,
 "feast": {
 "chase": 0.0175,
-"catch": 0.58
+"catch": 0.7
 }
 },
 "cells": [
@@ -428,22 +672,22 @@
 }
 },
 {
-"name": "f3-raid-z5__Qb_10",
+"name": "f3-raid-z6__Qc_10",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_f3-raid-z5_npre.js",
-"q_f3-raid-z5_prego.js",
-"q_f3-raid-z5_cell.js"
+"q_f3-raid-z6_npre.js",
+"q_f3-raid-z6_prego.js",
+"q_f3-raid-z6_cell.js"
 ],
-"ver": "f3-raid-z5_new",
+"ver": "f3-raid-z6_new",
 "sec": 150,
 "arg": {
 "com": {
 "master": 6,
 "feast": {
 "chase": 0.0175,
-"catch": 0.58
+"catch": 0.7
 }
 },
 "cells": [
@@ -461,7 +705,7 @@
 "err": 0.1,
 "core": 0,
 "comt": 0,
-"tag": "b_e10"
+"tag": "c_e10"
 },
 {
 "dg": "youdu",
@@ -477,7 +721,7 @@
 "err": 0.1,
 "core": 0,
 "comt": 0,
-"tag": "b_e10"
+"tag": "c_e10"
 },
 {
 "dg": "youdu",
@@ -493,28 +737,28 @@
 "err": 0.1,
 "core": 0,
 "comt": 0,
-"tag": "b_e10"
+"tag": "c_e10"
 }
 ]
 }
 },
 {
-"name": "f3-raid-z5__qc",
+"name": "f3-raid-z6__qd",
 "kind": "rv",
 "js": [
 "raid.js",
-"q_f3-raid-z5_npre.js",
+"q_f3-raid-z6_npre.js",
 "rv.js"
 ],
-"ver": "f3-raid-z5_new",
+"ver": "f3-raid-z6_new",
 "sec": 3,
 "chunk": 10,
 "arg": {
 "com": {
 "master": 6,
 "feast": {
-"chase": 0.019,
-"catch": 0.55
+"chase": 0.0145,
+"catch": 0.9
 }
 },
 "cells": [
@@ -672,266 +916,22 @@
 }
 },
 {
-"name": "f3-raid-z5__Qc_10",
+"name": "f3-raid-z6__Qd_10",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_f3-raid-z5_npre.js",
-"q_f3-raid-z5_prego.js",
-"q_f3-raid-z5_cell.js"
+"q_f3-raid-z6_npre.js",
+"q_f3-raid-z6_prego.js",
+"q_f3-raid-z6_cell.js"
 ],
-"ver": "f3-raid-z5_new",
+"ver": "f3-raid-z6_new",
 "sec": 150,
 "arg": {
 "com": {
 "master": 6,
 "feast": {
-"chase": 0.019,
-"catch": 0.55
-}
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-16
-],
-"err": 0.1,
-"core": 0,
-"comt": 0,
-"tag": "c_e10"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-16
-],
-"err": 0.1,
-"core": 0,
-"comt": 0,
-"tag": "c_e10"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-16
-],
-"err": 0.1,
-"core": 0,
-"comt": 0,
-"tag": "c_e10"
-}
-]
-}
-},
-{
-"name": "f3-raid-z5__qd",
-"kind": "rv",
-"js": [
-"raid.js",
-"q_f3-raid-z5_npre.js",
-"rv.js"
-],
-"ver": "f3-raid-z5_new",
-"sec": 3,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 6,
-"feast": {
-"chase": 0.021,
-"catch": 0.5
-}
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT2"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT2"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT2"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT2"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 0,
-"comt": 0,
-"tag": "hT2"
-}
-]
-}
-},
-{
-"name": "f3-raid-z5__Qd_10",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-z5_npre.js",
-"q_f3-raid-z5_prego.js",
-"q_f3-raid-z5_cell.js"
-],
-"ver": "f3-raid-z5_new",
-"sec": 150,
-"arg": {
-"com": {
-"master": 6,
-"feast": {
-"chase": 0.021,
-"catch": 0.5
+"chase": 0.0145,
+"catch": 0.9
 }
 },
 "cells": [
