@@ -1,218 +1,65 @@
 {
-"title": "全面测试 pl-long-eco",
+"title": "全面测试 pl-level-r4",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-long-eco_me": {
+"pl-level-r4_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-long-eco__wipe3",
-"kind": "raw",
-"js": [
-"q_pl-long-eco_raid.js",
-"q_pl-long-eco_long.js"
+"name": "pl-level-r4__s10_mage",
+"kind": "py",
+"ver": "pl-level-r4_me",
+"file": "pl-level-r4/real.py",
+"args": [
+"s10",
+"mage",
+"1500",
+"270",
+"mage_star_10.json"
 ],
-"ver": "pl-long-eco_me",
-"arg": {
-"days": 60,
-"seed": 11,
-"cap": 40,
-"tries": 3,
-"keys": 0,
-"field": 0,
-"alt": 0,
-"fixed": 1,
-"raids": [
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-]
-],
-"dumpEvery": 5
-},
-"sec": 210
+"sec": 295,
+"env": {
+"KH_JOB": "pl-level-r4"
+}
 },
 {
-"name": "pl-long-eco__wipe3b",
-"kind": "raw",
-"js": [
-"q_pl-long-eco_raid.js",
-"q_pl-long-eco_long.js"
+"name": "pl-level-r4__s20_warrior",
+"kind": "py",
+"ver": "pl-level-r4_me",
+"file": "pl-level-r4/real.py",
+"args": [
+"s20",
+"warrior",
+"1500",
+"270",
+"warrior_seal_20.json"
 ],
-"ver": "pl-long-eco_me",
-"arg": {
-"days": 60,
-"seed": 12,
-"cap": 40,
-"tries": 3,
-"keys": 0,
-"field": 0,
-"alt": 0,
-"fixed": 1,
-"raids": [
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-]
-],
-"dumpEvery": 5
-},
-"sec": 210
+"sec": 295,
+"env": {
+"KH_JOB": "pl-level-r4"
+}
 },
 {
-"name": "pl-long-eco__wipe8",
-"kind": "raw",
-"js": [
-"q_pl-long-eco_raid.js",
-"q_pl-long-eco_long.js"
+"name": "pl-level-r4__s40_warrior",
+"kind": "py",
+"ver": "pl-level-r4_me",
+"file": "pl-level-r4/real.py",
+"args": [
+"s40",
+"warrior",
+"400",
+"270",
+"warrior_seal_40.json"
 ],
-"ver": "pl-long-eco_me",
-"arg": {
-"days": 60,
-"seed": 11,
-"cap": 40,
-"tries": 8,
-"keys": 0,
-"field": 0,
-"alt": 0,
-"fixed": 1,
-"raids": [
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-]
-],
-"dumpEvery": 5
-},
-"sec": 210
-},
-{
-"name": "pl-long-eco__none",
-"kind": "raw",
-"js": [
-"q_pl-long-eco_raid.js",
-"q_pl-long-eco_long.js"
-],
-"ver": "pl-long-eco_me",
-"arg": {
-"days": 60,
-"seed": 11,
-"cap": 40,
-"tries": 0,
-"keys": 0,
-"field": 0,
-"alt": 0,
-"fixed": 1,
-"raids": [
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-],
-[
-"youdu",
-false
-]
-],
-"dumpEvery": 5
-},
-"sec": 210
+"sec": 295,
+"env": {
+"KH_JOB": "pl-level-r4"
+}
 }
 ]
 }
