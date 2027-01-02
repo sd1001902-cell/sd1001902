@@ -11,7 +11,7 @@
   // rest 是留给看图、愣神和走偏的秒数，限时跟着这一轮的路长走；born 是倒影晚几秒才记；life 是影线几秒散；slips 是第几次失误灭团。
   const RULE={
     normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,glare:.24,need:.010,slips:3},
-    heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,glare:.34,need:.013,slips:2}
+    heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,glare:.34,need:.015,slips:2}
   };
   const rule=g=>g.heroic?RULE.heroic:RULE.normal;
   // 镜片只落在这几处（相对场地中心），路也只在 BOX 里找。都在画面里，躲开队伍框、技能键和脚下的血条。
