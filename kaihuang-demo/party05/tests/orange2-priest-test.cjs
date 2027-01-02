@@ -174,7 +174,7 @@ function exercise(){
     assert.equal(p.gcd,0);assert.ok(!p.cast&&!m[0].shield)
   }
 
-  // 仅英雄大雾的护佑队友恢复跟车时的瞬发盾，玩家、普通和雾外仍走原有救急逻辑。
+  // 大雾里护佑队友跟车时先给瞬发盾，普通英雄一样。玩家和雾外仍走原有救急逻辑。
   for(const mode of ['hero','normal','clear','player','cooldown','noMana']){
     const {g,p,m,b,step}=scene(1,{auto:true,mates:3,mateCore:1});
     step(.1);
@@ -185,8 +185,8 @@ function exercise(){
     for(const a of g.party){a.hp=a.hpMax*.7;a.shield=0}
     m[2].hp=m[2].hpMax*.3;
     const target=q.ftarget;
-    assert.equal(khOrWant(g,q,b,[b],false),mode==='hero',mode);
-    assert.equal(m[2].shield>0,mode==='hero',mode);
+    assert.equal(khOrWant(g,q,b,[b],false),mode==='hero'||mode==='normal',mode);
+    assert.equal(m[2].shield>0,mode==='hero'||mode==='normal',mode);
     assert.equal(q.ftarget,target);
     if(mode==='hero')assert(q.cds.p_ward>0&&q.res<q.resMax);
   }

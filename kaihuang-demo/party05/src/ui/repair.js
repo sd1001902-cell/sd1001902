@@ -28,7 +28,9 @@ function khRepairPanel(mode,back){
     if(action()){
       if(deploy){
         khRepairPanel('robot',back);
-        toast('已放置 1 台，队友可在 5 分钟内自费修理');
+        const q=g.khMendPlaced;
+        khMendBotFloat(g,q);
+        toast(q?'机器人放好了 · '+q.n+' 名队友已自费修好，共 '+num(q.cost)+' 金':'机器人放好了，5 分钟内队友坏了会自己来修');
         return
       }
       const msg='已修复 '+q.count+' 件装备，花费 '+q.cost+' 金'+(box?'和 1 个修理箱':'');

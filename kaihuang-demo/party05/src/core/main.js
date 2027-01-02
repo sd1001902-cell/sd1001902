@@ -515,6 +515,7 @@ function metaEvents() {
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false, storeDrops = false;
   for (const e of G.ev) switch (e.k) {
     case 'khLegend': khLegendFX(G,e); break;
+    case 'khMendBot': khMendBotFloat(G,e);feed('队友用机器人修好了装备 · '+e.n+' 人 · '+num(e.cost)+' 金','#a9e2a0'); break;
     case 'khOr': khOrFX(G,e); break;      // 橙装（ui/orange.js）
     case 'khSu': khSuFX(G,e); break;      // 团本套装（ui/suits.js）
     case 'kill': {
