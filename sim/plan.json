@@ -1,83 +1,223 @@
 {
-"title": "全面测试 pl-eco-6",
+"title": "全面测试 pl-ks-uia,pl-ks-leash",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-eco-6_me": {
+"pl-ks-uia_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+},
+"pl-ks-leash_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-eco-6__cg_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-6_campgold.js"
+"name": "pl-ks-uia__panel",
+"args": [
+"panel",
+"844",
+"390"
 ],
-"ver": "pl-eco-6_me",
-"sec": 290,
-"arg": {
-"worlds": [
-{
-"w": 0,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 3,
-"keys": 7,
-"tries": 4,
-"style": "near"
+"sec": 70,
+"kind": "py",
+"file": "pl-ks-uia/ui.py",
+"ver": "pl-ks-uia_me",
+"env": {
+"KH_JOB": "pl-ks-uia"
 }
 },
 {
-"name": "pl-eco-6__cg_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-6_campgold.js"
+"name": "pl-ks-uia__wheel",
+"args": [
+"wheel",
+"844",
+"390"
 ],
-"ver": "pl-eco-6_me",
-"sec": 290,
-"arg": {
-"worlds": [
-{
-"w": 1,
-"cls": "rogue",
-"ti": 2
-}
-],
-"weeks": 3,
-"keys": 7,
-"tries": 4,
-"style": "near"
+"sec": 90,
+"kind": "py",
+"file": "pl-ks-uia/ui.py",
+"ver": "pl-ks-uia_me",
+"env": {
+"KH_JOB": "pl-ks-uia"
 }
 },
 {
-"name": "pl-eco-6__cg_2",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-6_campgold.js"
+"name": "pl-ks-uia__wheelS",
+"args": [
+"wheel",
+"667",
+"375"
 ],
-"ver": "pl-eco-6_me",
-"sec": 290,
-"arg": {
-"worlds": [
+"sec": 90,
+"kind": "py",
+"file": "pl-ks-uia/ui.py",
+"ver": "pl-ks-uia_me",
+"env": {
+"KH_JOB": "pl-ks-uia"
+}
+},
 {
-"w": 2,
-"cls": "warrior",
-"ti": 1
-}
+"name": "pl-ks-uia__w_taotie",
+"args": [
+"war",
+"844",
+"390",
+"taotie",
+"xiong"
 ],
-"weeks": 3,
-"keys": 7,
-"tries": 4,
-"style": "near"
+"sec": 140,
+"kind": "py",
+"file": "pl-ks-uia/ui.py",
+"ver": "pl-ks-uia_me",
+"env": {
+"KH_JOB": "pl-ks-uia"
 }
+},
+{
+"name": "pl-ks-uia__w_xiangliu",
+"args": [
+"war",
+"844",
+"390",
+"xiangliu",
+"ruins"
+],
+"sec": 140,
+"kind": "py",
+"file": "pl-ks-uia/ui.py",
+"ver": "pl-ks-uia_me",
+"env": {
+"KH_JOB": "pl-ks-uia"
+}
+},
+{
+"name": "pl-ks-uia__w_kunhua",
+"args": [
+"war",
+"844",
+"390",
+"kunhua",
+"xuangong"
+],
+"sec": 140,
+"kind": "py",
+"file": "pl-ks-uia/ui.py",
+"ver": "pl-ks-uia_me",
+"env": {
+"KH_JOB": "pl-ks-uia"
+}
+},
+{
+"name": "pl-ks-leash__l_ruins",
+"kind": "raw",
+"ver": "pl-ks-leash_me",
+"js": [
+"q_pl-ks-leash_kx.js",
+"q_pl-ks-leash_cmd.js",
+"q_pl-ks-leash_leash.js"
+],
+"arg": {
+"only": [
+"x"
+],
+"n": 3,
+"rs": [
+{
+"dg": "ruins"
+}
+]
+},
+"sec": 80
+},
+{
+"name": "pl-ks-leash__l_xiong",
+"kind": "raw",
+"ver": "pl-ks-leash_me",
+"js": [
+"q_pl-ks-leash_kx.js",
+"q_pl-ks-leash_cmd.js",
+"q_pl-ks-leash_leash.js"
+],
+"arg": {
+"only": [
+"x"
+],
+"n": 3,
+"rs": [
+{
+"dg": "xiong"
+}
+]
+},
+"sec": 80
+},
+{
+"name": "pl-ks-leash__l_xuangong",
+"kind": "raw",
+"ver": "pl-ks-leash_me",
+"js": [
+"q_pl-ks-leash_kx.js",
+"q_pl-ks-leash_cmd.js",
+"q_pl-ks-leash_leash.js"
+],
+"arg": {
+"only": [
+"x"
+],
+"n": 3,
+"rs": [
+{
+"dg": "xuangong"
+}
+]
+},
+"sec": 80
+},
+{
+"name": "pl-ks-leash__l_liubo",
+"kind": "raw",
+"ver": "pl-ks-leash_me",
+"js": [
+"q_pl-ks-leash_kx.js",
+"q_pl-ks-leash_cmd.js",
+"q_pl-ks-leash_leash.js"
+],
+"arg": {
+"only": [
+"x"
+],
+"n": 3,
+"rs": [
+{
+"dg": "liubo"
+}
+]
+},
+"sec": 80
+},
+{
+"name": "pl-ks-leash__l_tiangui",
+"kind": "raw",
+"ver": "pl-ks-leash_me",
+"js": [
+"q_pl-ks-leash_kx.js",
+"q_pl-ks-leash_cmd.js",
+"q_pl-ks-leash_leash.js"
+],
+"arg": {
+"only": [
+"x"
+],
+"n": 3,
+"rs": [
+{
+"dg": "tiangui"
+}
+]
+},
+"sec": 80
 }
 ]
 }
