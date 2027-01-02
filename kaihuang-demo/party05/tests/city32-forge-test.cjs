@@ -103,6 +103,24 @@ async function suite(){
   const accept=action('采用新组');accept();accept();assert.equal(khGearFind(ch,d.uid).roll.join(','),pending);
   assert.equal(ch.gold,before-cost);assert(!khGearFind(ch,d.uid).pending);
   assert.equal(khGearFind(ch,c.uid).roll.join(','),c.roll.join(','));
+  // 精粹只抵锁定洗练：不锁没有这个按钮，锁上就能付，付一次只扣精粹，写盘失败原样退回。
+  const purse=()=>ch.gold+'/'+ch.khEssence,ess=khReforgeEssence(d,0),rich=purse();
+  assert.equal(ess,khReforgeCost(d,0)/25);assert.equal(khReforgeEssence(d,-1),0);
+  open('reforge',d.uid);assert(!menu().some(b=>/精粹/.test(b.textContent)));
+  press('khRfLock','0');assert.match(body(),new RegExp('一次 '+ess+' 枚'));
+  const store=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')};
+  assert.equal(khReforgeStart(ch,d.uid,0,true),false);localStorage.setItem=store;
+  assert.equal(purse(),rich);assert(!khGearFind(ch,d.uid).pending);
+  assert.equal(khReforgeStart(ch,d.uid,-1,true),false);assert.equal(purse(),rich);
+  const keep=khGearFind(ch,d.uid).roll.slice(),pay=action('用 '+ess+' 精粹洗练');pay();pay();
+  assert.equal(ch.gold,before-cost);assert.equal(ch.khEssence,220+khSalvageValue(other)-ess);
+  assert.equal(disk().khEssence,ch.khEssence);assert.equal(disk().khGear.bag[1].pending.next[0],keep[0]);
+  khCheckImport(JSON.parse(khReadDisk()));
+  assert.match(body(),/费用已付/);action('保留原组')();
+  assert.equal(khGearFind(ch,d.uid).roll.join(),keep.join());assert.equal(ch.khEssence,220+khSalvageValue(other)-ess);
+  ch.khEssence=ess-1;open('reforge',d.uid);press('khRfLock','0');
+  assert(!menu().some(b=>/精粹/.test(b.textContent)));assert.equal(khReforgeStart(ch,d.uid,0,true),false);
+  ch.khEssence=220+khSalvageValue(other);
   // 兑换与原件升级走各自的材料，资金、实物编号和周上限按现有规则。
   open('quarter');assert.match(body(),/T3 升英雄/);assert.equal(controls.filter(b=>b.dataset.workSet!==undefined).length,6);
   press('workTier',2);press('workSet',0);confirm('兑换');

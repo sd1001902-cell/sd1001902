@@ -20,7 +20,9 @@ function check(){
     assert.deepEqual([p.core,p.common],[core,common]);
     for(const eq of [starter,high])assert.deepEqual(khCrewProgress({...kit,eq},level),p);
   }
-  let kit={eq:high,log:[],seen:[]};
+  // 手气固定，只查条件：第 15 个首领到手，碎片管够，每次推进都隔三周。
+  khCrewLuck=()=>({first:15,shard:9});
+  let kit={eq:high,log:[],seen:[]},at=Date.now();
   verify(kit,0,0);
   assert(!khBotOrange('hunter',40,high,0));
   const granted=khNextKit(member,{eq:starter,log:[]},high,{by:'gift',id:high.weapon,old:starter.weapon});
@@ -31,8 +33,8 @@ function check(){
   const upgrade=khNextKit(member,old,high,{by:'gift',id:high.weapon,old:starter.weapon});
   assert.deepEqual(upgrade.path,old.path);verify(upgrade,2,1);verify(upgrade,0,0,39);
   verify({eq:high,path:{heroic:0xffffff,best:15,runs:4}},0,0);
-  const timed=layer=>{kit=khCrewAdvance(member,kit,{layer,timed:true})};
-  const boss=(id,heroic=false)=>{kit=khCrewAdvance(member,kit,{boss:id,heroic,ti:0,role:'dps'})};
+  const timed=layer=>{kit=khCrewAdvance(member,kit,{layer,timed:true,t:at+=21*864e5})};
+  const boss=(id,heroic=false)=>{kit=khCrewAdvance(member,kit,{boss:id,heroic,ti:0,role:'dps',t:at+=21*864e5})};
   for(let j=0;j<4;j++)timed(2);
   verify(kit,0,0);
   boss(socBosses('tiangui').at(-1));
@@ -50,7 +52,7 @@ function check(){
   for(const id of first.slice(4))boss(id,true);
   verify(kit,3,2);
   assert.equal(khCrewProgress(kit).hero,8);
-  verify({...kit,path:{...kit.path,best:0,common:1}},3,2);
+  verify({...kit,path:{...kit.path,best:0,common:1}},3,1);      // 只认记下的阶位，看名单不补升
   timed(15);verify(kit,3,3);
   // 六职业十八主修，分别验证无橙、单核心和双满阶，以及从双橙换回无橙的重绑。
   const g=newDungeon(charStats(player),'night',45119,{heroic:true,from:0,done:[]});

@@ -148,7 +148,7 @@ function khCheckImport(save,repair=false){
       }),'伙伴备用装备异常');
     }
     if(kit.path!==undefined){
-      const h=kit.path,max={core:3,common:3,runs:999999,best:KS_TOP,dry:3,normal:0xffffff,heroic:0xffffff,wk:99999999,kills:0xffffff,gifts:7};
+      const h=kit.path,max={core:3,common:3,runs:999999,n:9999999,up:99999,best:KS_TOP,dry:3,normal:0xffffff,heroic:0xffffff,wk:99999999,kills:0xffffff,gifts:7};
       need(obj(h)&&Object.entries(h).every(([k,v])=>own(max,k)&&int(v,0,max[k])),'伙伴成长记录异常');
       // 阶位可以跨换装保留。只核对永久首领记录，不按当前装等追溯。
       const cleared=h.normal|h.heroic,hero=khCrewCount(h.heroic);
