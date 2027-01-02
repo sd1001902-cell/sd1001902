@@ -773,7 +773,6 @@
         ...(tier===4?['pole4','compass4']:[])],R),1,1);
       for(const id of fixedTools)if(goods[id]?.tier<=tier&&!p.kits.includes(id)&&p.gold>base(id)+p.reserve&&R()<.17)need(id,1);
       const cooking=p.job==='cook',apprentice=cooking&&p.xp<intermediate;
-      const supplier=cooking&&(!apprentice||role===3);
       // 保留初中级学徒原来的起步安排，避免积压导致高级工种无法成长。
       const training=p.xp<(byJob[p.job]?.find(x=>x.t===3)?.need||0);
       const list=[];
@@ -788,9 +787,10 @@
         const tool=fixedTools.has(id),extra=tool?base(id)/2:0;
         const gross=Math.max(1,Math.round(rates[id]*r.out));
         const profit=(gross-fee(gross)-extra)/Math.max(1,costs.get(id));
-        // 业余学徒只做自用量或一批。专职厨师在入门期按批数判断何时停止备货。
+        // 新厨师跟别的行当一样练手（2027-01-02 修）。以前只许做自己那一口，熟练度不涨，大宴一直没人会做。
+        // 一批出三份的鱼干按批数算存货，免得做几批就停手。
         let limit=tool?1:18;
-        if(apprentice)limit=supplier?18*r.out:Math.max(r.out,want[id]||0);
+        if(apprentice)limit=18*r.out;
         if(countStock(p,id)>=limit)continue;
         const covered=profit<1&&!want[id];
         if(covered){
@@ -808,7 +808,7 @@
         }
         const {risk}=experienceOf(p,id,stamp);
         const caution=want[id]?0:risk*.20-feeling*.12*Math.min(1,costs.get(id)/100);
-        const shortage=supplier&&unfilled[id]?.7:0;
+        const shortage=cooking&&unfilled[id]?.7:0;
         if((tool||r.repairMode)&&p.gold<extra+r.input.reduce((v,[k,q])=>v+Math.max(0,q-countStock(p,k))*rates[k],0))continue;
         if((covered||!training)&&capacity[id]===0&&(tool||r.repairMode||!(want[id]>countStock(p,id))))continue;
         list.push({r,extra,covered,score:(want[id]?1:0)+R()*.8+Math.min(2,profit)-caution+shortage})
@@ -816,7 +816,7 @@
       let left=minutes-gather-battle;
       for(const {r,extra,covered} of list.sort((x,y)=>y.score-x.score).slice(0,role===3?4:2)){
         let batches=role===3?6:3;
-        if(cooking)batches=!supplier?1:r.t===1?6:10;
+        if(cooking)batches=r.t===1?6:10;
         const quota=training&&!covered?undefined:capacity[r.id];
         if(covered)batches=1;
         if(quota!==undefined)batches=Math.min(batches,Math.max(1,Math.ceil(quota/r.out)));
