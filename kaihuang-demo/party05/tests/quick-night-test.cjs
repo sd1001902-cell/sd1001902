@@ -108,10 +108,11 @@ function verify(){
     }
     {
       const {g,b,n,pick}=scene('nt_siren',heroic);
-      g.t=n.next+.01;ntArea(n.type).tick(g,b,n,TICK);
+      n.choir=g.t;n.next=g.t+20;ntArea(n.type).tick(g,b,n,TICK);
       assert.equal(pick('nun').target.mob,'nt_choir');
-      ntDrop(g);g.t=n.silence+.01;ntArea(n.type).tick(g,b,n,TICK);
-      g.t+=2.1;assert.equal(!!pick('song'),heroic)
+      g.t=Math.max(n.next,n.posts[0].ready)+.01;ntArea(n.type).tick(g,b,n,TICK);
+      assert.equal(n.cast.kind,'dirge');assert(!pick('nun')&&!pick('dirge'));
+      g.t=n.cast.at-2;assert.equal(pick('dirge').kind,'guard')
     }
     {
       const {g,b,n,s,pick}=scene('nt_king',heroic);

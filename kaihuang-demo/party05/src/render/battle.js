@@ -1353,6 +1353,7 @@ function khRaidPoint(g,p,b,mode){
   }
   if(s?.landPlan?.event)return khSampleTask(g,mode)?.[0];
   if(g.rideQuest?.phase==='run')return b;
+  if(g.rideQuest?.head)return rhSight(g,p,b);
 }
 function khSampleZoom(g,p,b,z,x,y,dt,mode=khRaidLens(g)) {
   if (!mode||khRaidCut(g)) return z;

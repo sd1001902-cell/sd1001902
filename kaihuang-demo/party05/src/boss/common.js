@@ -64,11 +64,16 @@ function bpWipe(g,b,why){
   ev(g,{k:'bpWipe',u:b.id,why});
   for(const u of g.party)if(u.alive)kill(g,u,b);
 }
+// 普通王庭也会因失误灭团的三位，各数各的账，都是第三次灭。骑士只数头身合体。
+const NT_SOFT={nt_witch:g=>g.night.faults,nt_siren:g=>g.night.faults,nt_rider:g=>g.rideQuest?.joins};
 // 首领条旁边的失误格：几格、已经用掉几格。没有炸团规则的首领返回空。
 function bpStrikes(g){
   if(!g||g.state!=='play')return null;
-  if(!g.heroic)return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null;
   const n=g.night;
+  if(!g.heroic){
+    if(n){const count=NT_SOFT[n.type];return count?{n:count(g)||0,cap:3}:null}
+    return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null
+  }
   if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
   if(g.bp?.id==='t_tuo')return {n:g.bp.landPlan?.stats.drumBreaches||0,cap:2};
   return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:bpCap(true,g.bp.plan)}:null

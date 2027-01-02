@@ -73,21 +73,24 @@ function khQuickNight(g,b,id,offer){
     case 'nt_rider':{
       const ride=g.rideQuest;
       if(ride?.phase==='grave'){
-        const add=ride.deadmen?.map(enemy).find(u=>u?.alive);
+        // 断首在场时它最急，亡兵先放一放。碎了就提示趁跪地爆发。
+        if(ride.head)focus('sever','集火断首','坦克拉开头身',enemy(ride.head.id),undefined,ride.head.id,90);
+        else if(ride.kneel>t)weak('骑士跪地');
+        const add=!ride.head&&ride.deadmen?.map(enemy).find(u=>u?.alive);
         if(add)focus('fallen','集火亡兵','墓园落马',add,undefined,ride.burstAt);
         if(a?.k==='ride')guard('ride','亡军战鼓',a.at);
-        return !!(ride.danger||a?.k==='ride')
+        return !!(ride.danger||a?.k==='ride'||ride.head?.link)
       }
       if(n.head)focus('head','集火头颅','骑士落马',enemy(n.head),n.wake,n.head);
       return !!(ride&&ride.phase!=='yard'||n.chase||j?.wave)
     }
     case 'nt_siren':
-      if(a?.k==='song'&&a.u.alive&&s.clock&&t-a.t>=2)fill('song','接唱金圈',a.t,a.z,a.r,4,a.at,a.u);
-      if(j?.kind==='note'){
-        const nun=n.sisters.map(m=>enemy(m.id)).find(u=>u?.alive);
-        if(nun)focus('nun','集火修女','留青圈',nun,j.first>t?j.first:j.until,nun.id);
-        if(!n.hush.length||j.verses)guard('choir','合唱',j.first);
-      }else if(!j)weak('女妖易伤');
+      if(j?.kind==='dirge')guard('dirge','哀歌',j.at);
+      else if(!j){
+        const nun=n.nuns.map(m=>enemy(m.id)).find(u=>u?.alive);
+        if(nun)focus('nun','集火修女','保石柱',nun,n.next,nun.id);
+        else weak('女妖失声')
+      }
       return !!j;
     case 'nt_king':{
       if(h?.kind==='seal'&&t-h.t>=.5&&!g.tanks.some(u=>u.alive&&dist(u,h.z)<=h.r))

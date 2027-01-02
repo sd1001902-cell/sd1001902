@@ -78,7 +78,7 @@ run(()=>{
       if(i<=9)assert(g.party.every(u=>u.x===u.px&&u.y===u.py));
       for(const u of g.party)for(const v of g.party)if(u!==v)assert(len2(u.x-v.x,(u.y-v.y)*KY)>66,'落地散开交叉');
       if(!ready&&g.party.every((u,k)=>u===p||len2(u.x-q.landing[k].outX,u.y-q.landing[k].outY)<2))ready=g.t;
-      if(i*TICK<1.95)assert(gs.every(e=>!g.units.includes(e)),'落尘中提前开战');
+      assert(gs.every(e=>g.units.includes(e)&&!e.combat),'守卫落地就该在场，落尘散尽前又拉不动');
       assert(!raidFighting(g));
     }
     assert(ready&&elapsed(q.cryptAt,ready)<1.1);
