@@ -1,20 +1,881 @@
 {
-"title": "全面测试 chiyou-suite2",
+"title": "全面测试 chiyou-s1,pl-level-f1",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"chiyou-suite2_new": {
+"chiyou-s1_new": {
 "ref": "f044162fb5b089b2642027111dfebc36b92b7497"
+},
+"pl-level-f1_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "chiyou-suite2__all",
-"kind": "test",
-"ver": "chiyou-suite2_new",
-"sec": 11000
+"name": "chiyou-s1__r_new",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_chiyou-s1_cy.js"
+],
+"ver": "chiyou-s1_new",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3
+},
+{
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.6砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.6砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.6砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.6砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.1 招1.6砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18",
+"gear": "T2",
+"core": 1,
+"hk": 1.18
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18",
+"gear": "T2",
+"core": 1,
+"hk": 1.18
+},
+{
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18",
+"gear": "T2",
+"core": 1,
+"hk": 1.18
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18",
+"gear": "T2",
+"core": 1,
+"hk": 1.18
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18",
+"gear": "T2",
+"core": 1,
+"hk": 1.18
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T2 血1.18 招1.3砍1.3",
+"gear": "T2",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.3砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.3砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.3砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.3砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.3砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.6砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.6砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.6砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.6砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.6,
+"ak": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "T3 血1.18 招1.6砍1.3",
+"gear": "T3",
+"core": 1,
+"hk": 1.18,
+"mk": 1.6,
+"ak": 1.3
+}
+]
+}
+},
+{
+"name": "pl-level-f1__n_south_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"accept\": 1, \"fac\": \"seal\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_peach_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"accept\": 1, \"fac\": \"star\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_qing_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"qing\", \"cls\": \"mage\", \"accept\": 1, \"src\": \"mage_star_10.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_youshan_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"youshan\", \"cls\": \"mage\", \"accept\": 1, \"src\": \"mage_star_20.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_zhuolu_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"zhuolu\", \"cls\": \"mage\", \"accept\": 1, \"lv\": 30}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__ko_you_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"-",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"youshan\", \"cls\": \"mage\", \"accept\": 1, \"tap\": 1, \"stick\": 120, \"src\": \"mage_star_20.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__ko_qing_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"-",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"qing\", \"cls\": \"mage\", \"accept\": 1, \"tap\": 1, \"stick\": 40, \"src\": \"mage_star_10.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__kn_you_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"youshan\", \"cls\": \"mage\", \"accept\": 1, \"tap\": 1, \"stick\": 120, \"src\": \"mage_star_20.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__kn_qing_mage",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"qing\", \"cls\": \"mage\", \"accept\": 1, \"tap\": 1, \"stick\": 40, \"src\": \"mage_star_10.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_south_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"accept\": 1, \"fac\": \"seal\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_peach_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"accept\": 1, \"fac\": \"star\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_qing_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"qing\", \"cls\": \"warrior\", \"accept\": 1, \"src\": \"warrior_seal_10.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_youshan_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"youshan\", \"cls\": \"warrior\", \"accept\": 1, \"src\": \"warrior_seal_20.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__n_zhuolu_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"zhuolu\", \"cls\": \"warrior\", \"accept\": 1, \"lv\": 30}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__ko_you_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"-",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"youshan\", \"cls\": \"warrior\", \"accept\": 1, \"tap\": 1, \"stick\": 120, \"src\": \"warrior_seal_20.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__ko_qing_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"-",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"qing\", \"cls\": \"warrior\", \"accept\": 1, \"tap\": 1, \"stick\": 40, \"src\": \"warrior_seal_10.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__kn_you_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"youshan\", \"cls\": \"warrior\", \"accept\": 1, \"tap\": 1, \"stick\": 120, \"src\": \"warrior_seal_20.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__kn_qing_warrior",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/hx.py",
+"args": [
+"SQR",
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"chap\": \"qing\", \"cls\": \"warrior\", \"accept\": 1, \"tap\": 1, \"stick\": 40, \"src\": \"warrior_seal_10.json\"}"
+],
+"sec": 40,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__lv_warrior_J_n",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/lvx2.py",
+"args": [
+"warrior",
+"seal",
+"5019",
+"J",
+"BZ"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__lv_warrior_E_n",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/lvx2.py",
+"args": [
+"warrior",
+"seal",
+"5019",
+"E",
+"BZ"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__lv_hunter_J_n",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/lvx2.py",
+"args": [
+"hunter",
+"seal",
+"5019",
+"J",
+"BZ"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__lv_hunter_E_n",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/lvx2.py",
+"args": [
+"hunter",
+"seal",
+"5019",
+"E",
+"BZ"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__lv_mage_J_n",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/lvx2.py",
+"args": [
+"mage",
+"star",
+"5019",
+"J",
+"BZ"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__lv_mage_E_n",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/lvx2.py",
+"args": [
+"mage",
+"star",
+"5019",
+"E",
+"BZ"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
+},
+{
+"name": "pl-level-f1__lv_mage_E_o",
+"kind": "py",
+"ver": "pl-level-f1_me",
+"file": "pl-level-f1/lvx2.py",
+"args": [
+"mage",
+"star",
+"5019",
+"E",
+"-"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-f1"
+}
 }
 ]
 }
