@@ -1,3 +1,4 @@
+/* @include raid/ride-head.js */
 /* 永夜王庭 · 无头骑士。地面、冲刺、坐骑跟随与可走区都采样同一条曲线。
    每点 [x,y,dy/dx]，桥面两个切线均为零。距离表用真实弧长，避免弯道加速。 */
 const RQ_ROUTE=[[2650,1120,.13],[2800,1130,0],[3110,1090,-.3],[3490,800,-.36],
@@ -33,6 +34,7 @@ function rqTerrain(g,u){
   const q=g.rideQuest;
   if(!q||u.y<0||u.x<=2680||u.team===1&&u.id!==q.b&&u.ntOwner!==q.b)return false;
   const r=u.r||0;
+  if(q.phase==='grave')rhBound(u);
   const free=(x,y)=>{
     const center=rqRoadY(x);
     let h=222;
@@ -73,7 +75,7 @@ function rqStart(g,b,n){
 function rqReset(g){
   const q=g.rideQuest;if(!q)return;
   const b=g.byId[q.b];
-  if(b){b.hpMax=q.base;b.pow=q.power;delete b.rqFoot;delete b.rqRise;delete b.ntHorse;b.ntPose=''}
+  if(b){b.hpMax=q.base;b.pow=q.power;delete b.rqFoot;delete b.rqRise;delete b.ntHorse;delete b.khFirm;b.ntPose=''}
   for(const e of q.reserved)if(!g.units.includes(e))g.units.push(e);
   g.rideQuest=null;
 }
@@ -127,7 +129,7 @@ function rqRun(g,b,n,dt){
   if(!q.gateAt&&b.x>=2800)q.gateAt=g.t;
   if(!q.cartAt&&b.x>=3490)q.cartAt=g.t;
   if(q.d<rqRoadPoint.lengthPx)return;
-  rqPhase(g,'grave');q.dismountAt=g.t;
+  rqPhase(g,'grave');q.dismountAt=g.t;rhCourt(n);
   delete b.ntHorse;b.rqFoot=true;b.pow=q.power*.62;b.ntPose='down';b.moving=0;b.stun=1.15;b.face=PI;
   n.title='墓园惊变';
   for(const a of b.abil)a.t=5.8;
@@ -146,6 +148,8 @@ function rqGrave(g,b,n,dt){
     q.next=g.t+1.45;
   }
   if(q.danger&&g.t>=q.danger.until)q.danger=null;
+  rhTick(g,b,n,dt);
+  if(q.head||g.state!=='play')return;
   if(q.next&&g.t>=q.next){
     const p=g.player.alive?g.player:liveP(g)[0];
     if(!p)return;
@@ -234,6 +238,8 @@ function rqStep(g,u,x,y){
 function rqAfterTick(g){
   const q=g.rideQuest,b=g.byId[q.b];
   if(q.phase==='crypt'){
+    // 招魂院长那一组落地时就站在东侧，看得见也还拉不动。原来两秒后才凭空冒出来，走得快的人会被他堵在背后。
+    for(const e of q.reserved)if(!g.units.includes(e))g.units.push(e);
     // 落尘散尽即交还安息堂，站在祭坛等队友也能看见原守军。
     const out=g.player.x<4140||g.player.x>5600||g.player.y<0;
     if(out||g.t-q.at>=2-1e-6){
@@ -265,13 +271,18 @@ function rqAfterTick(g){
 const RQ_FORM=[[-75,-65],[-85,64],[-156,6],[-174,-105],[-175,106],[-238,-53],[-260,70],[-325,-101],[-337,18]];
 // 墓园内坦克拖着骑士转向时，同侧后排容易挤到一个落点。只改下一次寻位，
 // 不挪动角色、不打断施法。优先保持原夹角，检查实占的位置和队友已选的终点。
+// 一个合适的都没有时也给出墓园里的落点。原来会退回桥上去，走到桥头又被推回来，几个人就卡成一条竖线。
 function rqRangedGoal(g,u,b,a){
-  for(const shift of [0,.32,-.32,.64,-.64,.96,-.96]){
-    const spot={x:b.x+dcos(a+shift)*310,y:b.y+dsin(a+shift)*310,r:20};
+  let back=null,score=-1e9;
+  for(const shift of [0,.32,-.32,.64,-.64,.96,-.96,1.5,-1.5,2.2,-2.2,PI]){
+    const p=rhSpot(b.x+dcos(a+shift)*310,b.y+dsin(a+shift)*310,20),spot={x:p.x,y:p.y,r:20};
     clampB(g,spot);
-    if(spot.x<4340||dist(spot,b)<210||g.zones.some(z=>inZone(z,spot.x,spot.y,20)))continue;
-    if(!g.party.some(v=>v!==u&&v.alive&&(dist(spot,v)<68||v.ai?.goal&&dist(spot,v.ai.goal)<68)))return spot;
+    const d=dist(spot,b),hot=g.zones.some(z=>inZone(z,spot.x,spot.y,20));
+    if(d>=210&&!hot&&!g.party.some(v=>v!==u&&v.alive&&(dist(spot,v)<68||v.ai?.goal&&dist(spot,v.ai.goal)<68)))return spot;
+    const s=Math.min(d,300)-Math.abs(shift)*25-(hot?400:0);
+    if(s>score){score=s;back=spot}
   }
+  return back
 }
 function rqMotion(g,u){
   const q=g.rideQuest,me=u===g.player;
@@ -297,7 +308,8 @@ function rqMotion(g,u){
   const b=g.byId[q.b];
   if(!b?.alive)return;
   if(q.phase==='grave'){
-    if(u.x<4340)moveTo(u,4530,950,18);
+    // 还在桥上的人往里带。已经进了圈的人自己走，原来一过桥头线就被往回拽，拖着身子的坦克也会被拽停。
+    if(u.x<4340&&dist(u,RH_YARD)>RH_YARD.out-15)moveTo(u,4530,950,18);
     return;
   }
   if(!q.form[u.id])return;
