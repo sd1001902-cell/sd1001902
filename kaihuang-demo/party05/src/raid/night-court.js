@@ -332,6 +332,8 @@ function ntTerrainBound(g,u){
   if(g.crown&&!(g.crownKing&&u.id===g.crownKing.id&&g.crownKing.phase!=='ready'))crownHallBound(u);
 }
 function ntTerrainPath(g,u,x,y){
+  // 黑龙倒下后台面中间还是断口，走去摸尸体要绕后廊。
+  if(g.crownFallen&&u.x>=4610&&x>=4610&&u.y<0&&y<0&&crownWalkable(g)===CROWN_BROKEN)return crownBreachPath(u,x,y);
   if(g.crown&&Math.min(x,u.x)<3500&&Math.max(x,u.x)>1750&&u.y<0&&y<0){
     const edge=CROWN_HALL.line+u.r+28;
     if(u.x<1750&&x>=1750&&u.y<edge)return [1720,edge+80];

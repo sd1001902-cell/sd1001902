@@ -36,6 +36,15 @@ function workPose(skill,p){
     gx=25+30*brace-43*slide;gy=-91+25*brace-12*slide;
     angle=.72+.36*brace-.4*slide;
     free=[47+33*brace,-90+21*brace];hit=p<.57?(p-.29)/.23:(p-.62)/.23
+  }else if(skill==='search'){
+    // 摸首领的尸体。蹲低身子，两手轮流往里掏三下，末了攥着东西提起来。
+    const crouch=bell(0,.17,.8,1),dig=crouch*Math.sin(p*19),lift=bell(.76,.9,.94,1);
+    lean=.05+.56*crouch-.24*lift;
+    dip=50*crouch-12*lift;shift=9*crouch-6*lift;
+    nod=.14*crouch-.1*lift;
+    gx=27+33*crouch+13*dig-10*lift;gy=-90+34*crouch+9*dig-44*lift;
+    angle=.9;
+    free=[49+36*crouch-13*dig-16*lift,-88+34*crouch-9*dig-20*lift];hit=(p-.74)/.25
   }else{
     // 后摆、甩竿、等漂、扬竿收线。漂的位置在目标水面，不随手腕晃动。
     const wind=bell(0,.1,.11,.21),load=bell(.11,.24,.69,.855),pull=bell(.705,.83,.885,1);
@@ -109,7 +118,7 @@ function workHands(A){
   if(k==='fish'){
     const [tx,ty]=target(A,w);
     rod(c,w,tx-18,ty-30)
-  }else{
+  }else if(k!=='search'){
     c.save();c.translate(x,y);c.rotate(a);
     if(k==='herb'){
       c.scale(1.88,2.42);sickle(c)
@@ -121,7 +130,8 @@ function workHands(A){
     c.restore()
   }
   fist(A,u,v,w.free ? .18 : a);fist(A,x,y,a);
-  if(!w.low&&hit>0&&hit<1){
+  if(k==='search'&&hit>0&&hit<1)star(c,x+4,y-16,26*Math.sin(hit*Math.PI),'#ffe7a2');
+  else if(!w.low&&hit>0&&hit<1){
     const [tx,ty]=target(A,w);
     c.save();c.translate(tx,ty);c.rotate(-w.lean);
     if(k==='mine'||k==='wood'){
@@ -169,7 +179,7 @@ function rod(c,w,tx,ty){
 function activity(m,x,y,facing,scale){
   if(!m||!Number.isFinite(m.x)||!Number.isFinite(m.y)||!Number.isFinite(m.elapsed)||
       !Number.isFinite(m.total)||m.total<=0||m.elapsed<0||m.elapsed>=m.total||!(scale>0)||
-      !khEco.catalog[m.skill+'1'])return null;
+      m.skill!=='search'&&!khEco.catalog[m.skill+'1'])return null;
   const w=workPose(m.skill,m.elapsed/m.total);
   w.dir=Math.abs(m.x-x)>1?Math.sign(m.x-x):facing<0?-1:1;
   w.dx=(m.x-x)*w.dir/(scale*FIG_K);w.dy=(m.y-y)/(scale*FIG_K);
@@ -214,7 +224,7 @@ function worker(c,x,y,look,scale,t,w,qsw){
     if(w.skill==='fish'){
       if(peachFish(c,x,y,scale,opts))return
     }else if(khPeach.draw(c,x,y,scale,{...opts,act:{k:'cast',p:w.p},effects:false})){
-      action(c,w.skill,x+w.dir*28*scale,y-14*scale,37*scale,w.p*1.72);return
+      if(w.skill!=='search')action(c,w.skill,x+w.dir*28*scale,y-14*scale,37*scale,w.p*1.72);return
     }
   }
   KH_FUSION.draw(c,x,y,look,opts)

@@ -707,7 +707,7 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   // 水面画笔结束即还原 qsw，帧外发射点仍应和这一帧显示的游泳姿势一致。
   if(L.dress===4)r.peachWater=!!o.qsw;
   const body=u.khSu?khSuCanvas.body(G,u):1;
-  const job=u===G.player&&G.kind==='field'&&khEco.get('gather')?.motion?.(G);
+  const job=u===G.player&&khEco.get(G.kind==='field'?'gather':'corpse')?.motion?.(G);
   const focus=u===G.player&&G.kind==='field'&&!o.qsw;
   const painter=(job||focus)&&khEco.get('art'),zoom=body*Z*(selfMark?.scale||1);
   if(!focus&&r.khBoard)r.khBoard=null;

@@ -343,14 +343,17 @@ khEco.add('loot',(()=>{
     }
   }
   // 整箱只在原队列里。触碰首领可以提前进入同一分装流程，保留原来不点也会继续的定时入口。
+  // 团本没有定时入口，尸体交给 economy/corpse.js，摸过才掷点。
   function link(g,q){
     if(!g||g!==G||g.ks||!current(CH))return;
     const s=scene(g);
     const b=s.bodies.findLast(v=>v.kind==='boss'&&v.mob===q.boss)||
       trace(g,{mob:q.boss,boss:1,x:g.boss?.x,y:g.boss?.y});
     if(b){b.q=q;b.end=s.t+9}
+    if(g.raid)khEco.get('corpse').lay(g,q,b)
   }
   function unlink(g,q){
+    khEco.get('corpse').release(g,q);
     const s=scenes.get(g),b=s?.bodies.find(v=>v.q===q);
     if(b){b.q=null;b.end=s.t+FADE}
   }
@@ -527,7 +530,7 @@ khEco.add('loot',(()=>{
     if(!s||s.owner!==CH||g!==G||!g.player?.alive||!live()||g.ks||g.pine?.voyage||g.pine?.ui?.open())return false;
     let hit=null,score=Infinity;
     for(const b of s.bodies){
-      if(b.zone!==zone(g)||!b.row&&!b.q&&!skinnable(b))continue;
+      if(b.zone!==zone(g)||!b.row&&(!b.q||g.raid)&&!skinnable(b))continue;
       const [u,v]=W2S(b.x,b.y),d=Math.hypot(x-u,y-v+5);
       if(d>(b.q?44:28))continue;
       const cost=d+(b.q?0:b.row?50:100);

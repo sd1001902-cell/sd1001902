@@ -296,7 +296,7 @@ function mech3Events(G, e) {
     case 'seal': sfx('alarm', .8); return true;
     case 'sealClose':
     case 'unseal': return true;
-    case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
+    case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : G.dg.n + '打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
     case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;
     case 'respawn3': banner('在「' + e.n + '」的复活点站起来了——再来', '#f0e6d0', 3); sfx('quest', .6); return true;
     case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——离开人群，等驱散' : P.cls === 'priest' ? '疫潮——等人站到位再净化' : khLightCures(P) ? '疫潮——等人站到位再用圣疗解' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;

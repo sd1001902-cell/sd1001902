@@ -339,7 +339,8 @@ function khRunLoot(done,boss) {
       delete G.five.loot;
       if(auto)khFiveReceipts(G.five,q);
     }
-    if (CH.khLoot?.length) {khRunLoot(done);return}
+    // 别的首领还躺在地上等着摸，不跟着这一箱一起弹。
+    if (CH.khLoot?.length&&!khEco.get('corpse').holds(G,CH.khLoot[0])) {khRunLoot(done);return}
     if (G) syncHero(); else PAUSED=false;
     done();
   }

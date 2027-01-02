@@ -450,7 +450,7 @@ function kill(G, u, src) {
     if (u.spawnI >= 0) G.respawn.push({ i: u.spawnI, t: u.elite ? 150 : 45 });
   } else {
     G.st.deaths++;
-    if (G.kind === 'dungeon' && !G.party.some(p => p.alive)) { G.state = 'wipe'; ev(G, { k: 'wipe' }) }
+    if (G.kind === 'dungeon' && !G.khWon && !G.party.some(p => p.alive)) { G.state = 'wipe'; ev(G, { k: 'wipe' }) }
     if (G.kind === 'field' && u === G.player) G.pdead = 3.5;
   }
 }
