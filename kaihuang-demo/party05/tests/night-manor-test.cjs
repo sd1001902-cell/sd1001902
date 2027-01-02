@@ -109,7 +109,7 @@ function testManor(){
         interrupt();assert.equal(n.weak>g.t,good);
         // 两坦合接另有测试，它在场时照镜会让路。
         if(n.court)n.court.clock=n.court.trial=null;
-        b.hp=b.hpMax*.45;step();assert.equal(n.stage,2);
+        b.stun=0;b.hp=b.hpMax*.45;step();assert.equal(n.stage,2);
         n.next=g.t;step();assert(!('both' in n.cast),'倒影不能再管往哪走');
         assert.equal(n.cast.holes.length,2,'普通和英雄同一套摆位');
       }
