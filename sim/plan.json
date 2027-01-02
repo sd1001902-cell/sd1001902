@@ -1,119 +1,103 @@
 {
-"title": "全面测试 pl-soc-6,pl-soc-7",
+"title": "全面测试 pl-long-mem3",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-soc-6_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
-},
-"pl-soc-7_me": {
+"pl-long-mem3_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-soc-6__n0",
-"kind": "raw",
-"ver": "pl-soc-6_me",
-"js": [
-"raid.js",
-"q_pl-soc-6_moves.js"
-],
-"arg": {
-"list": [
-[
-"night",
-"nt_gargoyle"
-],
-[
-"night",
-"nt_rider"
-]
-],
-"n": 2
-},
-"sec": 150
-},
-{
-"name": "pl-soc-6__n1",
-"kind": "raw",
-"ver": "pl-soc-6_me",
-"js": [
-"raid.js",
-"q_pl-soc-6_moves.js"
-],
-"arg": {
-"list": [
-[
-"night",
-"nt_wolf"
-],
-[
-"night",
-"nt_siren"
-]
-],
-"n": 2
-},
-"sec": 150
-},
-{
-"name": "pl-soc-6__n2",
-"kind": "raw",
-"ver": "pl-soc-6_me",
-"js": [
-"raid.js",
-"q_pl-soc-6_moves.js"
-],
-"arg": {
-"list": [
-[
-"night",
-"nt_count"
-],
-[
-"night",
-"nt_king"
-]
-],
-"n": 2
-},
-"sec": 150
-},
-{
-"name": "pl-soc-6__n3",
-"kind": "raw",
-"ver": "pl-soc-6_me",
-"js": [
-"raid.js",
-"q_pl-soc-6_moves.js"
-],
-"arg": {
-"list": [
-[
-"night",
-"nt_witch"
-],
-[
-"night",
-"nt_dragon"
-]
-],
-"n": 2
-},
-"sec": 150
-},
-{
-"name": "pl-soc-7__ui",
+"name": "pl-long-mem3__xiong0",
 "kind": "py",
-"file": "pl-soc-7/ui2.py",
-"args": [],
-"sec": 120,
-"ver": "pl-soc-7_me",
+"file": "pl-long-mem3/mem3.py",
+"ver": "pl-long-mem3_me",
+"args": [
+"xiong",
+"0",
+"6"
+],
+"sec": 90,
 "env": {
-"KH_JOB": "pl-soc-7"
+"KH_JOB": "pl-long-mem3"
+}
+},
+{
+"name": "pl-long-mem3__xiong1",
+"kind": "py",
+"file": "pl-long-mem3/mem3.py",
+"ver": "pl-long-mem3_me",
+"args": [
+"xiong",
+"1",
+"6"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "pl-long-mem3"
+}
+},
+{
+"name": "pl-long-mem3__night0",
+"kind": "py",
+"file": "pl-long-mem3/mem3.py",
+"ver": "pl-long-mem3_me",
+"args": [
+"night",
+"0",
+"6"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "pl-long-mem3"
+}
+},
+{
+"name": "pl-long-mem3__youdu0",
+"kind": "py",
+"file": "pl-long-mem3/mem3.py",
+"ver": "pl-long-mem3_me",
+"args": [
+"youdu",
+"0",
+"6"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "pl-long-mem3"
+}
+},
+{
+"name": "pl-long-mem3__tianqing0",
+"kind": "py",
+"file": "pl-long-mem3/mem3.py",
+"ver": "pl-long-mem3_me",
+"args": [
+"tianqing",
+"0",
+"6"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "pl-long-mem3"
+}
+},
+{
+"name": "pl-long-mem3__liubo0",
+"kind": "py",
+"file": "pl-long-mem3/mem3.py",
+"ver": "pl-long-mem3_me",
+"args": [
+"liubo",
+"0",
+"6"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "pl-long-mem3"
 }
 }
 ]
