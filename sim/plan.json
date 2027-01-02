@@ -1,116 +1,844 @@
 {
-"title": "全面测试 pl-ks-weeks",
+"title": "全面测试 chiyou-s2,pl-raid-9",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-ks-weeks_me": {
+"chiyou-s2_new": {
+"ref": "1a021113cbd00bc34e9ed7f48981eb3632f7ccc1"
+},
+"pl-raid-9_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-ks-weeks__d21",
-"kind": "raw",
-"ver": "pl-ks-weeks_me",
+"name": "chiyou-s2__r_new",
+"kind": "rv",
 "js": [
-"q_pl-ks-weeks_kx.js",
-"q_pl-ks-weeks_kx2.js",
-"q_pl-ks-weeks_camp.js"
+"raid.js",
+"q_chiyou-s2_cy.js"
 ],
+"ver": "chiyou-s2_new",
+"sec": 2.4,
+"chunk": 10,
 "arg": {
-"camp": [
+"com": {
+"master": 6
+},
+"cells": [
 {
-"runs": 60,
-"per": 4,
-"lv0": 14,
-"w": 21,
 "cls": "mage",
-"ti": 0,
-"gear": "T2",
-"haul": 3
-}
-]
-},
-"sec": 800
-},
-{
-"name": "pl-ks-weeks__d22",
-"kind": "raw",
-"ver": "pl-ks-weeks_me",
-"js": [
-"q_pl-ks-weeks_kx.js",
-"q_pl-ks-weeks_kx2.js",
-"q_pl-ks-weeks_camp.js"
+"ti": 1,
+"n": [
+0,
+10
 ],
-"arg": {
-"camp": [
+"tag": "T2代打1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3
+},
 {
-"runs": 60,
-"per": 4,
-"lv0": 14,
-"w": 22,
 "cls": "warrior",
-"ti": 1,
-"gear": "T2",
-"haul": 3,
-"start": "2027-01-25T19:40"
-}
-]
-},
-"sec": 800
-},
-{
-"name": "pl-ks-weeks__d23",
-"kind": "raw",
-"ver": "pl-ks-weeks_me",
-"js": [
-"q_pl-ks-weeks_kx.js",
-"q_pl-ks-weeks_kx2.js",
-"q_pl-ks-weeks_camp.js"
-],
-"arg": {
-"camp": [
-{
-"runs": 60,
-"per": 4,
-"lv0": 14,
-"w": 23,
-"cls": "priest",
 "ti": 0,
-"gear": "T2",
-"haul": 3
-}
-]
-},
-"sec": 800
-},
-{
-"name": "pl-ks-weeks__d24",
-"kind": "raw",
-"ver": "pl-ks-weeks_me",
-"js": [
-"q_pl-ks-weeks_kx.js",
-"q_pl-ks-weeks_kx2.js",
-"q_pl-ks-weeks_camp.js"
+"n": [
+0,
+10
 ],
-"arg": {
-"camp": [
+"tag": "T2代打1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3
+},
 {
-"runs": 60,
-"per": 4,
-"lv0": 14,
-"w": 24,
-"cls": "hunter",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "priest",
 "ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2代打1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.1",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.1",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.1",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.1",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.1",
+"gear": "T2",
+"core": 1,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.15",
+"gear": "T2",
+"core": 1,
+"hk": 1.15,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T2人手1.2",
+"gear": "T2",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T3人手1.2",
+"gear": "T3",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T3人手1.2",
+"gear": "T3",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T3人手1.2",
+"gear": "T3",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "T3人手1.2",
+"gear": "T3",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "T3人手1.2",
+"gear": "T3",
+"core": 1,
+"hk": 1.2,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "普T1站桩",
 "gear": "T1",
-"haul": 2,
-"start": "2027-01-25T19:40"
+"heroic": false,
+"play": "still"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "普T1站桩",
+"gear": "T1",
+"heroic": false,
+"play": "still"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "普T1站桩",
+"gear": "T1",
+"heroic": false,
+"play": "still"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "普T1站桩",
+"gear": "T1",
+"heroic": false,
+"play": "still"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "普T1站桩",
+"gear": "T1",
+"heroic": false,
+"play": "still"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "英T3站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "英T3站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "英T3站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+6
+],
+"tag": "英T3站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"tag": "英T3站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "普T1人手1.1",
+"gear": "T1",
+"heroic": false,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1人手1.1",
+"gear": "T1",
+"heroic": false,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1人手1.1",
+"gear": "T1",
+"heroic": false,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "普T1人手1.1",
+"gear": "T1",
+"heroic": false,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1人手1.1",
+"gear": "T1",
+"heroic": false,
+"hk": 1.1,
+"mk": 1.3,
+"ak": 1.3,
+"play": "human"
 }
 ]
+}
 },
-"sec": 800
+{
+"name": "pl-raid-9__u0",
+"kind": "py",
+"file": "pl-raid-9/ui2.py",
+"args": [
+"warrior",
+"0",
+"T2",
+"night",
+"0",
+"0",
+"坦克_石像鬼"
+],
+"sec": 260,
+"ver": "pl-raid-9_me",
+"env": {
+"KH_JOB": "pl-raid-9"
+}
+},
+{
+"name": "pl-raid-9__u1",
+"kind": "py",
+"file": "pl-raid-9/ui2.py",
+"args": [
+"warrior",
+"0",
+"T1",
+"youdu",
+"1",
+"1",
+"坦克_梼杌英"
+],
+"sec": 260,
+"ver": "pl-raid-9_me",
+"env": {
+"KH_JOB": "pl-raid-9"
+}
+},
+{
+"name": "pl-raid-9__u2",
+"kind": "py",
+"file": "pl-raid-9/ui2.py",
+"args": [
+"priest",
+"0",
+"T2",
+"night",
+"0",
+"2",
+"治疗_伯爵"
+],
+"sec": 260,
+"ver": "pl-raid-9_me",
+"env": {
+"KH_JOB": "pl-raid-9"
+}
+},
+{
+"name": "pl-raid-9__u3",
+"kind": "py",
+"file": "pl-raid-9/ui2.py",
+"args": [
+"priest",
+"0",
+"T1",
+"youdu",
+"0",
+"7",
+"治疗_饕餮"
+],
+"sec": 260,
+"ver": "pl-raid-9_me",
+"env": {
+"KH_JOB": "pl-raid-9"
+}
+},
+{
+"name": "pl-raid-9__u4",
+"kind": "py",
+"file": "pl-raid-9/ui2.py",
+"args": [
+"mage",
+"1",
+"T1",
+"youdu",
+"0",
+"5",
+"book输出_浑沌"
+],
+"sec": 260,
+"ver": "pl-raid-9_me",
+"env": {
+"KH_JOB": "pl-raid-9"
+}
+},
+{
+"name": "pl-raid-9__u5",
+"kind": "py",
+"file": "pl-raid-9/ui2.py",
+"args": [
+"paladin",
+"0",
+"T2",
+"tianqing",
+"0",
+"3",
+"坦克_三祝"
+],
+"sec": 260,
+"ver": "pl-raid-9_me",
+"env": {
+"KH_JOB": "pl-raid-9"
+}
 }
 ]
 }
