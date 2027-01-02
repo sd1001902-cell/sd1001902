@@ -28,13 +28,13 @@ Codex 和 Claude 在提方案、评审及验收时都以此为准。涉及玩家
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-02 · [`ef1bc7f8`](https://github.com/sd1001902-cell/sd1001902/commit/ef1bc7f8bc3c6d978fdf4b5ba49cefcf5a5b3596)。05 入口最近改动 [`ef1bc7f8`](https://github.com/sd1001902-cell/sd1001902/commit/ef1bc7f8bc3c6d978fdf4b5ba49cefcf5a5b3596)，文件哈希 `4aabb4087df06d321b24f4bc60d25140d30770dc`。
+最近游戏提交 2027-01-02 · [`cd1060dd`](https://github.com/sd1001902-cell/sd1001902/commit/cd1060ddf23eed4646d273067b8057177d1efa02)。05 入口最近改动 [`cd1060dd`](https://github.com/sd1001902-cell/sd1001902/commit/cd1060ddf23eed4646d273067b8057177d1efa02)，文件哈希 `fa0ac0fdf156eea5a206cfb31818f64c913cb5de`。
 
-05 源码共 705 个文件（含图片），按目录列出数量。
+05 源码共 706 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 276](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 44](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 64](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 64](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 18](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 22](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 276](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 44](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 64](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 64](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 18](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 22](../../kaihuang-demo/party05/src/trails/) · [ui · 58](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 两坦撞完各带一只往两头走，副坦领着石翼不脱节；石翼不吃队友控制；两坦不互抢仇恨；主坦转石躯对准要拆的那块。机制和数值没改
+本次设计记录 · 队友进本前、团灭后、机器人在场时各自花自己的钱修满，没钱也修。队友卡、装备页、全队耐久和团灭弹窗都看得到耐久，地上和小地图看得到机器人。普通团本去掉全程狂暴。普通和英雄的队友合成一套走位和失误规则。坦克聚怪在团本清小怪时可用，首领开打后不聚。伙伴备用装备写乱会让云档、备份读不回来，源头堵住，旧档读取时自己理顺。
 <!-- /kh:auto -->
 
 ## 集合石队员资料排版
