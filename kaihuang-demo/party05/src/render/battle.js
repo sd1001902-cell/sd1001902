@@ -1231,6 +1231,7 @@ function khPilotRelease(){
   khPilotScene='';khPilotRetry=0;
   khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
   for(const drop of khLayerDrops)drop();
+  khLayerDrops.clear();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);
   for(const item of khPilotSpare)khPilotFree(item.im);
   khPilotNumbers.clear();khPilotSpare.length=0;

@@ -623,6 +623,7 @@ function drawHud(c, G) {
     if(swap)khOrKeyMark(c,b.x,b.y,b.r);
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
     if(P.wl&&!dead)khWlKey(c,G,P,id,x,y,r,t,ready,ink);
+    else if(!dead&&!lock)khDotKey(c,G,P,id,x,y,r,t,cd,ink);
     if (G.khBasic && !G.auto && id===khBasicId(P)) {
       const ax=x-r*.67, ay=y-r*.67;
       c.beginPath(); c.arc(ax,ay,8,0,TAU); c.fillStyle='#102d24'; c.fill();
@@ -1110,6 +1111,7 @@ function stRowMe(c, G, P, x, y, w) {
   return up+stRow(c,G,P,icons,x,y-3-ST_SZ.me/2-up,w,'me');
 }
 /* @include ui/warlock-hud.js */
+/* @include ui/dot-keys.js */
 // 只让亮面覆盖实际血量与资源，末端空槽保持暗色。
 function hudMeterFill(c,x,y,w,h,f,color){
   const filled=w*Math.max(0,Math.min(1,f));
