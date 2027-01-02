@@ -1,85 +1,4382 @@
 {
-"title": "全面测试 f3-eco-h2",
-"shards": 1,
+"title": "全面测试 f3-raid-a2,f3-raid-k1",
+"shards": 12,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-eco-h2_old": {
+"f3-raid-a2_me": {
+"ref": "58872392c90bb53b3c83dc0b0574845ca6e8083c"
+},
+"f3-raid-k1_old": {
 "ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
 },
-"f3-eco-h2_new": {
-"ref": "a5e8c96f6f06b018145c7b0459c81ad6e056814c"
+"f3-raid-k1_new": {
+"ref": "58872392c90bb53b3c83dc0b0574845ca6e8083c"
 }
 },
 "tasks": [
 {
-"name": "f3-eco-h2__old_warlock0",
-"kind": "raw",
+"name": "f3-raid-a2__c4",
+"kind": "rv",
 "js": [
-"lib.js",
-"q_f3-eco-h2_haste3.js"
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
 ],
-"ver": "f3-eco-h2_old",
-"sec": 60,
+"ver": "f3-raid-a2_me",
+"sec": 2.4,
+"chunk": 10,
 "arg": {
-"specs": [
-"warlock0"
+"com": {
+"master": 6,
+"sip": 4
+},
+"cells": [
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
 ],
-"secs": 180,
-"s": 12
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+}
+]
 }
 },
 {
-"name": "f3-eco-h2__old_warlock1",
-"kind": "raw",
+"name": "f3-raid-a2__c5",
+"kind": "rv",
 "js": [
-"lib.js",
-"q_f3-eco-h2_haste3.js"
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
 ],
-"ver": "f3-eco-h2_old",
-"sec": 60,
+"ver": "f3-raid-a2_me",
+"sec": 2.4,
+"chunk": 10,
 "arg": {
-"specs": [
-"warlock1"
+"com": {
+"master": 6,
+"sip": 5
+},
+"cells": [
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
 ],
-"secs": 180,
-"s": 12
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+}
+]
 }
 },
 {
-"name": "f3-eco-h2__new_warlock0",
-"kind": "raw",
+"name": "f3-raid-a2__m4_0",
+"kind": "rv",
 "js": [
-"lib.js",
-"q_f3-eco-h2_haste3.js"
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
 ],
-"ver": "f3-eco-h2_new",
-"sec": 60,
+"ver": "f3-raid-a2_me",
+"sec": 2.4,
+"chunk": 10,
 "arg": {
-"specs": [
-"warlock0"
+"com": {
+"master": 0,
+"sip": 4
+},
+"cells": [
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
 ],
-"secs": 180,
-"s": 12
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+}
+]
 }
 },
 {
-"name": "f3-eco-h2__new_warlock1",
+"name": "f3-raid-a2__m4_12",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 12,
+"sip": 4
+},
+"cells": [
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+}
+]
+}
+},
+{
+"name": "f3-raid-a2__m5_0",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 0,
+"sip": 5
+},
+"cells": [
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+}
+]
+}
+},
+{
+"name": "f3-raid-a2__m5_12",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 12,
+"sip": 5
+},
+"cells": [
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_count",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+}
+]
+}
+},
+{
+"name": "f3-raid-a2__dr34",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"npow": 3.4
+},
+"cells": [
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+}
+]
+}
+},
+{
+"name": "f3-raid-a2__dr26",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-a2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"npow": 2.6
+},
+"cells": [
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"tag": "nT2"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+},
+{
+"boss": "nt_dragon",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"tag": "nT3"
+}
+]
+}
+},
+{
+"name": "f3-raid-a2__S4_mage1",
 "kind": "raw",
 "js": [
-"lib.js",
-"q_f3-eco-h2_haste3.js"
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
 ],
-"ver": "f3-eco-h2_new",
-"sec": 60,
+"ver": "f3-raid-a2_me",
+"sec": 140,
 "arg": {
-"specs": [
-"warlock1"
+"seed": 1,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
 ],
-"secs": 180,
-"s": 12
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
 }
+},
+{
+"name": "f3-raid-a2__S4_mage2",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 2,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
+}
+},
+{
+"name": "f3-raid-a2__S4_rogue3",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 3,
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
+}
+},
+{
+"name": "f3-raid-a2__S4_warrior1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 1,
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
+}
+},
+{
+"name": "f3-raid-a2__S4_priest1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 1,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
+}
+},
+{
+"name": "f3-raid-a2__S4_mage4",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 4,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
+}
+},
+{
+"name": "f3-raid-a2__S4_hunter5",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 5,
+"cls": "hunter",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
+}
+},
+{
+"name": "f3-raid-a2__S4_warlock6",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 6,
+"cls": "warlock",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 4
+}
+},
+{
+"name": "f3-raid-a2__S5_mage1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 1,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-a2__S5_mage2",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 2,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-a2__S5_rogue3",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 3,
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-a2__S5_warrior1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 1,
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-a2__S5_priest1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 1,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-a2__S5_mage4",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 4,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-a2__S5_hunter5",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 5,
+"cls": "hunter",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-a2__S5_warlock6",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-a2_nt2.js",
+"q_f3-raid-a2_diag.js",
+"q_f3-raid-a2_sip.js",
+"q_f3-raid-a2_go.js"
+],
+"ver": "f3-raid-a2_me",
+"sec": 140,
+"arg": {
+"seed": 6,
+"cls": "warlock",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000,
+"npow": 2.6,
+"sip": 5
+}
+},
+{
+"name": "f3-raid-k1__old_000",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__old_001",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__old_002",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__old_003",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__old_004",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__old_005",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 80
+},
+{
+"name": "f3-raid-k1__old_006",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 80
+},
+{
+"name": "f3-raid-k1__old_007",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 80
+},
+{
+"name": "f3-raid-k1__old_008",
+"kind": "raw",
+"ver": "f3-raid-k1_old",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 80
+},
+{
+"name": "f3-raid-k1__new_000",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_001",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_002",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_003",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_004",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_005",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_006",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_007",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_008",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_009",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_010",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_011",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_012",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_013",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_014",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_015",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_016",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_017",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_018",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_019",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_020",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_021",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_022",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_023",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 3
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 3
+}
+]
+},
+"sec": 96
+},
+{
+"name": "f3-raid-k1__new_024",
+"kind": "raw",
+"ver": "f3-raid-k1_new",
+"js": [
+"q_f3-raid-k1_kx.js",
+"q_f3-raid-k1_kx2.js",
+"q_f3-raid-k1_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 2,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "warrior",
+"ti": 0,
+"haul": 1,
+"n": 1,
+"from": 4
+},
+{
+"crew": "apply",
+"tag": "tank",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"cls": "paladin",
+"ti": 0,
+"haul": 3,
+"n": 1,
+"from": 4
+}
+]
+},
+"sec": 96
 }
 ]
 }
