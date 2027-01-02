@@ -75,7 +75,11 @@ async function suite(){
     assert(khEco.tx(ch,d=>all.every(i=>i.kind==='raw'?khEco.change(d,i.id,1):
       i.kind==='plan'?p.change(d,i.id,1):c.changeStock(d,i.id,1))));
     m.open(()=>{},{sell:true});
-    const visible=()=>[...root.innerHTML.matchAll(/class="mkLine mkLot"/g)].length;
+    // 长列表先画两屏，总数记在列表上。
+    const visible=()=>{
+      const total=+root.innerHTML.match(/id="mkRows" data-total="(\d+)"/)[1],drawn=root.innerHTML.match(/class="mkLine mkLot"/g)?.length||0;
+      assert(drawn===Math.min(12,total),'首屏画了 '+drawn+' 行，共 '+total);return total
+    };
     assert.equal(visible(),all.length);
     for(const state of ['old','new']){
       tap('act','clear');choose('legacy',state);

@@ -33,10 +33,13 @@ async function run(){
     assert.deepEqual(order.gear,lot.piece);
     seller=order.owner;gold=SAVE.khMarket.people[seller].gold;tax=SAVE.khMarket.tax
   }
-  assert(lot);tap('kind','gear');assert.match(root.innerHTML,/data-pick="slot"/);
+  // 默认只列能穿的。这里要买指定的一件，先关掉开关，再按实物编号点那一行。
+  const aim=()=>tap('lot',root.innerHTML.match(new RegExp('data-lot="(\\d+)" data-piece="'+lot.piece.uid+'"'))[1]);
+  assert(lot);tap('kind','gear');assert.match(root.innerHTML,/data-act="wear" aria-pressed="true"/);
+  tap('act','wear');assert.match(root.innerHTML,/data-act="wear" aria-pressed="false"/);aim();assert.match(root.innerHTML,/data-pick="slot"/);
   assert.match(root.innerHTML,/data-pick="grade"/);assert.doesNotMatch(root.innerHTML,/<select/);
   tap('act','piece');assert.match(button('act','piece').textContent,/确认付/);
-  tap('kind','raw');assert(!button('act','piece'));tap('kind','gear');
+  tap('kind','raw');assert(!button('act','piece'));tap('kind','gear');aim();
   assert.equal(khReadDisk(),before);assert.equal(closed,0);
   tap('act','piece');assert.equal(CH.gold,wallet);
   tap('act','piece');assert.equal(CH.gold,wallet-lot.price);

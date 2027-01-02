@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5704a77f268f">
+<meta name="kh-ver" content="5d9a48efdd9f">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -122806,37 +122806,43 @@ c.gold-=gold;other.gold+=gold;return ''
   #s-pop .pop:has(#khMarket){width:100%;max-width:810px;min-width:0;height:calc(100% - 18px);max-height:492px;padding:0}
   #s-pop #pbody:has(#khMarket){height:100%;overflow:hidden}
   #s-pop #pbody:has(#khMarket)+#pbtns{display:none}
-  #khMarket{display:flex;flex-direction:column;height:100%;background:var(--ka-back);border-radius:5px;overflow:hidden;container:market / inline-size}
+  #khMarket{display:flex;flex-direction:column;height:100%;background:var(--ka-back);border-radius:5px;overflow:hidden;container:market / size}
   #khMarket header,#khMarket nav,#khMarket .mkLine{display:flex;align-items:center;gap:8px}
-  #khMarket header{padding:5px 12px;border-bottom:1px solid #a47b47;background:var(--ka-silk),linear-gradient(100deg,#63432a,#31241b 35%,#1d1a18)}
+  #khMarket header{padding:4px 12px;border-bottom:1px solid #a47b47;background:var(--ka-silk),linear-gradient(100deg,#63432a,#31241b 35%,#1d1a18)}
   #khMarket h3{display:flex;align-items:center;gap:6px;font:700 19px var(--serif);letter-spacing:3px;color:#ffdfa4;margin:0;text-shadow:0 2px 1px #120e09;white-space:nowrap}
   #khMarket h3 .kaGlyph{width:24px;height:24px}
   #khMarket .mkRight{margin-left:auto;font-variant-numeric:tabular-nums}
   #khMarket header .mkRight{text-align:right}
   #khMarket .gold{font-weight:700;color:#ffda83;font-variant-numeric:tabular-nums}
   #khMarket nav{gap:2px;padding:1px 9px 0;background:#1614139e;border-bottom:1px solid #8b693f}
-  #khMarket .btn,#khMarket .big{min-height:34px;font-size:14px;letter-spacing:1px;padding:5px 11px}
-  #khMarket .tab{min-height:36px;justify-content:center;padding:5px 13px;font-weight:bold;color:#d2bd9c;white-space:nowrap;border-inline:1px solid #ad99652b}
+  #khMarket .btn,#khMarket .big{min-height:40px;font-size:14px;letter-spacing:1px;padding:5px 11px}
+  #khMarket .tab{min-height:40px;justify-content:center;padding:5px 13px;font-weight:bold;color:#d2bd9c;white-space:nowrap;border-inline:1px solid #ad99652b}
   #khMarket .tab.on{color:#ffe3a5;background:var(--ka-mark);border-color:#967143;border-bottom-color:#f1c473;box-shadow:var(--ka-rim)}
   #khMarket .tab.on:before{content:"";position:absolute;bottom:-5px;border:1px solid #925921;width:7px;height:7px;background:#ffdb90;transform:rotate(45deg)}
   #khMarket .mkBody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:0;flex:1}
   #khMarket .mkList{display:flex;min-width:0;min-height:0;flex-direction:column;background:#0c0d0d88}
-  #khMarket .mkFilters{padding:6px 9px;border-bottom:1px solid #655137;background:#32271c7a}
+  #khMarket .mkFilters{padding:4px 9px;border-bottom:1px solid #655137;background:#32271c7a}
   #khMarket .mkTools{display:flex;align-items:center;gap:5px}
-  #khMarket .mkFilters [data-act=clear]{min-height:32px;color:#ffdb97}
+  #khMarket .mkFilters [data-act=clear]{color:#ffdb97}
   #khMarket .mkSearch{position:relative;flex:1;min-width:0}
   #khMarket .mkSearch:before,#khMarket .mkSearch:after{content:"";position:absolute;pointer-events:none}
-  #khMarket .mkSearch:before{width:10px;height:10px;border:2px solid #d4af73;border-radius:50%;left:9px;top:7px}
-  #khMarket .mkSearch:after{width:8px;height:2px;background:#d4af73;left:19px;top:22px;transform:rotate(45deg)}
-  #khMarket #mkQuery{display:block;width:100%;padding:3px 31px 3px 31px;text-align:left;font:14px var(--serif);letter-spacing:0;background:linear-gradient(#100f0d,#1e1e19);border-radius:4px;color:#ffedcc}
+  #khMarket .mkSearch:before{width:10px;height:10px;border:2px solid #d4af73;border-radius:50%;left:9px;top:12px}
+  #khMarket .mkSearch:after{width:8px;height:2px;background:#d4af73;left:19px;top:25px;transform:rotate(45deg)}
+  #khMarket #mkQuery{display:block;width:100%;height:40px;padding:3px 31px 3px 31px;text-align:left;font:14px var(--serif);letter-spacing:0;background:linear-gradient(#100f0d,#1e1e19);border-radius:4px;color:#ffedcc}
   #khMarket #mkQuery::placeholder{color:#d4c09e}
-  #khMarket [data-act=erase]{position:absolute;right:0;top:0;width:32px;height:32px;font:20px/1 var(--serif);color:#ffda93}
+  #khMarket [data-act=erase]{position:absolute;right:0;top:0;width:40px;height:40px;font:20px/1 var(--serif);color:#ffda93}
   #khMarket [data-act=erase][hidden]{display:none}
   #khMarket{position:relative}
-  #khMarket .mkTools .mkFilterBtn{display:flex;align-items:center;gap:5px;padding-inline:12px;min-height:34px;color:#ffe2a1}
+  #khMarket .mkTools .mkFilterBtn{display:flex;align-items:center;gap:5px;padding-inline:10px;color:#ffe2a1}
   #khMarket .mkFilterBtn:has(b){background:var(--ka-mark);border-color:#7ab09d;color:#cdffe7}
   #khMarket .mkFilterBtn b{min-width:18px;padding:0 3px;background:#d1e5c5;color:#1a392e;border-radius:10px;font-size:12px}
-  #khMarket .mkSummary{padding:4px 2px 0;text-align:left;color:#a4e9cd;font-size:13px;line-height:1.5}
+  #khMarket .mkTools .mkWear{display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12px;line-height:1.3;letter-spacing:0;text-align:left;color:#d9c8a8}
+  #khMarket .mkWear i{position:relative;width:15px;height:15px;border:1px solid #ab8a58;border-radius:3px;background:#0e0e0d;flex:none}
+  #khMarket .mkWear[aria-pressed=true]{color:#cdffe7;border-color:#7ab09d;background:var(--ka-mark)}
+  #khMarket .mkWear[aria-pressed=true] i{border-color:#bfe8cf;background:#123a30}
+  #khMarket .mkWear[aria-pressed=true] i:after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #ffe19a;border-width:0 2px 2px 0;transform:rotate(42deg)}
+  #khMarket .mkSummary{position:relative;min-height:28px;padding:0 2px;text-align:left;color:#a4e9cd;font-size:13px;line-height:1.5}
+  #khMarket .mkSummary:before{content:"";position:absolute;inset:-9px -6px -4px}
   #khMarket .mkShade{position:absolute;inset:0;display:grid;place-items:center;background:#070907bc;z-index:8}
   #khMarket .mkShade[hidden]{display:none}
   #khMarket .mkPicker{width:min(94%,574px);max-height:96%;display:flex;flex-direction:column;border:1px solid #b68b52;border-radius:7px;
@@ -122844,21 +122850,21 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket .mkHeading{display:flex;align-items:center;gap:8px;color:#ffe1a0;padding:3px 6px 3px 17px;border-bottom:1px solid #7c603e;
     font:bold 18px var(--serif);letter-spacing:2px;background:var(--ka-silk),linear-gradient(105deg,#65442c,#2c231b 64%)}
   #khMarket .mkHeading span{font:14px var(--serif);color:#ddc9a3;letter-spacing:0;border-left:1px solid #c9a86d82;padding-left:10px}
-  #khMarket .mkHeading button{margin-left:auto;color:#e8cfaa;width:44px;height:36px;font:26px/1 var(--serif)}
+  #khMarket .mkHeading button{margin-left:auto;color:#e8cfaa;width:48px;height:40px;font:26px/1 var(--serif)}
   #khMarket .mkFields{padding:7px 17px 8px;min-height:0}
-  #khMarket .mkGroup{display:flex;gap:10px;align-items:center;padding:5px 0}
+  #khMarket .mkGroup{display:flex;gap:10px;align-items:center;padding:3px 0}
   #khMarket .mkGroup+.mkGroup{border-top:1px solid #b8915133}
   #khMarket .mkGroup strong{font:600 15px var(--serif);color:#edcb8c;letter-spacing:2px;white-space:nowrap}
   #khMarket .mkGroup>div{flex:1;display:grid;gap:5px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
   #khMarket .mkGroup button{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
-    border-radius:4px;color:#f0dfc6;background:linear-gradient(#393128,#29241f);border:1px solid #6f5c45;min-height:36px;
+    border-radius:4px;color:#f0dfc6;background:linear-gradient(#393128,#29241f);border:1px solid #6f5c45;min-height:40px;
     font:15px/1.25 var(--serif);padding:2px}
   #khMarket .mkGroup button i{width:9px;height:9px;border-radius:2px;box-shadow:0 0 0 1px #ffefc766;transform:rotate(45deg)}
   #khMarket .mkGroup button[aria-pressed=true]{background:linear-gradient(#30564b,#1b3d35);border-color:#8ac3a7;color:#d2ffec;font-weight:bold}
   #khMarket .mkGroup button[aria-pressed=true]:after{content:"";position:absolute;bottom:2px;right:2px;
     border:4px solid transparent;border-bottom-color:#fedb95;border-right-color:#fedb95}
   #khMarket .mkConfirm{border-top:1px solid #785d3a;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px 11px;background:#130e0b55}
-  #khMarket .mkConfirm button{min-height:38px;min-width:105px}
+  #khMarket .mkConfirm button{min-height:40px;min-width:105px}
   #khMarket .mkConfirm .big{min-width:150px}
   #khMarket .mkFields button,#khMarket .mkLot,#khMarket .scroll{touch-action:pan-x pan-y;-webkit-touch-callout:none}
   #khMarket .mkLot>*{pointer-events:none}
@@ -122872,8 +122878,22 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket .mkFilters.mkLine b{flex:1;overflow-wrap:anywhere}
   #khMarket .mkFilters.mkLine button{flex:none}
   #khMarket .scroll{overscroll-behavior:contain;scrollbar-color:#8c7048 #15130f;scrollbar-width:thin}
-  #khMarket .mkLot{width:100%;padding:7px 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45}
-  #khMarket :is(.mkLot,.mkLedger>div):nth-child(even){background-color:#ffda9c08}
+  #khMarket #mkRows{position:relative;flex:1}
+  #khMarket .mkRest{display:block}
+  #khMarket .mkLot{width:100%;height:54px;padding:0 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45}
+  #khMarket #mkRows>:nth-child(even),#khMarket .mkLedger>div:nth-child(even){background-color:#ffda9c08}
+  #khMarket .mkLot b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #khMarket .mkLot .mkEnd{flex:none;max-width:52%}
+  /* 点开的一种货：本行粘在顶上，往下看几十家时随时能收起来。 */
+  #khMarket .mkArrow{width:8px;height:8px;margin:0 3px 0 2px;border:solid #d9b376;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none}
+  #khMarket .mkArrow.none{visibility:hidden}
+  #khMarket [aria-expanded=true] .mkArrow{transform:translateY(2px) rotate(225deg)}
+  #khMarket .mkPile [aria-expanded=true]{position:sticky;top:0;z-index:1;background:linear-gradient(100deg,#47351f,#2c2219 83%);border-color:#a07c46}
+  #khMarket .mkSubs{border-left:3px solid #a07c46;background:#0b0f0e}
+  #khMarket .mkSub{height:45px;padding:0 24px 0 14px}
+  #khMarket .mkSub b{color:#e9dcc0;font-weight:600}
+  #khMarket .mkSub .mkLotQty{color:#dccbab;font-size:13px}
+  #khMarket .mkSub .mkEnd:last-child{min-width:82px}
   #khMarket .mkLot[aria-pressed=true]{background:linear-gradient(100deg,#28504a,#192e2a 83%);border-color:#769980;box-shadow:inset 3px 0 #ffd884,inset 0 1px #8acab060}
   #khMarket .mkLot:active{background:#47341f}
   #khMarket .mkLine{--tone:#eee0c3}
@@ -122893,12 +122913,14 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket aside .mkWide b{font:700 16px var(--serif)}
   #khMarket aside .mkWide small{white-space:normal;line-height:1.4}
   #khMarket aside .mkIcon{width:41px;height:41px}
+  #khMarket .mkPrice small{flex-basis:100%;white-space:normal;color:#d8c6a2}
+  #khMarket .mkPrice strong{color:#ffe3ab;font-variant-numeric:tabular-nums}
   #khMarket aside .mkPrice{padding:3px 6px;background:linear-gradient(100deg,#47361f,#30251888);border-block:1px solid #9c7a4345;flex-wrap:wrap;gap:2px 6px;color:#edd9b1}
   #khMarket .mkPrice .gold{font-size:15px}
   #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
-  #khMarket input{width:46%;height:32px;font-size:16px;min-width:0;text-align:right;background:#0e0e0e;border:1px solid #987545;color:#ffe5af;box-shadow:inset 0 2px 3px #090606}
+  #khMarket input{width:46%;height:40px;font-size:16px;min-width:0;text-align:right;background:#0e0e0e;border:1px solid #987545;color:#ffe5af;box-shadow:inset 0 2px 3px #090606}
   #khMarket input:focus{border-color:#ffdc78;outline:1px solid #977958}
   #khMarket #mkEstimate{color:var(--ka-gilt);font-size:13px;font-variant-numeric:tabular-nums}
   #khMarket .mkActions{display:flex;gap:7px;margin:9px 0}
@@ -122912,12 +122934,17 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket footer.mkNotice{color:#ffe2a5;background:linear-gradient(100deg,#4e361f,#211a14)}
   #khMarket .mkLedger{padding:0 10px;flex:1}
   #khMarket .mkLedger>div{border-bottom:1px solid #493b29;padding:7px 5px}
-  @media(max-height:430px){
-    #khMarket header{padding:3px 10px}
-    #khMarket aside{padding:7px 10px}
-    #khMarket .mkLot{padding:5px 9px}
-    #khMarket .mkActions,#khMarket p{margin:4px 0}
-    #khMarket aside .mkLine{margin-bottom:4px}
+  /* 看的是窗口自己的高矮，平板上整窗放大、手机竖拿时也照样收紧。 */
+  @container market (max-height:470px){
+    #khMarket header{padding:1px 10px}
+    #khMarket aside{padding:5px 10px}
+    #khMarket aside label{margin:2px 0}
+    #khMarket .mkLot{height:50px;padding-inline:9px}
+    #khMarket .mkSub{height:43px;padding:0 20px 0 12px}
+    #khMarket .mkFilters{padding-block:3px}
+    #khMarket footer{padding-block:3px}
+    #khMarket .mkActions,#khMarket p{margin:3px 0}
+    #khMarket aside .mkLine{margin-bottom:3px}
   }
   @container market (max-width:690px){
     #khMarket .tab{gap:4px;padding:5px 7px;letter-spacing:0}
@@ -123143,15 +123170,15 @@ function khMarketPieceArt(id,size){
   }
   function gearSheet(ch,row,api){
     const g=row.info,p=row.piece||api.find(ch,g.uid),it=api.view(ch,p);
-    const usable=canUse(ch.cls,it),kind=SLOT_N[it.slot]||'装备';
+    const usable=canUse(ch.cls,it);
     const primary=usable?khMainName(ch.cls,roleOfChar(ch)):it.at==='plate'?'力量':it.at==='leather'?'敏捷':it.at==='cloth'?'智力':'主属性';
     const stat=(k,v)=>'<span>'+k+' <strong>'+v+'</strong></span>';
     const main=[[primary,it.pow],['耐力',it.sta],['护甲',it.arm]].filter(a=>a[1]).map(([k,v])=>stat(k,'+'+v));
     const green=Object.entries(it.khRolledGreen).map(([k,v],i)=>stat(KH_GREEN_N[k],'+'+v+(khGearDual(it)?' · '+p.roll[i]+'%':'')));
     return '<div class="gePiece mkLine" data-grade="'+g.tier+'">'+khMarketPieceArt(g.id,64)+
       '<span class="mkWide" data-grade="'+g.tier+'"><b>'+esc(g.name)+'</b>'+
-      '<small>'+QN[it.q]+' · '+kind+' · 装等 '+it.il+'</small><small class="'+(usable?'':'geWarn')+'">'+
-      (usable?'':'本职业不可用 · ')+khGearBindLabel(p)+'</small></span></div>'+
+      // 能摆上货架的都没绑定过，绑定方式不再单占一行，省下来给「比身上强多少」。
+      '<small>'+QN[it.q]+' · '+gearPlace(g.id)+'</small>'+(usable?'':'<small class="geWarn">本职业不可用</small>')+'</span></div>'+
       '<div class="geStats">'+
       (it.wspd?'<div class="geWeapon">'+stat('伤害',it.wmin+'–'+it.wmax)+stat('速度',it.wspd.toFixed(2))+'</div>':'')+
       (main.length?'<div>'+main.join('')+'</div>':'')+
@@ -123160,32 +123187,54 @@ function khMarketPieceArt(id,size){
   }
   // 与材料共用一个窗口和筛选状态，行标使用单件 UID，绝不按模板号操作。
   function openGear(back){return open(back,{gear:true})}
-  function gearRows(ch,tab,query,api){
-    const m=gearSnapshot(ch);
-    if(!m||tab==='log')return [];
-    const lots=tab==='sell'?api.list(ch).map(info=>({info,price:piecePrice(api.find(ch,info.uid))})):
-      (tab==='mine'?m.orders:m.offers).map(o=>({...o,info:api.info(o.piece)}));
-    return lots.filter(o=>{
-      if(tab==='mine')return true;
-      const it=ITEM[o.info.id];
-      return (!query.skill||query.skill==='gear')&&!query.job&&!query.tier&&!query.legacy&&
-        (!query.slot||query.slot===it.slot)&&(!query.grade||+query.grade===it.q)&&
-        (!query.text||it.n.toLowerCase().includes(query.text))
-    }).map(o=>({...o,id:o.info.uid,gear:true,from:o.at,buy:o.price,qty:1}))
+  // 跟身上比，用的就是背包里那个 ↑：把这一件当成放在背包里，问「是不是比身上的好」。强多少也按同一套评分算。
+  function gearFit(ch,p){
+    const it=ITEM[p.id];
+    if(!canUse(ch.cls,it))return {rank:2,gain:0,why:'职业不符'};
+    if(!mayEquip(ch,it))return {rank:2,gain:0,level:true,why:(it.minLv||it.lv||40)+' 级可穿'};
+    const me={...ch,bag:[p.id],khGear:{...ch.khGear,bag:[p]}},view=khBagItem(me,0);
+    const slot=khEquipSlot(me,it),old=khWornItem(me,slot);
+    const was=old?itemScore(old,me):0,gain=itemScore(view,me)-was;
+    if(!isUp(me,p.id,0))return {rank:1,gain,old,view,why:old?.id===p.id?'已穿同款':'不如身上的'};
+    const pct=Math.round(100*gain/was);
+    return {rank:0,gain,old,view,why:!old?'↑ 补空位':'↑ 强 '+(pct<1?'不到 1%':pct<1000?pct+'%':'十倍以上')}
   }
+  // 比身上强的在前，能穿的其次，不能穿的放最后。同一档里品质高的在前，再看强多少，最后看便宜。
+  const gearOrder=(a,b)=>a.fit.rank-b.fit.rank||ITEM[b.info.id].q-ITEM[a.info.id].q||b.fit.gain-a.fit.gain||a.buy-b.buy;
+  // 一份行情只铺一次：名字、价和身上对比都算好，搜索、筛选、点选都从这里挑。
+  function gearShelf(ch,tab,api,m){
+    const lots=tab==='sell'?api.list(ch).map(info=>{const piece=api.find(ch,info.uid);return {info,piece,price:piecePrice(piece)}}):
+      (tab==='mine'?m.orders:m.offers).map(o=>({...o,info:api.info(o.piece)}));
+    return lots.map(o=>({...o,id:o.info.uid,gear:true,from:o.at,buy:o.price,qty:1,fit:tab==='mine'?null:gearFit(ch,o.piece)}))
+  }
+  function gearMatch(o,query){
+    const it=ITEM[o.info.id];
+    return (!query.skill||query.skill==='gear')&&!query.job&&!query.tier&&!query.legacy&&
+      (!query.slot||khSlotBase(query.slot)===khSlotBase(it.slot))&&(!query.grade||+query.grade===it.q)&&
+      (!query.text||it.n.toLowerCase().includes(query.text))
+  }
+  const gearPlace=id=>(SLOT_N[khSlotBase(ITEM[id].slot)]||'装备').replace('Ⅰ','')+' · 装等 '+ITEM[id].il;
+  const gearTag=f=>'<small class="'+(f.rank?f.rank>1?'geWarn':'':'geUp')+'">'+f.why+'</small>';
   function gearLine(o,tab,t){
-    const due=o.at+LIFE<=t?'满仓待退':stamp(o.at+LIFE)+' 截止';
-    return khMarketPieceArt(o.info.id,40)+'<span class="mkWide" data-grade="'+o.info.tier+'"><b>'+esc(o.info.name)+'</b><small>'+
-      khGearBindLabel(o.piece||gearService().find(CH,o.info.uid))+'</small>'+
-      (tab==='sell'?'':'<small>'+(tab==='browse'?esc(o.who)+' · ':'')+due+'</small>')+'</span>'+
-      '<span class="mkEnd">'+(tab==='sell'?'参考 ':'')+gearGold(o.price)+'</span>'
+    const late=closeAt(o)<=t;
+    return khMarketPieceArt(o.info.id,38)+'<span class="mkWide" data-grade="'+o.info.tier+'"><b>'+esc(o.info.name)+'</b><small>'+
+      gearPlace(o.info.id)+(tab==='sell'?'':' · '+(late?'满仓待退':leftOf(o,t)))+'</small></span>'+
+      '<span class="mkEnd">'+(tab==='sell'?'参考 ':'')+gearGold(o.price)+(tab==='browse'||tab==='sell'&&!o.fit.rank?gearTag(o.fit):'')+'</span>'
+  }
+  // 逐项差值也沿用背包换装的写法。
+  function gearVersus(ch,f){
+    // 职业不符在品名底下已经写了，这里只补一句差几级。
+    if(!f||f.rank===2)return f?.level?'<div class="geVs"><span class="geWarn">'+f.why+'</span></div>':'';
+    return '<div class="geVs"><div><b class="'+(f.rank?'':'geUp')+'">'+(f.rank?f.why:f.why.replace('↑ 强','↑ 比身上强'))+'</b>'+
+      (f.old?'<span>身上 '+esc(f.old.n)+'</span>':'')+'</div><div class="geDiff">'+khFitDelta(ch,f.view,f.old)+'</div></div>'
   }
   function gearDetail(ch,row,tab,t){
-    let h=gearSheet(ch,row,gearService())+'<div class="geDeal">';
+    const late=tab==='mine'&&t>=closeAt(row);
+    let h=gearSheet(ch,row,gearService())+gearVersus(ch,row.fit)+'<div class="geDeal">';
     if(tab==='sell')h+='<label>一口价（金币）<input id="khGearAsk" data-field="price" value="'+Math.min(MAX_PRICE,Math.max(1,row.price))+'" inputmode="numeric" maxlength="6"></label><small id="khGearNet"></small>';
-    else h+='<div class="geQuote">一口价 '+gearGold(row.price)+'</div>';
-    if(tab==='mine'&&t>=row.at+LIFE)h+='<p>装备已保留。腾出一个背包格后刷新领取。</p>';
-    else h+='<button type="button" class="big" data-act="piece">'+(tab==='browse'?'购买此件':tab==='sell'?'上架 30 分钟':'撤回此件')+'</button>';
+    else h+='<div class="geQuote"><span>一口价<small>'+(late?'已截止':leftOf(row,t))+(tab==='browse'?' · '+esc(row.who):'')+'</small></span>'+gearGold(row.price)+'</div>';
+    if(late)h+='<p>装备已保留。腾出一个背包格后刷新领取。</p>';
+    else h+='<button type="button" class="big" data-act="piece">'+(tab==='browse'?'购买此件':tab==='sell'?'上架 '+lasting(LIFE):'撤回此件')+'</button>';
     return '<div class="geSheet">'+h+'</div></div>'
   }
   function gearRecord(r){
@@ -123195,11 +123244,21 @@ function khMarketPieceArt(id,size){
   }
   const khGearDisplayCSS=`
   #khMarket.khGE .mkBody{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
-  #khMarket.khGE .mkLot[data-piece]{gap:11px;padding:8px 13px;position:relative}
+  #khMarket.khGE .mkLot[data-piece]{gap:9px;position:relative}
   #khMarket.khGE .mkLot[data-piece][aria-pressed=true]{background:linear-gradient(106deg,#204b43,#163730 65%,#284139);border-color:#7bb495}
   #khMarket.khGE .mkLot[data-piece][aria-pressed=true]::after{content:"";position:absolute;right:0;top:calc(50% - 5px);border:5px solid transparent;border-right-color:#edbc73}
   #khMarket.khGE .mkLot[data-piece] b{font:700 16px/1.4 var(--serif);letter-spacing:.5px}
-  #khMarket.khGE .mkLot[data-piece] small{margin-top:2px}
+  #khMarket .geUp,#khMarket [aria-pressed=true] small.geUp{color:#8ff0a4;font-weight:700}
+  #khMarket .geVs{padding:6px 16px;border-top:1px solid #99753f55;background:#10201c99;font-size:13px;line-height:1.5}
+  #khMarket .geVs>div:first-child{display:flex;justify-content:space-between;gap:10px}
+  #khMarket .geVs>div>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#cbbd9f}
+  #khMarket .geVs b{color:#d6c7a6;white-space:nowrap}
+  #khMarket .geVs b.geUp{color:#8ff0a4}
+  #khMarket .geDiff .ok,#khMarket .geDiff .bad,#khMarket .geDiff .dim{white-space:nowrap}
+  #khMarket .geDiff .ok{color:#98ddb0}
+  #khMarket .geDiff .bad{color:#ff9978}
+  #khMarket .geQuote>span:first-child{min-width:0;white-space:nowrap}
+  #khMarket .geQuote .geMoney,#khMarket .geMoney i{flex:none}
   #khMarket .geMoney{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;vertical-align:middle}
   #khMarket .geMoney i{position:relative;width:14px;height:14px;border-radius:100%;border:1px solid #ffe39a;box-shadow:inset 0 0 0 1px #ab6429,0 1px 2px #0009;background:linear-gradient(135deg,#ffe8a3,#e89932)}
   #khMarket .geMoney i::after{content:"";position:absolute;inset:4px;background:#844616;box-shadow:0 1px #fdecad}
@@ -123218,16 +123277,15 @@ function khMarketPieceArt(id,size){
   #khMarket .geWear>i{height:7px;flex:1;background:#0c100e;border:1px solid #ab915555;border-radius:4px;overflow:hidden}
   #khMarket .geWear i i{height:100%;display:block;background:linear-gradient(#86d2b2,#489578)}
   #khMarket .geWarn i i{background:#dd7341}
-  #khMarket .geDeal{border-top:1px solid #99753f77;background:linear-gradient(105deg,#49371e66,#30251c88);padding:7px 16px 11px}
+  #khMarket .geDeal{position:sticky;bottom:0;margin-top:auto;border-top:1px solid #99753f77;background:linear-gradient(105deg,#3a2d1c,#2a211a);padding:7px 16px 11px}
   #khMarket .geDeal :is(.geQuote,label){display:flex;align-items:center;justify-content:space-between;color:#e4cfaa}
   #khMarket .geQuote .gold{font-size:19px}
   #khMarket .geDeal .big{width:100%;margin-top:5px;font-weight:bold;font-size:16px;letter-spacing:2px}
   #khMarket #khGearNet{color:#e4cfaa;text-align:right;margin-top:2px;white-space:normal}
   body:has(#khMarket.khGE) #khToast{bottom:max(10px,50% - 244px);left:auto;right:max(20px,50% - 395px);transform:none;padding:3px 12px;font-size:12px}
   @media(max-height:365px),(max-width:700px){
-    #khMarket.khGE .mkLot[data-piece]{gap:7px;padding:5px 10px}
+    #khMarket.khGE .mkLot[data-piece]{gap:7px;padding-inline:9px}
     #khMarket.khGE .mkLot[data-piece] b{font-size:15px}
-    #khMarket.khGE .mkLot[data-piece] small{margin-top:0}
     #khMarket.khGE .gePiece.mkLine{padding:6px 10px;gap:9px}
     #khMarket.khGE .gePiece b{font-size:16px}
     #khMarket.khGE .gePiece small{font-size:12px;line-height:1.32}
@@ -123235,28 +123293,35 @@ function khMarketPieceArt(id,size){
     #khMarket .geStats{font-size:14px;gap:2px;padding:5px 10px;line-height:1.35}
     #khMarket .geStats>div{column-gap:9px}
     #khMarket .geDeal{padding:3px 10px 6px}
-    #khMarket .geDeal .big{margin-top:3px;font-size:14px;min-height:32px}
-    #khMarket .geDeal input{height:26px}
+    #khMarket .geDeal .big{margin-top:3px;font-size:14px}
     #khMarket .geQuote .gold{font-size:16px}
     #khMarket.khGE .tab .kaGlyph{display:inline-block;width:16px;height:16px}
   }
-  @media(max-height:430px){
-    #khMarket.khGE .mkLot[data-piece]{padding-block:2px}
+  @container market (max-height:470px){
     #khMarket.khGE .mkLot[data-piece] b{font-size:15px;line-height:1.32}
-    #khMarket.khGE .mkLot[data-piece] small{margin-top:1px}
-    #khMarket.khGE .geSheet:has(#khGearAsk) .gePiece{padding-block:6px}
-    #khMarket .geSheet:has(#khGearAsk) .khMarketPiece{zoom:.8125}
-    #khMarket .geSheet:has(#khGearAsk) .geStats,#khMarket .geSheet:has(.geWeapon) .geStats{gap:2px;line-height:1.3;padding-block:5px}
+    #khMarket.khGE .gePiece.mkLine{padding:4px 12px;gap:11px}
+    #khMarket .gePiece .khMarketPiece{zoom:.66}
+    #khMarket.khGE .gePiece b{font-size:17px;line-height:1.3}
+    #khMarket.khGE .gePiece small{font-size:12px}
+    #khMarket.khGE .geSheet .geStats{flex-flow:row wrap;align-content:center;justify-content:flex-start;gap:0 14px;line-height:1.4;padding:3px 12px;font-size:13px}
+    #khMarket .geStats>div{column-gap:12px}
+    #khMarket .geStats>:is(.geGreen,.geWarn,.geWear){flex:1 0 100%}
+    #khMarket .geQuote>span{display:flex;align-items:baseline;gap:9px;min-width:0}
+    #khMarket .geQuote .gold{font-size:17px}
+    #khMarket .geVs{padding:3px 12px;font-size:12px;line-height:1.45}
+    #khMarket .geDeal{padding:3px 12px 5px}
+    #khMarket .geDeal .big{margin-top:3px;font-size:15px}
+    #khMarket .geSheet:has(#khGearAsk) .geStats,#khMarket .geSheet:has(.geWeapon) .geStats{gap:1px 14px;line-height:1.4}
     #khMarket .geSheet:has(#khGearAsk) .geDeal{padding-block:4px 7px}
     #khMarket .geSheet:has(#khGearAsk) .big{margin-top:3px}
     #khMarket .geSheet:has(#khGearAsk) .geDeal label{line-height:1.3;margin:0}
     #khMarket #khGearNet{line-height:1.3}
   }
   #khMarket .mkKinds{display:flex;align-items:stretch;gap:1px;border-bottom:1px solid #92734377;background:#251f19}
-  #khMarket .mkKinds button{flex:auto;white-space:nowrap;color:#d3c4ab;min-height:32px;font-size:14px;padding:2px 3px}
+  #khMarket .mkKinds button{flex:auto;white-space:nowrap;color:#d3c4ab;min-height:40px;font-size:14px;padding:2px 3px}
   #khMarket .mkKinds button[aria-pressed=true]{box-shadow:inset 0 -2px #f4c677;background:linear-gradient(#a67c3108,#b98b4338);color:#ffe1a0;font-weight:bold}
   #khMarket.khGE aside:has(.geSheet) .gePiece{margin:0}
-  #khMarket.khGE .mkFilters{padding:4px 7px}
+  #khMarket.khGE .mkFilters{padding:3px 7px}
   #khMarket.khGE .mkLot:not([data-piece]) .mkEnd .geMoney i{display:none}
   #khMarket.khGE .tab .kaGlyph{display:inline-block}
   #khMarket.khGE .tab{gap:5px}
@@ -123280,6 +123345,31 @@ return (!query.skill||kindOf(item)===query.skill)&&(!query.job||jobOf(item)===qu
 function suggested(item,n){
 const price=bounded(Math.round(reference(item.id)*n),2,MAX_PRICE-1);
 return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.min(MAX_PRICE,Math.ceil(price*1.25))];
+}
+const oldSpan=typeof OLD_LIFE==='undefined'?LIFE:OLD_LIFE;
+const closeAt=o=>o.end??(o.from??o.at)+oldSpan;
+const lasting=ms=>ms>=3600000?+(ms/3600000).toFixed(1)+' 小时':Math.round(ms/60000)+' 分钟';
+function leftOf(o,t){
+const min=Math.ceil((closeAt(o)-t)/60000);
+return min<1?'已截止':min<60?'剩 '+min+' 分':'剩 '+Math.floor(min/60)+' 小时'
+}
+const per=o=>o.buy/o.qty;
+const each=n=>n<1000?String(+n.toFixed(2)):num(n);
+const bidPer=(o,t)=>price(quote(o,t))/o.qty;
+function pileUp(orders,rate=per){
+const piles=new Map();
+for(const o of orders){
+let p=piles.get(o.mat);
+if(!p)piles.set(o.mat,p={pile:o.mat,lots:[],qty:0});
+p.lots.push(o);p.qty+=o.qty
+}
+for(const p of piles.values()){
+p.lots.sort((a,b)=>rate(a)-rate(b)||closeAt(a)-closeAt(b)||a.id-b.id);
+p.low=rate(p.lots[0]);
+p.sellers=new Set(p.lots.map(o=>o.seller)).size;
+p.end=Math.min(...p.lots.map(closeAt))
+}
+return [...piles.values()]
 }
 function icon(id){
 const row=goods[id];
@@ -123332,17 +123422,24 @@ const funnel='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"
 const types={'':'全部',...(gearService()?{gear:'装备'}:{}),raw:'原料',part:'半成品',made:'成品',...(plans.length?{plan:'图纸'}:{})};
 const tiers={1:'初级',2:'中级',3:'高级',4:'特级'};
 const editions={old:'旧物',new:'现行'};
-const sorts={'':'即将结束',unit:'一口价单价低',bid:'竞价总价低'};
-let draft=null;
+const sorts={'':'默认',soon:'即将结束',unit:'单价低',bid:'竞价低'};
+const gearSorts={'':'强的在前',soon:sorts.soon,unit:'价格低'};
+const most=item=>MAX_QTY,FIRST=12;
+let draft=null,wearOnly=true,hiding=0;
+const opened=new Set(target?[target.id]:[]);
+let d,m,gm,t,shelf,rows=[],lots=[],shown=0,rowH=0,spot=0,seat=0,o=null;
+const stamps=new Map();
 function filters(){
 if(target)return '<div class="mkFilters mkLine"><b>'+titleOf(target)+'</b>'+button('clear','全部商品')+'</div>';
 const kinds='<div class="mkKinds">'+Object.entries(types).map(([k,v])=>
 '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===query.skill)+'">'+v+'</button>').join('')+'</div>';
 const parts=[raw[query.job]||jobs[query.job],tiers[query.tier],editions[query.legacy],SLOT_N[query.slot],QN[query.grade],
-tab==='browse'&&query.sort&&sorts[query.sort]].filter(Boolean);
+tab==='browse'&&query.sort&&(query.skill==='gear'?gearSorts:sorts)[query.sort]].filter(Boolean);
+const wear=tab==='browse'&&gm&&(!query.skill||query.skill==='gear');
 return kinds+'<div class="mkFilters"><div class="mkTools"><div class="mkSearch">'+
-'<input id="mkQuery" type="text" aria-label="搜索商品名称" placeholder="搜索商品名称" autocomplete="off" enterkeyhint="search" maxlength="48">'+
+'<input id="mkQuery" type="text" aria-label="搜索商品名称" placeholder="'+(wear?'搜索商品':'搜索商品名称')+'" autocomplete="off" enterkeyhint="search" maxlength="48">'+
 '<button type="button" data-act="erase" aria-label="清空关键词">×</button></div>'+
+(wear?'<button type="button" class="btn mkWear" data-act="wear" aria-pressed="'+wearOnly+'"><i></i><span>只看<br>能穿的</span></button>':'')+
 '<button type="button" class="btn mkFilterBtn" data-act="filter" aria-haspopup="dialog" aria-expanded="false">'+
 funnel+'筛选'+(parts.length?'<b>'+parts.length+'</b>':'')+'</button>'+button('clear','重置')+'</div>'+
 (parts.length?'<button type="button" class="mkSummary" data-act="summary">'+parts.join(' · ')+'</button>':'')+'</div>';
@@ -123362,7 +123459,7 @@ if(!material)fields+=line('job','生产',Object.fromEntries(Object.entries(jobs)
 fields+=line('tier','品阶',tiers);
 if(hasOld&&(!material||query.legacy))fields+=line('legacy','版本',{'':'不限',...editions});
 }
-if(tab==='browse')fields+=line('sort','排序',gear?{'':sorts[''],unit:sorts.unit}:sorts);
+if(tab==='browse')fields+=line('sort','排序',gear?gearSorts:sorts);
 return '<div class="mkShade" hidden><div class="mkPicker" role="dialog" aria-modal="true" aria-label="筛选商品">'+
 '<div class="mkHeading">'+funnel+'筛选商品<span>'+types[query.skill]+'</span>'+
 '<button type="button" data-act="dismiss" aria-label="取消筛选">×</button></div>'+
@@ -123398,16 +123495,40 @@ for(const opt of mask.querySelectorAll('[data-pick]'))
 opt.setAttribute('aria-pressed',String(draft[opt.dataset.pick]===opt.dataset.value));
 mask.querySelector('[data-act=apply]').textContent='查看结果 · '+count(draft)
 }
-const due=(o,t)=>canRelist(o,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
-function lot(o,t){
-if(tab==='sell')return '<span class="mkWide"><b>'+titleOf(goods[o.mat])+'</b><small>'+category(goods[o.mat])+' · '+goods[o.mat].tier+' 阶</small></span>'+
-'<span class="mkEnd">可售 '+num(o.qty)+'<small>参考 '+reference(o.mat)+' 金 / '+unit(goods[o.mat])+'</small></span>';
-const q=quote(o,t);
-return '<span class="mkWide"><b>'+titleOf(goods[o.mat])+' × '+o.qty+'</b><small>'+
-(o.hold?'你领先':o.seller?esc(o.seller):q.by?'有人竞价':'我的寄售')+' · '+due(o,t)+'</small></span>'+
-'<span class="mkEnd">'+(q.top?'现价 ':'起拍 ')+money(price(q))+'<small>一口价 '+num(o.buy)+' 金</small></span>';
+const due=x=>canRelist(x,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':closeAt(x)<=t?'待入包':leftOf(x,t);
+const bidding=()=>query.sort==='bid';
+const rate=x=>bidding()?bidPer(x,t):per(x);
+const no=x=>lots.indexOf(x);
+const mark=x=>'data-lot="'+no(x)+'" '+(x.gear?'data-piece="'+esc(x.id)+'" ':'data-order="'+x.id+'" ');
+function pileHead(r){
+const one=r.lots.length===1,open=opened.has(r.pile)&&!one;
+return '<button type="button" class="mkLine mkLot" '+(one?mark(r.lots[0]):'data-pile="'+r.pile+'" aria-expanded="'+open+'"')+
+' aria-pressed="'+(!open&&r.lots.includes(o))+'">'+icon(r.pile)+'<span class="mkWide"><b>'+titleOf(goods[r.pile])+'</b><small>共 '+num(r.qty)+' '+unit(goods[r.pile])+
+' · '+r.sellers+' 个卖家'+(r.lots.some(x=>x.hold)?' · 你在竞拍':'')+'</small></span><span class="mkEnd"><span class="gold">'+each(r.low)+' 金</span><small>'+
+(bidding()?'最低竞价':'最低单价')+'</small></span><i class="mkArrow'+(one?' none':'')+'"></i></button>'
 }
-function detail(o,t){
+function offerLine(x){
+const q=quote(x,t);
+return '<button type="button" class="mkLine mkLot mkSub" '+mark(x)+'aria-pressed="'+(x===o)+'"><span class="mkWide"><b>'+esc(x.seller)+'</b><small>'+
+leftOf(x,t)+(x.hold?' · 你领先':q.by?' · 有人竞价':'')+'</small></span><span class="mkEnd mkLotQty">'+x.qty+' '+unit(goods[x.mat])+'</span>'+
+'<span class="mkEnd"><span class="gold">'+each(rate(x))+' 金</span><small>共 '+num(bidding()?price(q):x.buy)+' 金</small></span></button>'
+}
+const pileBody=r=>pileHead(r)+(opened.has(r.pile)&&r.lots.length>1?'<div class="mkSubs">'+r.lots.map(offerLine).join('')+'</div>':'');
+function line(r){
+if(r.pile)return '<div class="mkPile" data-goods="'+r.pile+'">'+pileBody(r)+'</div>';
+return '<button type="button" class="mkLine mkLot" '+mark(r)+'aria-pressed="'+(r===o)+'">'+
+(r.gear?gearLine(r,tab,gm.at):icon(r.mat)+lot(r))+'</button>'
+}
+function lot(x){
+const item=goods[x.mat];
+if(tab==='sell')return '<span class="mkWide"><b>'+titleOf(item)+'</b><small>'+category(item)+' · '+item.tier+' 阶</small></span>'+
+'<span class="mkEnd">可售 '+num(x.qty)+'<small>参考 '+reference(x.mat)+' 金 / '+unit(item)+'</small></span>';
+const q=quote(x,t);
+return '<span class="mkWide"><b>'+titleOf(item)+' × '+x.qty+'</b><small>'+
+(x.hold?'你领先':q.by?'有人竞价':'我的寄售')+' · '+due(x)+'</small></span>'+
+'<span class="mkEnd">'+(q.top?'现价 ':'起拍 ')+money(price(q))+'<small>一口价 '+num(x.buy)+' 金</small></span>';
+}
+function detail(){
 const item=goods[o.mat];
 let h='<div class="mkLine">'+icon(o.mat)+'<span class="mkWide"><b>'+titleOf(item)+(tab==='sell'?'':' × '+o.qty)+'</b><small>'+
 category(item)+' · '+item.tier+' 阶 · 参考 '+reference(item.id)+' 金 / '+unit(item)+(item.job?'<br>'+item.detail:'')+'</small></span></div>';
@@ -123417,21 +123538,22 @@ if(tab==='browse')h+='<p>持有 '+num(quantity(khEco.read(ch),item.id))+' 张 ·
 (p?.inspect?.(ch,item.id)?.learnedPlan?'已学会，可转卖多余图纸':'购入后需另行学习')+'</p>';
 if(reserved)h+='<p class="gold">另有 '+reserved+' 张待领取，已预留空间。</p>';
 }
-const again=canRelist(o,t);
+const again=canRelist(o,t),hours=lasting(LIFE);
 if(tab==='sell'||again){
 const [start,buy]=suggested(item,again?o.qty:1);
 h+=again?'<p class="mkAgain">流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
 field('qty','数量（持有 '+num(o.qty)+' '+unit(item)+'）',1);
 return h+field('start','整组起拍价',start)+
 field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
-'<div class="mkActions">'+button(again?'relist':'sell',again?'重新上架 · 30 分钟':'确认上架 · 30 分钟',true)+'</div>'+
+'<div class="mkActions">'+button(again?'relist':'sell',(again?'重新上架 · ':'确认上架 · ')+hours,true)+'</div>'+
 (again?'<p>沿用原卖位，不再扣货。仅成交收取 10% 手续费。</p>':'<p>上架后暂扣商品。无人竞价可撤单，流拍原量退回。</p>');
 }
-const q=quote(o,t),min=minimum(q);
-if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
-h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+stamp(o.from+LIFE)+' 截拍</p>'+
-'<div class="mkLine mkPrice"><span>整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'</span><span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
-'<p>'+(q.by===null?'暂无出价':'领先者　'+(o.hold?'你':esc(q.by)))+'　·　一口单价 '+(o.buy/o.qty).toFixed(2)+' 金</p>';
+const q=quote(o,t),min=minimum(q),end=closeAt(o);
+if(end<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
+h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+leftOf(o,t)+'，'+stamp(end)+' 截拍</p>'+
+'<div class="mkLine mkPrice"><span>这一单 <strong>'+o.qty+' '+unit(item)+'</strong></span><span class="mkRight">一口价共 '+money(o.buy)+'</span>'+
+'<small>单价 <strong>'+each(per(o))+'</strong> 金　·　'+(q.top?'竞价现价 ':'竞价起拍 ')+'<strong>'+num(price(q))+'</strong> 金，'+
+(q.by===null?'还没人出价':(o.hold?'你':esc(q.by))+'领先')+'</small></div>';
 if(!o.seller)return h+'<p>按当前价格成交，扣 '+fee(price(q),o)+' 金手续费，实收 '+num(price(q)-fee(price(q),o))+' 金。</p>'+
 (q.top?'<p>已有出价，不能撤回。</p>':'<div class="mkActions">'+button('cancel','撤回商品')+'</div>');
 if(o.hold)h+='<p class="gold">已冻结 '+num(o.hold)+' 金。一口价还需支付 '+num(o.buy-o.hold)+' 金。</p>';
@@ -123442,8 +123564,9 @@ button('buy','一口价买下',true,ch.gold+o.hold<o.buy)+'</div>'+
 (ch.gold<(bid?min:o.buy-o.hold)?'<p>可用金币不足</p>':'')+
 '<p>冻结最高出价，自动加价 1 金，同价先到者得。被超过退全款，拍得退差价。</p>';
 }
-function update(a){
+function update(a,said=''){
 if(!active())return;
+const was=tab;
 if(!a&&(job?.save===SAVE||SAVE.khMarket&&khEco.now()/PERIOD-SAVE.khMarket.tick>120)){
 ready=false;notice='正在核对离线交易，完成后自动刷新';draw();
 prepare().then(ok=>{
@@ -123464,13 +123587,13 @@ if(a&&result.rejected)ready=trade(ch).ok;
 }else{
 const events=result.events;
 notice={sell:'已上架，商品已冻结',relist:'已按原数量重新上架，未再扣货',bid:events.at(-1)==='return'?'对方先出价且上限不低于你，金币已退回':'竞价成功，最高出价已冻结',
-cancel:'已撤单，商品已退回',buy:'已买下，商品已入包'}[a?.kind]||
+cancel:'已撤单，商品已退回',buy:said||'已买下，商品已入包'}[a?.kind]||
 (events.length?'结算了 '+events.length+' 笔交易，详情见记录':'');
 if(a?.kind==='sell'||a?.kind==='relist'||a?.kind==='bid'&&events.at(-1)==='bid'){
 target=null;tab='mine';selected=a.kind==='bid'?a.id:-khEco.read(ch).market.seq;
 }
 }
-draw();
+draw(tab===was);
 }
 function chooseKind(value){
 if(query.skill==='gear'||value==='gear'||value===''){
@@ -123482,105 +123605,200 @@ if(value==='gear'&&query.sort==='bid')query.sort='unit';
 narrow()
 }
 function narrow(typing=false){
-selected=null;notice='';draw(typing)
+selected=null;notice='';
+if(typing){arrange();relist()}else draw()
 }
-function draw(typing=false,choice=null){
-const d=khEco.read(ch),m=d.market,t=m.at,clock=khEco.clockHint(t);
-const {sort}=query;
-const orders=ready?m.orders:[],mine=orders.filter(o=>!o.seller||o.hold);
-const held=mine.reduce((s,o)=>s+o.hold,0);
-const gm=ready&&gearReady?gearSnapshot(ch):null,gearSeq=gm?.seq;
+function load(){
+d=khEco.read(ch);m=snapshot(ch);t=m.at;shelf={};
+gm=ready&&gearReady?gearSnapshot(ch):null
+}
+const gears=()=>gm?shelf[tab]??=gearShelf(ch,tab,gearService(),gm):[];
+const mine=()=>ready?m.orders.filter(x=>!x.seller||x.hold):[];
 function collect(q){
-let result=[];
-if(tab==='sell')result=items.filter(i=>available(ch,i.id,d)).map(i=>({id:i.id,mat:i.id,qty:available(ch,i.id,d)}));
-if(tab==='mine')result=mine;
-if(tab==='browse')result=orders.filter(o=>o.seller&&o.from+LIFE>t);
-if(tab==='browse'||tab==='sell')result=result.filter(o=>target?o.mat===target.id:matches(goods[o.mat],q));
-return gm&&!target?result.concat(gearRows(ch,tab,q,gearService())):result
+if(q===query)hiding=0;
+if(tab==='mine')return mine().concat(gears());
+const ok=x=>target?x.mat===target.id:matches(goods[x.mat],q);
+let pieces=target?[]:gears().filter(x=>gearMatch(x,q));
+if(tab==='sell')return items.map(i=>({id:i.id,mat:i.id,qty:available(ch,i.id,d)})).filter(x=>x.qty&&ok(x)).concat(pieces);
+if(tab!=='browse')return [];
+const byBid=q.sort==='bid',piles=pileUp(ready?m.orders.filter(x=>x.seller&&closeAt(x)>t&&ok(x)):[],byBid?x=>bidPer(x,t):per);
+if(wearOnly){
+const fit=pieces.filter(x=>x.fit.rank<2);
+if(q===query)hiding=pieces.length-fit.length;
+pieces=fit
 }
-const rows=choice?.rows||collect(query);
-if(!choice&&tab==='browse'){
-const bidPrice=o=>o.gear?o.price:price(quote(o,t));
-rows.sort((a,b)=>sort==='unit'?a.buy/a.qty-b.buy/b.qty:sort==='bid'?bidPrice(a)-bidPrice(b):a.from-b.from)
+if(!q.sort){
+pieces.sort(gearOrder);
+const place=new Map(items.map((x,i)=>[x.id,i])),n=Math.min(3,pieces.filter(x=>!x.fit.rank).length);
+piles.sort((a,b)=>place.get(a.pile)-place.get(b.pile));
+return [...pieces.slice(0,n),...piles,...pieces.slice(n)]
 }
-const o=rows.find(x=>x.id===selected)||rows[0];
-selected=o?.id;
-const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+(mine.length+(gm?.orders.length||0)),log:'记录'};
-const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。';
-const filtered=tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
-const message=query.skill==='gear'&&!query.text&&!query.slot&&!query.grade?
-gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':'本批装备已售罄，请稍后再来'):filtered?'没有匹配的商品，试试更换关键词或重置筛选。':empty;
-const lots=choice?null:rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" '+(r.gear?'data-piece="1" ':'')+'aria-pressed="'+(o===r)+'">'+
-(r.gear?gearLine(r,tab,gm.at):icon(r.mat)+lot(r,t))+'</button>').join('')||
-'<div class="mkEmpty">'+message+'</div>';
-const guidance=tab==='mine'?'出售后可在这里管理挂单<br>也可查看领先的竞拍':
-filtered?'更改条件后再选择商品':tab==='sell'?'绑定装备不可寄售':'生活物品每 15 分钟补货<br>装备每 30 分钟补货';
-const side=o?.gear?gearDetail(ch,o,tab,gm.at):o?detail(o,t):'<p class="mkEmpty">'+guidance+'</p>';
-const tips={browse:'生活物品整组竞拍 · 装备一口价 · 刷新查看最新行情',sell:'每组 1–99 件 · 成交收 10% 手续费，向上取整，卖家至少得 1 金',
-mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'按时间查看装备与生活物品的成交、退回与撤单'};
-const hint=notice||clock||gearError||(tab==='mine'&&o&&!o.shared?'原有寄售按 5% 结算，新单和重新上架按 10%':o?.gear||query.skill==='gear'?'装备按件一口价 · 寄售 30 分钟 · 成交收 10% · 流拍原物退回':tips[tab]);
-if(typing||choice){
-const list=root.querySelector('#mkRows'),aside=root.querySelector('aside'),footer=root.querySelector('footer');
-if(choice){
-list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
-choice.button.setAttribute('aria-pressed','true')
-}else{
-list.innerHTML=lots;list.scrollTop=0
+const key=q.sort==='soon'?closeAt:x=>x.low??x.buy,last=x=>x.fit?.rank===2?1:0;
+return [...piles,...pieces].sort((a,b)=>last(a)-last(b)||key(a)-key(b))
 }
-aside.innerHTML=side;aside.scrollTop=0;
-footer.textContent=hint;footer.classList.toggle('mkNotice',!!clock)
-}else{
+function arrange(){
+const old=o;
+rows=collect(query);
+lots=rows.flatMap(r=>r.pile?r.lots:[r]);
+o=null;
+if(selected!==null){
+const same=rows.find(r=>r.pile&&r.pile===old?.mat),next=rows[Math.min(spot,rows.length-1)];
+o=lots.find(x=>x.id===selected)||(same?same.lots[Math.min(seat,same.lots.length-1)]:next?.pile?next.lots[0]:next)
+}
+o??=lots[0]??null;
+aim()
+}
+function aim(){
+selected=o?.id??null;
+spot=Math.max(0,rows.findIndex(r=>r===o||r.pile&&r.lots.includes(o)));
+seat=Math.max(0,rows[spot]?.lots?.indexOf(o)??0)
+}
+function emptyText(){
+if(tab==='mine')return '暂无寄售或领先的竞拍';
+const more=hiding?'<br>另有 '+hiding+' 件装备你穿不了，关掉「只看能穿的」就能看到。':'';
+if(query.skill==='gear'&&!query.text&&!query.slot&&!query.grade)
+return gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':hiding?'这会儿没有你能穿的装备。'+more:'装备已售罄，请稍后再来');
+if(filtering())return '没有匹配的商品，试试更换关键词或重置筛选。'+more;
+return (tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。')+more
+}
+const filtering=()=>tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
+const listing=()=>{shown=Math.min(rows.length,Math.max(FIRST,shown));return rows.slice(0,shown).map(line).join('')+'<i class="mkRest"></i>'};
+const listed=()=>rows.length?listing():'<div class="mkEmpty">'+emptyText()+'</div>';
+function side(){
+if(o)return o.gear?gearDetail(ch,o,tab,gm.at):detail();
+return '<p class="mkEmpty">'+(tab==='mine'?'出售后可在这里管理挂单<br>也可查看领先的竞拍':
+filtering()?'更改条件后再选择商品':tab==='sell'?'绑定装备不可寄售':'居民随时会来上货<br>点刷新看最新上架')+'</p>'
+}
+function hint(){
+const clock=khEco.clockHint(t),gear=o?.gear||query.skill==='gear';
+if(notice||clock||gearError)return notice||clock||gearError;
+if(tab==='browse'&&query.skill==='gear'&&gears().length){
+const fits=gears().filter(x=>x.fit.rank<2),up=fits.filter(x=>!x.fit.rank).length;
+return '能穿的 '+fits.length+' 件，其中 '+up+' 件比身上强'+(hiding?' · 另有 '+hiding+' 件穿不了，没列出来':' · 装备按件一口价')
+}
+if(tab==='mine'&&o&&!o.shared)return '原有寄售按 5% 结算，新单和重新上架按 10%';
+if(gear)return '装备按件一口价 · 寄售 '+lasting(LIFE)+' · 成交收 10% · 流拍原物退回';
+return {browse:'同一种货合成一行，点开看每家的价 · 点哪单买哪单',sell:'每组 1–'+most()+' 件 · 成交收 10% 手续费，向上取整，卖家至少得 1 金',
+mine:'寄售、竞拍各限 '+SLOTS+' 单 · 结算后自动入账，明细见记录',log:'按时间查看装备与生活物品的成交、退回与撤单'}[tab]
+}
+function foot(){
+const el=root.querySelector('footer');
+el.textContent=hint();el.classList.toggle('mkNotice',!!(notice||khEco.clockHint(t)))
+}
+function wire(el){
+for(const b of el.matches?.('button')?[el]:el.querySelectorAll('button'))b.onclick=()=>press(b)
+}
+function paint(el){
+const art=khEco.get('art');
+for(const cv of el.querySelectorAll('canvas[data-mat],canvas[data-it]')){
+const {mat,it}=cv.dataset,key=(mat||it)+'@'+cv.width,old=stamps.get(key);
+if(old){cv.getContext('2d').drawImage(old,0,0);continue}
+if(mat)art?.icon?.(cv.getContext('2d'),mat,34,34,60);
+else paintIcons({querySelectorAll:k=>k==='canvas[data-it]'?[cv]:[]});
+stamps.set(key,cv)
+}
+}
+function fill(){
+const list=root.querySelector('#mkRows'),rest=list?.querySelector('.mkRest');
+if(!list?.children?.length||!rest||rest.done)return;
+rowH=list.querySelector('.mkLot').offsetHeight||rowH||50;
+const need=Math.ceil((list.scrollTop+list.clientHeight*3-rest.offsetTop)/rowH);
+if(rest.style.height&&!(need>0))return;
+if(shown<rows.length&&need>0){
+const from=list.children.length-1,to=Math.min(rows.length,shown+Math.max(FIRST/2,need));
+rest.insertAdjacentHTML('beforebegin',rows.slice(shown,to).map(line).join(''));shown=to;
+for(const el of [...list.children].slice(from,-1)){wire(el);paint(el)}
+}
+rest.style.height=(rows.length-shown)*rowH+'px';rest.done=shown>=rows.length
+}
+function relist(){
+const list=root.querySelector('#mkRows');
+shown=0;list.innerHTML=listed();list.dataset.total=rows.length;list.scrollTop=0;
+paint(list);wire(list);panel();fill()
+}
+function panel(){
+const aside=root.querySelector('aside');
+aside.innerHTML=side();aside.scrollTop=0;
+const erase=root.querySelector('[data-act=erase]');if(erase)erase.hidden=!word;
+foot();paint(aside);wire(aside);forms()
+}
+function choose(x,b){
+o=x;notice='';aim();
+root.querySelector('#mkRows').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+b?.setAttribute('aria-pressed','true');panel()
+}
+function toggle(key){
+const r=rows.find(x=>x.pile===key),list=root.querySelector('#mkRows'),el=list.querySelector('.mkPile[data-goods="'+key+'"]');
+if(!r||!el)return;
+if(opened.has(key))opened.delete(key);else opened.add(key);
+const swap=opened.has(key)&&!r.lots.includes(o);
+if(swap)choose(r.lots[0]);
+el.innerHTML=pileBody(r);wire(el);paint(el);
+const low=el.offsetTop+Math.min(el.offsetHeight,list.clientHeight)-list.scrollTop-list.clientHeight;
+if(low>0)list.scrollTop+=low;else if(el.offsetTop<list.scrollTop&&!opened.has(key))list.scrollTop=el.offsetTop;
+fill()
+}
+function draw(stay=false){
+const before=root.querySelector('#mkRows'),top=stay&&before?.scrollTop||0;
+load();arrange();
+const clock=khEco.clockHint(t),held=mine().reduce((n,x)=>n+x.hold,0);
+const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+(mine().length+(gm?.orders.length||0)),log:'记录'};
+shown=top?Math.ceil(top/(rowH||50))+FIRST:0;
 let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><span class="mkRight">可用 '+money(ch.gold)+
 (held?'　冻结 '+money(held):'')+'</span>'+button('back','关闭')+'</header><nav>'+
 Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
 '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
 if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试。</div>';
 else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
-else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows">'+
-lots+'</div></div><aside class="scroll">'+side+'</aside></section>';
-html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint+'</footer>';
+else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
+listed()+'</div></div><aside class="scroll">'+side()+'</aside></section>';
+html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint()+'</footer>';
 if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
-root.innerHTML=html;
-composing=false;
-}
+root.innerHTML=html;composing=false;
 const search=root.querySelector('#mkQuery');
-if(search&&!choice){
-if(!typing)search.value=word;
+if(search){
+search.value=word;
 root.querySelector('[data-act=erase]').hidden=!word;
 const submit=()=>{
 if(!active()||!search.isConnected)return;
 word=search.value;query.text=word.trim().toLowerCase();narrow(true)
 };
-if(!typing){
 search.addEventListener('compositionstart',()=>{composing=true});
-search.addEventListener('compositionend',()=>{composing=false;submit()})
-}
+search.addEventListener('compositionend',()=>{composing=false;submit()});
 search.oninput=e=>{if(!composing&&!e.isComposing&&word!==search.value)submit()};
 search.onkeydown=e=>{if(e.key==='Enter'&&!composing&&!e.isComposing){e.preventDefault();search.blur()}};
 }
-const changed=choice?root.querySelector('aside'):root;
-paintIcons(changed);
-const art=khEco.get('art');
-for(const cv of changed.querySelectorAll('canvas[data-mat]'))art?.icon?.(cv.getContext('2d'),cv.dataset.mat,34,34,60);
-const list=root.querySelector('#mkRows'),row=list?.querySelector('[aria-pressed=true]');
-if(!choice&&row&&row.offsetTop+row.offsetHeight>list.offsetTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop;
-const again=canRelist(o,t);
-if(o?.gear&&tab==='sell'){
+paint(root);wire(root);
+const list=root.querySelector('#mkRows');
+if(list&&ready&&tab!=='log'){
+list.onscroll=fill;fill();
+if(top){list.scrollTop=top;fill()}
+else{
+const row=list.querySelector('[aria-pressed=true]');
+if(row&&row.offsetTop+row.offsetHeight>list.clientHeight)list.scrollTop=row.offsetTop
+}
+}
+forms()
+}
+function forms(){
+if(!ready||!o)return;
+const again=!o.gear&&canRelist(o,t);
+if(o.gear&&tab==='sell'){
 const ask=input('price'),go=root.querySelector('[data-act=piece]');
 ask.oninput=()=>{
 const n=read('price');go.disabled=!n;
 root.querySelector('#khGearNet').textContent=n?'手续费 '+num(fee(n))+' 金，实收 '+num(n-fee(n))+' 金':'请输入有效售价'
 };
 ask.oninput()
-}else if(ready&&o&&!o.gear&&(tab==='sell'||again)){
+}else if(!o.gear&&(tab==='sell'||again)){
 const estimate=()=>{
-const lo=read('start'),hi=read('buy'),n=again?o.qty:read('qty'),ok=int(n,1,Math.min(o.qty,MAX_QTY))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
+const lo=read('start'),hi=read('buy'),n=again?o.qty:read('qty'),ok=int(n,1,again?MAX_QTY:Math.min(o.qty,most(goods[o.mat])))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
 root.querySelector('#mkEstimate').textContent=ok?'成交实收 '+num(lo-fee(lo))+' – '+num(hi-fee(hi))+' 金':'请核对数量，一口价须高于起拍价';
 root.querySelector(again?'[data-act=relist]':'[data-act=sell]').disabled=!ok;
 };
 if(!again)input('qty').oninput=()=>{
 const n=read('qty');
-if(n&&n<=MAX_QTY){
+if(n&&n<=most(goods[o.mat])){
 const [start,buy]=suggested(goods[o.mat],n);
 input('start').value=start;
 input('buy').value=buy;
@@ -123590,9 +123808,10 @@ estimate();
 input('start').oninput=input('buy').oninput=estimate;
 estimate();
 }
-for(const b of changed.querySelectorAll('button'))b.onclick=()=>{
+}
+function press(b){
 if(!active()||!b.isConnected)return;
-const {act,lot,tab:next}=b.dataset;
+const {act,lot,pile,tab:next}=b.dataset;
 if(draft||act==='filter'||act==='summary'){
 if(draft&&!b.closest('.mkShade'))return;
 return editFilter(act,b,q=>collect(q).length)
@@ -123600,10 +123819,14 @@ return editFilter(act,b,q=>collect(q).length)
 if(act==='back')return back();
 if(b.dataset.kind!==undefined)return chooseKind(b.dataset.kind);
 if(act==='refresh')return update();
-if(act==='erase'){word=query.text=search.value='';composing=false;narrow(true);search.focus();return}
+if(act==='wear'){wearOnly=!wearOnly;return narrow()}
+if(act==='erase'){
+const search=root.querySelector('#mkQuery');
+word=query.text=search.value='';composing=false;narrow(true);search.focus();return
+}
 if(act==='clear'||next){
 const keepGear=next&&query.skill==='gear'&&(next==='sell'||next==='browse');
-if(next)tab=next;
+if(next)tab=next;else wearOnly=true;
 const order=query.sort;
 target=null;word='';query=blank();
 if(next)query.sort=order;
@@ -123611,10 +123834,8 @@ if(keepGear)query.skill='gear';
 return narrow()
 }
 if(composing)return;
-if(lot!==undefined){
-selected=rows[+lot].id;notice='';draw(false,{rows,button:b});
-return;
-}
+if(pile!==undefined)return toggle(pile);
+if(lot!==undefined)return choose(lots[+lot],b);
 if(!ready||!o)return;
 if(o.gear){
 if(act!=='piece'||!gm)return;
@@ -123622,21 +123843,20 @@ const kind=tab==='sell'?'sell':tab==='mine'?'cancel':'buy';
 if(kind==='buy'&&!b.dataset.confirm){
 b.dataset.confirm='1';b.textContent='确认付 '+num(o.price)+' 金';return
 }
-const result=gearTrade(ch,{kind,uid:o.id,seq:gearSeq,price:kind==='sell'?read('price'):0});
-notice=result.ok?{sell:'已上架，装备由拍卖行暂存',buy:'已买入背包',cancel:'装备已退回'}[kind]:result.error;
-if(result.ok&&kind==='sell'){tab='mine';query=blank();word='';selected=o.id}
-else if(result.ok)selected=null;
-return draw()
+const result=gearTrade(ch,{kind,uid:o.id,seq:gm.seq,price:kind==='sell'?read('price'):0});
+notice=result.ok?{sell:'已上架，装备由拍卖行暂存',buy:'已买下 '+o.info.name+'，付了 '+num(o.price)+' 金',cancel:'装备已退回'}[kind]:result.error;
+if(result.ok&&kind==='sell'){tab='mine';query=blank();word='';return draw()}
+return draw(true)
 }
-if(act==='relist'&&again)return update({kind:act,seq:m.seq,id:o.id,mat:o.mat,qty:o.qty,start:read('start'),buy:read('buy')});
+if(act==='relist'&&canRelist(o,t))return update({kind:act,seq:m.seq,id:o.id,mat:o.mat,qty:o.qty,start:read('start'),buy:read('buy')});
 if(act==='sell')return update({kind:act,seq:m.seq,mat:o.mat,qty:read('qty'),start:read('start'),buy:read('buy')});
 if(act==='buy'&&!b.dataset.confirm){
 b.dataset.confirm='1';
 b.textContent='确认付 '+num(o.buy-o.hold)+' 金';
 return;
 }
-update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0});
-};
+update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0},
+act==='buy'?'已买下 '+titleOf(goods[o.mat])+' '+o.qty+' '+unit(goods[o.mat])+'，共付 '+num(o.buy)+' 金，已入包':'');
 }
 update();
 }
