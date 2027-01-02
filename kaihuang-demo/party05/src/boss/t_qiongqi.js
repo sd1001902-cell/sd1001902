@@ -6,7 +6,7 @@ MOB.t_qiongqi.abil=[];
    chase、wing 这两种狡的血是穷奇的几成。pack 每轮分摊完固定追来几只，缺人再多一只。 */
 const KH_FEAST={
   normal:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009,pack:0},
-  heroic:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009,pack:0}
+  heroic:{gather:5,relay:2.4,share:2.4,hunt:6,catch:.65,early:.45,land:.36,pounce:.60,chase:.016,wing:.009,pack:1}
 };
 const khFeast=g=>KH_FEAST[g.heroic?'heroic':'normal'];
 // 漏分摊的追兵和腾空的伏兵均可选中、嘲讽、击杀。只结算仍然存活的敌人。

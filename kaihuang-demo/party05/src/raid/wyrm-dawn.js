@@ -1,6 +1,6 @@
 // 王庭穹顶专用。阶段通过生命与实战事件推进，绝不根据录像时长变更伤害。
 // 四个阶段里龙鳞、翅膀、胸甲、龙心各吃几成伤害，胸甲和龙心各有几秒，咆哮打几成。英雄这一行不许动。
-const KH_DRAKE_LIMIT={normal:{cut:[.65,.555,.355,.30],armor:51,heart:23,roar:1},heroic:{cut:[1.29,1.13,.54,.465],armor:51,heart:23,roar:1}};
+const KH_DRAKE_LIMIT={normal:{cut:[.65,.555,.50,.42],armor:51,heart:23,roar:.87},heroic:{cut:[1.29,1.13,.54,.465],armor:51,heart:23,roar:1}};
 const khDrakeLimit=g=>KH_DRAKE_LIMIT[g.heroic?'heroic':'normal'];
 function ntDawnDamage(g,b,n,d,o){
   const v=n.drake;

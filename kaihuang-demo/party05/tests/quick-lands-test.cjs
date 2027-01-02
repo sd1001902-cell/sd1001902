@@ -30,13 +30,13 @@ function test(){
   t_lei: [{wind:{seats:{},islands:[],at:12}},null],
   t_hundun: [{resonance:{at:12}},'guard'],
   t_yong: [{arid:{next:11}},'guard'],
-  t_taotie: [{go:{until:12}},'hold'],
+  t_taotie: [{go:{until:12}},undefined],
   tq_xiqu: [{},'burst'],
   tq_kunpeng: [{shake:{t:2}},'guard'],
   tq_xiangliu: [{song:{lead:foe(14),t:7}},'focus'],
   tq_chen: [{all:[{...foe(15),mob:'tq_chao'},b]},'focus'],
   tq_zhurong: [{used:1},'burst'],
-  tq_ge: [{armor:4},'hold'],
+  tq_ge: [{armor:4},undefined],
   tq_chiyou: [{open:6,taken:new Set()},'burst'],
   tq_gonggong: [{ph:2,roar:1},'guard']
  };

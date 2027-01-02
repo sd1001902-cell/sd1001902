@@ -120,10 +120,11 @@ function verify(){
     const rear=g.party.find(u=>u!==p&&u!==mark&&roleOf(u)==='dps');rear.x+=180;
     const skip=()=>ydMeatEnd(g,b,s,{parties:[{mark,group:g.party,need:g.party.length}]});
     skip();assert.equal(s.front.short,1);assert(!s.strikes);assert(s.chase.team[0].alive);
-    kill(g,s.chase.team[0],p);ydMeatCheck(g,b,s);assert.equal(s.front.killed,1);
+    assert.equal(s.chase.team.length,2,'缺人比做齐了多追来一只');
+    for(const u of s.chase.team)kill(g,u,p);ydMeatCheck(g,b,s);assert.equal(s.front.killed,2);
     g.t+=30;skip();assert(!g.bpWhy&&g.party.every(u=>u.alive));
     g.t=s.chase.end;ydMeatCheck(g,b,s);
-    assert.equal(s.front.missed,1);
+    assert.equal(s.front.missed,2);
     assert(g.ev.some(e=>e.n==='狡群追击'&&e.k==='dmg'));
     assert(!g.ev.some(e=>e.k==='bpWipe'))
   }

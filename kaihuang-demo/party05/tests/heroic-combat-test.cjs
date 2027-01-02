@@ -234,9 +234,9 @@ function heroicCombat(){
     assert(n.drake&&g.crown);n.drake.pierce=pierce;
     ntAdvance(g,b,n,3);
     assert.equal(ntDamage(g,g.player,b,b.hpMax*4,{}),b.hpMax-Math.ceil(b.hpMax*.1));
-    assert.equal(ntDamage(g,g.player,b,1000,{}),Math.round(1000*(heroic?.54:.355)*(1+.05*pierce)));
+    assert.equal(ntDamage(g,g.player,b,1000,{}),Math.round(1000*khDrakeLimit({heroic}).cut[2]*(1+.05*pierce)));
     n.lights=4;ntAdvance(g,b,n,4);
-    assert.equal(ntDamage(g,g.player,b,1000,{}),Math.round(1000*(heroic?.465:.30)*(1+.12*pierce)));
+    assert.equal(ntDamage(g,g.player,b,1000,{}),Math.round(1000*khDrakeLimit({heroic}).cut[3]*(1+.12*pierce)));
     assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
   }
   for(const [heroic,count,perfect] of [[false,4,false],[true,5,false],[true,4,true]]){

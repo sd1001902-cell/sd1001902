@@ -19,10 +19,17 @@ module.exports=function(g,b,s,assert){
   const q=w.parties[0];
   for(const h of w.parties)for(const u of h.group)Object.assign(u,{x:h.home.x,y:h.home.y});
   Object.assign(p,{x:q.home.x,y:q.home.y});g.t=w.end;
-  const dmg=ydMeatHits(g,b,s,w).find(h=>h[0]===p);assert(dmg);assert.equal(dmg[1],1.6/q.group.length);
+  const dmg=ydMeatHits(g,b,s,w).find(h=>h[0]===p);assert(dmg);assert.equal(dmg[1],khFeast(g).share/q.group.length);
   assert(s.hard===false,'吃过又闯进分摊圈');s.hard=true;
   s.plan.tick(g,b,s,TICK);
-  assert(!s.wave);b.hp=b.hpMax*.48;s.plan.tick(g,b,s,TICK);
+  assert(!s.wave);
+  // 英雄每轮分摊做齐了也追来一只狡，到点没杀掉全团掉血。普通没有。
+  if(g.heroic){
+    assert.equal(s.chase.team.length,1);assert.equal(s.chase.end,g.t+khFeast(g).hunt);assert(!s.front.short);
+    assert(khFeast(g).catch>1.5*KH_FEAST.normal.catch&&khFeast(g).gather<KH_FEAST.normal.gather);
+    kill(g,s.chase.team[0],p);ydMeatCheck(g,b,s);assert.equal(s.front.killed,1)
+  }
+  assert(!s.chase);b.hp=b.hpMax*.48;s.plan.tick(g,b,s,TICK);
   assert.equal(s.wave.items.length,6);assert.equal(s.plan.damage(g,b,s,p,b,100),0);
   g.t=s.wave.share;s.plan.tick(g,b,s,TICK);assert(s.wave.parties.length)
 
