@@ -28,13 +28,13 @@ Codex 和 Claude 在提方案、评审及验收时都以此为准。涉及玩家
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2027-01-02 · [`feaa2860`](https://github.com/sd1001902-cell/sd1001902/commit/feaa286021bc4d2cb3df1df1c4743583092f95b2)。05 入口最近改动 [`feaa2860`](https://github.com/sd1001902-cell/sd1001902/commit/feaa286021bc4d2cb3df1df1c4743583092f95b2)，文件哈希 `186bc2b55302f1c1f0ebe5acc86569a202204062`。
+最近游戏提交 2027-01-02 · [`da178d53`](https://github.com/sd1001902-cell/sd1001902/commit/da178d53e2c1ffe769d76ff81958fcb5fd5ca263)。05 入口最近改动 [`da178d53`](https://github.com/sd1001902-cell/sd1001902/commit/da178d53e2c1ffe769d76ff81958fcb5fd5ca263)，文件哈希 `1f3dedab6ed3f556a8b8d395343a297281ca5c2e`。
 
 05 源码共 705 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 276](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 44](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 13](../../kaihuang-demo/party05/src/data/) · [economy · 64](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 64](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 18](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 22](../../kaihuang-demo/party05/src/trails/) · [ui · 57](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 小地图下换成指挥，沿用团本圆盘，命令是拉一到三组、绕行、集火、跟我走、撤令；秘境信息挪到队伍栏右边，平板贴小地图下沿；比该有的进度多一成就直奔首领
+本次设计记录 · 副本、秘境、团本小怪和水里的人改用小图；草地、秘境小地图、王庭酒车按需更新；全自动六秒没碰屏幕降到三十帧，久放降到十五帧
 <!-- /kh:auto -->
 
 ## 集合石队员资料排版
