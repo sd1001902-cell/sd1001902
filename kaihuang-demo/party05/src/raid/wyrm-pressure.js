@@ -91,6 +91,7 @@ function ntWyrmRoar(g,b,n,amount,number=0){
     if(n.stage===2&&number===3&&!(d.clawBrokenUntil>g.t))amount+=.085;
     if(n.stage>=3)amount+=Math.min(.115,.042*d.pierce)
   }
+  amount*=khDrakeLimit(g).roar;
   const burn=number===1||n.stage>=3&&d.clock.count%2===1;
   d.echo={at:g.t+(number===3?1.95:1.05),claw:number===3,amount:amount*(n.split?.44:burn?.34:number===3||n.stage>=3?.44:.67),remaining:number?2:1};
   d.echo.amount/=d.echo.remaining;
