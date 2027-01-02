@@ -338,6 +338,17 @@ const QL=(()=>{
    return true
  }
 
+ // 全自动时被撞进石缝：他够不着怪，怪也够不着他，脱不了战，带路又要等脱战，就一直僵着。僵满五秒挪到旁边接得上路的地方
+ let jam=0;
+ function unjam(g,dt){
+   const p=g.player;
+   if(!g.auto||Flight.active||QGeo.landing(p.x,p.y)){jam=0;return}
+   const foes=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+   if(!foes.length||foes.some(e=>QGeo.clear(p.x,p.y,e.x,e.y))){jam=0;return}
+   if((jam+=dt)<5)return;
+   jam=0;const out=wayOut(p,foes[0]);
+   if(out)Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0})
+ }
  function tick(g){
    state.clock+=TICK;const p=g.player,q=g.ridge;
    if(!p.alive)return;
@@ -346,6 +357,7 @@ const QL=(()=>{
    QWild.tick(g,TICK);Posts.tick(g,TICK);if(g!==G)return;
    if(q.ally&&!q.ally.alive&&g.calm>4){let u=q.ally;u.x=u.px=p.x;u.y=u.py=p.y;u.hp=u.hpMax;u.alive=true;u.buffs=[];u.act=''}
    if(g.tick%5)return;
+   unjam(g,5*TICK);
    for(let j=g.units.length-1;j>=0;j--){const u=g.units[j];if(!u.alive&&u.team===1&&u.deadT>8){g.units.splice(j,1);delete g.byId[u.id]}}
    const point=QNear(p.x,p.y);
    if(q.id!==point.id){q.id=point.id;status()}

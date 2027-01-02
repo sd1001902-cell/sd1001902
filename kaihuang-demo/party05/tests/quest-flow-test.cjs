@@ -99,6 +99,15 @@ async function play(data,what){
     }
   }
 
+  if(what==='jam'){
+    // 幽都山的石缝：人和怪隔着石头，谁也打不着谁。全自动僵五秒就自己出来
+    const ch=hero('mage',26);await go('youshan');khSetMode(2);
+    const g=G,p=g.player,Q=Ridge.QGeo,e=g.units.find(u=>u.team===1&&u.alive&&u.mob&&!u.elite);
+    const pin=()=>{p.x=p.px=1680.67;p.y=p.py=-2671.04;e.x=e.px=e.hx=1693;e.y=e.py=e.hy=-2643;e.combat=true;e.combatT=g.t;e.target=p.id;e.threat={[p.id]:50}};
+    pin();assert(Q.free(p.x,p.y)&&!Q.landing(p.x,p.y)&&!Q.clear(p.x,p.y,e.x,e.y),'这处石缝变了，换一处');
+    assert(await step(12,()=>Q.landing(p.x,p.y)||Q.clear(p.x,p.y,e.x,e.y)),'卡在石缝里出不来')
+  }
+
   if(what==='leap')for(const [lv,chap,want] of [[20,'qing','youshan'],[30,'youshan','zhuolu'],[40,'south','bell'],[40,'youshan','bell'],[40,'zhuolu','bell']]){
     const ch=hero('mage',lv);ch.posts={v:1,[chap]:{i:KhPosts.chain(chap,ch).length,w:0,on:0,n:{}}};await go(chap);await step(1);
     let world=0;const open=WorldAtlas.open;WorldAtlas.open=()=>{world++};
@@ -149,6 +158,6 @@ async function play(data,what){
   return 1
 }
 (async()=>{
-  const only=process.argv[3],L=['gear','ending','auto:south','auto:qing','auto:youshan','auto:zhuolu','leap','elites','zones'];
+  const only=process.argv[3],L=['gear','ending','auto:south','auto:qing','auto:youshan','auto:zhuolu','jam','leap','elites','zones'];
   for(const k of only?[only]:L){await lib(file).run(play,{},k);console.log('通过 · '+k)}
 })().catch(e=>{console.error(String(e.stack).slice(0,1500));process.exitCode=1});

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="c87c766aa8e2">
+<meta name="kh-ver" content="81c61a300bc1">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -102605,11 +102605,11 @@ const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可�
 const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,khBagItem(CH,i),khWornItem(CH,slot));
 const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
 const suit=khSetUp(CH,id),wait=suit?0:khSetWait(CH,it);
-const together=suit?'<div class="ok">T'+it.setTier+' 攒到 '+suit+' 件，点「换上更好的」一次换好。</div>':wait?'<div class="dim">T'+it.setTier+' 再攒 '+wait+' 件就整套换上，先别分解。</div>':'';
+const together=suit?'<div class="ok">T'+it.setTier+' 攒到 '+suit+' 件，点「换上更好的」一次换好。</div>':wait?'<div class="gold">T'+it.setTier+' 再攒 '+wait+' 件就整套换上，先别分解。</div>':'';
 const sealed=khSealed(it);
 const compare=use?'<div class="khFCompare">'+
 (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-(old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id},plan?null:piece,slot):'')+cmp+together+(loss?'<div class="bad">'+(suit?'只换这一件，':'')+loss+'</div>':'')+'</div>':'';
+(old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+together+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id},plan?null:piece,slot):'')+cmp+(loss?'<div class="bad">'+(suit?'只换这一件，':'')+loss+'</div>':'')+'</div>':'';
 h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare,piece})+
 (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':piece?.pending?'<div class="khFSeal">选定洗练结果后才能出售</div>':protect?'<div class="khFSeal">换装方案已保护这件装备，不能出售</div>':spare?'<div class="khFSeal">换装有同款可用，这件可卖给商人。</div>':'')+'</div>'+
 '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
@@ -148667,6 +148667,17 @@ const QL=(()=>{
    return true
  }
 
+ // 全自动时被撞进石缝：他够不着怪，怪也够不着他，脱不了战，带路又要等脱战，就一直僵着。僵满五秒挪到旁边接得上路的地方
+ let jam=0;
+ function unjam(g,dt){
+   const p=g.player;
+   if(!g.auto||Flight.active||QGeo.landing(p.x,p.y)){jam=0;return}
+   const foes=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+   if(!foes.length||foes.some(e=>QGeo.clear(p.x,p.y,e.x,e.y))){jam=0;return}
+   if((jam+=dt)<5)return;
+   jam=0;const out=wayOut(p,foes[0]);
+   if(out)Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0})
+ }
  function tick(g){
    state.clock+=TICK;const p=g.player,q=g.ridge;
    if(!p.alive)return;
@@ -148675,6 +148686,7 @@ const QL=(()=>{
    QWild.tick(g,TICK);Posts.tick(g,TICK);if(g!==G)return;
    if(q.ally&&!q.ally.alive&&g.calm>4){let u=q.ally;u.x=u.px=p.x;u.y=u.py=p.y;u.hp=u.hpMax;u.alive=true;u.buffs=[];u.act=''}
    if(g.tick%5)return;
+   unjam(g,5*TICK);
    for(let j=g.units.length-1;j>=0;j--){const u=g.units[j];if(!u.alive&&u.team===1&&u.deadT>8){g.units.splice(j,1);delete g.byId[u.id]}}
    const point=QNear(p.x,p.y);
    if(q.id!==point.id){q.id=point.id;status()}
@@ -151447,6 +151459,17 @@ async function passage(id,u,v){
    return true
  }
 
+ // 全自动时被撞进石缝：他够不着怪，怪也够不着他，脱不了战，带路又要等脱战，就一直僵着。僵满五秒挪到旁边接得上路的地方
+ let jam=0;
+ function unjam(g,dt){
+   const p=g.player;
+   if(!g.auto||Flight.active||QGeo.landing(p.x,p.y)){jam=0;return}
+   const foes=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+   if(!foes.length||foes.some(e=>QGeo.clear(p.x,p.y,e.x,e.y))){jam=0;return}
+   if((jam+=dt)<5)return;
+   jam=0;const out=wayOut(p,foes[0]);
+   if(out)Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0})
+ }
 
   function floor(c){
    if(zone()==='s')Flight.stands?.(c);      // 云上那份没有起飞台
