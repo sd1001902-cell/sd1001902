@@ -1,557 +1,1103 @@
 {
-"title": "全面测试 f3-talent-a3",
+"title": "全面测试 f3-talent-h3",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-talent-a3_old": {
+"f3-talent-h3_old": {
 "ref": "6bbcf395f615eba5605b28f5f35b15ce477cc63b"
 },
-"f3-talent-a3_me": {
+"f3-talent-h3_new": {
 "ref": "b8c3dcfaca12d598f1a1e9a1a6bf48f027ccbff7"
 }
 },
 "tasks": [
 {
-"name": "f3-talent-a3__ot_old_warrior1",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
+"name": "f3-talent-h3__r_old",
+"kind": "rv",
 "js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"raid.js",
+"rv.js"
 ],
+"ver": "f3-talent-h3_old",
+"sec": 2.4,
+"chunk": 10,
 "arg": {
-"specs": [
-"warrior1"
-],
-"seeds": 16
+"com": {
+"master": 6
 },
-"sec": 130
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_warrior1",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"warrior1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_warrior2",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"warrior2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_warrior2",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"warrior2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_paladin2",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"paladin2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_paladin2",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"paladin2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_hunter0",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"hunter0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_hunter0",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"hunter0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_hunter1",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"hunter1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_hunter1",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"hunter1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_hunter2",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"hunter2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_hunter2",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"hunter2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_rogue0",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"rogue0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_rogue0",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"rogue0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_rogue1",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"rogue1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_rogue1",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"rogue1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_rogue2",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"rogue2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_rogue2",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"rogue2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_priest2",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"priest2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_priest2",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"priest2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_mage0",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"mage0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_mage0",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"mage0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_mage1",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"mage1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_mage1",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"mage1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_mage2",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"mage2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_mage2",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"mage2"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 2,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_warlock0",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"warlock0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_warlock0",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"warlock0"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_old_warlock1",
-"kind": "raw",
-"ver": "f3-talent-a3_old",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"warlock1"
-],
-"seeds": 16
-},
-"sec": 130
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
 {
-"name": "f3-talent-a3__ot_me_warlock1",
-"kind": "raw",
-"ver": "f3-talent-a3_me",
-"js": [
-"q_f3-talent-a3_plg_load.js",
-"h.js",
-"q_f3-talent-a3_plg_common.js",
-"q_f3-talent-a3_ft_ot.js"
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
 ],
-"arg": {
-"specs": [
-"warlock1"
-],
-"seeds": 16
+"core": 1,
+"comt": 1,
+"tag": "hero"
 },
-"sec": 130
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+}
+]
+}
+},
+{
+"name": "f3-talent-h3__r_new",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"ver": "f3-talent-h3_new",
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 2,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+24
+],
+"core": 1,
+"comt": 1,
+"tag": "hero"
+}
+]
+}
 }
 ]
 }
