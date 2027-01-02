@@ -117,6 +117,8 @@ function witch(){
     const lost=1-g.party.at(-1).hp/g.party.at(-1).hpMax;
     if(out){assert(lost<.02&&j.extra&&!n.tally.glare,'拖出去了不该挨照')}
     else{assert(lost>(heroic?.2:.12)&&lost<.5,'贴着镜子要挨照 '+lost.toFixed(2));assert.equal(j.holes.length,1);run(r,4);assert.equal(n.tally.glare,2,'赖着不走每四秒一次')}
+    for(const u of g.party)u.hp=u.hpMax;j.check=Infinity;for(const q of j.shards)q.done=true;j.found=3;tick(r);assert(!n.cast);
+    assert.equal(n.faults||0,out?0:1,'拾镜结束还在圈里算一次关键失误');assert.equal(n.weak>g.t,out,'没拖开就没有易伤')
   }
 
   // 4 三个女巫：长得一样，只差影子。点错挨一下，点对全队转火，超时算失误。

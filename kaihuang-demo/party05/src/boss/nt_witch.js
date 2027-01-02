@@ -244,7 +244,10 @@
     for(const a of n.manor.adds)if(a.u.alive)ntDismiss(g,a.u.id);
     n.manor.adds=[];ntDrop(g);count(n,ok?'full':'short');if(mine&&ok)count(n,'myFull');
     const late=n.stage>=2;
-    if(ok){n.weak=g.t+7;n.weakK=1.30;ntNote(g,true,'镜甲已碎 · 七秒易伤')}
+    // 拾镜结束女巫还赖在紫圈里：坦克这一招没做，单独记一次关键失误，收齐了也没有易伤。
+    j.stuck=dist(b,j)<PULL&&g.t-j.t0>4;
+    if(ok&&j.stuck){count(n,'stuck');ntPlanFail(g,'mirror','女巫没拖出紫圈',false);ntFaultWave(g,'mirror','女巫没拖出紫圈')}
+    else if(ok){n.weak=g.t+7;n.weakK=1.30;ntNote(g,true,'镜甲已碎 · 七秒易伤')}
     else{ntPlanFail(g,'mirror','漏收 '+(3-j.found)+' 片碎镜',false);ntFaultWave(g,'mirror','漏收镜片')}
     // 前半场：照镜、回响、棱光轮着来。后半场棱光停掉，换成认真身。
     n.veilAt=late?g.t+8:Infinity;
@@ -263,7 +266,7 @@
       j.owner=u.id;j.route=null;j.reacts={};j.until=Math.max(j.until,t+3+3*left.length);fresh(j,t+1);
       ntSay(g,u===g.player?'换你拾镜 · 别走回头路':u.name+'接着拾镜',j.until)
     }
-    // 坦克的活：四秒多还没把女巫拖出紫圈，镜光就照伤全队、多开一个黑洞。赖着不走，每四秒再照一次。
+    // 坦克的活：四秒多还没把女巫拖出紫圈，镜光先照伤全队、多开一个黑洞，提醒快拖。赖着不走，每四秒再照一次。
     if(t>=j.check){
       if(dist(b,j)>=PULL)j.check=t+.25;
       else{

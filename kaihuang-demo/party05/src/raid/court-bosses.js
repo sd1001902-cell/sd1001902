@@ -59,8 +59,8 @@
         }break
       }
       case 'nt_witch':
-        // 照镜只管走路。收齐后镜子才裂，没收齐另有重伤，不叠这一下。
-        if(old?.kind==='mirror'&&j!==old&&old.found>=3)mark(g,s,'mirror','镜裂 · 抬满团血',3);
+        // 照镜只管走路。收齐后镜子才裂，没收齐、没拖开另有重伤，不叠这一下。
+        if(old?.kind==='mirror'&&j!==old&&old.found>=3&&!old.stuck)mark(g,s,'mirror','镜裂 · 抬满团血',3);
         break;
       case 'nt_rider':{
         const q=g.rideQuest;
