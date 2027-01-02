@@ -1,24 +1,24 @@
 {
-"title": "全面测试 pl-eco-13b",
+"title": "全面测试 pl-eco-13c",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-eco-13b_me": {
+"pl-eco-13c_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-eco-13b__boss",
+"name": "pl-eco-13c__boss",
 "kind": "rv",
 "js": [
 "raid.js",
-"q_pl-eco-13b_ecobuff.js",
+"q_pl-eco-13c_ecobuff.js",
 "rv.js"
 ],
-"ver": "pl-eco-13b_me",
+"ver": "pl-eco-13c_me",
 "sec": 3,
 "chunk": 10,
 "arg": {
@@ -36,11 +36,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T1"
+"etag": "大宴",
+"tag": "英T1",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "youdu",
@@ -52,10 +57,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T1",
 "eco": {
 "buffs": [
@@ -69,10 +74,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -85,11 +87,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T1"
+"etag": "大宴",
+"tag": "英T1",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "youdu",
@@ -101,10 +108,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T1",
 "eco": {
 "buffs": [
@@ -118,10 +125,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -134,11 +138,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T2"
+"etag": "大宴",
+"tag": "英T2",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "tianqing",
@@ -150,10 +159,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T2",
 "eco": {
 "buffs": [
@@ -167,10 +176,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -183,11 +189,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T2"
+"etag": "大宴",
+"tag": "英T2",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "tianqing",
@@ -199,10 +210,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T2",
 "eco": {
 "buffs": [
@@ -216,10 +227,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -232,11 +240,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T2"
+"etag": "大宴",
+"tag": "英T2",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "tianqing",
@@ -248,10 +261,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T2",
 "eco": {
 "buffs": [
@@ -265,10 +278,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -281,11 +291,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T3"
+"etag": "大宴",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "night",
@@ -297,10 +312,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T3",
 "eco": {
 "buffs": [
@@ -314,10 +329,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -330,11 +342,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T3"
+"etag": "大宴",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "night",
@@ -346,10 +363,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T3",
 "eco": {
 "buffs": [
@@ -363,10 +380,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -379,11 +393,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T3"
+"etag": "大宴",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "night",
@@ -395,10 +414,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T3",
 "eco": {
 "buffs": [
@@ -412,10 +431,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 },
 {
@@ -428,11 +444,16 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "none",
-"tag": "英T3"
+"etag": "大宴",
+"tag": "英T3",
+"eco": {
+"buffs": [
+"banquet4"
+]
+}
 },
 {
 "dg": "night",
@@ -444,10 +465,10 @@
 "cls": "mage",
 "ti": 1,
 "n": [
-40,
-56
+24,
+40
 ],
-"etag": "假想全队吃",
+"etag": "玩家全上",
 "tag": "英T3",
 "eco": {
 "buffs": [
@@ -461,10 +482,7 @@
 "pot": 1,
 "act": [
 "dawn4"
-],
-"crew": 1,
-"crewDawn": 1,
-"combatDawn": 1
+]
 }
 }
 ]
