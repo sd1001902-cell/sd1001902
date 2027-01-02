@@ -1,205 +1,234 @@
 {
-"title": "全面测试 pl-gear-h2",
-"shards": 2,
+"title": "全面测试 pl-level-h4",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-gear-h2_me": {
+"pl-level-h4_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-gear-h2__h3_warrior1",
+"name": "pl-level-h4__t_south_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"warrior",
-"1",
-"H3",
-"3"
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"star\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__h3_paladin2",
+"name": "pl-level-h4__t_qing_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"paladin",
-"2",
-"H3",
-"3"
+"{\"chap\": \"qing\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"src\": \"mage_star_10.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__h3_hunter0",
+"name": "pl-level-h4__t_you_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"hunter",
-"0",
-"H3",
-"3"
+"{\"chap\": \"youshan\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"src\": \"mage_star_20.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__h3_rogue0",
+"name": "pl-level-h4__t_zhuo_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"rogue",
-"0",
-"H3",
-"3"
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__h3_priest2",
+"name": "pl-level-h4__t_south_warrior",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"priest",
-"2",
-"H3",
-"3"
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"fac\": \"seal\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__h3_mage2",
+"name": "pl-level-h4__t_qing_warrior",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"mage",
-"2",
-"H3",
-"3"
+"{\"chap\": \"qing\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_10.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__h3_warlock1",
+"name": "pl-level-h4__t_you_warrior",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"warlock",
-"1",
-"H3",
-"3"
+"{\"chap\": \"youshan\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_20.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__h3_warrior0",
+"name": "pl-level-h4__t_zhuo_warrior",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"warrior",
-"0",
-"H3",
-"3"
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__t0_warrior2",
+"name": "pl-level-h4__d_south_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"warrior",
-"2",
-"T0",
-"0"
+"{\"chap\": \"south\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__t0_hunter2",
+"name": "pl-level-h4__d_qing_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"hunter",
-"2",
-"T0",
-"0"
+"{\"chap\": \"qing\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__t0_mage2",
+"name": "pl-level-h4__d_youshan_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"mage",
-"2",
-"T0",
-"0"
+"{\"chap\": \"youshan\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
 }
 },
 {
-"name": "pl-gear-h2__t0_warlock1",
+"name": "pl-level-h4__d_zhuolu_mage",
 "kind": "py",
-"ver": "pl-gear-h2_me",
-"file": "pl-gear-h2/plg_hud.py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
 "args": [
-"warlock",
-"1",
-"T0",
-"0"
+"{\"chap\": \"zhuolu\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
 ],
-"sec": 60,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-h2"
+"KH_JOB": "pl-level-h4"
+}
+},
+{
+"name": "pl-level-h4__d_south_warrior",
+"kind": "py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
+"args": [
+"{\"chap\": \"south\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h4"
+}
+},
+{
+"name": "pl-level-h4__d_qing_warrior",
+"kind": "py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h4"
+}
+},
+{
+"name": "pl-level-h4__d_youshan_warrior",
+"kind": "py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h4"
+}
+},
+{
+"name": "pl-level-h4__d_zhuolu_warrior",
+"kind": "py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"den\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h4"
+}
+},
+{
+"name": "pl-level-h4__tm_zhuo_mage",
+"kind": "py",
+"ver": "pl-level-h4_me",
+"file": "pl-level-h4/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"cls\": \"mage\", \"secs\": 1200, \"touch\": 1, \"tap\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h4"
 }
 }
 ]
