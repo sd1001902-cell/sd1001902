@@ -108,10 +108,10 @@ khOrDefine('priest1',{
       if(khAtoneOn(g,s,p))n+=h<1;
       else if((!(p.shield>0)||p.shK==='p_prayer')&&h<.95&&(!bare||h<bare.hp/bare.hpMax))bare=p
     }
-    // 通常先群疗、救急或省蓝。英雄蚩尤大雾的跟车瞬发盾保留原判定。
+    // 通常先群疗、救急或省蓝。蚩尤大雾里跟车的队友照样先给瞬发盾。
     const urgent=wounded>=3||low<KH_PRI.atone.safe||u.res<u.resMax*KH_PRI.atone.mana||
        u.sk.includes('p_purify')&&!(u.cds.p_purify>0)&&g.party.some(p=>p.alive&&hasBuff(p,'dot'));
-    const escort=g.heroic&&g.m7?.fog&&u.kind==='bot'&&u!==g.player;
+    const escort=g.m7?.fog&&u.kind==='bot'&&u!==g.player;
     if(bare&&(!urgent||escort)&&khPriCast(g,u,'p_ward',bare))return true;
     if(urgent||!n||!still)return;
     return khPriCast(g,u,'p_smite')||undefined

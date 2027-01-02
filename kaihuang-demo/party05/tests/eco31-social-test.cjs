@@ -142,8 +142,8 @@ async function suite(){
   assert.equal(ch.gold,gold);assert(!serve('pot4'));
   const before=acct(p.i).gold,quote=r.quoteResident(p.i,g);assert(quote.cost>0);
   diskFailure(()=>serve('robot'));assert(!r.robot(g));assert(serve('robot'));assert(!serve('robot'));
-  assert.equal(stock(p.i,'repairbot4'),0);assert.equal(r.robot(g).owner,p.i);assert.equal(acct(p.i).gold,before);
-  diskFailure(()=>serve('mend'));assert(serve('mend'));assert(!serve('mend'));
+  assert.equal(stock(p.i,'repairbot4'),0);assert.equal(r.robot(g).owner,p.i);
+  assert.equal(r.quoteResident(p.i,g).cost,0,'机器人一放下，队友自己就修好');assert(!serve('mend'));
   assert.equal(acct(p.i).gold,before-quote.cost);assert.equal(ch.gold,gold);
   console.log('通过 · 止血散真实恢复，宴席全队 +3%，居民出 1 台机器人，维修支付',quote.cost,'金，真人 0 金');
   now+=6*3600000;

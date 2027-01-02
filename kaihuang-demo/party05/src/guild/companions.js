@@ -65,6 +65,14 @@ function khCrewGrowth(p,kit,lv){
   }
   return {...kit,lv,eq};
 }
+// 系统替他换了身上的装备，备用清单跟着理一遍。不理的话，同一件会记在两处，换下来的那件也没了。
+function khKitSwap(p,kit,eq){
+  const next={...kit,eq};
+  if(!kit.reserve||!kit.eq)return next;
+  const reserve=khCrewKeep(p,kit,eq);
+  if(reserve.length)next.reserve=reserve;else delete next.reserve;
+  return next
+}
 function khBotProfile(ch,id,n,c,r,level,source,loan=false){
   if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
   const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
@@ -78,7 +86,7 @@ function khBotProfile(ch,id,n,c,r,level,source,loan=false){
   }
   const personal=khCrewGrowth(p,saved,lv);
   const eq=khWorldEq(p,lv,personal,source,loan);
-  return {p,key,lv,kit:personal?.eq===eq?personal:{log:[],...personal,eq}};
+  return {p,key,lv,kit:personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq)};
 }
 // 用实穿、最近换装和训练记录判断。旧版的 seen 只在迁移前读取。
 function khKitKnown(p,kit,id){

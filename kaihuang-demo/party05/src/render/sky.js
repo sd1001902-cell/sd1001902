@@ -194,7 +194,6 @@ function mech7Events(G, e) {
     case 'm7roar': FX.flash = .3; FX.flashC = '120,170,220'; FX.shake = Math.max(FX.shake, 8); if (U) ring(U.x, U.y, 30, 700, .7, '150,200,240', 10); break;
     case 'm7ramp': FX.flash = Math.max(FX.flash, .12); FX.flashC = '80,140,200'; toast('洪荒 · ' + e.pct + '%', 'ramp'); break;
     case 'm7flood': if (me(e.t)) toast('泡在洪水里——往东南走', 'flood'); break;
-    case 'm7enrage': FX.flash = Math.max(FX.flash, .25); FX.flashC = '255,60,30'; FX.shake = Math.max(FX.shake, 4); break;
   }
 }
 /* 选副本：第二个团本要打倒过幽都狱最后一个首领，或者平均装等到 need.il。能进返回空串 */
