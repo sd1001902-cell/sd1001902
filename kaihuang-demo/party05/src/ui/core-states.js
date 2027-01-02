@@ -347,14 +347,17 @@ function khCollectCore(g,p,add){
     suits[1].minor=true;suits[1].stk=1
   }
   for(const e of suits)add(e);
+  const drum=khDrumCue(p);
+  if(drum)add(drum);
   return main
 }
 const CORE_CELL=58;
-const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:')||e.k.startsWith('khWl:'));
+const khCoreCell=e=>!e.minor&&(e.k==='khDrum'||e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:')||e.k.startsWith('khHunt:')||e.k.startsWith('khWl:'));
 function khCoreStates(c,p,list,cx,y,w){
   // 同一排放不下的有效状态保留原点击详情，交给小图标。没有有效状态不预留高度。
-  const fit=Math.min(3,Math.max(1,Math.floor(w/CORE_CELL)));
-  const cells=list.filter(khCoreCell).slice(0,fit);
+  const room=Math.max(1,Math.floor(w/CORE_CELL)),all=list.filter(khCoreCell),drum=all.find(e=>e.k==='khDrum');
+  // 战鼓响的半分钟多放一格，排在最后。实在放不下才占掉末一格，不会缩进小图标里。
+  const cells=drum?all.filter(e=>e!==drum).slice(0,Math.min(3,room-1)).concat(drum):all.slice(0,Math.min(3,room));
   if(cells.length)khOrStrip(c,p,cells,cx,y-3-ST_SZ.me/2,w);
   return {up:cells.length?ST_SZ.me+6:0,used:new Set(cells)}
 }

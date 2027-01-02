@@ -141,7 +141,7 @@ function unitUpdate(G, u, dt) {
   // 骑着路过不挥刀。主角停下来站在怪跟前才算要打，先下马
   if (khSaddled(G,u)) { if (u !== G.player || u.moving) return; khDismount(G) }
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
-  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+  u.autoT = (weapon?.iv||A.iv) * khPace(G,u) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1, khFrom:'auto',khAuto:1 }); if (u.cls === 'warrior') gainRes(u, 8 * (u.rageK || 1)); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
@@ -170,6 +170,7 @@ function tickG(G) {
   if(G.bp)bpTick(G,dt);
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
+  if(typeof khCrewCare==='function')khCrewCare(G,dt);
   khOrTick(G);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
   // 与生命回复使用同一脱战阈值。离开本场一次性清除月华、风矢及其他跨技能进度。
   if(G.calm<=4)G.khSuEngaged=true;

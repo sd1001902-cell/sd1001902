@@ -14,8 +14,10 @@
       table(w.orders,(k,v)=>jobsList.includes(k)&&int(v,day(w.at)))&&
       table(w.buffs,(slot,f)=>validBuff(f,slot,w.at))
   }
+  // 大件（背包、战鼓、药匣、食盒、工台）和维修工具不收：委托只给材料钱，收走一个亏几千金。
+  const keepOut=['维修','常备','背包'];
   function order(job,t,at){
-    const i=jobsList.indexOf(job),rows=atTier(job,t).filter(r=>r.slot!=='维修');
+    const i=jobsList.indexOf(job),rows=atTier(job,t).filter(r=>!keepOut.includes(r.slot));
     const r=rows[(day(at)+i)%rows.length];
     return {id:r.id,pay:Math.ceil(r.cost*1.15),day:day(at)}
   }

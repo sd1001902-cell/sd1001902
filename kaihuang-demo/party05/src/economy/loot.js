@@ -44,7 +44,7 @@ khEco.add('loot',(()=>{
     const p=khEco.get('plans');
     if(!p?.roll)return '';
     const tier=source==='normal'||source==='elite'?3:4;
-    const id=p.roll(tier,randomPlan(),source),item=planItem(id);
+    const id=p.roll(tier,randomPlan(),source,ch),item=planItem(id);
     if(item?.tier!==tier||item.legacy)return '';
     if(planTotal(ch,id)>=p.stockMax){
       toast(item.name+'已达持有上限');

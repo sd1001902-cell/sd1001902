@@ -75,5 +75,5 @@ khEco.add('market',(()=>{
 /* @include economy/market/gear-market.js */
 /* @include economy/market/view.js */
   return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-    resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
+    resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,wants,wantAdd,wantCheck,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());

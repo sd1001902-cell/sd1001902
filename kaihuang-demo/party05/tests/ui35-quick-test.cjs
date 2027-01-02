@@ -11,6 +11,8 @@ async function suite({width,height}){
   const ch=Object.assign(newChar('seal','human','mage','试药'),{lv:40,pot:6});
   eachSkillBar(ch,lvLearn);assert(addChar(ch));enterCity();
   for(let i=0;i<42;i++)await Promise.resolve();
+  // 快捷栏默认是大宴和刃油。这里换成战鼓、破晓，把有次数、有冷却的两样都走一遍
+  ch.khQuick=['drum4','dawn4'];
   const c=khEco.get('craft'),work=()=>ch.khEco.gather.work;
   assert(khEco.tx(ch,d=>['drum4','membrane4','dawn4'].every(id=>c.changeStock(d,id,3))));
   resetPlay();
@@ -23,7 +25,9 @@ async function suite({width,height}){
   const use=id=>c.act(ch,{kind:'use',id,seq:work().seq});
   assert(use('drum4'));assert(use('membrane4'));
   const faces=()=>work().kit.faces,doses=()=>work().stock.dawn4||0;
-  const haste=u=>khCraftBonus(G,u,'haste');
+  // 急速合成一个数：战鼓 +25% 全队，破晓 +10% 只给自己
+  const base=new Map(G.party.map(u=>[u,khPace(G,u)])),haste=u=>+(base.get(u)/khPace(G,u)-1).toFixed(6);
+  const wear=s=>{for(const u of G.party)for(const b of u.buffs)if(b.id==='khDrum'&&(b.t-=s)<=0)b.t=0;for(const u of G.party)u.buffs=u.buffs.filter(b=>b.id!=='khDrum'||b.t>0)};
   assert(mate);assert.equal(faces(),2);assert.equal(doses(),3);
   // 沙盘画布缺少变换矩阵查询。使用正式 resize 后的绘制比例。
   CX.getTransform=()=>({a:PXS,b:0,c:0,d:PXS,e:0,f:0});
@@ -103,48 +107,46 @@ async function suite({width,height}){
   assert(!khQuickUse.isOpen());
   for(const i of [0,1,2])for(const type of ['drag','pointercancel','lostpointercapture','blur'])interrupted(i,type);
 
-  // 满血不喝。交战时普通红药可用，战鼓和工坊制品仍按脱战规则。
+  // 满血不喝。交战时红药和战鼓可用，别的制品仍按脱战规则。
   const hp=p.hp;p.hp=p.hpMax;
   unchanged(()=>click(0),'满血不应扣红药');
   p.hp=hp;p.combat=true;
-  unchanged(()=>click(1),'战中不能敲鼓');
   unchanged(()=>click(2),'战中不能喝破晓');
   click(0);
   assert.equal(p.pot,5);assert.equal(ch.pot,5);assert.equal(p.potCd,45);
   assert.equal(p.hp,hp+Math.round(p.hpMax*.35));
   unchanged(()=>click(0),'红药冷却中不得重复消耗');
-  p.combat=false;
-
-  failWrite(1);failWrite(2);
-  click(1);
+  failWrite(1);
+  click(1);p.combat=false;      // 打着就敲
+  failWrite(2);
   assert.equal(faces(),1);assert.equal(work().stock.drum4,2,'敲鼓只扣鼓面');
   assert.equal(work().kit.beat,now+90000);
-  assert.equal(haste(p),.06);assert.equal(haste(mate),.06);
+  assert.equal(haste(p),.25);assert.equal(haste(mate),.25);
   unchanged(()=>click(1),'战鼓冷却中不能再扣一面');
   click(2);
   assert.equal(doses(),2);assert.equal(work().kit.dawn,now+90000);
-  assert.equal(haste(p),.16);assert.equal(haste(mate),.06);
+  assert.equal(haste(p),.35);assert.equal(haste(mate),.25);
   unchanged(()=>click(2),'破晓冷却中不能重复消耗');
-  now+=12000;assert.equal(haste(p),.1);assert.equal(haste(mate),0);
-  now+=3000;assert.equal(haste(p),0);
+  now+=14999;wear(14.999);assert.equal(haste(p),.35);now++;wear(.001);assert.equal(haste(p),.25);
+  wear(15);assert.equal(haste(p),0);assert.equal(haste(mate),0);
   now+=74999;
-  unchanged(()=>click(1),'战鼓冷却还差 1 毫秒');
   unchanged(()=>click(2),'破晓冷却还差 1 毫秒');
+  now++;click(2);assert.equal(doses(),1);assert.equal(haste(p),.1);
+  // 一支队伍十分钟一次
+  now+=509999;
+  unchanged(()=>click(1),'战鼓还差 1 毫秒');
   now++;
-  click(1);click(2);
-  assert.equal(faces(),0);assert.equal(doses(),1);assert.equal(haste(p),.16);
-  now+=90000;
-  unchanged(()=>confirm(1,'取消'),'取消不能扣蒙皮或新战鼓');
-  confirm(1,'补鼓面');
-  assert.equal(work().stock.membrane4,1);assert.equal(faces(),1);
-  assert.equal(work().stock.drum4,2);assert.equal(haste(p),0,'补面与敲鼓分开');
-  click(1);assert.equal(faces(),0);assert.equal(haste(p),.06);
+  click(1);assert.equal(faces(),0);assert.equal(haste(p),.25);wear(30);
+  // 鼓面用完，身上的蒙皮直接顶上，不用再确认一次
+  now+=600000;
+  click(1);assert.equal(faces(),0);assert.equal(work().stock.membrane4,1);assert.equal(haste(p),.25);wear(30);
+  assert.equal(work().stock.drum4,2);
   click(2);assert.equal(doses(),0);
   now+=90000;
   unchanged(()=>click(2),'破晓耗尽不可再喝');
   const data=JSON.parse(khReadDisk());khCheckImport(data);
   assert.equal(JSON.stringify(data.chars[data.cur].khEco),JSON.stringify(ch.khEco));
-  console.log('通过 · '+width+'×'+height+' · 红药战中、战鼓和破晓脱战、取消与失焦、写盘回滚、冷却边界、耗尽与读档');
+  console.log('通过 · '+width+'×'+height+' · 红药和战鼓战中可用、破晓脱战、取消与失焦、写盘回滚、冷却边界、耗尽与读档');
 }
 
 (async()=>{

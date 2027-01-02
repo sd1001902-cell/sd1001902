@@ -25,9 +25,12 @@ khEco.add('plans',(()=>{
   }
   Object.freeze(catalog);
   // 由击杀方传入专属的一次随机值，掉落、补领和读档不能二次抽取。
-  function roll(t,v,source=t===3?'elite':'heroic'){
+  // 掉不掉照原来的机会。掉了先给自己两门手艺里还没有的，都齐了才是别的（用户 2027-01-02 定：别人的图纸拿着没用也卖不掉）。
+  function roll(t,v,source=t===3?'elite':'heroic',ch=null){
     if(!Object.hasOwn(chances,source)||kind[source]!==t||!Number.isFinite(v)||v<0||v>=chances[source])return '';
-    const list=byTier[t];
+    const d=ch&&khEco.read(ch),trades=d?.gather?.trades||[];
+    const own=trades.length?byTier[t].filter(id=>trades.includes(catalog[id].job)&&!d.gather.plans?.known?.[id]&&!count(d,id)&&!pending(ch,id)):[];
+    const list=own.length?own:byTier[t];
     return list[Math.min(list.length-1,Math.floor(v/chances[source]*list.length))]
   }
 /* @include economy/plans/ledger.js */

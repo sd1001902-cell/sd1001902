@@ -492,7 +492,7 @@ function drainEvents(G) {
       break;
     }
     case 'proc': if (e.u === me) { toast('连珠 · 下一发炎爆瞬发', 'proc'); sfx('holy', .6) } break;
-    case 'pot': sfx('heal', 1); burst(...khFxAnchor(P), 12, 'red', 60, 5, .6, 60); break;
+    case 'pot': { const u=G.byId[e.u]||P; if(u===P)sfx('heal', 1); burst(...khFxAnchor(u), 12, 'red', 60, 5, .6, 60) } break;
     case 'hit': {
       const t=G.byId[e.t];
       if(!t||t.reset||t.fly||t.down>0||t.m7down||t.swal>0||t.def?.sunk)break;

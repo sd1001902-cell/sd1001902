@@ -471,7 +471,7 @@
   function resident(i,save=SAVE){
     const b=save?.khMarket,r=b?.people?.[i];
     if(!int(i,0,9999)||!r||r.who!==save.soc?.P[i]?.n)return null;
-    return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve}
+    return {i,gold:r.gold,held:r.held,stock:{...r.stock},role:r.role,origin:r.origin,job:r.job,reserve:r.reserve,kits:r.kits.slice()}
   }
   // 供团队道具及互助的外层事务调用。只替换传入草稿中的账本，外层负责保存或还原旧引用。
   function adjustResident(save,i,delta){
@@ -534,6 +534,18 @@
     p.gold-=cost;return true
   };
   const USAGE_PERIODS=28;
+  // 老存档里的厨师被旧规矩压着没练上来，熟练度只有十几，炼金师早过一百。放着慢慢练要一个多月才有大宴卖，
+  // 所以头一次结算时照炼金师的名次补齐（打八五折），够得上的菜也当他早学会了。补完差距就没了，不会再补第二回；
+  // 新开的世界从来差不到这么多。只补手艺，不送钱不送货。
+  function catchUpCooks(b,kitchen){
+    const by=job=>b.people.filter(p=>p.job===job).sort((x,y)=>x.xp-y.xp),mid=a=>a[a.length>>1]?.xp||0;
+    const cooks=by('cook'),peers=by('alchemy');
+    if(cooks.length<8||peers.length<8||mid(peers)<40||mid(cooks)>=mid(peers)*.35)return;
+    cooks.forEach((p,k)=>{
+      p.xp=Math.max(p.xp,Math.round(peers[Math.floor(k*peers.length/cooks.length)].xp*.85));
+      for(const r of kitchen)if(r.t>1&&r.need<=p.xp&&!p.learned.includes(r.id))p.learned.push(r.id)
+    })
+  }
   function currentProduct(id){
     const item=goods[id];
     return !!item&&!item.legacy&&(item.kind==='part'||item.kind==='made')
@@ -597,6 +609,7 @@
     survey();
     // 开工前统一看上一轮尚未满足的餐食及原料需求，避免排在前面的居民先写入本轮计划。
     const kitchen=byJob.cook||[],intermediate=kitchen.find(r=>r.t===2)?.need;
+    catchUpCooks(b,kitchen);
     // 仅统计实际使用和继续加工。成交、撤单、转卖和托管都不会重复制造需求。
     const recent={},unfilled={},spare={},capacity={};
     let periods=0;
@@ -771,9 +784,10 @@
       if(gather>=10)need(socPick(['glove1','torch1',...(tier>=2?['basket2','pad2']:[]),
         ...(tier>=3?['wheel3','pick3','light3','hook3','pouch3','peg3','wrap3']:[]),
         ...(tier===4?['pole4','compass4']:[])],R),1,1);
+      // 有战鼓的人身上常备一面蒙皮，跟真人进本时才敲得响（2027-01-02）
+      if(battle&&p.kits.includes('drum4'))need('membrane4',1);
       for(const id of fixedTools)if(goods[id]?.tier<=tier&&!p.kits.includes(id)&&p.gold>base(id)+p.reserve&&R()<.17)need(id,1);
       const cooking=p.job==='cook',apprentice=cooking&&p.xp<intermediate;
-      const supplier=cooking&&(!apprentice||role===3);
       // 保留初中级学徒原来的起步安排，避免积压导致高级工种无法成长。
       const training=p.xp<(byJob[p.job]?.find(x=>x.t===3)?.need||0);
       const list=[];
@@ -788,9 +802,10 @@
         const tool=fixedTools.has(id),extra=tool?base(id)/2:0;
         const gross=Math.max(1,Math.round(rates[id]*r.out));
         const profit=(gross-fee(gross)-extra)/Math.max(1,costs.get(id));
-        // 业余学徒只做自用量或一批。专职厨师在入门期按批数判断何时停止备货。
+        // 新厨师跟别的行当一样练手（2027-01-02 修）。以前只许做自己那一口，熟练度不涨，大宴一直没人会做。
+        // 一批出三份的鱼干按批数算存货，免得做几批就停手。
         let limit=tool?1:18;
-        if(apprentice)limit=supplier?18*r.out:Math.max(r.out,want[id]||0);
+        if(apprentice)limit=18*r.out;
         if(countStock(p,id)>=limit)continue;
         const covered=profit<1&&!want[id];
         if(covered){
@@ -808,7 +823,7 @@
         }
         const {risk}=experienceOf(p,id,stamp);
         const caution=want[id]?0:risk*.20-feeling*.12*Math.min(1,costs.get(id)/100);
-        const shortage=supplier&&unfilled[id]?.7:0;
+        const shortage=cooking&&unfilled[id]?.7:0;
         if((tool||r.repairMode)&&p.gold<extra+r.input.reduce((v,[k,q])=>v+Math.max(0,q-countStock(p,k))*rates[k],0))continue;
         if((covered||!training)&&capacity[id]===0&&(tool||r.repairMode||!(want[id]>countStock(p,id))))continue;
         list.push({r,extra,covered,score:(want[id]?1:0)+R()*.8+Math.min(2,profit)-caution+shortage})
@@ -816,7 +831,7 @@
       let left=minutes-gather-battle;
       for(const {r,extra,covered} of list.sort((x,y)=>y.score-x.score).slice(0,role===3?4:2)){
         let batches=role===3?6:3;
-        if(cooking)batches=!supplier?1:r.t===1?6:10;
+        if(cooking)batches=r.t===1?6:10;
         const quota=training&&!covered?undefined:capacity[r.id];
         if(covered)batches=1;
         if(quota!==undefined)batches=Math.min(batches,Math.max(1,Math.ceil(quota/r.out)));

@@ -67,13 +67,17 @@ function behind(src, tg) {
   // 黑龙与固定部件无法绕背，正被它盯住的人仍按正面判定。
   if(tg.mob==='nt_dragon'||tg.ntDragonPart)return tg.target!==src.id;
   return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
-const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1) / (1+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+// 急速：装备绿字、破晓药水、夔牛战鼓合成一个数，平砍、读条、公共冷却、抽魂、诅咒、异兽都按它走（2027-01-02 修，以前药和鼓只加快平砍）。
+// 战鼓是全队的增益，打着的时候敲：加多少、多久、隔多久再敲（用户 2027-01-02：开爆发用，不敲也能过）。
+const KH_DRUM={haste:.25,sec:30,rest:600};
+const khPace=(G,u)=>(u.sec?.speed||1)/(1+(hasBuff(u,'khDrum')?KH_DRUM.haste:0)+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
   if(tg.mob&&typeof khCraftBonus==='function'){
     k*=1+khCraftBonus(G,src,'power');
-    if(src===G.player&&!o.khEcho){
+    if((src===G.player||src.khMeal)&&!o.khEcho){
       if(o.khAuto)k*=1+khCraftBonus(G,src,'auto');
       if(tg.hp<tg.hpMax*.2)k*=1+khCraftBonus(G,src,'execute');
       if(o.melee&&behind(src,tg))k*=1+khCraftBonus(G,src,'back');
@@ -247,7 +251,7 @@ function dealDmg(G, src, tg, amt, o) {
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
     if(!o.raw&&!o.khEcho&&src?.mob&&typeof khCraftBonus==='function')amt*=1-khCraftBonus(G,tg,'guard');
-    if(src?.mob&&tg===G.player&&typeof khCraftBonus==='function'){
+    if(src?.mob&&(tg===G.player||tg.khMeal)&&typeof khCraftBonus==='function'){
       if(o.khPeriodic)amt*=1-khCraftBonus(G,tg,'dot');
       if(!o.raw&&!o.khEcho&&amt>tg.hpMax*.25&&typeof khCraftTrigger==='function'&&khCraftTrigger(G,tg,'guard4'))amt*=.7
     }

@@ -204,7 +204,10 @@ function khJourneyObserve(ch,W,d,t) {
   for(const r of known){
     const p=W.P[r.i];
     if(!p||p.f!==ch.fac||p.j>d||r.t>t||!Number.isInteger(p.lo)||r.homeDay>=d)continue;
-    if(r.awayDay==null&&d-p.lo>=5&&socDayN(r.t)<=p.lo&&(r.teams||r.close>=12||khJourneyLesson(ch,p))){
+    // 跟真人同队、说过话就算来过，不看他自己的作息表。一起打过本不满七天，不说「好久不见」
+    const met=socDayN(r.last);
+    if(r.awayDay!=null&&met>=r.awayDay){delete r.awayDay;dirty=true}
+    if(r.awayDay==null&&d-p.lo>=5&&d-met>=7&&socDayN(r.t)<=p.lo&&(r.teams||r.close>=12||khJourneyLesson(ch,p))){
       r.awayDay=p.lo+1;dirty=true;
       if(!p.a&&notices++<1)khRelNews(ch,p,p.n+' 已有好些天没来，名字一直暗着。',t);
     }
