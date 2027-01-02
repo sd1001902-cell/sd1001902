@@ -128,7 +128,7 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:150,gear:'g_trk_6',pot:3}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
      next:'你已经能独当一面了。东天口往外就是涿鹿之野，去吧。',
-     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它，多打几趟就能升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',
+     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它。打两趟回来找我，就有三十级了。',done:'门里静下来了。这件胸甲，是你该得的。',
        jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28,x:16}],
        gift:{gold:300,gear:'chest'}}]}
   ]}

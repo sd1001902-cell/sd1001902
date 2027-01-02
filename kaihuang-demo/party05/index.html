@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="4f653ed0a5d2">
+<meta name="kh-ver" content="b25e7393ea9d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -133105,7 +133105,7 @@ const KhPosts=(()=>{
   }
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
+    // 老存档里据点和副本都交完了，等级还差一点的：指去门口再打一趟，升到了自然就走完。现在最后一轮交差会补到本章等级，见 rest。
     if(!post&&!past&&list.length){
       const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
       if(d){
@@ -133158,9 +133158,15 @@ const KhPosts=(()=>{
     const id=greenFor(ch.cls,gift.gear,gift.t??tierOf(post.lv[1]));
     return id&&ITEM[id]&&mayEquip(ch,ITEM[id])?id:''
   }
+  // 本章最后一轮交差，经验至少补到本章的等级。章末副本打完说好的两趟就够，不用再刷。
+  function rest(v,ch){
+    const list=chain(v.chap,ch),last=list.at(-1),to=BOOK[v.chap].to;
+    if(v.post!==last||v.wave!==last.waves.at(-1))return 0;
+    let n=-ch.xp;for(let i=ch.lv;i<to;i++)n+=xpNeed(i);return n
+  }
   function prize(v,ch){
     const g=v.wave.gift||{};
-    return {xp:ch.lv>=LV_CAP?0:v.jobs.reduce((n,j)=>n+j.worth,0),gold:g.gold||0,pot:g.pot||0,item:gear(ch,g,v.post)}
+    return {xp:ch.lv>=LV_CAP?0:Math.max(rest(v,ch),v.jobs.reduce((n,j)=>n+j.worth,0)),gold:g.gold||0,pot:g.pot||0,item:gear(ch,g,v.post)}
   }
   function turnin(chap,ch){
     const v=view(chap,ch);if(v.phase!=='turnin')return null;
@@ -133178,7 +133184,7 @@ const KhPosts=(()=>{
       if(!j||v.again)continue;
       if(v.phase==='offer')accept(chap,CH);
       const r=hit(chap,CH,j.id);
-      if(r)feed(j.t+'　'+r.have+' / '+r.need+(r.all?'　回去找'+v.post.npc.name:''),'#ffd766')
+      if(r)feed(j.t+(r.all?'　打够了，回去找'+v.post.npc.name:r.full?'　打完了':'　还剩 '+(r.need-r.have)+' 趟'),'#ffd766')
     }
   }
   /* —— 任务栏 —— 每项一行，一眼看清要干什么。row.id 供点按时认是哪一项 */
@@ -133188,7 +133194,7 @@ const KhPosts=(()=>{
     const head={txt:(walking?'赶路 · ':'')+P.name,id:'head',head:1};
     if(v.phase==='offer')return [head,{txt:'！找'+P.npc.name+(state(chap,ch).w?'接任务':'，接任务'),id:'npc',mark:'!'}];
     if(v.phase==='turnin')return [head,{txt:'？回去找'+P.npc.name+'交任务',id:'npc',mark:'?',done:true}];
-    return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
+    return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.ok?(j.need>1?'　'+j.have+' / '+j.need:'　已完成'):j.k==='dungeon'&&!v.again?'　还剩 '+(j.need-j.have)+' 趟':j.need>1?'　'+j.have+' / '+j.need:''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
   }
   function focus(chap,ch,id){const v=view(chap,ch),j=v.jobs.find(j=>j.id===id&&!j.ok);if(!j)return false;state(chap,ch).at=id;return true}
   /* —— 窗口 —— host 由各章给：
@@ -133695,7 +133701,7 @@ KhPosts.define('south',(()=>{
        gift:{gold:200,gear:'head',t:4,pot:3}}]},
     {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'dg-ruins',
      next:'你已经能独当一面了。过了北桥就是青岚泽，那边更热闹。',
-     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒，多打几趟就能升到十级。',done:'门里终于安静了。这件胸甲，是你该得的。',
+     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒。打两趟回来找我，就有十级了。',done:'门里终于安静了。这件胸甲，是你该得的。',
        jobs:[{id:'ruins1',k:'dungeon',dg:'ruins',n:2,t:'打通星陨遗迹',at:'ruins',lv:9}],
        gift:{gold:300,gear:'chest',t:4}}]}
   ];
@@ -133852,7 +133858,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      gift:{gold:240,gear:'wrist',pot:2}}]},
   {id:'xiong',name:'凶水泽门前',zone:'altar',lv:[18.6,20],npc:{name:'守坛祭司',cls:'priest',race:'zhong',at:['altar',330,151]},bg:'altar',
    next:'九婴倒了，水也清了。过沉龙渡就是幽都山，那边更冷，也更热闹。',
-   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，多打几趟就能升到二十级。',done:'门里终于安静了。这把家伙，是你该得的。',
+   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，打两趟再回来找我。',done:'门里终于安静了。这把家伙，是你该得的。',
      jobs:[{id:'xiong1',k:'dungeon',dg:'xiong',n:2,t:'打通凶水泽',at:['altar',432,150],lv:18}],
      gift:{gold:500,gear:'weapon',pot:3}},
     {say:'祭坛底下是北泽水闸，守闸鳗缠着闸轮不放。从祭坛中间下去打倒它，把灯芯带上来。',done:'水下六处你都走遍了！这条项链，配得上你。',
@@ -133993,7 +133999,7 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:150,gear:'g_trk_6',pot:3}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
      next:'你已经能独当一面了。东天口往外就是涿鹿之野，去吧。',
-     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它，多打几趟就能升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',
+     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它。打两趟回来找我，就有三十级了。',done:'门里静下来了。这件胸甲，是你该得的。',
        jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28,x:16}],
        gift:{gold:300,gear:'chest'}}]}
   ]}
@@ -134136,7 +134142,7 @@ KhPosts.define('zhuolu',(()=>{
     {id:'duanji',name:'断戟门',zone:'zhuolu',lv:[38.5,40],npc:{name:'石磬',title:'守门人',cls:'warrior',race:'kuafu',at:['g16',238,228]},bg:'dg-tiangui',
      next:'你满级了。回主城找集合石，和大伙去打团本吧。',
      waves:[
-      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人，多打几趟就满级。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
+      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人。两座各打一趟，回来就满级了。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
        jobs:[
         {id:'duanji1',k:'dungeon',dg:'tiangui',n:1,t:'打通北极天柜',at:['g16',432,208],lv:38,x:20},
         {id:'duanji2',k:'dungeon',dg:'liubo',n:1,t:'打通流波海墟',at:['g12',432,208],lv:38,x:20}],

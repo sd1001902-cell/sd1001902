@@ -47,7 +47,7 @@ const KhPosts=(()=>{
   }
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
+    // 老存档里据点和副本都交完了，等级还差一点的：指去门口再打一趟，升到了自然就走完。现在最后一轮交差会补到本章等级，见 rest。
     if(!post&&!past&&list.length){
       const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
       if(d){
@@ -100,9 +100,15 @@ const KhPosts=(()=>{
     const id=greenFor(ch.cls,gift.gear,gift.t??tierOf(post.lv[1]));
     return id&&ITEM[id]&&mayEquip(ch,ITEM[id])?id:''
   }
+  // 本章最后一轮交差，经验至少补到本章的等级。章末副本打完说好的两趟就够，不用再刷。
+  function rest(v,ch){
+    const list=chain(v.chap,ch),last=list.at(-1),to=BOOK[v.chap].to;
+    if(v.post!==last||v.wave!==last.waves.at(-1))return 0;
+    let n=-ch.xp;for(let i=ch.lv;i<to;i++)n+=xpNeed(i);return n
+  }
   function prize(v,ch){
     const g=v.wave.gift||{};
-    return {xp:ch.lv>=LV_CAP?0:v.jobs.reduce((n,j)=>n+j.worth,0),gold:g.gold||0,pot:g.pot||0,item:gear(ch,g,v.post)}
+    return {xp:ch.lv>=LV_CAP?0:Math.max(rest(v,ch),v.jobs.reduce((n,j)=>n+j.worth,0)),gold:g.gold||0,pot:g.pot||0,item:gear(ch,g,v.post)}
   }
   function turnin(chap,ch){
     const v=view(chap,ch);if(v.phase!=='turnin')return null;
@@ -120,7 +126,7 @@ const KhPosts=(()=>{
       if(!j||v.again)continue;
       if(v.phase==='offer')accept(chap,CH);
       const r=hit(chap,CH,j.id);
-      if(r)feed(j.t+'　'+r.have+' / '+r.need+(r.all?'　回去找'+v.post.npc.name:''),'#ffd766')
+      if(r)feed(j.t+(r.all?'　打够了，回去找'+v.post.npc.name:r.full?'　打完了':'　还剩 '+(r.need-r.have)+' 趟'),'#ffd766')
     }
   }
   /* —— 任务栏 —— 每项一行，一眼看清要干什么。row.id 供点按时认是哪一项 */
@@ -130,7 +136,7 @@ const KhPosts=(()=>{
     const head={txt:(walking?'赶路 · ':'')+P.name,id:'head',head:1};
     if(v.phase==='offer')return [head,{txt:'！找'+P.npc.name+(state(chap,ch).w?'接任务':'，接任务'),id:'npc',mark:'!'}];
     if(v.phase==='turnin')return [head,{txt:'？回去找'+P.npc.name+'交任务',id:'npc',mark:'?',done:true}];
-    return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
+    return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.ok?(j.need>1?'　'+j.have+' / '+j.need:'　已完成'):j.k==='dungeon'&&!v.again?'　还剩 '+(j.need-j.have)+' 趟':j.need>1?'　'+j.have+' / '+j.need:''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
   }
   function focus(chap,ch,id){const v=view(chap,ch),j=v.jobs.find(j=>j.id===id&&!j.ok);if(!j)return false;state(chap,ch).at=id;return true}
   /* —— 窗口 —— host 由各章给：

@@ -71,7 +71,7 @@ KhPosts.define('south',(()=>{
        gift:{gold:200,gear:'head',t:4,pot:3}}]},
     {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'dg-ruins',
      next:'你已经能独当一面了。过了北桥就是青岚泽，那边更热闹。',
-     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒，多打几趟就能升到十级。',done:'门里终于安静了。这件胸甲，是你该得的。',
+     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒。打两趟回来找我，就有十级了。',done:'门里终于安静了。这件胸甲，是你该得的。',
        jobs:[{id:'ruins1',k:'dungeon',dg:'ruins',n:2,t:'打通星陨遗迹',at:'ruins',lv:9}],
        gift:{gold:300,gear:'chest',t:4}}]}
   ];
