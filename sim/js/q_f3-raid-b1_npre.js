@@ -1,0 +1,2 @@
+function PRE3(A){const c=A.com;if(c.npow)KH_NIGHT_POW.normal=c.npow;if(c.gap!=null)NT_FEAST_GAP.normal=c.gap;if(c.feast)Object.assign(KH_FEAST.heroic,c.feast);
+  if(c.drake){const d=KH_DRAKE_LIMIT.normal;if(c.drake.armor)d.armor=c.drake.armor;if(c.drake.heart)d.heart=c.drake.heart;if(c.drake.k)d.cut=d.cut.map((v,i)=>i>1?v*c.drake.k:v*(c.drake.k0||1));if(c.drake.mech)KH_RAID_BALANCE.night[0].nt_dragon[2]*=c.drake.mech}}
