@@ -1,210 +1,82 @@
 {
-"title": "全面测试 pl-raid-6,pl-eco-7",
+"title": "全面测试 pl-eco-6",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-raid-6_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
-},
-"pl-eco-7_me": {
+"pl-eco-6_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-raid-6__W3",
+"name": "pl-eco-6__cg_0",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_pl-raid-6_nt.js",
-"q_pl-raid-6_go.js"
+"q_pl-eco-6_campgold.js"
 ],
+"ver": "pl-eco-6_me",
+"sec": 290,
 "arg": {
-"seed": 5,
-"gear": "T1",
-"crewIl": [
-46,
-58
+"worlds": [
+{
+"w": 0,
+"cls": "mage",
+"ti": 1
+}
 ],
-"plan": [
-[
-"youdu",
-false
-],
-[
-"tianqing",
-false
-]
-],
-"maxTry": 6,
-"giveUp": "skip",
-"open": 1,
-"hours": 3,
 "weeks": 3,
-"gold": 6000
-},
-"sec": 300,
-"ver": "pl-raid-6_me"
+"keys": 7,
+"tries": 4,
+"style": "near"
+}
 },
 {
-"name": "pl-raid-6__NF",
+"name": "pl-eco-6__cg_1",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_pl-raid-6_nt.js",
-"q_pl-raid-6_go.js"
+"q_pl-eco-6_campgold.js"
 ],
+"ver": "pl-eco-6_me",
+"sec": 290,
 "arg": {
-"seed": 6,
-"gear": "T1",
-"crewIl": [
-46,
-58
-],
-"plan": [
-[
-"youdu",
-true
-]
-],
-"maxTry": 10,
-"giveUp": "skip",
-"open": 1,
-"hours": 4,
-"gold": 6000,
-"fix": 0
-},
-"sec": 170,
-"ver": "pl-raid-6_me"
-},
+"worlds": [
 {
-"name": "pl-eco-7__plan4_0",
-"kind": "raw",
-"js": [
-"q_pl-eco-7_ecosell.js"
-],
-"ver": "pl-eco-7_me",
-"sec": 60,
-"arg": {
-"w": 0,
-"days": 16,
-"k": 0.9,
-"ids": [
-"plan-bolt4",
-"plan-guard4",
-"plan-sun4",
-"plan-dawn4",
-"plan-aid4",
-"plan-pot4",
-"plan-scale4",
-"plan-membrane4",
-"plan-drum4",
-"plan-compass4",
-"plan-pole4",
-"plan-brazier4",
-"plan-cold4",
-"plan-soup4",
-"plan-banquet4",
-"plan-repairbot4"
-]
-}
-},
-{
-"name": "pl-eco-7__plan4_1",
-"kind": "raw",
-"js": [
-"q_pl-eco-7_ecosell.js"
-],
-"ver": "pl-eco-7_me",
-"sec": 60,
-"arg": {
 "w": 1,
-"days": 16,
-"k": 0.9,
-"ids": [
-"plan-bolt4",
-"plan-guard4",
-"plan-sun4",
-"plan-dawn4",
-"plan-aid4",
-"plan-pot4",
-"plan-scale4",
-"plan-membrane4",
-"plan-drum4",
-"plan-compass4",
-"plan-pole4",
-"plan-brazier4",
-"plan-cold4",
-"plan-soup4",
-"plan-banquet4",
-"plan-repairbot4"
-]
+"cls": "rogue",
+"ti": 2
+}
+],
+"weeks": 3,
+"keys": 7,
+"tries": 4,
+"style": "near"
 }
 },
 {
-"name": "pl-eco-7__plan3_0",
+"name": "pl-eco-6__cg_2",
 "kind": "raw",
 "js": [
-"q_pl-eco-7_ecosell.js"
+"raid.js",
+"q_pl-eco-6_campgold.js"
 ],
-"ver": "pl-eco-7_me",
-"sec": 60,
+"ver": "pl-eco-6_me",
+"sec": 290,
 "arg": {
-"w": 0,
-"days": 16,
-"k": 0.9,
-"ids": [
-"plan-pick3",
-"plan-hook3",
-"plan-wax3",
-"plan-light3",
-"plan-calm3",
-"plan-case3",
-"plan-pouch3",
-"plan-satchel3",
-"plan-wrap3",
-"plan-wheel3",
-"plan-bench3",
-"plan-peg3",
-"plan-roast3",
-"plan-steam3",
-"plan-box3",
-"plan-repairkit3"
-]
-}
-},
+"worlds": [
 {
-"name": "pl-eco-7__plan3_1",
-"kind": "raw",
-"js": [
-"q_pl-eco-7_ecosell.js"
+"w": 2,
+"cls": "warrior",
+"ti": 1
+}
 ],
-"ver": "pl-eco-7_me",
-"sec": 60,
-"arg": {
-"w": 1,
-"days": 16,
-"k": 0.9,
-"ids": [
-"plan-pick3",
-"plan-hook3",
-"plan-wax3",
-"plan-light3",
-"plan-calm3",
-"plan-case3",
-"plan-pouch3",
-"plan-satchel3",
-"plan-wrap3",
-"plan-wheel3",
-"plan-bench3",
-"plan-peg3",
-"plan-roast3",
-"plan-steam3",
-"plan-box3",
-"plan-repairkit3"
-]
+"weeks": 3,
+"keys": 7,
+"tries": 4,
+"style": "near"
 }
 }
 ]
