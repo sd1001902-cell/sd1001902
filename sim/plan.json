@@ -1,20 +1,82 @@
 {
-"title": "全面测试 par-suite4",
+"title": "全面测试 pl-soc-2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"par-suite4_me": {
-"ref": "6751e8d58e2cd10ba78b8bd332c73faa56c2878f"
+"pl-soc-2_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "par-suite4__all",
-"kind": "test",
-"ver": "par-suite4_me",
-"sec": 11000
+"name": "pl-soc-2__a",
+"kind": "raw",
+"ver": "pl-soc-2_me",
+"js": [
+"raid.js",
+"q_pl-soc-2_base.js",
+"q_pl-soc-2_life.js"
+],
+"arg": {
+"w": 1,
+"days": 30
+},
+"sec": 1400
+},
+{
+"name": "pl-soc-2__b",
+"kind": "raw",
+"ver": "pl-soc-2_me",
+"js": [
+"raid.js",
+"q_pl-soc-2_base.js",
+"q_pl-soc-2_life.js"
+],
+"arg": {
+"w": 2,
+"days": 30,
+"cls": "warrior",
+"ti": 2
+},
+"sec": 1400
+},
+{
+"name": "pl-soc-2__c",
+"kind": "raw",
+"ver": "pl-soc-2_me",
+"js": [
+"raid.js",
+"q_pl-soc-2_base.js",
+"q_pl-soc-2_life.js"
+],
+"arg": {
+"w": 3,
+"days": 30,
+"guild": 0,
+"cls": "priest",
+"ti": 0
+},
+"sec": 1400
+},
+{
+"name": "pl-soc-2__e",
+"kind": "raw",
+"ver": "pl-soc-2_me",
+"js": [
+"raid.js",
+"q_pl-soc-2_base.js",
+"q_pl-soc-2_life.js"
+],
+"arg": {
+"w": 4,
+"days": 30,
+"up": 4,
+"cls": "hunter",
+"ti": 0
+},
+"sec": 1400
 }
 ]
 }
