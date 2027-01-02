@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="1cbf9c579ead">
+<meta name="kh-ver" content="8d8907121cce">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -16676,7 +16676,7 @@ heroic:{hit:1.3,second:2.4,floor:.82,brand:.15},
 cap:3
 };
 const NT_DEADLY=new Set(['nt_witch','nt_rider','nt_king','nt_dragon']);
-const ntFaultCap=(g,n)=>!g.heroic?Infinity:NT_DEADLY.has(n.type)?2:3;
+const ntFaultCap=(g,n)=>!g.heroic?NT_PLANS[n.type]?.cap?.[0]||Infinity:NT_DEADLY.has(n.type)?2:3;
 const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
 function ntFaultWave(g,key,label){
 const n=g.night,rule=NT_HERO_FAULT[key];
@@ -86571,7 +86571,7 @@ const mk = (R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id
 }
 function khStrikeHud(c,G,x,y,t){
 const courtNight=G.night;
-const q=bpStrikes(G)||(G.heroic&&G.state==='play'&&courtNight?.court?.clock?{n:courtNight.faults||0,cap:ntFaultCap(G,courtNight)}:null);if(!q)return;
+const q=bpStrikes(G)||(G.state==='play'&&courtNight&&(G.heroic?courtNight.court?.clock:isFinite(ntFaultCap(G,courtNight)))?{n:courtNight.faults||0,cap:ntFaultCap(G,courtNight)}:null);if(!q)return;
 c.save();
 for(let i=0;i<q.cap;i++){
 const X=x-i*17,used=i<q.n,last=q.n>0&&i===q.cap-1;
@@ -115446,14 +115446,14 @@ if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,'dirge')}
 }
 for(const p of n.posts)crack(g,n,p);
 n.round++;raise(g,b,n,g.t+4);
-if(bare.includes(g.player))ntPlanFail(g,'dirge','你没躲住 · 禁声 3 秒');
 const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
 if(bad){
 const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
-log(n,'哀歌失误');khReviewFault(g,'dirge');
+log(n,'哀歌失误');
 ntFaultWave(g,'dirge',why);
-if(g.state==='play'&&n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团');
-if(g.state!=='play')return
+if(g.state!=='play'||!liveP(g).length)return;
+const tip=(own?'你没躲住':bare.length+' 人没躲住')+(r.cap-n.faults===1?' · 再错一次团灭':' · 还能错一次');
+if(own)ntPlanFail(g,'dirge',tip);else{khReviewFault(g,'dirge');ntNote(g,false,tip)}
 }
 rings(g,b,n,j.first,bad)
 }
@@ -115806,7 +115806,7 @@ name:'哀歌',title:'哑者',hardTip:'每轮都躲住哀歌，一圈声浪都没
 notes:['把女妖拉进金圈，四柱才都有影子','开唱前抬满，躲稳再刷','断祷词，杀修女保石柱，再钻缺口'],
 fault:['哀歌没躲住','躲到石柱背后，每根只挡四人'],
 area:{start,tick,duty,target,ground,top,status,reset},
-rule:RULE,task:g=>g.night?.cast,
+cap:[RULE.normal.cap,RULE.heroic.cap],rule:RULE,task:g=>g.night?.cast,
 heal:(g,b,s,src,tg,v)=>g.night?.cast?.kind==='songRing'?v*MEND:v,
 block(g,u,id){if(u.ntMuteUntil>g.t&&ntCanCount(id))return 'mute'}
 });

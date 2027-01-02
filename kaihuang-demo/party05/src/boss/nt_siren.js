@@ -144,15 +144,15 @@
     // 唱完四根全碎，新的在下一个地方慢慢长出来。
     for(const p of n.posts)crack(g,n,p);
     n.round++;raise(g,b,n,g.t+4);
-    if(bare.includes(g.player))ntPlanFail(g,'dirge','你没躲住 · 禁声 3 秒');
     // 你自己没躲住就算一次失误。队友偶尔漏一两个不算，免得被队友拖垮。
     const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
     if(bad){
       const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
-      log(n,'哀歌失误');khReviewFault(g,'dirge');
+      log(n,'哀歌失误');
       ntFaultWave(g,'dirge',why);
-      if(g.state==='play'&&n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团');
-      if(g.state!=='play')return
+      if(g.state!=='play'||!liveP(g).length)return;
+      const tip=(own?'你没躲住':bare.length+' 人没躲住')+(r.cap-n.faults===1?' · 再错一次团灭':' · 还能错一次');
+      if(own)ntPlanFail(g,'dirge',tip);else{khReviewFault(g,'dirge');ntNote(g,false,tip)}
     }
     rings(g,b,n,j.first,bad)
   }
@@ -540,7 +540,7 @@
     notes:['把女妖拉进金圈，四柱才都有影子','开唱前抬满，躲稳再刷','断祷词，杀修女保石柱，再钻缺口'],
     fault:['哀歌没躲住','躲到石柱背后，每根只挡四人'],
     area:{start,tick,duty,target,ground,top,status,reset},
-    rule:RULE,task:g=>g.night?.cast,
+    cap:[RULE.normal.cap,RULE.heroic.cap],rule:RULE,task:g=>g.night?.cast,
     // 声浪没散之前几乎加不上血。带着余音的伤，撞一圈剩个血皮，连撞两圈就倒。
     heal:(g,b,s,src,tg,v)=>g.night?.cast?.kind==='songRing'?v*MEND:v,
     block(g,u,id){if(u.ntMuteUntil>g.t&&ntCanCount(id))return 'mute'}
