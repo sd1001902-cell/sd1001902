@@ -1,19 +1,19 @@
 {
-"title": "全面测试 siren-s1",
-"shards": 3,
+"title": "全面测试 witch-s1",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"siren-s1_new": {
-"ref": "7946ee78d718c4d0af737a927d27254415c1a933"
+"witch-s1_new": {
+"ref": "839fe06b68f35d3c2c21f6efcfd8de43a748cdc4"
 }
 },
 "tasks": [
 {
-"name": "siren-s1__all",
+"name": "witch-s1__all",
 "kind": "test",
-"ver": "siren-s1_new",
+"ver": "witch-s1_new",
 "sec": 11000
 }
 ]
