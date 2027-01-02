@@ -85,7 +85,6 @@ function ydEvents(G, e) {
     case 'ydScream': banner(heal ? '自号——停手，读条的治疗会被打断！' : '自号——停手，别读条！', '#ffd766', 3); sfx('alarm', .9); return true;
     case 'ydScreamHit': { const u = G.byId[e.t]; if (u) burst(u.x, u.y, 60, 8, 'white', 90, 4, .45, 40); if (e.t === P.id) toast('读条被自号打断了', 'scream') } return true;
     case 'ydScreamEnd': { const u = G.byId[e.u]; sfx('shock', .8); if (u) ring(u.x, u.y, 30, 600, .6, '255,230,180', 6) } return true;
-    case 'ydRage': toast('狂暴 · 全团震伤 ' + e.pct + '%', 'ydRage'); return true;
     case 'ydThirst': if (P.alive && P.thirst >= 4) toast('焦渴 ×' + P.thirst + '——去喝泉水', 'thirst'); return true;
     case 'ydSprings': toast('泉眼冒出来了——焦渴高的先去喝（每眼三口）', 'spring'); sfx('open', .5); return true;
     case 'ydDrink': burst(e.x, e.y, 6, 10, 'ice', 90, 5, .5, 50); if (e.t === P.id) toast('喝到了，焦渴清了', 'drink'); return true;

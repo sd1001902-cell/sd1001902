@@ -184,12 +184,9 @@ async function outfitCases(){
      assert.equal(repair.quoteResident(i).min,93)
      repair.death(G,u);assert.equal(repair.quoteResident(i).min,87)
      assert.equal(view().pieces[slot].dur,87)
-     assert(repair.placeRobot())
      const fee=repair.quoteResident(i).cost
-     khWriteDisk=()=>false
-     try{assert(!repair.repairResident(i))}finally{khWriteDisk=write}
-     assert.equal(saved().gold,cash);assert.equal(repair.quoteResident(i).min,87)
-     assert(repair.repairResident(i));assert.equal(repair.quoteResident(i).cost,0)
+     assert(repair.placeRobot())
+     assert(!repair.repairResident(i),'放下机器人那一刻已经自己付钱修好');assert.equal(repair.quoteResident(i).cost,0)
      assert.equal(saved().gold,cash-fee);assert.equal(view().pieces[slot].dur,100)
      G=null;assert(call().ok)
      assert.equal(saved().worn[slot].dur,100);assert.equal(saved().worn[slot].uid,uid)
