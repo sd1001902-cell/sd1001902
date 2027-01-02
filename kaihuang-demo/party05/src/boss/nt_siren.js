@@ -497,7 +497,10 @@
     if(j.kind==='dirge'){
       const list=shades(g,b,n),mine=cover(b,list,p);
       for(const s of list){
-        const k=crowd(g,b,list,s),me=s===mine,q=seat(b,s,4),[x,y]=W2S(q.x,q.y);
+        const k=crowd(g,b,list,s),me=s===mine,q=seat(b,s,4);
+        let [x,y]=W2S(q.x,q.y);
+        // 左上角有按钮，数字往石柱那边让一让。
+        if(x<288&&x>150&&y<205)x=288;
         txt(c,k+'/'+CAP,x,y+6,'800 19px '+FONT,k>=CAP?'#ff8d7c':me?'#b6ffbf':'#dcfbff','center',4.5)
       }
       if(p.alive){
