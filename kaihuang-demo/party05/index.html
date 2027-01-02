@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="af6ace487759">
+<meta name="kh-ver" content="b42321969106">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -99473,6 +99473,11 @@ const KH_CREW_STEPS=[
 {kind:'common',to:2,need:44,wait:1,pass:s=>s.best>=12||s.hero>=8},
 {kind:'common',to:3,need:68,wait:2,pass:s=>s.best>=15&&s.hero>=8}
 ];
+function khCrewOpen(h){
+if(h.n!==undefined)return h;
+const {core}=khCrewProgress({path:h});
+return {...h,...(core?{core}:{}),n:3*(h.runs||0)+khCrewCount(h.normal)+khCrewCount(h.heroic)};
+}
 function khCrewProgress(kit,lv=LV_CAP){
 const h=kit?.path||{},runs=h.runs||0,all=h.normal|h.heroic,cap=lv>=LV_CAP;
 const core=h.core??(h.n===undefined&&runs>=5?1:0);
@@ -99497,9 +99502,10 @@ if(core===h.core&&common===(h.common||0))return kit;
 return {...kit,path:{...h,core,common,...(up?{up}:{})}};
 }
 function khCrewCareer(p,path){
-const own=khEco.get('market')?.career?.(p);
+let own=khEco.get('market')?.career?.(p);
 if(!own)return path;
-const out={...path};
+own=khCrewOpen(own);
+const out={...khCrewOpen(path||{})};
 let more=false;
 for(const k of ['n','runs','best','core','common','up','normal','heroic']){
 const a=out[k]||0,b=own[k]||0,v=k==='normal'||k==='heroic'?a|b:Math.max(a,b);
@@ -99558,12 +99564,7 @@ for(let i=0;i<slots.length;i++)if(ids[i])out[slots[i]]=ids[i];
 return out;
 }
 function khCrewAdvance(p,kit,{layer,timed,improved,solo,boss,heroic,t=socNow(),role,ti,passed=[]}){
-const h={...kit.path},k={...kit,path:h},rule=KH_LOOT_RULE[boss];
-if(h.n===undefined){
-const {core}=khCrewProgress(kit);
-if(core)h.core=core;
-h.n=3*(h.runs||0)+khCrewCount(h.normal)+khCrewCount(h.heroic);
-}
+const h={...khCrewOpen(kit.path||{})},k={...kit,path:h},rule=KH_LOOT_RULE[boss];
 if(layer||rule?.kind==='partyEnd'&&DUNGEON[rule.place]?.lv===LV_CAP){
 h.runs=Math.min(999999,(h.runs||0)+1);h.n+=3;
 if(layer){

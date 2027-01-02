@@ -67,6 +67,11 @@ function suite(){
   assert.deepEqual([both.n,both.runs,both.best,both.normal,both.core,both.dry,both.kills],[70,20,9,0xffff,1,2,3]);
   assert.equal(slow.kit.path.n,40,'只看名单不改档');
   slow.kit={...slow.kit,path:both};assert.equal(view(),both,'合过以后不重复加');
+  // 两边都是旧记录：先各自折出首领数再比，已有的阶位不丢。
+  slow.kit={...slow.kit,path:{runs:30,normal:0xffff,heroic:0xf,core:3}};own.path={runs:8,normal:0xff,core:1};
+  const was=view();assert.deepEqual([was.n??110,was.core,was.runs],[110,3,30]);
+  own.path={runs:50,normal:0xffffff,core:1};assert.deepEqual([view().n,view().core,view().normal],[174,3,0xffffff]);
+  slow.kit={...slow.kit,path:{runs:7}};own.path={n:200,runs:3};assert.deepEqual([view().core,view().n],[1,200]);
   slow.L=L;khEco.get=real;
   console.log('通过 · 手气固定、十六周分布、按周升阶、旧档保留、居民和队友一份履历')
 }

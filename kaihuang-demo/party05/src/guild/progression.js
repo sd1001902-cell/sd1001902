@@ -21,6 +21,12 @@ const KH_CREW_STEPS=[
   {kind:'common',to:2,need:44,wait:1,pass:s=>s.best>=12||s.hero>=8},
   {kind:'common',to:3,need:68,wait:2,pass:s=>s.best>=15&&s.hero>=8}
 ];
+// n 是打倒过的首领总数，五人本和秘境一趟算三个。旧档没有这个数，按留下的记录折一个，已有的阶位一起封好。
+function khCrewOpen(h){
+  if(h.n!==undefined)return h;
+  const {core}=khCrewProgress({path:h});
+  return {...h,...(core?{core}:{}),n:3*(h.runs||0)+khCrewCount(h.normal)+khCrewCount(h.heroic)};
+}
 // 只认已保存的阶位。更换装备、调整装等或临时借装都不能解锁或升阶，到手的也不收回。
 function khCrewProgress(kit,lv=LV_CAP){
   const h=kit?.path||{},runs=h.runs||0,all=h.normal|h.heroic,cap=lv>=LV_CAP;
@@ -48,9 +54,10 @@ function khCrewPromote(p,kit,t){
 }
 // 世界居民自己打的和跟玩家打的算同一份履历，两边取多的那份。每周补缺、连续未提升仍各记各的。
 function khCrewCareer(p,path){
-  const own=khEco.get('market')?.career?.(p);
+  let own=khEco.get('market')?.career?.(p);
   if(!own)return path;
-  const out={...path};
+  own=khCrewOpen(own);
+  const out={...khCrewOpen(path||{})};
   let more=false;
   for(const k of ['n','runs','best','core','common','up','normal','heroic']){
     const a=out[k]||0,b=own[k]||0,v=k==='normal'||k==='heroic'?a|b:Math.max(a,b);
@@ -117,13 +124,7 @@ function khCrewDress(p,kit,role,ti,extra){
 // 所有活动复用同一奖励口。秘境由整本结算调用，自主训练不能累积或消耗跟队保底。
 // passed 是当前箱中尚未掷点的物品；补缺避免影响已产生的正常掉落。
 function khCrewAdvance(p,kit,{layer,timed,improved,solo,boss,heroic,t=socNow(),role,ti,passed=[]}){
-  const h={...kit.path},k={...kit,path:h},rule=KH_LOOT_RULE[boss];
-  // n 是打倒过的首领总数，五人本和秘境一趟算三个。旧档没有这个数，按留下的记录折一个。
-  if(h.n===undefined){
-    const {core}=khCrewProgress(kit);
-    if(core)h.core=core;
-    h.n=3*(h.runs||0)+khCrewCount(h.normal)+khCrewCount(h.heroic);
-  }
+  const h={...khCrewOpen(kit.path||{})},k={...kit,path:h},rule=KH_LOOT_RULE[boss];
   if(layer||rule?.kind==='partyEnd'&&DUNGEON[rule.place]?.lv===LV_CAP){
     h.runs=Math.min(999999,(h.runs||0)+1);h.n+=3;
     if(layer){
