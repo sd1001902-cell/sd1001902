@@ -1,19 +1,19 @@
 {
-"title": "全面测试 f3-eco-s5",
-"shards": 5,
+"title": "全面测试 f3-eco-s6",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-eco-s5_me": {
-"ref": "f7f0f7e3c85e2e560a81aecec21bdadc4453e686"
+"f3-eco-s6_me": {
+"ref": "d6dc658b613f94cabad1f1791d3dce46a6df5a8a"
 }
 },
 "tasks": [
 {
-"name": "f3-eco-s5__all",
+"name": "f3-eco-s6__all",
 "kind": "test",
-"ver": "f3-eco-s5_me",
+"ver": "f3-eco-s6_me",
 "sec": 11000
 }
 ]
