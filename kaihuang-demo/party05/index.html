@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="f81433ad7079">
+<meta name="kh-ver" content="145a6e1a539a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4691,7 +4691,7 @@ const KH_QUICK={cut:.6,k:.7};
 const khQuick=(G,u)=>(u===G.player||khPartyUnit(G,u))&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
 function khOrCd(G,u,id){const c=Math.max(0,skv(u,id,'cd')-(id==='pl_strike'&&khQuick(G,u)?KH_QUICK.cut:0));return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
-const khFoxHide = (G, u) => !!G.m4?.mir && u === G.player && !G.auto;
+const khFoxHide = (G, u) => !!(G.m4?.mir || G.night?.cast?.kind === 'veil' && !G.night.cast.found) && u === G.player && !G.auto;
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat&&(!G.pine||u!==G.player||G.pine.fight.involved(e)))) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
 const inR = p => p.alive && khWaterRules(G).jadeAllowed(G,u,p) && dist(u, p) <= HEAL_RANGE && (!G.night?.drake||ntSameBank(G,u,p)), ft = G.byId[u.ftarget];
@@ -11224,10 +11224,12 @@ else if(a?.k==='blood')guard('blood','逆流',a.at);
 return !!(m?.burn?.length||m?.drops?.length)
 }
 case 'nt_witch':
-if(h?.kind==='mirror'&&t-h.t>=1.4)fill('mirror','守镜心',h.t,h.z,h.r,2,h.at,null,u=>u.id===h.owner);
 if(j?.kind==='mirror'){
-const mirror=n.manor?.adds?.find(m=>m.u.alive);
-focus('glass','集火银镜','自己拾片',mirror?.u,j.until,j.t0);
+if(j.owner!==g.player.id)focus('glass','集火银镜','队友在拾镜',n.manor?.adds?.find(m=>m.u.alive)?.u,j.until,j.t0);
+return true
+}
+if(j?.kind==='veil'){
+if(j.found&&g.player.target!==b.id)focus('veil','集火真身','真身现形',b,j.until,j.t0,90,'select');
 return true
 }
 weak('镜甲破碎');
@@ -56373,7 +56375,7 @@ Object.assign(KH_DUTIES,{
 nt_gargoyle:['双坦分拉，别让两只靠近共鸣','照看双坦，躲开脚下的崩石','被盯上就绕到石像背后，锁线侧闪'],
 nt_wolf:['主坦拉狼王，副坦接住幼狼','把血痕目标抬到八成血止血','先杀幼狼，被追时依次穿索跑远'],
 nt_count:['撕裂两层换坦，拉离血池','血池往外放，盛宴前抬满全团','外排血池，打断虹吸，先杀血蝠'],
-nt_witch:['稳住朝向，躲碎片，光线避开队友','留意反伤，回响前补满全团','先打化身，引光穿镜，打断回响'],
+nt_witch:['镜子一出就把女巫拖出紫圈','盯住拾镜的人，镜裂前补满全团','拾镜别走回头路，没影子的才是真身'],
 nt_rider:['躲开亮道，跟骑过桥，落马后接住亡兵','跟骑过桥，落马时照看坦克，躲开锁魂','松开摇杆跟骑，落马后清亡兵、躲锁魂'],
 nt_siren:['拉住修女，打断祷词，合唱进青圈','合唱前抬过半血，进青圈群疗','打断祷词，先杀修女，合唱进青圈'],
 nt_king:['拉开伪王和影卫，靠近会加快献星','治疗技能被偷时，及时打断献星','被偷技能就打影卫，打断或控住它也能破招'],
@@ -61219,7 +61221,7 @@ const waiting=!!b&&hidden(g,b),age=n?t-n.t0:waiting?0:9;
 if(waiting||!r.glass)r.glass={x:waiting?b.x-z.x:0,y:waiting?b.y-z.y:0};
 const X=r.glass.x,Y=r.glass.y;
 glassWay(c,g,z,t);
-if(b?.alive){
+if(b?.alive&&n?.cast?.kind!=='veil'){
 c.save();c.translate(b.x-z.x,b.y-z.y+6);c.scale(1,-.83/KY);c.globalAlpha*=.15;
 drawDyBoss(c,0,0,'nt_witch',{actor:b,royal:true,s:.84,t,dir:cos(b.face||0)<0?-1:1});
 c.restore()
@@ -64181,6 +64183,7 @@ return {mates,fill,edge}
 const KH_FOE_BAR = { gap: 8, rows: 5 };
 const khFoeSeen = new Map(); let khFoeGame = null, khFoeLast = new Map();
 function khFoeAway(g, u) {
+if (g.night?.cast?.unlit && u.mob === 'nt_witch') return true;
 return !!g.crown && (u.mob === 'nt_witch' ? crownCustom(g, u) : !u.combat && (crownCustom(g, u) || crownOuterShadow(g, u)));
 }
 function khFoeBarLayout(g, list, al, z, faces=null) {
@@ -67621,7 +67624,7 @@ if(mask)c.restore();
 for (let i = FX.rings.length - 1; i >= 0; i--) { const r = FX.rings[i]; r.t += dt; if (r.t >= r.life) { FX.rings.splice(i, 1); continue } const k = r.t / r.life, rr = lerp(r.r0, r.r1, 1 - (1 - k) * (1 - k)) * Z, [X, Y] = W2S(r.x, r.y); if(samplePaint&&(X+rr+r.w<0||X-rr-r.w>LW||Y+rr+r.w<0||Y-rr-r.w>LH))continue; c.strokeStyle = 'rgba(' + r.col + ',' + (1 - k) * .85 + ')'; c.lineWidth = r.w * (1 - k * .6); c.beginPath(); if (r.half) c.ellipse(X, Y, rr, rr * KY, 0, r.a - r.half, r.a + r.half); else c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
 anGround(c, G, al);
 let list = [];
-for (const u of G.units) { if(air&&u.team===0)continue;const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:Math.min(170,62+(u.r*2.1+30)*Z))) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; if(khAtlas(G)?.depth?.(G,u,ux,uy))continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
+for (const u of G.units) { if(air&&u.team===0)continue;const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:Math.min(170,62+(u.r*2.1+30)*Z))) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || G.night?.cast?.unlit === u.id || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; if(khAtlas(G)?.depth?.(G,u,ux,uy))continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
 if (!G.pine && G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
 if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
 if (tg && tg.alive && P.alive&&!rqQuiet(G)&&!(G.crownClimb?.id===tg.id&&(crownSiege.active(G)||crownAerie.active(G)))) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
@@ -85874,7 +85877,7 @@ txt(c,label,x+34,y+13.5,'700 12px '+FONTN,clock.active?'#fff7dc':urgent?'#ffac91
 }
 const KH_GROUP_ORDER = { tq_chao: 0, tq_xing: 1, tq_chen: 2 };
 function khBossGroup(G, B) {
-if (!B || G.twins || G.kind !== 'dungeon') return null;
+if (!B || G.twins || G.kind !== 'dungeon' || G.night?.cast?.unlit) return null;
 const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
 let L;
 if (main && main.m7c && typeof m7Council === 'function') L = m7Council(G, main);
@@ -88328,48 +88331,51 @@ act:['2.6 秒内走出{红圈}。'],bad:'一下掉六七成血。'}
 ]
 },
 nt_witch:{
-key:'镜子一出来，由你捡三片镜片。镜片就掉在你身边，走进{青圈}踩上就收，捡到一片马上去下一片。',
+key:'收镜片别走回头路。你走过的路，三秒后会有一个紫色倒影原样走一遍，撞上就重伤。半血后三个女巫里，脚下没影子的才是真身。',
 lose:[
-'镜片没捡齐：看到镜子就停手去捡，9 秒内踩齐三个{青圈}。虚线指着最近的一片。',
-'踩进黑洞：镜子两边的{黑洞}踩一下掉六成多血。直着走去捡碰不到，别往镜子那边跑。',
-'捡完第一片不动：脚下马上出现{红圈}，2 秒多后炸，直接去捡下一片。',
+'拾镜走回头路：先看清三片在哪，想好一笔画完的路线再动。走过的地方会留下{紫线}，别再踩。',
+'收完一片站着不动：倒影一直跟在后面三秒，停下来就被追上。收到一片马上去下一片。',
+'女巫贴着镜子：坦克四秒多还没把她拖出{紫圈}，地上就多一个{黑洞}。',
+'打错女巫：脚下拖着长影子的两个是假的，打中会弹你一下。',
 '万镜回响没断：女巫读「万镜回响」时，谁的打断好了谁就按。'
 ],
-tank:'镜子一出来，主坦马上把女巫往远离镜子的方向拉，2 秒内隔开 140 码以上，不然多一个黑洞。副坦去打银镜，留打断给「万镜回响」。',
+tank:'镜子一出来，镜子四周有一个大{紫圈}，主坦马上把女巫往圈外拖，四秒多拖出去就行。副坦去打银镜，留打断给「万镜回响」。',
 tankH:'「倒影反刺」时两坦靠在一起，一起接。',
-heal:'每轮照镜开始后 12 秒有「镜裂」，全队掉六成多血，落地前抬满。捡镜片的人最容易掉血，多看他。',
-dps:'不捡镜片的人先打碎银镜，再打女巫。镜片捡齐后的 7 秒、打断回响后的 5 秒，她受到的伤害多三成左右，爆发留到这时。',
+heal:'盯住头上写着「拾镜」的人，他一撞就掉半管血。镜片收齐后三秒有「镜裂」，提前把全队抬满。',
+dps:'没轮到你拾镜就先打碎银镜，再打女巫。镜片收齐后的 7 秒、打破真身后的 6 秒、打断回响后的 5 秒，她受到的伤害多三成左右，爆发留到这时。',
 moves:[
-{n:'拾镜',who:'你',at:'开打 14 秒第一次，之后每 30 秒一次，限时 9 秒',
-see:'你旁边立起一面镜子，你这边地上掉下三片镜片，每片脚下一个{青圈}。一条虚线从你指到最近的一片。',
-act:['顺着虚线走进{青圈}，踩上就收，不用按技能。','收了一片马上去下一片，三片都收齐。','镜子两边有{黑洞}，别往那边走。镜子对面那个影子只是画面，不用管。'],
-good:'捡齐三片，女巫 7 秒内受到的伤害多三成。',
-bad:'每少一片，全队掉一成左右的血。一片都没捡，还叠一层「永夜烙印」，之后挨打都更疼。',
-nx:'黑洞有一个，女巫离镜子太近会多一个。这场开打 276 秒狂暴，再过 8 秒全团倒下。',
-hx:'黑洞有两个。关键失误两次直接团灭。算失误的有：回响读完，棱光一次扫中三个人，反刺没人补上。'},
-{n:'镜片残像',who:'你',at:'捡到第一片的时候。女巫 65% 血以下，捡第二片也有',
-see:'你脚下出现{红圈}，2.3 秒后炸。',
-act:['捡到就走，直接去下一片。'],
-bad:'站着不动掉九成血。'},
-{n:'镜外人',who:'你',at:'照镜的时候，用不用都行',
-see:'镜子脚下有一个小{白圈}，走进去会换到镜子另一边。',
-act:['先把镜片捡齐，有空再去踩一下。','两边就是{黑洞}，从正中间走进去。'],
-good:'这 10 秒你的伤害多三成。'},
+{n:'拾镜',who:'你和队友轮流',at:'开打 14 秒第一次，女巫半血前每 36 秒左右一次。头一次是你，下一次是队友，这样轮着来',
+see:'地上掉下三片镜片，每片脚下一个{青圈}，中间有两个{黑洞}。你身后慢慢站起一个紫色倒影。',
+act:['先看一眼三片的位置，挑一条不回头、不交叉的路。最近的那片常常放在中间，先拿它，后面就得横穿自己的脚印。','走进{青圈}踩上就收。收了马上走，倒影就在三秒后面。','白色虚点是倒影快要走的路，{紫线}是它走过的路，两样都别碰。绕开{黑洞}。','轮到队友时你去打银镜，不用管镜片。'],
+good:'收齐三片，女巫 7 秒内受到的伤害多三成。',
+bad:'撞上倒影或踩到{紫线}重伤，收到的镜片还掉一片，落到别处要重新捡。时间到没收齐，算一次关键失误，全队重伤。',
+nx:'时间宽一些，撞一下掉四成血，{紫线}五秒就散。错三次全团倒下。',
+hx:'撞一下掉六成血，{紫线}一直留到这轮结束。关键失误两次全团倒下。算失误的还有：没打破真身，回响读完，棱光一次扫中三个人，反刺没人补上。'},
+{n:'黑洞',who:'拾镜的人',at:'每次照镜时一起出现',
+see:'地上两个带{紫边}的黑圆，挡在最顺的路上。女巫贴着镜子不走，会再开一个。',
+act:['绕过去。每次都留了一条不用穿洞的路。','主坦把女巫拖出镜子四周的大{紫圈}，第三个就不会开。'],
+bad:'踩一下，普通掉三成多血，英雄掉近一半。'},
 {n:'银镜',who:'输出',at:'每次照镜时一起出现',
-see:'女巫另一侧立着一个「银镜」，一条{紫线}连着女巫。',
-act:['不捡镜片的人先打碎它。','银镜还在的时候，别打女巫。'],
-bad:'银镜没碎就打女巫，伤害会弹回来，每 2 秒最多掉三成血。'},
-{n:'镜裂',who:'全队',at:'每轮照镜开始后 12 秒',
+see:'女巫身边立着一个「银镜」，一条{紫线}连着女巫。',
+act:['不拾镜的人先打碎它。','银镜还在的时候，别打女巫。'],
+bad:'银镜没碎就打女巫，伤害会弹回来，每 2 秒最多掉三成血。拾镜的人不吃这个。'},
+{n:'镜裂',who:'全队',at:'镜片收齐后 3 秒',
 see:'提示「镜裂 · 抬满团血」和倒数。',
 act:['躲不掉，治疗提前把全队抬满。','落地后马上接群疗。'],
-bad:'全队掉六成多血，镜片捡齐了也会来。女巫 65% 血以下，1.6 秒后还有余震，三成血以下两次。'},
-{n:'万镜回响',who:'全队',at:'开打 25 秒第一次，之后每 26 秒，女巫半血以后每 21 秒',
+bad:'全队掉六七成血。女巫 65% 血以下，1.6 秒后还有余震，三成血以下两次。'},
+{n:'认真身',who:'全队',at:'女巫半血后，每次拾镜结束 8 秒后来一次',
+see:'场上出现三个一样的女巫。两个脚下拖着长长的{黑影}，一个脚下干干净净。你手上的目标会丢掉。',
+act:['点脚下没影子的那个，打中一下就算认出来，假的当场碎掉，全队跟着转火。','你没找到也会有队友认出来，只是慢几秒，剩下打她的时间就短了。','认出来以后所有人马上打她，爆发可以交。'],
+good:'打破真身，她 6 秒内受到的伤害多三成。',
+bad:'打中假的，自己掉三到四成半的血。时间到没打破真身，算一次关键失误，全队重伤。',
+nx:'限时 13 秒。',hx:'限时 10 秒半，要打掉的血也更多。'},
+{n:'万镜回响',who:'全队',at:'女巫半血前，每次照镜开始后 22 秒左右。半血后在认完真身 4 秒后',
 see:'女巫头上读条「万镜回响」，读 3 秒。提示会说让谁用什么技能打断。',
 act:['提示点到你就马上打断。没点到你，打断好了也可以按。'],
 good:'断掉以后，她 5 秒内受到的伤害多近三成。',
-bad:'读完全队掉七到九成血，2 秒多后再掉三到五成，叠一层「永夜烙印」。',
+bad:'读完全队掉一大截血，2 秒多后再掉一截，叠一层「永夜烙印」。',
 hx:'读完一次算一次关键失误，第二次直接团灭。'},
-{n:'棱光辐射',who:'全队',at:'照镜和回响的空档里来，常在回响断掉以后',
+{n:'棱光辐射',who:'全队',at:'女巫半血前，照镜和回响的空档里来。半血后没有了',
 see:'女巫身上射出六道{红光束}，中间夹着六道淡{紫光束}。',
 act:['先站到两道红光中间。','红的一炸完，往旁边挪一小步，站到刚炸过的地方。两下隔 1 秒多。','离女巫远一点，中间的空更宽。'],
 bad:'扫中掉七成血左右。一次扫中三个人，全队再掉一截血，叠一层「永夜烙印」。'},
@@ -88377,10 +88383,6 @@ bad:'扫中掉七成血左右。一次扫中三个人，全队再掉一截血，
 see:'当前坦克脚下{橙圈}，写着「穿镜刺」，倒数 2.7 秒。',
 act:['坦克在数到零之前开减伤。','治疗提前把他抬满。'],
 bad:'没开减伤一下掉七成血左右。'},
-{n:'守镜心',only:'hero',who:'输出、治疗',at:'每轮照镜开始后 5 秒多结算',
-see:'镜子脚下出现{金圈}，写着「两人守镜心」和倒数。',
-act:['除了坦克和捡镜片的人，至少两个人站进{金圈}，站到倒数结束。','捡镜片的人不用管，站进去也不算人头。'],
-bad:'人不够，全队掉四成多血。站够了，进圈的人各掉三成左右。'},
 {n:'倒影反刺',only:'hero',who:'双坦',at:'血量到 81%、52%、24% 时各一次',
 see:'原坦脚下有大{金圈}，头上写着「双坦合接」，4.7 秒后重击。',
 act:['副坦走进原坦的{金圈}，两坦靠在一起，直到重击过去 3 秒。','原坦开减伤，治疗先给他上盾、抬满。','只剩一个坦克时，至少三个人贴到他脚下的{金圈}里，站到三下挨完。'],
@@ -100217,7 +100219,7 @@ const mechanics=[
 [/焚心|熔核|砧/,'tq_zhurong'],[/斩将|单挑|退闪追|弩车|叛将铁甲/,'tq_ge'],
 [/天倾.*滑|触柱|水涡|换边浪|洪荒/,'tq_gonggong'],[/指南车|五兵|夺兵|牵车/,'tq_chiyou'],
 [/裂岩翼|石化冲撞|双翼共鸣|碎岩余震/,'nt_gargoyle'],[/血痕|猎索|金索|幼狼/,'nt_wolf'],
-[/血蔷薇|鲜血沸腾|鲜血虹吸|撕裂之爪|血月盛宴|血池|越线排池/,'nt_count'],[/碎镜|贯镜光|万镜回响|银镜|金镜|镜盾/,'nt_witch'],
+[/血蔷薇|鲜血沸腾|鲜血虹吸|撕裂之爪|血月盛宴|血池|越线排池/,'nt_count'],[/碎镜|贯镜光|万镜回响|银镜|金镜|镜盾|拾镜|倒影|影线|没影子|镜影/,'nt_witch'],
 [/破门疾驰|亡者锁魂|幽骑/,'nt_rider'],[/静音区|祷词|修女|合唱/,'nt_siren'],
 [/窃星令|斩星|献星|影卫|王印|回斩/,'nt_king'],[/龙心|颚鳞|守火柱|焚血咆哮|碎甲重咬|镇压龙爪|四塔缺光|折翼|第十三响|翼根|避息|断桥余震|晨光余焰|晨光守护|碎心裂隙/,'nt_dragon'],
 [/雷环|雷骨/,'kui'],[/镇龙符/,'tg_longchi'],[/九首环顾/,'tg_jiufeng'],
@@ -103829,7 +103831,7 @@ tq_gonggong:[['ram','swap','没人接触柱'],['lanes','move','没躲过天裂']
 nt_gargoyle:[['stone','light','石像鬼撞偏，没能击破石甲']],
 nt_wolf:[['wolf','light','狼王没踩全猎索，嚎叫伤及全队']],
 nt_count:[['coffin','dps','血池没放远，伯爵汲血']],
-nt_witch:[['witch','light','银镜化身未破，反伤压垮队伍']],
+nt_witch:[['witch','light','拾镜走了回头路，被倒影追上']],
 nt_rider:[['horse','swap','未能及时避开幽骑冲锋']],
 nt_siren:[['note','light','合唱时没躲进静音区']],
 nt_king:[['king','light','影卫献星成功，技能继续被封锁']],
@@ -118068,188 +118070,510 @@ status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/'
 })
 })();
 (()=>{
-function image(j,u){
-const x=j.x-u.x,d=Math.abs(x);
-return {x:u.x+x*(d>150?300/d:2),y:u.y}
-}
-function guide(g){return g.player.alive?g.player:ntBuddy(g,null)||bpLeader(g)}
+const DELAY=3;
+const BODY=30,LINE=13;
+const HOLE=55,PULL=150;
+const HOLES=2,CAP=1300;
+const RULE={
+normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,need:.010,slips:3},
+heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,need:.012,slips:2}
+};
+const rule=g=>g.heroic?RULE.heroic:RULE.normal;
+const EDGE=[[-360,50],[-335,185],[-335,-130],[-225,-285],[65,-320],[235,-295],[335,-160],[350,30],[325,175],[-150,200],[150,200]];
+const BOX=[-430,410,-350,250],inBox=(a,x,y,k=0)=>x-a.x>=BOX[0]-k&&x-a.x<=BOX[1]+k&&y-a.y>=BOX[2]-k&&y-a.y<=BOX[3]+k;
+const TRIO=[[-290,50],[0,-185],[290,50]];
+const hurt=(g,b,u,pct,name)=>raidHit(g,b,u,pct/(b.khRaidTune?.[2]||1),name);
+const count=(n,k)=>{n.tally[k]=(n.tally[k]||0)+1};
 function gap(z,a,c){
 const x=c.x-a.x,y=c.y-a.y,k=clamp(((z.x-a.x)*x+(z.y-a.y)*y)/(x*x+y*y||1),0,1);
-return dist(z,{x:a.x+x*k,y:a.y+y*k})
+return len2(z.x-a.x-x*k,z.y-a.y-y*k)
+}
+const CELL=36,GW=33,GH=23,GX=-576,GY=-400,mask=new WeakMap();
+function floor(a){
+let m=mask.get(a);
+if(!m){
+m=new Uint8Array(GW*GH);
+for(let i=0;i<m.length;i++)m[i]=ntRoomHas(a,a.x+GX+(i%GW)*CELL,a.y+GY+(i/GW|0)*CELL,28)?1:0;
+mask.set(a,m)
+}
+return m
+}
+function leg(a,from,to,holes,past){
+const free=(x,y,line)=>{
+for(const z of holes)if(len2(x-z.x,y-z.y)<HOLE+22)return false;
+if(past.length>1&&len2(x-from.x,y-from.y)>80){
+const q={x,y};
+for(let i=1;i<past.length;i++)if(!past[i].cut&&gap(q,past[i-1],past[i])<line)return false
+}
+return true
+};
+const m=floor(a),cx=v=>clamp(Math.round((v-a.x-GX)/CELL),0,GW-1),cy=v=>clamp(Math.round((v-a.y-GY)/CELL),0,GH-1);
+const s=cy(from.y)*GW+cx(from.x),e=cy(to.y)*GW+cx(to.x);
+const cost=new Float32Array(GW*GH).fill(1e9),prev=new Int16Array(GW*GH).fill(-1),state=new Uint8Array(GW*GH);
+const at=i=>({x:a.x+GX+(i%GW)*CELL,y:a.y+GY+(i/GW|0)*CELL}),guess=i=>Math.hypot(i%GW-e%GW,(i/GW|0)-(e/GW|0));
+const open=[s];cost[s]=0;
+while(open.length){
+let k=0;for(let i=1;i<open.length;i++)if(cost[open[i]]+guess(open[i])<cost[open[k]]+guess(open[k]))k=i;
+const i=open[k];open[k]=open[open.length-1];open.pop();
+if(i===e)break;
+if(state[i]===2)continue;state[i]=2;
+const x=i%GW,y=i/GW|0;
+for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){
+const X=x+dx,Y=y+dy,o=Y*GW+X;
+if(!dx&&!dy||X<0||Y<0||X>=GW||Y>=GH||state[o]===2)continue;
+if(!state[o]){
+const p=at(o);
+if(o!==e&&(!m[o]||!free(p.x,p.y,46))){state[o]=2;continue}
+state[o]=1
+}
+const p=at(o),v=cost[i]+(dx&&dy?1.414:1)*(inBox(a,p.x,p.y)?1:3);
+if(v<cost[o]-1e-4){if(cost[o]>1e8)open.push(o);cost[o]=v;prev[o]=i}
+}
+}
+if(cost[e]>1e8)return null;
+const pts=[to];for(let i=prev[e];i>=0&&i!==s;i=prev[i])pts.push(at(i));
+pts.push({x:from.x,y:from.y});pts.reverse();
+const clear=(p,q)=>{
+const d=len2(q.x-p.x,q.y-p.y),n=Math.ceil(d/16);
+for(let i=1;i<n;i++){const x=p.x+(q.x-p.x)*i/n,y=p.y+(q.y-p.y)*i/n;if(!ntRoomHas(a,x,y,24)||!free(x,y,36)||!inBox(a,x,y,20)&&inBox(a,p.x,p.y,20))return false}
+return true
+};
+const out=[pts[0]];
+for(let i=0;i<pts.length-1;){let k=pts.length-1;while(k>i+1&&!clear(pts[i],pts[k]))k--;out.push(pts[k]);i=k}
+return out
+}
+const ORDERS={1:[[0]],2:[[0,1],[1,0]],3:[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]};
+const orders=(from,shards)=>ORDERS[shards.length].map(o=>{
+let p=from,d=0;for(const i of o){d+=dist(p,shards[i]);p=shards[i]}
+return {o,d}
+}).sort((p,q)=>p.d-q.d);
+function solve(a,from,shards,holes,past=[]){
+let best=null;
+const list=orders(from,shards);
+for(const {o,d} of list){
+if(best&&d>=best.len)break;
+let p=from,walk=past.length?past.concat([from]):[from],len=0,route=[],ok=true;
+for(const i of o){
+const step=leg(a,p,shards[i],holes,walk);
+if(!step){ok=false;break}
+for(let k=1;k<step.length;k++){len+=dist(step[k-1],step[k]);route.push({x:step[k].x,y:step[k].y})}
+walk=walk.concat(step.slice(1));p=shards[i]
+}
+if(ok&&(!best||len<best.len))best={route,len}
+}
+return best
+}
+function greedy(from,shards){
+const left=shards.slice(),out=[];let p=from;
+while(left.length){left.sort((a,c)=>dist(p,a)-dist(p,c));p=left.shift();out.push(p)}
+return out
+}
+function snag(w){
+for(let k=2;k<w.length;k++){
+const d=dist(w[k-1],w[k]),m=Math.ceil(d/22);
+for(let i=1;i<m;i++){
+const q={x:lerp(w[k-1].x,w[k].x,i/m),y:lerp(w[k-1].y,w[k].y,i/m)};
+for(let h=1;h<k;h++)if(gap(q,w[h-1],w[h])<20&&(h<k-1||dist(q,w[k-1])>110))return true
+}
+}
+return false
+}
+function fork(g,a,p){
+const t=g.rnd()*TAU,r=200+g.rnd()*90,c=dcos(t),s=dsin(t),m=r*(.3+.4*g.rnd()),tilt=(g.rnd()-.5)*.5,side=g.rnd()<.5?1:-1;
+const at=(k,w)=>{const q=t+side*(PI/2+tilt);return {x:p.x+c*m+dcos(q)*k*w,y:p.y+s*m+dsin(q)*k*w}};
+const list=[{x:p.x+c*r,y:p.y+s*r},at(1,195+g.rnd()*110),at(-1,235+g.rnd()*170)];
+return list.every((q,i)=>inBox(a,q.x,q.y,-55)&&ntRoomHas(a,q.x,q.y,34)&&list.every((v,h)=>h<=i||dist(v,q)>190))?list:null
+}
+function arrange(g,b,p){
+const a=b.arena,all=EDGE.map(([x,y])=>({x:a.x+x,y:a.y+y})).filter(q=>ntRoomHas(a,q.x,q.y,34)&&dist(q,p)>190);
+let best=null;
+const trap=180;
+for(let k=0,runs=0;k<trap+60&&runs<5;k++){
+let s=k<trap?fork(g,a,p):null;
+if(k>=trap){
+const pool=all.slice();s=[];
+while(s.length<3&&pool.length){const q=pool.splice(g.rnd()*pool.length|0,1)[0];if(s.every(v=>dist(v,q)>300))s.push(q)}
+if(s.length<3||orders(p,s)[0].d>CAP*.82&&k<trap+40)continue
+}
+if(!s)continue;
+const w=[p,...greedy(p,s)],holes=[];
+if(k<trap&&!snag(w))continue;
+for(const [i,c,f] of [[1,2,.5],[2,3,.3],[2,3,.7],[0,1,.5],[2,3,.5],[1,3,.5],[0,2,.5],[0,3,.5],[1,3,1.35],[1,2,1.4],[0,1,1.6]]){
+const z={x:lerp(w[i].x,w[c].x,f),y:lerp(w[i].y,w[c].y,f)};
+if(holes.length<=HOLES&&dist(z,p)>100&&s.every(q=>dist(q,z)>HOLE+38)&&holes.every(q=>dist(q,z)>130)&&ntRoomHas(a,z.x,z.y,20))holes.push(z)
+}
+if(holes.length<=HOLES)continue;
+const r=solve(a,p,s,holes);runs++;
+if(!r||best&&r.len>=best.len)continue;
+best={shards:s,holes:holes.slice(0,HOLES),extra:holes[HOLES],route:r.route,len:r.len};
+if(r.len<=CAP)break
+}
+return best||{shards:greedy(p,all).filter((q,i,l)=>!i||dist(q,l[0])>300).slice(0,3),holes:[],route:null,len:0}
+}
+function pick(g,b,n){
+const p=g.player,bots=g.party.filter(u=>u.alive&&u!==p&&!isTank(g,u)&&roleOf(u)==='dps'&&!(u.stun>0)&&!u.swal);
+n.turns=(n.turns||0)+1;
+if(n.turns%2&&p.alive&&!p.swal&&!(isTank(g,p)&&b.target===p.id))return p;
+return bots[(n.turns/2|0)%(bots.length||1)]||(p.alive?p:g.party.find(u=>u.alive))
+}
+function fresh(j,born){j.trail=[];j.head=0;j.born=born}
+function outward(g,b){
+const tk=g.byId[b.target]||g.tank,now=datan2(tk.y-b.y,tk.x-b.x);let best,top=-1e9;
+for(let i=0;i<24;i++){
+const a=i*TAU/24,p=ntNear(b,b.x+420*dcos(a),b.y+420*dsin(a),40),v=Math.min(dist(p,b),400)-Math.abs(angDiff(a,now))*22;
+if(v>top){top=v;best=p}
+}
+return best
 }
 function begin(g,b,n){
-const p=guide(g);if(!p)return;
-bpRound(g);n.next=g.t+30;
-const j=ntJob(g,b,'mirror',9),h=g.rnd()<.5?1:-1;
-const melee=CLS[p.cls].auto?.melee,s=(melee?p.x>=b.x:b.arena.x>=p.x)?1:-1;
-const mirror=melee?ntNear(b,b.x+s*clamp(Math.abs(p.x-b.x)+60,156,240),b.y+clamp(p.y-b.y,-40,40),202):ntNear(b,p.x+s*130,p.y,202);
-Object.assign(j,mirror,{owner:p.id,found:0,swapped:false});
-const local=(x,y)=>({x:j.x+x*s,y:j.y+y*h});
-j.shards=[local(-70,108),local(-165,-45),local(-45,-112)].map(pt=>({x:pt.x,y:pt.y,pt}));
-const pts=[{x:p.x,y:p.y},...j.shards],free=z=>pts.every((a,i)=>pts.slice(i+1).every(c=>gap(z,a,c)>74));
-const spots=[local(16,66),local(22,-74),local(78,-4),local(84,104),local(84,-108),local(150,30)].filter(free);
-j.holes=spots.splice(0,g.heroic?2:1);
-for(const z of j.holes)z.next=g.t+1;
-j.extra=spots[0];j.check=j.extra?g.t+2:Infinity;
-const spot=ntNear(b,b.x-84*s,b.y-h*72);
-const u=ntMinion(g,b,'nt_image',spot,'nt_choir','银镜',{hpK:g.heroic?4.1:3.1});
-u.def={...u.def,art:['dyb','nt_witch',.52],ranged:900,spd:0};
-u.spd=0;u.r=22;u.prio=4;
-u.abil=[{a:{k:'cast',n:'镜刺',cast:2.2,dmg:540,eff:'bolt',cd:4.9},t:2.25}];
-n.manor.adds=[{u,end:j.until}];
-ntSay(g,'地上三片镜片 · 走过去踩上就收',j.until);
+const R=rule(g),u=pick(g,b,n);if(!u)return;
+const set=arrange(g,b,u),j=ntJob(g,b,'mirror',R.rest+clamp(set.len/158*1.2,6.5,10.5));
+if(u===g.player)bpRound(g);
+n.next=Infinity;count(n,'mirror');count(n,u===g.player?'mine':'theirs');
+const pull=outward(g,b),c=datan2(b.y-pull.y,b.x-pull.x);
+Object.assign(j,ntNear(b,b.x+92*dcos(c),b.y+92*dsin(c),70),{owner:u.id,found:0,hits:0,holes:set.holes.map(z=>({...z,next:g.t+1})),extra:set.extra,
+check:g.t+4.6,route:set.route,order:[]});
+j.shards=set.shards.map(q=>({x:q.x,y:q.y,pt:q}));
+j.pull=pull;fresh(j,g.t+R.born);
+const e=ntMinion(g,b,'nt_image',ntNear(b,b.x+84*dcos(c+1.6),b.y+84*dsin(c+1.6)),'nt_choir','银镜',{hpK:g.heroic?4.1:3.1});
+e.def={...e.def,art:['dyb','nt_witch',.52],ranged:900,spd:0};
+e.spd=0;e.r=22;e.prio=4;
+e.abil=[{a:{k:'cast',n:'镜刺',cast:2.2,dmg:540,eff:'bolt',cd:4.9},t:2.25}];
+n.manor.adds=[{u:e,end:j.until}];
+ntSay(g,u===g.player?'去拾镜 · 别走回头路':b.target===g.player.id?'把女巫拖出紫圈':u.name+'拾镜 · 你打银镜',j.until)
+}
+function touched(g,j,u){
+const h=j.trail,t=g.t;
+if(t>=j.born)h.push({t,x:u.x,y:u.y,f:u.face,w:u.walk,m:u.moving});
+while(j.head<h.length&&h[j.head].t<=t-DELAY)j.head++;
+if(!j.head)return '';
+if(dist(u,h[j.head-1])<BODY)return '倒影';
+const life=rule(g).life;
+for(let i=3;i<j.head;i+=3){
+const a=h[i-3],c=h[i];
+if(t-DELAY-a.t>life||Math.abs(a.x-u.x)>60||Math.abs(a.y-u.y)>60||dist(a,c)>70)continue;
+if(gap(u,a,c)<LINE)return '影线'
+}
+return ''
+}
+function spill(g,b,j,u){
+const q=j.order.pop();if(!q)return;
+const a=b.arena,rest=j.shards.filter(v=>!v.done);
+const list=EDGE.map(([x,y])=>({x:a.x+x,y:a.y+y})).filter(p=>ntRoomHas(a,p.x,p.y,34)&&dist(p,u)>240&&rest.every(v=>dist(v,p)>200)&&j.holes.every(z=>dist(z,p)>100))
+.sort((p,c)=>dist(p,u)-dist(c,u));
+const spot=list.slice(0,4).find(p=>solve(a,u,[...rest,p],j.holes))||list[0]||q;
+q.x=spot.x;q.y=spot.y;q.pt={x:spot.x,y:spot.y};q.done=false;q.fell=g.t;j.found--
+}
+function haunt(g,b,n,j,u){
+const why=touched(g,j,u);if(!why)return;
+count(n,why==='倒影'?'touch':'line');if(u===g.player)count(n,'myHit');
+j.hits++;j.route=null;fresh(j,g.t+1);
+ev(g,{k:'boom',x:u.x,y:u.y,r:46});
+hurt(g,b,u,rule(g).touch,why==='倒影'?'撞上倒影':'踩到影线');
+if(g.state!=='play'||!u.alive)return;
+const lost=j.found>0;spill(g,b,j,u);
+if(u===g.player)khCall(g,'mirrorHit',(why==='倒影'?'撞上倒影':'踩到走过的路')+(lost?' · 掉了一片':''),-1)
+}
+function ledger(g,n){
+const cap=rule(g).slips,k=n.faults||0;
+if(ntFaultCap(g,n)<=cap||k===(n.slips||0))return;
+n.slips=k;
+if(k>=cap)ntWipe(g,'第'+k+'次关键失误，全团被镜子吞没');
+else khCall(g,'mirrorSlip','关键失误 '+k+' 次'+(k===cap-1?' · 再错一次团灭':' · 还能错一次'),-1)
 }
 function finish(g,b,n,j){
-if(j.found<3||j.owner!==g.player.id)g.bp.hard=false;
+const ok=j.found===3,mine=j.owner===g.player.id;
+if(mine&&(!ok||j.hits))g.bp.hard=false;
 for(const a of n.manor.adds)if(a.u.alive)ntDismiss(g,a.u.id);
-n.manor.adds=[];ntDrop(g);
-if(j.found===3){
-n.weak=g.t+7;n.weakK=1.30;ntNote(g,true,'镜甲已碎 · 七秒易伤')
-}else{
-if(!j.found)ntPlanBrand(g,b,'mirror');
-ntPlanFail(g,'mirror','漏收 '+(3-j.found)+' 片碎镜',false);
-ntPulse(g,b,(g.heroic?.10:.07)*(3-j.found)/(b.khRaidTune?.[2]||1),'漏收镜片')
+n.manor.adds=[];ntDrop(g);count(n,ok?'full':'short');if(mine&&ok)count(n,'myFull');
+const late=n.stage>=2;
+if(ok){n.weak=g.t+7;n.weakK=1.30;ntNote(g,true,'镜甲已碎 · 七秒易伤')}
+else{ntPlanFail(g,'mirror','漏收 '+(3-j.found)+' 片碎镜',false);ntFaultWave(g,'mirror','漏收镜片')}
+n.veilAt=late?g.t+8:Infinity;
+n.manor.cast=late?Infinity:j.t0+22;
+n.next=late?Infinity:Math.max(j.t0+36,g.t+18)
 }
+function mirror(g,b,n,j){
+const t=g.t,m=n.manor;
+m.adds=m.adds.filter(a=>a.u.alive);
+let u=g.byId[j.owner];
+if(!u.alive){
+const left=j.shards.filter(q=>!q.done);
+u=g.party.filter(v=>v.alive&&!isTank(g,v)&&!v.swal).sort((p,q)=>Math.min(...left.map(z=>dist(z,p)))-Math.min(...left.map(z=>dist(z,q))))[0]||g.party.find(v=>v.alive);
+if(!u)return;
+j.owner=u.id;j.route=null;j.reacts={};j.until=Math.max(j.until,t+3+3*left.length);fresh(j,t+1);
+ntSay(g,u===g.player?'换你拾镜 · 别走回头路':u.name+'接着拾镜',j.until)
+}
+if(t>=j.check&&dist(b,j)<PULL&&j.extra){
+j.holes.push({...j.extra,next:t+1.2});j.extra=null;j.check=Infinity;count(n,'extra');
+khCall(g,'mirrorHole','女巫贴着镜子 · 多开一个黑洞',-1)
+}
+for(const z of j.holes)if(dist(u,z)<HOLE&&!(z.next>t)){
+z.next=t+1.4;count(n,'hole');hurt(g,b,u,rule(g).hole,'黑镜洞');
+if(!u.alive||g.state!=='play')return
+}
+haunt(g,b,n,j,u);
+if(!u.alive||g.state!=='play')return;
+for(const q of j.shards)if(!q.done&&dist(q,u)<30&&!(t-q.fell<.4)){
+q.done=true;j.found++;j.order.push(q);ev(g,{k:'boom',x:q.x,y:q.y,r:30});
+dealDmg(g,null,b,b.hpMax*.008,{raw:1,khEcho:1,nocrit:1,ntMirror:1});
+if(!b.alive)return
+}
+if(t>=j.until||j.found===3)finish(g,b,n,j)
+}
+function veil(g,b,n){
+const R=rule(g),a=b.arena,j=ntJob(g,b,'veil',R.find),real=g.rnd()*3|0;
+n.veilAt=Infinity;count(n,'veil');
+b.swing=null;b.bc=null;b.act='raise';b.actT=0;
+Object.assign(j,{unlit:b.id,fakes:[],found:0,dealt:0,need:b.hpMax*R.need,wrong:0,tries:0});
+TRIO.forEach(([x,y],i)=>{
+const p=ntNear(b,a.x+x,a.y+y,50);
+ev(g,{k:'boom',x:p.x,y:p.y,r:60});
+if(i===real){b.x=b.px=p.x;b.y=b.py=p.y;b.face=PI/2;return}
+const f=ntMinion(g,b,'nt_veil',p,'nt_witch','镜中女巫');
+f.kind='boss';f.mob='nt_witch';f.buffs=b.buffs.map(z=>({...z}));f.hpMax=b.hpMax;f.hp=b.hp;f.r=b.r;f.spd=0;f.abil=[];f.face=PI/2;f.act='raise';f.actT=0;f.prio=0;
+j.fakes.push(f.id)
+});
+for(const u of g.party){
+if(u.cast)cancelCast(g,u);
+u.queue=null;u.target=0;u.pick=0;if(u.pet)u.pet.tid=0
+}
+g.input.target=0;
+const c=n.court;if(c){c.crush=null;c.next=Math.max(c.next,j.until+2)}
+j.look=g.t+3.2;
+ntSay(g,'找没影子的女巫',j.until)
+}
+function scatter(g,j){
+for(const id of j.fakes){
+const e=g.byId[id];if(!e?.alive)continue;
+ev(g,{k:'boom',x:e.x,y:e.y,r:44});m7Gone(e);
+for(const u of g.party)if(u.target===id)u.target=0
+}
+j.fakes=[]
+}
+function spot(g,b,n,j,u){
+j.found=g.t;j.by=u.id;count(n,u===g.player?'mySpot':'botSpot');
+scatter(g,j);
+for(const v of g.party)if(v!==g.player)v.target=b.id;
+if(u===g.player)g.bp.spotted=true;
+ntSay(g,u===g.player?'真身找到了 · 全力打':u.name+'认出真身 · 快转火',j.until)
+}
+function mistake(g,b,n,j,u,e){
+count(n,u===g.player?'myWrong':'botWrong');
+ev(g,{k:'boom',x:e.x,y:e.y,r:44});m7Gone(e);j.fakes=j.fakes.filter(id=>id!==e.id);
+for(const v of g.party)if(v.target===e.id)v.target=0;
+hurt(g,b,u,rule(g).wrong,'镜影反噬');
+if(g.state==='play'&&u===g.player)khCall(g,'veilWrong','这个有影子 · 是假的',-1)
+}
+function search(g,b,n,j){
+const t=g.t;
+if(j.wrong){const e=g.byId[j.wrong];j.wrong=0;if(e?.alive)mistake(g,b,n,j,g.player,e);if(g.state!=='play')return}
+if(!j.found&&t>=j.look){
+const list=g.party.filter(u=>u.kind==='bot'&&u.alive&&!isTank(g,u)&&roleOf(u)==='dps'&&!(u.stun>0)).sort((p,q)=>khCrewMastery(g,q)-khCrewMastery(g,p)||p.id-q.id);
+const u=list[j.tries]||list[0]||g.party.find(v=>v.kind==='bot'&&v.alive);
+if(u){
+const r=ntReacts(g,u,j);
+if(!r.forgot&&t>=j.look+r.late)spot(g,b,n,j,u);
+else if(r.forgot&&t>=j.look+.3){
+const e=g.byId[j.fakes[0]];j.tries++;j.look=t+1.6;
+if(e?.alive)mistake(g,b,n,j,u,e);
+if(g.state!=='play')return
+}
+}
+}
+const won=j.found&&j.dealt>=j.need;
+if(!won&&t<j.until)return;
+scatter(g,j);ntDrop(g);
+for(const u of g.party)if(!u.target&&u!==g.player)u.target=b.id;
+if(won){count(n,'veilWon');n.weak=t+6;n.weakK=1.30;ntNote(g,true,'真身现形 · 六秒易伤')}
+else{count(n,'veilLost');ntPlanFail(g,'witch',j.found?'真身没打破':'没认出真身',false);g.bp.hard=false;ntFaultWave(g,'witch',j.found?'真身没打破':'没认出真身')}
+n.manor.cast=t+4;n.next=t+12
 }
 function tick(g,b,n,dt){
-const t=g.t,m=n.manor;
+const t=g.t,m=n.manor,j=n.cast;
 if(b.hp*2<=b.hpMax)n.stage=2;
 for(const id in m.debt){
 const u=g.byId[id],pct=m.debt[id];delete m.debt[id];m.reflect[id]=t+2;
 if(u?.alive)raidHit(g,b,u,pct,'镜甲反伤')
 }
+if(g.state==='play')ledger(g,n);
 if(g.state!=='play')return;
-if(!n.cast&&t>=n.next-1e-6)begin(g,b,n);
-const j=n.cast;
-if(!j){
-if(n.next-t>4||m.read)NT_MANOR.cast(g,b,n,m);
-return
+const c=n.court?.clock,soon=Math.min(n.next,n.veilAt);
+if(c&&soon-t<7.8)c.cool=Math.max(c.cool,t+.6);
+if(j)return j.kind==='veil'?search(g,b,n,j):mirror(g,b,n,j);
+const busy=n.court?.trial||m.read||b.bc||b.stun>0||n.tr?.list?.length;
+if(t>=n.veilAt&&!busy)return veil(g,b,n);
+if(t>=n.next-1e-6&&!busy)return begin(g,b,n);
+if(soon-t>4||m.read)NT_MANOR.cast(g,b,n,m)
 }
-m.adds=m.adds.filter(a=>a.u.alive);
-let u=g.byId[j.owner];
-if(!u.alive){u=guide(g);if(!u)return;j.owner=u.id;j.route=null}
-if(t>=j.check){
-j.check=Infinity;
-if(dist(b,j)<140){j.holes.push(j.extra);j.route=null}
-}
-for(const z of j.holes)if(dist(u,z)<55&&!(z.next>t)){
-z.next=t+1.4;raidHit(g,b,u,.18,'黑镜洞');
-if(!u.alive||g.state!=='play')return
-}
-if(!j.swapped&&u===g.player&&dist(j,u)<17){
-const pos=image(j,u);u.x=pos.x;u.y=pos.y;
-j.swapped=true;n.outside=t+10;g.bp.swapped=true;
-ntSay(g,'镜外人 · 十秒伤害提高三成',j.until)
-}
-for(const q of j.shards)if(!q.done&&dist(q,u)<30){
-q.done=true;j.found++;j.route=null;ev(g,{k:'boom',x:q.x,y:q.y,r:30});
-dealDmg(g,null,b,b.hpMax*.016,{raw:1,khEcho:1,nocrit:1,ntMirror:1});
-if(!b.alive)return
-}
-if(t>=j.until||j.found===3)finish(g,b,n,j)
-}
-function path(b,j,u){
-const targets=j.shards.filter(q=>!q.done).map(q=>q.pt);
-const obstacles=[...j.holes.map(z=>({...z,r:56})),{x:j.x,y:j.y,r:21}];
-const nodes=[u,...targets];
-for(const z of obstacles)for(let i=0;i<10;i++){
-const a=TAU*i/10,r=z.r+18,p=ntNear(b,z.x+dcos(a)*r,z.y+dsin(a)*r,25);
-if(!obstacles.some(v=>dist(v,p)<v.r+6))nodes.push(p)
-}
-function clear(a,c){
-const x=c.x-a.x,y=c.y-a.y,d=x*x+y*y||1;
-for(const z of obstacles){
-const k=clamp(((z.x-a.x)*x+(z.y-a.y)*y)/d,0,1);
-if(dist(z,{x:a.x+x*k,y:a.y+y*k})<z.r&&!(a===u&&dist(a,z)<z.r&&k===0))return false
-}
-return true
-}
-const costs=[0],prev=[],done=[];
-for(let i=0;i<nodes.length;i++){
-let best=Infinity,k=-1;
-for(let h=0;h<nodes.length;h++)if(!done[h]&&costs[h]<best){k=h;best=costs[h]}
-if(k<0)break;
-if(k&&k<=targets.length){
-const route=[];for(;k>0;k=prev[k])route.unshift(nodes[k]);return route
-}
-done[k]=1;
-for(let h=1;h<nodes.length;h++)if(!done[h]){
-const cost=best+dist(nodes[k],nodes[h]);
-if(!(cost>=costs[h])&&clear(nodes[k],nodes[h])){costs[h]=cost;prev[h]=k}
-}
-}
-return targets
-}
-function duty(g,b,n,u,crew){
-const j=n.cast;if(!j)return 0;
-if(u.id===j.owner){
+function collect(g,b,j,u){
 const r=ntReacts(g,u,j);
-if(g.t<j.t0+r.late+(r.forgot?1:0))return 0;
-j.route??=path(b,j,u);
-while(j.route.length>1&&dist(u,j.route[0])<6)j.route.shift();
-return j.route.length?ntWalkTo(g,u,j.route[0],4):0
+if(g.t<j.t0+(r.forgot?1.5:r.late))return 0;
+const left=j.shards.filter(q=>!q.done).map(q=>q.pt);
+if(!left.length)return 0;
+if(r.forgot&&(j.blind??=g.rnd()<.5)&&!j.hits)j.route=greedy(u,left);
+else if(!j.route){
+const past=[];for(let i=0;i<j.trail.length;i+=9)past.push(j.trail[i]);
+const s=solve(b.arena,u,left,j.holes,past)||solve(b.arena,u,left,j.holes);
+j.route=s?s.route.slice():greedy(u,left)
 }
-if(u.id===b.target&&isTank(g,u)&&dist(b,j)<152){
-const angle=datan2(b.y-j.y,b.x-j.x);
-return ntWalkTo(g,u,ntNear(b,b.x+350*dcos(angle),b.y+350*dsin(angle)),10)
+while(j.route.length>1&&dist(u,j.route[0])<7)j.route.shift();
+if(j.route.length===1&&dist(u,j.route[0])<5)j.route=null;
+return j.route?ntWalkTo(g,u,j.route[0],4):0
 }
-return NT_MANOR.duty(g,b,n,u,crew)
+function duty(g,b,n,u){
+const j=n.cast;if(!j)return 0;
+if(j.kind==='veil'){
+const r=ntReacts(g,u,j);
+if(j.found&&g.t>=j.found+Math.min(1.6,r.late))return 0;
+dutyHold(u);u.mx=u.my=0;u.target=j.found?b.id:0;
+if(roleOf(u)!=='heal'||g.party.every(v=>!v.alive||v.hp>v.hpMax*.86)){u.gcd=Math.max(u.gcd,.12);u.autoT=Math.max(u.autoT,.12)}
+return 2
+}
+if(u.id===j.owner)return collect(g,b,j,u);
+if(u.id===b.target&&isTank(g,u)){
+if(dist(b,j)<PULL+34)return ntWalkTo(g,u,j.pull,10);
+return dutyStand(g,u)
+}
+return NT_MANOR.duty(g,b,n,u)
+}
+function target(g,b,n,u){
+const j=n.cast;
+if(j?.kind==='veil')return j.found?b:null;
+return NT_MANOR.target(g,b,n,u)
+}
+function damage(g,b,n,src,tg,d,o){
+const j=n.cast,me=g.player;
+if(j?.kind==='veil'){
+const hand=src===me&&!g.auto&&!j.found&&me.target===tg.id&&!o.khEcho;
+if(tg!==b){if(hand&&j.fakes.includes(tg.id))j.wrong=tg.id;return 0}
+if(!j.found){if(!hand)return 0;spot(g,b,n,j,me)}
+j.dealt+=d;return d
+}
+if(j&&src?.id===j.owner)return d;
+return NT_MANOR.damage(g,b,n,src,tg,d,o)
+}
+let dye=null,shade=null;
+function ghost(c,u,s,t,alpha){
+const k=VIEW.z*1.06,W=150,H=150,S=2;
+dye??=mkCv(W*S,H*S);
+const q=dye.getContext('2d');
+q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,W*S,H*S);
+q.setTransform(S,0,0,S,0,0);
+drawHuman(q,W/2,H-22,heroLook(u),{s:k,a:s.f,walk:s.w,mv:s.m,t,noShadow:true});
+q.globalCompositeOperation='source-atop';q.fillStyle='#2b0d55';q.globalAlpha=.74;q.fillRect(0,0,W,H);
+q.globalCompositeOperation='source-over';
+const [x,y]=W2S(s.x,s.y);
+c.save();c.globalAlpha=alpha;c.drawImage(dye,x-W/2,y-H+22,W,H);c.restore()
+}
+function long(){
+if(shade)return shade;
+const cv=mkCv(260,220),q=cv.getContext('2d');
+if(!khBeastMotion.portrait(q,'nt_witch',260,220))return null;
+q.globalCompositeOperation='source-in';q.fillStyle='#0c0420';q.fillRect(0,0,260,220);
+return shade=cv
+}
+function trail(c,g,j,u,mine){
+const h=j.trail,life=rule(g).life;if(h.length<2)return;
+const draw=(from,to)=>{
+let pen=false;c.beginPath();
+for(let i=from;i<=to;i+=4){
+const p=h[Math.min(i,to)],q=h[Math.max(from,i-4)],far=Math.abs(p.x-q.x)+Math.abs(p.y-q.y)>110;
+const [x,y]=W2S(p.x,p.y);pen&&!far?c.lineTo(x,y):c.moveTo(x,y);pen=true
+}
+const e=h[to],[x,y]=W2S(e.x,e.y);c.lineTo(x,y)
+};
+c.save();c.lineJoin=c.lineCap='round';
+let from=0;while(from<j.head&&g.t-DELAY-h[from].t>life)from++;
+if(j.head-from>2){
+draw(from,j.head-1);
+c.strokeStyle=mine?'rgba(24,6,52,.72)':'rgba(24,6,52,.35)';c.lineWidth=LINE*2*VIEW.z*.8+3;c.stroke();
+c.strokeStyle=mine?'rgba(186,120,255,.92)':'rgba(186,120,255,.4)';c.lineWidth=mine?4:2.5;c.stroke()
+}
+if(mine&&h.length-j.head>4){
+draw(Math.max(0,j.head-1),h.length-1);
+c.setLineDash([2,9]);c.strokeStyle='rgba(232,214,255,.8)';c.lineWidth=3.4;c.stroke()
+}
+c.restore()
 }
 function ground(c,g,n,b,t){
-NT_MANOR.ground(c,g,n,b,t);const j=n.cast;if(!j)return;
+const j=n.cast;
+if(j?.kind==='veil'){
+const cv=long();
+for(const id of j.fakes){
+const e=g.byId[id];if(!e?.alive)continue;
+const [x,y]=W2S(e.x,e.y),z=VIEW.z;
+c.save();c.fillStyle='rgba(6,0,18,.78)';c.beginPath();c.ellipse(x,y,62*z,62*z*KY,0,0,TAU);c.fill();
+if(cv){c.translate(x,y+3);c.transform(1,0,.62,-.50,0,0);c.globalAlpha=.82;c.drawImage(cv,-150*z,-218*z*.98,300*z,254*z*.98)}
+c.restore()
+}
+if(j.found)ntDisk(c,b,64,'#ffe07a','#ffd45a2e',4);
+return
+}
+NT_MANOR.ground(c,g,n,b,t);if(!j)return;
+const u=g.byId[j.owner],mine=u===g.player,tank=b.target===g.player.id;
 c.save();
 for(const d of j.holes){
-ntDisk(c,d,55,'#ac7cf8','#0b061ae6',2);ntDisk(c,d,42,'#522c88','#06050c');
-ntDisk(c,d,22,'#1f1537','#05040a')
+ntDisk(c,d,HOLE,'#c08bff','#0b061af0',mine?3:2);ntDisk(c,d,40,'#5b2f99','#06050c');ntDisk(c,d,20,'#1f1537','#020106')
 }
+if(j.extra&&dist(b,j)<PULL+6)ntDisk(c,j,PULL,tank?'#ff8bf0':'#c68bff99',tank?'#b04bff2e':null,tank?4:2);
 ntDisk(c,j,17,'#fff5db','#7ee1ff84');
 const [x,y]=W2S(j.x,j.y),r=26*VIEW.z;
 c.fillStyle='#71ceff70';c.strokeStyle='#ecdfbd';c.lineWidth=2;
 c.beginPath();c.ellipse(x,y-r,r*.53,r*1.4,0,0,TAU);c.fill();c.stroke();
-const u=g.byId[j.owner],left=j.shards.filter(q=>!q.done),near=left.slice().sort((p,q)=>dist(p,u)-dist(q,u))[0];
-if(near&&u===g.player){
-c.setLineDash([7,6]);c.lineDashOffset=-t*22;c.beginPath();c.moveTo(...W2S(u.x,u.y));c.lineTo(...W2S(near.x,near.y));
-c.strokeStyle='#7aefffb0';c.lineWidth=2;c.stroke();c.setLineDash([])
-}
-for(const q of left)ntDisk(c,q,30,'#7aefff','#3ad0e63d',q===near?3:1.8);
+trail(c,g,j,u,mine);
+for(const q of j.shards)if(!q.done)ntDisk(c,q,30,'#7aefff',mine?'#3ad0e65c':'#3ad0e626',mine?3:1.6);
 c.restore()
+}
+function covered(x,y){
+return x<24||x>LW-24||y<62||x<226&&y<196||x>LW-214&&y>150||x>LW-150&&y<92||y>(HUD.vitals?.y||LH-60)-10
 }
 function top(c,g,n,b,t){
 const j=n.cast;if(!j)return;
-const u=g.byId[j.owner],v=image(j,u),[x,y]=W2S(v.x,v.y);
-c.save();c.globalAlpha=.4;
-drawHuman(c,x,y,heroLook(u),{s:VIEW.z*1.25,a:PI-u.face,walk:u.walk,mv:u.moving,t,act:u.act,at:u.actT,noShadow:true});
-c.restore();
 c.save();
+if(j.kind==='veil'){
+if(j.found){const [x,y]=W2S(b.x,b.y);txt(c,'真身',x,Math.max(72,y-132*VIEW.z*1.6),'800 17px '+FONT,'#ffe889','center',4)}
+c.restore();return
+}
+const u=g.byId[j.owner],mine=u===g.player,h=j.trail;
+if(h.length&&g.t>=j.born){
+const s=h[Math.max(0,j.head-1)],up=clamp((g.t-j.born)/DELAY,0,1),[x,y]=W2S(s.x,s.y);
+ntDisk(c,s,BODY,j.head?'#ff6fd8':'#c89bff',mine?'#a024d83d':null,mine?3:1.5);
+ghost(c,u,s,t,(j.head?.94:.25+.5*up)*(mine?1:.6));
+if(mine&&!j.head)txt(c,'倒影 '+Math.max(0,j.born+DELAY-g.t).toFixed(1),x,y+18,'700 12px '+FONT,'#e6c6ff','center',3)
+}
+if(!mine&&u.alive){const [x,y]=W2S(u.x,u.y);txt(c,'拾镜',x,y-92*VIEW.z,'700 12px '+FONT,'#9cf3ff','center',3)}
 for(const q of j.shards)if(!q.done){
-const [a,h]=W2S(q.x,q.y);
-const low=(HUD.vitals?.y||LH)-16,ex=clamp(a,26,LW-26),ey=clamp(h,70,low);
-if(ex!==a||ey!==h){
-c.save();c.translate(ex,ey);c.rotate(Math.atan2(h-ey,a-ex));
-c.beginPath();c.moveTo(-9,-9);c.lineTo(8,0);c.lineTo(-9,9);c.lineTo(-4,0);c.closePath();
+const [a,k]=W2S(q.x,q.y),lift=Math.sin(t*3+q.x)*3,sz=mine?1.35:.9;
+if(mine&&covered(a,k)){
+const ox=LW/2,oy=LH*.52;let f=1;while(f>.1&&covered(ox+(a-ox)*f,oy+(k-oy)*f))f-=.03;
+c.save();c.translate(ox+(a-ox)*f,oy+(k-oy)*f);c.rotate(Math.atan2(k-oy,a-ox));
+c.beginPath();c.moveTo(-10,-10);c.lineTo(10,0);c.lineTo(-10,10);c.lineTo(-4,0);c.closePath();
 c.fillStyle='#7aefff';c.fill();c.lineWidth=2;c.strokeStyle='#123';c.stroke();c.restore()
 }
-c.save();c.translate(a,h);c.fillStyle='#7aefff';c.strokeStyle='#f8ffff';c.lineWidth=2;c.shadowColor='#76ceff';c.shadowBlur=6;
-c.beginPath();c.moveTo(-8,-4);c.lineTo(5,-11);c.lineTo(8,1);c.lineTo(-4,12);c.closePath();c.fill();c.stroke();c.restore()
+c.save();c.translate(a,k-8+lift);c.scale(sz,sz);c.fillStyle='#7aefff';c.strokeStyle='#f8ffff';c.lineWidth=2;
+c.beginPath();c.moveTo(-8,-4);c.lineTo(5,-13);c.lineTo(9,1);c.lineTo(-4,13);c.closePath();c.fill();c.stroke();c.restore()
 }
 c.restore()
 }
+KH_RELAY_DUTIES.nt_witch=['镜子一出就把女巫拖出紫圈，两坦合接反刺','盯住拾镜的人，双坦合接前预铺','拾镜别走回头路，没影子的才是真身'];
+KH_REVIEW.witch=['没打破真身','没影子的是真身，认出来全队马上转火；万镜回响一读就断'];
 ntPlan('nt_witch',{
-name:'拾镜',ask:'倒影(?!反刺)|镜片|照镜',title:'镜外人',hardTip:'每面镜子亲自集齐三片，并穿过一次镜心',remove:['碎镜'],terror:['prism'],
-pause:(g,b,n)=>n.manor.cast<=g.t+.1||n.next-g.t<4.5,
-notes:['将女巫拉离镜面，防止多出黑镜洞','预留团疗应对漏片，打断万镜回响','地上三片镜片自己走过去踩。其他人优先打银镜'],
-fault:['镜片未收齐','镜片就在身边，踩到一片马上去下一片'],
-task:g=>g.night?.cast,reset(g,b,s){if(!s.swapped)s.hard=false},
-damage(g,b,s,src,tg,d){
-const n=g.night,j=n?.cast;
-if(src===g.player&&n?.outside>g.t)d*=1.30;
-if(j&&src?.id===j.owner&&dist(image(j,src),b)<=150)d*=1.25;
-return d
+name:'拾镜',ask:'倒影(?!反刺)|影子|镜片|照镜|真身|真假',title:'镜外人',hardTip:'每次拾镜都不碰倒影，并亲手点中一次真身',remove:['碎镜'],terror:['prism'],
+pause:(g,b,n)=>n.stage>=2||n.manor.cast<=g.t+.1||n.next-g.t<4.5,
+notes:['镜子一出就把女巫拖出紫圈','盯住拾镜的人，打断万镜回响','拾镜别走回头路。半血后没影子的才是真身'],
+fault:['照镜没做好','先想好路再走，走过的线别再踩；三个女巫里没影子的是真身'],
+task:g=>g.night?.cast,reset(g,b,s){if(!s.spotted)s.hard=false},
+area:{...NT_MANOR,start(g,b,n){
+NT_MANOR.start(g,b,n);n.tally={};n.turns=0;n.next=g.t+14;n.veilAt=Infinity;n.manor.cast=g.t+32;n.manor.spawn=Infinity
 },
-area:{...NT_MANOR,start(g,b,n){NT_MANOR.start(g,b,n);n.next=g.t+14;n.manor.cast=g.t+25;n.manor.spawn=Infinity},
-tick,duty,ground,top,
-status(g,b,n){return n.cast?'拾镜 '+n.cast.found+'/3 · '+Math.ceil(n.cast.until-g.t)+'秒':
-n.outside>g.t?'镜外人 · 增伤 '+Math.ceil(n.outside-g.t)+'秒':n.weak>g.t?'镜甲已碎 · 集火':'打断万镜回响'}
+tick,duty,ground,top,target,damage,
+rest(g,b,n,e){return n.cast?.kind==='veil'&&(e===b||e.ntOwner===b.id)},
+status(g,b,n){
+const j=n.cast,s=j?Math.max(0,Math.ceil(j.until-g.t)):0;
+return j?.kind==='veil'?(j.found?'集火真身 · ':'找没影子的女巫 · ')+s+'秒':j?'拾镜 '+j.found+'/3 · '+s+'秒':
+n.weak>g.t?'镜甲已碎 · 集火':n.manor.read?'打断万镜回响':'镜甲完好'
+}
 }
 });
 })();
@@ -119121,7 +119445,7 @@ bpTune('tq_gonggong', [3.27, 4.48, 3.42], [2.94, 5.12, 3.42]);
 bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
 bpTune('nt_count', [3.80, 3.53, 3.39], [2.55, 4.56, 4.14]);
-bpTune('nt_witch', [5.35, 3.71, 4.54], [4.56, 4.08, 4.75]);
+bpTune('nt_witch', [4.30, 4.60, 4.90], [3.35, 4.70, 5.40]);
 bpTune('nt_rider', [3.10, 3.18, 3.17], [2.46, 3.50, 3.17]);
 bpTune('nt_siren', [3.20, 3.25, 3.26], [3.30, 3.57, 3.26]);
 bpTune('nt_king', [4.40, 2.84, 2.90], [3.45, 3.12, 2.90]);
@@ -120268,25 +120592,8 @@ mark(g,s,'blood',ids.length?(g.heroic?'逆流 · 标记者抬到八成':'逆流 
 }break
 }
 case 'nt_witch':
-if(j?.kind==='mirror'){
-if(j!==s.mirror){
-s.mirror=j;s.found=0;
-if(s.clock){
-const z={x:j.x,y:j.y};
-const ids=liveP(g).filter(v=>!isTank(g,v)&&v.id!==j.owner).sort((x,y)=>dist(x,z)-dist(y,z)).slice(0,3).map(v=>v.id);
-s.support={kind:'mirror',z,r:92,owner:j.owner,ids,t:g.t,at:g.t+5.3,j,text:'两人守镜心'}
-}
-mark(g,s,'mirror','镜裂 · 离开残像再拾片',j.until-g.t+3,{j});
-}
-if(j.found>s.found){
-s.found=j.found;
-if(j.found===1||s.phase>=2&&j.found===2){
-const u=g.byId[j.owner];
-addZone(g,{s:b.id,kind:'circle',x:u.x,y:u.y,r:g.heroic?82:68,t:2.35,n:'镜片残像',dmg:1200*b.pow});
-s.stats.glass=(s.stats.glass||0)+1;
-}
-}
-}break;
+if(old?.kind==='mirror'&&j!==old&&old.found>=3)mark(g,s,'mirror','镜裂 · 抬满团血',3);
+break;
 case 'nt_rider':{
 const q=g.rideQuest;
 if(q?.phase==='grave'&&q.danger&&q.danger!==s.lock){
@@ -120347,7 +120654,7 @@ hit(g,b,u,.19,'逆流撕咬')
 pct=Math.min(.83,pct+.035*a.miss);
 break;
 case 'mirror':
-failed=a.j.found<3;break;
+break;
 case 'ride':
 failed=liveP(g).some(u=>Math.abs(u.y-a.y)<(g.heroic?71:60));
 if(s.clock&&g.rideQuest?.phase==='grave'){
@@ -120380,7 +120687,7 @@ break
 }
 }
 if(failed)s.stats.failed++;
-if(pct)pulse(g,b,pct+(failed&&a.k!=='mirror'?.17:0),name);
+if(pct)pulse(g,b,pct+(failed?.17:0),name);
 if(s.phase>=2)s.echo={at:g.t+1.6,repeat:s.phase===3&&a.k!=='song'};
 }
 function tick(g,b,n,s,old){
@@ -120488,11 +120795,6 @@ if(s?.trial?.cover)return khLastTankHint(s.trial,g.t);
 if(s?.trial?.failed)return s.trial.rescue+' · 连震 '+s.trial.strikes+'/3';
 if(s?.support)return s.support.text+' '+Math.max(0,s.support.at-g.t).toFixed(1)+'秒';
 if(s?.trial)return s.trial.name+' · '+s.trial.hint;
-if(s?.event?.k==='mirror'){
-const j=s.event.j;
-if(n.cast===j&&g.t<j.until)return '离开残像 · 拾片 '+j.found+'/3 · '+Math.ceil(j.until-g.t)+'秒';
-return '镜裂 · 抬满团血 '+Math.max(0,s.event.at-g.t).toFixed(1)+'秒'
-}
 if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
 if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
 if(s?.crush)return rules[id][1]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
