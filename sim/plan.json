@@ -1,89 +1,2954 @@
 {
-"title": "全面测试 pl-ks-cmd",
-"shards": 1,
+"title": "全面测试 pl-gear-3",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-ks-cmd_me": {
+"pl-gear-3_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-ks-cmd__next",
+"name": "pl-gear-3__par_warrior1_bot",
 "kind": "raw",
-"ver": "pl-ks-cmd_me",
+"ver": "pl-gear-3_me",
 "js": [
-"q_pl-ks-cmd_kx.js",
-"q_pl-ks-cmd_cmd.js"
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
 ],
 "arg": {
-"only": [
-"next"
-]
+"specs": [
+"warrior1"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
 },
-"sec": 100
+"sec": 40
 },
 {
-"name": "pl-ks-cmd__follow",
+"name": "pl-gear-3__par_warrior1_auto",
 "kind": "raw",
-"ver": "pl-ks-cmd_me",
+"ver": "pl-gear-3_me",
 "js": [
-"q_pl-ks-cmd_kx.js",
-"q_pl-ks-cmd_cmd.js"
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
 ],
 "arg": {
-"only": [
-"follow"
-]
+"specs": [
+"warrior1"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
 },
-"sec": 100
+"sec": 40
 },
 {
-"name": "pl-ks-cmd__skip",
+"name": "pl-gear-3__par_warrior1_glow",
 "kind": "raw",
-"ver": "pl-ks-cmd_me",
+"ver": "pl-gear-3_me",
 "js": [
-"q_pl-ks-cmd_kx.js",
-"q_pl-ks-cmd_cmd.js"
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
 ],
 "arg": {
-"only": [
-"skip"
-]
+"specs": [
+"warrior1"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
 },
-"sec": 100
+"sec": 40
 },
 {
-"name": "pl-ks-cmd__focus",
+"name": "pl-gear-3__par_warrior1_solo",
 "kind": "raw",
-"ver": "pl-ks-cmd_me",
+"ver": "pl-gear-3_me",
 "js": [
-"q_pl-ks-cmd_kx.js",
-"q_pl-ks-cmd_cmd.js"
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
 ],
 "arg": {
-"only": [
-"focus"
-]
+"specs": [
+"warrior1"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
 },
-"sec": 100
+"sec": 40
 },
 {
-"name": "pl-ks-cmd__cancel",
+"name": "pl-gear-3__real_warrior1_bot_12",
 "kind": "raw",
-"ver": "pl-ks-cmd_me",
+"ver": "pl-gear-3_me",
 "js": [
-"q_pl-ks-cmd_kx.js",
-"q_pl-ks-cmd_cmd.js"
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
 ],
 "arg": {
-"only": [
-"cancel"
-]
+"specs": [
+"warrior1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
 },
-"sec": 100
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warrior1_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warrior1_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warrior1_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warrior2_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warrior2_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warrior2_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warrior2_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warrior2_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warrior2_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warrior2_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warrior2_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_paladin2_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_paladin2_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_paladin2_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_paladin2_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_paladin2_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_paladin2_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_paladin2_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_paladin2_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter0_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter0_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter0_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter0_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter0_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter0_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter0_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter0_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter1_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter1_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter1_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter1_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter1_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter1_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter1_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter1_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter2_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter2_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter2_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_hunter2_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter2_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter2_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter2_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_hunter2_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue0_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue0_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue0_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue0_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue0_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue0_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue0_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue0_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue1_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue1_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue1_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue1_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue1_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue1_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue1_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue1_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue2_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue2_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue2_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_rogue2_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue2_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue2_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue2_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_rogue2_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_priest2_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_priest2_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_priest2_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_priest2_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_priest2_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_priest2_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_priest2_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_priest2_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage0_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage0_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage0_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage0_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage0_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage0_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage0_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage0_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage1_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage1_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage1_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage1_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage1_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage1_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage1_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage1_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage2_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage2_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage2_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_mage2_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage2_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage2_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage2_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_mage2_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock0_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock0_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock0_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock0_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock0_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock0_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock0_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock0_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock1_bot",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"bot"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock1_auto",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"auto"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock1_glow",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"glow"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__par_warlock1_solo",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"solo"
+],
+"seeds": 5
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock1_bot_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock1_auto_12",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 90,
+"master": 12
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock1_bot_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"bot"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
+},
+{
+"name": "pl-gear-3__real_warlock1_auto_0",
+"kind": "raw",
+"ver": "pl-gear-3_me",
+"js": [
+"h.js",
+"q_pl-gear-3_plg_common.js",
+"raid.js",
+"q_pl-gear-3_plg_par.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"plays": [
+"auto"
+],
+"seeds": 6,
+"real": {
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"x": 50,
+"master": 0
+}
+},
+"sec": 40
 }
 ]
 }
