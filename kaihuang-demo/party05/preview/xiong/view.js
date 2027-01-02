@@ -109,6 +109,7 @@ function xiongAtlas(c,g,x,y,w,h,big){
    }
  }
  for(const u of g.party)if(u.alive&&u!==g.player)xiongMapDot(c,...point(plane(u)),big?3:2,'#a3ede4');
+ khMendBotDot(c,g,o=>point(plane(o)),big);
  const [px,py]=point(p);xiongMapDot(c,px,py,big?6:4,'#56ece7','#fffde2');
  c.restore();rr(c,x,y,w,h,6);c.strokeStyle='#cfba8c';c.lineWidth=1.25;c.stroke();
 }

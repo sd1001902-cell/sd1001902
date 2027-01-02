@@ -89,7 +89,7 @@ const KH_AUTO_BOSS={
   nt_king:[1.188,1.521,1.5,1.9,173], nt_dragon:[1,1,1.1,1.2,235]
 };
 // 三座团本的队友天赋折算、英雄通用倍率和落雷也各留一份。night 是王庭英雄相对普通的攻强。
-// 离线普通团同样使用独立时限。实时王庭开战规则会改写 MOB.enrage，不能挤占离线队伍的作战时间。
+// 离线普通团用自己的时限。真打的普通团本没有时限。
 const KH_AUTO_NORMAL_LIMIT={
   t_fei:420,t_taowu:420,t_tuo:450,t_qiongqi:420,t_lei:270,t_hundun:420,t_yong:300,t_taotie:420,
   tq_xiqu:235,tq_kunpeng:263,tq_xiangliu:285,tq_chen:300,tq_zhurong:280,tq_ge:290,tq_chiyou:282,tq_gonggong:420,
@@ -272,6 +272,6 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
   }
   const win=hp<=0&&!why;
   return {win,left:win?0:clamp(Math.ceil(lowHp*100/max),1,100),seconds:t,
-    why:win?'':why||'首领狂暴，输出不足',stats:units.map(u=>({i:u.i,dmg:Math.round(u.dmg),heal:Math.round(u.heal),dead:!win||!alive(u)}))};
+    why:win?'':why||(heroic?'首领狂暴，输出不足':'时间到了，输出不足'),stats:units.map(u=>({i:u.i,dmg:Math.round(u.dmg),heal:Math.round(u.heal),dead:!win||!alive(u)}))};
 }
 

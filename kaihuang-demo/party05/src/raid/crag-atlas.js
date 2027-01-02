@@ -86,6 +86,7 @@ function khAtlasTerrain(c,g,b,pr,reg,mini,dot){
   if(!reg||g.dgId==='night')for(const e of g.bossU)
     if(e.alive&&(!reg||e.arena.reg===reg))dot(X(e.x),Y(e.y),mini?3:5,'#ffb76f','#32171c');
   for(const u of g.party)if(u.alive&&u!==p&&(!reg||regionAt(M,u.x,u.y)?.id===reg))dot(X(u.x),Y(u.y),mini?1.1:2.6,'#7ae3df','#193448',mini?.5:1);
+  khMendBotDot(c,g,o=>[X(o.x),Y(o.y)],!mini,()=>!reg||regionAt(M,p.x,p.y)?.id===reg);
   if(g.ntRoute&&(!reg||g.ntRoute.zone.reg===reg))dot(X(g.ntRoute.x),Y(g.ntRoute.y),mini?3:7,'#765227','#ffe598',1.5);
   if(mini){
     dot(X(p.x),Y(p.y),4,'#172b36','#ffd98a',1.5);

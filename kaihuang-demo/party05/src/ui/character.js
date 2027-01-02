@@ -348,7 +348,7 @@ function showTut(kind, done) {
   const heroicNight=kind==='night' && G?.heroic;
   const C = CLS[CH.cls], rows = kind==='night' ? [
     ['hp','黑龙攀城','护柱避息，分队折翼','把爪击引离守火柱，打碎颚鳞，在完好的柱后避息。碎甲两层换坦。七成血时分队打本侧翼根，先折翼的一队去后廊拉住锁链 1 秒，给另一队多争取 4 秒。'],
-    ['skull','永夜破晓','救队友，接光破龙心','咆哮前开减伤，黑焰放外侧，转火龙爪救人。35% 血起，51 秒内接齐四束光并打到 10%。'+(heroicNight?'跟圈走满 1.5 秒，再躲余焰。':'跟圈走到进度蓄满。')+'守护回血加盾，破甲每层让龙心多受 12% 伤害。龙心最多暴露 23 秒。'+(heroicNight?'英雄不设全程狂暴。':'普通开战满 270 秒狂暴灭团。')]
+    ['skull','永夜破晓','救队友，接光破龙心','咆哮前开减伤，黑焰放外侧，转火龙爪救人。35% 血起，51 秒内接齐四束光并打到 10%。'+(heroicNight?'跟圈走满 1.5 秒，再躲余焰。':'跟圈走到进度蓄满。')+'守护回血加盾，破甲每层让龙心多受 12% 伤害。龙心最多暴露 23 秒。'+'没有全程狂暴。']
   ] : kind === 'raid' ? [
     ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
@@ -447,6 +447,8 @@ function khRegroup() {
     if(G.ks?.done||G.ks?.paid)return;
     PEND=null;HUD.mapBig=false;khReleaseControls();
   }
+  // 手动撤退不报团灭，倒过的队友也要修。团灭那次已经修满，不会重复收费。
+  khGearRepair.mendParty(G);
   // 撤回时队员可能还活着，不能依赖阵亡来清除北冥等延迟伤害。
   for(const u of G.party){
     if(u.t2s)t2EndEffects(u);
@@ -505,8 +507,13 @@ function khRetreatPrompt(lost=false) {
     {t:'放弃回城',fn:()=>choose('leave')}
   ]);
 }
+// 团灭弹窗里报一句：队友的装备已经各自修好。
+function khMendLine(g){
+  const q=g?.khMend;
+  return q?'<div class="note khMendDone">队友已自费修好装备 · '+q.n+' 人，共 '+num(q.cost)+' 金'+(q.off?'，其中 '+q.off+' 人有装备归零':'')+'</div>':''
+}
 function showWipe() { if (G.big) return showRaidWipe(); if (G.ks) return ksWipe();      /* 团本大地图：在复活点站起来 */
-  PAUSED = true; sfx('lose'); KhPlate.page('团灭', { view: 1, cap: G.stage.n, seal: '败退' }, '<div class="note">倒在了「' + G.stage.n + '」。<br>可以在本区重新集结，打掉的怪不会再站起来。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose pbFall') }
+  PAUSED = true; sfx('lose'); KhPlate.page('团灭', { view: 1, cap: G.stage.n, seal: '败退' }, '<div class="note">倒在了「' + G.stage.n + '」。<br>可以在本区重新集结，打掉的怪不会再站起来。</div>'+khMendLine(G), [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose pbFall') }
 function showIdle(r, done) {
   const minutes=Math.round(r.h*60), h=Math.floor(minutes/60),m=minutes%60;
   const time=(h?h+' 小时':'')+(m?' '+m+' 分钟':'');
@@ -584,5 +591,5 @@ function showRaidWipe() {
   // 统计表会把正文挤到下面，炸团的那一招写进标题。
   const slip=!rage?.expired&&/次失误/.test(reason||'')?reason.split(' · ')[0]:'';
   const shot=Tale.view(G);
-  popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'团灭', '<div class="pbWin pbFall">'+KhPlate.pic({cap:G.khWipe?.region||G.region?.n||G.dg.n})+KhPlate.seal(G.khRetreat?'撤退':'败退')+(reason && !G.khRetreat ? '<div class="pbWhy">'+esc(reason)+'</div>' : '')+khWipeHTML(G)+'</div>', [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose');
+  popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'团灭', '<div class="pbWin pbFall">'+KhPlate.pic({cap:G.khWipe?.region||G.region?.n||G.dg.n})+KhPlate.seal(G.khRetreat?'撤退':'败退')+(reason && !G.khRetreat ? '<div class="pbWhy">'+esc(reason)+'</div>' : '')+khMendLine(G)+khWipeHTML(G)+'</div>', [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose');
   Tale.hang($('#pbody'),shot) }

@@ -253,14 +253,12 @@ function khExecuteRing(c,x,y,r,ready,left,t,bonus){
   rr(c,x-16,y-r-2,32,13,4);c.fillStyle='#791127';c.fill();
   txt(c,'免费 '+Math.ceil(left-1e-7),x,y-r+8,'700 10px '+FONT,'#fff2c5','center',2);
 }
-// 普通攀城黑龙沿用原时限。英雄只显示破晓和龙心的阶段目标。
-function khDragonDeadline(G,b=G.boss){return !G.heroic&&!!G.crown&&b?.mob==='nt_dragon'}
 // 同一场战斗共用计时，三祝换目标、转阶段和暂停都不重新起算。
-function khHeroRageHud(c,clock,t,right,y,hard=false) {
+function khHeroRageHud(c,clock,t,right,y) {
   const left=clock.limit+(clock.held||0)-((clock.holdAt??t)-clock.start);
-  const sec=Math.max(0,Math.ceil(left+(clock.active&&!hard?KH_HEROIC.grace:0)-1e-6));
+  const sec=Math.max(0,Math.ceil(left+(clock.active?KH_HEROIC.grace:0)-1e-6));
   const urgent=clock.active||sec<=30;
-  const label=clock.holdAt!=null?'追逐暂停':clock.active?'灭团 '+sec+' 秒':(hard?'灭团 ':'狂暴 ')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  const label=clock.holdAt!=null?'追逐暂停':clock.active?'灭团 '+sec+' 秒':'狂暴 '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   // 带安全区的窄屏将倒计时收进首领血条，给右侧百分比留空。
   const inside=right+78>HUD.map.x, x=inside?right-114:right+7;
   rr(c,x,y+(inside?0:-1),68,inside?18:20,4);
@@ -307,9 +305,9 @@ function drawBossGroupHud(c, G, L) {
     else if (live && u.stun > 0 && u.act === 'stag') txt(c, '已打断', x + w / 2, y + 36 + sh, '600 10.5px ' + FONT, '#ffd766', 'center', 2.5);
   });
   const right = x0 + n * w + (n - 1) * gap, B = L.find(u => u.m7c) || L[0], clock = G.heroic && G.khDuty?.rage;
-  if (clock) khHeroRageHud(c, clock, G.t, right, y,khDragonDeadline(G,B));
+  if (clock) khHeroRageHud(c, clock, G.t, right, y);
   else if (B.combatT > 0 && L.some(u => u.alive && u.combat)) {
-    const ft = G.t - B.combatT, left = G.heroic?Infinity:B.def.enrage - ft, timer = left < 60 && !B.enr ? (khDragonDeadline(G,B)?'灭团 ':'狂暴 ') + Math.max(0, Math.ceil(left)) + ' 秒' : Math.floor(ft / 60) + ':' + ('0' + Math.floor(ft % 60)).slice(-2);
+    const ft = G.t - B.combatT, left = G.raid?Infinity:B.def.enrage - ft, timer = left < 60 && !B.enr ? '狂暴 ' + Math.max(0, Math.ceil(left)) + ' 秒' : Math.floor(ft / 60) + ':' + ('0' + Math.floor(ft % 60)).slice(-2);
     c.font = '600 11px ' + FONTN; const fit = right + 17 + c.measureText(timer).width < (G.big ? HUD.map.x : LW - SAFE.r - 170);
     txt(c, timer, fit ? right + 10 : LW - SAFE.r - 8, fit ? y + 13.5 : G.big ? HUD.map.y + HUD.map.h + 15 : 55, c.font, left < 60 ? '#ff8a70' : '#d4cbae', fit ? 'left' : 'right', 2.5);
   }
@@ -505,10 +503,10 @@ function drawHud(c, G) {
     txt(c, B.name, x + 7, y + 13.5, '600 12px ' + FONTS, '#f4ead4', 'left', 2.5); txt(c, Math.ceil(fr * 100) + '%', x + w - 6, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
     khStrikeHud(c,G,x-15,y+9,t);
     const clock=G.heroic && G.khDuty?.rage;
-    if (clock) khHeroRageHud(c,clock,G.t,x+w,y,khDragonDeadline(G,B));
+    if (clock) khHeroRageHud(c,clock,G.t,x+w,y);
     else if (B.combat) {
-      const ft=G.t-B.combatT, left=G.heroic?Infinity:D.enrage-ft;
-      const timer=left<60&&!B.enr?(khDragonDeadline(G,B)?'灭团 ':'狂暴 ')+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
+      const ft=G.t-B.combatT, left=G.raid?Infinity:D.enrage-ft;
+      const timer=left<60&&!B.enr?'狂暴 '+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
       txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:G.tk?46:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
@@ -1001,20 +999,14 @@ function stMarks(G, u, add) {
   for (const w of G.units) if (w.alive && w.team === 1 && w.def && w.def.orb && w.orbT === id) mk('orb' + w.id, (w.name || '').split(' · ').pop() + '追着你', 0, 0, '它追着你：带到首领身边去打爆，别撞到人群里', 'sx_eye');
   for (const e of G.units) if (e.alive && e.fix && e.fix.id === id) mk('fix' + e.id, (e.fix.a && e.fix.a.n) || '盯上', e.fix.t, e.fix.a && e.fix.a.t, '被' + (e.name || '').split(' · ').pop() + '盯上了：它追着你打——风筝它，别站着挨', 'sx_eye');
 }
-// 狂暴以后多久全团倒下，状态图标和屏幕中间的大字共用。big 为真时给大字用，要一行写得下
-// 规则在：英雄和普通幽都狱 raid/duties.js，普通王庭 raid/night.js，普通天倾墟 raid/sky.js（治疗顶着也就撑半分钟）
-function khEnrageNote(G,big,b=G.boss){
-  if(khDragonDeadline(G,b))return '全团立即倒下';
-  if(G.heroic)return KH_HEROIC.grace+' 秒内打不死，全团倒下';
-  if(G.dgId==='tianqing')return (big?'':'每 1.5 秒全团掉三成血，')+'约半分钟后全团倒下';
-  return {night:'8 秒内打不死，全团倒下',youdu:'每两秒震伤全团，伤害递增'}[G.dgId]||'';
-}
+// 狂暴以后多久全团倒下，状态图标和屏幕中间的大字共用。团本只有英雄八个首领有时钟，规则在 raid/duties.js。
+function khEnrageNote(G){return G.raid?KH_HEROIC.grace+' 秒内打不死，全团倒下':''}
 /* 首领、精英自己的状态（狂暴、更凶、减伤……）：不在 buffs 里，散在单位的字段和各个机制里 */
 function stCollectFoe(G, e, add) {
   const g = (k, n, ic, d, o) => add(Object.assign({ k, n, ic, good: true, own: true, d }, o || {})), b = (k, n, ic, d, o) => add(Object.assign({ k, n, ic, good: false, own: true, d }, o || {}));
   if (e.enr) {
-    const note=khEnrageNote(G,false,e);
-    g('enr', '狂暴', 'sx_enrage', khDragonDeadline(G,e)?'黑龙狂暴，'+note:'时间到了：打人伤害 ×2.5'+(note?'。'+note:''));
+    const note=khEnrageNote(G);
+    g('enr', '狂暴', 'sx_enrage', '时间到了：打人伤害 ×2.5'+(note?'。'+note:''));
   }
   if (e.stacks > 0) g('wail', '震怒', 'sx_wail', e.stacks + ' 层：每层打人 +6%（一共 +' + stR((Math.pow(1.06, e.stacks) - 1) * 100) + '%）', { st: e.stacks, stk: 1 });
   { const k = (e.dmgK || 1) / (e.enr ? 2.5 : 1) / Math.pow(1.06, e.stacks || 0); if (k > 1.005) g('fierce', '更凶', 'sx_fierce', '打人更疼：伤害 ×' + k.toFixed(2) + '（没处理好的机制、倒下的同伴、单挑……让它越打越凶）', { badge: '×' + (k >= 1.95 ? k.toFixed(1) : k.toFixed(2).replace(/0$/, '')) }) }

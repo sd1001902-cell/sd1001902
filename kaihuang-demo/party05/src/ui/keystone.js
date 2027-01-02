@@ -268,6 +268,7 @@ function ksLaunch(dg, lv, ks, team,again) {
   if (!(team && team.length && ksTeamApply(G, team)) && !meetApply(G,again)) { socialParty(G); crewApply(G) }
   G.socDone = 1;      // 秘境打完的话由 ksSocialAfter 说，不走普通五人本的那套
   khRelEnter(G);
+  khGearRepair.mendParty(G);
   banner(ksDgN(dg) + ' · ' + lv + ' 层' + (ks.host ? ' · ' + ks.host + '的车' : ''), '#9fe0e8', 2.6);
 }
 // 进别人的车：用队长的镇石，自己的镇石不动
@@ -495,7 +496,7 @@ function ksWipe() {
   const k=G.ks,stone=CH?.keystone;
   const to=k.own&&stone?(k.pre?stone.lv:Math.max(KS_MIN,stone.lv-1)):k.lv;
   const abandon=to<k.lv?'放弃 · 掉到 '+to+' 层':'放弃 · 不掉层';
-  const body='<div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div><div class="plLine"><span>放弃的话</span><em>' + ksLeaveTip(G) + '</em></div>'+ksReportView(G,false);
+  const body='<div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div><div class="plLine"><span>放弃的话</span><em>' + ksLeaveTip(G) + '</em></div>'+khMendLine(G)+ksReportView(G,false);
   const buttons=[{ t: '本区重来', big: 1, fn: khRegroup }, { t: abandon, fn: enterCity }],plate={view:1,cap:G.stage.n,seal:'败退'};
   if(G.tw)ksResultPopup(G,'团灭',body,buttons,'lose pbFall',plate);
   else KhPlate.page('团灭',plate,body,buttons,'lose pbFall');

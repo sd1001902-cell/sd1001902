@@ -88,9 +88,8 @@ function raidCrewDecision(G, u, d) {
   const k = skState(u), xp=khCrewMastery(G,u);
   d.key=khCrewTaskKey(G,d.task);
   const focused=khCrewFocused(G,u,d.key);
-  // 普通王庭的原有分工常与压场衔接。给普通水平的队员约 87% 的及时响应率，满熟练约 97%。
-  // 英雄卡点首领的招更难记，失误多一半。生疏时常漏，练到十级以后就少见了。
-  const rate=raidCrewRate(G,u,'me',focused)*(G.night&&!G.heroic?.84:bpStrikes(G)?1.6:1);
+  // 漏不漏只看这个人熟不熟，普通和英雄一个标准。
+  const rate=raidCrewRate(G,u,'me',focused);
   const miss = G.rnd() < Math.max(KH_CREW_MISS_FLOOR,rate) && (k.misses || 0) < 2;
   k.misses = miss ? (k.misses || 0) + 1 : 0;
   const e = skillOf(u).me * raidCrewEase(G, u, 'me');
@@ -104,25 +103,11 @@ function raidCrewDecision(G, u, d) {
   const severe=turn!==null && turn<(veteran?.45:.58);
   const delay=G.rnd();
   if(severe)G.khCrewMisses++;
-  // 英雄卡点首领：失误就是整招漏掉，老队员也一样，只是次数少得多。一拨里最多三个人漏，练熟了才稳。
-  if(bpStrikes(G)&&G.khCrewMisses<3){
-    if(!severe)G.khCrewMisses++;
-    d.forgot=1;d.late=9;return
-  }
   if(veteran)d.late=severe ? 1.7+delay*.5 : .45+delay*.55;
   else if(severe){
     d.forgot=1;d.late=6+delay*2;
     if(skMarked(G,u)&&G.rnd()<.4)d.wrong=1;
   }else d.late=1.05+delay*1.3+e*.65;
-  // 普通长桥的引撞、带狼误判为避让，先拉远再回正。沿用本次失误的方向和延迟判定。
-  const j=G.night?.cast;
-  if(!G.heroic && u.kind==='bot' && j && d.task===j &&
-      (j.kind==='stone'||j.kind==='wolf') && j.marks[0]?.by===u.id){
-    const b=G.byId[G.night.b],a=datan2(u.y-b.y,u.x-b.x)+((turn??.5)-.5)*1.5;
-    d.wrong=1;d.forgot=0;
-    d.wrongWay=ntNear(b,u.x+dcos(a)*250,u.y+dsin(a)*250,40);
-    d.late=(veteran?1.8:2.3)+delay*.55;
-  }
 }
 /* botAI 开头：返回 true = 这一拍就到这儿（在赶路），false = 照常往下走 */
 function skillAI(G, u, dt) {
@@ -236,7 +221,6 @@ function raidCrewTask(G, u) {
     const task=s.plan.task(G,s.boss,s,u);
     if(task){(s.jobs??=new Set()).add(task);return task}
   }
-  if(G.night&&!G.heroic&&u.kind==='bot')return u.ai.sk?.ntTask||G.night.cast;
   const M = G.m7;
   if (M) {
     if (M.sink || M.fog) return M.sink || M.fog;
@@ -263,13 +247,6 @@ function skillDuty(G, u) {
   const S = skillOf(u), k = skState(u);
   if (!md) { if (k.d?.on && G.t - k.d.last > .6) k.d.on = 0; return 0 }
   const task = G.raid && raidCrewTask(G, u);
-  // 临时躲压场招式或血池，再接同一任务时沿用原来的反应时刻。
-  if(task&&G.night&&!G.heroic&&u.kind==='bot'){
-    const jobs=k.ntJobs??=new WeakMap();
-    k.d=jobs.get(task);
-    if(k.d)k.d.on=1;
-    else jobs.set(task,k.d={on:0});
-  }
   const d=k.d??={on:0};
   d.last=G.t;
   if (!d.on || (task && task !== d.task)) {
@@ -282,7 +259,6 @@ function skillDuty(G, u) {
   }
   if (G.t - d.t0 >= d.late) return md;
   u.mx = u.my = 0;      // 还没反应过来：照平常打
-  if (d.wrong && d.wrongWay) return moveTo(u,d.wrongWay.x,d.wrongWay.y,8)?2:1;
   if (d.wrong && skMarked(G, u)) { let cx = 0, cy = 0, n = 0; for (const p of G.party) if (p.alive && p !== u) { cx += p.x; cy += p.y; n++ } if (n && !moveTo(u, cx / n, cy / n, 24)) return 1 }
   return 0;
 }
