@@ -141,9 +141,9 @@ function verify(){
         ntFangSettle(g,b,n);assert.equal(pick('fang').fill.need,3);
         ntFangClose(n)
       }
-      ntAdvance(g,b,n,3);n.final=g.t+51;n.lights=2;assert(!pick('reserve'));
-      g.t+=26;assert(pick('reserve'));
-      ntJob(g,b,'bell',6.7);assert(scan().block&&!pick('reserve'));assert(!n.cast.pick);
+      ntAdvance(g,b,n,3);n.final=g.t+51;n.lights=2;
+      g.t+=26;assert(!pick('reserve'),'留爆发并进爆发，不再单独出卡');
+      ntJob(g,b,'bell',6.7);assert(scan().block);assert(!n.cast.pick);
       ntAdvance(g,b,n,4);assert.equal(pick('heart').end,g.t+23);
       g.t+=23;assert(!pick('heart'));
     }
