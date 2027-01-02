@@ -1,19 +1,19 @@
 {
-"title": "全面测试 rider-s2",
-"shards": 2,
+"title": "全面测试 b2-suite2",
+"shards": 6,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"rider-s2_new": {
-"ref": "eb3171ba98bfbf5c04b1e4b6033f8a1be4edb163"
+"b2-suite2_me": {
+"ref": "6a115c3c485a1daea77193ba31cb0cb470abb4a8"
 }
 },
 "tasks": [
 {
-"name": "rider-s2__all",
+"name": "b2-suite2__all",
 "kind": "test",
-"ver": "rider-s2_new",
+"ver": "b2-suite2_me",
 "sec": 11000
 }
 ]
