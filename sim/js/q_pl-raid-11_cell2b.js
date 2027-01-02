@@ -29,6 +29,7 @@ function order(g,b,o,T){
 let OO={};
 drivePlayer=function(g,b,o){
   const p=g.player,T=g.t-b.combatT;if(!p.alive||!b.combat)return;order(g,b,OO,T);
+  if(OO.play==='auto'){if(!g.auto){try{setAuto(true)}catch(e){g.auto=true}}return}
   if(OO.play==='idle'){g.input.mx=g.input.my=0;return}      // 基础自动挂着：手离开屏幕
   if(['wolf','stone'].includes(g.night?.cast?.kind)&&OO.play!=='still')dutyHold(p);
   botAI(g,p,TICK);if(g.tick%30===0&&g.khDuty)khRaidActive(g);const n=g.night;
@@ -72,4 +73,5 @@ function ab(o){
     team:Math.round(g.party.reduce((s,u)=>s+u.dmg-base.get(u.id)[0],0)/T),me:Math.round((p.dmg-base.get(p.id)[0])/T),hps:Math.round(g.party.reduce((s,u)=>s+u.heal-base.get(u.id)[1],0)/T),ord:o.order?{...ORD,...TAC}:undefined,use:use.length?use:undefined,ta:roleOf(p)==='tank'?taunts:undefined,lost:+(lost/30).toFixed(1),nt:roleOf(p)!=='dps'?notice:undefined,
     dt:DT,mp:MP,peak:+peak.toFixed(2),hard:g.bp?.hard,il:[+(charStats(CH).il).toFixed(1),+avg(g.party.filter(u=>u!==p).map(u=>u.il||0)).toFixed(1)],err:r.err||undefined,hv:o.item?CH.khEco.gather.work.stock:undefined};
 }
+if(AA.npow)KH_NIGHT_POW.normal=AA.npow;
 for(const c0 of AA.cells){const c={...AA.com,...c0},[f,e]=c.n||[0,1];for(let i=f;i<e;i++){try{out(JSON.stringify(ab({...c,i})))}catch(x){out(JSON.stringify({tag:c.tag,b:c.boss,i,fail:String(x.stack||x).slice(0,500)}))}}}

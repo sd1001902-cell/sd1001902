@@ -1,813 +1,687 @@
 {
-"title": "全面测试 pl-raid-10",
+"title": "全面测试 pl-raid-11",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-raid-10_me": {
+"pl-raid-11_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-raid-10__X_t_taowu_0",
+"name": "pl-raid-11__P26_mage1",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_pl-raid-10_cell2.js"
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
 ],
 "arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
+"seed": 1,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
+"gear": "T2",
+"crewIl": [
+50,
+62
 ],
-"tag": "base"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_soup",
-"item": "soup"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_self",
-"item": "self"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_gather",
-"order": "gather"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_tips",
-"order": "tips"
-}
+"best": 1,
+"npow": 2.6,
+"plan": [
+[
+"night",
+false
 ]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
 },
-"sec": 256.0,
-"ver": "pl-raid-10_me"
+"sec": 140,
+"ver": "pl-raid-11_me"
 },
 {
-"name": "pl-raid-10__X_t_taowu_1",
+"name": "pl-raid-11__P26_mage2",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_pl-raid-10_cell2.js"
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 2,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.6,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P26_rogue3",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 3,
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.6,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P26_warrior1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 1,
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.6,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P26_priest1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 1,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.6,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P26_mage4",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 4,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.6,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P21_mage1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 1,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P21_mage2",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 2,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P21_rogue3",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 3,
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P21_warrior1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 1,
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P21_priest1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 1,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__P21_mage4",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_nt2.js",
+"q_pl-raid-11_diag.js",
+"q_pl-raid-11_go.js"
+],
+"arg": {
+"seed": 4,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"npow": 2.1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 140,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__AUTO_0",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_cell2b.js"
 ],
 "arg": {
 "com": {
 "master": 6
 },
 "cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T1",
+"heroic": false,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 0,
+"comt": 0
+},
 {
 "dg": "youdu",
 "boss": "t_taowu",
 "gear": "T1",
-"heroic": true,
+"heroic": false,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "i_banquet",
-"item": "banquet"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
+"tag": "auto",
 "core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_pot",
-"item": "pot"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet+pot+self+case+drum",
-"item": "banquet+pot+self+case+drum"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_hold",
-"order": "hold"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "m12",
-"master": 12
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_t_hundun_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "base"
+"comt": 0
 },
 {
 "dg": "youdu",
 "boss": "t_hundun",
 "gear": "T1",
-"heroic": true,
+"heroic": false,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "i_soup",
-"item": "soup"
+"tag": "auto",
+"core": 0,
+"comt": 0
 },
 {
 "dg": "youdu",
-"boss": "t_hundun",
+"boss": "t_taotie",
 "gear": "T1",
-"heroic": true,
+"heroic": false,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "i_self",
-"item": "self"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
+"tag": "auto",
 "core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_gather",
-"order": "gather"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_tips",
-"order": "tips"
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_t_hundun_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet",
-"item": "banquet"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_pot",
-"item": "pot"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet+pot+self+case+drum",
-"item": "banquet+pot+self+case+drum"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_hold",
-"order": "hold"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "m12",
-"master": 12
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_t_qiongqi_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "base"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_soup",
-"item": "soup"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_self",
-"item": "self"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_gather",
-"order": "gather"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_tips",
-"order": "tips"
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_t_qiongqi_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet",
-"item": "banquet"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_pot",
-"item": "pot"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet+pot+self+case+drum",
-"item": "banquet+pot+self+case+drum"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_hold",
-"order": "hold"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "m12",
-"master": 12
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_tq_zhurong_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "base"
+"comt": 0
 },
 {
 "dg": "tianqing",
-"boss": "tq_zhurong",
+"boss": "tq_kunpeng",
 "gear": "T2",
-"heroic": true,
+"heroic": false,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "i_soup",
-"item": "soup"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
+"tag": "auto",
 "core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_self",
-"item": "self"
+"comt": 0
 },
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_gather",
-"order": "gather"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_tips",
-"order": "tips"
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_tq_zhurong_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet",
-"item": "banquet"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_pot",
-"item": "pot"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet+pot+self+case+drum",
-"item": "banquet+pot+self+case+drum"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_hold",
-"order": "hold"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "m12",
-"master": 12
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_tq_ge_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
 {
 "dg": "tianqing",
 "boss": "tq_ge",
 "gear": "T2",
+"heroic": false,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 0,
+"comt": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T2",
+"heroic": false,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 0,
+"comt": 0
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
+"heroic": false,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 1,
+"comt": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
+"heroic": false,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 1,
+"comt": 1
+}
+]
+},
+"sec": 180,
+"ver": "pl-raid-11_me"
+},
+{
+"name": "pl-raid-11__AUTO_1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-11_cell2b.js"
+],
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T1",
 "heroic": true,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "base"
+"tag": "auto",
+"core": 0,
+"comt": 0
+},
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 0,
+"comt": 0
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 0,
+"comt": 0
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 0,
+"comt": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"gear": "T2",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"play": "auto",
+"n": [
+0,
+5
+],
+"tag": "auto",
+"core": 0,
+"comt": 0
 },
 {
 "dg": "tianqing",
@@ -816,550 +690,67 @@
 "heroic": true,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "i_soup",
-"item": "soup"
+"tag": "auto",
+"core": 0,
+"comt": 0
 },
 {
 "dg": "tianqing",
-"boss": "tq_ge",
+"boss": "tq_gonggong",
 "gear": "T2",
 "heroic": true,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "i_self",
-"item": "self"
+"tag": "auto",
+"core": 0,
+"comt": 0
 },
 {
-"dg": "tianqing",
-"boss": "tq_ge",
-"gear": "T2",
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "T3",
 "heroic": true,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "o_gather",
-"order": "gather"
+"tag": "auto",
+"core": 1,
+"comt": 1
 },
 {
-"dg": "tianqing",
-"boss": "tq_ge",
-"gear": "T2",
+"dg": "night",
+"boss": "nt_wolf",
+"gear": "T3",
 "heroic": true,
 "cls": "mage",
 "ti": 1,
-"core": 0,
-"comt": 0,
+"play": "auto",
 "n": [
 0,
-16
+5
 ],
-"tag": "o_tips",
-"order": "tips"
+"tag": "auto",
+"core": 1,
+"comt": 1
 }
 ]
 },
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_tq_ge_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet",
-"item": "banquet"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_pot",
-"item": "pot"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "i_banquet+pot+self+case+drum",
-"item": "banquet+pot+self+case+drum"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "o_hold",
-"order": "hold"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"gear": "T2",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 0,
-"comt": 0,
-"n": [
-0,
-16
-],
-"tag": "m12",
-"master": 12
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_nt_gargoyle_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "base"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_soup",
-"item": "soup"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_self",
-"item": "self"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "o_gather",
-"order": "gather"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "o_tips",
-"order": "tips"
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_nt_gargoyle_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_banquet",
-"item": "banquet"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_pot",
-"item": "pot"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_banquet+pot+self+case+drum",
-"item": "banquet+pot+self+case+drum"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "o_hold",
-"order": "hold"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "m12",
-"master": 12
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_nt_count_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "base"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_soup",
-"item": "soup"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_self",
-"item": "self"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "o_gather",
-"order": "gather"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "o_tips",
-"order": "tips"
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
-},
-{
-"name": "pl-raid-10__X_nt_count_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-10_cell2.js"
-],
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_banquet",
-"item": "banquet"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_pot",
-"item": "pot"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "i_banquet+pot+self+case+drum",
-"item": "banquet+pot+self+case+drum"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "o_hold",
-"order": "hold"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"heroic": true,
-"cls": "mage",
-"ti": 1,
-"core": 1,
-"comt": 1,
-"n": [
-0,
-16
-],
-"tag": "m12",
-"master": 12
-}
-]
-},
-"sec": 256.0,
-"ver": "pl-raid-10_me"
+"sec": 180,
+"ver": "pl-raid-11_me"
 }
 ]
 }
