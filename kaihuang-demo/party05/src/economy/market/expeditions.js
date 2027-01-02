@@ -27,7 +27,7 @@
   function progressRun(r,action){
    const {q,lv,pref,z}=r
    if(lv<40)return
-   const kit={eq:q.eq,log:[],path:q.path}
+   const kit={eq:q.eq,log:[],path:wornRank(q.path)}
    const next=khCrewAdvance(z,kit,{...action,role:pref.role,ti:pref.ti,t:r.stamp-1})
    q.path=next.path||q.path
    if(next.eq!==q.eq)for(const s of kitSlots){

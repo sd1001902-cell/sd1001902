@@ -39,6 +39,8 @@ run(function growth(){
   const key=khCrewKey(p.n,p.c,p.r);
   const u={kind:'bot',name:p.n,cls:p.c,race:p.r,fac:p.f,lv:40,tree:2,flags:{khBranch:3},
     role:'dps',alive:true,hp:400,hpMax:800,crit:.1,armor:.2};
+  // 手气固定成第 15 个首领到手、碎片管够，这里只查条件和间隔。节奏本身在 crew-pace-test.cjs。
+  khCrewLuck=()=>({first:15,shard:9});
   let k=gear(p,4);
   u.gear={eq:k.eq};
   const boss=ksLastBoss('tiangui');check.equal(KH_LOOT_RULE[boss].kind,'partyEnd');
@@ -71,9 +73,12 @@ run(function growth(){
   for(const id of socBosses('tianqing'))k=khCrewAdvance(p,k,{boss:id,t:t+7*864e5});
   check.equal(khCrewProgress(k).core,2);
   for(const id of socBosses('youdu'))k=khCrewAdvance(p,k,{boss:id,heroic:true,t:t+7*864e5});
-  check.equal(khCrewProgress(k).core,3);
+  check.equal(khCrewProgress(k).core,2,'升三阶要隔两周');
+  const week=n=>{k=khCrewAdvance(p,k,{layer:2,timed:true,improved:true,t:t+n*7*864e5});const r=khCrewProgress(k);return r.core+'-'+r.common};
+  check.equal(week(2),'2-1');check.equal(week(3),'3-1');check.equal(week(3),'3-1');check.equal(week(4),'3-2');
+  k=khCrewAdvance(p,k,{layer:15,timed:true,improved:true,t:t+5*7*864e5});
   check.equal(khCrewProgress(k).common,2);
-  k=khCrewAdvance(p,k,{layer:15,timed:true,improved:true,t:t+7*864e5});
+  k=khCrewAdvance(p,k,{layer:15,timed:true,improved:true,t:t+6*7*864e5});
   check.equal(khCrewProgress(k).common,3);
   (ch.khCrewGear||={})[key]=k;
   khGuildBind(u);

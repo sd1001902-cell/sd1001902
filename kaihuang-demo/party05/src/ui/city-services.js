@@ -90,7 +90,7 @@ function khCityDesk(n,message){
     }
     case 'reforge':
       text='想留住哪一道纹路？下锤之前，可得选准了。';
-      sub='可洗练蓝色及以上的双绿字装备。';
+      sub='身上绿字平均 '+Math.round(khReforgeMean(ch))+'%。'+(khReforgeMean(ch)>99.5?'':roleOfChar(ch)==='heal'?'洗高了，治疗更足。':'全洗满'+khWorthText(roleOfChar(ch),khReforgeGain(ch))+'。');
       buttons=btn('reforge','auction',who.uid?'洗练这件装备':'挑选装备洗练',work);
       break;
     case 'quarter':

@@ -19,8 +19,8 @@ function run(){
     return eq;
   }
 
-  // 一、资格：满级、打完五次满级五人本或秘境，按上场主修给那一系的橙装。不到线、不满级都没有。
-  const path={runs:5};check.equal(khCrewProgress({path:{runs:4}}).core,0);check.equal(khCrewProgress({path}).core,1);
+  // 一、资格：满级、记着核心橙，按上场主修给那一系的橙装。没有、不满级都不给。旧版只记了五趟的照给一件。
+  const path={core:1,n:60};check.equal(khCrewProgress({path:{runs:5,n:15}}).core,0);check.equal(khCrewProgress({path:{runs:5}}).core,1);check.equal(khCrewProgress({path}).core,1);
   let specs=0;
   for(const c of CLS_ALL){
     const high=gear(c,2),low=gear(c,1),green=khGuildStarter({c,n:'样板'+c,r:'human',f:'seal'},40);

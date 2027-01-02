@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="329baf8451c7">
+<meta name="kh-ver" content="af6ace487759">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -24892,12 +24892,49 @@ function khReforgePrice(q,lock){
   const base=[0,0,200,500,800][q]||0;
   return lock<0?base:base*3
 }
+// 山海精粹只能抵锁定洗练，一次抵掉全部金币。紫装 60 枚，换齐套装以后一周攒的够洗四次上下。
+function khReforgeEssence(piece,lock){
+  return lock<0?0:khReforgeCost(piece,lock)/25
+}
+// 把面板折成一个数：输出看伤害，治疗看治疗量，坦克看同样挨打能撑多久。只拿来比同一个人洗练前后。
+function khPanelWorth(s,ti){
+  const v=s.sec;
+  if(s.role==='tank')return s.hpMax/(v.taken*v.phys*(1-s.armor)*(1-v.dodge-v.parry-.35*v.block));
+  if(s.role==='heal')return s.pow*s.healP*(1+.5*v.crit)*(1+.5*v.haste);
+  const [crit,haste,mastery,,pen]=KH_STAT_W[s.cls+ti]||[.5,.5,.5,.5,.5];
+  return s.pow*s.dmgP*(1+v.crit*crit)*(1+v.haste*haste)*(1+v.mastery*mastery)*(1+v.pen*pen)
+}
+// 输出和坦克的估值和木桩实测对得上（80% 洗到 100%：估 9.2%，实测 8.7%）。
+// 治疗的实测随全队掉血忽高忽低，不写百分数，只分高中低。
+function khWorthText(role,n){
+  if(role==='heal')return n>=.8?'治疗 · 高':n>=.35?'治疗 · 中':'治疗 · 低';
+  return '约 +'+(n<.05?'0.1':n.toFixed(1))+'% '+(role==='tank'?'生存':'伤害')
+}
+// 身上的绿字平均几成、每件洗满能多几个百分点。roll 换成别的就是比另一组。只算不改。
+function khReforgeGain(ch,slots=SLOTS,roll=[100,100]){
+  const gear=khGearEnsure(ch),ti=khSpec(ch)?.ti,eq={...gear.eq};
+  for(const s of slots)if(eq[s]&&khGearCanRoll(ch,eq[s]))eq[s]={...eq[s],roll};
+  const before=khPanelWorth(charStats(ch),ti),after=khPanelWorth(charStats({...ch,khGear:{...gear,eq}}),ti);
+  return before>0?100*(after/before-1):0
+}
+function khReforgeMean(ch){
+  const rolls=Object.values(khGearEnsure(ch).eq).filter(p=>p&&khGearCanRoll(ch,p)).flatMap(p=>p.roll);
+  return rolls.length?rolls.reduce((a,x)=>a+x,0)/rolls.length:100
+}
+// 满级、金币过一万、绿字平均不到八成半，铸造大师头上亮个小点。画面每帧都问，两秒才重算一次。
+let khReforgeCue={};
+function khReforgeDue(ch=CH){
+  const now=Date.now();
+  if(khReforgeCue.ch!==ch||!(now-khReforgeCue.t<2000))
+    khReforgeCue={ch,t:now,on:!!ch?.eq&&ch.lv>=LV_CAP&&ch.gold>1e4&&khReforgeMean(ch)<85};
+  return khReforgeCue.on
+}
 // 付费与两条候选同一次落盘。选择时只换整组，写失败仍可继续处理原候选。
 function khReforgeWrite(ch,uid,change){
   if(!ch||ch!==CH||!SAVE.chars.includes(ch)||khGearLocked(ch)||typeof uid!=='string'||!uid)return false;
   const piece=khGearFind(ch,uid);
   if(!piece||!khGearCanRoll(ch,piece))return false;
-  const {pending,roll}=piece,gold=ch.gold;
+  const {pending,roll}=piece,{gold,khEssence}=ch;
   let saved=false;
   try{
     saved=!!(change(piece)&&saveGame());
@@ -24906,16 +24943,18 @@ function khReforgeWrite(ch,uid,change){
   finally{
     if(!saved){
       ch.gold=gold;piece.roll=roll;
+      if(khEssence!==undefined)ch.khEssence=khEssence;
       if(pending)piece.pending=pending;else delete piece.pending
     }
   }
 }
-function khReforgeStart(ch,uid,lock=-1){
+// essence 为真时用精粹付。待选单上仍记这一档的金价，存档格式和旧版一样。
+function khReforgeStart(ch,uid,lock=-1,essence=false){
   return khReforgeWrite(ch,uid,piece=>{
-    const cost=khReforgeCost(piece,lock);
-    if(piece.pending||!cost||!Number.isSafeInteger(ch.gold)||ch.gold<cost)return false;
+    const cost=khReforgeCost(piece,lock),ess=essence?khReforgeEssence(piece,lock):0;
+    if(piece.pending||!cost||essence&&(!ess||(ch.khEssence||0)<ess)||!essence&&(!Number.isSafeInteger(ch.gold)||ch.gold<cost))return false;
     piece.pending={next:khGearRoll(lock,piece.roll),lock,cost};
-    ch.gold-=cost;
+    if(essence)ch.khEssence-=ess;else ch.gold-=cost;
     return true
   })
 }
@@ -24941,6 +24980,8 @@ const KH_REFORGE_STYLE=`<style>
 .khRf .rfName b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .khRf small{font-size:12px;color:#c2b6a1}
 .khRf .rfSide{text-align:right;white-space:nowrap}
+.khRf .rfGain{min-width:112px;text-align:right;white-space:nowrap}
+.khRf .rfGain b{display:block;font-size:13px;color:#ffdfa2}
 .khRf .rfRow{display:grid;grid-template-columns:1fr 1.5fr 1.5fr .9fr;gap:6px;align-items:center;text-align:center;padding:4px 0;min-height:42px;border-bottom:1px solid #453c30}
 .khRf .rfRow.rfPick{grid-template-columns:1fr 1.3fr 1.4fr 1fr}
 .khRf .rfHead{font-size:12px;color:#c9b794;min-height:26px}
@@ -24955,9 +24996,9 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   if(!ch||ch!==CH)return false;
   if(khGearLocked(ch)){khFitNotice('脱战后才能洗练装备。',back);return false}
   const gear=khGearEnsure(ch),scene=G,active=()=>ch===CH&&scene===G;
-  const entries=SLOTS.map(s=>[gear.eq[s],khFitLabel(s)]).concat(gear.bag.map((p,i)=>[p,'背包 '+(i+1)]))
-    .filter(([p])=>p&&khGearCanRoll(ch,p))
-    .sort(([a],[b])=>Number(!!b.pending)-Number(!!a.pending));
+  const entries=SLOTS.map(s=>[gear.eq[s],khFitLabel(s),s]).concat(gear.bag.map((p,i)=>[p,'背包 '+(i+1)]))
+    .filter(([p])=>p&&khGearCanRoll(ch,p));
+  const role=roleOfChar(ch);
   const wrap=body=>KH_WORK_STYLE+KH_REFORGE_STYLE+'<div class="kwRoom khRf" data-work="reforge">'+body+'</div>';
   const list=()=>active()&&khReforgeOpen(ch,null,back);
   const open=id=>active()&&khReforgeOpen(ch,id,back);
@@ -24967,12 +25008,19 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   const pair=(p,it)=>Object.entries(it.khRolledGreen||it.green).map(([k,value],i)=>
     [KH_GREEN_N[k],value,p.roll[i]]);
   if(!uid){
-    const items=entries.map(([p,where],idx)=>{
+    // 待选的排最前，再是身上的，洗满涨得多的在上，包里的殿后。
+    const room=new Map(entries.map(([p,,s])=>[p,s?khReforgeGain(ch,[s]):-1]));
+    const sum=p=>p.roll[0]+p.roll[1];
+    entries.sort(([a],[b])=>!!b.pending-!!a.pending||room.get(b)-room.get(a)||sum(a)-sum(b));
+    const items=entries.map(([p,where,slot],idx)=>{
       const it=view(p),stats=pair(p,it).map(([k,v,r])=>k+' +'+v+'　'+r+'%').join('<br>');
       return '<button class="rfItem" data-kh-rf-item="'+idx+'">'+name(p,where,it)+
-        '<span class="rfSide ok">'+stats+'</span><span class="gold">'+(p.pending?'待选择':num(khReforgeCost(p))+' 金')+' ›</span></button>'
+        '<span class="rfSide ok">'+stats+'</span><span class="rfGain">'+
+        (slot&&!p.pending?'<b>'+(!p.dur?'先修好':sum(p)===200?'已洗满':'洗满'+khWorthText(role,room.get(p)))+'</b>':'')+
+        '<span class="gold">'+(p.pending?'待选择':num(khReforgeCost(p))+' 金')+' ›</span></span></button>'
     });
-    const head='<div class="rfTop"><span class="rfName">蓝色及以上 · 双绿字　<small>锁定一条需三倍费用</small></span><b class="gold">'+num(ch.gold)+' 金</b></div>';
+    const head='<div class="rfTop"><span class="rfName">身上绿字平均 <b style="display:inline" class="ok">'+Math.round(khReforgeMean(ch))+'%</b>'+
+      (role==='heal'||khReforgeMean(ch)>99.5?'':'　<small>全洗满'+khWorthText(role,khReforgeGain(ch))+'</small>')+'</span><small>精粹 '+num(ch.khEssence||0)+'</small><b class="gold">'+num(ch.gold)+' 金</b></div>';
     popup('装备洗练',wrap(head+'<div class="rfList scroll">'+(items.join('')||'<div class="rfEmpty">暂无可洗练的装备</div>')+'</div>'),[{t:'返回',fn:back}]);
     for(const b of $$('#pbody [data-kh-rf-item]'))b.onclick=()=>{
       if(!b.isConnected||!active())return;
@@ -24982,18 +25030,18 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   }
   const entry=entries.find(([p])=>p.uid===uid);
   if(!entry){khFitNotice('装备已移走，或不具备两条可洗练的绿字。',list);return false}
-  const [piece,where]=entry,it=view(piece),lines=pair(piece,it),pending=piece.pending;
+  const [piece,where,worn]=entry,it=view(piece),lines=pair(piece,it),pending=piece.pending;
   const head='<div class="rfTop">'+name(piece,where,it)+'<span class="rfSide"><b class="gold">'+num(ch.gold)+' 金</b><br><small>耐久 '+piece.dur+'/100</small></span></div>';
   const state=piece.dur===0?'<div class="bad">耐久为零，修复后绿字才会生效。</div>':'';
   const value=([,n,r])=>'<span class="ok">+'+n+'</span> <small>（'+r+'%）</small>';
   const render=lock=>{
     let used=false;
-    const commit=replace=>{
+    const commit=(replace,essence)=>{
       if(used||!active())return;
       used=true;
       if(khGearFind(ch,uid)?.pending!==pending)return open(uid);
-      const ok=pending?khReforgeFinish(ch,uid,replace):khReforgeStart(ch,uid,lock);
-      if(!ok)return khFitNotice('操作未保存。请检查金币、战斗状态和存储空间。',()=>open(uid));
+      const ok=pending?khReforgeFinish(ch,uid,replace):khReforgeStart(ch,uid,lock,essence);
+      if(!ok)return khFitNotice('操作未保存。请检查费用、战斗状态和存储空间。',()=>open(uid));
       open(uid);
       if(pending)khWorkReceipt(replace?'已采用新绿字':'已保留原绿字')
     };
@@ -25002,21 +25050,26 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
     if(pending){
       const candidate={...piece,roll:pending.next};
       const next=pair(candidate,view(candidate));
+      const change=worn&&piece.dur?khReforgeGain(ch,[worn],pending.next):0;
       body='<div class="rfRow rfHead"><span>绿字</span><span>原有</span><span>新值</span><span>点数变化</span></div>'+
         lines.map((line,i)=>{
           const diff=next[i][1]-line[1];
           const delta=pending.lock===i?'已锁定':diff>0?'+'+diff:diff<0?'−'+(-diff):'持平';
           return '<div class="rfRow"><b>'+line[0]+'</b><span>'+value(line)+'</span><span>'+value(next[i])+'</span><b class="'+(diff>0?'ok':diff<0?'bad':'dim')+'">'+delta+'</b></div>'
         }).join('')+
-        '<div class="rfNote">已扣 <b class="gold">'+num(pending.cost)+' 金</b>。两条绿字一起选择，保留原组不退费。下次找铸造大师可继续选择。</div>';
+        '<div class="rfNote">'+(Math.abs(change)>=.05?'采用新组，<b class="'+(change>0?'ok':'bad')+'">'+
+          (role==='heal'?'治疗'+(change>0?'提高':'下降'):(role==='tank'?'生存':'伤害')+'约 '+(change>0?'+':'−')+Math.abs(change).toFixed(1)+'%')+'</b>。<br>':'')+
+        '费用已付，两条绿字一起选择，保留原组也不退。下次找铸造大师可继续选择。</div>';
       actions.push({t:'保留原组',fn:()=>commit(false)},{t:'采用新组',big:true,fn:()=>commit(true)});
     }else{
-      const cost=khReforgeCost(piece,lock),short=cost-ch.gold;
+      const cost=khReforgeCost(piece,lock),short=cost-ch.gold,ess=khReforgeEssence(piece,lock),owned=ch.khEssence||0;
       body='<div class="rfRow rfPick rfHead"><span>绿字</span><span>点数与品质</span><span>品质进度</span><span>锁定一条</span></div>'+
         lines.map((line,i)=>'<div class="rfRow rfPick"><b>'+line[0]+'</b><span>'+value(line)+'</span>'+
           '<span class="rfMeter"><i style="width:'+line[2]+'%"></i></span><button class="btn sm" data-kh-rf-lock="'+i+'" aria-pressed="'+(lock===i)+'">'+(lock===i?'已锁定':'锁定')+'</button></div>').join('')+
         '<div class="rfNote">'+(lock<0?'同时洗练两条绿字':'锁定'+lines[lock][0]+'，只洗另一条')+'，每条在 60%–100% 间等概率重掷。'+
-        '<br>开始即扣 <b class="gold">'+num(cost)+' 金</b>，保留原组也收费。'+(short>0?'<b class="bad">还差 '+num(short)+' 金</b>':'不会改变绑定状态。')+'</div>';
+        '<br>开始即扣 <b class="gold">'+num(cost)+' 金</b>，保留原组也收费。'+(short>0?'<b class="bad">还差 '+num(short)+' 金</b>':'不会改变绑定状态。')+
+        (ess?'<br>也能用山海精粹抵：一次 '+ess+' 枚，现有 '+num(owned)+' 枚。':'')+'</div>';
+      if(ess&&owned>=ess)actions.push({t:'用 '+ess+' 精粹洗练',fn:()=>commit(undefined,true)});
       actions.push({t:'洗练 · '+num(cost)+' 金',big:true,fn:()=>commit()});
     }
     popup(pending?'选择洗练结果':'装备洗练',wrap(head+body+state),actions);
@@ -91098,7 +91151,7 @@ function khCityDesk(n,message){
     }
     case 'reforge':
       text='想留住哪一道纹路？下锤之前，可得选准了。';
-      sub='可洗练蓝色及以上的双绿字装备。';
+      sub='身上绿字平均 '+Math.round(khReforgeMean(ch))+'%。'+(khReforgeMean(ch)>99.5?'':roleOfChar(ch)==='heal'?'洗高了，治疗更足。':'全洗满'+khWorthText(roleOfChar(ch),khReforgeGain(ch))+'。');
       buttons=btn('reforge','auction',who.uid?'洗练这件装备':'挑选装备洗练',work);
       break;
     case 'quarter':
@@ -95088,7 +95141,7 @@ return !!key&&!slots.has(key)&&!!slots.add(key)
 }),'伙伴备用装备异常');
 }
 if(kit.path!==undefined){
-const h=kit.path,max={core:3,common:3,runs:999999,best:KS_TOP,dry:3,normal:0xffffff,heroic:0xffffff,wk:99999999,kills:0xffffff,gifts:7};
+const h=kit.path,max={core:3,common:3,runs:999999,n:9999999,up:99999,best:KS_TOP,dry:3,normal:0xffffff,heroic:0xffffff,wk:99999999,kills:0xffffff,gifts:7};
 need(obj(h)&&Object.entries(h).every(([k,v])=>own(max,k)&&int(v,0,max[k])),'伙伴成长记录异常');
 const cleared=h.normal|h.heroic,hero=khCrewCount(h.heroic);
 if(h.core>=2)need((cleared>>8&255)===255&&(h.core<3||hero>=4),'伙伴核心橙经历异常');
@@ -97930,8 +97983,8 @@ if(bond&&q.id==='ruins')push(bond);
       '</section><section class="ktSilk"><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
       '<div class="ktSilk ms-raids"><table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
       '</tbody></table></div><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+
-      '<small>满级后累计通关 5 次五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。</small>'+
-      '<small>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层并击败 8 位不同的英雄首领升三阶。</small>'+
+      '<small>核心橙和你一样靠打首领碰运气，每个人手气不同。升阶慢慢攒碎片：打完天倾墟八王升二阶，再打倒 4 位不同的英雄首领升三阶。</small>'+
+      '<small>有核心橙、打完永夜王庭八王，就有通用橙。限时 12 层或打倒 8 位英雄首领升二阶，限时 15 层且打倒 8 位英雄首领升三阶。</small>'+
       '<small>随队秘境独立掉落机会　超时 40% · 限时 75% · +2 为 85% · +3 必定。连续未提升 '+a.dry+'/3，满后下次有提升时必得。</small></div></div>';
   }
   // 三种名册共用整行展示橙装。每件的名字和阶位始终在一起。
@@ -99410,26 +99463,49 @@ let n=0;
 for(;mask;mask&=mask-1)n++;
 return n;
 }
+function khCrewLuck(p){
+const R=mkRng(skHash('orange|'+khCrewKey(p.khOriginal||p.n,p.c,p.r)));
+return {first:1+Math.floor(R()*320),shard:.05+R()*.4};
+}
+const KH_CREW_STEPS=[
+{kind:'core',to:2,need:10,wait:1,pass:s=>s.clears[1]===8},
+{kind:'core',to:3,need:34,wait:2,pass:s=>s.hero>=4},
+{kind:'common',to:2,need:44,wait:1,pass:s=>s.best>=12||s.hero>=8},
+{kind:'common',to:3,need:68,wait:2,pass:s=>s.best>=15&&s.hero>=8}
+];
 function khCrewProgress(kit,lv=LV_CAP){
-const h=kit?.path||{};
-const runs=h.runs||0,best=h.best||0,hero=khCrewCount(h.heroic),all=h.normal|h.heroic;
-const clears=KH_CREW_RAIDS.map((_,i)=>khCrewCount(all>>8*i&255));
-let core=0,common=0;
-if(lv>=LV_CAP){
-core=Math.max(h.core||0,runs>=5?1:0);
-if(core&&clears[1]===8)core=Math.max(core,2);
-if(core>=2&&hero>=4)core=3;
-common=h.common||0;
-if(core&&clears[2]===8)common=Math.max(common,1);
-if(common&&(best>=12||hero>=8))common=Math.max(common,2);
-if(common>=2&&best>=15&&hero>=8)common=3;
+const h=kit?.path||{},runs=h.runs||0,all=h.normal|h.heroic,cap=lv>=LV_CAP;
+const core=h.core??(h.n===undefined&&runs>=5?1:0);
+return {core:cap?core:0,common:cap&&h.common||0,runs,best:h.best||0,dry:h.dry||0,
+clears:KH_CREW_RAIDS.map((_,i)=>khCrewCount(all>>8*i&255)),hero:khCrewCount(h.heroic)};
 }
-return {core,common,runs,best,dry:h.dry||0,clears,hero};
+function khCrewPromote(p,kit,t){
+const h=kit.path,now=khCrewProgress(kit),wk=ksWeekN(t),{first,shard}=khCrewLuck(p);
+let {core,common}=now,{up}=h;
+if(!core){
+if(h.n<first)return kit;
+core=1;up=wk;
+}else{
+const next=KH_CREW_STEPS.find(x=>now[x.kind]<x.to);
+if(next&&(next.kind==='core'||common)&&(h.n-first)*shard>=next.need&&wk-(up||0)>=next.wait&&next.pass(now)){
+up=wk;
+if(next.kind==='core')core=next.to;else common=next.to;
 }
-function khCrewPromote(kit){
-const {core,common}=khCrewProgress(kit);
-if(!core&&!common||kit.path?.core===core&&kit.path.common===common)return kit;
-return {...kit,path:{...kit.path,core,common}};
+}
+if(now.clears[2]===8)common=Math.max(common,1);
+if(core===h.core&&common===(h.common||0))return kit;
+return {...kit,path:{...h,core,common,...(up?{up}:{})}};
+}
+function khCrewCareer(p,path){
+const own=khEco.get('market')?.career?.(p);
+if(!own)return path;
+const out={...path};
+let more=false;
+for(const k of ['n','runs','best','core','common','up','normal','heroic']){
+const a=out[k]||0,b=own[k]||0,v=k==='normal'||k==='heroic'?a|b:Math.max(a,b);
+if(v!==a){out[k]=v;more=true}
+}
+return more?out:path;
 }
 const KH_CREW_PIECES=['hands','feet','shoulder','legs','head','chest'];
 const KH_CREW_VALUES=[[0],[0,.025,.061,.102],[0,.041,.10,.157],[0,.059,.145,.232]];
@@ -99483,20 +99559,25 @@ return out;
 }
 function khCrewAdvance(p,kit,{layer,timed,improved,solo,boss,heroic,t=socNow(),role,ti,passed=[]}){
 const h={...kit.path},k={...kit,path:h},rule=KH_LOOT_RULE[boss];
+if(h.n===undefined){
+const {core}=khCrewProgress(kit);
+if(core)h.core=core;
+h.n=3*(h.runs||0)+khCrewCount(h.normal)+khCrewCount(h.heroic);
+}
 if(layer||rule?.kind==='partyEnd'&&DUNGEON[rule.place]?.lv===LV_CAP){
-h.runs=Math.min(999999,(h.runs||0)+1);
+h.runs=Math.min(999999,(h.runs||0)+1);h.n+=3;
 if(layer){
 if(timed)h.best=Math.max(h.best||0,layer);
 if(!solo)h.dry=improved?0:Math.min(3,(h.dry||0)+1);
 }
-return khCrewPromote(k);
+return khCrewPromote(p,k,t);
 }
 const tier=KH_CREW_RAIDS.indexOf(rule?.place);
 if(tier<0)return kit;
 const order=socBosses(rule.place),index=order.indexOf(boss);
 if(index<0)return kit;
 const bit=1<<(8*tier+index),wk=weekKey(t),field=heroic?'heroic':'normal';
-h[field]=(h[field]||0)|bit;
+h[field]=(h[field]||0)|bit;h.n++;
 if(khWeekChanged(h.wk,wk)){h.wk=wk;h.kills=0;h.gifts=0}
 h.kills|=bit;
 const mask=h.kills>>8*tier&255;
@@ -99512,10 +99593,10 @@ options.sort((a,b)=>b.v.gain-a.v.gain);
 if(options.length){
 h.gifts|=1<<tier;
 const {v,id,source}=options[0];
-return khCrewPromote(khNextKit(p,k,v.eq,{id,slot:v.slot,old:v.old,boss:source,t,by:'pity'}));
+return khCrewPromote(p,khNextKit(p,k,v.eq,{id,slot:v.slot,old:v.old,boss:source,t,by:'pity'}),t);
 }
 }
-return khCrewPromote(k);
+return khCrewPromote(p,k,t);
 }
 function khCrewCredit(ch,g,boss,heroic=false,t=socNow(),rolls=[]){
 const rule=KH_LOOT_RULE[boss];
@@ -99612,7 +99693,8 @@ lv=Math.max(lv,saved?.lv||0);
 }
 const personal=khCrewGrowth(p,saved,lv);
 const eq=khWorldEq(p,lv,personal,source,loan);
-return {p,key,lv,kit:personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq)};
+const kit=personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq),path=khCrewCareer(p,kit.path);
+return {p,key,lv,kit:path===kit.path?kit:{...kit,path}};
 }
 function khKitKnown(p,kit,id){
 const match=v=>v.id===id||v.old===id;
@@ -99703,6 +99785,8 @@ function khGuildKit(p,lv){
   // 入会、训练、分装时落实离线成长。旧会员丢掉的初装逐件找回，保留原来的换装记录。
   const eq=khWorldEq(p,lv,p.kit);
   if(eq!==p.kit.eq)p.kit=khKitSwap(p,p.kit,eq);
+  const path=khCrewCareer(p,p.kit.path);
+  if(path!==p.kit.path)p.kit={...p.kit,path};
   return p.kit;
 }
 function khGuildPerson(id,n,c){
@@ -99986,7 +100070,7 @@ function khGuildGivePanel(q,r,panel,back,next){
 }
 // 只读展示。先沿用会员本人的主修及备用套装，再取同一槽位的市场实物，不回写个人或借用装备。
 function khGuildDisplay(p,lv){
-  const kit={...p.kit,eq:socEq(p,lv),log:p.kit?.log||[]};
+  const kit={...p.kit,eq:socEq(p,lv),log:p.kit?.log||[],path:khCrewCareer(p,p.kit?.path)};
   const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c&&u.name===p.n);
   const role=live?roleOf(live):TREE[p.c][botTree(p.c,p.n)].role||'dps',ti=khGuildSpecIndex(p,role,live);
   if(lv>=LV_CAP){
@@ -100023,7 +100107,7 @@ function khGuildCard(el,p,lv,view=khGuildDisplay(p,lv)){
     const kitLine=(id,rank)=>rank&&ITEM[id]?'<div style="font-size:12px;color:'+QCOL[4]+'">'+khSocHall.kitIcon(id)+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
     const journey=lv<LV_CAP?'':'<div class="dim">满级五人及秘境 '+runs+' 次 · 最高限时 '+best+' 层<br>团本击杀 '+clears.join(' / ')+' · 英雄 '+hero+' 位</div>'+
       kitLine(khOrangeId(p.c,ti),core)+kitLine(khOrangeComId(p.c),common)+
-      '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心随主修生效。累计通关 5 次满级五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。<br>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层且击败 8 位不同的英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
+      '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心橙随主修生效，和你一样靠打首领碰运气，每个人手气不同。升阶要慢慢攒碎片，最快也要隔一两周：打完天倾墟八王升二阶，再打倒 4 位不同的英雄首领升三阶。<br>有核心橙、打完永夜王庭八王，就有通用橙。限时 12 层或打倒 8 位英雄首领升二阶，限时 15 层且打倒 8 位英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
       (kit.reserve||[]).map(id=>'<div>'+khSocHall.kitIcon(id)+itName(id)+'</div>').join('')+'</details>';
     el.innerHTML=khSocHall.wardrobe(p,lv,khGuildIl(kit.eq),khGuildChanges(effect),suit,journey,row,log);
     paintIcons(el);
@@ -122518,7 +122602,7 @@ const kitCache=new WeakMap()
 const equipOf=(p,s)=>p.worn?.[s]||{id:p.out.eq[s],roll:p.tuned?.[p.out.eq[s]]}
 const keySlot=s=>s==='ring'||s==='trinket'?[s,s+'2']:[s]
 const outfitFields=['eq','lv','team','path','week','locks','days','job','rank']
-const pathLimits={best:20,runs:999999,normal:0xffffff,heroic:0xffffff,wk:3000000000,kills:0xffffff,gifts:7,core:3,common:3,dry:3}
+const pathLimits={best:20,runs:999999,n:9999999,up:99999,normal:0xffffff,heroic:0xffffff,wk:3000000000,kills:0xffffff,gifts:7,core:3,common:3,dry:3}
 function kitValid(p,z,size){
 const q=p.out
 if(q===undefined)return true
@@ -122572,6 +122656,13 @@ if(!person||save?.soc?.P?.[person.i]!==person||person.khHost)return null
 const p=save.khMarket?.people?.[person.i]
 if(!p?.out||p.who!==person.n)return null
 return {...actualSet(p,person,lv,personal?.eq)}
+}
+const wornRank=h=>h.n===undefined&&(h.core>1||h.common>1)?{...h,core:Math.min(1,h.core||0),common:Math.min(1,h.common||0)}:h
+function career(person){
+const save=typeof SAVE==='undefined'?null:SAVE
+if(!person||save?.soc?.P?.[person.i]!==person||person.khHost)return null
+const p=save.khMarket?.people?.[person.i]
+return p?.out&&p.who===person.n?wornRank(p.out.path):null
 }
 function actualSet(p,z,lv,owned){
 const set=p.out.eq
@@ -122770,7 +122861,7 @@ return loot.picks.map(it=>it.id)
 function progressRun(r,action){
 const {q,lv,pref,z}=r
 if(lv<40)return
-const kit={eq:q.eq,log:[],path:q.path}
+const kit={eq:q.eq,log:[],path:wornRank(q.path)}
 const next=khCrewAdvance(z,kit,{...action,role:pref.role,ti:pref.ti,t:r.stamp-1})
 q.path=next.path||q.path
 if(next.eq!==q.eq)for(const s of kitSlots){
@@ -124854,7 +124945,7 @@ act==='buy'?'已买下 '+titleOf(goods[o.mat])+' '+o.qty+' '+unit(goods[o.mat])+
 update();
 }
 return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
+resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,career,instantParty,arrive,travelerKit,get items(){return items}};
 })());
 function khCraftBonus(g,u,k){
 return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
@@ -139659,6 +139750,8 @@ const PineRender=(()=>{
       if(x<-44||x>LW+44||top<-24||top>LH+35)continue;
       txt(c,n.station,x,top-(person?14:0),'700 12.5px '+FONT,'#ffe59f','center',3);
       if(person)txt(c,person,x,top,'700 11.5px '+FONT,d.zone==='sun'?'#ffe2df':'#c6f5fc','center',3)
+      // 金币有富余、绿字还没洗好，铸造大师名牌右上角亮个小红点
+      if(n.post.kind==='reforge'&&khReforgeDue())DArt.oval(c,x+32,top-(person?25:11),4.2,4.2,'#e0452f','#ffe9b8',1.3)
     }
     // 导向箭头只保留原生 HUD.mark，小路标仅在出口附近出现。
     if(!a.battle&&g.player.alive)for(const key of Object.keys(DT.maps[d.zone].points).filter(k=>/^to[A-Z]/.test(k))){
