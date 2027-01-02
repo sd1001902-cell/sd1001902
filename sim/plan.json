@@ -1,157 +1,753 @@
 {
-"title": "全面测试 pl-level-x2",
+"title": "全面测试 pl-level-raid1",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-level-x2_me": {
+"pl-level-raid1_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-level-x2__warrior_E",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"warrior",
-"seal",
-"7001",
-"E"
+"name": "pl-level-raid1__y",
+"kind": "rv",
+"ver": "pl-level-raid1_me",
+"js": [
+"raid.js",
+"q_pl-level-raid1_plreal.js",
+"rv.js"
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"sec": 2.4,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 3,
+"crew": ""
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
 },
 {
-"name": "pl-level-x2__warrior_ET",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"warrior",
-"seal",
-"7001",
-"ET"
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"core": 0,
+"comt": 0,
+"tag": "REAL"
 },
 {
-"name": "pl-level-x2__warrior_J",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"warrior",
-"seal",
-"7001",
-"J"
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"core": 0,
+"comt": 0,
+"tag": "REAL"
 },
 {
-"name": "pl-level-x2__mage_E",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"mage",
-"star",
-"7001",
-"E"
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"core": 0,
+"comt": 0,
+"tag": "T0"
 },
 {
-"name": "pl-level-x2__mage_ET",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"mage",
-"star",
-"7001",
-"ET"
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"core": 0,
+"comt": 0,
+"tag": "T0"
 },
 {
-"name": "pl-level-x2__mage_J",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"mage",
-"star",
-"7001",
-"J"
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"core": 0,
+"comt": 0,
+"tag": "T0"
 },
 {
-"name": "pl-level-x2__hunter_E",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"hunter",
-"seal",
-"7001",
-"E"
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"core": 0,
+"comt": 0,
+"tag": "REAL"
 },
 {
-"name": "pl-level-x2__hunter_ET",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"hunter",
-"seal",
-"7001",
-"ET"
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
-}
+"core": 0,
+"comt": 0,
+"tag": "REAL"
 },
 {
-"name": "pl-level-x2__hunter_J",
-"kind": "py",
-"ver": "pl-level-x2_me",
-"file": "pl-level-x2/lvx.py",
-"args": [
-"hunter",
-"seal",
-"7001",
-"J"
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
 ],
-"sec": 90,
-"env": {
-"KH_JOB": "pl-level-x2"
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_lei",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_lei",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_lei",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_lei",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_lei",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_lei",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "REAL",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "REAL",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "REAL",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "REAL"
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T0",
+"cls": "mage",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T0",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"gear": "T0",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "T0"
+}
+]
 }
 }
 ]
