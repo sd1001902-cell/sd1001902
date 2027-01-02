@@ -1,3 +1,4 @@
+/* @include render/ride-head.js */
 // 永夜王庭 · 无头骑士本地样板。世界坐标与战斗共用，时间来自副本的固定步长。
 function rqHere(g){
   return !!g.rideQuest||g.dgId==='night'&&g.player.x>1080&&g.player.x<2850&&g.player.y>0&&g.bossU.some(b=>b.mob==='nt_rider'&&b.alive)
@@ -10,7 +11,11 @@ function rqZoom(g,z,x,y){
     const s=clamp((LW-395)/(Math.abs(b.x-x)+265),.393,.543);
     return lerp(.515,s,rqSoft(age/1.5));
   }
-  if(q.phase==='grave')return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506);
+  if(q.phase==='grave'){
+    const a=rhHead(g);
+    if(a&&b)return clamp((LW-385)/(Math.max(x,a.x,b.x)-Math.min(x,a.x,b.x)+150),.43,.506);
+    return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506)
+  }
   if(q.phase==='break')return .506+.134*rqSoft(age/2);
   if(q.phase==='fall')return .64-.11*rqSoft((age-.42)/.54);
   return .53
@@ -27,6 +32,12 @@ function rqFocus(g,x,y,fx,fy,z){
     return [lerp(2070,mx,turn),lerp(932,my,turn)]
   }
   if(q.phase==='grave'){
+    const a=rhHead(g);
+    if(a&&b){
+      // 断首在场时，身子、断首和自己都放进左右按键中间的空当，头不能藏在技能键下面。
+      const xs=[x,a.x,b.x],ys=[y,a.y,b.y];
+      return [(Math.min(...xs)+Math.max(...xs))/2+.083*LW/z,clamp((Math.min(...ys)+Math.max(...ys))/2-48,y-190,y+150)]
+    }
     const x0=lerp(x,b?.x||4720,.43),y0=lerp(y,b?.y||1000,.38);
     return [clamp(lerp(x0,4740,.61),x-(h-207)/z,x+(h-225)/z),clamp(lerp(y0,859,.76),y-180,y+150)]
   }
@@ -434,6 +445,13 @@ function rqSFX(g,q){
   cue('break',q.breakAt,'quake',1.2,.55);cue('crack',q.breakAt,'smash',1.2,.94);
   cue('hole',q.breakAt,'quake',1.16,1.83);cue('slip',q.fallAt,'boom',1.44);
   cue('land',q.cryptAt,'quake',1.4);cue('tile',q.cryptAt,'smash',.85,.11);
+  // 断首的几下：飞出、碎开、合体、愣神、撞人。
+  const heard=q.fx?.at(-1);
+  if(heard&&memo.fx!==heard){
+    memo.fx=heard;
+    const s={rise:['quake',.8],break:['smash',1.35],join:['boom',1.5],daze:['clang',.5],bump:['hit',.9]}[heard.k];
+    if(s&&g.t-heard.t<.3)sfx(...s)
+  }
   if(q.phase==='run'){
     const step=Math.floor((g.t-q.at)*2.63);
     if(memo.step!==step){
