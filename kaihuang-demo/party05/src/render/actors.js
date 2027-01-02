@@ -86,8 +86,8 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
   const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat||G.ks);
   const busy=raid&&khRaidPressure(G);
   // 手机上队友走路、出手要看着连贯。原来副本里只有九张、七张，像在跳帧（用户 2027-01-02）。
-  const fps=busy?(active?14:moving?12:4):raid?(active?20:moving?18:5):
-    lite?(active?20:moving?18:5):(active?(low?12:16):moving?(low?10:14):(low?5:7));
+  const fps=busy?(active?12:moving?12:3):raid?(active?16:moving?16:4):
+    lite?(active?16:moving?16:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
   const slot=Math.floor(t*fps+(id*.618033989)%1);
   // 强制刷新刚发生时，避免下一个时间片再次重画相同姿势。时间片编号仍按角色错开。
   const due=tile.slot!==slot&&(!lite||t-tile.time>=(raid ? .8 : .45)/fps);
@@ -104,7 +104,7 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
   if(lite){
     const frame=khMatePaint;
     if(frame.time!==t){frame.used=t>frame.time&&t-frame.time<.25?frame.debt:0;frame.debt=0;frame.time=t}
-    const limit=busy?3:typeof FDT==='number'&&FDT<.024?4:6;
+    const limit=raid?3:typeof FDT==='number'&&FDT<.024?3:4;
     // 首次绘制、出手、受击、转向、施法释放以及上一帧已等候的姿态直接画。
     // 采用当前动作参数，不补画错过的中间帧。脚点、护盾和预警每帧照旧。
     if(urgent||tile.waiting&&tile.waitAt!==t){

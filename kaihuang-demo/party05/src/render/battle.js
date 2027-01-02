@@ -1218,19 +1218,6 @@ function khPilotNumber(c,f,x,y,px){
   return true;
 }
 let khPilotVignette=null;
-// 飘尘、火星、花瓣：一种颜色一张小圆图，贴图比每帧描几十条路径省。拿不到画布时照旧描。
-const khMoteTiles=new Map();
-function khMote(c,color,x,y,rx,ry,turn=0){
-  let im=khMoteTiles.get(color);
-  if(!im&&typeof document!=='undefined'&&khMoteTiles.size<40){
-    im=mkCv(24,24);const g=im.getContext('2d');
-    if(g?.arc){g.fillStyle=color;g.beginPath();g.arc(12,12,11,0,TAU);g.fill();khMoteTiles.set(color,im)}else im=null
-  }
-  if(!im){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,turn,0,TAU);c.fill();return}
-  const w=rx*12/11,h=ry*12/11;
-  if(turn){c.save();c.translate(x,y);c.rotate(turn);c.drawImage(im,-w,-h,w*2,h*2);c.restore()}
-  else c.drawImage(im,x-w,y-h,w*2,h*2)
-}
 // 某张地图自己的整层缓存。离开这张图时一起还掉内存。
 const khLayerDrops=new Set();
 function khReleaseMateTiles(){
@@ -1242,7 +1229,7 @@ function khReleaseMateTiles(){
 function khPilotRelease(){
   khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
   khPilotScene='';khPilotRetry=0;
-  khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khHudLayerDrop();khFiveTileDrop();ntWagonDrop();
+  khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
   for(const drop of khLayerDrops)drop();
   khLayerDrops.clear();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);

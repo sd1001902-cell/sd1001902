@@ -15,10 +15,11 @@ function khRateBeat(now){
   r.ms=mix(r.ms,r.cpu/Math.max(1,r.raf));r.dms=mix(r.dms,r.draw/Math.max(1,r.paint));
   r.t=now;r.raf=r.paint=r.cpu=r.draw=0
 }
-// 帧数低的时候写原因。程序自己不忙、刷新却只有三十次，就是手机限的。
+// 帧数低的时候写原因。程序自己不忙、刷新却稳稳停在三十次，就是手机限的。不在三十上，就是显卡贴不过来。
 function khRateWhy(){
-  const r=khRate;
-  if(r.sys&&r.sys<40&&r.ms+r.dms<20)return '手机太热或开了低电量，系统只给 '+Math.round(r.sys)+' 帧';
+  const r=khRate,light=r.ms+r.dms<20;
+  if(light&&r.sys>27&&r.sys<33)return '手机太热或开了低电量，系统只给 30 帧';
+  if(light&&r.sys&&r.sys<50)return '显卡画不过来，只刷出 '+Math.round(r.sys)+' 帧';
   if(khQuality()===2)return '画质选了省电，最多 30 帧';
   if(r.rest)return r.rest===2?'一分钟没碰屏幕，先画 15 帧':'野外没在操作，先画 30 帧省电';
   if(FX.low||khSamplePerf.mode&&khSamplePerf.step===3)return '画面太重，自动降到 30 帧';

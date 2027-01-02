@@ -2,6 +2,10 @@
 
 [设计](PROJECT.md) · [进度](PROGRESS.md) · [待办](TODO.md) · [变更](CHANGELOG.md)
 
+## 2027-01-02 · 帧数
+
+限帧规则在 `src/core/main.js` 的 `khCampQuiet`、`khHandsFree`，只管野外。帧数显示在 `src/ui/frame-rate.js`，队友动作张数在 `src/render/actors.js` 的 `khRaidBrush`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。
+
 ## 2027-01-02 · 第二批：王庭加难、摸尸体、单一市场、技能键倒数
 
 蚩尤在 `src/boss/tq_chiyou.js`，女巫、女妖、骑士在 `src/boss/nt_witch.js`、`nt_siren.js`、`nt_rider.js`。摸尸体在 `src/economy/corpse.js`。货架在 `src/economy/market/shelf.js`，每刻钟的买卖在 `exchange.js`，结单在 `auction.js`，定价在 `prices.js`，界面在 `view.js`，规则见 [经济档案](team/ECONOMY31.md)。技能键倒数在 `src/ui/dot-keys.js`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。

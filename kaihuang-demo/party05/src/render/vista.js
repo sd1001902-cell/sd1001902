@@ -300,7 +300,8 @@ function khVistaAir(c,g,z,pal){
     const k=r(),p=t*(.038+.05*r())+r(),h=p%1;
     const x=l+2*b*k+Math.sin(t*.55+i)*15,y=a+45+(leaves?h:1-h)*(-a*1.48);
     c.globalAlpha=(sand?.65:.39)*Math.sin(h*Math.PI);
-    khMote(c,leaves?'#eed08a':pal.glow,x,y,leaves?5:1.7,leaves?2.6:3,Math.sin(t+i))
+    c.fillStyle=leaves?'#eed08a':pal.glow;
+    c.beginPath();c.ellipse(x,y,leaves?5:1.7,leaves?2.6:3,Math.sin(t+i),0,TAU);c.fill()
   }
   c.restore()
 }

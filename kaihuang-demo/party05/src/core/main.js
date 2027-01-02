@@ -137,7 +137,7 @@ function resize() {
   const ui = $('#ui'); ui.style.width = LW + 'px'; ui.style.height = LH + 'px'; ui.style.transform = 'scale(' + k + ')';
   const cs = getComputedStyle($('#probe')), sl = parseFloat(cs.paddingLeft) || 0, sr = parseFloat(cs.paddingRight) || 0, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
   SAFE.b = Math.min(36,(ROT ? sr : sb) / k); SAFE.l = Math.min(54, (ROT ? st : sl) / k); SAFE.r = Math.min(54, (ROT ? sb : sr) / k); ui.style.setProperty('--sb', SAFE.b + 'px'); ui.style.setProperty('--sl', SAFE.l + 'px'); ui.style.setProperty('--sr', SAFE.r + 'px');
-  khFieldHudDrop();khHudLayerDrop();hudLayout();
+  khFieldHudDrop();hudLayout();
   if(khTownField(G))Capital.refresh();
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
@@ -748,7 +748,8 @@ function khFrame(now) {
   }
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
-  const paintHud=ui=>{
+  const ui=khFieldHudBegin(CX,G);
+  try{
     if(khTripHud(G.crownTransfer))khDrawTripHud(ui,G);
     else{
       khEco.get('corpse').note(ui,G);
@@ -762,11 +763,7 @@ function khFrame(now) {
       }
     }
     khRateDraw(ui)
-  };
-  if(!khHudPaint(CX,G,paintHud)){
-    const ui=khFieldHudBegin(CX,G);
-    try{paintHud(ui)}finally{khFieldHudEnd(CX,ui)}
-  }
+  }finally{khFieldHudEnd(CX,ui)}
   if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */
   if(drawStart!==null){const ms=performance.now()-drawStart;khRate.paint++;khRate.draw+=ms;khPaintCost(ms)}
   if (SCREEN !== 'play') { CX.fillStyle = roll?'rgba(8,7,6,.3)':'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }

@@ -7,8 +7,8 @@ let khFiveTile=null;
 function khFiveTileDrop(){if(khFiveTile)khFiveTile.cv.width=khFiveTile.cv.height=1;khFiveTile=null}
 function drawFiveMap(c,G,big) {
   if(!G.tw)return;
-  const m=HUD.map,d=c===CX?PXS:c.getTransform?.().a,pad=14;
-  if(big||!m||c!==CX&&c!==khHudLayer?.q||typeof document==='undefined'||NOW<khPilotRetry)return twMini(c,G,big);
+  const m=HUD.map,d=PXS,pad=14;
+  if(big||!m||c!==CX||typeof document==='undefined'||NOW<khPilotRetry)return twMini(c,G,big);
   const x=Math.floor((m.x-pad)*d),y=Math.floor((m.y-pad)*d),w=Math.ceil((m.w+2*pad)*d)+1,h=Math.ceil((m.h+2*pad)*d)+1;
   let T=khFiveTile;
   if(!T||T.cv.width!==w||T.cv.height!==h||T.q.isContextLost?.()){

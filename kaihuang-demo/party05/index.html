@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3a42a39a721b">
+<meta name="kh-ver" content="0c020fe82f25">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -46360,8 +46360,8 @@ tile=record.mateTile={im,g,scale}
 const moving=mv>.13,active=!!(act||hit),phase=act?.p||0;
 const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat||G.ks);
 const busy=raid&&khRaidPressure(G);
-const fps=busy?(active?14:moving?12:4):raid?(active?20:moving?18:5):
-lite?(active?20:moving?18:5):(active?(low?12:16):moving?(low?10:14):(low?5:7));
+const fps=busy?(active?12:moving?12:3):raid?(active?16:moving?16:4):
+lite?(active?16:moving?16:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
 const slot=Math.floor(t*fps+(id*.618033989)%1);
 const due=tile.slot!==slot&&(!lite||t-tile.time>=(raid ? .8 : .45)/fps);
 const tilt=lite&&c===CX?bpAngle(G):0;
@@ -46377,7 +46377,7 @@ let paint=urgent||due;
 if(lite){
 const frame=khMatePaint;
 if(frame.time!==t){frame.used=t>frame.time&&t-frame.time<.25?frame.debt:0;frame.debt=0;frame.time=t}
-const limit=busy?3:typeof FDT==='number'&&FDT<.024?4:6;
+const limit=raid?3:typeof FDT==='number'&&FDT<.024?3:4;
 if(urgent||tile.waiting&&tile.waitAt!==t){
 paint=true;
 }else if(due&&frame.used>=limit){
@@ -54249,7 +54249,8 @@ for(let i=0;i<17;i++){
 const k=r(),p=t*(.038+.05*r())+r(),h=p%1;
 const x=l+2*b*k+Math.sin(t*.55+i)*15,y=a+45+(leaves?h:1-h)*(-a*1.48);
 c.globalAlpha=(sand?.65:.39)*Math.sin(h*Math.PI);
-khMote(c,leaves?'#eed08a':pal.glow,x,y,leaves?5:1.7,leaves?2.6:3,Math.sin(t+i))
+c.fillStyle=leaves?'#eed08a':pal.glow;
+c.beginPath();c.ellipse(x,y,leaves?5:1.7,leaves?2.6:3,Math.sin(t+i),0,TAU);c.fill()
 }
 c.restore()
 }
@@ -54706,7 +54707,7 @@ const radius=2+5*r();
 oval(c,x,y,radius,radius,body+'9d');oval(c,x-1,y-radius*.4,radius*.52,radius*.35,light+'b9')
 }else{
 const len=1+r()*(fire?6:2);
-khMote(c,light,x+.6,y-len/2,1.9,len/2+1)
+form(c,light,x-1.8,y,x+1,y+1,x+3,y-len,x,y-len-1)
 }
 }
 c.restore()
@@ -57719,7 +57720,8 @@ const v=(t*(.033+R()*.034)+R())%1,m=R(),s=R(),a=R()*6.28+t*1.2;
 const x=(m-.5)*z.w+Math.cos(a*.56)*28;
 const y=(petals?v-.5:.5-v)*(z.id===2?800:z.h)+15*Math.sin(a);
 c.globalAlpha=(.33+s*.4)*Math.sin(v*Math.PI);
-khMote(c,petals?(i%3?'#dd425e':'#f1a397'):cinders?'#ffaf43':KH_SPIRE_TRIM[z.id],x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*s,a);
+c.fillStyle=petals?(i%3?'#dd425e':'#f1a397'):cinders?'#ffaf43':KH_SPIRE_TRIM[z.id];
+c.beginPath();c.ellipse(x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*s,a,0,TAU);c.fill();
 }
 c.restore()
 }
@@ -67733,8 +67735,8 @@ let khFiveTile=null;
 function khFiveTileDrop(){if(khFiveTile)khFiveTile.cv.width=khFiveTile.cv.height=1;khFiveTile=null}
 function drawFiveMap(c,G,big) {
 if(!G.tw)return;
-const m=HUD.map,d=c===CX?PXS:c.getTransform?.().a,pad=14;
-if(big||!m||c!==CX&&c!==khHudLayer?.q||typeof document==='undefined'||NOW<khPilotRetry)return twMini(c,G,big);
+const m=HUD.map,d=PXS,pad=14;
+if(big||!m||c!==CX||typeof document==='undefined'||NOW<khPilotRetry)return twMini(c,G,big);
 const x=Math.floor((m.x-pad)*d),y=Math.floor((m.y-pad)*d),w=Math.ceil((m.w+2*pad)*d)+1,h=Math.ceil((m.h+2*pad)*d)+1;
 let T=khFiveTile;
 if(!T||T.cv.width!==w||T.cv.height!==h||T.q.isContextLost?.()){
@@ -68381,18 +68383,6 @@ c.drawImage(stamp.im,0,0,stamp.W,stamp.H,x-r*stamp.half,y-r*stamp.top,r*stamp.W/
 return true;
 }
 let khPilotVignette=null;
-const khMoteTiles=new Map();
-function khMote(c,color,x,y,rx,ry,turn=0){
-let im=khMoteTiles.get(color);
-if(!im&&typeof document!=='undefined'&&khMoteTiles.size<40){
-im=mkCv(24,24);const g=im.getContext('2d');
-if(g?.arc){g.fillStyle=color;g.beginPath();g.arc(12,12,11,0,TAU);g.fill();khMoteTiles.set(color,im)}else im=null
-}
-if(!im){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,turn,0,TAU);c.fill();return}
-const w=rx*12/11,h=ry*12/11;
-if(turn){c.save();c.translate(x,y);c.rotate(turn);c.drawImage(im,-w,-h,w*2,h*2);c.restore()}
-else c.drawImage(im,x-w,y-h,w*2,h*2)
-}
 const khLayerDrops=new Set();
 function khReleaseMateTiles(){
 for(const r of RS.values())if(r.mateTile){
@@ -68403,7 +68393,7 @@ khMatePaint.time=-1;khMatePaint.used=khMatePaint.debt=0;
 function khPilotRelease(){
 khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
 khPilotScene='';khPilotRetry=0;
-khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khHudLayerDrop();khFiveTileDrop();ntWagonDrop();
+khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();khFiveTileDrop();ntWagonDrop();
 for(const drop of khLayerDrops)drop();
 khLayerDrops.clear();
 for(const item of khPilotNumbers.values())khPilotFree(item.im);
@@ -88160,8 +88150,9 @@ r.ms=mix(r.ms,r.cpu/Math.max(1,r.raf));r.dms=mix(r.dms,r.draw/Math.max(1,r.paint
 r.t=now;r.raf=r.paint=r.cpu=r.draw=0
 }
 function khRateWhy(){
-const r=khRate;
-if(r.sys&&r.sys<40&&r.ms+r.dms<20)return '手机太热或开了低电量，系统只给 '+Math.round(r.sys)+' 帧';
+const r=khRate,light=r.ms+r.dms<20;
+if(light&&r.sys>27&&r.sys<33)return '手机太热或开了低电量，系统只给 30 帧';
+if(light&&r.sys&&r.sys<50)return '显卡画不过来，只刷出 '+Math.round(r.sys)+' 帧';
 if(khQuality()===2)return '画质选了省电，最多 30 帧';
 if(r.rest)return r.rest===2?'一分钟没碰屏幕，先画 15 帧':'野外没在操作，先画 30 帧省电';
 if(FX.low||khSamplePerf.mode&&khSamplePerf.step===3)return '画面太重，自动降到 30 帧';
@@ -88191,42 +88182,6 @@ rows.forEach(([k,v],i)=>{
 txt(c,k,x+8,y+14+i*14,'10px '+FONT,'#b9ab8e','left',2);txt(c,v,x+w-8,y+14+i*14,'600 10px '+FONTN,'#f1e6cd','right',2)
 });
 txt(c,why,x+8,y+h-8,'10px '+FONT,why==='正常'?'#b9dfae':'#ffd77d','left',2)
-}
-let khHudLayer=null,khHudRetry=0;
-function khHudLayerDrop(){
-if(khHudLayer)khPilotFree(khHudLayer.cv);
-khHudLayer=null;khHudRetry=0
-}
-function khHudPaint(c,g,paint){
-if(g?.kind!=='dungeon'||!CV||FX.low||khQuality()===2||typeof document==='undefined'||NOW<khHudRetry){
-if(khHudLayer&&g?.kind!=='dungeon')khHudLayerDrop();
-return false
-}
-const d=Math.max(CV.width/CSSW,Math.min(window.devicePixelRatio||1,2)),w=Math.round(CSSW*d),h=Math.round(CSSH*d);
-if(!w||!h||w*h>2600000)return false;
-let L=khHudLayer;
-if(L&&(L.cv.width!==w||L.cv.height!==h||L.q.isContextLost?.())){khHudLayerDrop();L=null}
-if(!L){
-let cv=null,q=null;
-try{cv=mkCv(w,h);q=cv.getContext('2d')}catch{}
-if(!q){if(cv)khPilotFree(cv);khHudRetry=NOW+2;return false}
-L=khHudLayer={cv,q,at:-9,dt:0,key:''}
-}
-L.dt+=FDT;
-const key=[SCREEN,PT.size,!!HUD.mapBig,g.state,g.nid>0&&g.seed,HUD.down?.join()].join('|');
-if(L.g!==g||L.key!==key||NOW<L.at||NOW-L.at>=.03){
-const q=L.q,s=CSSH/LH*d,now=FDT;
-q.save();q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);q.setTransform(s,0,0,s,0,0);
-q.lineJoin=c.lineJoin;q.lineCap=c.lineCap;q.textBaseline=c.textBaseline;
-FDT=Math.min(.1,L.dt);
-try{paint(q)}finally{FDT=now;q.restore()}
-L.g=g;L.key=key;L.at=NOW;L.dt=0
-}
-c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
-if(L.cv.width===c.canvas.width)c.drawImage(L.cv,0,0);
-else{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.drawImage(L.cv,0,0,c.canvas.width,c.canvas.height)}
-c.restore();
-return true
 }
 function hudMeterFill(c,x,y,w,h,f,color){
 const filled=w*Math.max(0,Math.min(1,f));
@@ -133161,7 +133116,7 @@ const dpr = khSampleDpr(); PXS = k * dpr; CV.width = Math.round(CSSW * dpr); CV.
 const ui = $('#ui'); ui.style.width = LW + 'px'; ui.style.height = LH + 'px'; ui.style.transform = 'scale(' + k + ')';
 const cs = getComputedStyle($('#probe')), sl = parseFloat(cs.paddingLeft) || 0, sr = parseFloat(cs.paddingRight) || 0, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
 SAFE.b = Math.min(36,(ROT ? sr : sb) / k); SAFE.l = Math.min(54, (ROT ? st : sl) / k); SAFE.r = Math.min(54, (ROT ? sb : sr) / k); ui.style.setProperty('--sb', SAFE.b + 'px'); ui.style.setProperty('--sl', SAFE.l + 'px'); ui.style.setProperty('--sr', SAFE.r + 'px');
-khFieldHudDrop();khHudLayerDrop();hudLayout();
+khFieldHudDrop();hudLayout();
 if(khTownField(G))Capital.refresh();
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
@@ -133836,7 +133791,8 @@ return;
 }
 if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
 try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
-const paintHud=ui=>{
+const ui=khFieldHudBegin(CX,G);
+try{
 if(khTripHud(G.crownTransfer))khDrawTripHud(ui,G);
 else{
 khEco.get('corpse').note(ui,G);
@@ -133850,11 +133806,7 @@ if(!khTownField(G))drawChatHud(ui, G);
 }
 }
 khRateDraw(ui)
-};
-if(!khHudPaint(CX,G,paintHud)){
-const ui=khFieldHudBegin(CX,G);
-try{paintHud(ui)}finally{khFieldHudEnd(CX,ui)}
-}
+}finally{khFieldHudEnd(CX,ui)}
 if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);
 if(drawStart!==null){const ms=performance.now()-drawStart;khRate.paint++;khRate.draw+=ms;khPaintCost(ms)}
 if (SCREEN !== 'play') { CX.fillStyle = roll?'rgba(8,7,6,.3)':'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
