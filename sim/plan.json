@@ -1,194 +1,46 @@
 {
-"title": "全面测试 pl-raid-1",
-"shards": 2,
+"title": "全面测试 pl-gear-h1",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-raid-1_me": {
+"pl-gear-h1_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-raid-1__youduN",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-1_nt.js",
-"q_pl-raid-1_dbg.js",
-"q_pl-raid-1_go.js"
+"name": "pl-gear-h1__h_warlock0",
+"kind": "py",
+"ver": "pl-gear-h1_me",
+"file": "pl-gear-h1/plg_hud.py",
+"args": [
+"warlock",
+"0",
+"H3",
+"3"
 ],
-"arg": {
-"seed": 1,
-"gear": "T1",
-"crewIl": [
-40,
-54
-],
-"plan": [
-[
-"youdu",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5
-},
-"sec": 200,
-"ver": "pl-raid-1_me"
+"sec": 70,
+"env": {
+"KH_JOB": "pl-gear-h1"
+}
 },
 {
-"name": "pl-raid-1__tianqingN",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-1_nt.js",
-"q_pl-raid-1_dbg.js",
-"q_pl-raid-1_go.js"
+"name": "pl-gear-h1__h_mage1",
+"kind": "py",
+"ver": "pl-gear-h1_me",
+"file": "pl-gear-h1/plg_hud.py",
+"args": [
+"mage",
+"1",
+"H3",
+"3"
 ],
-"arg": {
-"seed": 1,
-"gear": "T2",
-"crewIl": [
-44,
-58
-],
-"plan": [
-[
-"tianqing",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5
-},
-"sec": 200,
-"ver": "pl-raid-1_me"
-},
-{
-"name": "pl-raid-1__nightN",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-1_nt.js",
-"q_pl-raid-1_dbg.js",
-"q_pl-raid-1_go.js"
-],
-"arg": {
-"seed": 1,
-"gear": "T2",
-"crewIl": [
-46,
-60
-],
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5
-},
-"sec": 200,
-"ver": "pl-raid-1_me"
-},
-{
-"name": "pl-raid-1__youduH",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-1_nt.js",
-"q_pl-raid-1_dbg.js",
-"q_pl-raid-1_go.js"
-],
-"arg": {
-"seed": 1,
-"gear": "T1",
-"crewIl": [
-40,
-54
-],
-"plan": [
-[
-"youdu",
-true
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5
-},
-"sec": 200,
-"ver": "pl-raid-1_me"
-},
-{
-"name": "pl-raid-1__tianqingH",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-1_nt.js",
-"q_pl-raid-1_dbg.js",
-"q_pl-raid-1_go.js"
-],
-"arg": {
-"seed": 1,
-"gear": "T2",
-"crewIl": [
-44,
-58
-],
-"plan": [
-[
-"tianqing",
-true
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5
-},
-"sec": 200,
-"ver": "pl-raid-1_me"
-},
-{
-"name": "pl-raid-1__nightH",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-raid-1_nt.js",
-"q_pl-raid-1_dbg.js",
-"q_pl-raid-1_go.js"
-],
-"arg": {
-"seed": 1,
-"gear": "T3",
-"crewIl": [
-46,
-60
-],
-"plan": [
-[
-"night",
-true
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5
-},
-"sec": 200,
-"ver": "pl-raid-1_me"
+"sec": 70,
+"env": {
+"KH_JOB": "pl-gear-h1"
+}
 }
 ]
 }
