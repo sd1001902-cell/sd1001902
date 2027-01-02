@@ -106,7 +106,7 @@ function khBondsOpen(i=null,tab='',back=null){
     const past=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k)).slice(0,3);
     return '<div class="kp-bond"><b>同队 '+r.teams+' 次'+(r.wins?' · 赢 '+r.wins+' 个首领':'')+(r.first?' · 首杀 '+r.first+' 个':'')+'</b>'+
       past.map(m=>'<span><time>'+socClock(m.t)+'</time>'+esc(m.x)+'</span>').join('')+
-      (rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，他会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
+      (rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
   }
   function equipment(p,{kit,pieces}){
     const owner={cls:p.c,fac:p.f,race:p.r,lv:lv(p),eq:kit.eq};

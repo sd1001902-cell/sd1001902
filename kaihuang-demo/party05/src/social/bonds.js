@@ -94,7 +94,7 @@ function khRelChange(ch,p,delta,k='event',x='',t=socNow()){
     r.peak=rank;
     khRelRemember(r,'stage','从今天起，你们是'+KH_REL_STAGES[rank]+'了。',t);
     khRelNews(ch,p,p.n+'与你成为'+KH_REL_STAGES[rank]+'。',t);
-    if(rank===5&&ch===CH&&G)feed(p.n+' 成了你的挚友。想要的散件加进心愿单，他会让给你','#ffd9a0');
+    if(rank===5&&ch===CH&&G)feed(p.n+' 成了你的挚友。想要的散件加进心愿单，会让给你','#ffd9a0');
   }
   return r;
 }

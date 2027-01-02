@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="93faacf8baa3">
+<meta name="kh-ver" content="92a29dcc588e">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -105366,7 +105366,7 @@ if(rank>=3&&rank>old&&rank>(r.peak||0)){
 r.peak=rank;
 khRelRemember(r,'stage','从今天起，你们是'+KH_REL_STAGES[rank]+'了。',t);
 khRelNews(ch,p,p.n+'与你成为'+KH_REL_STAGES[rank]+'。',t);
-if(rank===5&&ch===CH&&G)feed(p.n+' 成了你的挚友。想要的散件加进心愿单，他会让给你','#ffd9a0');
+if(rank===5&&ch===CH&&G)feed(p.n+' 成了你的挚友。想要的散件加进心愿单，会让给你','#ffd9a0');
 }
 return r;
 }
@@ -108365,7 +108365,7 @@ if(!r?.teams)return '';
 const past=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k)).slice(0,3);
 return '<div class="kp-bond"><b>同队 '+r.teams+' 次'+(r.wins?' · 赢 '+r.wins+' 个首领':'')+(r.first?' · 首杀 '+r.first+' 个':'')+'</b>'+
 past.map(m=>'<span><time>'+socClock(m.t)+'</time>'+esc(m.x)+'</span>').join('')+
-(rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，他会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
+(rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
 }
 function equipment(p,{kit,pieces}){
 const owner={cls:p.c,fac:p.f,race:p.r,lv:lv(p),eq:kit.eq};
@@ -124122,8 +124122,8 @@ c.gold-=gold;other.gold+=gold;return ''
   #khMarket aside .mkPrice{padding:3px 6px;background:linear-gradient(100deg,#47361f,#30251888);border-block:1px solid #9c7a4345;flex-wrap:wrap;gap:2px 6px;color:#edd9b1}
   #khMarket .mkPrice .gold{font-size:15px}
   #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
-  #khMarket .mkLack{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
-  #khMarket .mkLack span{min-width:112px;text-align:right;color:#f2dfb7}
+  #khMarket .mkLack{display:flex;align-items:center;gap:8px;padding:5px 9px;border-bottom:1px solid #6b533566}
+  #khMarket .mkLack span{flex:1;color:#e9cfa0;font:600 14px var(--serif)}
   #khMarket .mkLack .btn{min-height:36px;padding:3px 12px}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
   #khMarket .mkWait{flex:1;align-self:stretch;display:grid;place-content:center}
@@ -124870,15 +124870,19 @@ if(tab==='mine')return '暂无寄售或领先的竞拍';
 const more=hiding?'<br>另有 '+hiding+' 件装备你穿不了，关掉「只看能穿的」就能看到。':'';
 if(query.skill==='gear'&&!query.text&&!query.slot&&!query.grade)
 return gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':hiding?'这会儿没有你能穿的装备。'+more:'装备已售罄，请稍后再来');
-const lack=tab!=='browse'||!ready?[]:target?[target]:query.text?items.filter(i=>!i.legacy&&matches(i,query)).slice(0,3):[];
-if(lack.length){
-const list=wants(ch);
-return '这会儿没人卖，下面可以等，也可以自己做。'+more+lack.map(i=>'<div class="mkLack"><span>'+titleOf(i)+'</span>'+
-'<button type="button" class="btn" data-act="want" data-want="'+i.id+'"'+(list.includes(i.id)?' disabled':'')+'>'+(list.includes(i.id)?'到货会说':'到货提醒')+'</button>'+
-(recipeOf(i.id)?'<button type="button" class="btn" data-act="learn" data-want="'+i.id+'">自己学</button>':'')+'</div>').join('')
-}
+if(lackHtml())return '这会儿没人卖，可以等，也可以自己做。'+more;
 if(filtering())return '没有匹配的商品，试试更换关键词或重置筛选。'+more;
 return (tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。')+more
+}
+function lackHtml(){
+if(tab!=='browse'||!ready||!target&&!query.text)return '';
+const on=new Set(rows.map(r=>r.pile||r.mat)),list=wants(ch);
+const hit=target?[target]:items.filter(i=>!i.legacy&&!isPlan(i)&&matches(i,query));
+if(hit.length>3)return '';
+const lack=hit.filter(i=>!on.has(i.id));
+return lack.map(i=>'<div class="mkLack"><span>'+titleOf(i)+' · 没货</span>'+
+'<button type="button" class="btn" data-act="want" data-want="'+i.id+'"'+(list.includes(i.id)?' disabled':'')+'>'+(list.includes(i.id)?'到货会说':'到货提醒')+'</button>'+
+(recipeOf(i.id)?'<button type="button" class="btn" data-act="learn" data-want="'+i.id+'">自己学</button>':'')+'</div>').join('')
 }
 const filtering=()=>tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
 const listing=()=>{shown=Math.min(rows.length,Math.max(FIRST,shown));return rows.slice(0,shown).map(line).join('')+'<i class="mkRest"></i>'};
@@ -124933,6 +124937,8 @@ rest.style.height=(rows.length-shown)*rowH+'px';rest.done=shown>=rows.length
 function relist(){
 const list=root.querySelector('#mkRows');
 shown=0;list.innerHTML=listed();list.dataset.total=rows.length;list.scrollTop=0;
+const lack=root.querySelector('#mkLack');
+if(lack){lack.innerHTML=lackHtml();wire(lack)}
 paint(list);wire(list);panel();fill()
 }
 function panel(){
@@ -124969,7 +124975,7 @@ Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" dat
 '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
 if(!ready)html+='<div class="mkEmpty mkWait">'+(waiting?'正在核对你离开这段时间的买卖<br>好了会自动打开，不用点刷新':'暂时无法读取行情，请刷新重试。')+'</div>';
 else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
-else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
+else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+(tab==='browse'?'<div id="mkLack">'+lackHtml()+'</div>':'')+'<div class="scroll" id="mkRows" data-total="'+rows.length+'">'+
 listed()+'</div></div><aside class="scroll">'+side()+'</aside></section>';
 html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint()+'</footer>';
 if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
@@ -125173,14 +125179,14 @@ forge('hook3','三棱鱼钩','grip','mine3*2 fat1 cord1',3,'钓钩',0,'成功提
 forge('wax3','养刃蜡','stone','mine3*2 oil2 strap2',2,'养护',0,'当前兵刃效果延长 8 分钟，每次涂装限一次');
 forge('bolt4','引雷钉','fitting','mine4*3 wood3',2,'雷引',.25,'下次对怪物的暴击额外造成 20% 伤害');
 forge('guard4','镇岳护板','plate','mine4*3 strap2 oil2',1,'护具',20,'首次超过生命上限 25% 的普通伤害降低 30%');
-forge('sun4','逐日刃油','draught','mine4*2 glue2 dew1',1,'兵刃',20,'攻击生命低于 20% 的怪物时伤害 +7%',{execute:7});
+forge('sun4','逐日刃油','oil','mine4*2 glue2 dew1',1,'兵刃',20,'攻击生命低于 20% 的怪物时伤害 +7%',{execute:7});
 const alchemy=(...v)=>add('alchemy',...v);
 alchemy('heal1','止血散','draught','herb1*2',2,'急救',0,'恢复 12% 最大生命，冷却 90 秒');
 alchemy('wake2','醒神露','tonic','herb2*2 fish2',2,'提神',0,'恢复 20% 法力或能量，冷却 90 秒');
 alchemy('light3','荧光药膏','tonic','herb3*2 fish2',1,'寻草',15,'高亮视野内已刷新的草药');
 alchemy('calm3','凝神药剂','flask','herb3*2 glue2 haft1',1,'药力',15,'治疗产生的仇恨降低 15%',{peace:15});
 alchemy('case3','双胆药匣','pack','herb3*4 frame2 strap2',1,'常备',0,'可设生命与法力阈值，自动消耗止血散或醒神露');
-alchemy('dawn4','破晓药水','draught','herb4*3 herb3',2,'爆发',.25,'攻击与施法急速 +10%，冷却 90 秒',{haste:10});
+alchemy('dawn4','破晓药水','dawn','herb4*3 herb3',2,'爆发',.25,'攻击与施法急速 +10%，冷却 90 秒',{haste:10});
 alchemy('aid4','急救药囊','pack','herb4*2 strap2 fat1',1,'急救包',20,'生命首次低于 25% 时恢复 12%，与止血散共冷却');
 alchemy('pot4','百草药鼎','feast','herb4*3 hoop2 frame2',1,'药鼎',20,'摆在地上，全队每人一次：血低于 25% 时自动回 12%，离开场景失效');
 const leather=(...v)=>add('leather',...v);
@@ -125373,7 +125379,7 @@ const sceneKey=g=>[g?.pine?.zone,g?.zone?.id,g?.ridge?.id,g?.ql?.id].join('|');
 let tableSite=null,medicine=null,meal=null,camps=[];
 const present=(obj,ch=CH)=>!!obj&&obj.g===G&&obj.ch===ch&&obj.area===sceneKey(G);
 const anchor=ch=>({g:G,ch,area:sceneKey(G)});
-const CAMP={banquet4:[-78,34],soup4:[-78,34],pot4:[76,40],brazier4:[0,74]};
+const CAMP={banquet4:[-122,6],soup4:[-122,6],pot4:[122,10],brazier4:[0,-96]};
 function camp(ch,id,who=G?.player){
 if(!CAMP[id]||!who)return;
 const [dx,dy]=CAMP[id],at={x:who.x+dx,y:who.y+dy,r:24};
@@ -125844,6 +125850,8 @@ camp:['#d1904d','M2 26 13 6 22 6 31 26Z','M11 3 25 26M16 3 3 26M8 25 14 16 18 25
 tonic:['#59c3b2','M12 3H20V12L27 20Q28 29 16 29T5 20L12 12Z','M10 6H22M8 17Q16 21 24 17M10 21V23L13 25'],
 flask:['#9d80d9','M12 3H20V10Q30 14 26 24L21 29H11L6 24Q2 14 12 10Z','M11 6H21M7 16Q15 20 25 16M16 13 20 20 16 25 12 20Z'],
 draught:['#d75c46','M7 10 13 4 18 9 25 8 29 14 16 28 7 27 4 21 11 14Z','M9 13 16 6M10 17 20 23M16 15 20 11'],
+oil:['#e0a63a','M11 4H21V9L26 15V26Q16 31 6 26V15L11 9Z','M10 8H22M8 18Q16 22 24 18M16 11V25M11 14L21 24M21 14L11 24'],
+dawn:['#ff9440','M12 3H20V11L27 22Q27 29 16 29T5 22L12 11Z','M10 6H22M8 24H24M11 24Q16 15 21 24M16 17V13M9 19L7 17M23 19L25 17'],
 ration:['#db9a49','M4 23Q1 15 12 8Q30 0 29 16Q24 25 9 27Z','M7 14 13 19M13 9 19 14M20 6 25 11M8 23 23 18'],
 dish:['#e79959','M3 15Q16 6 29 15Q28 26 16 27Q4 26 3 15Z','M4 15Q16 22 28 15M10 13 15 10 20 14M10 8Q7 5 11 2M18 8Q15 6 18 2'],
 feast:['#d48543','M2 21H30L25 27H7ZM5 17Q5 7 17 8Q24 8 27 19H5Z','M3 22 29 22M15 8V4H19V8M11 12 9 16M21 12 23 16']

@@ -26,7 +26,7 @@
   const present=(obj,ch=CH)=>!!obj&&obj.g===G&&obj.ch===ch&&obj.area===sceneKey(G);
   const anchor=ch=>({g:G,ch,area:sceneKey(G)});
   // 大宴、暖锅、药鼎、火盆摆在地上给人看（ui/camp-goods.js 画）。只记摆在哪，效果和时间仍看账本，离开这张图就没有。
-  const CAMP={banquet4:[-78,34],soup4:[-78,34],pot4:[76,40],brazier4:[0,74]};
+  const CAMP={banquet4:[-122,6],soup4:[-122,6],pot4:[122,10],brazier4:[0,-96]};
   function camp(ch,id,who=G?.player){
     if(!CAMP[id]||!who)return;
     const [dx,dy]=CAMP[id],at={x:who.x+dx,y:who.y+dy,r:24};

@@ -36,7 +36,7 @@
   forge('wax3','养刃蜡','stone','mine3*2 oil2 strap2',2,'养护',0,'当前兵刃效果延长 8 分钟，每次涂装限一次');
   forge('bolt4','引雷钉','fitting','mine4*3 wood3',2,'雷引',.25,'下次对怪物的暴击额外造成 20% 伤害');
   forge('guard4','镇岳护板','plate','mine4*3 strap2 oil2',1,'护具',20,'首次超过生命上限 25% 的普通伤害降低 30%');
-  forge('sun4','逐日刃油','draught','mine4*2 glue2 dew1',1,'兵刃',20,'攻击生命低于 20% 的怪物时伤害 +7%',{execute:7});
+  forge('sun4','逐日刃油','oil','mine4*2 glue2 dew1',1,'兵刃',20,'攻击生命低于 20% 的怪物时伤害 +7%',{execute:7});
 
   const alchemy=(...v)=>add('alchemy',...v);
   alchemy('heal1','止血散','draught','herb1*2',2,'急救',0,'恢复 12% 最大生命，冷却 90 秒');
@@ -44,7 +44,7 @@
   alchemy('light3','荧光药膏','tonic','herb3*2 fish2',1,'寻草',15,'高亮视野内已刷新的草药');
   alchemy('calm3','凝神药剂','flask','herb3*2 glue2 haft1',1,'药力',15,'治疗产生的仇恨降低 15%',{peace:15});
   alchemy('case3','双胆药匣','pack','herb3*4 frame2 strap2',1,'常备',0,'可设生命与法力阈值，自动消耗止血散或醒神露');
-  alchemy('dawn4','破晓药水','draught','herb4*3 herb3',2,'爆发',.25,'攻击与施法急速 +10%，冷却 90 秒',{haste:10});
+  alchemy('dawn4','破晓药水','dawn','herb4*3 herb3',2,'爆发',.25,'攻击与施法急速 +10%，冷却 90 秒',{haste:10});
   alchemy('aid4','急救药囊','pack','herb4*2 strap2 fat1',1,'急救包',20,'生命首次低于 25% 时恢复 12%，与止血散共冷却');
   alchemy('pot4','百草药鼎','feast','herb4*3 hoop2 frame2',1,'药鼎',20,'摆在地上，全队每人一次：血低于 25% 时自动回 12%，离开场景失效');
 
