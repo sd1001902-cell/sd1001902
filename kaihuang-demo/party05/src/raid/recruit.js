@@ -413,13 +413,14 @@ const MEET = (() => {
       return '<tr><th><i class="plPic pl-dg-'+dg+'"></i>'+DUNGEON[dg].n+'</th><td>'+normal+'/8</td><td>'+hero+'/8</td><td>'+
         (xp.reduce((x,y)=>x+y,0)/xp.length).toFixed(1)+'/12</td><td>'+(gift?'已补':n>=4?'待缺件':n+'/4')+'</td></tr>';
     }).join('');
-    const best=p&&!p.key&&!p.p.khHost&&ksOn()?ksPeep(SAVE.soc,p.p)?.best:0;
+    // 跟你打的和他自己打的取高的那个，约本也按它（social/letters.js）
+    const best=Math.max(a.best||0,p&&!p.key&&!p.p.khHost&&ksOn()&&ksPeep(SAVE.soc,p.p)?.best||0);
     return '<div class="ms-mask"><div class="ktFrame ms-story" role="dialog" aria-label="队友成长"><header><b>'+
       esc(m.n)+' · '+specName(m)+'</b><span>装等 '+kit.il+'　同行 '+(Number.isSafeInteger(h.n)&&h.n>0?h.n:0)+' 场</span>'+
       button(ks?'kscancel':'modal','','返回','btn')+'</header><div class="ms-ledger"><span class="ktPic plPic pl-'+KhPlate.side('hall')+'">'+face(q,m,true)+'</span><section class="ktSilk">'+
       '<b>当前配装</b><p>'+esc(khSuitActive(gear)||'散件')+'</p><p>橙装'+(khBotOrangeTag({...m,...kit},lv)||' · 未激活')+'</p>'+
       '<p>备装 '+(profile?.reserve?.length||0)+' 件　操作 '+Math.round((m.x??.58)*100)+'/100</p>'+
-      '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(a.best?a.best+' 层':'暂无')+(best?'　世界记录 '+best+' 层':'')+'</p>'+
+      '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(best?best+' 层':'暂无')+'</p>'+
       '</section><section class="ktSilk"><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
       '<div class="ktSilk ms-raids"><table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
       '</tbody></table></div><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+

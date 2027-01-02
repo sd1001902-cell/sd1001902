@@ -163,7 +163,7 @@ function socialCity() {
   const step=fn=>{try{return fn()}catch(e){console.error(e)}};
   try {
     socCss(); step(socEnsure); const bar = $('#cbar'); if (!bar || !CH) return;
-    const g = CH.guild, dot = khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow());
+    const g = CH.guild, dot = khGuildAsks(g);
     const mk = (k, n, cls, dt) => { const b = document.createElement('button'); b.className = 'btn cb ' + cls + (dt ? ' dot' : ''); b.innerHTML = '<canvas data-soc="' + k + '" width="44" height="44" style="width:22px;height:22px"></canvas>' + n; b.onclick = () => { sfx('click'); openSoc(k === 'chat' ? 'w' : 'g') }; return b };
     for (const e of bar.querySelectorAll('.socb,.socb2')) e.remove();
     bar.insertBefore(mk('guild', '公会', 'socb2', dot), bar.firstChild); bar.insertBefore(mk('chat', '聊天', 'socb', 0), bar.firstChild); paintSocIcons(bar);
@@ -198,7 +198,7 @@ function openSoc(tab) {
 }
 function closeSoc() { SOCU.pendingMember=null; socSaveQuiet(); if (G) { PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 function buildSoc() {
-  const W = socWorld(), now = socNow(), g = CH.guild, on = socOnlineList(W, CH.fac, now).length, gon = g ? socGuildOnline(W).length : 0, adot = khAutoUnread(g) || g && g.app && g.app.d === socDayN(now) && g.app.list.length;
+  const W = socWorld(), now = socNow(), g = CH.guild, on = socOnlineList(W, CH.fac, now).length, gon = g ? socGuildOnline(W).length : 0, adot = khGuildAsks(g);
   $('#stabs').innerHTML = [['w', '世界', 'chat'], ['g', '公会', 'guild']].map(([k, n, ic]) => '<button class="tab' + (k === SOCU.tab ? ' on' : '') + (k === 'g' && adot ? ' dot' : '') + '" data-k="' + k + '"><canvas data-soc="' + ic + '" data-col="' + (k === SOCU.tab ? '#f0e4c4' : '#8a8272') + '" width="36" height="36" style="width:18px;height:18px"></canvas>' + n + '</button>').join('') +
     '<span class="on2"><i></i>' + (SOCU.tab === 'g' && g ? '公会在线 ' + (gon + 1) + ' / ' + (g.mem.length + 1) : FAC[CH.fac].n.split(' · ').pop() + ' 在线 ' + on + ' 人') + '</span>';
   for (const b of $$('#stabs .tab')) b.onclick = () => { sfx('click'); SOCU.pendingMember=null; SOCU.tab = b.dataset.k; SOCU.gv = ''; buildSoc() };
@@ -429,7 +429,7 @@ function socUiTick() {
     const gate=$(SCREEN==='city'?'#kh-friends':'#kh-knows');
     if(gate)gate.classList.toggle('dot',khRelUnread());
   }
-  if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', !!(khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow()))) }
+  if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', khGuildAsks(g)) }
   if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0&&(!G||khTownBusy(G))) socSaveQuiet();
 }
 if (typeof window !== 'undefined') { setInterval(() => { try { socUiTick() } catch (e) { console.error(e) } }, 1000); window.addEventListener('keydown', e => { if (e.key === 'Escape' && SCREEN === 'soc') { const c = $('#soc-card'); if($('#kh-invite'))$('#kh-invite').remove();else if (c && c.classList.contains('on')) c.classList.remove('on'); else closeSoc() } }) }
@@ -528,9 +528,12 @@ function socBanner(c, x, y, u, t, g) {
 
 
 // 故交入口沿用主城按钮和朱砂未读点，战斗中不弹窗也不改变操作焦点。
+// 红点只留给要你办的事：约本、有人问分装或想离会、加好友和入会申请。晒装备、问好、公会日报都不亮（用户 2027-01-02 定）。
+const khMailCalls=m=>!m.read&&!m.state&&!!(m.issue||m.dg&&socNow()-m.t<KH_MAIL_DAY);
 function khRelUnread(){
-  return !!(CH?.khRel?.mail.some(m=>!m.read)||CH?.khPalAsk?.length);
+  return !!(CH?.khRel?.mail.some(khMailCalls)||CH?.khPalAsk?.length);
 }
+const khGuildAsks=g=>!!(g?.app?.list.length&&g.app.d===socDayN(socNow()));
 function khRelGate(bar){
   bar.querySelector('#kh-friends')?.remove();
   const b=document.createElement('button');

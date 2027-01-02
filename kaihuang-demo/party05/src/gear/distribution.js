@@ -160,8 +160,9 @@ function khLootRoster(r,fresh) {
     const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':skip&&p.choice==='pass'?'<small>'+skip+'</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
     return '<div class="khl-member lrSeat'+cls+'">'+portrait+khLootDie(p,i,decided,fresh)+'<span class="lrWho"><b>'+who+'</b>'+role+'</span>'+(won?'<em>得</em>':'')+'</div>';
   }).join('');
+  const kind=r.rolls.find(p=>p.khYield);
   const rerolls=decided ? r.rolls.filter(p=>p.dice.length>1).map(p=>(p.me?'你':esc(p.n))+' '+p.dice.join(' → ')).join('　') : '';
-  return '<div class="khl-roster lrTeam'+(fresh?' go':'')+(r.rolls.length>5?' many':'')+'">'+seats+'</div>'+
+  return (kind?'<div class="khl-yield">'+esc(kind.n)+' 记得这是你的心愿，让给你了</div>':'')+'<div class="khl-roster lrTeam'+(fresh?' go':'')+(r.rolls.length>5?' many':'')+'">'+seats+'</div>'+
     (rerolls?'<div class="khl-hint">同点加掷　'+rerolls+'</div>':'');
 }
 // 左边那幅画：刚打倒的首领站在副本实景里，身前摆着这一件。

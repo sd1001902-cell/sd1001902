@@ -309,7 +309,9 @@ function khLettersTick(W,now=socNow()){
     if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
     return true;
   };
-  if(khPalUpdates(W,now,mail))return true;
+  // 先是急事和谢信，再是约本。晒装备只在当天没人约的时候发（用户 2027-01-02 定：第一封该是约你去打本的）。
+  if(khPalUrgent(W,now,mail))return true;
+  const asked=proactive.some(m=>m.dg&&socDayN(m.t)===day);
   const retry=khLetterRetry(W,now);
   if(retry&&!sent(retry.p)&&!proactive.some(m=>m.kind==='raid'&&m.t>=CH.guild.auto.reports[0].t))
     return post(retry.p,retry.x,'raid',retry.dg);
@@ -325,27 +327,13 @@ function khLettersTick(W,now=socNow()){
     known.push({p,r,old,style,score,mine});
   }
   if(!known.length){
-    if(!newcomers.length||Object.keys(khRel()?.people||{}).length)return dirty;
+    if(!newcomers.length||Object.keys(khRel()?.people||{}).length)return !asked&&khPalShows(W,now,mail)||dirty;
     const p=newcomers.find(q=>khRelProfile(q).style==='热心')||
       newcomers.find(q=>['help','chat'].includes(khLifeTrait(q)))||newcomers[0];
     const text=dgOpen()?'你好，我是'+p.n+'，有空一起打本？':'嗨，找到遗迹入口了喊我一起！';
     return post(p,text,'hello',khLetterTarget(p,now));
   }
   known.sort((a,b)=>b.score-a.score);
-  // 每天至多用一次原有发信机会分享近况。先看徒弟，再看少数在线熟人。
-  if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
-    const school=khRel()?.journey?.school||[];
-    const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s.i)).filter(Boolean);
-    for(const a of new Set([...students,...known.slice(0,5)])){
-      if(!a.r||a.r.retry)continue;
-      const story=khReunionStory(W,a.p,a.r,a.style,now);
-      if(story&&story.topic!=='study'){
-        const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
-          '上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
-        return post(a.p,text,story.kind,story.dg,story.topic);
-      }
-    }
-  }
   const wish=proactive.some(m=>m.kind==='wish'&&now-m.t<2*KH_MAIL_DAY)?null:khLetterWish(now);
   for(const {p,old,style,r,mine} of known.slice(0,5)){
     const loss=r?.retry||(old?.last&&!old.last.win&&{boss:old.last.id,dg:old.dg});
@@ -356,9 +344,6 @@ function khLettersTick(W,now=socNow()){
     }
     if(wish&&khLetterPlan(p,wish.dg,false,now))
       return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
-    const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
-    if(gear&&!khPalShared(mail,now))
-      return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
     const car=khLetterKey(W,p,now,mail);
     if(car)return post(p,car.x,'invite',car.ks.dg,'',car.ks);
     const dg=khLetterTarget(p,now);
@@ -373,6 +358,27 @@ function khLettersTick(W,now=socNow()){
       const line=options.find(x=>khPalMaySend(CH,p,now,x));
       if(line)return post(p,line,help?'help':'invite',dg);
     }
+  }
+  if(asked)return dirty;
+  // 每天至多用一次原有发信机会分享近况。先看徒弟，再看少数在线熟人。
+  if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
+    const school=khRel()?.journey?.school||[];
+    const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s.i)).filter(Boolean);
+    for(const a of new Set([...students,...known.slice(0,5)])){
+      if(!a.r||a.r.retry)continue;
+      const story=khReunionStory(W,a.p,a.r,a.style,now);
+      if(story&&story.topic!=='study'){
+        const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
+          '上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
+        return post(a.p,text,story.kind,story.dg,story.topic);
+      }
+    }
+  }
+  if(khPalShows(W,now,mail))return true;
+  for(const {p,style,mine} of known.slice(0,5)){
+    const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
+    if(gear&&!khPalShared(mail,now))
+      return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
     const text=KH_LETTER_HELLO[style]||'来了呀，今天想去哪里？';
     if(khPalMaySend(CH,p,now,text))return post(p,text,'hello');
   }
@@ -384,7 +390,7 @@ function khLetterKey(W,p,now,mail){
   const last=mail.find(m=>m.dg&&(m.kind==='invite'||m.kind==='help'));
   const peep=ksOpen(CH)&&!last?.ks?ksPeep(W,p,now):null;
   if(!peep||!ksNeedRoles().includes(ksRoleP(p))||ksKickedNow(ksSocOf(CH,now),p.i,ksWeekN(now)))return null;
-  const lv=Math.max(KS_MIN,Math.min(peep.best,Math.max(3,Math.round(ksScore(CH)/100)-1)));
+  const lv=Math.max(KS_MIN,Math.min(Math.max(peep.best,p.kit?.path?.best||0),Math.max(3,Math.round(ksScore(CH)/100)-1)));
   const dg=KS_DG[Math.floor(socR(W.seed,socDayN(now),p.i,924)()*KS_DG.length)],name='+'+lv+' '+ksDgN(dg);
   const x=['我有块 '+name+' 的镇石，来不来？',name+' 走一趟？就差你了','今晚打 '+name+'，算你一个？',name+'，一起冲？',
     '有空吗？陪我打把 '+name,'我开 '+name+'，给你留了位置'].find(x=>khPalMaySend(CH,p,now,x));
@@ -393,7 +399,11 @@ function khLetterKey(W,p,now,mail){
 // 晒装备、晒成绩一天最多一封，剩下的留给约队
 const khPalShared=(mail,now)=>mail.some(m=>m.kind==='share'&&!m.gift&&now-m.t<22*3600e3);
 // 只转发确实发生的事。分享附上当时的装备编号，换装后仍能查看。
-function khPalUpdates(W,now,mail){
+function khPalFriends(){
+  return new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)])
+}
+// 急事：有人想离会、问分装、被挖。还有带过人的谢信。
+function khPalUrgent(W,now,mail){
   for(const u of CH.guild?.mem||[]){
     if(u.warnedAt==null||u.warnedAt>now||khLifeTrust(u)>=36||now-(u.talkedAt||0)<KH_MAIL_DAY)continue;
     const issue='mood'+u.warnedAt;
@@ -409,10 +419,7 @@ function khPalUpdates(W,now,mail){
     const m=khPalPost(CH,p,x,'hello','',now);
     if(m){m.issue=a.id;return true}
   }
-  // 上面的急事和下面带人的感谢信不受一天一晒的限制
-  const shared=khPalShared(mail,now);
-  const friends=new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)]);
-  for(const i of friends){
+  for(const i of khPalFriends()){
     const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
     const r=khRelPerson(CH,p),recent=mail.find(m=>m.i===i&&!m.sent)?.t||0;
     const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
@@ -421,7 +428,16 @@ function khPalUpdates(W,now,mail){
       const m=khPalPost(CH,p,'谢谢带我！下回缺人喊我，一起打。','hello','',now);
       if(m){r.thanked=carry.t;return true}
     }
-    if(shared)continue;
+  }
+  return false;
+}
+// 晒装备、晒满级、晒层数，一天最多一封。
+function khPalShows(W,now,mail){
+  if(khPalShared(mail,now))return false;
+  for(const i of khPalFriends()){
+    const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
+    const recent=mail.find(m=>m.i===i&&!m.sent)?.t||0;
+    const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
     const got=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t);
     const worn=got.length?Object.values(socEq(p,socLv(W,p,now))):[],row=got.find(x=>worn.includes(x.id));      // 换下来的不晒
     if(row){

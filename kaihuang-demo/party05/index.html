@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b586677c9bc8">
+<meta name="kh-ver" content="8a716d6b3700">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -940,6 +940,12 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .kp-name>span{grid-column:1/-1;color:#e1d4bc}
 .kp-name i{font:12px/1.4 system-ui;color:#cbc4b8;white-space:nowrap}
 .kp-name .kp-live{color:#92e8ba}
+.kp-stage{margin-left:7px;padding:1px 6px;font:700 12px/1.3 var(--serif);color:#ffe7b4;background:#8f2f1d;border-radius:2px;box-shadow:inset 0 0 0 1px #d29a5c}
+.kp-bond{display:grid;gap:3px;margin-bottom:8px;padding:7px 10px;border:1px solid #6b5335;border-radius:3px;background:linear-gradient(110deg,#2b241c,#1c1813);font-size:13px;color:#d8cab0}
+.kp-bond b{font:700 15px/1.3 var(--serif);color:#ffdf9c}
+.kp-bond time{margin-right:8px;color:var(--kp-dim);font:12px var(--num)}
+.kp-bond .kp-vow{display:flex;align-items:center;gap:8px;color:#ffd9a0}
+.kp-side small{color:#d9c08a}
 #ui #s-bonds .kp-more{padding:0 6px;font:700 19px/1 var(--num)}
 #s-bonds .kp-more[aria-expanded=true]{color:#ffdfa4;border-color:#d5a55d}
 #s-bonds .kp-menu{display:grid;position:absolute;z-index:2;right:7px;top:calc(100% - 1px);padding:6px;gap:6px;min-width:108px}
@@ -1243,6 +1249,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .khl-top strong{font:700 18px var(--serif);letter-spacing:2px;color:#ffdf9c;text-shadow:0 1px 2px #000}
 .khl-top>.note{font-size:11px;margin:0!important;line-height:1.25}
 .khl-top>.gold:last-child{margin-left:auto;white-space:nowrap}
+.khl-yield{margin:0 0 4px;padding:4px 10px;font:700 15px/1.35 var(--serif);text-align:center;color:#ffe3a4;background:linear-gradient(90deg,transparent,#8f2f1dcc 20% 80%,transparent)}
 .khl-hint{margin-top:5px;font-size:11.5px;color:#d9c598}
 .khl-loss{margin-top:4px;color:#ef9783}
 .khl-plan{font-size:12px;margin:0 0 7px;background:#201a15;border:1px solid #5e4b32;border-radius:3px;padding:0 8px;color:#ddc89e}
@@ -91852,7 +91859,7 @@ e.preventDefault();e.stopPropagation();close();state.keys.social.focus()
 function tick(){
 const s=state;
 if(!s||s.ch!==CH||s.g!==G||!s.keys.chat.isConnected)return close();
-const g=CH.guild,friends=!!khRelUnread(),guild=!!(khAutoUnread(g)||g?.app?.list.length&&g.app.d===socDayN(socNow()));
+const friends=khRelUnread(),guild=khGuildAsks(CH.guild);
 s.keys.social.classList.toggle('dot',friends||guild);
 s.keys.char.classList.toggle('dot',tabDot('tal'));
 s.keys.bag.classList.toggle('dot',tabDot('bag'));
@@ -93741,7 +93748,7 @@ function socialCity() {
   const step=fn=>{try{return fn()}catch(e){console.error(e)}};
   try {
     socCss(); step(socEnsure); const bar = $('#cbar'); if (!bar || !CH) return;
-    const g = CH.guild, dot = khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow());
+    const g = CH.guild, dot = khGuildAsks(g);
     const mk = (k, n, cls, dt) => { const b = document.createElement('button'); b.className = 'btn cb ' + cls + (dt ? ' dot' : ''); b.innerHTML = '<canvas data-soc="' + k + '" width="44" height="44" style="width:22px;height:22px"></canvas>' + n; b.onclick = () => { sfx('click'); openSoc(k === 'chat' ? 'w' : 'g') }; return b };
     for (const e of bar.querySelectorAll('.socb,.socb2')) e.remove();
     bar.insertBefore(mk('guild', '公会', 'socb2', dot), bar.firstChild); bar.insertBefore(mk('chat', '聊天', 'socb', 0), bar.firstChild); paintSocIcons(bar);
@@ -93776,7 +93783,7 @@ function openSoc(tab) {
 }
 function closeSoc() { SOCU.pendingMember=null; socSaveQuiet(); if (G) { PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 function buildSoc() {
-  const W = socWorld(), now = socNow(), g = CH.guild, on = socOnlineList(W, CH.fac, now).length, gon = g ? socGuildOnline(W).length : 0, adot = khAutoUnread(g) || g && g.app && g.app.d === socDayN(now) && g.app.list.length;
+  const W = socWorld(), now = socNow(), g = CH.guild, on = socOnlineList(W, CH.fac, now).length, gon = g ? socGuildOnline(W).length : 0, adot = khGuildAsks(g);
   $('#stabs').innerHTML = [['w', '世界', 'chat'], ['g', '公会', 'guild']].map(([k, n, ic]) => '<button class="tab' + (k === SOCU.tab ? ' on' : '') + (k === 'g' && adot ? ' dot' : '') + '" data-k="' + k + '"><canvas data-soc="' + ic + '" data-col="' + (k === SOCU.tab ? '#f0e4c4' : '#8a8272') + '" width="36" height="36" style="width:18px;height:18px"></canvas>' + n + '</button>').join('') +
     '<span class="on2"><i></i>' + (SOCU.tab === 'g' && g ? '公会在线 ' + (gon + 1) + ' / ' + (g.mem.length + 1) : FAC[CH.fac].n.split(' · ').pop() + ' 在线 ' + on + ' 人') + '</span>';
   for (const b of $$('#stabs .tab')) b.onclick = () => { sfx('click'); SOCU.pendingMember=null; SOCU.tab = b.dataset.k; SOCU.gv = ''; buildSoc() };
@@ -94007,7 +94014,7 @@ function socUiTick() {
     const gate=$(SCREEN==='city'?'#kh-friends':'#kh-knows');
     if(gate)gate.classList.toggle('dot',khRelUnread());
   }
-  if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', !!(khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow()))) }
+  if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', khGuildAsks(g)) }
   if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0&&(!G||khTownBusy(G))) socSaveQuiet();
 }
 if (typeof window !== 'undefined') { setInterval(() => { try { socUiTick() } catch (e) { console.error(e) } }, 1000); window.addEventListener('keydown', e => { if (e.key === 'Escape' && SCREEN === 'soc') { const c = $('#soc-card'); if($('#kh-invite'))$('#kh-invite').remove();else if (c && c.classList.contains('on')) c.classList.remove('on'); else closeSoc() } }) }
@@ -94114,9 +94121,12 @@ function socBanner(c, x, y, u, t, g) {
 
 
 // 故交入口沿用主城按钮和朱砂未读点，战斗中不弹窗也不改变操作焦点。
+// 红点只留给要你办的事：约本、有人问分装或想离会、加好友和入会申请。晒装备、问好、公会日报都不亮（用户 2027-01-02 定）。
+const khMailCalls=m=>!m.read&&!m.state&&!!(m.issue||m.dg&&socNow()-m.t<KH_MAIL_DAY);
 function khRelUnread(){
-  return !!(CH?.khRel?.mail.some(m=>!m.read)||CH?.khPalAsk?.length);
+  return !!(CH?.khRel?.mail.some(khMailCalls)||CH?.khPalAsk?.length);
 }
+const khGuildAsks=g=>!!(g?.app?.list.length&&g.app.d===socDayN(socNow()));
 function khRelGate(bar){
   bar.querySelector('#kh-friends')?.remove();
   const b=document.createElement('button');
@@ -94570,7 +94580,9 @@ function khCrewAid(ch,g,u,aid){
 }
 function openCrewCard(u) {
   crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
-  const aid=khEco.get('aid'),showAid=aid&&G.kind==='dungeon'&&khRelFighter(G,u,false);
+  const mate=khRelFighter(G,u,false),rel=mate&&khRelPerson(CH,mate)&&khRelProfile(mate),ate=mate?khEco.get('craft').mealOf(mate):[];
+  // 饭、大宴、药鼎他们开打前自己会拿。只有能帮上忙（放机器人、修自己的装备）的时候才有这个键
+  const aid=khEco.get('aid'),showAid=aid&&G.kind==='dungeon'&&mate&&aid.team(CH,G,u).items.length>0;
   const spec=typeof botSpecN==='function'?' · '+esc(u.meetSpec||botSpecN(u.cls,u.name))+'系':'';
   const orange=u.kind==='bot'&&u.flags?.khOrange?
     '<span class="q4">'+esc(ITEM[khOrKeyId(u.flags.khOrange)]?.n||'橙装')+'</span>':'';
@@ -94583,7 +94595,7 @@ function openCrewCard(u) {
     '<div class="zcStats ktSilk">'+crewStats(u)+'</div>'+
     (G.raid?'<div class="zcraid">'+crewRaidCard(G,u)+'</div>':'')+
     '<div class="zcToday"><span>这一趟</span><em class="zv" style="color:'+v.col+'">'+v.n+'</em>'+
-    (M?.n?'<span>一起打完过 '+M.n+' 趟</span>':'')+'<button class="zcAll" data-crew-wear>全队耐久 ›</button></div></div>');
+    (M?.n||rel?.rank>=3?'<span>'+(rel?.rank>=3?'<b class="zv" style="color:#ffcf8a">'+rel.stage+'</b> ':'')+(M?.n?'一起打完过 '+M.n+' 趟':'')+'</span>':'')+(ate.length?'<span>吃了'+ate.map(r=>r.name).join('、')+'</span>':'')+'<button class="zcAll" data-crew-wear>全队耐久 ›</button></div></div>');
   if (G.ks) popup('', h + '<div class="note">山海秘境里不能中途换人，打完再说。</div>', [...khInviteCrew(u), { t: '返回', big: 1, fn: crewResume }]);
   else if (G.raid) {
     const asks = !!u.khBreak;
@@ -98096,13 +98108,14 @@ if(bond&&q.id==='ruins')push(bond);
       return '<tr><th><i class="plPic pl-dg-'+dg+'"></i>'+DUNGEON[dg].n+'</th><td>'+normal+'/8</td><td>'+hero+'/8</td><td>'+
         (xp.reduce((x,y)=>x+y,0)/xp.length).toFixed(1)+'/12</td><td>'+(gift?'已补':n>=4?'待缺件':n+'/4')+'</td></tr>';
     }).join('');
-    const best=p&&!p.key&&!p.p.khHost&&ksOn()?ksPeep(SAVE.soc,p.p)?.best:0;
+    // 跟你打的和他自己打的取高的那个，约本也按它（social/letters.js）
+    const best=Math.max(a.best||0,p&&!p.key&&!p.p.khHost&&ksOn()&&ksPeep(SAVE.soc,p.p)?.best||0);
     return '<div class="ms-mask"><div class="ktFrame ms-story" role="dialog" aria-label="队友成长"><header><b>'+
       esc(m.n)+' · '+specName(m)+'</b><span>装等 '+kit.il+'　同行 '+(Number.isSafeInteger(h.n)&&h.n>0?h.n:0)+' 场</span>'+
       button(ks?'kscancel':'modal','','返回','btn')+'</header><div class="ms-ledger"><span class="ktPic plPic pl-'+KhPlate.side('hall')+'">'+face(q,m,true)+'</span><section class="ktSilk">'+
       '<b>当前配装</b><p>'+esc(khSuitActive(gear)||'散件')+'</p><p>橙装'+(khBotOrangeTag({...m,...kit},lv)||' · 未激活')+'</p>'+
       '<p>备装 '+(profile?.reserve?.length||0)+' 件　操作 '+Math.round((m.x??.58)*100)+'/100</p>'+
-      '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(a.best?a.best+' 层':'暂无')+(best?'　世界记录 '+best+' 层':'')+'</p>'+
+      '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(best?best+' 层':'暂无')+'</p>'+
       '</section><section class="ktSilk"><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
       '<div class="ktSilk ms-raids"><table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
       '</tbody></table></div><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+
@@ -99306,8 +99319,9 @@ const skip=p.khSkip==='owned'?'已有同款':p.khSkip==='lower'?'无提升':'';
 const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':skip&&p.choice==='pass'?'<small>'+skip+'</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
 return '<div class="khl-member lrSeat'+cls+'">'+portrait+khLootDie(p,i,decided,fresh)+'<span class="lrWho"><b>'+who+'</b>'+role+'</span>'+(won?'<em>得</em>':'')+'</div>';
 }).join('');
+const kind=r.rolls.find(p=>p.khYield);
 const rerolls=decided ? r.rolls.filter(p=>p.dice.length>1).map(p=>(p.me?'你':esc(p.n))+' '+p.dice.join(' → ')).join('　') : '';
-return '<div class="khl-roster lrTeam'+(fresh?' go':'')+(r.rolls.length>5?' many':'')+'">'+seats+'</div>'+
+return (kind?'<div class="khl-yield">'+esc(kind.n)+' 记得这是你的心愿，让给你了</div>':'')+'<div class="khl-roster lrTeam'+(fresh?' go':'')+(r.rolls.length>5?' many':'')+'">'+seats+'</div>'+
 (rerolls?'<div class="khl-hint">同点加掷　'+rerolls+'</div>':'');
 }
 const khLootPlace=boss=>Object.keys(DUNGEON).find(k=>DUNGEON[k].stages?.some(s=>s.boss===boss));
@@ -104879,7 +104893,7 @@ const khAutoDesk=(()=>{
     dkp:['出勤积分','打倒五人本首领得 2 分，团本得 5 分。按积分出价，获胜者扣分。'],
     lead:['团长分配','团长根据提升幅度和个人判断分配，公正度会影响决定。']};
   const title=(i)=>KH_AUTO_TITLES[i]||KH_AUTO_TITLES.member;
-  const button=g=>'<button id="gauto" class="btn'+(khAutoUnread(g)?' dot':'')+'">'+khMenuArt.icon('book')+'公会日报</button>';
+  const button=g=>'<button id="gauto" class="btn">'+khMenuArt.icon('book')+'公会日报'+(khAutoUnread(g)?'<small style="margin-left:4px;color:#d9c08a">新</small>':'')+'</button>';
   const name=(W,i)=>esc(W.P[i]?.n||'原成员');
   const boss=b=>b==='tq_chen'?'沉渊三祝':esc(khTalkName(b));
   const face=(p,lv,n=28)=>p?socFaceCv(p.i,lv,n):'';
@@ -105351,6 +105365,7 @@ if(rank>=3&&rank>old&&rank>(r.peak||0)){
 r.peak=rank;
 khRelRemember(r,'stage','从今天起，你们是'+KH_REL_STAGES[rank]+'了。',t);
 khRelNews(ch,p,p.n+'与你成为'+KH_REL_STAGES[rank]+'。',t);
+if(rank===5&&ch===CH&&G)feed(p.n+' 成了你的挚友。想要的散件加进心愿单，他会让给你','#ffd9a0');
 }
 return r;
 }
@@ -107394,7 +107409,8 @@ if(ks)m.ks=ks;
 if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
 return true;
 };
-if(khPalUpdates(W,now,mail))return true;
+if(khPalUrgent(W,now,mail))return true;
+const asked=proactive.some(m=>m.dg&&socDayN(m.t)===day);
 const retry=khLetterRetry(W,now);
 if(retry&&!sent(retry.p)&&!proactive.some(m=>m.kind==='raid'&&m.t>=CH.guild.auto.reports[0].t))
 return post(retry.p,retry.x,'raid',retry.dg);
@@ -107410,26 +107426,13 @@ const score=who.rank*4+(mine?2:0)+(r?.retry||old?.last&&!old.last.win?4:0)+
 known.push({p,r,old,style,score,mine});
 }
 if(!known.length){
-if(!newcomers.length||Object.keys(khRel()?.people||{}).length)return dirty;
+if(!newcomers.length||Object.keys(khRel()?.people||{}).length)return !asked&&khPalShows(W,now,mail)||dirty;
 const p=newcomers.find(q=>khRelProfile(q).style==='热心')||
 newcomers.find(q=>['help','chat'].includes(khLifeTrait(q)))||newcomers[0];
 const text=dgOpen()?'你好，我是'+p.n+'，有空一起打本？':'嗨，找到遗迹入口了喊我一起！';
 return post(p,text,'hello',khLetterTarget(p,now));
 }
 known.sort((a,b)=>b.score-a.score);
-if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
-const school=khRel()?.journey?.school||[];
-const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s.i)).filter(Boolean);
-for(const a of new Set([...students,...known.slice(0,5)])){
-if(!a.r||a.r.retry)continue;
-const story=khReunionStory(W,a.p,a.r,a.style,now);
-if(story&&story.topic!=='study'){
-const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
-'上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
-return post(a.p,text,story.kind,story.dg,story.topic);
-}
-}
-}
 const wish=proactive.some(m=>m.kind==='wish'&&now-m.t<2*KH_MAIL_DAY)?null:khLetterWish(now);
 for(const {p,old,style,r,mine} of known.slice(0,5)){
 const loss=r?.retry||(old?.last&&!old.last.win&&{boss:old.last.id,dg:old.dg});
@@ -107440,9 +107443,6 @@ return post(p,'上回一起打'+khTalkName(loss.boss)+health+'，再试试？','
 }
 if(wish&&khLetterPlan(p,wish.dg,false,now))
 return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
-const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
-if(gear&&!khPalShared(mail,now))
-return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
 const car=khLetterKey(W,p,now,mail);
 if(car)return post(p,car.x,'invite',car.ks.dg,'',car.ks);
 const dg=khLetterTarget(p,now);
@@ -107457,6 +107457,26 @@ const options=[story,placeName+'走一趟？',placeName+'，你有空吗？','�
 const line=options.find(x=>khPalMaySend(CH,p,now,x));
 if(line)return post(p,line,help?'help':'invite',dg);
 }
+}
+if(asked)return dirty;
+if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
+const school=khRel()?.journey?.school||[];
+const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s.i)).filter(Boolean);
+for(const a of new Set([...students,...known.slice(0,5)])){
+if(!a.r||a.r.retry)continue;
+const story=khReunionStory(W,a.p,a.r,a.style,now);
+if(story&&story.topic!=='study'){
+const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
+'上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
+return post(a.p,text,story.kind,story.dg,story.topic);
+}
+}
+}
+if(khPalShows(W,now,mail))return true;
+for(const {p,style,mine} of known.slice(0,5)){
+const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
+if(gear&&!khPalShared(mail,now))
+return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
 const text=KH_LETTER_HELLO[style]||'来了呀，今天想去哪里？';
 if(khPalMaySend(CH,p,now,text))return post(p,text,'hello');
 }
@@ -107466,14 +107486,17 @@ function khLetterKey(W,p,now,mail){
 const last=mail.find(m=>m.dg&&(m.kind==='invite'||m.kind==='help'));
 const peep=ksOpen(CH)&&!last?.ks?ksPeep(W,p,now):null;
 if(!peep||!ksNeedRoles().includes(ksRoleP(p))||ksKickedNow(ksSocOf(CH,now),p.i,ksWeekN(now)))return null;
-const lv=Math.max(KS_MIN,Math.min(peep.best,Math.max(3,Math.round(ksScore(CH)/100)-1)));
+const lv=Math.max(KS_MIN,Math.min(Math.max(peep.best,p.kit?.path?.best||0),Math.max(3,Math.round(ksScore(CH)/100)-1)));
 const dg=KS_DG[Math.floor(socR(W.seed,socDayN(now),p.i,924)()*KS_DG.length)],name='+'+lv+' '+ksDgN(dg);
 const x=['我有块 '+name+' 的镇石，来不来？',name+' 走一趟？就差你了','今晚打 '+name+'，算你一个？',name+'，一起冲？',
 '有空吗？陪我打把 '+name,'我开 '+name+'，给你留了位置'].find(x=>khPalMaySend(CH,p,now,x));
 return x?{x,ks:{dg,lv,own:false}}:null;
 }
 const khPalShared=(mail,now)=>mail.some(m=>m.kind==='share'&&!m.gift&&now-m.t<22*3600e3);
-function khPalUpdates(W,now,mail){
+function khPalFriends(){
+return new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)])
+}
+function khPalUrgent(W,now,mail){
 for(const u of CH.guild?.mem||[]){
 if(u.warnedAt==null||u.warnedAt>now||khLifeTrust(u)>=36||now-(u.talkedAt||0)<KH_MAIL_DAY)continue;
 const issue='mood'+u.warnedAt;
@@ -107489,9 +107512,7 @@ const x=item?'会长，能聊聊【'+item.n+'】怎么分的吗？':'会长，'+
 const m=khPalPost(CH,p,x,'hello','',now);
 if(m){m.issue=a.id;return true}
 }
-const shared=khPalShared(mail,now);
-const friends=new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)]);
-for(const i of friends){
+for(const i of khPalFriends()){
 const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
 const r=khRelPerson(CH,p),recent=mail.find(m=>m.i===i&&!m.sent)?.t||0;
 const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
@@ -107500,7 +107521,15 @@ if(carry&&CH.ksSoc?.fav?.[i]===ksWeekN(carry.t)&&r.thanked!==carry.t){
 const m=khPalPost(CH,p,'谢谢带我！下回缺人喊我，一起打。','hello','',now);
 if(m){r.thanked=carry.t;return true}
 }
-if(shared)continue;
+}
+return false;
+}
+function khPalShows(W,now,mail){
+if(khPalShared(mail,now))return false;
+for(const i of khPalFriends()){
+const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
+const recent=mail.find(m=>m.i===i&&!m.sent)?.t||0;
+const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
 const got=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t);
 const worn=got.length?Object.values(socEq(p,socLv(W,p,now))):[],row=got.find(x=>worn.includes(x.id));
 if(row){
@@ -107771,7 +107800,9 @@ let dirty=false,notices=0;
 for(const r of known){
 const p=W.P[r.i];
 if(!p||p.f!==ch.fac||p.j>d||r.t>t||!Number.isInteger(p.lo)||r.homeDay>=d)continue;
-if(r.awayDay==null&&d-p.lo>=5&&socDayN(r.t)<=p.lo&&(r.teams||r.close>=12||khJourneyLesson(ch,p))){
+const met=socDayN(r.last);
+if(r.awayDay!=null&&met>=r.awayDay){delete r.awayDay;dirty=true}
+if(r.awayDay==null&&d-p.lo>=5&&d-met>=7&&socDayN(r.t)<=p.lo&&(r.teams||r.close>=12||khJourneyLesson(ch,p))){
 r.awayDay=p.lo+1;dirty=true;
 if(!p.a&&notices++<1)khRelNews(ch,p,p.n+' 已有好些天没来，名字一直暗着。',t);
 }
@@ -108281,14 +108312,14 @@ function contacts(){
 const ids=new Set([...khPals(),...mail().map(m=>m.i)]);
 if(selected!==null)ids.add(selected);
 return [...ids].map(id=>W.P[id]).filter(p=>p&&p.f===ch.fac&&p.n!==ch.name).map(p=>{
-const msgs=mail().filter(m=>m.i===p.i),latest=msgs[0],n=msgs.filter(m=>!m.read).length;
-return {p,msgs,t:latest?.t||0,online:on(p),n,text:latest?.reply||latest?.answer||latest?.x||socStatus(W,p,socNow())[0]};
+const msgs=mail().filter(m=>m.i===p.i),latest=msgs[0],n=msgs.filter(khMailCalls).length,fresh=msgs.some(m=>!m.read);
+return {p,msgs,t:latest?.t||0,online:on(p),n,fresh,text:latest?.reply||latest?.answer||latest?.x||socStatus(W,p,socNow())[0]};
 }).sort((a,b)=>!!b.n-!!a.n||b.online-a.online||b.t-a.t);
 }
-function row({p,t,n,text}){
+function row({p,t,n,fresh,text}){
 return '<button class="kp-row" data-pal="'+p.i+'" aria-pressed="'+(mode!=='find'&&selected===p.i)+'"'+bind(()=>select(p.i))+'>'+
 avatar(p,36,true)+'<span class="kp-preview"><b title="'+esc(p.n)+'">'+esc(p.n)+'</b><span>'+esc(text)+'</span></span>'+
-'<span class="kp-side">'+(t?'<time>'+clock(t)+'</time>':'')+(n?'<em aria-label="'+n+' 条未读">'+n+'</em>':'')+'</span></button>';
+'<span class="kp-side">'+(t?'<time>'+clock(t)+'</time>':'')+(n?'<em aria-label="'+n+' 件事等你回">'+n+'</em>':fresh?'<small>新</small>':'')+'</span></button>';
 }
 function bubble(p,text,m,time=''){
 if(!text)return '';
@@ -108321,32 +108352,19 @@ if(!dg){toast(on(p)?'暂时没有双方都能去的副本或合适位置':'等�
 const plan=khLetterPlan(p,dg,true);
 if(plan)MEET.open(dg,returnTo,plan);
 }
-function assistance(p,aid){
-if(!valid()||!ch.khPals?.includes(p.i))return returnTo();
-const o=aid.offer(ch,p),looking=aid.guiding(ch,p);
-const last=SAVE.khAid?.rows.findLast(r=>r.k==='item');
-const received=!o.items.length&&last?.i===p.i&&last.ch===ch.id&&khEco.now()-last.t<86400000;
-khAidPlate(p,lv(p),{...o,back:returnTo,last:received?last.id:'',
-confirm:id=>{
-if(!valid())return;
-const ok=aid.request(ch,p,id);
-assistance(p,aid);
-if(!ok)toast('补给未领取，请核对库存和约定后再试')
-},
-routeTitle:looking?'结束探路':'约采集探路',
-route:on(p)?()=>{
-if(!valid())return;
-const ok=aid.arrange(ch,p);
-if(ok)returnTo();
-toast(ok?looking?'已结束探路':'出城后我来报采集方向，持续 15 分钟':'先学采矿、采药、伐木或钓鱼，再约在线好友')
-}:null
-})
-}
 function portrait(p,bust=false){
 return cvs('data-look="'+(p?khLookOf(p,lv(p)):KhPlate.me())+'" data-glow="1"'+(bust?' data-bust="1"':''),bust?62:84,bust?62:102)
 }
 function blank(p,title){
 return '<div class="kp-empty"><div class="kp-post plPic pl-'+KhPlate.side('arch')+'">'+portrait(p)+'</div><b>'+esc(title)+'</b></div>'
+}
+function bond(p){
+const {r,rank}=khRelProfile(p,ch);
+if(!r?.teams)return '';
+const past=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k)).slice(0,3);
+return '<div class="kp-bond"><b>同队 '+r.teams+' 次'+(r.wins?' · 赢 '+r.wins+' 个首领':'')+(r.first?' · 首杀 '+r.first+' 个':'')+'</b>'+
+past.map(m=>'<span><time>'+socClock(m.t)+'</time>'+esc(m.x)+'</span>').join('')+
+(rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，他会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
 }
 function equipment(p,{kit,pieces}){
 const owner={cls:p.c,fac:p.f,race:p.r,lv:lv(p),eq:kit.eq};
@@ -108359,16 +108377,16 @@ return '<button style="--tone:'+QCOL[it.q]+'"'+bind(()=>info(id,pieces[s]?.uid&&
 return '<div class="kp-gear scroll" data-kp-scroll="gear">'+slots.join('')+'</div>'
 }
 function thread({p,msgs,online}){
-const n=esc(p.n),pal=khPals().includes(p.i),aid=khEco.get('aid'),help=pal&&aid;
+const n=esc(p.n),pal=khPals().includes(p.i),{rank,stage}=khRelProfile(p,ch),story=bond(p);
 const quick=k=>{const sent=khPalQuick(p,k);mode='';draw(sent)};
 const more=mode==='menu',outfit=khGuildDisplay(p,lv(p));
-const menu=more?'<div class="kp-menu ktFrame">'+(help?button('哈哈哈',()=>quick(3)):'')+(pal?button('删除好友',()=>{
+const menu=more?'<div class="kp-menu ktFrame">'+(pal?button('删除好友',()=>{
 mode='';
 KhPlate.page('删除好友',{bg:'arch',look:khLookOf(p,lv(p)),cap:p.n,seal:'作别'},'确定移除 '+n+' 吗？你们的聊天记录会保留。',[
 {t:'删除好友',fn:()=>{if(khPalEdit(p,'remove'))selected=null;returnTo()}},{t:'取消',fn:returnTo}],'plEven');
 },'kp-delete'):button('＋加好友',()=>add(p)))+'</div>':'';
 const top='<div class="kp-head"><div class="kp-land plPic pl-'+(mode==='gear'?'wear':KhPlate.side('hall'))+'">'+portrait(p,true)+'</div>'+
-'<div class="kp-name"><b title="'+n+'">'+n+'</b><i class="'+(online?'kp-live':'')+'">'+(online?'在线':'离线')+'</i>'+
+'<div class="kp-name"><b title="'+n+'">'+n+'</b><i class="'+(online?'kp-live':'')+'">'+(online?'在线':'离线')+(rank>=3?'<em class="kp-stage">'+stage+'</em>':'')+'</i>'+
 '<span>'+esc(clsN(p.c,p.f))+' · '+lv(p)+' 级 · 装等 '+outfit.il+'</span></div>'+
 (mode==='gear'?button('返回聊天',()=>{mode='';draw()},'kp-look'):button('看装备',()=>{mode='gear';draw()},'kp-look','gear'))+
 button('一起打本',()=>group(p,msgs),'kp-red','skill')+
@@ -108378,9 +108396,9 @@ const chats=msgs.slice().reverse().map((m,j,list)=>{
 const time=j&&m.t-list[j-1].t>=1800000?'<time class="kp-when">'+socClock(m.t)+'</time>':'';
 return bubble(null,m.sent)+bubble(p,m.x,m,time)+bubble(null,m.answer)+bubble(p,m.reply)
 }).join('');
-const replies=(help?['在吗','一起打本？','最近缺什么装备']:['在吗','一起打本？','最近缺什么装备','哈哈哈']).map((x,k)=>button(x,()=>quick(k))).join('');
+const replies=['在吗','一起打本？','最近缺什么装备','哈哈哈'].map((x,k)=>button(x,()=>quick(k))).join('');
 return top+'<div class="kp-log scroll" data-kp-scroll="chat" role="log" aria-label="和'+n+'的私信">'+
-(chats||blank(p,'和 '+p.n+' 打个招呼吧'))+'</div><footer>'+replies+(help?button('互助',()=>assistance(p,aid),'kp-help','stash'):'')+'</footer>';
+(story+chats||blank(p,'和 '+p.n+' 打个招呼吧'))+'</div><footer>'+replies+'</footer>';
 }
 function search(active){
 return '<div class="kp-search"><input type="search" placeholder="输入名字找同阵营伙伴" maxlength="30" aria-label="好友名字" value="'+esc(query)+'">'+

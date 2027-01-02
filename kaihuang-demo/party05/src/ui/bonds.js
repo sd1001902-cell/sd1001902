@@ -10,7 +10,7 @@ function khBondsOpen(i=null,tab='',back=null){
   root.id='s-bonds';root.className='scr';root.setAttribute('aria-label','好友');
   $('#ui').appendChild(root);
   let selected=i,mode='',query='',actions=[],at=0;
-  // 记住当前会话和装备列表的位置。查看物品或互助后返回，不把刚翻到的旧信卷走。
+  // 记住当前会话和装备列表的位置。查看物品后返回，不把刚翻到的旧信卷走。
   const positions=new Map();
   function remember(){
     for(const pane of root.querySelectorAll('[data-kp-scroll]')){
@@ -53,14 +53,14 @@ function khBondsOpen(i=null,tab='',back=null){
     const ids=new Set([...khPals(),...mail().map(m=>m.i)]);
     if(selected!==null)ids.add(selected);
     return [...ids].map(id=>W.P[id]).filter(p=>p&&p.f===ch.fac&&p.n!==ch.name).map(p=>{
-      const msgs=mail().filter(m=>m.i===p.i),latest=msgs[0],n=msgs.filter(m=>!m.read).length;
-      return {p,msgs,t:latest?.t||0,online:on(p),n,text:latest?.reply||latest?.answer||latest?.x||socStatus(W,p,socNow())[0]};
+      const msgs=mail().filter(m=>m.i===p.i),latest=msgs[0],n=msgs.filter(khMailCalls).length,fresh=msgs.some(m=>!m.read);
+      return {p,msgs,t:latest?.t||0,online:on(p),n,fresh,text:latest?.reply||latest?.answer||latest?.x||socStatus(W,p,socNow())[0]};
     }).sort((a,b)=>!!b.n-!!a.n||b.online-a.online||b.t-a.t);
   }
-  function row({p,t,n,text}){
+  function row({p,t,n,fresh,text}){
     return '<button class="kp-row" data-pal="'+p.i+'" aria-pressed="'+(mode!=='find'&&selected===p.i)+'"'+bind(()=>select(p.i))+'>'+
       avatar(p,36,true)+'<span class="kp-preview"><b title="'+esc(p.n)+'">'+esc(p.n)+'</b><span>'+esc(text)+'</span></span>'+
-      '<span class="kp-side">'+(t?'<time>'+clock(t)+'</time>':'')+(n?'<em aria-label="'+n+' 条未读">'+n+'</em>':'')+'</span></button>';
+      '<span class="kp-side">'+(t?'<time>'+clock(t)+'</time>':'')+(n?'<em aria-label="'+n+' 件事等你回">'+n+'</em>':fresh?'<small>新</small>':'')+'</span></button>';
   }
   function bubble(p,text,m,time=''){
     if(!text)return '';
@@ -93,32 +93,20 @@ function khBondsOpen(i=null,tab='',back=null){
     const plan=khLetterPlan(p,dg,true);
     if(plan)MEET.open(dg,returnTo,plan);
   }
-  function assistance(p,aid){
-    if(!valid()||!ch.khPals?.includes(p.i))return returnTo();
-    const o=aid.offer(ch,p),looking=aid.guiding(ch,p);
-    const last=SAVE.khAid?.rows.findLast(r=>r.k==='item');
-    const received=!o.items.length&&last?.i===p.i&&last.ch===ch.id&&khEco.now()-last.t<86400000;
-    khAidPlate(p,lv(p),{...o,back:returnTo,last:received?last.id:'',
-      confirm:id=>{
-        if(!valid())return;
-        const ok=aid.request(ch,p,id);
-        assistance(p,aid);
-        if(!ok)toast('补给未领取，请核对库存和约定后再试')
-      },
-      routeTitle:looking?'结束探路':'约采集探路',
-      route:on(p)?()=>{
-        if(!valid())return;
-        const ok=aid.arrange(ch,p);
-        if(ok)returnTo();
-        toast(ok?looking?'已结束探路':'出城后我来报采集方向，持续 15 分钟':'先学采矿、采药、伐木或钓鱼，再约在线好友')
-      }:null
-    })
-  }
   function portrait(p,bust=false){
     return cvs('data-look="'+(p?khLookOf(p,lv(p)):KhPlate.me())+'" data-glow="1"'+(bust?' data-bust="1"':''),bust?62:84,bust?62:102)
   }
   function blank(p,title){
     return '<div class="kp-empty"><div class="kp-post plPic pl-'+KhPlate.side('arch')+'">'+portrait(p)+'</div><b>'+esc(title)+'</b></div>'
+  }
+  // 一起走过的路：同队几次、赢了几个首领、首杀几个，加最近三件往事。没同过队的还是打个招呼。
+  function bond(p){
+    const {r,rank}=khRelProfile(p,ch);
+    if(!r?.teams)return '';
+    const past=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k)).slice(0,3);
+    return '<div class="kp-bond"><b>同队 '+r.teams+' 次'+(r.wins?' · 赢 '+r.wins+' 个首领':'')+(r.first?' · 首杀 '+r.first+' 个':'')+'</b>'+
+      past.map(m=>'<span><time>'+socClock(m.t)+'</time>'+esc(m.x)+'</span>').join('')+
+      (rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，他会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
   }
   function equipment(p,{kit,pieces}){
     const owner={cls:p.c,fac:p.f,race:p.r,lv:lv(p),eq:kit.eq};
@@ -131,16 +119,16 @@ function khBondsOpen(i=null,tab='',back=null){
     return '<div class="kp-gear scroll" data-kp-scroll="gear">'+slots.join('')+'</div>'
   }
   function thread({p,msgs,online}){
-    const n=esc(p.n),pal=khPals().includes(p.i),aid=khEco.get('aid'),help=pal&&aid;
+    const n=esc(p.n),pal=khPals().includes(p.i),{rank,stage}=khRelProfile(p,ch),story=bond(p);
     const quick=k=>{const sent=khPalQuick(p,k);mode='';draw(sent)};
     const more=mode==='menu',outfit=khGuildDisplay(p,lv(p));
-    const menu=more?'<div class="kp-menu ktFrame">'+(help?button('哈哈哈',()=>quick(3)):'')+(pal?button('删除好友',()=>{
+    const menu=more?'<div class="kp-menu ktFrame">'+(pal?button('删除好友',()=>{
       mode='';
       KhPlate.page('删除好友',{bg:'arch',look:khLookOf(p,lv(p)),cap:p.n,seal:'作别'},'确定移除 '+n+' 吗？你们的聊天记录会保留。',[
         {t:'删除好友',fn:()=>{if(khPalEdit(p,'remove'))selected=null;returnTo()}},{t:'取消',fn:returnTo}],'plEven');
     },'kp-delete'):button('＋加好友',()=>add(p)))+'</div>':'';
     const top='<div class="kp-head"><div class="kp-land plPic pl-'+(mode==='gear'?'wear':KhPlate.side('hall'))+'">'+portrait(p,true)+'</div>'+
-      '<div class="kp-name"><b title="'+n+'">'+n+'</b><i class="'+(online?'kp-live':'')+'">'+(online?'在线':'离线')+'</i>'+
+      '<div class="kp-name"><b title="'+n+'">'+n+'</b><i class="'+(online?'kp-live':'')+'">'+(online?'在线':'离线')+(rank>=3?'<em class="kp-stage">'+stage+'</em>':'')+'</i>'+
       '<span>'+esc(clsN(p.c,p.f))+' · '+lv(p)+' 级 · 装等 '+outfit.il+'</span></div>'+
       (mode==='gear'?button('返回聊天',()=>{mode='';draw()},'kp-look'):button('看装备',()=>{mode='gear';draw()},'kp-look','gear'))+
       button('一起打本',()=>group(p,msgs),'kp-red','skill')+
@@ -150,9 +138,9 @@ function khBondsOpen(i=null,tab='',back=null){
       const time=j&&m.t-list[j-1].t>=1800000?'<time class="kp-when">'+socClock(m.t)+'</time>':'';
       return bubble(null,m.sent)+bubble(p,m.x,m,time)+bubble(null,m.answer)+bubble(p,m.reply)
     }).join('');
-    const replies=(help?['在吗','一起打本？','最近缺什么装备']:['在吗','一起打本？','最近缺什么装备','哈哈哈']).map((x,k)=>button(x,()=>quick(k))).join('');
+    const replies=['在吗','一起打本？','最近缺什么装备','哈哈哈'].map((x,k)=>button(x,()=>quick(k))).join('');
     return top+'<div class="kp-log scroll" data-kp-scroll="chat" role="log" aria-label="和'+n+'的私信">'+
-      (chats||blank(p,'和 '+p.n+' 打个招呼吧'))+'</div><footer>'+replies+(help?button('互助',()=>assistance(p,aid),'kp-help','stash'):'')+'</footer>';
+      (story+chats||blank(p,'和 '+p.n+' 打个招呼吧'))+'</div><footer>'+replies+'</footer>';
   }
   function search(active){
     return '<div class="kp-search"><input type="search" placeholder="输入名字找同阵营伙伴" maxlength="30" aria-label="好友名字" value="'+esc(query)+'">'+
