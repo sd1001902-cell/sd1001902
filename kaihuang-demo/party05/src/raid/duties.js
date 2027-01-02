@@ -79,19 +79,6 @@ function khHeroBolt(g,d,p) {
 function khDutyTick(G) {
   const D = G.khDuty, P = G.player;
   if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
-  // 幽都狱此前狂暴只提高招式伤害，残局可能只剩治疗无限自保。天倾墟有独立的狂暴脉冲。
-  if (!G.heroic && (G.map===RAID_MAP.youdu||G.ydRaid) && G.boss?.enr && G.boss.id===D.id && G.boss.alive && G.boss.combat && !G.boss.reset) {
-    const b=G.boss, beat=Math.floor((G.t-b.combatT-b.def.enrage)/2);
-    if (beat>(D.rageBeat||0)) {
-      D.rageBeat=beat;
-      const pct=Math.min(.8,.08+.06*(beat-1));
-      ev(G,{k:'ydRage',u:b.id,pct:Math.round(pct*100)});
-      for (const p of G.party) if (p.alive && !(p.swal>0)) {
-        raidHit(G,b,p,pct,'狂暴');
-        if (G.state!=='play') return;
-      }
-    }
-  }
   if (!P.alive) khRaidActive(G);
   else if (P.swal > 0 || P.stun > 0 || P.kb || (P.cast && !P.cast.khBasic) || P.dash) D.last += TICK;
   if (G.t - D.last >= 18) {

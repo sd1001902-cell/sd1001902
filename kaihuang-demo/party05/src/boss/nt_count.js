@@ -94,8 +94,8 @@
       m.starved=b.def;b.def={...b.def,iv:b.def.iv/1.2};ntSay(g,'饥饿狂暴 · 伯爵攻速提升',g.t+2.6)
     }
   }
-  function duty(g,b,n,u,crew){
-    const res=NT_MANOR.duty(g,b,n,u,crew);
+  function duty(g,b,n,u){
+    const res=NT_MANOR.duty(g,b,n,u);
     if(res)return res;
     const m=n.manor;
     if(!m.drops.length||m.taken[u.id]>=3)return 0;

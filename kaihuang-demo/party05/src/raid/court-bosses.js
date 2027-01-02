@@ -275,7 +275,7 @@
       base.tick(g,b,n,dt);
       if(n.court&&b.alive&&g.state==='play'&&g.night===n)tick(g,b,n,n.court,old)
     };
-    area.duty=(g,b,n,u,crew)=>duty(g,b,n,u)||base.duty?.(g,b,n,u,crew);
+    area.duty=(g,b,n,u)=>duty(g,b,n,u)||base.duty?.(g,b,n,u);
     area.ground=(c,g,n,b,t)=>{
       base.ground?.(c,g,n,b,t);
       if(n.court)ground(c,g,n,b)
