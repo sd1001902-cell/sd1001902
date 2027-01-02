@@ -1,652 +1,118 @@
 {
-"title": "全面测试 chiyou-a1",
-"shards": 1,
+"title": "全面测试 pl-level-1",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"chiyou-a1_new": {
-"ref": "74cd477a906e4ec2a760720a0097074b0b0b9771"
-},
-"chiyou-a1_old": {
-"ref": "a799b05f8a20e6bbf673770d26298f76354980b7"
+"pl-level-1_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "chiyou-a1__r_new",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
+"name": "pl-level-1__warrior_seal",
+"kind": "py",
+"ver": "pl-level-1_me",
+"file": "pl-level-1/lvl.py",
+"args": [
+"warrior",
+"seal",
+"7001"
 ],
-"ver": "chiyou-a1_new",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-}
-]
+"sec": 500,
+"env": {
+"KH_JOB": "pl-level-1"
 }
 },
 {
-"name": "chiyou-a1__r_old",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
+"name": "pl-level-1__mage_star",
+"kind": "py",
+"ver": "pl-level-1_me",
+"file": "pl-level-1/lvl.py",
+"args": [
+"mage",
+"star",
+"7001"
 ],
-"ver": "chiyou-a1_old",
-"sec": 2.4,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T1",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT1"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "normalT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "heroT3"
+"sec": 500,
+"env": {
+"KH_JOB": "pl-level-1"
 }
-]
+},
+{
+"name": "pl-level-1__priest_seal",
+"kind": "py",
+"ver": "pl-level-1_me",
+"file": "pl-level-1/lvl.py",
+"args": [
+"priest",
+"seal",
+"7001"
+],
+"sec": 500,
+"env": {
+"KH_JOB": "pl-level-1"
+}
+},
+{
+"name": "pl-level-1__hunter_seal",
+"kind": "py",
+"ver": "pl-level-1_me",
+"file": "pl-level-1/lvl.py",
+"args": [
+"hunter",
+"seal",
+"7001"
+],
+"sec": 500,
+"env": {
+"KH_JOB": "pl-level-1"
+}
+},
+{
+"name": "pl-level-1__rogue_star",
+"kind": "py",
+"ver": "pl-level-1_me",
+"file": "pl-level-1/lvl.py",
+"args": [
+"rogue",
+"star",
+"7001"
+],
+"sec": 500,
+"env": {
+"KH_JOB": "pl-level-1"
+}
+},
+{
+"name": "pl-level-1__paladin_seal",
+"kind": "py",
+"ver": "pl-level-1_me",
+"file": "pl-level-1/lvl.py",
+"args": [
+"paladin",
+"seal",
+"7001"
+],
+"sec": 500,
+"env": {
+"KH_JOB": "pl-level-1"
+}
+},
+{
+"name": "pl-level-1__warlock_star",
+"kind": "py",
+"ver": "pl-level-1_me",
+"file": "pl-level-1/lvl.py",
+"args": [
+"warlock",
+"star",
+"7001"
+],
+"sec": 500,
+"env": {
+"KH_JOB": "pl-level-1"
 }
 }
 ]
