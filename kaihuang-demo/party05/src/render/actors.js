@@ -36,7 +36,7 @@ function khBrush4(c,x,y,L,o){
   const r=small?1.5:2, w=r*128,h=r*116,u=r*60,v=r*102;
   const id=idx*16+(o.riding?8:0)+(small?4:0)+(step?2:0)+(o.dir<0?1:0);
   // 骑行队友的腿固定在鞍上，步态由坐骑逐帧驱动；只为眨眼、披风和手部刷新缓存。
-  const ph=step?o.ph:0, age=o.riding?1/(small?6:9):step?1/(small?15:20):1/(small?5:8);
+  const ph=step?o.ph:0, age=o.riding?1/(small?6:9):step?1/(small?12:15):1/(small?5:8);
   const slot=Math.floor(o.t/age+(idx*.618033989)%1);
   let rec=khTiles4.get(id);
   if(!rec){
@@ -72,7 +72,8 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
   const {s,t,act,mv,dir,hit,effects}=pose;
   if(!KH_BRUSH4||!(s>0&&s<=2.35)||typeof document==='undefined')return false;
   // 只调整队友姿态缓存。站位和强制刷新的出手、受击、转向仍逐帧判定。
-  const low=FX.low,scale=lite?(low?1.25:1.5):(low?1.5:2),{w,h,ox,oy}=khMateFrame;
+  // 1.625 倍正好盖住手机副本镜头的一比一，不用再拉大一点点贴糊。
+  const low=FX.low,scale=lite?(low?1.25:1.625):(low?1.5:2),{w,h,ox,oy}=khMateFrame;
   let tile=record.mateTile;
   if(!tile||tile.scale!==scale){
     const im=mkCv(w*scale,h*scale),g=im.getContext('2d');
@@ -81,8 +82,8 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
     tile=record.mateTile={im,g,scale}
   }
   const moving=mv>.13,active=!!(act||hit),phase=act?.p||0;
-  // 多人副本首领交战时只减队友中间帧。沿用画质档位，避免单次慢帧引发频繁切换。
-  const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat);
+  // 多人副本首领交战、秘境全程只减队友中间帧。沿用画质档位，避免单次慢帧引发频繁切换。
+  const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat||G.ks);
   const busy=raid&&khRaidPressure(G);
   const fps=busy?(active?6:moving?5:2):raid?(active?9:moving?7:3):
     lite?(active?12:moving?10:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
@@ -93,7 +94,8 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
   const steadyTilt=tilt&&G.bp?.tilt===G.bp?.destTilt&&Math.abs(tilt)<=.14;
   const target=lite&&c===CX&&(!tilt||steadyTilt)?s*PXS:0;
   const turn=steadyTilt&&target>=.65&&target<=scale*.90?tilt:0;
-  const urgent=(tile.turn||0)!==turn||tile.look!==L||t<tile.time||dir!==tile.dir||moving!==tile.moving||
+  const wet=pose.qsw?.level||0;
+  const urgent=(tile.turn||0)!==turn||(tile.wet||0)!==wet||tile.look!==L||t<tile.time||dir!==tile.dir||moving!==tile.moving||
      busy!==tile.busy||effects!==tile.effects||!!hit!==tile.hit||tile.kind!==act?.k||tile.skill!==act?.skill||
      tile.charging!==act?.charging||phase<tile.phase||phase>=.5&&tile.phase<.5||
      lite&&act?.k==='cast'&&phase>=.62&&tile.phase<.62;
@@ -123,15 +125,16 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
     if(turn){g.translate(ox*scale,oy*scale);g.rotate(turn);g.translate(-ox*scale,-oy*scale)}
     try{FIG.draw(g,ox*scale,oy*scale,L,{...pose,s:tile.unit,effects:!busy&&effects})}finally{g.restore()}
     tile.rev=(tile.rev||0)+1;
-    Object.assign(tile,{look:L,busy,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
+    Object.assign(tile,{look:L,wet,busy,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
   }
-  tile.native=native;tile.poseScale=s;tile.paintT=t;tile.px=x;tile.py=y;
-  if(lite&&record.khReadTime===t&&khArtRead.active(G))khArtRead.outline(c,tile,x,y,s);
-  khStampMate(c,tile,x,y,s);
+  // 泡在水里的不进首领身前那层补画，不然腿会露出水面。
+  tile.native=native;tile.poseScale=s;tile.paintT=wet?-1:t;tile.px=x;tile.py=y;
+  if(lite&&!wet&&record.khReadTime===t&&khArtRead.active(G))khArtRead.outline(c,tile,x,y,s);
+  khStampMate(c,tile,x,y,s,tile.im,wet&&c.getTransform?.());
   return true
 }
 // 同尺寸轮廓复用本帧贴图的镜头投影、脚点和像素取整，不再调用 FIG.draw。
-function khStampMate(c,tile,x,y,s,im=tile.im){
+function khStampMate(c,tile,x,y,s,im=tile.im,at=null){
   const {turn,native,scale}=tile,{w,h,ox,oy}=khMateFrame;
   if(turn){
     const m=c.getTransform(),u=x*m.a+y*m.c+m.e,v=x*m.b+y*m.d+m.f;
@@ -144,7 +147,7 @@ function khStampMate(c,tile,x,y,s,im=tile.im){
     c.restore()
   }else if(native&&Math.abs(native-tile.unit)<.0005){
     c.save();c.setTransform(1,0,0,1,0,0);
-    c.drawImage(im,Math.round(x*PXS-ox*scale),Math.round(y*PXS-oy*scale));c.restore()
+    c.drawImage(im,Math.round(x*PXS-ox*scale+(at?at.e:0)),Math.round(y*PXS-oy*scale+(at?at.f:0)));c.restore()
   }else{
     const f=s*scale/tile.unit;
     c.drawImage(im,x-ox*f,y-oy*f,w*f,h*f)

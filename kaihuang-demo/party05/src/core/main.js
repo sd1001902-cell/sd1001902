@@ -1,6 +1,6 @@
 /* ================= 启动、主循环、操作、几个场景之间怎么切 ================= */
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
-const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
+const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0, touch: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 // 主城和可操作场景的自动画质。先降像素负载，再按需限帧。手动正常、手动省电不变。
 // 只在开画前切换画布分辨率，不改变触摸换算、HUD 坐标、物理时钟或存档。
 const khSamplePerf={mode:'',step:0,stress:0,easy:0,hold:0,borrowed:false,over:0};
@@ -110,6 +110,14 @@ function khCampQuiet(now){
      G.units.some(u=>u.team===1&&u.alive&&u.combat))PERF.active=now;
   PERF.px=p.x;PERF.py=p.y;
   return now-PERF.active>=3000;
+}
+// 全自动挂着、手没碰屏幕，六秒后一秒画三十次。手指一落下、推摇杆或按键，当帧回到六十次。
+// 战斗照旧每秒算三十拍。画质选「正常」时一直六十次。
+function khHandsFree(now){
+  if(khQuality()!==0||khMode(G)!==2)return false;
+  if(JOY.on||khAim||PT.size||khPaintMode!=='play'||
+     KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.touch=now;
+  return now-PERF.touch>=6000;
 }
 function resize() {
   khQuickUse.close();
@@ -696,7 +704,7 @@ function khFrame(now) {
   }
   // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
   const city=!G&&SCREEN==='city'&&!!CH;
-  const resting=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&khCampQuiet(now);
+  const resting=(city||on&&khTownField(G))?khCityQuiet(now):!!(on&&G)&&!!(khCampQuiet(now)|khHandsFree(now));
   // 静止时主动限帧，不能把空闲间隔当成绘制超时。主城的实际互动另行计费。
   if(city&&!resting)PERF.ema+=(dt*1000-PERF.ema)*.03;
   if(SCREEN==='city'||SCREEN==='play'){
@@ -857,7 +865,8 @@ function boot() {
     if(!document.hidden && e.newValue!==khDiskRaw)khOtherSave();
   });
   window.addEventListener('blur',khReleaseControls);
-  document.addEventListener('pointerdown',()=>{PERF.active=performance.now()},true);
+  document.addEventListener('pointerdown',()=>{PERF.active=PERF.touch=performance.now()},true);
+  document.addEventListener('keydown',()=>{PERF.touch=performance.now()},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)khSuspendGame();else khResumeGame()});
   window.addEventListener('pagehide',()=>{
     // 部分浏览器只派发 pagehide。已经存过同一帧时不再推进修订号。

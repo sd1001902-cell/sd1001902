@@ -57,9 +57,9 @@ const khBeastMotion = (() => {
       khBeastArt.draw(c,v,a,p,1,parts);
     } finally {c.restore()}
   }
-  /* —— 野外小怪的小图 ——
+  /* —— 小怪的小图（野外、五人本、秘境、团本）——
      身体只由怪种、动作和相位决定，所以一个动作分成几十格，每格第一次用到时照上面的画法画一次，以后直接贴。
-     小图和当前镜头一比一，平时对齐到像素点贴，不发糊。首领、副本、残躯照旧现画。
+     小图和当前镜头一比一，平时对齐到像素点贴，不发糊。首领、残躯照旧现画。
      一帧最多新画三格，没轮到的那只照旧现画。装满了只换掉几秒没用过的，换不出来也照旧现画。 */
 /* @include art/beasts/bounds.js */
   const ACTS=['idle','move','attack','death'],ROOM=7500000,FRESH=3,tiles=new Map();
@@ -129,7 +129,7 @@ const khBeastMotion = (() => {
       c.translate(x,y);c.scale(1,.72);c.rotate(.11);c.translate(-x,-y);
     }
     const dir=an?.dir||r.dir||1;
-    if (!(G?.kind==='field'&&u.kind!=='boss'&&!u.ntPose&&!u.ntBroken&&stamp(c,v,x,y-up*z,z,dir,a,p)))
+    if (!((G?.kind==='field'||G?.kind==='dungeon')&&u.kind!=='boss'&&!u.ntPose&&!u.ntBroken&&stamp(c,v,x,y-up*z,z,dir,a,p)))
       paint(c,v,x,y-up*z,z*v.scale,dir,a,p,u.ntBroken);
     c.restore();
   }
