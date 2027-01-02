@@ -1,19 +1,19 @@
 {
-"title": "全面测试 f3-talent-s3",
+"title": "全面测试 f3-eco-s4",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-talent-s3_me": {
-"ref": "b8c3dcfaca12d598f1a1e9a1a6bf48f027ccbff7"
+"f3-eco-s4_me": {
+"ref": "aa3031c86ec503e0b1ce785e70ca8265accf945c"
 }
 },
 "tasks": [
 {
-"name": "f3-talent-s3__all",
+"name": "f3-eco-s4__all",
 "kind": "test",
-"ver": "f3-talent-s3_me",
+"ver": "f3-eco-s4_me",
 "sec": 11000
 }
 ]
