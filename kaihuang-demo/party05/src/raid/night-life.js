@@ -117,6 +117,8 @@ function ntLifeWithdraw(g){
 function ntLifeCanEngage(g,e,own){
   if(!g.ntLife||g.state!=='play'||!e.alive||e.reset)return false;
   if(e.combat)return true;
+  // 骑士坠落后守卫落地就看得见，落尘散尽前谁也拉不动。
+  if(g.rideQuest&&e.pk?.life==='crypt')return false;
   const watch=g.seal&&g.raidPatrol?.seal===g.seal&&g.raidPatrol.joined===e.pk;
   if(g.seal&&!watch)return false;
   if(e.courtKey&&!ntCourtReady(g,e,own))return false;

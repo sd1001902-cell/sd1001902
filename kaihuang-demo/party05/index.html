@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b5e150073b35">
+<meta name="kh-ver" content="dfe1adedd9b5">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -14673,6 +14673,7 @@ delete groups[id];
 function ntLifeCanEngage(g,e,own){
 if(!g.ntLife||g.state!=='play'||!e.alive||e.reset)return false;
 if(e.combat)return true;
+if(g.rideQuest&&e.pk?.life==='crypt')return false;
 const watch=g.seal&&g.raidPatrol?.seal===g.seal&&g.raidPatrol.joined===e.pk;
 if(g.seal&&!watch)return false;
 if(e.courtKey&&!ntCourtReady(g,e,own))return false;
@@ -88932,8 +88933,8 @@ see:'最远的坟里飞出一颗头，地上一条虚线从头指着骑士。{�
 act:['骑士追着你：贴着场边绕圈拖，别停也别往场中间走。','另一个坦克：贴住断首，线变{橙色}就嘲讽它，再往骑士反方向跑。第一次拽得住 4 秒，后面一次比一次短。','其他人：马上换目标打断首，二十几秒内打碎。别站在它正前方那一截{红影}里，会被撞。'],
 good:'断首碎了，骑士跪地 6 到 7 秒，受到的伤害多四成多。',
 bad:'断首越飞越快。碰到骑士就是头身合体。被它撞一下掉三成血。',
-nx:'只剩一个坦克时断首会慢下来，一样能拖。',
-hx:'只剩一个坦克时断首会慢下来，但是还得一直跑。'},
+nx:'只剩一个坦克时断首会慢一点，但是没人拽，得一直跑。',
+hx:'只剩一个坦克时断首会慢一点，但是没人拽，得一直跑。'},
 {n:'头身合体',who:'全队',at:'断首碰到骑士的那一刻',
 see:'一圈红光炸开，写着「头身合体！」。',
 act:['治疗马上群疗，其他人开减伤。2.6 秒后还有一下余震。','下一颗头隔 20 秒左右再来，这次早点打。'],
