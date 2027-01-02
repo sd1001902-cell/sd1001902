@@ -1,19 +1,19 @@
 {
-"title": "全面测试 corpse-suite2",
+"title": "全面测试 chiyou-suite2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"corpse-suite2_me": {
-"ref": "795bd6d0942107eb9ceabe1734bb285acb230a6a"
+"chiyou-suite2_new": {
+"ref": "f044162fb5b089b2642027111dfebc36b92b7497"
 }
 },
 "tasks": [
 {
-"name": "corpse-suite2__all",
+"name": "chiyou-suite2__all",
 "kind": "test",
-"ver": "corpse-suite2_me",
+"ver": "chiyou-suite2_new",
 "sec": 11000
 }
 ]
