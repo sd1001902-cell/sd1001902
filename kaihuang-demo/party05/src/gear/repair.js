@@ -64,7 +64,7 @@ const khGearRepair=(()=>{
       r.owner!=='player'&&!g.party.some(u=>resident(u)===r.person)||now<r.at||now>=r.until){
       machines.delete(g);return null
     }
-    return {owner:r.owner,until:r.until,left:Math.ceil((r.until-now)/1000)}
+    return {owner:r.owner,until:r.until,left:Math.ceil((r.until-now)/1000),x:r.x,y:r.y}
   }
   function needRobot(g){
     if(!canOpen('robot',g)||robot(g))return false;
@@ -72,9 +72,17 @@ const khGearRepair=(()=>{
     return g.party.some(u=>{const p=resident(u);return p&&quoteResident(p.i,g)?.cost})
   }
   function place(g,owner,person){
-    const at=khEco.now();
-    machines.set(g,{ch:CH,kind:g.kind,scene:scene(g),party:g.party,owner,person,at,until:at+300000});
+    const at=khEco.now(),u=person?g.party.find(v=>resident(v)===person):g.player;
+    machines.set(g,{ch:CH,kind:g.kind,scene:scene(g),party:g.party,owner,person,at,until:at+300000,x:(u||g.player).x+38,y:(u||g.player).y+12});
+    g.khMendPlaced=crewUse(g,true);
     return true
+  }
+  // 机器人在场时，脱战的队友谁坏了谁去修，不用真人一个个点（用户 2027-01-02：放了机器人队友也不去修）。
+  function crewUse(g,quiet){
+    if(!ready(g)||!robot(g))return null;
+    const sum=mendParty(g,u=>u.alive&&!u.combat);
+    if(sum&&!quiet)ev(g,{k:'khMendBot',n:sum.n,cost:sum.cost,ids:sum.ids});
+    return sum
   }
   function placeRobot(g=G){
     const ch=CH;
@@ -140,6 +148,34 @@ const khGearRepair=(()=>{
     if(!q.min)refreshResident(a.u,a.p);
     return true
   }
+  // 队友进本前、团灭后各自花自己的钱修满（用户 2027-01-02：电脑从来不修，连灭十几次绿字全失效）。
+  // 钱不够的先修好再说，不让真人替看不见的坏装备买单。只改内存，随这一刻的正常存档一起落盘。
+  function mendParty(g=G,pick){
+    if(!g?.party||g!==G||!CH||!current(CH))return null;
+    const m=khEco.get('market'),sum={n:0,cost:0,low:100,off:0,ids:[]};
+    for(const u of g.party){
+      const p=(!pick||pick(u))&&resident(u);
+      if(!p)continue;
+      const slots=residentSlots(u,p),q=price('robot',Object.values(slots));
+      if(!q?.cost)continue;
+      const pay=Math.min(q.cost,m?.resident?.(p.i,SAVE)?.gold||0);
+      if(pay>0&&m?.adjustResident?.(SAVE,p.i,{gold:-pay}))sum.cost+=pay;
+      for(const k in slots)slots[k]={...slots[k],dur:100};
+      if(SAVE.khMarket?.people?.[p.i]?.worn||Object.values(slots).some(a=>a.wearMs))p.khWear=slots;
+      else delete p.khWear;
+      sum.n++;sum.ids.push(u.id);sum.low=Math.min(sum.low,q.min);if(!q.min)sum.off++;
+      refreshResident(u,p)
+    }
+    return sum.n?sum:null
+  }
+  // 队友身上每件还剩多少耐久。没有档案的临时补位不磨损，按满算。
+  function crewWear(u){
+    const p=resident(u),rows={};
+    if(p)for(const [k,a] of Object.entries(residentSlots(u,p)))rows[k]=a.dur;
+    else for(const k of SLOTS)if(u.gear?.eq?.[k])rows[k]=100;
+    const all=Object.values(rows);
+    return {rows,min:all.length?Math.min(...all):100,off:all.filter(v=>!v).length}
+  }
   function open(mode='city',back){
     if((mode==='robot'||mode==='box')&&!canOpen(mode)){
       toast(mode==='robot'?'请与队友同场，脱战后再使用机器人':'请脱战后再使用修理箱');return false
@@ -172,5 +208,5 @@ const khGearRepair=(()=>{
       return true
     }
   }
-  return {marketWear,tick,death,quote,repair,open,canOpen,stock,robot,needRobot,placeRobot,quoteResident,placeResident,repairResident,validWorld}
+  return {marketWear,tick,death,quote,repair,open,canOpen,stock,robot,needRobot,placeRobot,quoteResident,placeResident,repairResident,mendParty,crewWear,validWorld}
 })();

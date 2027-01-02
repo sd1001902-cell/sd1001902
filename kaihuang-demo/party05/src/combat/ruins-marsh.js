@@ -53,16 +53,8 @@ function mechDuty(G, u) {
     if(u.skill!==undefined&&!G.skD)return skillDuty(G,u);
     const d=bp.plan.duty(G,bp.boss,bp,u);if(d)return d;
   }
-  if(G.night){
-    // 压场招式自带一次反应判断。普通王庭其余分工由 skillDuty 统一处理。
-    const bot=!G.heroic && u.kind==='bot' && u.skill!==undefined;
-    if(bot&&!G.skD){
-      const n=G.night,b=G.byId[n.b];
-      if(!b?.alive||!u.alive)return 0;
-      return NT_TERROR.duty(G,b,n,u)||skillDuty(G,u);
-    }
-    const n=ntDuty(G,u,bot?skState(u):null);if(n)return n;
-  }
+  // 普通和英雄的队友走同一条路（用户 2027-01-02：装备、属性、操作平权，不许两套逻辑）。难度只改首领。
+  if(G.night){const n=ntDuty(G,u);if(n)return n}
   if (u.skill !== undefined && !G.skD) return skillDuty(G, u);      /* 子：有水平的电脑——机制反应慢、偶尔漏、点名了往人堆里跑（21_skill.js） */
   if (G.m6) { const d6 = mech6Duty(G, u); if (d6) return d6 }      /* 第五个小副本 */
   if (G.m7) { const d7 = mech7Duty(G, u); if (d7) return d7 }      /* 天倾墟 */
@@ -325,7 +317,8 @@ function mobAI(G, e, dt) {
     } else for (const p of G.party) if (p.alive && dist(p, e) < 235) { engage(G, e, p); break }
     return;
   }
-  if (!G.heroic && !e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
+  // 团本没有全程狂暴，普通英雄一样。英雄十人本八个输出考核首领的时钟在 raid/duties.js。
+  if (!G.raid && !e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
   if(e.enr && !G.raid && e.kind==='boss' && D.enrage){
     const step=Math.floor((G.t-e.combatT-D.enrage)/10);
     if(step>(e.fiveRage||0)){e.dmgK*=Math.pow(1.2,step-(e.fiveRage||0));e.fiveRage=step}

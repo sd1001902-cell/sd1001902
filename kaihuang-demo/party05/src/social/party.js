@@ -325,6 +325,8 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .zcLog{display:block}.zcLog .zcItem{min-height:47px;gap:10px}
 .zcSource{flex:1;min-width:0}.zcSource small{display:block;font:12px/1.45 var(--serif);color:#cfbb95}
 .zcLog .dim,.zcItem .dim{color:#b7a789}
+.zcSource small.zcLow{color:#ffc27a}.zcSource small.zcOff{color:#ff9478}
+#ui .zcAll{margin-left:auto;min-height:32px;padding:4px 10px;border:1px solid #8a673c;border-radius:4px;background:#2a1b10;color:#ffdf9c;font:14px var(--serif)}
 .zcEmpty{display:grid;place-items:center;min-height:242px;color:#dcc49b;font:16px var(--serif)}
 .zrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:3px}
 .zr{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;padding:0 0 8px;line-height:1.35;touch-action:manipulation}
@@ -362,10 +364,11 @@ function crewPause() { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 
 function crewResume() { uiShow(''); PAUSED = false; ACC = 0 }
 const crewStat=(ic,n,hot,label)=>'<span class="zst'+(hot?' hot':'')+'">'+ic+label+'<b>'+n+'</b></span>';
 function crewStats(u){
-  const m=u.mis||{};
+  const m=u.mis||{},worn=khGearRepair.crewWear(u).min;
   return crewStat(cvs('data-ui="zone" data-col="#ff7050"',22),m.hit||0,m.hit>=3,'吃招')+
     crewStat(cvs('data-ic="counter" data-col="#ffd766"',22),m.intr||0,m.intr>=1,'漏断')+
     crewStat(cvs('data-ui="skull" data-col="#d86a58"',22),m.die||0,m.die>=1,'倒下')+
+    crewStat(cvs('data-ui="il"',22),worn,worn<50,'耐久')+
     (khMissOn(G,'gap')?crewStat(cvs('data-ui="time" data-col="#c8bfa8"',22),m.gap||0,m.gap>=3,'发呆'):'')
 }
 // 队员与装备页都按当前战斗单位作画，换人前的候选使用同一套入队配装。
@@ -374,6 +377,7 @@ function crewPicture(u,body,gear=false){
   const pic=khPlateFig(bg,cvs('data-crew-portrait',188,224),gear?u.name:G.dg?.n||'同行');
   return khPlateBeside(pic,body,'zcSheet')
 }
+const khCrewWearNote=dur=>Number.isInteger(dur)?'<small class="'+(dur?dur<50?'zcLow':'':'zcOff')+'">耐久 '+dur+(dur?'':' · 绿字失效')+'</small>':'';
 function crewFoot(){
   for(const b of $$('#pbtns button')){
     const icon=({'换一批':'browse','查看装备':'gear','当前装备':'gear','近期获装':'book','换人':'browse',
@@ -388,6 +392,7 @@ function openCrewGear(u,history=false){
     .sort((a,b)=>b.t-a.t).slice(0,16):[];
   const icon=id=>'<i class="zcGem" style="--tone:'+QCOL[ITEM[id].q]+'">'+cvs('data-it="'+id+'"',29)+'</i>';
   const sources={gift:'队长赠予',auto:'公会出团',solo:'自行刷取',ks:'秘境',pity:'补缺'};
+  const worn=history?null:khGearRepair.crewWear(u).rows;
   const rows=history?log.map(row=>{
     const source=sources[row.by]||'掷点获得',boss=MOB[row.boss]?.n?.split(' · ').pop();
     return '<div class="zcItem">'+icon(row.id)+'<span class="zcSource">'+itName(row.id)+
@@ -396,7 +401,7 @@ function openCrewGear(u,history=false){
   }):SLOTS.map(slot=>{
     const id=eq[slot];
     return '<div class="zcItem"><small class="zcSlot">'+SLOT_N[slot]+'</small>'+
-      (ITEM[id]?icon(id)+itName(id)+'<em>'+ITEM[id].il+'</em>':'<span class="dim">空位</span>')+'</div>'
+      (ITEM[id]?icon(id)+'<span class="zcSource">'+itName(id)+khCrewWearNote(worn?.[slot])+'</span><em>'+ITEM[id].il+'</em>':'<span class="dim">空位</span>')+'</div>'
   });
   const title=u.name+' · '+(history?'近期获装':'当前装备');
   const grid='<div class="zcGear ktSilk'+(history?' zcLog':'')+'">'+(rows.join('')||
@@ -439,7 +444,7 @@ function openCrewCard(u) {
     '<div class="zcStats ktSilk">'+crewStats(u)+'</div>'+
     (G.raid?'<div class="zcraid">'+crewRaidCard(G,u)+'</div>':'')+
     '<div class="zcToday"><span>这一趟</span><em class="zv" style="color:'+v.col+'">'+v.n+'</em>'+
-    (M?.n?'<span>一起打完过 '+M.n+' 趟</span>':'')+'</div></div>');
+    (M?.n?'<span>一起打完过 '+M.n+' 趟</span>':'')+'<button class="zcAll" data-crew-wear>全队耐久 ›</button></div></div>');
   if (G.ks) popup('', h + '<div class="note">山海秘境里不能中途换人，打完再说。</div>', [...khInviteCrew(u), { t: '返回', big: 1, fn: crewResume }]);
   else if (G.raid) {
     const asks = !!u.khBreak;
@@ -452,6 +457,7 @@ function openCrewCard(u) {
   paintLook($('#pbody [data-crew-portrait]'),heroLook(u),false);
   crewFoot();
   $('#pbody [data-crew-gear]').onclick=()=>{sfx('click');openCrewGear(u)};
+  $('#pbody [data-crew-wear]').onclick=()=>{sfx('click');khTeamWear(()=>openCrewCard(u))};
   if(showAid){
     const ch=CH,g=G;
     $('#pbody [data-crew-aid]').onclick=()=>{sfx('click');khCrewAid(ch,g,u,aid)}

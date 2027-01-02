@@ -162,7 +162,7 @@ function ntDawnTick(g,b,n,dt){
     if(z.bells[n.sunHits-1]?.pick==='pierce')ntBacklash(g,b,.002);
   }
 }
-function ntDawnDuty(g,b,n,u,crew){
+function ntDawnDuty(g,b,n,u){
   const d=n.drake,z=n.breach,j=d.grip,victim=g.byId[j?.by];
   const m=d.fires.find(m=>m.by===u.id),part=g.byId[j?.part];
   if(m){u.target=b.id;dutyHold(u);return navTo(g,u,m.x,m.y,7)?2:1}
@@ -171,7 +171,7 @@ function ntDawnDuty(g,b,n,u,crew){
     u.target=part.id;dutyHold(u);
     return navTo(g,u,part.x,part.y,CLS[u.cls].auto?.melee?54:300)?2:1;
   }
-  const ret=ntBreachDuty(g,b,n,u,crew);
+  const ret=ntBreachDuty(g,b,n,u);
   if(n.zones.some(q=>dist(u,q)<q.r+18)&&!n.cast?.light){
     return navTo(g,u,b.x+(u.x<b.x?-92:92),b.arena.y+246,16)?2:1;
   }

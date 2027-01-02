@@ -96,7 +96,6 @@ function ntCrownTick(g,b,n){
 /* @include raid/wyrm-dawn.js */
 function ntSiegeStart(g,b,n){
   n.drake={ward:0,pierce:0,rescued:0,fires:[],stats:{},start:g.t};
-  if(!g.heroic)b.def={...b.def,enrage:270};
   n.pillars=[-1,1].map(side=>({side,x:b.x+side*250,y:b.y+250,r:107,broken:0}));
   // 与英雄落雷共用的避让标记。爪击收势期间也不能再插一个圈。
   n.breath=true;n.next=g.t+1;n.step='bite';n.volley=0;
@@ -444,7 +443,7 @@ function ntBreachEvade(g,b,u,x,y){
   }
   return [x,y];
 }
-function ntBreachDuty(g,b,n,u,crew){
+function ntBreachDuty(g,b,n,u){
   const z=n.breach,a=b.arena,side=z.teams[1].includes(u.id)?1:2,sign=side===1?-1:1;
   const melee=v=>!!CLS[v.cls]?.auto?.melee&&roleOf(v)!=='heal';
   const close=melee(u),row=(z.lineup||z.teams[side]).map(id=>g.byId[id]).filter(v=>v?.alive&&melee(v)===close);
@@ -464,7 +463,6 @@ function ntBreachDuty(g,b,n,u,crew){
   }
   const h=z.chain;
   if(h&&!h.missed&&!h.latched&&h.by===u.id&&!z.broken.every(Boolean)){
-    if(crew)crew.ntTask=h;
     return navTo(g,u,h.x,h.y,11)?2:1;
   }
   if(z.broken[side-1]){
@@ -476,7 +474,6 @@ function ntBreachDuty(g,b,n,u,crew){
     y=close?-18-24*(2*f-1)**2:105+52*(i%2);
     const s=z.sweep.find(s=>s.side===sign&&g.t<=s.hit);
     if(s&&Math.abs(s.y-a.y-y)<75){
-      if(crew)crew.ntTask=s;
       y=s.y-a.y+(s.y<a.y||a.y+y>s.y?89:-89);
       if(close&&y>50){x=Math.min(limit,301);y=s.y-a.y-89}
     }
@@ -741,7 +738,7 @@ function ntThroneTarget(g,b,n,u){
   const j=n.cast;
   if(!j)return null;
   if(j.kind==='king'){
-    if(u!==g.player&&(j.sealed||u===g.tank||!g.heroic&&g.t<j.t0+4.6))return b;
+    if(u!==g.player&&(j.sealed||u===g.tank))return b;
     return g.byId[j.guard]?.alive?g.byId[j.guard]:b;
   }
   if(j.kind==='scale')return g.byId[j.scale]?.alive?g.byId[j.scale]:b;
@@ -751,10 +748,10 @@ function ntThroneTarget(g,b,n,u){
   }
   return null;
 }
-function ntThroneDuty(g,b,n,u,crew){
+function ntThroneDuty(g,b,n,u){
   if(g.heroic&&n.drake?.relay?.circle){const ret=ntFangAssist(g,b,n,u);if(ret)return ret}
-  if(n.breach?.landAt&&n.drake)return ntDawnDuty(g,b,n,u,crew);
-  if(n.breach)return ntBreachDuty(g,b,n,u,crew);
+  if(n.breach?.landAt&&n.drake)return ntDawnDuty(g,b,n,u);
+  if(n.breach)return ntBreachDuty(g,b,n,u);
   if(n.drake?.bait?.by===u.id){u.target=b.id;return ntWalkTo(g,u,n.drake.bait,10)}
   if(n.pillars){
     const s=n.strike;
@@ -765,7 +762,6 @@ function ntThroneDuty(g,b,n,u,crew){
       const i=row.indexOf(u),f=row.length>1?i/(row.length-1):.5;
       let x=154*(f-.5),y=96-24*(x/77)**2;
       if(s?.kind==='sweep'&&!s.resolved){
-        if(crew)crew.ntTask=s;
         x=-s.side*(43+39*(i%2)+14*Math.floor(i/2));
         y=69+44*Math.floor(i/2);
       }
@@ -774,7 +770,6 @@ function ntThroneDuty(g,b,n,u,crew){
       return moveTo(u,b.x+x,b.y+y,6)?2:1;
     }
     if(s?.zone&&!s.resolved){
-      if(crew)crew.ntTask=s;
       if(s.dodge?.[u.id]||inZone(s.zone,u.x,u.y,u.r+10)){
         if(!s.dodge)s.dodge={};
         const spot=s.dodge[u.id]??=ntSiegeEscape(b,s,u);
@@ -832,7 +827,6 @@ const NT_THRONE={
   tick(g,b,n,dt){
     const king=b.mob==='nt_king';
     if(n.drake){
-      if(!g.heroic&&g.t-b.combatT>=270-1e-6)return ntWipe(g,'永夜降临 · 黑龙狂暴');
       ntPressure(g,b,n,dt);if(g.state!=='play')return;
       if(n.pillars)return ntSiegeTick(g,b,n);
       if(n.breach&&!n.breach.landAt)return ntBreachTick(g,b,n);

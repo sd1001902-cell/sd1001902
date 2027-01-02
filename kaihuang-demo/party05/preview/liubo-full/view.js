@@ -109,6 +109,7 @@ function seaAtlas(c,g,x,y,w,h,big){
    }
  }
  for(const u of g.party)if(u.alive&&u!==g.player)dot(...project(plane(u)),big?2.4:1.8,'#a3ede4');
+ khMendBotDot(c,g,o=>project(plane(o)),big);
  dot(...project(p),big?5.5:4,'#48ebdf','#fffde2');
  c.restore();rr(c,x,y,w,h,6);c.strokeStyle='#cfba8c';c.lineWidth=1.2;c.stroke()
 }
