@@ -34,7 +34,7 @@ function testChapel(){
     n.next=g.t;ntTick(g,TICK);
     const j=n.cast;
     assert.equal(n.stage,late?2:1);
-    assert.equal(j.kind,mob==='nt_rider'?'horse':'note');
+    assert.equal(j.kind,'horse');
     assert(!ntRest(g,b));
     return {g,p,b,n,j};
   }
@@ -91,57 +91,6 @@ function testChapel(){
     assert(!n.chase&&!n.head&&!n.cast);assert(n.miss>0);assert(p.hp<p.hpMax);
     count++;
   }
-  for(const late of [false,true])for(const heroic of [false,true]){
-    const {g,p,b,n,j}=fight('nt_siren','mage',heroic,late);
-    assert.equal(n.sisters.length,late?2:1);
-    assert.equal(j.left,late?4:3);
-    const s=g.byId[n.sisters[0].id];
-    assert.equal(ntTarget(g,p,b),s);
-    s.abil[0].t=0;s.lock=0;mobAI(g,s,TICK);step(g);
-    assert(tryIntr(g,p,s));step(g);
-    assert.equal(j.verses,0);
-    kill(g,s,p);step(g);
-    assert.equal(n.hush.length,1);
-    if(late){
-      const t=g.byId[n.sisters[1].id];
-      t.abil[0].t=0;t.lock=0;mobAI(g,t,TICK);step(g);
-      assert(t.bc?.intr);
-      assert.equal(j.singers,1);
-      t.x=s.x;t.y=s.y;step(g);
-      assert(!t.bc);assert.equal(j.singers,0);
-    }
-    p.x=s.x;p.y=s.y;p.hp=Math.round(p.hpMax*.49);
-    const hp=p.hp,initial=b.hp;
-    for(let k=0;k<4&&n.cast;k++){
-      if(heroic&&late&&k===2){
-        assert(Math.abs(n.hush[0].x-p.x)<5);
-        p.x=n.hush[0].to;
-        assert.equal(Math.round(Math.abs(p.x-s.x)),182);
-        g.byId[n.sisters[1].id].x=p.x;
-      }
-      g.t=j.beat;step(g);
-    }
-    assert(hp>p.hp&&p.alive&&!p.ntMuteUntil);
-    assert.equal(initial-b.hp,heroic?Math.round((late?.0425:.0525)*.82*b.hpMax):0);
-    assert.equal(n.sisters.length,0);assert.equal(n.hush.length,0);
-    assert.equal(n.won,1);assert(n.weak>g.t);
-    count++;
-  }
-  {
-    const {g,p,b,n,j}=fight('nt_siren','priest',false,false);
-    const s=g.byId[n.sisters[0].id];
-    s.abil[0].t=0;s.lock=0;mobAI(g,s,TICK);step(g);
-    mobAI(g,s,s.bc.dur);step(g);
-    assert.equal(j.verses,1);
-    p.hp=Math.floor(p.hpMax*.48);
-    g.t=j.beat;step(g);
-    assert(p.ntMuteUntil>g.t);
-    assert.equal(j.singers,1);
-    ntReset(g);
-    assert(!p.ntMuteUntil&&!s.alive);
-    count++;
-  }
-
   for(const heroic of [false,true]){
     {
       const {g,b,n,p,j}=fight('nt_rider','mage',heroic,false);
@@ -152,19 +101,6 @@ function testChapel(){
       t.x=b.x+dcos(b.face)*120;t.y=b.y+dsin(b.face)*120;
       step(g);step(g);assert.equal(q.intercepts,1);assert(q.hp<=86);
       assert(q.stop>g.t);assert(q.icd>g.t+3&&q.icd<g.t+3.3);
-      count++;
-    }
-    {
-      const {g,n,p,j,b}=fight('nt_siren','mage',heroic,true);
-      for(const q of n.sisters)kill(g,g.byId[q.id],p);
-      step(g);
-      const initial=b.hp;
-      kill(g,p,b);
-      for(let k=0;k<4;k++){g.t=j.beat;step(g)}
-      assert.equal(j.cover,0);
-      assert.equal(n.won,heroic?0:1);
-      assert.equal(n.weak>g.t,!heroic);
-      assert.equal(b.hp,initial);
       count++;
     }
     for(const avoid of heroic?[false,true]:[false]){
@@ -196,25 +132,9 @@ function testChapel(){
       assert(!n.head&&!n.cast,JSON.stringify({h:n.head,c:n.cast?.kind,t:g.t,w:n.wake,nx:n.next,r:n.returnAt,avoid}));
       count++;
     }
-    {
-      const {g,n,p,j}=fight('nt_siren','mage',heroic,true);
-      const s=g.byId[n.sisters[0].id];
-      for(const q of n.sisters){const u=g.byId[q.id];u.x=s.x;u.y=s.y;kill(g,u,p)}
-      step(g);
-      p.x=s.x;p.y=s.y;
-      for(let k=0;k<4;k++){g.t=j.beat;step(g)}
-      assert.equal(j.cover,heroic?2:4);
-      assert.equal(!!g.khDuty.wave,heroic);
-      assert.equal(n.miss,heroic?1:0);
-      assert(n.hush.length===0&&p.alive);
-      // 伤害层按当前调参表还原。全程在圈内只承受四拍的 32%，漏两拍会多受两次回响。
-      const loss=(1-p.hp/p.hpMax)/g.boss.khRaidTune[2];
-      assert(heroic?loss>.40:loss>.10&&loss<.20,JSON.stringify({heroic,loss}));
-      count++;
-    }
   }
   // 跑真战斗帧检查普通招式、队友寻路、转火和整轮战斗不会彼此卡住。
-  for(const mob of ['nt_siren','nt_rider'])for(const cls of ['priest','mage','warrior','rogue'])for(const late of [false,true]){
+  for(const mob of ['nt_rider'])for(const cls of ['priest','mage','warrior','rogue'])for(const late of [false,true]){
     const {g,p,b,n}=fight(mob,cls,false,late);
     const end=g.t+23;
     while(n.cast&&g.state==='play'&&g.t<end){
@@ -234,5 +154,5 @@ if(require.main===module){
   const env={assert,window:{addEventListener(){}},setInterval(){},
     document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
   vm.runInNewContext(raw.replace('/* party05-end */',()=>'\nglobalThis.result=('+testChapel+')()'),env,{timeout:30000});
-  console.log('通过 · 教堂 '+env.result+' 场机制演练，骑阵、落马、回马、转火、打断、静音区与失声');
+  console.log('通过 · 教堂 '+env.result+' 场机制演练，骑阵、落马、回马与转火。唱诗女妖另见 siren-pillars-test');
 }

@@ -1,6 +1,7 @@
 /* @include render/sea-read.js */
 /* —— 首领机制的画面（0.5）：柱子、水晶、光束；头顶的记号（被追、被瞄、有帮手、破绽） —— */
 function drawPillar(c, p, t) {
+  if (p.draw) return p.draw(c, p, t);      // 自带画法的柱子：唱诗女妖的静音石柱（boss/nt_siren.js）
   const [X, Y] = W2S(p.x, p.y), Z = VIEW.z, r = p.r * Z;
   if (p.t > 0) {      // 撞碎了：一堆石块，过一阵子重新立起来
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(X, Y, r * 1.2, r * .5, 0, 0, TAU); c.fill();

@@ -38,7 +38,7 @@ const KH_AUTO_TASK={
   nt_count:[['coffin','dps','血池没放远，伯爵汲血']],
   nt_witch:[['witch','light','银镜化身未破，反伤压垮队伍']],
   nt_rider:[['horse','swap','未能及时避开幽骑冲锋']],
-  nt_siren:[['note','light','合唱时没躲进静音区']],
+  nt_siren:[['note','light','哀歌时没躲到石柱背后']],
   nt_king:[['king','light','影卫献星成功，技能继续被封锁']],
   nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };
