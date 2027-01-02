@@ -39,6 +39,11 @@ function khCheckEconomyWorld(save){
   }
 }
 // 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
+// 伙伴备用装备能不能留：认得、不是橙装、这个职业能穿、没穿在身上。能留就给出部位和套装档，每档只留一件。
+function khSpareKey(kit,cls,id){
+  const it=typeof id==='string'&&Object.hasOwn(ITEM,id)&&ITEM[id];
+  return it&&it.q!==4&&KH_CREW_PIECES.includes(it.slot)&&kit.eq?.[it.slot]!==id&&khCanSlot({cls,lv:LV_CAP,eq:kit.eq||{}},it,it.slot)?it.slot+':'+(it.setTier||0):''
+}
 function khCheckImport(save,repair=false){
   const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
   const num=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isFinite(v)&&v>=lo&&v<=hi;
@@ -137,10 +142,8 @@ function khCheckImport(save,repair=false){
     if(kit.reserve!==undefined){
       const slots=new Set();
       need(list(kit.reserve,24)&&kit.reserve.every(id=>{
-        const it=item(id)&&ITEM[id],key=it?.slot+':'+(it?.setTier||0);
-        if(!it||it.q===4||!KH_CREW_PIECES.includes(it.slot)||kit.eq[it.slot]===id||
-          !khCanSlot({cls,lv:LV_CAP,eq:kit.eq},it,it.slot)||slots.has(key))return false;
-        slots.add(key);return true;
+        const key=khSpareKey(kit,cls,id);
+        return !!key&&!slots.has(key)&&!!slots.add(key)
       }),'伙伴备用装备异常');
     }
     if(kit.path!==undefined){
@@ -571,9 +574,16 @@ function khRepair(save){
       lost(path+'.'+key,id,r);return false;
     });
   }
-  function kit(v,path){
+  function kit(v,path,cls){
     if(!map(v))return;
-    gear(v.eq,path+'.eq');filter(v,'reserve',path);filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
+    gear(v.eq,path+'.eq');filter(v,'reserve',path);
+    // 换装、借装以后，备用那件可能已经穿在身上，或同一档留了两件。不理顺，云档和备份文件会整份读不回来（2027-01-02）。
+    if(Array.isArray(v.reserve)&&map(v.eq)&&Object.hasOwn(CLS,cls)){
+      const seen=new Set();
+      v.reserve=v.reserve.filter(id=>{const key=khSpareKey(v,cls,id);return !!key&&!seen.has(key)&&!!seen.add(key)}).slice(0,24);
+      if(!v.reserve.length)delete v.reserve
+    }
+    filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
     if(Array.isArray(v.log)){
       const prior=[...arr(v.seen),...arr(v.past),...v.log.flatMap(r=>[r?.id,r?.old])];
       v.log=v.log.slice(0,6);
@@ -594,7 +604,7 @@ function khRepair(save){
   }
   chat(W?.log?.seal);chat(W?.log?.star);
   for(const p of arr(W?.P)){
-    kit(p?.kit,'soc.'+p?.i);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
+    kit(p?.kit,'soc.'+p?.i,p?.c);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
   }
   for(const c of arr(save.chars)){
     if(!map(c))continue;
@@ -631,7 +641,7 @@ function khRepair(save){
     }
     filter(c.soc,'bl',path+'.soc');
     for(const [i,p] of arr(c.khFits).entries()){plain(p,'name');gear(p?.eq,path+'.fit.'+i)}
-    for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id);
+    for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id,id.split('|')[0]);
     for(const [slot,r] of Object.entries(c.vanity||{}))if(missing(r?.id)){
       lost(path+'.vanity.'+slot,r.id,r);delete c.vanity[slot];
     }
