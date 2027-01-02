@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3db8e16b5502">
+<meta name="kh-ver" content="221091d69075">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -89450,7 +89450,7 @@ moves:[
 see:'血条下面写着「铜头铁额 · 只吃 38%」和还剩几件兵器。',
 act:['爆发别在这时候开，留给捅碎后的 8 秒。','每碎一件多吃一点：38%、46%、55%、65%，四件全碎吃满。'],
 bad:'没有伤害，只是打得慢。'},
-{n:'夺兵',who:'你和队友轮流',at:'开打 12 秒第一次，捅碎以后隔二十多秒再来一件',
+{n:'夺兵',who:'你和队友轮流',at:'开打 12 秒第一次，捅碎以后隔二十多秒再来一件，没捅出去 10 秒就再来',
 see:'场边一件兵器亮起{光柱}，写着「来夺矛」。第一件总是你去，下一件换队友，你是坦克就全由队友去。',
 act:['走进{黄圈}站半秒，兵器自己到手。','10 秒没去拿，队友会替你去，但算你一次关键失误。'],
 good:'捅碎的那件，他对应的招就没了：矛是长刺，斧是横劈，钺是斩最低血，戈是把人勾过去。',
@@ -89500,7 +89500,7 @@ bad:'没人接手，原坦被连追三下。再过 4 秒多还没接住，全队
 see:'你脚下出现{红圈}，提示「英雄落雷」。圈不会跟着你走。',
 act:['2.6 秒内走出{红圈}。'],bad:'一下掉四成左右的血。'},
 {n:'狂暴',only:'hero',who:'全队',at:'开打 5 分 22 秒还没打死',
-see:'屏幕提示首领狂暴。',act:['每次破防的 8 秒都要开爆发。','少失误一次，就少等二十多秒。'],
+see:'屏幕提示首领狂暴。',act:['每次破防的 8 秒都要开爆发。','少失误一次，就多一次破防。'],
 bad:'蚩尤伤害变成两倍半，再过 8 秒没打死就直接团灭。'}
 ]
 },
@@ -94934,6 +94934,10 @@ throw Error('此版本无法核对'+label+'记录，请更新后再导入');
 }
 }
 }
+function khSpareKey(kit,cls,id){
+const it=typeof id==='string'&&Object.hasOwn(ITEM,id)&&ITEM[id];
+return it&&it.q!==4&&KH_CREW_PIECES.includes(it.slot)&&kit.eq?.[it.slot]!==id&&khCanSlot({cls,lv:LV_CAP,eq:kit.eq||{}},it,it.slot)?it.slot+':'+(it.setTier||0):''
+}
 function khCheckImport(save,repair=false){
 const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
 const num=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isFinite(v)&&v>=lo&&v<=hi;
@@ -95031,10 +95035,8 @@ function kitHistory(kit,cls){
 if(kit.reserve!==undefined){
 const slots=new Set();
 need(list(kit.reserve,24)&&kit.reserve.every(id=>{
-const it=item(id)&&ITEM[id],key=it?.slot+':'+(it?.setTier||0);
-if(!it||it.q===4||!KH_CREW_PIECES.includes(it.slot)||kit.eq[it.slot]===id||
-!khCanSlot({cls,lv:LV_CAP,eq:kit.eq},it,it.slot)||slots.has(key))return false;
-slots.add(key);return true;
+const key=khSpareKey(kit,cls,id);
+return !!key&&!slots.has(key)&&!!slots.add(key)
 }),'伙伴备用装备异常');
 }
 if(kit.path!==undefined){
@@ -95449,9 +95451,15 @@ if(!unknown(id))return true;
 lost(path+'.'+key,id,r);return false;
 });
 }
-function kit(v,path){
+function kit(v,path,cls){
 if(!map(v))return;
-gear(v.eq,path+'.eq');filter(v,'reserve',path);filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
+gear(v.eq,path+'.eq');filter(v,'reserve',path);
+if(Array.isArray(v.reserve)&&map(v.eq)&&Object.hasOwn(CLS,cls)){
+const seen=new Set();
+v.reserve=v.reserve.filter(id=>{const key=khSpareKey(v,cls,id);return !!key&&!seen.has(key)&&!!seen.add(key)}).slice(0,24);
+if(!v.reserve.length)delete v.reserve
+}
+filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
 if(Array.isArray(v.log)){
 const prior=[...arr(v.seen),...arr(v.past),...v.log.flatMap(r=>[r?.id,r?.old])];
 v.log=v.log.slice(0,6);
@@ -95471,7 +95479,7 @@ for(const p of arr(W.P))if(p?.wk>W.d-W.d0+1)p.wk=1;
 }
 chat(W?.log?.seal);chat(W?.log?.star);
 for(const p of arr(W?.P)){
-kit(p?.kit,'soc.'+p?.i);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
+kit(p?.kit,'soc.'+p?.i,p?.c);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
 }
 for(const c of arr(save.chars)){
 if(!map(c))continue;
@@ -95506,7 +95514,7 @@ return false;
 }
 filter(c.soc,'bl',path+'.soc');
 for(const [i,p] of arr(c.khFits).entries()){plain(p,'name');gear(p?.eq,path+'.fit.'+i)}
-for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id);
+for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id,id.split('|')[0]);
 for(const [slot,r] of Object.entries(c.vanity||{}))if(missing(r?.id)){
 lost(path+'.vanity.'+slot,r.id,r);delete c.vanity[slot];
 }
@@ -99536,6 +99544,13 @@ if(it&&!kit.log.some(r=>r.id===eq[slot])&&khCanSlot(who,it,slot)&&itemScore(it,w
 }
 return {...kit,lv,eq};
 }
+function khKitSwap(p,kit,eq){
+const next={...kit,eq};
+if(!kit.reserve||!kit.eq)return next;
+const reserve=khCrewKeep(p,kit,eq);
+if(reserve.length)next.reserve=reserve;else delete next.reserve;
+return next
+}
 function khBotProfile(ch,id,n,c,r,level,source,loan=false){
 if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
 const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
@@ -99549,7 +99564,7 @@ lv=Math.max(lv,saved?.lv||0);
 }
 const personal=khCrewGrowth(p,saved,lv);
 const eq=khWorldEq(p,lv,personal,source,loan);
-return {p,key,lv,kit:personal?.eq===eq?personal:{log:[],...personal,eq}};
+return {p,key,lv,kit:personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq)};
 }
 function khKitKnown(p,kit,id){
 const match=v=>v.id===id||v.old===id;
@@ -99639,7 +99654,7 @@ function khGuildKit(p,lv){
   }
   // 入会、训练、分装时落实离线成长。旧会员丢掉的初装逐件找回，保留原来的换装记录。
   const eq=khWorldEq(p,lv,p.kit);
-  if(eq!==p.kit.eq)p.kit={...p.kit,eq};
+  if(eq!==p.kit.eq)p.kit=khKitSwap(p,p.kit,eq);
   return p.kit;
 }
 function khGuildPerson(id,n,c){
@@ -117386,7 +117401,7 @@ const {alive,near,angle,pt,walk,stun,line,label,circle,sector,sound}=tqPlanKit;
 const id='tq_chiyou',names={spear:'矛',axe:'斧',yue:'钺',hook:'戈'};
 MOB[id].m7=[];
 const K={
-first:12,rest:18,retry:10,limit:[16,12],open:[1.8,1.2],gap:2,late:10,calm:3.6,last:2.6,
+first:12,rest:18,retry:10,limit:[16,12],open:[1.8,1.12],gap:2,late:10,calm:3.6,last:2.6,
 ring:58,hold:.6,turn:.3,zone:116,half:1.08,chop:.65,leap:.55,mark:88,light:150,guard:[.38,.46,.55,.65]
 };
 const hard=(g,k)=>K[k][g.heroic?1:0];
@@ -119510,7 +119525,7 @@ bpTune('tq_xiangliu', [6.36, 2.51, 2.34], [6.15, 3.08, 2.57]);
 bpTune('tq_chen', [3.23, 2.70, 2.38], [2.44, 3.79, 3.46]);
 bpTune('tq_zhurong', [3.90, 3.01, 2.70], [3.36, 3.32, 2.95]);
 bpTune('tq_ge', [4.00, 3.41, 3.14], [3.26, 5.54, 5.08]);
-bpTune('tq_chiyou', [2.85, 3.69, 2.62], [2.3, 3.15, 2.62]);
+bpTune('tq_chiyou', [2.85, 3.69, 2.62], [2.76, 3.15, 2.62]);
 bpTune('tq_gonggong', [3.27, 4.48, 3.42], [2.94, 5.12, 3.42]);
 bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
