@@ -559,8 +559,8 @@
   KH_REVIEW.witch=['没打破真身','没影子的是真身，认出来全队马上转火；万镜回响一读就断'];
   ntPlan('nt_witch',{
     rule:RULE,name:'拾镜',ask:'倒影(?!反刺)|影子|镜片|照镜|真身|真假',title:'镜外人',hardTip:'每次拾镜都不碰倒影，并亲手点中一次真身',remove:['碎镜'],terror:['prism'],
-    // 照镜、回响、认真身快到了就不出棱光。半血后不再出棱光。
-    pause:(g,b,n)=>n.stage>=2||n.manor.cast<=g.t+.1||n.next-g.t<4.5,
+    // 照镜、回响、认真身快到了就不出棱光，镜裂落地前也先等着，一次只叫人做一件事。半血后不再出棱光。
+    pause:(g,b,n)=>n.stage>=2||n.court?.event?.k==='mirror'||n.manor.cast<=g.t+.1||n.next-g.t<4.5,
     notes:['镜子一出就把女巫拖出紫圈','盯住拾镜的人，打断万镜回响','拾镜别走回头路。半血后没影子的才是真身'],
     fault:['照镜没做好','先想好路再走，走过的线别再踩；三个女巫里没影子的是真身'],
     task:g=>g.night?.cast,reset(g,b,s){if(!s.spotted)s.hard=false},
