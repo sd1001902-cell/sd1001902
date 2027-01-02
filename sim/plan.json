@@ -1,162 +1,129 @@
 {
-"title": "全面测试 pl-eco-8,pl-eco-9",
-"shards": 2,
+"title": "全面测试 pl-long-kit,pl-level-l1",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-eco-8_me": {
+"pl-long-kit_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 },
-"pl-eco-9_me": {
+"pl-level-l1_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-eco-8__af_waste_8",
-"kind": "py",
-"file": "pl-eco-8/autofarm.py",
-"args": [
-"waste",
-"8",
-"mine,herb",
-"8"
-],
-"ver": "pl-eco-8_me",
-"sec": 120,
-"env": {
-"KH_JOB": "pl-eco-8"
-}
-},
-{
-"name": "pl-eco-8__af_marsh_20",
-"kind": "py",
-"file": "pl-eco-8/autofarm.py",
-"args": [
-"marsh",
-"20",
-"mine,herb",
-"8"
-],
-"ver": "pl-eco-8_me",
-"sec": 120,
-"env": {
-"KH_JOB": "pl-eco-8"
-}
-},
-{
-"name": "pl-eco-8__af_youshans05_30",
-"kind": "py",
-"file": "pl-eco-8/autofarm.py",
-"args": [
-"youshan",
-"30",
-"mine,herb",
-"8",
-"s05"
-],
-"ver": "pl-eco-8_me",
-"sec": 120,
-"env": {
-"KH_JOB": "pl-eco-8"
-}
-},
-{
-"name": "pl-eco-8__af_youshans08_30",
-"kind": "py",
-"file": "pl-eco-8/autofarm.py",
-"args": [
-"youshan",
-"30",
-"mine,herb",
-"8",
-"s08"
-],
-"ver": "pl-eco-8_me",
-"sec": 120,
-"env": {
-"KH_JOB": "pl-eco-8"
-}
-},
-{
-"name": "pl-eco-8__af_zhuolu_40",
-"kind": "py",
-"file": "pl-eco-8/autofarm.py",
-"args": [
-"zhuolu",
-"40",
-"mine,herb",
-"8"
-],
-"ver": "pl-eco-8_me",
-"sec": 120,
-"env": {
-"KH_JOB": "pl-eco-8"
-}
-},
-{
-"name": "pl-eco-9__planhalf_0",
+"name": "pl-long-kit__k1",
 "kind": "raw",
 "js": [
-"q_pl-eco-9_ecosell.js"
+"q_pl-long-kit_raid.js",
+"q_pl-long-kit_long.js"
 ],
-"ver": "pl-eco-9_me",
-"sec": 60,
+"ver": "pl-long-kit_me",
 "arg": {
-"w": 0,
-"days": 16,
-"k": 0.5,
-"ids": [
-"plan-bolt4",
-"plan-guard4",
-"plan-sun4",
-"plan-dawn4",
-"plan-aid4",
-"plan-pot4",
-"plan-scale4",
-"plan-membrane4",
-"plan-drum4",
-"plan-compass4",
-"plan-pole4",
-"plan-brazier4",
-"plan-cold4",
-"plan-soup4",
-"plan-banquet4",
-"plan-repairbot4"
-]
+"days": 14,
+"seed": 1,
+"tries": 2,
+"keys": 2,
+"field": 0,
+"alt": 0,
+"dumpEvery": 99
+},
+"sec": 200
+},
+{
+"name": "pl-long-kit__k5",
+"kind": "raw",
+"js": [
+"q_pl-long-kit_raid.js",
+"q_pl-long-kit_long.js"
+],
+"ver": "pl-long-kit_me",
+"arg": {
+"days": 14,
+"seed": 5,
+"tries": 2,
+"keys": 2,
+"field": 0,
+"alt": 0,
+"dumpEvery": 99
+},
+"sec": 200
+},
+{
+"name": "pl-long-kit__k6",
+"kind": "raw",
+"js": [
+"q_pl-long-kit_raid.js",
+"q_pl-long-kit_long.js"
+],
+"ver": "pl-long-kit_me",
+"arg": {
+"days": 14,
+"seed": 6,
+"tries": 2,
+"keys": 2,
+"field": 0,
+"alt": 0,
+"dumpEvery": 99
+},
+"sec": 200
+},
+{
+"name": "pl-level-l1__city40",
+"kind": "py",
+"ver": "pl-level-l1_me",
+"file": "pl-level-l1/look.py",
+"args": [
+"city40",
+"warrior_seal_40.json"
+],
+"sec": 220,
+"env": {
+"KH_JOB": "pl-level-l1"
 }
 },
 {
-"name": "pl-eco-9__planhalf_1",
-"kind": "raw",
-"js": [
-"q_pl-eco-9_ecosell.js"
+"name": "pl-level-l1__ride20",
+"kind": "py",
+"ver": "pl-level-l1_me",
+"file": "pl-level-l1/look.py",
+"args": [
+"ride20",
+"warrior_seal_20.json"
 ],
-"ver": "pl-eco-9_me",
-"sec": 60,
-"arg": {
-"w": 1,
-"days": 16,
-"k": 0.5,
-"ids": [
-"plan-bolt4",
-"plan-guard4",
-"plan-sun4",
-"plan-dawn4",
-"plan-aid4",
-"plan-pot4",
-"plan-scale4",
-"plan-membrane4",
-"plan-drum4",
-"plan-compass4",
-"plan-pole4",
-"plan-brazier4",
-"plan-cold4",
-"plan-soup4",
-"plan-banquet4",
-"plan-repairbot4"
-]
+"sec": 200,
+"env": {
+"KH_JOB": "pl-level-l1"
+}
+},
+{
+"name": "pl-level-l1__gather10",
+"kind": "py",
+"ver": "pl-level-l1_me",
+"file": "pl-level-l1/look.py",
+"args": [
+"gather10",
+"mage_star_10.json"
+],
+"sec": 240,
+"env": {
+"KH_JOB": "pl-level-l1"
+}
+},
+{
+"name": "pl-level-l1__fight20",
+"kind": "py",
+"ver": "pl-level-l1_me",
+"file": "pl-level-l1/look.py",
+"args": [
+"fight20",
+"mage_star_20.json"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "pl-level-l1"
 }
 }
 ]
