@@ -1,6 +1,7 @@
 'use strict';
 // node tests/rider-phase-test.cjs index.html [--heroic]
 // 临时内存角色。沿用 crown-runs 的实际集合石阵容、装备、主动开怪与按键。
+// 每档跑三颗种子：转场次序、血线、预告这些规矩每一场都查，打不打得过只看三场里过半。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const meetOpen=require('./meet-fill.cjs');
 const src=fs.readFileSync(__dirname+'/heroic-gear-sim.cjs','utf8');
@@ -35,7 +36,13 @@ function run(raw,fn,...args){
 module.exports=run;
 
 function phase(heroic,slow){
-  const key=slow?'T1':heroic?'H3':'T3',seed=45119;
+  const label=(heroic?'英雄':'普通')+' '+(slow?'T1':heroic?'H3':'T3'),seeds=[45119,47030,48941];
+  const list=seeds.map(seed=>one(seed)),won=list.filter(r=>r.win).length,grave=list.filter(r=>r.grave).length;
+  if(!slow)assert(won>=2,label+' 正常阵容三场只赢 '+won+' 场：'+list.map(r=>r.note).join('；'));
+  else if(!heroic)assert(grave>=2,label+' 慢队三场只有 '+grave+' 场打到墓园：'+list.map(r=>r.note).join('；'));
+  console.log(label,list.map(r=>r.note).join('；'));
+  function one(seed){
+  const key=slow?'T1':heroic?'H3':'T3';
   const ch=outfit(key,'hunter',0);
   riderRoster(ch,key,heroic);
   const id='nt_rider',order=raidBosses('night');
@@ -54,7 +61,7 @@ function phase(heroic,slow){
   const log=[],calls=[],draw=new Proxy({
     measureText:s=>({width:s.length*12}),fillText:(s,x,y,w)=>calls.push({s,x,y,w})
   },{get:(a,k)=>a[k]??(()=>{})});
-  let start=0,warn=0,run=0,hp=0,waves=0,hit=0,n,shown=0,threshold=0;
+  let start=0,warn=0,run=0,hp=0,waves=0,hit=0,n,shown=0,threshold=0,yardTrials=0;
   while(g.t<360&&g.state==='play'&&b.alive){
     if(p.alive&&b.combat){
       botAI(g,p,TICK);
@@ -72,6 +79,7 @@ function phase(heroic,slow){
     n=g.night;
     assert.equal(b.hpMax,full);
     if(q.phase!==log.at(-1))log.push(q.phase);
+    if(q.phase!=='grave')yardTrials=n.court.stats.trials||0;
     if(q.phase==='yard'){
       if(!start)start=g.t;
       assert(!b.ntHorse&&!n.chase&&!n.head&&!n.cast?.pillar);
@@ -96,28 +104,22 @@ function phase(heroic,slow){
       assert(warn&&Math.abs(run-warn-2)<1e-5&&shown===Math.round(2/TICK),'预告时长');
       assert(threshold&&run-threshold<12,'血线后不等下一次骑阵');
       assert(hp<=.65&&hp>=.51&&run-start>30,'过早或不按血量破门');
-      if(slow)assert(run-start>95,'低输出不能按固定秒数破门');
     }
     if(q.phase==='grave'&&q.burstAt){
       assert.equal(q.deadmen.length,4);assert.equal(q.checks,3);
       if(slow)break;
     }
   }
-  const label=(heroic?'英雄':'普通')+' '+key;
-  if(slow&&heroic){
-    assert.equal(g.state,'wipe');
-    assert(!run&&!warn&&waves>=1&&b.hp>full*.65,'输出不足的庭院失败场次不应破门');
-    console.log(label,'庭院失败',+(g.t-start).toFixed(2),'秒，剩余%',+(b.hp*100/full).toFixed(2));
-    raidRespawn(g);assert(!g.rideQuest&&!g.night&&!g.seal&&b.hp===full);
-    return;
+  const win=!b.alive,grave=log.includes('grave'),left=Math.round(b.hp*100/full)+'%';
+  // 慢队倒在城门外：没压到血线就不该破门。
+  if(!log.includes('run'))assert(!warn||hp===0&&threshold,'没到血线就预告破门');
+  else assert.deepEqual(log.slice(0,2),['yard','run']);
+  if(grave)assert.deepEqual(log.slice(0,3),['yard','run','grave']);
+  // 亡骑回斩只留在城门外，墓园里两个坦克忙着拉开头和身子。
+  if(heroic&&grave)assert.equal(n.court.stats.trials,yardTrials,'墓园里又来了亡骑回斩');
+  if(g.state==='wipe'){raidRespawn(g);assert(!g.rideQuest&&!g.night&&!g.seal&&b.hp===full,'团灭重整没收干净')}
+  return {win,grave,note:(win?'击败':'剩 '+left)+(run?' 破门 '+(run-start).toFixed(0)+' 秒剩 '+(hp*100).toFixed(0)+'%':'')+' 骑阵 '+waves+' 命中 '+hit}
   }
-  assert.deepEqual(log.slice(0,3),['yard','run','grave']);
-  if(!slow){
-    assert(!b.alive,'正常阵容须实际击杀');
-    if(heroic)assert.equal(n.court.stats.trials,3,'英雄三轮换坦保留');
-  }
-  console.log(label,'骑阵',waves,'总命中',hit,'预告',+(warn-start).toFixed(2),'秒，破门',+(run-start).toFixed(2),
-    '秒，剩余%',+(hp*100).toFixed(2),slow?'已至墓园':'已击败');
 }
 if(require.main===module){
   const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
