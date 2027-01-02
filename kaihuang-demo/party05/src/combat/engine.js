@@ -8,7 +8,8 @@ const TICK = 1 / 30;
    带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
 const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, seal: 1, t_burn: 1, t_sprout: 1, khIgnite: 1, wl_rot: 1, wl_pain: 1, wl_soul: 1, wl_husk: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
-function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
+// 双生石翼跟首领一样不吃定身和减速，不然队友会把它冻在石躯旁边。
+function addBuff(u, id, t, o) { if (u.khFirm && (id === 'root' || id === 'slow')) return { id, t: 0 }; let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
     if (b.t>0 && o?.hps<b.hps) return b;
     b.khRain=false;
   }

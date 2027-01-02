@@ -2,6 +2,10 @@
 
 [设计](PROJECT.md) · [进度](PROGRESS.md) · [待办](TODO.md) · [变更](CHANGELOG.md)
 
+## 2027-01-02 · 石像鬼双坦
+
+走位在 `src/boss/nt_gargoyle.js` 的 `duty`，嘲讽拦截在 `src/raid/night-bridge.js` 的 `ntPairKeep`，不吃控制在 `src/combat/engine.js` 的 `addBuff` 和 `skills.js` 的 `stunMob`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。
+
 ## 2027-01-02 · 手机减负
 
 小怪小图在 `src/render/beast-motion.js`，人物在 `src/render/actors.js` 和 `battle.js` 的 `khSampleHero`，草在 `preview/xiong/details.js`，小地图在 `src/render/five-map.js`，酒车在 `src/render/night-world.js`，帧率在 `src/core/main.js` 的 `khHandsFree`。实测见 `team/CLAUDE-0101.md`。没有真手机温度和耗电数据。正式版是否已更新，以 `ver.txt` 和提交记录为准。
