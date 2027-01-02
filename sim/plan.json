@@ -1,20 +1,173 @@
 {
-"title": "全面测试 fps-s1",
-"shards": 7,
+"title": "全面测试 fps-2",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"fps-s1_me": {
+"fps-2_e": {
+"ref": "6bbcf395f615eba5605b28f5f35b15ce477cc63b"
+},
+"fps-2_n": {
 "ref": "b25aa3f75748f2314890515d66499605376dd2ef"
 }
 },
 "tasks": [
 {
-"name": "fps-s1__all",
-"kind": "test",
-"ver": "fps-s1_me",
-"sec": 11000
+"name": "fps-2__e_ks_xiong",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"ks_xiong"
+],
+"ver": "fps-2_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__n_ks_xiong",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"ks_xiong"
+],
+"ver": "n",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__e_ks_liubo",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"ks_liubo"
+],
+"ver": "fps-2_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__n_ks_liubo",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"ks_liubo"
+],
+"ver": "n",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__e_night1",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"night1"
+],
+"ver": "fps-2_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__n_night1",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"night1"
+],
+"ver": "n",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__e_night4",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"night4"
+],
+"ver": "fps-2_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__n_night4",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"night4"
+],
+"ver": "n",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__e_tianqing5",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"tianqing5"
+],
+"ver": "fps-2_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__n_tianqing5",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"tianqing5"
+],
+"ver": "n",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__e_youdu4",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"youdu4"
+],
+"ver": "fps-2_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
+},
+{
+"name": "fps-2__n_youdu4",
+"kind": "py",
+"file": "fps-2/f2.py",
+"args": [
+"youdu4"
+],
+"ver": "n",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-2"
+}
 }
 ]
 }
