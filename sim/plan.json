@@ -1,125 +1,20 @@
 {
-"title": "全面测试 f3-eco-soc1",
+"title": "全面测试 f3-eco-s2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-eco-soc1_old": {
-"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
-},
-"f3-eco-soc1_new": {
+"f3-eco-s2_me": {
 "ref": "1603fca64e53c82636f8514e16d6a70692f11123"
 }
 },
 "tasks": [
 {
-"name": "f3-eco-soc1__old_w1_g1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-eco-soc1_base.js",
-"q_f3-eco-soc1_life.js"
-],
-"ver": "f3-eco-soc1_old",
-"sec": 700,
-"arg": {
-"w": 1,
-"days": 30,
-"light": 1,
-"tries": 2,
-"guild": 1
-}
-},
-{
-"name": "f3-eco-soc1__old_w2_g1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-eco-soc1_base.js",
-"q_f3-eco-soc1_life.js"
-],
-"ver": "f3-eco-soc1_old",
-"sec": 700,
-"arg": {
-"w": 2,
-"days": 30,
-"light": 1,
-"tries": 2,
-"guild": 1
-}
-},
-{
-"name": "f3-eco-soc1__old_w1_g0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-eco-soc1_base.js",
-"q_f3-eco-soc1_life.js"
-],
-"ver": "f3-eco-soc1_old",
-"sec": 700,
-"arg": {
-"w": 1,
-"days": 30,
-"light": 1,
-"tries": 2,
-"guild": 0
-}
-},
-{
-"name": "f3-eco-soc1__new_w1_g1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-eco-soc1_base.js",
-"q_f3-eco-soc1_life.js"
-],
-"ver": "f3-eco-soc1_new",
-"sec": 700,
-"arg": {
-"w": 1,
-"days": 30,
-"light": 1,
-"tries": 2,
-"guild": 1
-}
-},
-{
-"name": "f3-eco-soc1__new_w2_g1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-eco-soc1_base.js",
-"q_f3-eco-soc1_life.js"
-],
-"ver": "f3-eco-soc1_new",
-"sec": 700,
-"arg": {
-"w": 2,
-"days": 30,
-"light": 1,
-"tries": 2,
-"guild": 1
-}
-},
-{
-"name": "f3-eco-soc1__new_w1_g0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-eco-soc1_base.js",
-"q_f3-eco-soc1_life.js"
-],
-"ver": "f3-eco-soc1_new",
-"sec": 700,
-"arg": {
-"w": 1,
-"days": 30,
-"light": 1,
-"tries": 2,
-"guild": 0
-}
+"name": "f3-eco-s2__all",
+"kind": "test",
+"ver": "f3-eco-s2_me",
+"sec": 11000
 }
 ]
 }
