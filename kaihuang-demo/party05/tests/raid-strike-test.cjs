@@ -323,14 +323,14 @@ function strikeTest(){
     const {g}=scene(mob);assert.equal(bpStrikes(g),null);assert.equal(bpStrike(g,'x'),false);assert(!g.bp.strikes)
   }
 
-  // —— 王庭：女巫、骑士、伪王、黑龙两次，其余三次，普通不因失误团灭 ——
+  // —— 王庭：女巫、骑士、女妖、伪王、黑龙两次，其余三次。普通只有女妖有上限（三次），别的不因失误团灭 ——
   const fault={nt_gargoyle:'stone',nt_wolf:'wolf',nt_count:'coffin',nt_witch:'witch',nt_rider:'horse',nt_siren:'note',nt_king:'king',nt_dragon:'scale'};
-  const two=['nt_witch','nt_rider','nt_king','nt_dragon'],heavy=[];
+  const two=['nt_witch','nt_rider','nt_siren','nt_king','nt_dragon'],heavy=[];
   for(const mob in fault)for(const heroic of [true,false]){
-    const {g,b}=scene(mob,{heroic}),n=g.night,d=g.khDuty,cap=!heroic?Infinity:two.includes(mob)?2:3;
+    const {g,b}=scene(mob,{heroic}),n=g.night,d=g.khDuty,cap=!heroic?mob==='nt_siren'?3:Infinity:two.includes(mob)?2:3;
     const label=(heroic?'英雄':'普通')+MOB[mob].n,name=NT_HERO_FAULT[fault[mob]][0];
     assert.equal(ntFaultCap(g,n),cap,label);
-    for(let i=1;i<=(heroic?cap:5);i++){
+    for(let i=1;i<=(isFinite(cap)?cap:5);i++){
       full(g);d.wave=null;d.waveCd=0;g.t+=8;ntFaultWave(g,fault[mob]);
       assert.equal(n.faults,i,label);
       if(i===cap){
@@ -340,8 +340,10 @@ function strikeTest(){
       }
       assert.equal(dead(g),0);assert.equal(g.state,'play');
       const q=bpStrikes(g);
-      if(two.includes(mob)&&heroic)assert.deepEqual({...q},{n:i,cap:2});else assert.equal(q,null,label+' 不画失误格');
-      const tip=!heroic?'':i===cap-1?' · 再错一次团灭':' · 还能错一次';
+      if(two.includes(mob)&&heroic)assert.deepEqual({...q},{n:i,cap:2});
+      else if(!heroic&&NT_SOFT[mob])assert.deepEqual({...q},{n:mob==='nt_rider'?0:i,cap:3},label+' 普通三格');
+      else assert.equal(q,null,label+' 不画失误格');
+      const tip=!isFinite(cap)?'':i===cap-1?' · 再错一次团灭':' · 还能错一次';
       assert.equal(d.wave.reason,name+tip,label);
       // 预警期内的连锁只算一次。
       ntFaultWave(g,fault[mob]);assert.equal(n.faults,i,label+' 连锁');
@@ -349,7 +351,7 @@ function strikeTest(){
       if(i===1){const hit=d.wave.pct*(b.khRaidTune?.[2]||1);wave(g);if(lift(g).length)heavy.push(label+' '+Math.round(hit*100)+'%')}
       checks++
     }
-    if(!heroic){assert(!n.reason&&n.faults===5);continue}
+    if(!isFinite(cap)){assert(!n.reason&&n.faults===5);continue}
     retryStage(g);pull(g,b);assert(!g.night.faults,label+' 新一轮清零')
   }
   if(heavy.length)wrong.push('王庭第一次关键失误就把满血的人打死（ntFaultWave 的百分比没除掉首领机制倍率）：'+heavy.join('，'));
