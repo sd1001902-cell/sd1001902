@@ -1,12 +1,14 @@
 // 王庭穹顶专用。阶段通过生命与实战事件推进，绝不根据录像时长变更伤害。
+// 四个阶段里龙鳞、翅膀、胸甲、龙心各吃几成伤害，胸甲和龙心各有几秒。英雄这一行不许动。
+const KH_DRAKE_LIMIT={normal:{cut:[.65,.555,.355,.30],armor:51,heart:23},heroic:{cut:[1.29,1.13,.54,.465],armor:51,heart:23}};
+const khDrakeLimit=g=>KH_DRAKE_LIMIT[g.heroic?'heroic':'normal'];
 function ntDawnDamage(g,b,n,d,o){
   const v=n.drake;
   if(!o.khEcho){
     if(n.weak>g.t)d*=1.38;
-    if(n.stage===1)d*=(g.heroic?1.29:.65)/khDragonPhaseK(g.heroic);
-    else if(n.stage===2)d*=(g.heroic?1.13:.555)/khDragonPhaseK(g.heroic);
-    else if(n.stage===3)d*=(g.heroic?.54:.355)*(1+v.pierce*.05);
-    else d*=(g.heroic?.465:.30)*(1+v.pierce*.12);
+    const k=khDrakeLimit(g).cut[Math.min(4,n.stage)-1];
+    if(n.stage<=2)d*=k/khDragonPhaseK(g.heroic);
+    else d*=k*(1+v.pierce*(n.stage===3?.05:.12));
 
   }
   return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
@@ -90,7 +92,7 @@ function ntDawnRage(g,b,n){
   if(d.grip)ntDawnRescue(g,b,n);
   if(g.state!=='play')return;
   if(b.hp<=ntFloor(n,b)&&!d.grip&&!d.fires.length){
-    z.palm=null;ntAdvance(g,b,n,3);n.final=t+51;d.nextBell=t+2;
+    z.palm=null;ntAdvance(g,b,n,3);n.final=t+khDrakeLimit(g).armor;d.nextBell=t+2;
     n.goal='四钟齐鸣 · 选择破甲或守护';n.until=t+2;return;
   }
   const clock=d.pattern??={palm:5,crack:10,brand:19,clutch:24};
@@ -144,7 +146,7 @@ function ntDawnBell(g,b,n,dt){
   }
   if(n.lights===4&&b.hp<=ntFloor(n,b)){
     ntAdvance(g,b,n,4);
-    n.goal='龙心暴露 · 全力爆发';n.until=n.final+23;
+    n.goal='龙心暴露 · 全力爆发';n.until=n.final+khDrakeLimit(g).heart;
     v.waveAt=t+4;return;
   }
   if(t>=n.final)ntWipe(g,n.lights<4?'晨光耗尽 · 胸甲仍在':'未能击穿胸甲');
@@ -154,9 +156,9 @@ function ntDawnTick(g,b,n,dt){
   if(n.grounded&&t>=n.grounded){b.ntPose='ground';n.grounded=0}
   if(n.stage===2)return ntDawnRage(g,b,n);
   if(n.stage===3)return ntDawnBell(g,b,n,dt);
-  if(t>=n.final+23)return ntWipe(g,'龙心重燃 · 永夜降临');
+  if(t>=n.final+khDrakeLimit(g).heart)return ntWipe(g,'龙心重燃 · 永夜降临');
   if(t>=v.waveAt){v.waveAt+=8.3;ntDawnCrack(g,b,n)}
-  if(!n.goal){n.goal='破晓之前 · 击碎龙心';n.until=n.final+23}
+  if(!n.goal){n.goal='破晓之前 · 击碎龙心';n.until=n.final+khDrakeLimit(g).heart}
   if(n.sunHits<4&&t>=n.final+1+n.sunHits*4.5){
     n.sunAt=t;n.sunHits++;
     if(z.bells[n.sunHits-1]?.pick==='pierce')ntBacklash(g,b,.002);

@@ -120,8 +120,8 @@ function khQuickNight(g,b,id,offer){
         fill('fang','合挡龙牙',v.at,v.circle,v.circle.r,3,v.next||v.at,tank,
           u=>j?.light?.by===u.id||d.bait?.by===u.id||d.fires.some(f=>f.by===u.id),96);
       if(d.clock?.warn)guard('roar','黑龙咆哮',d.clock.roar,75);
-      if(n.stage===4&&n.final+23>t)
-        offer({key:'heart',kind:'burst',label:'龙心爆发',hint:'龙心暴露',end:n.final+23,token:n.final,priority:86});
+      if(n.stage===4&&n.final+khDrakeLimit(g).heart>t)
+        offer({key:'heart',kind:'burst',label:'龙心爆发',hint:'龙心暴露',end:n.final+khDrakeLimit(g).heart,token:n.final,priority:86});
       return !!(v?.circle||d.fires.length||d.bait||j?.kind==='breath'||j?.kind==='bell')
     }
   }

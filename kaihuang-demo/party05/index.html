@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="223fcdb20c1f">
+<meta name="kh-ver" content="d35376882dbb">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -11359,8 +11359,8 @@ if(v?.circle&&tank?.alive&&!grip&&j?.kind!=='breath'&&!(n.strike?.zone&&!n.strik
 fill('fang','合挡龙牙',v.at,v.circle,v.circle.r,3,v.next||v.at,tank,
 u=>j?.light?.by===u.id||d.bait?.by===u.id||d.fires.some(f=>f.by===u.id),96);
 if(d.clock?.warn)guard('roar','黑龙咆哮',d.clock.roar,75);
-if(n.stage===4&&n.final+23>t)
-offer({key:'heart',kind:'burst',label:'龙心爆发',hint:'龙心暴露',end:n.final+23,token:n.final,priority:86});
+if(n.stage===4&&n.final+khDrakeLimit(g).heart>t)
+offer({key:'heart',kind:'burst',label:'龙心爆发',hint:'龙心暴露',end:n.final+khDrakeLimit(g).heart,token:n.final,priority:86});
 return !!(v?.circle||d.fires.length||d.bait||j?.kind==='breath'||j?.kind==='bell')
 }
 }
@@ -18558,14 +18558,15 @@ if(ntDayWard(g,u)>0||u.hp<=hit)return 0;
 const k=(g.khBurst?khBurstTaken(g,u):1)*(hasBuff(u,'wall')?.5:1)*(hasBuff(u,'bell')?.4:1);
 return Math.floor((u.hp-hit)*rate*k);
 }
+const KH_DRAKE_LIMIT={normal:{cut:[.65,.555,.355,.30],armor:51,heart:23},heroic:{cut:[1.29,1.13,.54,.465],armor:51,heart:23}};
+const khDrakeLimit=g=>KH_DRAKE_LIMIT[g.heroic?'heroic':'normal'];
 function ntDawnDamage(g,b,n,d,o){
 const v=n.drake;
 if(!o.khEcho){
 if(n.weak>g.t)d*=1.38;
-if(n.stage===1)d*=(g.heroic?1.29:.65)/khDragonPhaseK(g.heroic);
-else if(n.stage===2)d*=(g.heroic?1.13:.555)/khDragonPhaseK(g.heroic);
-else if(n.stage===3)d*=(g.heroic?.54:.355)*(1+v.pierce*.05);
-else d*=(g.heroic?.465:.30)*(1+v.pierce*.12);
+const k=khDrakeLimit(g).cut[Math.min(4,n.stage)-1];
+if(n.stage<=2)d*=k/khDragonPhaseK(g.heroic);
+else d*=k*(1+v.pierce*(n.stage===3?.05:.12));
 }
 return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
 }
@@ -18646,7 +18647,7 @@ d.fires=[];
 if(d.grip)ntDawnRescue(g,b,n);
 if(g.state!=='play')return;
 if(b.hp<=ntFloor(n,b)&&!d.grip&&!d.fires.length){
-z.palm=null;ntAdvance(g,b,n,3);n.final=t+51;d.nextBell=t+2;
+z.palm=null;ntAdvance(g,b,n,3);n.final=t+khDrakeLimit(g).armor;d.nextBell=t+2;
 n.goal='四钟齐鸣 · 选择破甲或守护';n.until=t+2;return;
 }
 const clock=d.pattern??={palm:5,crack:10,brand:19,clutch:24};
@@ -18699,7 +18700,7 @@ ntDrop(g);ntResult(g,false,'晨光漏接 · 再次引光','bell');v.nextBell=t+1
 }
 if(n.lights===4&&b.hp<=ntFloor(n,b)){
 ntAdvance(g,b,n,4);
-n.goal='龙心暴露 · 全力爆发';n.until=n.final+23;
+n.goal='龙心暴露 · 全力爆发';n.until=n.final+khDrakeLimit(g).heart;
 v.waveAt=t+4;return;
 }
 if(t>=n.final)ntWipe(g,n.lights<4?'晨光耗尽 · 胸甲仍在':'未能击穿胸甲');
@@ -18709,9 +18710,9 @@ const z=n.breach,v=n.drake,t=g.t;
 if(n.grounded&&t>=n.grounded){b.ntPose='ground';n.grounded=0}
 if(n.stage===2)return ntDawnRage(g,b,n);
 if(n.stage===3)return ntDawnBell(g,b,n,dt);
-if(t>=n.final+23)return ntWipe(g,'龙心重燃 · 永夜降临');
+if(t>=n.final+khDrakeLimit(g).heart)return ntWipe(g,'龙心重燃 · 永夜降临');
 if(t>=v.waveAt){v.waveAt+=8.3;ntDawnCrack(g,b,n)}
-if(!n.goal){n.goal='破晓之前 · 击碎龙心';n.until=n.final+23}
+if(!n.goal){n.goal='破晓之前 · 击碎龙心';n.until=n.final+khDrakeLimit(g).heart}
 if(n.sunHits<4&&t>=n.final+1+n.sunHits*4.5){
 n.sunAt=t;n.sunHits++;
 if(z.bells[n.sunHits-1]?.pick==='pierce')ntBacklash(g,b,.002);
@@ -116266,6 +116267,11 @@ for(const a of b.abil)if(a.a.k==='cone'||a.a.k==='gnaw')a.a=b.def.abil.find(x=>x
 }
 });
 MOB.t_qiongqi.abil=[];
+const KH_FEAST={
+normal:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45},
+heroic:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45}
+};
+const khFeast=g=>KH_FEAST[g.heroic?'heroic':'normal'];
 function ydMeatHunt(g,b,s,prey,fly){
 const team=[],off=g.rnd()*TAU;
 for(let i=0;i<(fly?2:1);i++){
@@ -116273,14 +116279,14 @@ const p=ydPolar(b,off+PI*i,207);
 const u=mkMob(g,'t_jiao',b.lv,p.x,p.y,{sumBy:b.id,dmgK:b.pow/lvK(b.lv)});
 clampB(g,u);u.px=u.x;u.py=u.y;u.hx=b.hx;u.hy=b.hy;
 u.hp=u.hpMax=Math.round(b.hpMax*(fly?.009:.008));
-u.huntAt=g.t+(fly?(i?12:5.5):8);
+u.huntAt=g.t+(fly?(i?12:5.5):khFeast(g).hunt);
 u.combat=true;u.combatT=g.t;u.stun=.85;u.prio=3;
 if(prey?.alive)addThreat(u,prey,150);
 team.push(u)
 }
-g.addsT=g.t;s.chase={team,end:g.t+(fly?12:8),fly};
+g.addsT=g.t;s.chase={team,end:g.t+(fly?12:khFeast(g).hunt),fly};
 s.front.summoned+=team.length;
-if(!fly)khCall(g,'hunt','噬义缺人 · 八秒内击杀追来的狡')
+if(!fly)khCall(g,'hunt','噬义缺人 · '+Math.ceil(khFeast(g).hunt)+' 秒内击杀追来的狡')
 }
 function ydMeatCheck(g,b,s){
 const h=s.chase;if(!h)return;
@@ -116288,7 +116294,7 @@ for(const u of h.team)if(u.alive&&g.t>=u.huntAt){
 const early=u.huntAt<h.end;
 kill(g,u,null);u.huntScored=true;s.front.missed++;
 const n=early?'狡群先扑':h.fly?'落地扑杀':'狡群追击';
-for(const p of liveP(g))raidHit(g,b,p,(early?.30:h.fly?.24:.32)/(b.khRaidTune?.[2]||1),n);
+for(const p of liveP(g))raidHit(g,b,p,khFeast(g)[early?'early':h.fly?'land':'catch']/(b.khRaidTune?.[2]||1),n);
 if(early&&h.team.some(a=>a.alive))khCall(g,'hunt','先扑未阻止 · 立即转另一只狡',-1)
 }
 for(const u of h.team)if(!u.alive&&!u.huntScored){
@@ -116328,9 +116334,9 @@ for(const p of list){
 const a=parties[0],d=parties[1];
 (a.group.length<d.group.length||a.group.length===d.group.length&&dist(p,a.home)<=dist(p,d.home)?a:d).group.push(p)
 }
-w.end=g.t+6;
+w.end=g.t+khFeast(g).gather;
 if(g.heroic&&(w.fly||b.hp<=b.hpMax*.5||s.rounds%2===0)&&parties.length===2&&parties.every(q=>q.group.length>1)){
-w.relayAt=g.t+2.85
+w.relayAt=g.t+khFeast(g).relay
 }
 for(const q of parties)q.need=q.group.length;
 khCall(g,'mercy',w.relayAt?'噬义 · 先分两圈，随后两人换位':'噬义 · 没吃肉的分两圈')
@@ -116360,7 +116366,7 @@ if(!u.alive)return;
 const q=ydPolar(u,ydBearing(u,b),b.r+u.r+3);
 b.x=q.x;b.y=q.y;clampB(g,b);
 if(t===g.player)khReviewFault(g,s.id);
-raidHit(g,b,u,.45/(b.khRaidTune?.[2]||1),'扑食')
+raidHit(g,b,u,khFeast(g).pounce/(b.khRaidTune?.[2]||1),'扑食')
 }
 function ydMeatRelay(g,s,w){
 w.relayAt=0;
@@ -116383,7 +116389,7 @@ const hits=[];
 for(const q of w.parties){
 const near=liveP(g).filter(u=>ydMeatInside(g,w,q,u)),n=near.filter(u=>!(s.fed[u.id]>g.t)).length;
 if(q.group.includes(g.player)&&!near.includes(g.player)||s.fed[g.player.id]>g.t&&near.includes(g.player)){khReviewFault(g,s.id);s.hard=false}
-for(const p of near)hits.push([p,(1.6+(q.debt||0))/Math.max(n,1)])
+for(const p of near)hits.push([p,(khFeast(g).share+(q.debt||0))/Math.max(n,1)])
 }
 return hits
 }
