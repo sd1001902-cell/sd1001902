@@ -1,67 +1,97 @@
 {
-"title": "全面测试 f3-talent-ar1,f3-eco-k2",
-"shards": 2,
+"title": "全面测试 f3-eco-l2",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-talent-ar1_old": {
-"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
-},
-"f3-talent-ar1_new": {
-"ref": "00535b21639f0e226035d79e318bdf42f77a7271"
-},
-"f3-eco-k2_new": {
+"f3-eco-l2_new": {
 "ref": "3cc0b7ecd9a7511371d6b031b41eefb98224590c"
 }
 },
 "tasks": [
 {
-"name": "f3-talent-ar1__ar_old",
-"kind": "cmd",
-"ver": "f3-talent-ar1_old",
-"file": "arena-balance-test.cjs",
-"args": [
-"index.html",
-"6"
-],
-"sec": 420
-},
-{
-"name": "f3-talent-ar1__ar_new",
-"kind": "cmd",
-"ver": "f3-talent-ar1_new",
-"file": "arena-balance-test.cjs",
-"args": [
-"index.html",
-"6"
-],
-"sec": 420
-},
-{
-"name": "f3-eco-k2__new_0",
+"name": "f3-eco-l2__new_idle_0",
 "kind": "raw",
 "js": [
-"q_f3-eco-k2_stock40.js"
+"q_f3-eco-l2_eco30.js"
 ],
-"ver": "f3-eco-k2_new",
+"ver": "f3-eco-l2_new",
 "sec": 60,
 "arg": {
+"who": "idle",
 "w": 0,
-"days": 20
+"days": 30
 }
 },
 {
-"name": "f3-eco-k2__new_1",
+"name": "f3-eco-l2__new_idle_1",
 "kind": "raw",
 "js": [
-"q_f3-eco-k2_stock40.js"
+"q_f3-eco-l2_eco30.js"
 ],
-"ver": "f3-eco-k2_new",
+"ver": "f3-eco-l2_new",
 "sec": 60,
 "arg": {
+"who": "idle",
 "w": 1,
-"days": 20
+"days": 30
+}
+},
+{
+"name": "f3-eco-l2__new_idle_2",
+"kind": "raw",
+"js": [
+"q_f3-eco-l2_eco30.js"
+],
+"ver": "f3-eco-l2_new",
+"sec": 60,
+"arg": {
+"who": "idle",
+"w": 2,
+"days": 30
+}
+},
+{
+"name": "f3-eco-l2__new_idle_3",
+"kind": "raw",
+"js": [
+"q_f3-eco-l2_eco30.js"
+],
+"ver": "f3-eco-l2_new",
+"sec": 60,
+"arg": {
+"who": "idle",
+"w": 3,
+"days": 30
+}
+},
+{
+"name": "f3-eco-l2__new_raid_0",
+"kind": "raw",
+"js": [
+"q_f3-eco-l2_eco30.js"
+],
+"ver": "f3-eco-l2_new",
+"sec": 60,
+"arg": {
+"who": "raid",
+"w": 0,
+"days": 30
+}
+},
+{
+"name": "f3-eco-l2__new_raid_1",
+"kind": "raw",
+"js": [
+"q_f3-eco-l2_eco30.js"
+],
+"ver": "f3-eco-l2_new",
+"sec": 60,
+"arg": {
+"who": "raid",
+"w": 1,
+"days": 30
 }
 }
 ]
