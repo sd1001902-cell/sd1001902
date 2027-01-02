@@ -44,7 +44,7 @@ function khRepairPanel(mode,back){
   let note=!q.count?'身上装备耐久已满':ch.gold<q.cost?'还差 '+(q.cost-ch.gold)+' 金':'修复后恢复该件绿字';
   if(deploy){
     const ok=service.needRobot(g);
-    note=!count?'没有团队修理机器人':ok?'放置后另选修理':'全队装备耐久已满';
+    note=!count?'没有团队修理机器人':ok?'放下后队友自己去修':'全队装备耐久已满';
     if(ok&&count)btns.unshift({t:'放置 1 台 · 5 分钟',big:1,fn:()=>confirm(()=>service.placeRobot(g))})
   }else if(box&&!count)note='没有个人修理箱';
   else if(q.cost&&ch.gold>=q.cost){
@@ -53,7 +53,7 @@ function khRepairPanel(mode,back){
   const fee=box?'个人箱 ×'+count+' · 基础价':deploy?'持有 '+count+' 台 · 放置不扣金':active?
     (active.owner==='player'?'你':'队友')+'已放置 · 有效至 '+new Date(active.until).toTimeString().slice(0,8):
     mode==='entry'?'入口价已含 20% 加价':'主城基础价';
-  const tip=deploy?'同场队员共用 5 分钟，离场失效。每人自行确认并支付基础修理费。':
+  const tip=deploy?'放下后队友会自己付钱修好，5 分钟内谁又坏了接着修。离场失效。你的要自己点一下。':
     active?'本次仅修复你的装备，按基础价收费，不消耗第二台。':'';
   popup(title,khPlateBeside({bg:mode==='entry'?'furnace':'forge',cap:team?'团队维修':title},
     '<div class="khMendTop"><span>'+fee+'</span><span class="gold">持有 '+num(ch.gold)+' 金</span></div>'+

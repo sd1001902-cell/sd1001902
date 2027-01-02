@@ -63,8 +63,9 @@ const khMendBotLayer={draw:khMendBotDraw,tap(g,x,y){
   if(!q)return false;
   const [X,Y]=W2S(q.x,q.y),ch=CH;
   if(Math.abs(x-X)>34||y<Y-78*VIEW.z||y>Y+20)return false;
+  // 打着的时候不接点击，别挡了点地走路。
+  if(!khGearRepair.canOpen('robot',g))return false;
   sfx('click');
-  if(!khGearRepair.canOpen('robot',g)){toast('脱战后再来修');return true}
   PAUSED=true;khReleaseControls();
   const back=()=>{if(G!==g||CH!==ch)return;syncHero();PAUSED=false;ACC=0;uiShow('')};
   if(khRepairPanel('robot',back)===false)back();

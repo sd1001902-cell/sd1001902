@@ -3,13 +3,13 @@
 // 全部附加状态挂在本场 g.night。击杀、撤退和重整时由 ntReset 一并回收。
 (()=>{
   const rules={
-    nt_gargoyle:[232,'裂岩重爪','碎岩共振'],
-    nt_wolf:[246,'裂喉','蚀月长嗥'],
-    nt_count:[298,'穿心刺','逆流'],
-    nt_witch:[276,'穿镜刺','镜裂'],
-    nt_rider:[279,'斩魂','亡军战鼓'],
-    nt_siren:[290,'断弦','哀歌'],
-    nt_king:[310,'裁决','王冠震荡']
+    nt_gargoyle:['裂岩重爪','碎岩共振'],
+    nt_wolf:['裂喉','蚀月长嗥'],
+    nt_count:['穿心刺','逆流'],
+    nt_witch:['穿镜刺','镜裂'],
+    nt_rider:['斩魂','亡军战鼓'],
+    nt_siren:['断弦','哀歌'],
+    nt_king:['裁决','王冠震荡']
   };
   function hit(g,b,u,pct,name){
     // 各招按减伤前的最大生命占比设计。抵消首领原有机制倍率，护盾、主动减伤、装备与烙印仍生效。
@@ -107,7 +107,7 @@
     }
   }
   function resolve(g,b,n,s,a){
-    const name=rules[b.mob][2],late=s.phase-1;
+    const name=rules[b.mob][1],late=s.phase-1;
     let failed=false,pct=.68+.05*late+(g.heroic?.055:0);
     switch(a.k){
       case 'stone':{
@@ -214,10 +214,10 @@
       if(!tank)return;
       s.crush={u:tank,at:g.t+2.7};
       s.next=g.t+(s.phase===1?25:s.phase===2?21:17);
-      if(n.hero!=='dps')khCall(g,'night'+n.b,rules[b.mob][1]+' · 照看'+tank.name);
+      if(n.hero!=='dps')khCall(g,'night'+n.b,rules[b.mob][0]+' · 照看'+tank.name);
     }
     if(s.crush&&g.t>=s.crush.at){
-      hit(g,b,s.crush.u,.69+.055*s.phase+(g.heroic?.045:0),rules[b.mob][1]);
+      hit(g,b,s.crush.u,.69+.055*s.phase+(g.heroic?.045:0),rules[b.mob][0]);
       s.crush=null;s.stats.crush++;
     }
   }
@@ -257,11 +257,10 @@
     if(s.crush?.u.alive){
       ntDisk(c,s.crush.u,34,'#ff9877',null,3);
       const [x,y]=W2S(s.crush.u.x,s.crush.u.y);
-      txt(c,rules[b.mob][1]+' '+Math.max(0,s.crush.at-g.t).toFixed(1),x,y-44,'bold 11px '+FONT,'#ffe1bc','center',3);
+      txt(c,rules[b.mob][0]+' '+Math.max(0,s.crush.at-g.t).toFixed(1),x,y-44,'bold 11px '+FONT,'#ffe1bc','center',3);
     }
   }
-  for(const [id,[limit]] of Object.entries(rules)){
-    MOB[id].enrage=limit;
+  for(const id of Object.keys(rules)){
     const area=NT_PLANS[id].area,base={...area};
     const plan=NT_PLANS[id],previousHeal=plan.heal;
     plan.heal=(g,b,s,src,tg,val,opt)=>ntCourtHeal(g,b,tg,previousHeal?.(g,b,s,src,tg,val,opt)??val);
@@ -293,7 +292,7 @@
       }
       if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
       if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
-      if(s?.crush)return rules[id][1]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
+      if(s?.crush)return rules[id][0]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
       return base.status?.(g,b,n)||n.title
     }
   }

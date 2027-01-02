@@ -447,6 +447,8 @@ function khRegroup() {
     if(G.ks?.done||G.ks?.paid)return;
     PEND=null;HUD.mapBig=false;khReleaseControls();
   }
+  // 手动撤退不报团灭，倒过的队友也要修。团灭那次已经修满，不会重复收费。
+  khGearRepair.mendParty(G);
   // 撤回时队员可能还活着，不能依赖阵亡来清除北冥等延迟伤害。
   for(const u of G.party){
     if(u.t2s)t2EndEffects(u);

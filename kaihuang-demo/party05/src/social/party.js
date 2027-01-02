@@ -287,6 +287,7 @@ function crewJoin(G, u, c) {
   if (G.raid) crewRaidAttach(G, u);
   if (typeof meetJoin === 'function') meetJoin(G, u, c.m);
   khRelEnter(G);
+  khGearRepair.mendParty(G,v=>v===u);
   if (typeof saveGame === 'function') saveGame();
 }
 /* ================= 界面 ================= */
