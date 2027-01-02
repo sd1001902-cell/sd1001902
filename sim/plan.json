@@ -1,1127 +1,207 @@
 {
-"title": "全面测试 siren-a10",
+"title": "全面测试 f3-eco-p1",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"siren-a10_old": {
-"ref": "a799b05f8a20e6bbf673770d26298f76354980b7"
+"f3-eco-p1_old": {
+"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
 },
-"siren-a10_new": {
-"ref": "f0ab1af9fef8ef8a50d4a32c083c3fdde049d8dd"
+"f3-eco-p1_new": {
+"ref": "601a387474b824b31c0ab08451397420778767e7"
 }
 },
 "tasks": [
 {
-"name": "siren-a10__new",
-"kind": "rv",
+"name": "f3-eco-p1__old_0",
+"kind": "raw",
 "js": [
-"raid.js",
-"q_siren-a10_sr.js"
+"q_f3-eco-p1_ecosell.js"
 ],
-"ver": "siren-a10_new",
-"sec": 3.2,
-"chunk": 10,
+"ver": "f3-eco-p1_old",
+"sec": 90,
 "arg": {
-"com": {
-"dg": "night",
-"boss": "nt_siren",
-"master": 6
-},
-"cells": [
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-20
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2"
-}
+"w": 0,
+"days": 16,
+"k": 0.8,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
 ]
 }
 },
 {
-"name": "siren-a10__hum",
-"kind": "rv",
+"name": "f3-eco-p1__old_1",
+"kind": "raw",
 "js": [
-"raid.js",
-"q_siren-a10_sr.js"
+"q_f3-eco-p1_ecosell.js"
 ],
-"ver": "siren-a10_new",
-"sec": 3.2,
-"chunk": 10,
+"ver": "f3-eco-p1_old",
+"sec": 90,
 "arg": {
-"com": {
-"dg": "night",
-"boss": "nt_siren",
-"master": 6
-},
-"cells": [
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2",
-"play": "human"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2",
-"play": "human"
-}
+"w": 1,
+"days": 16,
+"k": 0.8,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
 ]
 }
 },
 {
-"name": "siren-a10__still",
-"kind": "rv",
+"name": "f3-eco-p1__old_2",
+"kind": "raw",
 "js": [
-"raid.js",
-"q_siren-a10_sr.js"
+"q_f3-eco-p1_ecosell.js"
 ],
-"ver": "siren-a10_new",
-"sec": 3.2,
-"chunk": 10,
+"ver": "f3-eco-p1_old",
+"sec": 90,
 "arg": {
-"com": {
-"dg": "night",
-"boss": "nt_siren",
-"master": 6
-},
-"cells": [
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-4
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2站桩",
-"play": "still"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2站桩",
-"play": "still"
-}
+"w": 2,
+"days": 16,
+"k": 0.8,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
 ]
 }
 },
 {
-"name": "siren-a10__spoil",
-"kind": "rv",
+"name": "f3-eco-p1__new_0",
+"kind": "raw",
 "js": [
-"raid.js",
-"q_siren-a10_sr.js"
+"q_f3-eco-p1_ecosell.js"
 ],
-"ver": "siren-a10_new",
-"sec": 3.2,
-"chunk": 10,
+"ver": "f3-eco-p1_new",
+"sec": 90,
 "arg": {
-"com": {
-"dg": "night",
-"boss": "nt_siren",
-"master": 6
-},
-"cells": [
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不躲柱",
-"spoil": "dirge"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不钻圈",
-"spoil": "songRing"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不钻圈",
-"spoil": "songRing"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不钻圈",
-"spoil": "songRing"
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-2
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3不钻圈",
-"spoil": "songRing"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不钻圈",
-"spoil": "songRing"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不钻圈",
-"spoil": "songRing"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不钻圈",
-"spoil": "songRing"
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-2
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2不钻圈",
-"spoil": "songRing"
+"w": 0,
+"days": 16,
+"k": 0.8,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
+]
 }
+},
+{
+"name": "f3-eco-p1__new_1",
+"kind": "raw",
+"js": [
+"q_f3-eco-p1_ecosell.js"
+],
+"ver": "f3-eco-p1_new",
+"sec": 90,
+"arg": {
+"w": 1,
+"days": 16,
+"k": 0.8,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
+]
+}
+},
+{
+"name": "f3-eco-p1__new_2",
+"kind": "raw",
+"js": [
+"q_f3-eco-p1_ecosell.js"
+],
+"ver": "f3-eco-p1_new",
+"sec": 90,
+"arg": {
+"w": 2,
+"days": 16,
+"k": 0.8,
+"ids": [
+"plan-bolt4",
+"plan-guard4",
+"plan-sun4",
+"plan-dawn4",
+"plan-aid4",
+"plan-pot4",
+"plan-scale4",
+"plan-membrane4",
+"plan-drum4",
+"plan-compass4",
+"plan-pole4",
+"plan-brazier4",
+"plan-cold4",
+"plan-soup4",
+"plan-banquet4",
+"plan-repairbot4"
 ]
 }
 }
