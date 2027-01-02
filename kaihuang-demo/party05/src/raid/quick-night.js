@@ -85,12 +85,12 @@ function khQuickNight(g,b,id,offer){
       return !!(ride&&ride.phase!=='yard'||n.chase||j?.wave)
     }
     case 'nt_siren':
-      if(a?.k==='song'&&a.u.alive&&s.clock&&t-a.t>=2)fill('song','接唱金圈',a.t,a.z,a.r,4,a.at,a.u);
-      if(j?.kind==='note'){
-        const nun=n.sisters.map(m=>enemy(m.id)).find(u=>u?.alive);
-        if(nun)focus('nun','集火修女','留青圈',nun,j.first>t?j.first:j.until,nun.id);
-        if(!n.hush.length||j.verses)guard('choir','合唱',j.first);
-      }else if(!j)weak('女妖易伤');
+      if(j?.kind==='dirge')guard('dirge','哀歌',j.at);
+      else if(!j){
+        const nun=n.nuns.map(m=>enemy(m.id)).find(u=>u?.alive);
+        if(nun)focus('nun','集火修女','保石柱',nun,n.next,nun.id);
+        else weak('女妖失声')
+      }
       return !!j;
     case 'nt_king':{
       if(h?.kind==='seal'&&t-h.t>=.5&&!g.tanks.some(u=>u.alive&&dist(u,h.z)<=h.r))

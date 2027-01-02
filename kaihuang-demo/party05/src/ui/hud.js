@@ -710,7 +710,7 @@ function drawRaidFrames(c, G, pilotDpr=0) {
 function khStrikeHud(c,G,x,y,t){
   // 前七王的三次容错只扩展显示，不改变队友原先的决策逻辑。
   const courtNight=G.night;
-  const q=bpStrikes(G)||(G.heroic&&G.state==='play'&&courtNight?.court?.clock?{n:courtNight.faults||0,cap:ntFaultCap(G,courtNight)}:null);if(!q)return;
+  const q=bpStrikes(G)||(G.state==='play'&&courtNight&&(G.heroic?courtNight.court?.clock:isFinite(ntFaultCap(G,courtNight)))?{n:courtNight.faults||0,cap:ntFaultCap(G,courtNight)}:null);if(!q)return;
   c.save();
   for(let i=0;i<q.cap;i++){
     const X=x-i*17,used=i<q.n,last=q.n>0&&i===q.cap-1;

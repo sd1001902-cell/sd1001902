@@ -282,7 +282,8 @@ const NT_BLOW={
 };
 // 英雄卡点首领第二次关键失误就团灭，其余英雄首领第三次。普通王庭只重击、叠烙印，不会因失误团灭。
 const NT_DEADLY=new Set(['nt_witch','nt_rider','nt_king','nt_dragon']);
-const ntFaultCap=(g,n)=>!g.heroic?Infinity:NT_DEADLY.has(n.type)?2:3;
+// 方案里写了 cap:[普通,英雄] 的首领，普通也有次数上限（唱诗女妖三次）。
+const ntFaultCap=(g,n)=>!g.heroic?NT_PLANS[n.type]?.cap?.[0]||Infinity:NT_DEADLY.has(n.type)?2:3;
 const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
 function ntFaultWave(g,key,label){
   const n=g.night,rule=NT_HERO_FAULT[key];

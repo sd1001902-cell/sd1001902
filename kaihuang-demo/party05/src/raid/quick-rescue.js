@@ -10,9 +10,6 @@ function khRescueMarked(g,p){
 }
 function khRescueCan(g,u,id){
   if(!u.sk.includes(id)||id==='p_prayer'&&u.flags.t_hexflame)return false;
-  const hush=g.night?.cast;
-  if(hush?.kind==='hush'&&g.t>=hush.go&&g.t<hush.until&&ntCanCount(id)&&
-      hush.parts[u.id]?.num>=3&&!g.night.quiet?.some(m=>m.left>0&&dist(m,u)<=m.r))return false;
   if(SK[id].burst)return !(u.cds[id]>0)&&!khBurstLeft(g,u)&&u.sk[SK_SLOTS]===id;
   return (!(u.cds[id]>0)||khReady(g,id,u)?.bypass)&&u.res>=khSkillCost(g,u,id);
 }
