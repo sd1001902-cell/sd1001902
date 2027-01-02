@@ -7,7 +7,7 @@
  MOB[id].m7=[];
  // 两个数的是 [普通, 英雄]，只放宽限时和捅刺窗口。走法、分工、喝断的规矩两种难度同一套，玩家和队友也同一套。
  const K={
-   first:12,rest:18,retry:10,limit:[16,12],open:[1.8,1.2],gap:2,late:10,calm:3.6,last:2.6,
+   first:12,rest:18,retry:10,limit:[16,12],open:[1.8,1.12],gap:2,late:10,calm:3.6,last:2.6,
    ring:58,hold:.6,turn:.3,zone:116,half:1.08,chop:.65,leap:.55,mark:88,light:150,guard:[.38,.46,.55,.65]
  };
  const hard=(g,k)=>K[k][g.heroic?1:0];
@@ -132,6 +132,7 @@
  // 喝断：他一转身，捅刺区就露在背后。
  function turn(g,b,s,q,t){
    q.wins++;q.call=t.id;q.shout=q.chop=q.leap=null;q.ready=0;q.cue=false;
+   if(s.tauntCue)s.tauntCue=0;   // 已经喝住，嘲讽键的灯灭掉
    q.turn={t:0,dur:K.turn+hard(g,'open'),from:b.face,to:angle(b,t),by:t.id};
    b.swing=null;b.act='stag';b.actT=0;
    b.bc={id:'chiTurn',n:'被喝住',t:0,dur:q.turn.dur,hard:1};

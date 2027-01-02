@@ -114,7 +114,7 @@ function check(){
     until(r,()=>s.tauntCue,8);assert(s.tauntCue,'该亮灯');
     for(;lit<40&&s.tauntCue&&!q.turn;lit++)step(r);
     assert(lit>=36,'按嘲讽的窗口 '+(lit/30).toFixed(1)+' 秒');
-    step(r,press);step(r);step(r);assert(q.turn||s.taken.has(q.id),'亮灯后按就喝住');
+    step(r,press);step(r);step(r);assert(q.turn||s.taken.has(q.id),'亮灯后按就喝住');assert(!s.tauntCue,'喝住以后灯该灭');
     assert(until(r,()=>s.q!==q,4));assert(s.taken.has(q.id));assert.equal(s.mine,1)
   }
   console.log('通过 · 蚩尤两种难度同一套走法、六件全中、倒地接手、单坦与无坦、失误灭团、点名不去也灭团、玩家当坦克的嘲讽窗口、打完清场')
