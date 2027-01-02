@@ -145,9 +145,10 @@
     for(const p of n.posts)crack(g,n,p);
     n.round++;raise(g,b,n,g.t+4);
     if(bare.includes(g.player))ntPlanFail(g,'dirge','你没躲住 · 禁声 3 秒');
-    const bad=bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
+    // 你自己没躲住就算一次失误。队友偶尔漏一两个不算，免得被队友拖垮。
+    const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
     if(bad){
-      const why='哀歌 '+bare.length+' 人没躲住';
+      const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
       log(n,'哀歌失误');khReviewFault(g,'dirge');
       ntFaultWave(g,'dirge',why);
       if(g.state==='play'&&n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团');

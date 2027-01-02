@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="581e8852f70f">
+<meta name="kh-ver" content="1cbf9c579ead">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -88419,7 +88419,7 @@ moves:[
 see:'女妖开始读条，四根石柱背后各亮出一片{蓝影}，写着几个人，例如 2/4。你站进去会变成{绿影}，头顶写「躲好了」。满四个人的变成{红影}。',
 act:['开唱前 4 秒就有影子了，先看好离你最近的一根。','走到石柱背后，让石柱挡在你和女妖中间。','看见 4/4 就换一根。队友会给你让位置，你走到哪根，多出来的人会自己挪开。','站住别动，可以照常打、照常加血。'],
 good:'躲住的人只挨一点余音。',
-bad:'没躲住掉七八成血，3 秒放不出技能。三个人以上没躲住，算一次关键失误，全队叠一层「永夜烙印」，之后挨打都更疼。',
+bad:'没躲住掉七八成血，3 秒放不出技能。你自己没躲住，或者三个人以上没躲住，都算一次关键失误，全队叠一层「永夜烙印」，之后挨打都更疼。',
 nx:'读条 7.5 秒。第三次关键失误全团倒下。',
 hx:'读条 6 秒。第二次关键失误全团倒下。'},
 {n:'三圈声浪',who:'全队',at:'哀歌一唱完就来，连着三圈，每圈隔两秒多',
@@ -115447,9 +115447,9 @@ if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,'dirge')}
 for(const p of n.posts)crack(g,n,p);
 n.round++;raise(g,b,n,g.t+4);
 if(bare.includes(g.player))ntPlanFail(g,'dirge','你没躲住 · 禁声 3 秒');
-const bad=bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
+const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
 if(bad){
-const why='哀歌 '+bare.length+' 人没躲住';
+const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
 log(n,'哀歌失误');khReviewFault(g,'dirge');
 ntFaultWave(g,'dirge',why);
 if(g.state==='play'&&n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团');
