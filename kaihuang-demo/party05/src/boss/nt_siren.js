@@ -144,12 +144,15 @@
     // 唱完四根全碎，新的在下一个地方慢慢长出来。
     for(const p of n.posts)crack(g,n,p);
     n.round++;raise(g,b,n,g.t+4);
-    // 你自己没躲住就算一次失误。队友偶尔漏一两个不算，免得被队友拖垮。
+    // 你自己没躲住就算一次失误，只有你重伤，不给全队叠烙印。三个人以上没躲住才连累全队。
     const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
     if(bad){
       const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
       log(n,'哀歌失误');
-      ntFaultWave(g,'dirge',why);
+      if(own&&bare.length<3){
+        n.faults=(n.faults||0)+1;
+        if(n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团')
+      }else ntFaultWave(g,'dirge',why);
       if(g.state!=='play'||!liveP(g).length)return;
       const tip=(own?'你没躲住':bare.length+' 人没躲住')+(r.cap-n.faults===1?' · 再错一次团灭':' · 还能错一次');
       if(own)ntPlanFail(g,'dirge',tip);else{khReviewFault(g,'dirge');ntNote(g,false,tip)}

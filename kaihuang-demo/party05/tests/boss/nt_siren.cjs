@@ -30,6 +30,11 @@ module.exports=function(g,b,s,assert){
   for(let i=0;i<3;i++){g.party.forEach(u=>place(u,b.x+90*dcos(v.list[i].a),b.y+90*dsin(v.list[i].a)));full();while(!g.party.every(u=>v.list[i].done[u.id])){g.t+=TICK;tick()}}
   while(n.cast){g.t+=TICK;tick()}
   assert(n.weak-g.t>5.9&&n.weakK===1.25);
+  // 只有玩家自己没躲住也算一次失误，提示里写明还能错几次。
+  n.faults=0;n.brand=0;g.khDuty.wave=null;g.khDuty.waveCd=0;
+  sing();g.party.forEach((u,i)=>place(u,...(u===p?[b.x+40,b.y+40]:back(n.posts[i%4],46+(i>>2)*22))));full();g.ev.length=0;g.t=n.cast.at;tick();
+  assert.equal(n.faults,1,'自己没躲住要记失误');assert(!n.brand&&p.alive,'一个人的错不连累全队');assert.equal(ntFaultCap(g,n),R.cap);
+  n.cast.list.forEach(q=>q.go=-9999);tick();assert(!n.cast);
   // 都不躲：满血的人剩一口气，第二次（普通第三次）灭团。
   n.faults=0;n.brand=0;
   for(let i=1;i<=R.cap;i++){
@@ -41,11 +46,6 @@ module.exports=function(g,b,s,assert){
       n.cast.list.forEach(q=>q.go=-9999);tick();assert(!n.cast)
     }else assert(g.party.every(u=>!u.alive),'第'+i+'次灭团')
   }
-  // 只有玩家自己没躲住也算一次失误，提示里写明还能错几次。
-  n.faults=0;n.brand=0;g.khDuty.wave=null;g.khDuty.waveCd=0;n.round=0;
-  for(const u of g.party)u.alive=true;
-  full();sing();g.party.forEach((u,i)=>place(u,...(u===p?[b.x+40,b.y+40]:back(n.posts[i%4],46+(i>>2)*22))));full();g.ev.length=0;g.t=n.cast.at;tick();
-  assert.equal(n.faults,1,'自己没躲住要记失误');assert(n.brand===1&&p.alive);assert.equal(ntFaultCap(g,n),R.cap);
   ntReset(g);
   assert.equal(g.pillars.length,0);assert(!b.bc);assert(g.party.every(u=>!u.ntMuteUntil));assert.equal(b.def.ranged,MOB.nt_siren.ranged)
 };
