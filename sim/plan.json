@@ -1,20 +1,245 @@
 {
-"title": "全面测试 f3-talent-s1",
-"shards": 2,
+"title": "全面测试 f3-eco-b3",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-talent-s1_me": {
-"ref": "00535b21639f0e226035d79e318bdf42f77a7271"
+"f3-eco-b3_old": {
+"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
+},
+"f3-eco-b3_new": {
+"ref": "601a387474b824b31c0ab08451397420778767e7"
 }
 },
 "tasks": [
 {
-"name": "f3-talent-s1__all",
-"kind": "test",
-"ver": "f3-talent-s1_me",
-"sec": 11000
+"name": "f3-eco-b3__r_old1",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-eco-b3_f3buff.js",
+"rv.js"
+],
+"ver": "f3-eco-b3_old",
+"sec": 2.4,
+"chunk": 1,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c1",
+"eco": {
+"nopot": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c1",
+"eco": {
+"nopot": 1
+}
+}
+]
+}
+},
+{
+"name": "f3-eco-b3__r_old6",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-eco-b3_f3buff.js",
+"rv.js"
+],
+"ver": "f3-eco-b3_old",
+"sec": 2.4,
+"chunk": 6,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c6",
+"eco": {
+"nopot": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c6",
+"eco": {
+"nopot": 1
+}
+}
+]
+}
+},
+{
+"name": "f3-eco-b3__r_new1",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-eco-b3_f3buff.js",
+"rv.js"
+],
+"ver": "f3-eco-b3_new",
+"sec": 2.4,
+"chunk": 1,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c1",
+"eco": {
+"nopot": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c1",
+"eco": {
+"nopot": 1
+}
+}
+]
+}
+},
+{
+"name": "f3-eco-b3__r_new6",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-eco-b3_f3buff.js",
+"rv.js"
+],
+"ver": "f3-eco-b3_new",
+"sec": 2.4,
+"chunk": 6,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c6",
+"eco": {
+"nopot": 1
+}
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+20,
+45
+],
+"core": 1,
+"comt": 1,
+"tag": "T3",
+"etag": "c6",
+"eco": {
+"nopot": 1
+}
+}
+]
+}
 }
 ]
 }
