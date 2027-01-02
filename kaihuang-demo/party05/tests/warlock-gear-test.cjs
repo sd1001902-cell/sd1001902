@@ -125,8 +125,8 @@ function check(){
     // 队友跟别的职业同一套资格：实绩够了自动穿核心和通用，备着的套装按件数收益自己换齐
     for(const sp of [0,1]){
       const m={...crewPerson('烛影'+sp,'warlock'),r:'human',sp},p={i:-1,n:m.n,c:'warlock',r:'human',f:'seal',skill:.8};
-      const green=khGuildStarter(p,40),path={runs:5,best:12,normal:0xffffff,heroic:0xffffff},kit={eq:green,reserve:parts.map(s=>'set2_warlock_'+s),log:[],path};
-      eq(khCrewProgress({path:{runs:4}}).core,0);const rank=khCrewProgress(kit);eq(rank.core,3);eq(rank.common,2);
+      const green=khGuildStarter(p,40),path={runs:5,best:12,normal:0xffffff,heroic:0xffffff,core:3,common:2},kit={eq:green,reserve:parts.map(s=>'set2_warlock_'+s),log:[],path};
+      const rank=khCrewProgress(kit);eq(rank.core,3);eq(rank.common,2);
       const eqs=khCrewDress(p,kit,'dps',sp);ok(parts.every(s=>eqs[s]==='set2_warlock_'+s),'队友会换齐六件');
       const c=khPartyChar({cls:'warlock',lv:40,race:'human',fac:'seal',name:m.n},sp,{...kit,eq:eqs},40),st=charStats(c);
       eq(st.flags.khOrange,'warlock'+sp);eq(st.flags.khOrT,3);eq(st.flags.khOrCom,'warlock');eq(st.flags.khOrComT,2);ok(st.flags.khSu6);

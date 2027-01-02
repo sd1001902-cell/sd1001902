@@ -86,7 +86,8 @@ function khBotProfile(ch,id,n,c,r,level,source,loan=false){
   }
   const personal=khCrewGrowth(p,saved,lv);
   const eq=khWorldEq(p,lv,personal,source,loan);
-  return {p,key,lv,kit:personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq)};
+  const kit=personal?.eq===eq?personal:khKitSwap(p,{log:[],...personal},eq),path=khCrewCareer(p,kit.path);
+  return {p,key,lv,kit:path===kit.path?kit:{...kit,path}};
 }
 // 用实穿、最近换装和训练记录判断。旧版的 seen 只在迁移前读取。
 function khKitKnown(p,kit,id){

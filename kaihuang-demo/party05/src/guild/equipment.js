@@ -24,6 +24,8 @@ function khGuildKit(p,lv){
   // 入会、训练、分装时落实离线成长。旧会员丢掉的初装逐件找回，保留原来的换装记录。
   const eq=khWorldEq(p,lv,p.kit);
   if(eq!==p.kit.eq)p.kit=khKitSwap(p,p.kit,eq);
+  const path=khCrewCareer(p,p.kit.path);
+  if(path!==p.kit.path)p.kit={...p.kit,path};
   return p.kit;
 }
 function khGuildPerson(id,n,c){
@@ -307,7 +309,7 @@ function khGuildGivePanel(q,r,panel,back,next){
 }
 // 只读展示。先沿用会员本人的主修及备用套装，再取同一槽位的市场实物，不回写个人或借用装备。
 function khGuildDisplay(p,lv){
-  const kit={...p.kit,eq:socEq(p,lv),log:p.kit?.log||[]};
+  const kit={...p.kit,eq:socEq(p,lv),log:p.kit?.log||[],path:khCrewCareer(p,p.kit?.path)};
   const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c&&u.name===p.n);
   const role=live?roleOf(live):TREE[p.c][botTree(p.c,p.n)].role||'dps',ti=khGuildSpecIndex(p,role,live);
   if(lv>=LV_CAP){
@@ -344,7 +346,7 @@ function khGuildCard(el,p,lv,view=khGuildDisplay(p,lv)){
     const kitLine=(id,rank)=>rank&&ITEM[id]?'<div style="font-size:12px;color:'+QCOL[4]+'">'+khSocHall.kitIcon(id)+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
     const journey=lv<LV_CAP?'':'<div class="dim">满级五人及秘境 '+runs+' 次 · 最高限时 '+best+' 层<br>团本击杀 '+clears.join(' / ')+' · 英雄 '+hero+' 位</div>'+
       kitLine(khOrangeId(p.c,ti),core)+kitLine(khOrangeComId(p.c),common)+
-      '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心随主修生效。累计通关 5 次满级五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。<br>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层且击败 8 位不同的英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
+      '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心橙随主修生效，和你一样靠打首领碰运气，每个人手气不同。升阶要慢慢攒碎片，最快也要隔一两周：打完天倾墟八王升二阶，再打倒 4 位不同的英雄首领升三阶。<br>有核心橙、打完永夜王庭八王，就有通用橙。限时 12 层或打倒 8 位英雄首领升二阶，限时 15 层且打倒 8 位英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
       (kit.reserve||[]).map(id=>'<div>'+khSocHall.kitIcon(id)+itName(id)+'</div>').join('')+'</details>';
     el.innerHTML=khSocHall.wardrobe(p,lv,khGuildIl(kit.eq),khGuildChanges(effect),suit,journey,row,log);
     paintIcons(el);

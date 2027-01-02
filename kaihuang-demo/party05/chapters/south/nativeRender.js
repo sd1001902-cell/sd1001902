@@ -173,6 +173,8 @@ const PineRender=(()=>{
       if(x<-44||x>LW+44||top<-24||top>LH+35)continue;
       txt(c,n.station,x,top-(person?14:0),'700 12.5px '+FONT,'#ffe59f','center',3);
       if(person)txt(c,person,x,top,'700 11.5px '+FONT,d.zone==='sun'?'#ffe2df':'#c6f5fc','center',3)
+      // 金币有富余、绿字还没洗好，铸造大师名牌右上角亮个小红点
+      if(n.post.kind==='reforge'&&khReforgeDue())DArt.oval(c,x+32,top-(person?25:11),4.2,4.2,'#e0452f','#ffe9b8',1.3)
     }
     // 导向箭头只保留原生 HUD.mark，小路标仅在出口附近出现。
     if(!a.battle&&g.player.alive)for(const key of Object.keys(DT.maps[d.zone].points).filter(k=>/^to[A-Z]/.test(k))){

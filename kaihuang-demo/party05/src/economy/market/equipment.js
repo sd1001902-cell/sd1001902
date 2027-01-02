@@ -4,7 +4,7 @@
   const equipOf=(p,s)=>p.worn?.[s]||{id:p.out.eq[s],roll:p.tuned?.[p.out.eq[s]]}
   const keySlot=s=>s==='ring'||s==='trinket'?[s,s+'2']:[s]
   const outfitFields=['eq','lv','team','path','week','locks','days','job','rank']
-  const pathLimits={best:20,runs:999999,normal:0xffffff,heroic:0xffffff,wk:3000000000,kills:0xffffff,gifts:7,core:3,common:3,dry:3}
+  const pathLimits={best:20,runs:999999,n:9999999,up:99999,normal:0xffffff,heroic:0xffffff,wk:3000000000,kills:0xffffff,gifts:7,core:3,common:3,dry:3}
   function kitValid(p,z,size){
     const q=p.out
     if(q===undefined)return true
@@ -60,6 +60,15 @@
     const p=save.khMarket?.people?.[person.i]
     if(!p?.out||p.who!==person.n)return null
     return {...actualSet(p,person,lv,personal?.eq)}
+  }
+  // 旧档里居民记过二阶、三阶，可上场一直只按穿着的一阶算。按实际强度接着记，以后照新节奏升。
+  const wornRank=h=>h.n===undefined&&(h.core>1||h.common>1)?{...h,core:Math.min(1,h.core||0),common:Math.min(1,h.common||0)}:h
+  // 居民自己打出来的履历，和队友橙装共用一份记录（guild/progression.js 的 khCrewCareer）。
+  function career(person){
+    const save=typeof SAVE==='undefined'?null:SAVE
+    if(!person||save?.soc?.P?.[person.i]!==person||person.khHost)return null
+    const p=save.khMarket?.people?.[person.i]
+    return p?.out&&p.who===person.n?wornRank(p.out.path):null
   }
   function actualSet(p,z,lv,owned){
     const set=p.out.eq
