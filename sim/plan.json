@@ -1,1638 +1,566 @@
 {
-"title": "全面测试 rider-a3,pl-soc-m",
+"title": "全面测试 pl-long-off",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"rider-a3_new": {
-"ref": "b1fe40bc1870b63230f7e8d480cc776268f5af0b"
-},
-"pl-soc-m_me": {
+"pl-long-off_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "rider-a3__r_new",
-"kind": "rv",
+"name": "pl-long-off__youdu0_0",
+"kind": "raw",
 "js": [
-"raid.js",
-"q_rider-a3_rh.js"
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
 ],
-"ver": "rider-a3_new",
-"sec": 2.4,
-"chunk": 10,
+"ver": "pl-long-off_me",
 "arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warlock",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英T3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "warlock",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "H3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3橙x1",
-"hk": 1
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1F",
-"hk": 1.1,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warlock",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1F",
-"hk": 1.1,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1F",
-"hk": 1.1,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1F",
-"hk": 1.1,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1F",
-"hk": 1.1,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1F",
-"hk": 1.1,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1F",
-"hk": 1.1,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1G",
-"hk": 1.1,
-"rh": {
-"hp": 0.07,
-"v0": 90,
-"v1": 114,
-"ramp": 10,
-"rush": 12
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warlock",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1G",
-"hk": 1.1,
-"rh": {
-"hp": 0.07,
-"v0": 90,
-"v1": 114,
-"ramp": 10,
-"rush": 12
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1G",
-"hk": 1.1,
-"rh": {
-"hp": 0.07,
-"v0": 90,
-"v1": 114,
-"ramp": 10,
-"rush": 12
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1G",
-"hk": 1.1,
-"rh": {
-"hp": 0.07,
-"v0": 90,
-"v1": 114,
-"ramp": 10,
-"rush": 12
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1G",
-"hk": 1.1,
-"rh": {
-"hp": 0.07,
-"v0": 90,
-"v1": 114,
-"ramp": 10,
-"rush": 12
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1G",
-"hk": 1.1,
-"rh": {
-"hp": 0.07,
-"v0": 90,
-"v1": 114,
-"ramp": 10,
-"rush": 12
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1G",
-"hk": 1.1,
-"rh": {
-"hp": 0.07,
-"v0": 90,
-"v1": 114,
-"ramp": 10,
-"rush": 12
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1I",
-"hk": 1.1,
-"rh": {
-"hp": 0.076,
-"v0": 92,
-"v1": 117,
-"ramp": 10,
-"rush": 13
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warlock",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1I",
-"hk": 1.1,
-"rh": {
-"hp": 0.076,
-"v0": 92,
-"v1": 117,
-"ramp": 10,
-"rush": 13
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1I",
-"hk": 1.1,
-"rh": {
-"hp": 0.076,
-"v0": 92,
-"v1": 117,
-"ramp": 10,
-"rush": 13
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1I",
-"hk": 1.1,
-"rh": {
-"hp": 0.076,
-"v0": 92,
-"v1": 117,
-"ramp": 10,
-"rush": 13
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1I",
-"hk": 1.1,
-"rh": {
-"hp": 0.076,
-"v0": 92,
-"v1": 117,
-"ramp": 10,
-"rush": 13
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1I",
-"hk": 1.1,
-"rh": {
-"hp": 0.076,
-"v0": 92,
-"v1": 117,
-"ramp": 10,
-"rush": 13
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.1I",
-"hk": 1.1,
-"rh": {
-"hp": 0.076,
-"v0": 92,
-"v1": 117,
-"ramp": 10,
-"rush": 13
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25F",
-"hk": 1.25,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warlock",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25F",
-"hk": 1.25,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25F",
-"hk": 1.25,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25F",
-"hk": 1.25,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25F",
-"hk": 1.25,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25F",
-"hk": 1.25,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2x1.25F",
-"hk": 1.25,
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "人英T3橙",
-"play": "human"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2F",
-"play": "human",
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2F",
-"play": "human",
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2F",
-"play": "human",
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2F",
-"play": "human",
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "人普T2F",
-"play": "human",
-"rh": {
-"hp": 0.064,
-"v0": 88,
-"v1": 112,
-"ramp": 11,
-"rush": 11
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英不做:nohead",
-"spoil": "nohead"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英不做:noblock",
-"spoil": "noblock"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "英不做:nodrag",
-"spoil": "nodrag"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "普不做:nohead",
-"spoil": "nohead"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "普不做:noblock",
-"spoil": "noblock"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 1,
-"tag": "普不做:nodrag",
-"spoil": "nodrag"
-}
-]
-}
-},
-{
-"name": "pl-soc-m__m0",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
-],
-"ver": "pl-soc-m_me",
-"sec": 2.6,
-"chunk": 10,
-"arg": {
-"com": {
-"master": 0
-},
 "cells": [
 {
 "dg": "youdu",
-"boss": "t_taotie",
-"gear": "T2",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
+"boss": "t_fei",
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
 },
 {
 "dg": "youdu",
-"boss": "t_taotie",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
+"boss": "t_taowu",
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
 },
 {
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
+"dg": "youdu",
+"boss": "t_tuo",
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
 },
 {
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m0"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T2",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-14
-],
-"tag": "m0"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-14
-],
-"tag": "m0"
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
 }
 ]
-}
+},
+"sec": 55
 },
 {
-"name": "pl-soc-m__m4",
-"kind": "rv",
+"name": "pl-long-off__youdu0_4",
+"kind": "raw",
 "js": [
-"raid.js",
-"rv.js"
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
 ],
-"ver": "pl-soc-m_me",
-"sec": 2.6,
-"chunk": 10,
+"ver": "pl-long-off_me",
 "arg": {
-"com": {
-"master": 4
-},
 "cells": [
 {
 "dg": "youdu",
-"boss": "t_taotie",
-"gear": "T2",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
+"boss": "t_lei",
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
 },
 {
 "dg": "youdu",
 "boss": "t_taotie",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T2",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-14
-],
-"tag": "m4"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-14
-],
-"tag": "m4"
+"h": false,
+"gear": "T0",
+"n": 5,
+"m": 40
 }
 ]
-}
+},
+"sec": 55
 },
 {
-"name": "pl-soc-m__m12",
-"kind": "rv",
+"name": "pl-long-off__youdu1_0",
+"kind": "raw",
 "js": [
-"raid.js",
-"rv.js"
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
 ],
-"ver": "pl-soc-m_me",
-"sec": 2.6,
-"chunk": 10,
+"ver": "pl-long-off_me",
 "arg": {
-"com": {
-"master": 12
-},
 "cells": [
 {
 "dg": "youdu",
-"boss": "t_taotie",
+"boss": "t_fei",
+"h": true,
 "gear": "T2",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
+"n": 5,
+"m": 40
+},
+{
+"dg": "youdu",
+"boss": "t_taowu",
+"h": true,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"h": true,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": true,
+"gear": "T2",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__youdu1_4",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
 ],
-"tag": "m12"
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_lei",
+"h": true,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"h": true,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "youdu",
+"boss": "t_yong",
+"h": true,
+"gear": "T2",
+"n": 5,
+"m": 40
 },
 {
 "dg": "youdu",
 "boss": "t_taotie",
+"h": true,
 "gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "mage",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T2",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-14
-],
-"tag": "m12"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-14
-],
-"tag": "m12"
+"n": 5,
+"m": 40
 }
 ]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__tianqing0_0",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
 }
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__tianqing0_4",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"h": false,
+"gear": "T1",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__tianqing1_0",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__tianqing1_4",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"h": true,
+"gear": "T3",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__night0_0",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__night0_4",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_siren",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"h": false,
+"gear": "T2",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__night1_0",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off__night1_4",
+"kind": "raw",
+"js": [
+"q_pl-long-off_raid.js",
+"q_pl-long-off_off.js"
+],
+"ver": "pl-long-off_me",
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_siren",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"h": true,
+"gear": "H3",
+"n": 5,
+"m": 40
+}
+]
+},
+"sec": 55
 }
 ]
 }
