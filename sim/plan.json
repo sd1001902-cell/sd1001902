@@ -1,173 +1,20 @@
 {
-"title": "全面测试 fps-3",
+"title": "全面测试 fps-s2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"fps-3_e": {
-"ref": "6bbcf395f615eba5605b28f5f35b15ce477cc63b"
-},
-"fps-3_f": {
+"fps-s2_me": {
 "ref": "019aaf43696bd3e7c6a9f9902602679aec9c2056"
 }
 },
 "tasks": [
 {
-"name": "fps-3__e_ks_xiong",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"ks_xiong"
-],
-"ver": "fps-3_e",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__f_ks_xiong",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"ks_xiong"
-],
-"ver": "fps-3_f",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__e_ks_liubo",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"ks_liubo"
-],
-"ver": "fps-3_e",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__f_ks_liubo",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"ks_liubo"
-],
-"ver": "fps-3_f",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__e_night1",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"night1"
-],
-"ver": "fps-3_e",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__f_night1",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"night1"
-],
-"ver": "fps-3_f",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__e_night4",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"night4"
-],
-"ver": "fps-3_e",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__f_night4",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"night4"
-],
-"ver": "fps-3_f",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__e_tianqing5",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"tianqing5"
-],
-"ver": "fps-3_e",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__f_tianqing5",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"tianqing5"
-],
-"ver": "fps-3_f",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__e_youdu4",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"youdu4"
-],
-"ver": "fps-3_e",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
-},
-{
-"name": "fps-3__f_youdu4",
-"kind": "py",
-"file": "fps-3/f2.py",
-"args": [
-"youdu4"
-],
-"ver": "fps-3_f",
-"sec": 100,
-"env": {
-"KH_JOB": "fps-3"
-}
+"name": "fps-s2__all",
+"kind": "test",
+"ver": "fps-s2_me",
+"sec": 11000
 }
 ]
 }
