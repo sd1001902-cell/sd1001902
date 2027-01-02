@@ -1,32 +1,206 @@
 {
-"title": "全面测试 pl-soc-3",
-"shards": 1,
+"title": "全面测试 pl-gear-h2",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-soc-3_me": {
+"pl-gear-h2_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-soc-3__k",
-"kind": "raw",
-"ver": "pl-soc-3_me",
-"js": [
-"raid.js",
-"q_pl-soc-3_base.js",
-"q_pl-soc-3_life.js"
+"name": "pl-gear-h2__h3_warrior1",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"warrior",
+"1",
+"H3",
+"3"
 ],
-"arg": {
-"w": 1,
-"days": 30,
-"light": 1,
-"tries": 2,
-"save": 1
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
 },
-"sec": 800
+{
+"name": "pl-gear-h2__h3_paladin2",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"paladin",
+"2",
+"H3",
+"3"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__h3_hunter0",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"hunter",
+"0",
+"H3",
+"3"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__h3_rogue0",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"rogue",
+"0",
+"H3",
+"3"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__h3_priest2",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"priest",
+"2",
+"H3",
+"3"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__h3_mage2",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"mage",
+"2",
+"H3",
+"3"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__h3_warlock1",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"warlock",
+"1",
+"H3",
+"3"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__h3_warrior0",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"warrior",
+"0",
+"H3",
+"3"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__t0_warrior2",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"warrior",
+"2",
+"T0",
+"0"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__t0_hunter2",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"hunter",
+"2",
+"T0",
+"0"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__t0_mage2",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"mage",
+"2",
+"T0",
+"0"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
+},
+{
+"name": "pl-gear-h2__t0_warlock1",
+"kind": "py",
+"ver": "pl-gear-h2_me",
+"file": "pl-gear-h2/plg_hud.py",
+"args": [
+"warlock",
+"1",
+"T0",
+"0"
+],
+"sec": 60,
+"env": {
+"KH_JOB": "pl-gear-h2"
+}
 }
 ]
 }
