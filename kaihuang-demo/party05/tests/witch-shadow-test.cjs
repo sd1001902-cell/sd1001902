@@ -109,6 +109,16 @@ function witch(){
     assert(low[0]>(heroic?.45:.2)&&low[0]<.85,'第一次失误掉血 '+low)
   }
 
+  // 坦克的活：女巫四秒多还贴着镜子，全队被照伤、多开一个洞；拖出去就没事。
+  for(const heroic of [true,false])for(const out of [false,true]){
+    const r=still('mage',heroic,47030),{g,b,p,n}=r,j=open(r);j.trail=[];j.born=Infinity;n.court.next=Infinity;j.shards.forEach(q=>q.x+=3000);
+    const c=datan2(j.pull.y-j.y,j.pull.x-j.x);if(out){b.x=j.x+170*dcos(c);b.y=j.y+170*dsin(c)}
+    p.x=b.arena.x;p.y=b.arena.y+150;j.holes.length=0;run(r,4.9);
+    const lost=1-g.party.at(-1).hp/g.party.at(-1).hpMax;
+    if(out){assert(lost<.02&&j.extra&&!n.tally.glare,'拖出去了不该挨照')}
+    else{assert(lost>(heroic?.2:.12)&&lost<.5,'贴着镜子要挨照 '+lost.toFixed(2));assert.equal(j.holes.length,1);run(r,4);assert.equal(n.tally.glare,2,'赖着不走每四秒一次')}
+  }
+
   // 4 三个女巫：长得一样，只差影子。点错挨一下，点对全队转火，超时算失误。
   for(const heroic of [true,false]){
     const veil=seed=>{const r=still('mage',heroic,seed);r.b.hp=r.b.hpMax*.4;tick(r);r.n.next=Infinity;r.n.veilAt=r.g.t;tick(r);r.j=r.n.cast;assert.equal(r.j?.kind,'veil');return r};

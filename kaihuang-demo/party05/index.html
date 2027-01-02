@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="4b9b0be80c74">
+<meta name="kh-ver" content="6400b0029d58">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -88298,11 +88298,11 @@ key:'收镜片别走回头路。你走过的路，三秒后会有一个紫色倒
 lose:[
 '拾镜走回头路：先看清三片在哪，想好一笔画完的路线再动。走过的地方会留下{紫线}，别再踩。',
 '收完一片站着不动：倒影一直跟在后面三秒，停下来就被追上。收到一片马上去下一片。',
-'女巫贴着镜子：坦克四秒多还没把她拖出{紫圈}，地上就多一个{黑洞}。',
+'女巫贴着镜子：坦克四秒多还没把她拖出{紫圈}，镜光就照伤全队，赖着不走每四秒再来一下。',
 '打错女巫：脚下拖着长影子的两个是假的，打中会弹你一下。',
 '万镜回响没断：女巫读「万镜回响」时，谁的打断好了谁就按。'
 ],
-tank:'镜子一出来，镜子四周有一个大{紫圈}，主坦马上把女巫往圈外拖，四秒多拖出去就行。副坦去打银镜，留打断给「万镜回响」。',
+tank:'镜子一出来，镜子四周有一个大{紫圈}，主坦马上把女巫往圈外拖，四秒多之内拖出去。拖慢了全队每四秒掉一截血。副坦去打银镜，留打断给「万镜回响」。',
 tankH:'「倒影反刺」时两坦靠在一起，一起接。',
 heal:'盯住头上写着「拾镜」的人，他一撞就掉半管血。镜片收齐后三秒有「镜裂」，提前把全队抬满。',
 dps:'没轮到你拾镜就先打碎银镜，再打女巫。镜片收齐后的 7 秒、打破真身后的 6 秒、打断回响后的 5 秒，她受到的伤害多三成左右，爆发留到这时。',
@@ -88317,7 +88317,7 @@ hx:'撞一下掉六成血，{紫线}一直留到这轮结束。关键失误两�
 {n:'黑洞',who:'拾镜的人',at:'每次照镜时一起出现',
 see:'地上两个带{紫边}的黑圆，挡在最顺的路上。女巫贴着镜子不走，会再开一个。',
 act:['绕过去。每次都留了一条不用穿洞的路。','主坦把女巫拖出镜子四周的大{紫圈}，第三个就不会开。'],
-bad:'踩一下，普通掉三成多血，英雄掉近一半。'},
+bad:'踩一下，普通掉三成多血，英雄掉近一半。女巫没拖出{紫圈}，全队还会被镜光照掉两到三成血，每四秒一次。'},
 {n:'银镜',who:'输出',at:'每次照镜时一起出现',
 see:'女巫身边立着一个「银镜」，一条{紫线}连着女巫。',
 act:['不拾镜的人先打碎它。','银镜还在的时候，别打女巫。'],
@@ -118112,8 +118112,8 @@ const BODY=30,LINE=13;
 const HOLE=55,PULL=150;
 const HOLES=2,CAP=1300;
 const RULE={
-normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,need:.010,slips:3},
-heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,need:.012,slips:2}
+normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,glare:.24,need:.010,slips:3},
+heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,glare:.34,need:.013,slips:2}
 };
 const rule=g=>g.heroic?RULE.heroic:RULE.normal;
 const EDGE=[[-360,50],[-335,185],[-335,-130],[-225,-285],[65,-320],[235,-295],[335,-160],[350,30],[325,175],[-150,200],[150,200]];
@@ -118341,9 +118341,15 @@ if(!u)return;
 j.owner=u.id;j.route=null;j.reacts={};j.until=Math.max(j.until,t+3+3*left.length);fresh(j,t+1);
 ntSay(g,u===g.player?'换你拾镜 · 别走回头路':u.name+'接着拾镜',j.until)
 }
-if(t>=j.check&&dist(b,j)<PULL&&j.extra){
-j.holes.push({...j.extra,next:t+1.2});j.extra=null;j.check=Infinity;count(n,'extra');
-khCall(g,'mirrorHole','女巫贴着镜子 · 多开一个黑洞',-1)
+if(t>=j.check){
+if(dist(b,j)>=PULL)j.check=t+.25;
+else{
+j.check=t+4;count(n,'glare');
+if(j.extra){j.holes.push({...j.extra,next:t+1.2});j.extra=null;count(n,'extra')}
+khCall(g,'mirrorHole','女巫贴着镜子 · 快拖出紫圈',-1);
+for(const v of g.party)if(v.alive&&g.state==='play')hurt(g,b,v,rule(g).glare,'镜光灼身');
+if(!u.alive||g.state!=='play')return
+}
 }
 for(const z of j.holes)if(dist(u,z)<HOLE&&!(z.next>t)){
 z.next=t+1.4;count(n,'hole');hurt(g,b,u,rule(g).hole,'黑镜洞');
@@ -118553,7 +118559,7 @@ c.save();
 for(const d of j.holes){
 ntDisk(c,d,HOLE,'#c08bff','#0b061af0',mine?3:2);ntDisk(c,d,40,'#5b2f99','#06050c');ntDisk(c,d,20,'#1f1537','#020106')
 }
-if(j.extra&&dist(b,j)<PULL+6)ntDisk(c,j,PULL,tank?'#ff8bf0':'#c68bff99',tank?'#b04bff2e':null,tank?4:2);
+if(dist(b,j)<PULL+6)ntDisk(c,j,PULL,tank?'#ff8bf0':'#c68bff99',tank?'#b04bff2e':null,tank?4:2);
 ntDisk(c,j,17,'#fff5db','#7ee1ff84');
 const [x,y]=W2S(j.x,j.y),r=26*VIEW.z;
 c.fillStyle='#71ceff70';c.strokeStyle='#ecdfbd';c.lineWidth=2;
@@ -119482,7 +119488,7 @@ bpTune('tq_gonggong', [3.27, 4.48, 3.42], [2.94, 5.12, 3.42]);
 bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
 bpTune('nt_count', [3.80, 3.53, 3.39], [2.55, 4.56, 4.14]);
-bpTune('nt_witch', [4.30, 4.60, 4.90], [3.35, 4.70, 5.40]);
+bpTune('nt_witch', [4.10, 4.10, 4.90], [3.40, 5.00, 5.40]);
 bpTune('nt_rider', [3.10, 3.18, 3.17], [2.46, 3.50, 3.17]);
 bpTune('nt_siren', [3.20, 3.25, 3.26], [3.30, 3.57, 3.26]);
 bpTune('nt_king', [4.40, 2.84, 2.90], [3.45, 3.12, 2.90]);

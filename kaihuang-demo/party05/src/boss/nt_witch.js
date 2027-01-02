@@ -5,13 +5,13 @@
 (()=>{
   const DELAY=3;          // 倒影慢几秒
   const BODY=30,LINE=13;  // 碰到倒影、踩到影线的距离
-  const HOLE=55,PULL=150; // 黑洞半径；女巫离镜子不到这么远就多开一个洞
+  const HOLE=55,PULL=150; // 黑洞半径；女巫离镜子不到这么远就算贴着镜子
   const HOLES=2,CAP=1300; // 黑洞个数；一轮最好走的路不超过这么长
-  // 普通和英雄是同一套招、同一套队友走法，只差伤害和宽松程度（用户 2027-01-02）。touch、hole、wrong 是真正掉的血。
+  // 普通和英雄是同一套招、同一套队友走法，只差伤害和宽松程度（用户 2027-01-02）。touch、hole、wrong、glare 是真正掉的血。
   // rest 是留给看图、愣神和走偏的秒数，限时跟着这一轮的路长走；born 是倒影晚几秒才记；life 是影线几秒散；slips 是第几次失误灭团。
   const RULE={
-    normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,need:.010,slips:3},
-    heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,need:.012,slips:2}
+    normal:{rest:7,born:2.2,life:5,touch:.38,hole:.34,find:13,wrong:.30,glare:.24,need:.010,slips:3},
+    heroic:{rest:4,born:1.6,life:99,touch:.62,hole:.48,find:10.5,wrong:.45,glare:.34,need:.013,slips:2}
   };
   const rule=g=>g.heroic?RULE.heroic:RULE.normal;
   // 镜片只落在这几处（相对场地中心），路也只在 BOX 里找。都在画面里，躲开队伍框、技能键和脚下的血条。
@@ -263,9 +263,16 @@
       j.owner=u.id;j.route=null;j.reacts={};j.until=Math.max(j.until,t+3+3*left.length);fresh(j,t+1);
       ntSay(g,u===g.player?'换你拾镜 · 别走回头路':u.name+'接着拾镜',j.until)
     }
-    if(t>=j.check&&dist(b,j)<PULL&&j.extra){
-      j.holes.push({...j.extra,next:t+1.2});j.extra=null;j.check=Infinity;count(n,'extra');
-      khCall(g,'mirrorHole','女巫贴着镜子 · 多开一个黑洞',-1)
+    // 坦克的活：四秒多还没把女巫拖出紫圈，镜光就照伤全队、多开一个黑洞。赖着不走，每四秒再照一次。
+    if(t>=j.check){
+      if(dist(b,j)>=PULL)j.check=t+.25;
+      else{
+        j.check=t+4;count(n,'glare');
+        if(j.extra){j.holes.push({...j.extra,next:t+1.2});j.extra=null;count(n,'extra')}
+        khCall(g,'mirrorHole','女巫贴着镜子 · 快拖出紫圈',-1);
+        for(const v of g.party)if(v.alive&&g.state==='play')hurt(g,b,v,rule(g).glare,'镜光灼身');
+        if(!u.alive||g.state!=='play')return
+      }
     }
     for(const z of j.holes)if(dist(u,z)<HOLE&&!(z.next>t)){
       z.next=t+1.4;count(n,'hole');hurt(g,b,u,rule(g).hole,'黑镜洞');
@@ -499,7 +506,7 @@
       ntDisk(c,d,HOLE,'#c08bff','#0b061af0',mine?3:2);ntDisk(c,d,40,'#5b2f99','#06050c');ntDisk(c,d,20,'#1f1537','#020106')
     }
     // 女巫还贴着镜子时亮出紫圈，坦克一看就知道要拖出去。
-    if(j.extra&&dist(b,j)<PULL+6)ntDisk(c,j,PULL,tank?'#ff8bf0':'#c68bff99',tank?'#b04bff2e':null,tank?4:2);
+    if(dist(b,j)<PULL+6)ntDisk(c,j,PULL,tank?'#ff8bf0':'#c68bff99',tank?'#b04bff2e':null,tank?4:2);
     ntDisk(c,j,17,'#fff5db','#7ee1ff84');
     const [x,y]=W2S(j.x,j.y),r=26*VIEW.z;
     c.fillStyle='#71ceff70';c.strokeStyle='#ecdfbd';c.lineWidth=2;
