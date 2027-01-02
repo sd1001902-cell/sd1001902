@@ -294,7 +294,7 @@ function raidRespawn(G) {
     Object.assign(k,{phase:'throne',time:0,order:false});
     b.y=b.py=k.from;b.moving=0;delete b.crownStride;
   }
-  if(G.crownClimb&&G.byId[G.crownClimb.id]?.alive){
+  if(G.crownClimb&&!G.khWon){
     delete G.crownFallen;
     Object.assign(G.crownClimb,{phase:'waiting',time:0,order:false});
   }
