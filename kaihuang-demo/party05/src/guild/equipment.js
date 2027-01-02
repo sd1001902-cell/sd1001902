@@ -23,7 +23,7 @@ function khGuildKit(p,lv){
   }
   // 入会、训练、分装时落实离线成长。旧会员丢掉的初装逐件找回，保留原来的换装记录。
   const eq=khWorldEq(p,lv,p.kit);
-  if(eq!==p.kit.eq)p.kit={...p.kit,eq};
+  if(eq!==p.kit.eq)p.kit=khKitSwap(p,p.kit,eq);
   return p.kit;
 }
 function khGuildPerson(id,n,c){
