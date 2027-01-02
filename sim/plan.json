@@ -1,1527 +1,475 @@
 {
-"title": "全面测试 siren-a3",
-"shards": 2,
+"title": "全面测试 pl-gear-h3,pl-raid-2",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"siren-a3_old": {
-"ref": "a799b05f8a20e6bbf673770d26298f76354980b7"
+"pl-gear-h3_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 },
-"siren-a3_new": {
-"ref": "21a10da12e4286314da9794f503c4dec10e5a68b"
+"pl-raid-2_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "siren-a3__new",
-"kind": "rv",
+"name": "pl-gear-h3__t0_warlock1",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"warlock",
+"1",
+"T0",
+"0"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__t0_warrior2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"warrior",
+"2",
+"T0",
+"0"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__t0_mage2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"mage",
+"2",
+"T0",
+"0"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__t0_hunter2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"hunter",
+"2",
+"T0",
+"0"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_warrior1",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"warrior",
+"1",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_warrior2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"warrior",
+"2",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_rogue0",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"rogue",
+"0",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_rogue2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"rogue",
+"2",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_mage2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"mage",
+"2",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_mage0",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"mage",
+"0",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_warlock1",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"warlock",
+"1",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_warlock0",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"warlock",
+"0",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_hunter0",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"hunter",
+"0",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_hunter1",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"hunter",
+"1",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_paladin2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"paladin",
+"2",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_priest2",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"priest",
+"2",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_warrior0",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"warrior",
+"0",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_paladin1",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"paladin",
+"1",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-gear-h3__h3_priest0",
+"kind": "py",
+"ver": "pl-gear-h3_me",
+"file": "pl-gear-h3/plg_hud.py",
+"args": [
+"priest",
+"0",
+"H3",
+"3"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "pl-gear-h3"
+}
+},
+{
+"name": "pl-raid-2__L_mage1",
+"kind": "raw",
 "js": [
 "raid.js",
-"q_siren-a3_sr.js"
+"q_pl-raid-2_nt.js",
+"q_pl-raid-2_go.js"
 ],
-"ver": "siren-a3_new",
-"sec": 3.2,
-"chunk": 10,
 "arg": {
-"com": {
-"dg": "night",
-"boss": "nt_siren",
-"master": 6
-},
-"cells": [
-{
-"boss": "nt_siren",
-"gear": "T3",
+"seed": 1,
 "cls": "mage",
 "ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
 "gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
+"crewIl": [
+50,
+62
 ],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"tune": [
-3.0,
-3.25,
-3.26
+"best": 1,
+"plan": [
+[
+"youdu",
+false
 ],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
+[
+"tianqing",
+false
 ],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 f",
-"tune": [
-3.2,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.2,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 f",
-"tune": [
-3.2,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.2,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 f",
-"tune": [
-3.2,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.2,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 f",
-"tune": [
-3.2,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.2,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 f",
-"tune": [
-3.2,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.2,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 f",
-"tune": [
-3.2,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.2,
-"grow": 0.1,
-"ring": 0.85
-}
-}
+[
+"night",
+false
 ]
-}
+],
+"maxTry": 12,
+"giveUp": "skip",
+"open": 1,
+"hours": 3,
+"gold": 8000
+},
+"sec": 170,
+"ver": "pl-raid-2_me"
 },
 {
-"name": "siren-a3__hum",
-"kind": "rv",
+"name": "pl-raid-2__L_warrior1",
+"kind": "raw",
 "js": [
 "raid.js",
-"q_siren-a3_sr.js"
+"q_pl-raid-2_nt.js",
+"q_pl-raid-2_go.js"
 ],
-"ver": "siren-a3_new",
-"sec": 3.2,
-"chunk": 10,
 "arg": {
-"com": {
-"dg": "night",
-"boss": "nt_siren",
-"master": 6
-},
-"cells": [
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
+"seed": 1,
 "cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "hunter",
 "ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "H3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 3,
-"comt": 1,
-"tag": "英H3 F",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.2
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F 圈1.0 治疗松",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.0
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F 圈1.0 治疗松",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.0
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "warrior",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F 圈1.0 治疗松",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.0
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F 圈1.0 治疗松",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.0
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "hunter",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F 圈1.0 治疗松",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.0
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"heroic": true,
-"n": [
-0,
-12
-],
-"core": 1,
-"comt": 0,
-"tag": "英T3 F 圈1.0 治疗松",
-"play": "human",
-"tune": [
-2.6,
-3.57,
-3.26
-],
-"rule": {
-"echo": 0.8,
-"grow": 0.09,
-"ring": 1.0
-}
-},
-{
-"boss": "nt_siren",
 "gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
+"crewIl": [
+50,
+62
 ],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
+"best": 1,
+"plan": [
+[
+"youdu",
+false
 ],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
+[
+"tianqing",
+false
 ],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 d",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 0.9,
-"grow": 0.08,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "warrior",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "hunter",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-},
-{
-"boss": "nt_siren",
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"heroic": false,
-"n": [
-0,
-12
-],
-"core": 0,
-"comt": 0,
-"tag": "普T2 e",
-"play": "human",
-"tune": [
-3.0,
-3.25,
-3.26
-],
-"rule": {
-"echo": 1.05,
-"grow": 0.1,
-"ring": 0.85
-}
-}
+[
+"night",
+false
 ]
-}
+],
+"maxTry": 12,
+"giveUp": "skip",
+"open": 1,
+"hours": 3,
+"gold": 8000
+},
+"sec": 170,
+"ver": "pl-raid-2_me"
+},
+{
+"name": "pl-raid-2__L_priest1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-2_nt.js",
+"q_pl-raid-2_go.js"
+],
+"arg": {
+"seed": 1,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"youdu",
+false
+],
+[
+"tianqing",
+false
+],
+[
+"night",
+false
+]
+],
+"maxTry": 12,
+"giveUp": "skip",
+"open": 1,
+"hours": 3,
+"gold": 8000
+},
+"sec": 170,
+"ver": "pl-raid-2_me"
+},
+{
+"name": "pl-raid-2__W30",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-2_nt.js",
+"q_pl-raid-2_go.js"
+],
+"arg": {
+"seed": 3,
+"gear": "T1",
+"crewIl": [
+46,
+56
+],
+"plan": [
+[
+"youdu",
+true
+]
+],
+"maxTry": 30,
+"giveUp": "skip",
+"open": 1,
+"hours": 4,
+"gold": 8000,
+"verbose": 1
+},
+"sec": 170,
+"ver": "pl-raid-2_me"
 }
 ]
 }
