@@ -25,7 +25,7 @@ function khSuitWorth(key,counts){
 const khGearEdge=v=>Math.min(3,Math.max(0,v)*.04);
 /* 身上的套装什么时候可以拆：新套装里 T3 到了四件，或者新的一阶六件齐了。
    两三件新套装先攒着。木桩上 T1、T2 混搭有几个主修反而变弱，最多少 6%。
-   圣疗骑的 T2 六件救急快，真打祝融时 T2 两件加 T3 四件只赢五成，T2 六件赢七成半，所以 T3 也要六件齐了才换。 */
+   圣疗骑的 T2 六件救急快，英雄祝融各打 160 场，T2 六件赢七成一，T2 两件加 T3 四件只赢五成三，所以 T3 也要六件齐了才换。 */
 const khSuitNeed=key=>key==='paladin1'?6:4;
 function khSuitSwap(key,now,next){
   const more=[1,2,3].filter(t=>next[t]>>1>now[t]>>1),less=[1,2,3].some(t=>next[t]>>1<now[t]>>1);
