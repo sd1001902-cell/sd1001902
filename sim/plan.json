@@ -1,130 +1,218 @@
 {
-"title": "全面测试 pl-long-kit,pl-level-l1",
-"shards": 3,
+"title": "全面测试 pl-raid-7",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-long-kit_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
-},
-"pl-level-l1_me": {
+"pl-raid-7_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-long-kit__k1",
+"name": "pl-raid-7__D_mage1",
 "kind": "raw",
 "js": [
-"q_pl-long-kit_raid.js",
-"q_pl-long-kit_long.js"
+"raid.js",
+"q_pl-raid-7_nt.js",
+"q_pl-raid-7_diag.js",
+"q_pl-raid-7_go.js"
 ],
-"ver": "pl-long-kit_me",
 "arg": {
-"days": 14,
 "seed": 1,
-"tries": 2,
-"keys": 2,
-"field": 0,
-"alt": 0,
-"dumpEvery": 99
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
 },
-"sec": 200
+"sec": 110,
+"ver": "pl-raid-7_me"
 },
 {
-"name": "pl-long-kit__k5",
+"name": "pl-raid-7__D_mage2",
 "kind": "raw",
 "js": [
-"q_pl-long-kit_raid.js",
-"q_pl-long-kit_long.js"
+"raid.js",
+"q_pl-raid-7_nt.js",
+"q_pl-raid-7_diag.js",
+"q_pl-raid-7_go.js"
 ],
-"ver": "pl-long-kit_me",
 "arg": {
-"days": 14,
-"seed": 5,
-"tries": 2,
-"keys": 2,
-"field": 0,
-"alt": 0,
-"dumpEvery": 99
+"seed": 2,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
 },
-"sec": 200
+"sec": 110,
+"ver": "pl-raid-7_me"
 },
 {
-"name": "pl-long-kit__k6",
+"name": "pl-raid-7__D_rogue3",
 "kind": "raw",
 "js": [
-"q_pl-long-kit_raid.js",
-"q_pl-long-kit_long.js"
+"raid.js",
+"q_pl-raid-7_nt.js",
+"q_pl-raid-7_diag.js",
+"q_pl-raid-7_go.js"
 ],
-"ver": "pl-long-kit_me",
 "arg": {
-"days": 14,
-"seed": 6,
-"tries": 2,
-"keys": 2,
-"field": 0,
-"alt": 0,
-"dumpEvery": 99
+"seed": 3,
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
 },
-"sec": 200
+"sec": 110,
+"ver": "pl-raid-7_me"
 },
 {
-"name": "pl-level-l1__city40",
-"kind": "py",
-"ver": "pl-level-l1_me",
-"file": "pl-level-l1/look.py",
-"args": [
-"city40",
-"warrior_seal_40.json"
+"name": "pl-raid-7__D_warrior1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-7_nt.js",
+"q_pl-raid-7_diag.js",
+"q_pl-raid-7_go.js"
 ],
-"sec": 220,
-"env": {
-"KH_JOB": "pl-level-l1"
-}
+"arg": {
+"seed": 1,
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 110,
+"ver": "pl-raid-7_me"
 },
 {
-"name": "pl-level-l1__ride20",
-"kind": "py",
-"ver": "pl-level-l1_me",
-"file": "pl-level-l1/look.py",
-"args": [
-"ride20",
-"warrior_seal_20.json"
+"name": "pl-raid-7__D_priest1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-7_nt.js",
+"q_pl-raid-7_diag.js",
+"q_pl-raid-7_go.js"
 ],
-"sec": 200,
-"env": {
-"KH_JOB": "pl-level-l1"
-}
+"arg": {
+"seed": 1,
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
+},
+"sec": 110,
+"ver": "pl-raid-7_me"
 },
 {
-"name": "pl-level-l1__gather10",
-"kind": "py",
-"ver": "pl-level-l1_me",
-"file": "pl-level-l1/look.py",
-"args": [
-"gather10",
-"mage_star_10.json"
+"name": "pl-raid-7__D_mage4",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_pl-raid-7_nt.js",
+"q_pl-raid-7_diag.js",
+"q_pl-raid-7_go.js"
 ],
-"sec": 240,
-"env": {
-"KH_JOB": "pl-level-l1"
-}
+"arg": {
+"seed": 4,
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"crewIl": [
+50,
+62
+],
+"best": 1,
+"plan": [
+[
+"night",
+false
+]
+],
+"maxTry": 8,
+"giveUp": "skip",
+"open": 1,
+"hours": 2.5,
+"gold": 20000
 },
-{
-"name": "pl-level-l1__fight20",
-"kind": "py",
-"ver": "pl-level-l1_me",
-"file": "pl-level-l1/look.py",
-"args": [
-"fight20",
-"mage_star_20.json"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "pl-level-l1"
-}
+"sec": 110,
+"ver": "pl-raid-7_me"
 }
 ]
 }
