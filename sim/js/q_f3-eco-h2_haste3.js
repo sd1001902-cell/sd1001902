@@ -1,6 +1,7 @@
 // 木桩：破晓药水、战鼓改前改后各主修多打多少。ARG={specs:[..],secs,s}
 const A4=JSON.parse(ARG),T0=clock.now;{const k0=khCraftBonus;khCraftBonus=function(g,u,k){return k0(g,u,k)+(k==='haste'&&u?(u.khDrum?.06:0)+(u.khDawn?.10:0):0)}}
 const CONDS={none:()=>[0,0],dawn90:t=>[t%90<15,0],drum90:t=>[0,t%90<12],dawn:()=>[1,0],drum:()=>[0,1]};
+for(const t of [0,1,2])if(TREE.warlock?.[t]&&!SPEC.some(x=>x.cls==='warlock'&&x.ti===t))SPEC.push({cls:'warlock',ti:t,n:'术士·'+TREE.warlock[t].n,role:'dps'});
 for(const sp of SPEC){
   const key=sp.cls+sp.ti;if(A4.specs&&!A4.specs.includes(key))continue;if(sp.role!=='dps')continue;
   const row={};let ch;
