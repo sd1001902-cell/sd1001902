@@ -170,7 +170,7 @@ function khDungeonFighting(g) {
   return g?.kind==='dungeon' && g.state==='play' && (g.big ? raidFighting(g) : g.pull && !g.cleared);
 }
 function khCanRetreat(g, fighting=khDungeonFighting(g)) {
-  return !!fighting && !HUD.mapBig && !PEND && (g.raid || !CH?.khLoot?.length);
+  return !!fighting && !HUD.mapBig && !PEND && (CH?.khLoot||[]).every(q=>khEco.get('corpse').holds(g,q));
 }
 // 团本倒下三个以上、首领还剩四成多血，这把基本翻不回来，左侧旗帜改为优先「撤退重来」
 function khRaidLost(g) {

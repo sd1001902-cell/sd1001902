@@ -71,7 +71,12 @@ async function run(){
     const b=slay(g,order[5]);
     assert.equal(corpse.spots(g).length,1);
     assert(label().endsWith(ch.khLoot[0].title.replace('英雄 · ','')),label());
-    const f=HUD.ctx;assert(f.w>=144&&f.h+12>=40);
+    // 互动键连同手指余量不小于 40×40，不碰技能键、小地图和队友栏。
+    hudCtxLayout(176);const f=HUD.ctx,k=[f.x-6,f.y-6,f.x+f.w+6,f.y+f.h+6];assert(k[2]-k[0]>=40&&k[3]-k[1]>=40);
+    for(const o of [HUD.map,...HUD.btn,...HUD.frames]){
+      const r=o.r||0,[x0,y0,x1,y1]=r?[o.x-r,o.y-r,o.x+r,o.y+r]:[o.x,o.y,o.x+o.w,o.y+o.h];
+      assert(k[2]<=x0||k[0]>=x1||k[3]<=y0||k[1]>=y1,'互动键压住了别的键 '+[k,x0,y0,x1,y1])
+    }
     search();assert(dist(g.player,b)<100);
     rollOut();assert(!ch.khLoot&&SCREEN==='play'&&!PAUSED);assert.equal(corpse.spots(g).length,0);
     frames(90);assert(SCREEN==='play'&&!PEND&&!/摸尸体/.test(label()),'同一具不能再摸');
@@ -135,6 +140,34 @@ async function run(){
   slay(g,'tq_xiangliu');search();rollOut();
   slay(g,'tq_chen');assert.equal(corpse.spots(g).length,1);search();rollOut();
   g=enter('night',false,0);slay(g,'nt_gargoyle');assert.equal(corpse.spots(g).length,1);search();rollOut();
+  // 换场景：坐囚车、坐船、上升降台的路上不出互动键，到站后战利品在脚边，只有一份。
+  for(const [dg,from,id,ride] of [['youdu',1,'t_taowu',g=>raidTripStart(g,'prison',g.map.regions[1])],['tianqing',1,'tq_kunpeng',g=>raidTripStart(g,'cloud',g.map.regions[1])],
+    ['night',1,'nt_wolf',g=>crownTransitStart(g,g.map.regions[1])],['night',5,'nt_siren',g=>crownTransitStart(g,g.map.regions[3])]]){
+    g=enter(dg,false,from);slay(g,id);const q=ch.khLoot[0];assert(ride(g),dg+' 没出发');
+    SLOWT=0;frames(20);assert(g.crownTransfer&&!/摸尸体|战利品/.test(HUD.ctxOn?.s||''),'路上不能摸');
+    assert(frames(400,()=>!g.crownTransfer));frames(40);
+    assert(ch.khLoot.length===1&&ch.khLoot[0]===q&&corpse.spots(g).length===1,id);
+    if(!/^(摸尸体|翻战利品) · /.test(label()))throw Error(id+' 到站后够不着 '+JSON.stringify(corpse.spots(g).map(v=>[v.x-g.player.x,v.y-g.player.y,v.ready,v.bag])));
+    search();rollOut()
+  }
+  // 摸到一半切后台：东西已经在存档里，回来还能摸，摸完也只有一份。
+  g=enter('night',false,1);slay(g,'nt_wolf');label();HUD.ctxOn.fn();assert(frames(240,searching));frames(10);
+  khSuspendGame();assert(JSON.parse(khReadDisk()).chars[SAVE.cur].khLoot.length===1&&PAUSED);
+  khSuspended=false;PAUSED=false;khWaitResume=false;uiShow('');LAST=now;
+  if(!frames(90,rolling)){assert(!searching()&&ch.khLoot.length===1);search()}
+  rollOut();assert(!ch.khLoot);
+  // 尾王和全队一起倒下也算打通：不报团灭，队友被扶起来，尸体照样能摸。
+  for(const [dg,id] of [['youdu','t_taotie'],['tianqing','tq_gonggong'],['night','nt_dragon']]){
+    g=enter(dg,false,7);slay(g,id);
+    const wild=g.units.find(u=>u.team===1&&!u.arena&&u.pk);
+    if(wild){wild.alive=true;wild.hp=wild.hpMax;wild.deadT=0;wild.x=wild.px=g.player.x+120;wild.y=wild.py=g.player.y;wild.combat=true}
+    for(const u of g.party)kill(g,u,null);
+    assert(g.state==='play');frames(700,()=>g.party.every(u=>u.alive)&&!raidFighting(g));
+    assert(g.state==='play'&&!PEND&&SCREEN==='play'&&g.party.every(u=>u.alive),id+' 打通后又团灭了 '+g.state);
+    frames(50);assert(corpse.spots(g).length===1&&ch.khLoot.length===1);
+    if(wild){wild.alive=false;wild.deadT=99}
+    frames(10);search();rollOut();assert(frames(60,()=>SCREEN==='pop')&&view.title.includes('打通了'));press('回主城');home()
+  }
   // 打通了没摸就走，先掷点，再出通关页，最后回城。
   for(const heroic of [false,true]){
     g=enter('night',heroic,7);slay(g,'nt_dragon');
@@ -147,6 +180,6 @@ async function run(){
   G.stage.boss=dog;G.ev=[{k:'clear',boss:dog,i:0,last:0}];metaEvents();G.ev=[];
   assert(PEND?.boss===dog&&PEND.t===1.8&&!corpse.spots(G).length);
   assert.deepEqual(khFaults().map(f=>f.text),[]);
-  console.log('通过 · 三座团本普通和英雄 '+seen+' 王先摸后掷，开着自动拾取也要摸；中断重来、手动不代走、基础自动自己去摸；连打两王各摸各的、换区跟到脚边；回城、刷新、存盘失败、团灭都不丢不重；尾王先摸、再掷点、再通关页，没摸就走也一样；五人本不变')
+  console.log('通过 · 三座团本普通和英雄 '+seen+' 王先摸后掷，开着自动拾取也要摸；中断重来、手动不代走、基础自动自己去摸；连打两王各摸各的、换区跟到脚边；囚车、坐船、升降台到站后跟到脚边；回城、刷新、切后台、存盘失败、团灭都不丢不重；和尾王同归于尽也算打通；尾王先摸、再掷点、再通关页，没摸就走也一样；五人本不变')
 }
 sandbox(run).catch(e=>{console.error(e);process.exitCode=1});

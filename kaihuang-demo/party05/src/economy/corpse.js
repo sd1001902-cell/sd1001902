@@ -13,7 +13,11 @@ khEco.add('corpse',(()=>{
   // 首领倒下那一拍。有东西可摸就不排掷点窗，尾王把场子留着，人还能走动。
   function hold(g,e){
     if(!at(g)?.spots.some(v=>v.q.boss===e.boss))return false;
-    if(e.last){g.state='play';g.khWon=g.t}
+    if(e.last){
+      g.state='play';g.khWon=g.t;
+      // 打通以后不再算团灭。还缠着的小怪散去，倒下的队友照旧被扶起来。
+      for(const u of g.units)if(u.team===1&&u.alive&&u.combat)mobReset(g,u)
+    }
     return true
   }
   const holds=(g,q)=>!!at(g)?.spots.some(v=>v.q===q);
@@ -100,7 +104,7 @@ khEco.add('corpse',(()=>{
     // 尾王那一份分完就算打通，前面漏摸的接在通关页前一起补。
     if(g.khWon&&!PEND&&!s.spots.some(v=>v.q.last)){scene=null;g.state='ending';g.endIn=.4;return}
     for(const v of s.spots){
-      if(jump&&gap(p,v)>FAR)v.lost=true;
+      if(jump&&gap(p,v)>NEAR)v.lost=true;
       if(v.ready){if(v.lost&&calm(g))bring(g,v)}
       else if(g.rideQuest)v.fell=true;
       else if(g.t-v.t>=1.2&&p.alive&&!staged(g))settle(g,v)
