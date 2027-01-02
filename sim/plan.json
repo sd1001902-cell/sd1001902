@@ -1,120 +1,119 @@
 {
-"title": "全面测试 pl-ks-uid,pl-eco-12",
+"title": "全面测试 pl-soc-6,pl-soc-7",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-ks-uid_me": {
+"pl-soc-6_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 },
-"pl-eco-12_me": {
+"pl-soc-7_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-ks-uid__end",
-"kind": "py",
-"ver": "pl-ks-uid_me",
-"file": "pl-ks-uid/ui2.py",
-"args": [
-"end"
+"name": "pl-soc-6__n0",
+"kind": "raw",
+"ver": "pl-soc-6_me",
+"js": [
+"raid.js",
+"q_pl-soc-6_moves.js"
 ],
+"arg": {
+"list": [
+[
+"night",
+"nt_gargoyle"
+],
+[
+"night",
+"nt_rider"
+]
+],
+"n": 2
+},
+"sec": 150
+},
+{
+"name": "pl-soc-6__n1",
+"kind": "raw",
+"ver": "pl-soc-6_me",
+"js": [
+"raid.js",
+"q_pl-soc-6_moves.js"
+],
+"arg": {
+"list": [
+[
+"night",
+"nt_wolf"
+],
+[
+"night",
+"nt_siren"
+]
+],
+"n": 2
+},
+"sec": 150
+},
+{
+"name": "pl-soc-6__n2",
+"kind": "raw",
+"ver": "pl-soc-6_me",
+"js": [
+"raid.js",
+"q_pl-soc-6_moves.js"
+],
+"arg": {
+"list": [
+[
+"night",
+"nt_count"
+],
+[
+"night",
+"nt_king"
+]
+],
+"n": 2
+},
+"sec": 150
+},
+{
+"name": "pl-soc-6__n3",
+"kind": "raw",
+"ver": "pl-soc-6_me",
+"js": [
+"raid.js",
+"q_pl-soc-6_moves.js"
+],
+"arg": {
+"list": [
+[
+"night",
+"nt_witch"
+],
+[
+"night",
+"nt_dragon"
+]
+],
+"n": 2
+},
+"sec": 150
+},
+{
+"name": "pl-soc-7__ui",
+"kind": "py",
+"file": "pl-soc-7/ui2.py",
+"args": [],
 "sec": 120,
+"ver": "pl-soc-7_me",
 "env": {
-"KH_JOB": "pl-ks-uid"
-}
-},
-{
-"name": "pl-ks-uid__end5",
-"kind": "py",
-"ver": "pl-ks-uid_me",
-"file": "pl-ks-uid/ui2.py",
-"args": [
-"end5"
-],
-"sec": 120,
-"env": {
-"KH_JOB": "pl-ks-uid"
-}
-},
-{
-"name": "pl-ks-uid__endr",
-"kind": "py",
-"ver": "pl-ks-uid_me",
-"file": "pl-ks-uid/ui2.py",
-"args": [
-"endr"
-],
-"sec": 240,
-"env": {
-"KH_JOB": "pl-ks-uid"
-}
-},
-{
-"name": "pl-ks-uid__end5r",
-"kind": "py",
-"ver": "pl-ks-uid_me",
-"file": "pl-ks-uid/ui2.py",
-"args": [
-"end5r"
-],
-"sec": 240,
-"env": {
-"KH_JOB": "pl-ks-uid"
-}
-},
-{
-"name": "pl-ks-uid__meet",
-"kind": "py",
-"ver": "pl-ks-uid_me",
-"file": "pl-ks-uid/ui2.py",
-"args": [
-"meet"
-],
-"sec": 60,
-"env": {
-"KH_JOB": "pl-ks-uid"
-}
-},
-{
-"name": "pl-eco-12__st_0",
-"kind": "raw",
-"js": [
-"q_pl-eco-12_stock.js"
-],
-"ver": "pl-eco-12_me",
-"sec": 70,
-"arg": {
-"w": 0,
-"days": 10
-}
-},
-{
-"name": "pl-eco-12__st_1",
-"kind": "raw",
-"js": [
-"q_pl-eco-12_stock.js"
-],
-"ver": "pl-eco-12_me",
-"sec": 70,
-"arg": {
-"w": 1,
-"days": 10
-}
-},
-{
-"name": "pl-eco-12__st_2",
-"kind": "raw",
-"js": [
-"q_pl-eco-12_stock.js"
-],
-"ver": "pl-eco-12_me",
-"sec": 70,
-"arg": {
-"w": 2,
-"days": 10
+"KH_JOB": "pl-soc-7"
 }
 }
 ]
