@@ -59,10 +59,16 @@ function charStats(ch,pvp=false) {
   }
   if (ch.cls === 'warlock') { o.flags.wl_ti = khWlTi(ch) + 1; if (o.flags.wl_tough) sta *= 1 + .03 * o.flags.wl_tough }
   const sp=typeof khSpec==="function"&&khSpec(ch); if(sp){o.flags.khBranch=sp.ti+1;o.flags.khInvest=sp.pts}
+  if (sp && pvp !== true && sp.ti === TAL_ALT_TI[ch.cls]) {      // 惩戒、咒主修：副系天赋另给的那一句（data/talents.js 的 alt）。对战不算
+    const f = o.flags;
+    for (const id in ch.tal) { const a = ch.tal[id] > 0 && TAL[id]?.alt; if (a) f[a[0]] = ch.tal[id] }
+    if (f.t_a_calm) o.thrK -= .2 * f.t_a_calm;      // 原来每点 +10%，反过来每点 −10%
+    if (f.t_a_mana) o.regenK += .1 * f.t_a_mana;
+  }
   o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
   if (o.role === 'dps' && C.role !== 'dps') o.dmgP *= offLvK(ch.cls, ch.lv);      /* 输出战士的补偿按等级打折（13_talents.js） */
   o.pet = ch.cls === 'hunter' && talSpent(ch, 1) > 0 ? 1 + o.petK : 0;
-  pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
+  pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100 * (1 + .02 * (o.flags.t_a_hp || 0))); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
   o.gear.il = o.il;  // 装等来自所有有效装备，外观只取可见部位。
   // 只把外观带到渲染端。技能、装等和套装判定始终读取原 eq。
   if(ch.ksDress){o.gear.ksDress=ch.ksDress;o.gear.ksPoints=ksScore(ch)}

@@ -48,7 +48,7 @@ function run(){
     has(M[0][6][1],'改为 '+KH_MG.need[1]+' 发');check.equal(KH_MG.need[1],KH_MG.need[2]);
     has(M[0][7][1],'溅射'+ten[KH_MG.splash*10]+'成','飞 '+KH_MG.bird+' 秒','每秒');
     has(M[1][5],'最多存 '+KH_MG.cap+' 层','留 '+KH_MG.hold+' 秒','多打 '+KH_MG.chain*100+'%','最多'+ten[KH_MG.chain*KH_MG.links*10]+'成','每放出 '+KH_MG.lances+' 发','读条 '+KH_MG.spikeRead+' 秒','普通冰刺的 '+KH_MG.spike+' 倍','各受'+ten[KH_MG.side*10]+'成');
-    has(M[1][6][1],KH_MG.field+' 秒冰面','最多'+ten[KH_MG.fields]+'条','快 '+Math.round((1-KH_MG.slick)*100)+'%');
+    has(M[1][6][1],KH_MG.field+' 秒冰面','最多'+ten[KH_MG.fields]+'条','快 '+Math.round((1-KH_MG.slick)*100)+'%','再挨'+ten[Math.floor(KH_MG.crack*10)]+'成半');
     has(M[1][7][1],'打出'+ten[KH_MG.kun*10]+'成','攒 '+KH_MG.winter+' 发');
     const B=KH_BALL;check.equal(B.need[0],B.need[1]);
     has(M[2][5],'每放电 '+B.need[0]+' 次','满层放电的 '+B.mul[0]+' 倍','各受'+ten[B.side*10]+'成','不看冷却','不耗法力');
@@ -161,6 +161,17 @@ function run(){
     cancelCast(g,p);spike(g,p);S(p).n=0;free(p);castSk(g,p,'m_bolt',true);p.y=90;g.input.mx=1;run(g,10);check.ok(!p.cast,'走出冰面照常打断');g.input.mx=0;
     p.y=0;khClear(g,'m_ice');g.rnd=()=>0;spike(g,p);run(g,sec(.6));check.ok(dmg(p,g.boss).length>0&&!khReady(g,'m_ice'),'巨型冰刺不给玄霜');
     run(g,sec(KH_MG.field)+2);check.equal(S(p).list.length,0,'到时间收掉');
+  }
+  for(const tier of [1,2,3]){
+    // 冰面炸开：到时间，站在上面的挨巨型冰刺的两成半。走开的不挨，后来站上来的按副目标算，第三条会把最早那条提前挤炸
+    const {g,p,e}=stage(1,tier),b=foe(g,150,0),late=foe(g,300,300);run(g,1);spike(g,p);run(g,sec(1.5));
+    const main=dmg(p,e)[0],side=dmg(p,b)[0];late.y=late.py=20;b.y=b.py=300;
+    run(g,sec(KH_MG.field-1.7));seen.length=0;check.equal(kinds('shatter').length,0);run(g,sec(.5));
+    if(tier===1){check.equal(kinds('shatter').length+dmg(p,e).length,0,'一阶没有冰面');continue}
+    const k=kinds('shatter');check.equal(k.length,1);check.equal(k[0].fx,-200);check.equal(k[0].x,0,'字出在挨打的敌人那里');check.equal(k[0].y,0);check.equal(k[0].pts,2);
+    near(dmg(p,e)[0],main*KH_MG.crack,'主目标',1);near(dmg(p,late)[0],main*KH_MG.side*KH_MG.crack,'后来站上来的',1);check.equal(dmg(p,b).length,0,'走开的不挨');check.ok(side>0);
+    check.ok(!seen.some(o=>o.k==='dmg'&&o.crit));
+    for(let i=0;i<3;i++)spike(g,p);run(g,2);check.equal(kinds('shatter').length,2,'第三条挤炸最早那条');check.equal(S(p).list.length,KH_MG.fields);
   }
   {
     // 三阶：小鲲晚一点沿原路补两成，凛冬期间少攒
