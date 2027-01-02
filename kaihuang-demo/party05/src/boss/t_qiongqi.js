@@ -2,10 +2,11 @@
 MOB.t_qiongqi.abil=[];
 /* 普通、英雄的窗口和后果，只有这张表分两档。
    gather 噬义从亮圈到结算几秒，relay 第几秒叫两人换圈，share 一圈的总伤害（按几管血算，圈里的人平分），
-   hunt 缺人以后追来的狡几秒内要杀掉，catch 没杀掉全团掉几成，early/land 腾空那两只没杀掉各掉几成，pounce 扑食没接住掉几成。 */
+   hunt 缺人以后追来的狡几秒内要杀掉，catch 没杀掉全团掉几成，early/land 腾空那两只没杀掉各掉几成，pounce 扑食没接住掉几成，
+   chase、wing 这两种狡的血是穷奇的几成。 */
 const KH_FEAST={
-  normal:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45},
-  heroic:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45}
+  normal:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009},
+  heroic:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009}
 };
 const khFeast=g=>KH_FEAST[g.heroic?'heroic':'normal'];
 // 漏分摊的追兵和腾空的伏兵均可选中、嘲讽、击杀。只结算仍然存活的敌人。
@@ -15,7 +16,7 @@ function ydMeatHunt(g,b,s,prey,fly){
     const p=ydPolar(b,off+PI*i,207);
     const u=mkMob(g,'t_jiao',b.lv,p.x,p.y,{sumBy:b.id,dmgK:b.pow/lvK(b.lv)});
     clampB(g,u);u.px=u.x;u.py=u.y;u.hx=b.hx;u.hy=b.hy;
-    u.hp=u.hpMax=Math.round(b.hpMax*(fly?.009:.008));
+    u.hp=u.hpMax=Math.round(b.hpMax*khFeast(g)[fly?'wing':'chase']);
     u.huntAt=g.t+(fly?(i?12:5.5):khFeast(g).hunt);
     u.combat=true;u.combatT=g.t;u.stun=.85;u.prio=3;
     if(prey?.alive)addThreat(u,prey,150);
