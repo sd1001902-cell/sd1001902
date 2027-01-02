@@ -1,20 +1,416 @@
 {
-"title": "全面测试 f3-talent-s4",
-"shards": 3,
+"title": "全面测试 fps-1",
+"shards": 5,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-talent-s4_me": {
-"ref": "d6b721dd2b59ed4ab5c885dda06de7191a984069"
+"fps-1_a": {
+"ref": "63ea7243e1d2b0d918a676c8ee2e30352fe20754"
+},
+"fps-1_b": {
+"ref": "feaa286021bc4d2cb3df1df1c4743583092f95b2"
+},
+"fps-1_c": {
+"ref": "da178d53e2c1ffe769d76ff81958fcb5fd5ca263"
+},
+"fps-1_d": {
+"ref": "cd1060ddf23eed4646d273067b8057177d1efa02"
+},
+"fps-1_e": {
+"ref": "6bbcf395f615eba5605b28f5f35b15ce477cc63b"
 }
 },
 "tasks": [
 {
-"name": "f3-talent-s4__all",
-"kind": "test",
-"ver": "f3-talent-s4_me",
-"sec": 11000
+"name": "fps-1__a_ks_xiong",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_xiong"
+],
+"ver": "fps-1_a",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__a_ks_liubo",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_liubo"
+],
+"ver": "fps-1_a",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__a_night1",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night1"
+],
+"ver": "fps-1_a",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__a_night4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night4"
+],
+"ver": "fps-1_a",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__a_tianqing5",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"tianqing5"
+],
+"ver": "fps-1_a",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__a_youdu4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"youdu4"
+],
+"ver": "fps-1_a",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__b_ks_xiong",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_xiong"
+],
+"ver": "fps-1_b",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__b_ks_liubo",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_liubo"
+],
+"ver": "fps-1_b",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__b_night1",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night1"
+],
+"ver": "fps-1_b",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__b_night4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night4"
+],
+"ver": "fps-1_b",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__b_tianqing5",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"tianqing5"
+],
+"ver": "fps-1_b",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__b_youdu4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"youdu4"
+],
+"ver": "fps-1_b",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__c_ks_xiong",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_xiong"
+],
+"ver": "fps-1_c",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__c_ks_liubo",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_liubo"
+],
+"ver": "fps-1_c",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__c_night1",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night1"
+],
+"ver": "fps-1_c",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__c_night4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night4"
+],
+"ver": "fps-1_c",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__c_tianqing5",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"tianqing5"
+],
+"ver": "fps-1_c",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__c_youdu4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"youdu4"
+],
+"ver": "fps-1_c",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__d_ks_xiong",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_xiong"
+],
+"ver": "fps-1_d",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__d_ks_liubo",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_liubo"
+],
+"ver": "fps-1_d",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__d_night1",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night1"
+],
+"ver": "fps-1_d",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__d_night4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night4"
+],
+"ver": "fps-1_d",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__d_tianqing5",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"tianqing5"
+],
+"ver": "fps-1_d",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__d_youdu4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"youdu4"
+],
+"ver": "fps-1_d",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__e_ks_xiong",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_xiong"
+],
+"ver": "fps-1_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__e_ks_liubo",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"ks_liubo"
+],
+"ver": "fps-1_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__e_night1",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night1"
+],
+"ver": "fps-1_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__e_night4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"night4"
+],
+"ver": "fps-1_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__e_tianqing5",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"tianqing5"
+],
+"ver": "fps-1_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
+},
+{
+"name": "fps-1__e_youdu4",
+"kind": "py",
+"file": "fps-1/f2.py",
+"args": [
+"youdu4"
+],
+"ver": "fps-1_e",
+"sec": 100,
+"env": {
+"KH_JOB": "fps-1"
+}
 }
 ]
 }
