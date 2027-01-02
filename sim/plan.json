@@ -1,521 +1,396 @@
 {
-"title": "全面测试 f3-gear-c1",
+"title": "全面测试 f3-talent-p1",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-gear-c1_old": {
-"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
-},
-"f3-gear-c1_new": {
-"ref": "eeb2c5aa519e7ef2c7d90378c63dae9c9acc9663"
+"f3-talent-p1_me": {
+"ref": "8a9ec6a8065499b9e37e28a9e8e315669051e404"
 }
 },
 "tasks": [
 {
-"name": "f3-gear-c1__old_warrior1",
+"name": "f3-talent-p1__heal_paladin1_06_0",
 "kind": "raw",
-"ver": "f3-gear-c1_old",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 300,
-"cls": "warrior",
-"ti": 1
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+0.6
+],
+"raw": 0,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__new_warrior1",
+"name": "f3-talent-p1__heal_paladin1_06_1",
 "kind": "raw",
-"ver": "f3-gear-c1_new",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 300,
-"cls": "warrior",
-"ti": 1
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+0.6
+],
+"raw": 1,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__old_mage1",
+"name": "f3-talent-p1__heal_paladin1_1_0",
 "kind": "raw",
-"ver": "f3-gear-c1_old",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 301,
-"cls": "mage",
-"ti": 1
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1
+],
+"raw": 0,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__new_mage1",
+"name": "f3-talent-p1__heal_paladin1_1_1",
 "kind": "raw",
-"ver": "f3-gear-c1_new",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 301,
-"cls": "mage",
-"ti": 1
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1
+],
+"raw": 1,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__old_mage2",
+"name": "f3-talent-p1__heal_paladin1_15_0",
 "kind": "raw",
-"ver": "f3-gear-c1_old",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 302,
-"cls": "mage",
-"ti": 2
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1.5
+],
+"raw": 0,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__new_mage2",
+"name": "f3-talent-p1__heal_paladin1_15_1",
 "kind": "raw",
-"ver": "f3-gear-c1_new",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 302,
-"cls": "mage",
-"ti": 2
-}
+"specs": [
+"paladin1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1.5
+],
+"raw": 1,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__old_rogue2",
+"name": "f3-talent-p1__heal_priest1_06_0",
 "kind": "raw",
-"ver": "f3-gear-c1_old",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 303,
-"cls": "rogue",
-"ti": 2
-}
+"specs": [
+"priest1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+0.6
+],
+"raw": 0,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__new_rogue2",
+"name": "f3-talent-p1__heal_priest1_06_1",
 "kind": "raw",
-"ver": "f3-gear-c1_new",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 303,
-"cls": "rogue",
-"ti": 2
-}
+"specs": [
+"priest1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+0.6
+],
+"raw": 1,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__old_warlock0",
+"name": "f3-talent-p1__heal_priest1_1_0",
 "kind": "raw",
-"ver": "f3-gear-c1_old",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 304,
-"cls": "warlock",
-"ti": 0
-}
+"specs": [
+"priest1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1
+],
+"raw": 0,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__new_warlock0",
+"name": "f3-talent-p1__heal_priest1_1_1",
 "kind": "raw",
-"ver": "f3-gear-c1_new",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 304,
-"cls": "warlock",
-"ti": 0
-}
+"specs": [
+"priest1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1
+],
+"raw": 1,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__old_hunter2",
+"name": "f3-talent-p1__heal_priest1_15_0",
 "kind": "raw",
-"ver": "f3-gear-c1_old",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 305,
-"cls": "hunter",
-"ti": 2
-}
+"specs": [
+"priest1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1.5
+],
+"raw": 0,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__new_hunter2",
+"name": "f3-talent-p1__heal_priest1_15_1",
 "kind": "raw",
-"ver": "f3-gear-c1_new",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_heal.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 305,
-"cls": "hunter",
-"ti": 2
-}
+"specs": [
+"priest1"
 ],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"ks": [
+1.5
+],
+"raw": 1,
+"seeds": 12,
+"q": [
+0.5,
+0.6,
+0.7,
+0.8,
+1
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__old_warrior0",
+"name": "f3-talent-p1__cap_warrior0",
 "kind": "raw",
-"ver": "f3-gear-c1_old",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_cap.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 306,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"specs": [
+"warrior0"
+]
 },
-"sec": 1500
+"sec": 90
 },
 {
-"name": "f3-gear-c1__new_warrior0",
+"name": "f3-talent-p1__cap_paladin0",
 "kind": "raw",
-"ver": "f3-gear-c1_new",
+"ver": "f3-talent-p1_me",
 "js": [
+"q_f3-talent-p1_plg_load.js",
 "h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
+"q_f3-talent-p1_plg_common.js",
+"q_f3-talent-p1_ft_cap.js"
 ],
 "arg": {
-"worlds": [
-{
-"w": 306,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
+"specs": [
+"paladin0"
+]
 },
-"sec": 1500
-},
-{
-"name": "f3-gear-c1__old_paladin1",
-"kind": "raw",
-"ver": "f3-gear-c1_old",
-"js": [
-"h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 307,
-"cls": "paladin",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
-},
-"sec": 1500
-},
-{
-"name": "f3-gear-c1__new_paladin1",
-"kind": "raw",
-"ver": "f3-gear-c1_new",
-"js": [
-"h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 307,
-"cls": "paladin",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
-},
-"sec": 1500
-},
-{
-"name": "f3-gear-c1__old_priest1",
-"kind": "raw",
-"ver": "f3-gear-c1_old",
-"js": [
-"h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 308,
-"cls": "priest",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
-},
-"sec": 1500
-},
-{
-"name": "f3-gear-c1__new_priest1",
-"kind": "raw",
-"ver": "f3-gear-c1_new",
-"js": [
-"h.js",
-"q_f3-gear-c1_plg_common.js",
-"raid.js",
-"q_f3-gear-c1_plg_smart.js",
-"q_f3-gear-c1_plg_crew.js",
-"q_f3-gear-c1_plg_camp2.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 308,
-"cls": "priest",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 8,
-"tries": 4,
-"style": "near",
-"repick": 1
-},
-"sec": 1500
+"sec": 90
 }
 ]
 }
