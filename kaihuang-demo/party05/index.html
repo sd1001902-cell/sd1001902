@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6276c49ed004">
+<meta name="kh-ver" content="3790fb40ce26">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3885,7 +3885,7 @@ nt_wolf:['靛蓝与银灰','弯月、银牙与足迹'],
 nt_count:['绛红与旧金','血蝠、血池和蔷薇'],
 nt_witch:['冷紫与亮银','银镜化身、贯镜光与紫眼'],
 nt_rider:['铁灰与青焰','破盔、幽火、马蹄'],
-nt_siren:['孔雀蓝与金','合唱、静音区与彩窗'],
+nt_siren:['孔雀蓝与金','静音石柱、声浪与彩窗'],
 nt_king:['暗红与黄金','碎裂的王冠、倒星'],
 nt_dragon:['曜黑与熔金','断桥、龙鳞与初升的太阳']
 });
@@ -11292,21 +11292,23 @@ break;
 case 'nt_rider':{
 const ride=g.rideQuest;
 if(ride?.phase==='grave'){
-const add=ride.deadmen?.map(enemy).find(u=>u?.alive);
+if(ride.head)focus('sever','集火断首','坦克拉开头身',enemy(ride.head.id),undefined,ride.head.id,90);
+else if(ride.kneel>t)weak('骑士跪地');
+const add=!ride.head&&ride.deadmen?.map(enemy).find(u=>u?.alive);
 if(add)focus('fallen','集火亡兵','墓园落马',add,undefined,ride.burstAt);
 if(a?.k==='ride')guard('ride','亡军战鼓',a.at);
-return !!(ride.danger||a?.k==='ride')
+return !!(ride.danger||a?.k==='ride'||ride.head?.link)
 }
 if(n.head)focus('head','集火头颅','骑士落马',enemy(n.head),n.wake,n.head);
 return !!(ride&&ride.phase!=='yard'||n.chase||j?.wave)
 }
 case 'nt_siren':
-if(a?.k==='song'&&a.u.alive&&s.clock&&t-a.t>=2)fill('song','接唱金圈',a.t,a.z,a.r,4,a.at,a.u);
-if(j?.kind==='note'){
-const nun=n.sisters.map(m=>enemy(m.id)).find(u=>u?.alive);
-if(nun)focus('nun','集火修女','留青圈',nun,j.first>t?j.first:j.until,nun.id);
-if(!n.hush.length||j.verses)guard('choir','合唱',j.first);
-}else if(!j)weak('女妖易伤');
+if(j?.kind==='dirge')guard('dirge','哀歌',j.at);
+else if(!j){
+const nun=n.nuns.map(m=>enemy(m.id)).find(u=>u?.alive);
+if(nun)focus('nun','集火修女','保石柱',nun,n.next,nun.id);
+else weak('女妖失声')
+}
 return !!j;
 case 'nt_king':{
 if(h?.kind==='seal'&&t-h.t>=.5&&!g.tanks.some(u=>u.alive&&dist(u,h.z)<=h.r))
@@ -11357,9 +11359,6 @@ return g.bp?.id==='tq_chen'&&g.bp.red?.ids.has(p.id);
 }
 function khRescueCan(g,u,id){
 if(!u.sk.includes(id)||id==='p_prayer'&&u.flags.t_hexflame)return false;
-const hush=g.night?.cast;
-if(hush?.kind==='hush'&&g.t>=hush.go&&g.t<hush.until&&ntCanCount(id)&&
-hush.parts[u.id]?.num>=3&&!g.night.quiet?.some(m=>m.left>0&&dist(m,u)<=m.r))return false;
 if(SK[id].burst)return !(u.cds[id]>0)&&!khBurstLeft(g,u)&&u.sk[SK_SLOTS]===id;
 return (!(u.cds[id]>0)||khReady(g,id,u)?.bypass)&&u.res>=khSkillCost(g,u,id);
 }
@@ -14703,6 +14702,7 @@ delete groups[id];
 function ntLifeCanEngage(g,e,own){
 if(!g.ntLife||g.state!=='play'||!e.alive||e.reset)return false;
 if(e.combat)return true;
+if(g.rideQuest&&e.pk?.life==='crypt')return false;
 const watch=g.seal&&g.raidPatrol?.seal===g.seal&&g.raidPatrol.joined===e.pk;
 if(g.seal&&!watch)return false;
 if(e.courtKey&&!ntCourtReady(g,e,own))return false;
@@ -16164,6 +16164,388 @@ if(near(cart.x,cart.y,250))return {label:'随车走墓道',run:()=>ntPassage(g,[
 }
 return null;
 }
+const RH_YARD={x:4770,y:985,r:470,out:600};
+const RH_CFG={
+normal:{first:15,gap:17,hp:.070,v0:90,v1:124,ramp:10,rush:20,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.78,heal:.006,burn:[.022,.013],join:[.50,.60],bump:.38},
+heroic:{first:13,gap:15,hp:.075,v0:96,v1:132,ramp:10,rush:32,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.78,heal:.0078,burn:[.030,.018],join:[.56,.46],bump:.50}
+};
+const RH_TOUCH=66,RH_NEAR=190,RH_LINK={warn:1.6,on:5,first:4.2,again:15,w:22};
+const rhCfg=g=>g.heroic?RH_CFG.heroic:RH_CFG.normal;
+const rhHead=g=>{const h=g.rideQuest?.head,u=h&&g.byId[h.id];return u?.alive?u:null};
+function rhSpot(x,y,pad=0){
+const a=RH_YARD,dx=x-a.x,dy=y-a.y,d=len2(dx,dy),r=a.r-pad;
+return d>r?{x:a.x+dx*r/d,y:a.y+dy*r/d}:{x,y}
+}
+function rhBound(u){
+const a=RH_YARD,r=a.out-(u.r||0),dx=u.x-a.x,dy=u.y-a.y,d=len2(dx,dy);
+if(d<=r||u.px==null||len2(u.px-a.x,u.py-a.y)>r+1)return;
+u.x=a.x+dx*r/d;u.y=a.y+dy*r/d
+}
+function rhHush(g,b,n,t){
+const q=g.rideQuest,s=n.court;
+if(q.next)q.next=Math.max(q.next,g.t+t);
+if(s){s.next=Math.max(s.next,g.t+t);if(s.clock)s.clock.cool=Math.max(s.clock.cool,g.t+t)}
+for(const a of b.abil)a.t=Math.max(a.t,t)
+}
+function rhBusy(g,b,n){
+const s=n.court;
+return !!(n.cast||g.rideQuest.danger||b.bc||b.stun>0||g.khDuty?.wave||g.khDuty?.bolt||s&&(s.trial||s.event||s.echo||s.support||s.crush)||
+g.zones.some(z=>z.s===b.id&&z.team===0))
+}
+function rhCourt(n){
+n.faults=0;
+const c=n.court?.clock;if(!c)return;
+c.marks=c.marks.slice(0,c.index);c.queue=[]
+}
+function rhFlash(g,k,u){
+const f=g.rideQuest.fx??=[];
+f.push({k,t:g.t,x:u.x,y:u.y});if(f.length>6)f.shift()
+}
+const rhSolo=g=>g.tanks.filter(u=>u.alive).length<2;
+function rhSpeed(g,h){
+const c=rhCfg(g),one=rhSolo(g),t=g.t-h.go-h.held,late=Math.max(0,t-c.ramp-(one?5:0));
+return lerp(c.v0,c.v1,clamp(t/c.ramp,0,1))*(one?c.solo:1)+late*c.rush
+}
+function rhStart(g,b,n){
+const q=g.rideQuest,c=rhCfg(g);
+let pick=0,far=-1;
+q.tombs.forEach((p,i)=>{const d=dist(p,b)-(i===q.tomb?130:0);if(d>far){far=d;pick=i}});
+q.tomb=pick;q.round=(q.round||0)+1;
+const p=q.tombs[pick],u=ntSpawn(g,b,'nt_head',p);
+u.name='断首';u.r=20;u.khFirm=1;u.prio=2;u.combat=true;
+u.hp=u.hpMax=Math.round(b.hpMax*c.hp);
+const j=ntJob(g,b,'sever',90);n.until=0;
+q.head={id:u.id,t0:g.t,go:g.t+1.3,held:0,gap:dist(u,b),low:1e9,pulls:0,pulled:0,grip:null,daze:0,links:0,link:null,hit:{},job:j};
+n.title='断首归身';
+b.swing=null;b.bc=null;
+b.khFirm=1;rmBuff(b,'slow');rmBuff(b,'root');
+const me=g.player,tank=isTank(g,me);
+ntSay(g,tank?b.target===me.id||rhSolo(g)?'断首飞出 · 你拖着身子跑':'断首飞出 · 你去嘲讽断首':roleOf(me)==='heal'?'断首飞出 · 看好拖怪的坦克':'断首飞出 · 快打碎它',g.t+4);
+rhFlash(g,'rise',p)
+}
+function rhClear(g,n){
+const q=g.rideQuest,h=q.head;if(!h)return;
+q.head=null;delete g.byId[n.b]?.khFirm;
+const u=g.byId[h.id];
+if(u?.alive)ntDismiss(g,h.id);
+for(const p of g.party)if(p.target===h.id)p.target=n.b;
+if(n.cast===h.job)ntDrop(g)
+}
+function rhBreak(g,b,n){
+const q=g.rideQuest,c=rhCfg(g);
+rhFlash(g,'break',g.byId[q.head.id]||b);
+rhClear(g,n);
+q.sever=g.t+c.kneel+c.gap;
+q.kneel=g.t+c.kneel;
+b.stun=c.kneel;b.ntPose='down';b.swing=null;
+n.weak=q.kneel;n.weakK=c.weak;
+rhHush(g,b,n,c.kneel+1.6);
+for(const a of b.abil)a.t=c.kneel+6;
+if(n.court)n.court.next=Math.max(n.court.next,g.t+c.kneel+9);
+if(q.next)q.next=g.t+c.kneel+2.2;
+ntResult(g,true,'断首碎了 · 全力打骑士');
+}
+function rhTear(g,b,u,k,name,spare){
+if(hasBuff(u,'immune'))return;
+if(hasBuff(u,'bell'))k*=.4;
+if(hasBuff(u,'wall'))k*=.5;
+const v=Math.min(u.hp-(spare?1:0),Math.round(u.hpMax*k));
+if(v<=0)return;
+u.hp-=v;u.taken+=v;u.hitT=.2;
+ev(g,{k:'dmg',s:b.id,t:u.id,v,abs:0,pathAbs:0,crit:false,av:0,n:name});
+if(u.hp<=0)kill(g,u,b)
+}
+function rhJoin(g,b,n){
+const q=g.rideQuest,c=rhCfg(g);
+rhClear(g,n);
+q.joins=(q.joins||0)+1;q.sever=g.t+c.gap+5;
+rhHush(g,b,n,4.5);
+rhFlash(g,'join',b);
+const d=g.khDuty;
+if(d){d.wave=null;d.waveCd=0}
+NT_HERO_FAULT.join[1]=c.join[1];
+if(!g.heroic&&q.joins>=3){ntWipe(g,'头身合体 · 第三次，永夜吞没全团');return}
+for(const u of g.party)if(u.alive&&!(u.swal>0))rhTear(g,b,u,c.join[0]*(isTank(g,u)?.7:1),'头身合体',true);
+ntPlanFail(g,'chase','头身合体 · 快开团减');
+ntFaultWave(g,'join')
+}
+function rhFlow(x,y,hx,hy,s){
+const a=RH_YARD,R=a.r-85;
+let rx=x-a.x,ry=y-a.y;
+const ro=len2(rx,ry),gap=len2(x-hx,y-hy)||1,ax=(x-hx)/gap,ay=(y-hy)/gap;
+if(ro<30){rx=ax;ry=ay}else{rx/=ro;ry/=ro}
+const t=clamp(ro/170,.15,1)*s,k=clamp((360-gap)/170,0,1.3);
+const out=(ax*rx+ay*ry)*k,o=clamp((R-ro)/120,-1.3,1.1)-Math.max(0,out)*clamp((ro-R+60)/90,0,1);
+return datan2(rx*t+ry*o+ay*k,-ry*t+rx*o+ax*k)
+}
+function rhTrial(g,b,h,s){
+const u=g.byId[h.id],cur=g.byId[b.target],c=rhCfg(g),age=g.t-h.go-h.held,v0=rhSpeed(g,h),
+rest=h.link?h.link.end+1-g.t:h.grip?h.grip.end-g.t:0;
+let x=b.x,y=b.y,hx=u.x,hy=u.y,f=cur?datan2(cur.y-b.y,cur.x-b.x):b.face,low=1e9;
+for(let i=0;i<50;i++){
+const t=i*.2-rest,w=t<0?0:v0+Math.max(0,Math.min(t,age+t-c.ramp))*c.rush;
+const d=angDiff(f,rhFlow(x,y,hx,hy,s)),v=b.spd*.2*(Math.abs(d)>.9?.15:1),k=len2(x-hx,y-hy)||1;
+f+=clamp(d,-.24,.24);x+=dcos(f)*v;y+=dsin(f)*v;
+hx+=(x-hx)/k*w*.2;hy+=(y-hy)/k*w*.2;
+const q=len2(x-hx,y-hy);low=Math.min(low,q);
+if(q<=RH_TOUCH)return i*.2-100
+}
+return low
+}
+function rhWay(g,b,h){
+const w=h.way||(h.way={s:0,next:0,t:-1,a:0});
+if(w.t===g.t)return w;
+if(g.t>=w.next){
+w.next=g.t+.4;
+const l=rhTrial(g,b,h,-1),r=rhTrial(g,b,h,1);
+if(!w.s)w.s=r>=l?1:-1;
+else{
+const now=w.s>0?r:l,gain=(w.s>0?l:r)-now,far=h.gap>430;
+if(now<105&&(gain>45||now<0&&gain>(far?.5:1.5)))w.s=-w.s
+}
+}
+const u=g.byId[h.id];
+w.a=rhFlow(b.x,b.y,u.x,u.y,w.s);w.t=g.t;
+return w
+}
+function rhLead(g,b,h,u){
+const now=datan2(u.y-b.y,u.x-b.x),f=now+clamp(angDiff(now,rhWay(g,b,h).a),-1.05,1.05),r=b.r+u.r+78;
+return ntWalkTo(g,u,rhSpot(b.x+dcos(f)*r,b.y+dsin(f)*r,-80),6)
+}
+function rhTaunt(g,b,u){
+const k=TANK_TAUNT[u.cls];
+if(!k||u.cds[k]>0||dist(u,b)-b.r>SK[k].range-8)return false;
+const t=u.target,one=u.m7one;
+u.target=b.id;u.m7one=1;
+const ok=castSk(g,u,k)==='ok';
+u.target=t;u.m7one=one;
+return ok
+}
+function rhTankDuty(g,b,n,u,h){
+u.target=b.id;dutyHold(u);
+const one=rhSolo(g),cur=g.byId[b.target],head=g.byId[h.id];
+if(b.target===u.id)return rhLead(g,b,h,u);
+if(one||!cur?.alive||!isTank(g,cur)){
+if(rhTaunt(g,b,u))return 2;
+return ntWalkTo(g,u,b,b.r+u.r+22)
+}
+return rhHoldDuty(g,b,n,u,h,head)
+}
+const rhHolder=(g,b,h)=>{const u=h.grip&&g.byId[h.grip.u];return u?.alive&&isTank(g,u)&&u.id!==b.target?u:null};
+function rhGrip(g,b,h,a){
+const t=hasBuff(a,'taunt'),by=t&&g.byId[t.by];
+if(h.grip&&(g.t>=h.grip.end||!rhHolder(g,b,h)))h.grip=null;
+if(!by||h.link||g.t<h.go)return;
+rmBuff(a,'taunt');
+if(!by.alive||!isTank(g,by))return;
+if(by.id===b.target){if(by===g.player)ntSay(g,'你拖身子 · 断首让另一个坦克拽',g.t+2);return}
+const c=rhCfg(g).grip,t0=c[Math.min(h.pulls,c.length-1)];
+h.pulls++;h.grip={u:by.id,t0:g.t,end:g.t+t0,all:t0};rhFlash(g,'grip',a);
+if(by===g.player)ntSay(g,'拽住了 · 往反方向跑',g.t+2)
+}
+function rhFar(b,a){
+const c=RH_YARD,x=b.x-c.x,y=b.y-c.y,d=len2(x,y),g=dist(a,b)||1;
+if(d<130)return rhSpot(a.x+(a.x-b.x)/g*260,a.y+(a.y-b.y)/g*260,40);
+return {x:c.x-x/d*(c.r-50),y:c.y-y/d*(c.r-50)}
+}
+function rhHoldDuty(g,b,n,u,h,a){
+u.target=a.id;
+if(h.grip?.u===u.id){
+const p=rhFar(b,a),d=dist(p,a)||1,k=Math.min(d,a.r+u.r+70);
+return ntWalkTo(g,u,{x:a.x+(p.x-a.x)/d*k,y:a.y+(p.y-a.y)/d*k},8)
+}
+const r=ntReacts(g,u,h.hold??={});
+if(!h.link&&g.t>h.go+1+r.late&&h.gap<380&&rhTaunt(g,a,u))return 2;
+const d=dist(a,b)||1,m=a.r+u.r+10;
+return ntWalkTo(g,u,{x:a.x+(a.x-b.x)/d*m,y:a.y+(a.y-b.y)/d*m},12)
+}
+function rhPairKeep(g,u,e){
+const h=g.rideQuest.head,b=g.byId[g.rideQuest.b];
+if(!isTank(g,u)||e.id!==h.id&&e.id!==b.id||rhSolo(g)||u===g.player&&u.target===e.id)return false;
+const cur=g.byId[b.target];
+return e.id!==(b.target===u.id||!cur?.alive||!isTank(g,cur)?b.id:h.id)
+}
+function rhLinkStart(g,b,n,h){
+const k=h.links++;
+h.link={k,t0:g.t,on:g.t+RH_LINK.warn,end:g.t+RH_LINK.warn+RH_LINK.on,tick:g.t+RH_LINK.warn+.5,n:{},by:0,nx:0,order:null,slot:-1,
+blk:0,leak:0,held:0,bare:0};
+rhPick(g,b,h);
+n.until=h.link.on;
+const me=g.player,mine=h.link.by===me.id;
+ntSay(g,mine?'魂线要连上 · 你去挡':isTank(g,me)?'魂线 · 你别挡，接着拖':'魂线要连上 · 有人去挡',h.link.on)
+}
+function rhPick(g,b,h){
+const L=h.link,u=g.byId[h.id];
+const pick=skip=>{
+let best=null,low=1e9;
+for(const p of g.party){
+if(!p.alive||isTank(g,p)||p.stun>0||p.swal>0||skip.includes(p.id))continue;
+const melee=CLS[p.cls].auto?.melee,role=roleOf(p),hp=p.hp/p.hpMax,me=p===g.player;
+const s=dist(p,u)+(role==='heal'?520:melee?190:0)+(1-hp)*240+(hp<.5?900:0)+(L.n[p.id]||0)*260+
+(me&&role==='dps'&&L.k%2===0&&!L.by?-2000:me?700:0);
+if(s<low){low=s;best=p}
+}
+return best?.id||0
+};
+const old=L.by,nx=g.byId[L.nx];
+L.by=nx?.alive&&!(nx.stun>0)&&nx.id!==old?nx.id:pick([old]);
+L.nx=pick([old,L.by]);
+L.slot=(L.slot+1)%4;
+L.order={t:g.t,k:'soul'};
+}
+function rhOnLine(u,a,b){
+const dx=b.x-a.x,dy=b.y-a.y,d=len2(dx,dy)||1,c=dx/d,s=dy/d,x=u.x-a.x,y=u.y-a.y;
+const along=x*c+y*s,off=Math.abs(-x*s+y*c);
+return off<=RH_LINK.w+u.r&&along>a.r*.6&&along<d-b.r*.6?along:0
+}
+const RH_SLOTS=[136,106,78,52];
+function rhBlockSpot(g,b,h,u){
+const a=g.byId[h.id],L=h.link,d=dist(a,b)||1;
+let k=RH_SLOTS[L.slot];
+const blk=g.byId[L.blk];
+if(blk&&blk!==u)k=Math.min(k,Math.max(a.r+u.r+4,rhOnLine(blk,a,b)-26));
+k=Math.min(k,Math.max(a.r+u.r+4,d-b.r-40));
+return {x:a.x+(b.x-a.x)/d*k,y:a.y+(b.y-a.y)/d*k}
+}
+function rhLinkTick(g,b,n,h,dt){
+const L=h.link,u=g.byId[h.id],c=rhCfg(g);
+let blk=null,near=1e9;
+for(const p of g.party)if(p.alive){const k=rhOnLine(p,u,b);if(k&&k<near){near=k;blk=p}}
+L.blk=blk?.id||0;
+const by=g.byId[L.by],on=g.t>=L.on;
+if(by&&(!by.alive||by.stun>0)||!by)rhPick(g,b,h);
+else if(on){
+L.bare=blk?0:L.bare+dt;
+if(L.bare>.55){L.bare=-.5;rhPick(g,b,h)}
+else if(blk&&blk.id===L.by&&((L.n[blk.id]||0)>=(blk===g.player?5:4)||blk.hp<blk.hpMax*.42)&&L.end-g.t>.6)rhPick(g,b,h)
+}
+if(!on)return;
+if(!L.said){L.said=1;n.until=L.end;
+ntSay(g,L.by===g.player.id?'站在魂线上 · 疼了就换人':isTank(g,g.player)?'魂线回血中 · 接着拖':'魂线回血中 · 轮着挡',L.end)}
+if(g.t>=L.tick){
+L.tick+=.5;
+if(blk){
+const k=L.n[blk.id]||0;L.n[blk.id]=k+1;L.held++;
+rhTear(g,b,blk,c.burn[0]+c.burn[1]*k,'魂线灼身');
+if(g.state!=='play')return
+}else{
+const v=Math.min(b.hpMax-b.hp,Math.round(b.hpMax*c.heal));
+L.leak++;b.hp+=v;ev(g,{k:'mheal',t:b.id,v})
+}
+}
+if(g.t>=L.end){
+(g.rideQuest.soul??=[]).push([L.held,L.leak]);
+h.daze=g.t+1;h.held+=g.t-L.t0+1;h.link=null;n.until=0;n.goal=''
+}
+}
+function rhBlockDuty(g,b,n,u,h){
+const L=h.link;
+if(!L||L.by!==u.id&&L.nx!==u.id)return 0;
+const r=ntReacts(g,u,L.nx===u.id?L.ready??={k:'soul'}:L.order);
+if(r.forgot)return 0;
+u.target=h.id;dutyHold(u);
+const p=rhBlockSpot(g,b,h,u);
+if(L.by===u.id)return g.t<L.order.t+r.late?0:ntWalkTo(g,u,p,7);
+const a=g.byId[h.id],d=dist(a,b)||1,nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d,side=(u.x-a.x)*nx+(u.y-a.y)*ny>=0?58:-58;
+return ntWalkTo(g,u,{x:p.x+nx*side,y:p.y+ny*side},10)
+}
+function rhTick(g,b,n,dt){
+const q=g.rideQuest,h=q.head,c=rhCfg(g);
+if(q.kneel&&g.t>=q.kneel){q.kneel=0;b.ntPose='foot'}
+if(!h){
+if(!q.burstAt)return;
+q.sever??=q.burstAt+c.first;
+if(g.t<q.sever-3||b.hp<=b.hpMax*.03)return;
+rhHush(g,b,n,1.6);
+if(g.t>=q.sever&&!rhBusy(g,b,n))rhStart(g,b,n);
+return
+}
+const u=g.byId[h.id];
+if(!u?.alive)return rhBreak(g,b,n);
+rhHush(g,b,n,2.4);
+u.stun=0;
+rhGrip(g,b,h,u);
+if(b.target===g.player.id&&isTank(g,g.player))rhWay(g,b,h);
+const gap=h.gap=dist(u,b);
+if(h.link)rhLinkTick(g,b,n,h,dt);
+else if(g.t>=h.go){
+const age=g.t-h.go-h.held;
+if(!h.grip&&gap>250&&(h.links===0&&age>=RH_LINK.first||h.links===1&&age>=RH_LINK.again))rhLinkStart(g,b,n,h);
+else if(h.grip){
+const p=g.byId[h.grip.u],d=dist(u,p),step=clamp(d-u.r-p.r-6,0,c.pull*dt);
+if(step>0){u.x+=(p.x-u.x)/d*step;u.y+=(p.y-u.y)/d*step;u.moving=1;u.walk+=step*.11}
+h.pulled+=dt
+}
+else if(g.t>=h.daze){
+const step=Math.min(rhSpeed(g,h)*dt,gap),k=step/(gap||1),cx=(b.x-u.x)*k,cy=(b.y-u.y)*k;
+u.x+=cx;u.y+=cy;u.moving=1;u.walk+=step*.11;
+for(const p of g.party)if(p.alive&&!isTank(g,p)&&!(h.hit[p.id]>g.t)&&dist(p,u)<u.r+p.r+5&&(p.x-u.x)*cx+(p.y-u.y)*cy>0){
+h.hit[p.id]=g.t+2.5;q.bumps=(q.bumps||0)+1;
+raidHit(g,b,p,c.bump/b.khRaidTune[2],'断首撞击');
+rhFlash(g,'bump',p);
+if(g.state!=='play')return
+}
+}
+}
+if(g.state!=='play'||q.head!==h)return;
+{const to=rhHolder(g,b,h)||b;u.face=datan2(to.y-u.y,to.x-u.x)}
+h.gap=dist(u,b);h.low=Math.min(h.low,h.gap);
+if(h.gap<=RH_TOUCH&&g.t>h.go)rhJoin(g,b,n)
+}
+function rhDuty(g,b,n,u){
+const h=g.rideQuest?.head,a=rhHead(g);
+if(!h||!a)return 0;
+if(isTank(g,u))return rhTankDuty(g,b,n,u,h);
+const job=rhBlockDuty(g,b,n,u,h);
+if(job)return job;
+const C=CLS[u.cls],heal=roleOf(u)==='heal';
+u.target=a.id;
+const d=dist(a,b)||1,cx=(b.x-a.x)/d,cy=(b.y-a.y)/d,x=u.x-a.x,y=u.y-a.y,on=x*cx+y*cy,off=-x*cy+y*cx;
+const r=ntReacts(g,u,h),late=g.t<h.t0+.4+r.late;
+const melee=C.auto?.melee&&!heal;
+if(!late&&!h.link&&on>-8&&on<98&&Math.abs(off)<u.r+a.r+13){
+dutyHold(u);u.mx=u.my=0;
+const k=off>=0?1:-1,w=melee?-.55:0;
+moveTo(u,u.x+(-cy*k+cx*w)*60,u.y+(cx*k+cy*w)*60,2);
+return 1
+}
+if(melee){
+const k=g.party.indexOf(u)%2?1:-1,f=datan2(-cy,-cx)+k*.75,m=a.r+u.r+9;
+const w=ntWalkTo(g,u,{x:a.x+dcos(f)*m,y:a.y+dsin(f)*m},9);
+return d&&dist(u,a)-a.r<=u.r+MELEE_R-3?2:w
+}
+const tank=g.byId[b.target],far=dist(u,a)-a.r>C.rng-28||heal&&tank?.alive&&dist(u,tank)>HEAL_RANGE-25;
+const c=RH_YARD,i=g.party.indexOf(u),p={x:c.x+dcos(i*2.4)*(70+i%3*42),y:c.y+dsin(i*2.4)*(70+i%3*42)};
+if(!far&&dist(u,c)<235||dist(u,p)<16)return dutyStand(g,u);
+return ntWalkTo(g,u,p,14)
+}
+function rhTarget(g,u){
+const a=rhHead(g);
+return a&&!isTank(g,u)?a:null
+}
+function rhDamage(g,b,src,tg,d,o){
+const h=g.rideQuest?.head;
+if(!h||o.ntMirror)return d;
+if(tg.id===h.id){
+if(src?.team===0)dealDmg(g,null,b,Math.min(d,Math.max(0,tg.hp))*1.15,{raw:1,khEcho:1,nocrit:1,ntMirror:1});
+return b.alive?d:0
+}
+return tg===b&&src?.team===0&&!o.khEcho?d*.3:d
+}
+function rhStatus(g,b,n){
+const q=g.rideQuest,h=q.head,a=rhHead(g),me=g.player;
+if(!h||!a)return '';
+const L=h.link,gap=Math.max(0,Math.round(h.gap-RH_TOUCH));
+if(L){
+if(L.by===me.id)return L.blk===me.id?'你在挡魂线 · 已扛 '+(L.n[me.id]||0)+' 下':'去挡魂线 · 站到线上';
+if(L.n[me.id]&&L.blk!==me.id)return '有人接上了 · 退开';
+}
+if(isTank(g,me)){
+if(b.target===me.id||rhSolo(g))return '拖着身子跑 · 头还差 '+gap;
+return h.grip?.u===me.id?'拽住 '+Math.max(0,h.grip.end-g.t).toFixed(1)+' 秒 · 往反方向跑':'嘲讽断首 · 往反方向拽'
+}
+return '打碎断首 '+Math.ceil(a.hp/a.hpMax*100)+'% · 离身子 '+gap
+}
 const RQ_ROUTE=[[2650,1120,.13],[2800,1130,0],[3110,1090,-.3],[3490,800,-.36],
 [3800,745,0],[4160,745,0],[4460,910,.5],[4720,1000,0]];
 function rqRoadY(x){
@@ -16196,6 +16578,7 @@ function rqTerrain(g,u){
 const q=g.rideQuest;
 if(!q||u.y<0||u.x<=2680||u.team===1&&u.id!==q.b&&u.ntOwner!==q.b)return false;
 const r=u.r||0;
+if(q.phase==='grave')rhBound(u);
 const free=(x,y)=>{
 const center=rqRoadY(x);
 let h=222;
@@ -16234,7 +16617,7 @@ ntSay(g,'幽骑将至 · 离开亮道',n.next);
 function rqReset(g){
 const q=g.rideQuest;if(!q)return;
 const b=g.byId[q.b];
-if(b){b.hpMax=q.base;b.pow=q.power;delete b.rqFoot;delete b.rqRise;delete b.ntHorse;b.ntPose=''}
+if(b){b.hpMax=q.base;b.pow=q.power;delete b.rqFoot;delete b.rqRise;delete b.ntHorse;delete b.khFirm;b.ntPose=''}
 for(const e of q.reserved)if(!g.units.includes(e))g.units.push(e);
 g.rideQuest=null;
 }
@@ -16285,7 +16668,7 @@ rqHonor(g,b,q);
 if(!q.gateAt&&b.x>=2800)q.gateAt=g.t;
 if(!q.cartAt&&b.x>=3490)q.cartAt=g.t;
 if(q.d<rqRoadPoint.lengthPx)return;
-rqPhase(g,'grave');q.dismountAt=g.t;
+rqPhase(g,'grave');q.dismountAt=g.t;rhCourt(n);
 delete b.ntHorse;b.rqFoot=true;b.pow=q.power*.62;b.ntPose='down';b.moving=0;b.stun=1.15;b.face=PI;
 n.title='墓园惊变';
 for(const a of b.abil)a.t=5.8;
@@ -16304,6 +16687,8 @@ e.name='守墓亡兵';e.stun=.36;e.abil[0].t=3.7+i*.88;return e.id;
 q.next=g.t+1.45;
 }
 if(q.danger&&g.t>=q.danger.until)q.danger=null;
+rhTick(g,b,n,dt);
+if(q.head||g.state!=='play')return;
 if(q.next&&g.t>=q.next){
 const p=g.player.alive?g.player:liveP(g)[0];
 if(!p)return;
@@ -16386,6 +16771,7 @@ u.mx=dx/step;u.my=dy/step;u.togo=d;
 function rqAfterTick(g){
 const q=g.rideQuest,b=g.byId[q.b];
 if(q.phase==='crypt'){
+for(const e of q.reserved)if(!g.units.includes(e))g.units.push(e);
 const out=g.player.x<4140||g.player.x>5600||g.player.y<0;
 if(out||g.t-q.at>=2-1e-6){
 rqReset(g);
@@ -16413,12 +16799,16 @@ rqPhase(g,'crypt');q.cryptAt=g.t;
 }
 const RQ_FORM=[[-75,-65],[-85,64],[-156,6],[-174,-105],[-175,106],[-238,-53],[-260,70],[-325,-101],[-337,18]];
 function rqRangedGoal(g,u,b,a){
-for(const shift of [0,.32,-.32,.64,-.64,.96,-.96]){
-const spot={x:b.x+dcos(a+shift)*310,y:b.y+dsin(a+shift)*310,r:20};
+let back=null,score=-1e9;
+for(const shift of [0,.32,-.32,.64,-.64,.96,-.96,1.5,-1.5,2.2,-2.2,PI]){
+const p=rhSpot(b.x+dcos(a+shift)*310,b.y+dsin(a+shift)*310,20),spot={x:p.x,y:p.y,r:20};
 clampB(g,spot);
-if(spot.x<4340||dist(spot,b)<210||g.zones.some(z=>inZone(z,spot.x,spot.y,20)))continue;
-if(!g.party.some(v=>v!==u&&v.alive&&(dist(spot,v)<68||v.ai?.goal&&dist(spot,v.ai.goal)<68)))return spot;
+const d=dist(spot,b),hot=g.zones.some(z=>inZone(z,spot.x,spot.y,20));
+if(d>=210&&!hot&&!g.party.some(v=>v!==u&&v.alive&&(dist(spot,v)<68||v.ai?.goal&&dist(spot,v.ai.goal)<68)))return spot;
+const s=Math.min(d,300)-Math.abs(shift)*25-(hot?400:0);
+if(s>score){score=s;back=spot}
 }
+return back
 }
 function rqMotion(g,u){
 const q=g.rideQuest,me=u===g.player;
@@ -16442,7 +16832,7 @@ if(me&&u.alive&&len2(g.input.mx,g.input.my)>.05)return;
 const b=g.byId[q.b];
 if(!b?.alive)return;
 if(q.phase==='grave'){
-if(u.x<4340)moveTo(u,4530,950,18);
+if(u.x<4340&&dist(u,RH_YARD)>RH_YARD.out-15)moveTo(u,4530,950,18);
 return;
 }
 if(!q.form[u.id])return;
@@ -16711,7 +17101,7 @@ heroic:{hit:1.3,second:2.4,floor:.82,brand:.15},
 cap:3
 };
 const NT_DEADLY=new Set(['nt_witch','nt_rider','nt_king','nt_dragon']);
-const ntFaultCap=(g,n)=>!g.heroic?Infinity:NT_DEADLY.has(n.type)?2:3;
+const ntFaultCap=(g,n)=>!g.heroic?NT_PLANS[n.type]?.cap?.[0]||Infinity:NT_DEADLY.has(n.type)?2:3;
 const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
 function ntFaultWave(g,key,label){
 const n=g.night,rule=NT_HERO_FAULT[key];
@@ -16890,6 +17280,7 @@ ntBuddy(g,skip)||liveP(g).find(u=>u!==skip);
 }
 function ntPairKeep(g,u,e){
 const n=g.night;
+if(g.rideQuest?.head)return rhPairKeep(g,u,e);
 if(!n?.twin||!isTank(g,u)||e.id!==n.twin&&e.id!==n.b||g.tanks.filter(v=>v.alive).length<2)return false;
 if(u===g.player&&u.target===e.id)return false;
 return e.id!==(u===g.tank?n.b:n.twin);
@@ -56444,7 +56835,7 @@ nt_gargoyle:['双坦分拉，别让两只靠近共鸣','照看双坦，躲开脚
 nt_wolf:['主坦拉狼王，副坦接住幼狼','把血痕目标抬到八成血止血','先杀幼狼，被追时依次穿索跑远'],
 nt_count:['撕裂两层换坦，拉离血池','血池往外放，盛宴前抬满全团','外排血池，打断虹吸，先杀血蝠'],
 nt_witch:['镜子一出就把女巫拖出紫圈','盯住拾镜的人，镜裂前补满全团','拾镜别走回头路，没影子的才是真身'],
-nt_rider:['躲开亮道，跟骑过桥，落马后接住亡兵','跟骑过桥，落马时照看坦克，躲开锁魂','松开摇杆跟骑，落马后清亡兵、躲锁魂'],
+nt_rider:['一坦拖身子绕场，一坦嘲讽断首往外拽','看好拖身子的坦克，挡魂线的人先抬','断首一飞出就先打碎它，魂线连上去挡'],
 nt_siren:['拉住修女，打断祷词，合唱进青圈','合唱前抬过半血，进青圈群疗','打断祷词，先杀修女，合唱进青圈'],
 nt_king:['拉开伪王和影卫，靠近会加快献星','治疗技能被偷时，及时打断献星','被偷技能就打影卫，打断或控住它也能破招'],
 nt_dragon:['引爪护柱，两层换坦，重咬前开减伤','柱后避息，焚血前开减伤，余震时群疗','破鳞折翼，打龙爪救人，留爆发打龙心']
@@ -58618,6 +59009,132 @@ return {ground,front,pass,draw(c,g,id,x,y,w,h){prepare(g);if(!sheet)return false
 function rqFallGround(c,g,q){RQ_SHAFT.ground(c,g,q)}
 function rqFallFront(c,g,q){RQ_SHAFT.front(c,g,q)}
 function rqShaftSprite(c,g,id,x,y,w,h=w){return RQ_SHAFT.draw(c,g,id,x,y,w,h)}
+const RH_INK='#0b0f18c8';
+const rhTone=d=>d>330?['#86f7e6','#2fd6c033',4]:d>RH_NEAR?['#ffc65c','#f5a02a3d',5.5]:['#ff6350','#f0301f55',7.5];
+function rhChevron(c,x,y,f,s,col,a=1){
+c.save();c.translate(x,y);c.scale(1,KY);c.rotate(f);c.globalAlpha*=a;
+c.beginPath();c.moveTo(-s,-s);c.lineTo(s*.5,0);c.lineTo(-s,s);
+c.lineJoin='round';c.lineWidth=s*.95;c.strokeStyle=RH_INK;c.stroke();
+c.lineWidth=s*.52;c.strokeStyle=col;c.stroke();c.restore()
+}
+function rhStroke(c,x,y,X,Y,w,col,dash,off=0){
+c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);
+c.lineCap='round';c.lineWidth=w+4;c.strokeStyle=RH_INK;c.stroke();
+if(dash){c.setLineDash(dash);c.lineDashOffset=off}
+c.lineWidth=w;c.strokeStyle=col;c.stroke();c.setLineDash([])
+}
+function rhGround(c,g,b,t){
+const q=g.rideQuest,h=q?.head,a=rhHead(g),z=VIEW.z;
+if(q?.kneel>g.t){
+const k=(q.kneel-g.t)/rhCfg(g).kneel;
+ntDisk(c,b,b.r+46,'#ffdf7a','#f6b73a2e',3);ntDisk(c,b,b.r+8+38*k,'#fff3c0',null,2)
+}
+if(!h||!a)return;
+const d=dist(a,b)||1,cx=(b.x-a.x)/d,cy=(b.y-a.y)/d,L=h.link;
+const [col,fill,w]=rhTone(d),[x0,y0]=W2S(a.x+cx*24,a.y+cy*24),[x1,y1]=W2S(b.x-cx*RH_TOUCH,b.y-cy*RH_TOUCH);
+const beat=d<RH_NEAR?.5+.5*Math.sin(t*13):0;
+ntDisk(c,b,RH_TOUCH+beat*7,col,fill,2.5+beat*2.5);
+const hold=rhHolder(g,b,h);
+if(!L&&!hold&&g.t>h.go){
+const wide=a.r+15,far=Math.min(98,d-RH_TOUCH),P=(u,v)=>W2S(a.x+cx*u-cy*v,a.y+cy*u+cx*v);
+if(far>20){
+c.beginPath();c.moveTo(...P(8,-wide));c.lineTo(...P(far,-wide*.5));c.lineTo(...P(far,wide*.5));c.lineTo(...P(8,wide));c.closePath();
+c.fillStyle='#ff4b3a4a';c.fill();c.lineWidth=1.6;c.strokeStyle='#ff8d78';c.stroke()
+}
+}
+if(d>RH_TOUCH+40&&!(L&&g.t>=L.on)){
+rhStroke(c,x0,y0,x1,y1,w,col,[13,10],-t*46);
+const n=Math.max(1,Math.min(4,Math.round(d/190))),f=datan2(cy,cx);
+for(let i=0;i<n;i++){
+const k=((i+t*.55)%n+.35)/n;if(k>1)continue;
+rhChevron(c,lerp(x0,x1,k),lerp(y0,y1,k),f,(8+w)*Math.max(.8,z*1.5),col)
+}
+}
+if(L){
+const u=g.byId[L.by],blk=g.byId[L.blk],me=g.player;
+if(g.t>=L.on){
+const to=blk?.alive?blk:b,[X,Y]=W2S(to.x-cx*(to===b?30:8),to.y-cy*(to===b?30:8)),green=to===b;
+rhStroke(c,x0,y0,X,Y,10+2*Math.sin(t*17),green?'#54e87a':'#ffc44d');
+rhStroke(c,x0,y0,X,Y,3.4,'#fbfff0',[16,12],-t*120);
+if(green)for(let i=0;i<3;i++){
+const k=(t*.9+i/3)%1,x=lerp(x0,X,k),y=lerp(y0,Y,k);
+c.strokeStyle='#0f3a1c';c.lineWidth=6;c.beginPath();c.moveTo(x-7,y);c.lineTo(x+7,y);c.moveTo(x,y-7);c.lineTo(x,y+7);c.stroke();
+c.strokeStyle='#d5ffd9';c.lineWidth=2.8;c.stroke()
+}
+}
+if(u?.alive&&L.blk!==u.id){
+const p=rhBlockSpot(g,b,h,u),mine=u===me,[X,Y]=W2S(p.x,p.y);
+ntDisk(c,p,24+3*Math.sin(t*9),mine?'#ffe066':'#cfe9ff',mine?'#ffcf3f66':'#9fd0ff26',mine?4:2);
+if(mine){
+const [ux,uy]=W2S(me.x,me.y);
+if(len2(X-ux,Y-uy)>26)rhStroke(c,ux,uy,X,Y,3,'#ffe066',[7,7],-t*40);
+txt(c,'站这里挡',X,Y+24*z+15,'700 13px '+FONT,'#ffeb9c','center',3.5)
+}
+}
+}
+if(hold){
+const [X,Y]=W2S(hold.x,hold.y),k=clamp((h.grip.end-g.t)/h.grip.all,0,1);
+rhStroke(c,...W2S(a.x,a.y),X,Y,2.5+4*k,'#ffd766',[7,6],-t*30)
+}
+const mine=g.player.alive&&(b.target===g.player.id?h.way&&g.t-h.way.t<.2?[b,h.way.a]:null:hold===g.player?[a,(p=>datan2(p.y-a.y,p.x-a.x))(rhFar(b,a))]:null);
+if(mine){
+const [o,f]=mine;
+for(let i=0;i<3;i++){
+const k=82+((i+t*1.5)%3)*30,[x,y]=W2S(o.x+dcos(f)*k,o.y+dsin(f)*k);
+rhChevron(c,x,y,f,11*Math.max(.8,z*1.5),'#ffe27a',clamp((k-76)/26,.2,1))
+}
+}
+}
+function rhSight(g,p,b){
+const h=g.rideQuest.head,a=rhHead(g);
+if(!a)return;
+if(h.link?.by===p.id)return rhBlockSpot(g,b,h,p);
+return isTank(g,p)&&b.target!==p.id&&!rhSolo(g)?b:a
+}
+function rhTop(c,g,b,t){
+const q=g.rideQuest,h=q?.head,a=rhHead(g),z=VIEW.z;
+for(const f of q?.fx||[])rhFx(c,g,f);
+if(!h||!a)return;
+const [ax,y]=W2S(a.x,a.y),d=dist(a,b),[col]=rhTone(d),top=Math.max(112,y-62*z-12),k=clamp(a.hp/a.hpMax,0,1),W=78;
+const x=top<160?Math.min(ax,LW-310):ax;
+c.fillStyle='#0c0e16e0';c.fillRect(x-W/2-2,top-2,W+4,10);
+c.fillStyle='#4b2a2a';c.fillRect(x-W/2,top,W,6);c.fillStyle=col;c.fillRect(x-W/2,top,W*k,6);
+const hold=rhHolder(g,b,h),dazed=g.t<h.daze&&!h.link,hit=d<RH_NEAR&&!h.link,
+duty=!hold&&!h.link&&g.t>h.go&&isTank(g,g.player)&&g.player.alive&&b.target!==g.player.id&&!rhSolo(g);
+txt(c,hold?'拽住了 '+Math.max(0,h.grip.end-g.t).toFixed(1):duty?'嘲讽它，往外拽':dazed?'愣住了':(hit?'快碰上了 ':'断首 ')+Math.ceil(k*100)+'%',x,top-6,'700 13px '+FONT,hold?'#ffe38a':dazed?'#bff6ff':hit||duty?'#ff9c86':'#fff1cf','center',3.5);
+const L=h.link;
+if(!L)return;
+const blk=g.byId[L.blk],left=Math.max(0,(g.t<L.on?L.on:L.end)-g.t).toFixed(1),mid=W2S((a.x+b.x)/2,(a.y+b.y)/2);
+txt(c,g.t<L.on?'魂线 '+left:blk?'挡住了 '+left:'没人挡 · 在回血 '+left,mid[0],mid[1]-13,'700 13px '+FONT,g.t<L.on?'#ffe9a8':blk?'#ffd675':'#8dffa6','center',3.5);
+if(blk?.alive&&g.t>=L.on){
+const [X,Y]=W2S(blk.x,blk.y),n=L.n[blk.id]||0,hot=n>=4,me=blk===g.player;
+txt(c,(me?'你在挡 ':'挡线 ')+(hot?'· 快换人':'×'+n),X,Y-56*z-8,'700 '+(me?14:12)+'px '+FONT,hot?'#ff8a72':'#ffe7a0','center',3.5)
+}
+}
+const RH_FX={break:1,join:1.25,grip:.6,bump:.45,rise:.9};
+function rhFx(c,g,f){
+const age=g.t-f.t,life=RH_FX[f.k];
+if(!(age>=0&&age<life))return;
+const k=age/life,z=VIEW.z,[x,y]=W2S(f.x,f.y);
+c.save();c.globalAlpha*=1-k*k;
+if(f.k==='join'||f.k==='break'||f.k==='rise'){
+const bad=f.k==='join',R=(bad?620:f.k==='rise'?120:210)*z*rqSoft(k);
+c.lineWidth=(bad?15:9)*(1-k)+2;c.strokeStyle=bad?'#ff4b38':'#8efbe8';
+c.beginPath();c.ellipse(x,y,R,R*KY,0,0,TAU);c.stroke();
+if(f.k==='break'){
+for(let i=0;i<14;i++){
+const a=i*2.4,v=(60+i*13%90)*z*rqSoft(k),s=(4+i%4*2)*(1-k*.5);
+c.save();c.translate(x+Math.cos(a)*v,y+Math.sin(a)*v*KY-46*z*Math.sin(k*PI));c.rotate(a+k*7);
+c.fillStyle=i%3?'#a9c0cc':'#6ff5e2';c.fillRect(-s,-s*.6,s*2,s*1.2);c.restore()
+}
+}
+txt(c,bad?'头身合体！':f.k==='break'?'碎了 · 全力打骑士':'断首飞出',x,y-96*z-24*k,'700 '+(bad?21:16)+'px '+FONT,bad?'#ff8b78':'#c9fff3','center',4)
+}else{
+c.lineWidth=5*(1-k)+1;c.strokeStyle=f.k==='bump'?'#ff7a5e':'#c8f7ff';
+const R=(f.k==='bump'?46:64)*z*(.4+k);c.beginPath();c.ellipse(x,y-16*z,R,R*KY,0,0,TAU);c.stroke()
+}
+c.restore()
+}
 function rqHere(g){
 return !!g.rideQuest||g.dgId==='night'&&g.player.x>1080&&g.player.x<2850&&g.player.y>0&&g.bossU.some(b=>b.mob==='nt_rider'&&b.alive)
 }
@@ -58629,7 +59146,11 @@ if(q.phase==='run'){
 const s=clamp((LW-395)/(Math.abs(b.x-x)+265),.393,.543);
 return lerp(.515,s,rqSoft(age/1.5));
 }
-if(q.phase==='grave')return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506);
+if(q.phase==='grave'){
+const a=rhHead(g);
+if(a&&b)return clamp((LW-385)/(Math.max(x,a.x,b.x)-Math.min(x,a.x,b.x)+150),.4,.506);
+return clamp((LW-385)/Math.max(1,Math.abs(x-(b?.x||4720))+185),.445,.506)
+}
 if(q.phase==='break')return .506+.134*rqSoft(age/2);
 if(q.phase==='fall')return .64-.11*rqSoft((age-.42)/.54);
 return .53
@@ -58646,6 +59167,11 @@ const turn=rqSoft(age/1.29);
 return [lerp(2070,mx,turn),lerp(932,my,turn)]
 }
 if(q.phase==='grave'){
+const a=rhHead(g);
+if(a&&b){
+const xs=[x,a.x,b.x],ys=[y,a.y,b.y];
+return [(Math.min(...xs)+Math.max(...xs))/2+.083*LW/z,clamp((Math.min(...ys)+Math.max(...ys))/2-48,y-250,y+190)]
+}
 const x0=lerp(x,b?.x||4720,.43),y0=lerp(y,b?.y||1000,.38);
 return [clamp(lerp(x0,4740,.61),x-(h-207)/z,x+(h-225)/z),clamp(lerp(y0,859,.76),y-180,y+150)]
 }
@@ -59035,6 +59561,12 @@ cue('foot',q.dismountAt,'shock',.72);cue('grave',q.burstAt,'quake',1.2);
 cue('break',q.breakAt,'quake',1.2,.55);cue('crack',q.breakAt,'smash',1.2,.94);
 cue('hole',q.breakAt,'quake',1.16,1.83);cue('slip',q.fallAt,'boom',1.44);
 cue('land',q.cryptAt,'quake',1.4);cue('tile',q.cryptAt,'smash',.85,.11);
+const heard=q.fx?.at(-1);
+if(heard&&memo.fx!==heard){
+memo.fx=heard;
+const s={rise:['quake',.8],break:['smash',1.35],join:['boom',1.5],daze:['clang',.5],bump:['hit',.9]}[heard.k];
+if(s&&g.t-heard.t<.3)sfx(...s)
+}
 if(q.phase==='run'){
 const step=Math.floor((g.t-q.at)*2.63);
 if(memo.step!==step){
@@ -61372,9 +61904,9 @@ for(const x of [8,21])for(let i=0;i<3;i++)line(c,x,-43+i*4,x+7,-43+i*4,'#654851'
 line(c,42,0,42,-51,'#795131',8);line(c,43,-1,43,-51,'#ead3a4',4)
 }
 function siren(c,g,z,b,n,r,t){
-const j=n?.cast,song=j?.kind==='note',mute=j?.kind==='hush'&&t>=j.go;
+const j=n?.cast,song=j?.kind==='songRing',mute=j?.kind==='dirge';
 const silenced=mute||n?.weak>t||!b?.alive;
-const beat=song?unit(1-(j.beat-t)/1.55):0;
+const beat=song?t/1.55%1:0;
 for(const s of [-1,1]){
 const x=s*199;
 if(song){
@@ -61408,25 +61940,6 @@ spark(c,22+29*w,-61-65*w,8,'#c0f8ff');wash(c,9,-58,22,'#85ceff66')
 c.restore()
 }
 }
-if(!song)return;
-const x=b.x-z.x,y=b.y-z.y;
-c.save();
-for(const q of n.hush){
-c.beginPath();c.rect(-775,-875,1550,1750);c.moveTo(q.x-z.x+q.r,q.y-z.y);
-c.arc(q.x-z.x,q.y-z.y,q.r,0,turn);c.clip('evenodd')
-}
-const k=beat||((t-j.t0)%1.55)/1.55;
-c.globalAlpha*=beat?.74:.24;
-for(let i=0;i<3;i++){
-const radius=20+420*k-i*24;if(radius<=0)continue;
-c.beginPath();
-for(let j=0;j<=144;j++){
-const a=turn*j/144,amp=radius+(4+i*2)*sin(t*9+a*18);
-c.lineTo(x+cos(a)*amp,y+sin(a)*amp)
-}
-stroke(c,['#fbbce7','#d798ff','#ab82ed'][i],3-i*.6)
-}
-c.restore()
 }
 function orrery(c){
 const gold=shade(c,-134,-90,139,103,'#53365b','#e69c54','#fde4a1','#825953','#ffc462','#653450');
@@ -68143,6 +68656,7 @@ if(ram)return (isTank(g,p)?ram.gold:ram.blue)||ram.pole;
 }
 if(s?.landPlan?.event)return khSampleTask(g,mode)?.[0];
 if(g.rideQuest?.phase==='run')return b;
+if(g.rideQuest?.head)return rhSight(g,p,b);
 }
 function khSampleZoom(g,p,b,z,x,y,dt,mode=khRaidLens(g)) {
 if (!mode||khRaidCut(g)) return z;
@@ -68873,6 +69387,7 @@ c.restore();return true
 return {active,ground,twins,tideFeet,tide}
 })();
 function drawPillar(c, p, t) {
+if (p.draw) return p.draw(c, p, t);
 const [X, Y] = W2S(p.x, p.y), Z = VIEW.z, r = p.r * Z;
 if (p.t > 0) {
 c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(X, Y, r * 1.2, r * .5, 0, 0, TAU); c.fill();
@@ -88569,17 +89084,17 @@ act:['2.6 秒内走出{红圈}。'],bad:'一下掉近七成血。'}
 ]
 },
 nt_rider:{
-key:'先躲两波骑道，再松开摇杆骑马追过桥。真正要打的是墓园：红圈、红线一个都别踩。',
+key:'落马后头和身子分家。断首一直朝身子飘，一个坦克拖着身子绕场，一个坦克把断首往外拽，其他人限时把断首打碎。头碰到身子就合体，全队重伤。',
 lose:[
-'站着放技能：墓园里每 7 秒你脚下就有{红圈}，看到马上走出来。',
-'躲了圈又踩线：横着的{红线}和「亡军战鼓」同一刻落下，踩中就倒。往上或往下走开。',
-'骑道没换位置：第一波冲过去，马上踏进刚冲过的道，第二波冲的是另一半。',
-'全队血不满：战鼓躲不掉，掉六七成血，横线一出来治疗就开始抬。'
+'没先打断首：它一飞出来就换目标，按「集火断首」最快。打它的伤害骑士照样掉，不吃亏。',
+'两个坦克挤在一起：断首越飞越快，十来秒后就比骑士还快。一个拖身子贴着场边绕圈，一个嘲讽断首往反方向跑。',
+'魂线没人挡：绿线一连上骑士就回血，漏一条能回六到八个点的血。看到「你去挡」就站到线上。',
+'断首碎了没爆发：骑士跪地那几秒多受四成多伤害，大招留到这时。'
 ],
-tank:'进墓园后副坦接住四个亡兵，拉到骑士身边一起打。主坦把骑士的脸转开，别对着人群。',
-tankH:'「亡骑回斩」时副坦嘲讽接走骑士。',
-heal:'墓园里看到横着的{红线}就把全队抬满，它落地时「亡军战鼓」也会响。空下来多看主坦。',
-dps:'前面最多打到 51% 血。骑马追的 13 秒他只吃三成伤害，也打不到 35% 以下，别交爆发。落马后先清亡兵，再把爆发全给他。',
+tank:'进墓园后副坦接住四个亡兵。断首飞出后，骑士追谁，谁就贴着场边绕圈拖。另一个坦克跟住断首，追近了就嘲讽它，往骑士的反方向跑，它会跟着你。两边都看脚下的{黄箭头}。你不用去挡魂线。',
+tankH:'城门外的「亡骑回斩」时副坦嘲讽接走骑士。落马后不再有这招。',
+heal:'断首在场时，先抬拖身子的坦克，再抬正在挡魂线的人。头身合体后有 2.6 秒把全队抬起来。平时看到横着的{红线}就把全队抬满，「亡军战鼓」会一起响。',
+dps:'前面最多打到 51% 血。骑马追的 13 秒他只吃三成伤害，也打不到 35% 以下，别交爆发。断首在场时打骑士只有三成伤害，先碎断首，再趁骑士跪地交爆发。',
 dpsH:'开打 265 秒狂暴，骑马追的时间不算，再过 8 秒全团倒下。',
 moves:[
 {n:'铁骑围猎',who:'全队',at:'开打 5 秒来，只有一轮',
@@ -88596,11 +89111,28 @@ bad:'离骑士太远，他会放慢，甚至停下等你，浪费打他的时间
 see:'四块墓碑里各爬出一个亡兵，先冲副坦。',
 act:['副坦接住，拉到一起。','输出先清掉它们，再打骑士。'],
 bad:'单个不疼，留着会一直挥斩，挡在骑士旁边碍事。'},
-{n:'亡者锁魂',who:'你',at:'落马后不到 3 秒第一次，之后每 7 秒一次',
+{n:'断首归身',who:'全队',at:'落马后 15 秒左右第一颗，碎掉以后 21 到 24 秒再来一颗',
+see:'最远的坟里飞出一颗头，地上一条虚线从头指着骑士。{青线}还远，{橙线}追近了，{红线}快碰上。头上有单独的血条。',
+act:['骑士追着你：贴着场边绕圈拖，别停也别往场中间走。','另一个坦克：贴住断首，线变{橙色}就嘲讽它，再往骑士反方向跑。第一次拽得住 4 秒，后面一次比一次短。','其他人：马上换目标打断首，二十几秒内打碎。别站在它正前方那一截{红影}里，会被撞。'],
+good:'断首碎了，骑士跪地 6 到 7 秒，受到的伤害多四成多。',
+bad:'断首越飞越快。碰到骑士就是头身合体。被它撞一下掉三成血。',
+nx:'只剩一个坦克时断首会慢一点，但是没人拽，得一直跑。',
+hx:'只剩一个坦克时断首会慢一点，但是没人拽，得一直跑。'},
+{n:'头身合体',who:'全队',at:'断首碰到骑士的那一刻',
+see:'一圈红光炸开，写着「头身合体！」。',
+act:['治疗马上群疗，其他人开减伤。2.6 秒后还有一下余震。','下一颗头隔 20 秒左右再来，这次早点打。'],
+bad:'全队当场掉五成多血，余震再补一下。骑士之后打人重两成，再合体再加两成。',
+nx:'第三次合体，全团倒下。',
+hx:'合体一次算一次关键失误，第二次全团倒下。城门外犯的失误落马后清零，不带进墓园。'},
+{n:'魂线',who:'输出、治疗',at:'断首飞出 5 秒左右连上，持续 5 秒。拖得太久还会再连一次',
+see:'断首停住，和骑士之间先出{黄虚线}，1.6 秒后连上。{绿线}是没人挡，骑士在回血。{金线}是有人挡住了。',
+act:['提示「你去挡」，就站到地上写着「站这里挡」的圈里，人在线上就行。','头顶写「快换人」就走开，队友会接上。坦克别去，接着拖。'],
+bad:'没人挡，一条线骑士能回六个点的血，英雄能回近八个点。一个人从头挡到尾，越往后越疼，撑不满就会倒。'},
+{n:'亡者锁魂',who:'你',at:'落马后不到 3 秒第一次，断首不在场时每 7 秒一次',
 see:'你脚下出现{红圈}，提示「亡者锁魂 · 走出脚下红圈」，2.3 秒后炸。',
 act:['马上走出来，每次都是锁你站的地方。','往人少的方向走，别把圈放在队友脚下。'],
 bad:'踩中掉九成血。'},
-{n:'亡骑横贯',who:'全队',at:'第一次锁魂就有，之后每三次锁魂来一次，约 22 秒',
+{n:'亡骑横贯',who:'全队',at:'第一次锁魂就有，之后每三次锁魂来一次。断首在场时不来',
 see:'一条很宽的{红线}横穿整个墓园，和锁魂的{红圈}一起出现，3.5 秒后冲过。',
 act:['先走出{红圈}，再往上或往下走出{红线}。左右走是走不出去的。','走出来就站住，别再回去。'],
 bad:'踩中掉九成血。战鼓同一刻落下，踩中基本就倒。',
@@ -88609,15 +89141,15 @@ hx:'第一道冲完，提示「回马封路」，离得最远的人那里再来�
 see:'提示条上是横贯的倒数，数到零就响。',
 act:['躲不掉，数到零之前把全队抬到八成血以上。','落地后马上接群疗。'],
 bad:'全队掉六七成血，有人踩了线会更疼。他 65% 血以下，1.6 秒后还有余震，三成血以下两次。'},
-{n:'折马斩',who:'全队',at:'进墓园后 7 秒第一次，之后每 17 秒左右',
+{n:'折马斩',who:'全队',at:'进墓园后 7 秒第一次，之后每次断首碎掉、骑士站起来 6 秒后来一次',
 see:'骑士正面一大片{红扇面}，1.6 秒后扫过。',
 act:['坦克别让他面朝人群。','其他人站到他侧面或背后。'],
 bad:'非坦克扫中掉九成血，坦克掉四成左右。'},
-{n:'斩魂',who:'坦克、治疗',at:'进墓园后 6 秒第一次，之后每 20 秒左右，血越少来得越勤',
+{n:'斩魂',who:'坦克、治疗',at:'进墓园后 6 秒第一次，之后都在断首不在场的时候来',
 see:'当前坦克脚下{橙圈}，写着「斩魂」，倒数 2.7 秒。',
 act:['坦克在数到零之前开减伤。','治疗提前把他抬满。'],
 bad:'一下掉五到七成血。'},
-{n:'亡骑回斩',only:'hero',who:'双坦',at:'血量到 81%、52%、24% 各记一次，都在墓园里补着来',
+{n:'亡骑回斩',only:'hero',who:'双坦',at:'城门外血量到 81% 来一次，落马后不再来',
 see:'原坦脚下{红圈}，头上写着「重击换坦」，4.7 秒后重击。',
 act:['原坦开减伤，治疗先给他上盾、抬满。','副坦嘲讽，重击落下后 3 秒内让骑士盯着自己。','只剩一个坦克时，至少三个人贴到他脚下的{金圈}里，站到三下挨完。'],
 bad:'前后几下全队一共掉一管多血。没人接手还会连震三次，全队每次掉四到六成。三次都没补上，算一次关键失误。'},
@@ -88627,48 +89159,49 @@ act:['2.6 秒内走出{红圈}。'],bad:'一下掉五六成血。'}
 ]
 },
 nt_siren:{
-key:'「合唱」落下时，你自己必须站在{青圈}里。「安魂」的 6 秒里，每人最多放三个技能。',
+key:'「哀歌」数到零之前，站到石柱背后的{绿影}里，每根只挡四个人。唱完马上找{绿缺口}，连钻三圈声浪，下一个缺口永远在顺时针那边。',
 lose:[
-'合唱老算失守：队友站进去不算数，你自己也要在{青圈}里挨够次数。',
-'没有青圈可站：青圈是修女死的地方留下的，修女一出来先杀她。',
-'安魂放了第四个技能：头顶三个音符都灰了就停手，不然全队挨震，你也被禁声。',
-'接唱时散开了：安魂一开始就跟到领唱治疗的{金圈}里。'
+'站错了边：要让石柱挡在你和女妖中间。头顶写着「躲好了」才算。',
+'挤在同一根：影子上写着 4/4 就满了，第五个人照样挨打，换一根。',
+'石柱不够：修女念完一次祷词就碎一根。她一出来先断，再杀。',
+'声浪连着撞两圈：声浪响着的时候几乎加不上血，宁可少打两下，先站进缺口。',
+'坦克没把女妖拉进{金圈}：她贴着哪根石柱，哪根就没有影子。'
 ],
-tank:'主坦拉住女妖。副坦把修女带到大家方便站的地方，她死在哪，{青圈}就留在哪。打断留给修女的「无声祷词」。',
+tank:'把女妖拉进地上的{金圈}，四根石柱背后才都有影子。每唱完一轮{金圈}会换地方，慢慢带过去。修女站着不动，副坦去打断她。',
 tankH:'「断音」时原坦开减伤，撑过去以后血要在一半以上。',
-heal:'安魂开始前先把全队抬满，这 6 秒你也只有三个技能，挑群疗放。站进{青圈}放的不算数。断弦前给主坦上盾。',
-dps:'修女一出来先杀修女。安魂的三个技能挑威力最大的放，每个威力接近平时两个。没人破音，之后 6 秒打女妖伤害更高，爆发留到这时。',
+heal:'躲稳了再刷，开唱前把全队抬满。躲住的人也会掉血，一轮比一轮疼。声浪一响就加不上了，要赶在这之前补。断弦前给主坦上盾。',
+dps:'修女一出来先断祷词，再杀修女。躲柱子和钻圈的时候，站定了照样能打。三圈都没撞，女妖失声 6 秒，爆发留到这时。',
 moves:[
-{n:'合唱',who:'全队',at:'开打 1.6 秒修女入场，9 秒后开始一下一下落。之后隔 30 到 60 秒一轮',
-see:'{粉线}连着修女和女妖。修女死后，原地留下{青圈}。',
-act:['先杀修女。','走进{青圈}站住，等合唱全部落完再出来。','血不到一半又站在圈外，会被打断、沉默，先抬血。'],
-good:'修女死光、你站够次数、祷词也没漏断，女妖 5 秒内受到的伤害多两成。',
-bad:'圈里一下掉一成血，圈外掉三成多。修女没死光，或者你没站够，全队再掉三到五成血，叠一层「永夜烙印」，之后挨打都更疼。',
-nx:'一个修女，落三下。女妖半血以后两个修女，落四下。你至少有两下站在{青圈}里。',
-hx:'女妖半血以前落三下，你要站够两下。半血以后落四下，你要站够三下，前两下打完{青圈}会顺着箭头横着移，要跟着它走，圈外最后两下各掉六七成血。没做好算一次关键失误，三次团灭。'},
-{n:'无声祷词',who:'输出、坦克',at:'修女入场半秒后开始读。第二个修女晚 3.6 秒读',
-see:'修女头上读条「无声祷词」，读 2.7 秒。',
-act:['用打断、眩晕断掉它，或者在读完前杀掉修女。'],
-bad:'读完一次，这轮合唱每一下都更疼，唱完女妖也不会多受伤害。'},
-{n:'安魂',who:'你',at:'开打 16 秒第一次，之后每 30 秒一次。先预备 3 秒，再限声 6 秒',
-see:'画面变暗，你头顶出现三个{金音符}，放一个技能就灰一个。提示「每人三声 · 青圈免计」。',
-act:['三个音符灰完就停手，只走位。','打断、嘲讽、位移、爆发不占次数。「基础自动」这时不出手，三个都要自己按。','站进{青圈}里放不占次数。一个青圈全队一共能用十次。'],
-good:'全队没人放第四个，女妖 6 秒内受到的伤害多两成半。',
-bad:'放出第四个，全队掉两成多血，你 2.5 秒放不出技能。一轮里破音三次，再叠一层「永夜烙印」。'},
-{n:'接唱',who:'全队',at:'每次安魂一开始，6 秒多后落地',
-see:'一名治疗脚下有{金圈}，圈跟着他走。提示「接唱 · 进金圈仍限三声」。',
-act:['除了坦克，都站进{金圈}，跟着这名治疗。','金圈在你脚下就是你领唱，站到人群中间别乱跑。','圈里照样只能放三个技能。'],
-bad:'落地时圈里的人掉四成血左右，圈外的人掉五六成。女妖 65% 血以下，后面还有一次余震。',
-hx:'连领唱在内，圈里不到四个非坦克，算一次关键失误。'},
-{n:'断弦',who:'坦克、治疗',at:'开打 10 秒第一次，之后每 25 秒，血越少来得越勤',
+{n:'哀歌',who:'全队',at:'开打 15 秒第一次，之后每 40 秒左右一次',
+see:'女妖开始读条，四根石柱背后各亮出一片{蓝影}，写着几个人，例如 2/4。你站进去会变成{绿影}，头顶写「躲好了」。满四个人的变成{红影}。',
+act:['开唱前 4 秒就有影子了，先看好离你最近的一根。','走到石柱背后，让石柱挡在你和女妖中间。','看见 4/4 就换一根。队友会给你让位置，你走到哪根，多出来的人会自己挪开。','站住别动，可以照常打、照常加血。'],
+good:'躲住的人前几轮只掉一两成血。每唱一轮更疼一点，拖得越久越难抬。',
+bad:'没躲住掉七八成血，3 秒放不出技能。你自己没躲住，算一次关键失误。三个人以上没躲住也算一次，全队还要叠一层「永夜烙印」，之后挨打都更疼。',
+nx:'读条 7.5 秒。第三次关键失误全团倒下。',
+hx:'读条 6 秒。第二次关键失误全团倒下。躲住的人前三轮只掉一成多，第四轮起掉半管，第八轮起掉八成，要赶在那之前打完。'},
+{n:'三圈声浪',who:'全队',at:'哀歌一唱完就来，连着三圈，每圈隔两秒多',
+see:'一圈{粉环}从女妖脚下往外扩，只有一个缺口，缺口两头是{黄线}，该钻的那条路整片亮成{绿路}。下一个缺口用{蓝虚线}先画出来。女妖脚边有个{黄箭头}，指着往哪边转。',
+act:['哀歌还在唱，女妖脚边就有{绿箭头}指着第一个缺口，先记住方向。','唱完走进{绿路}站住，等这一圈从身上过去。','马上顺时针走四分之一圈，进下一个缺口。','离女妖近一点，转起来路短。站得太远绕不过来。'],
+good:'你一圈都没撞，全队撞圈不超过两人次，女妖失声，6 秒内受到的伤害多两成半。',
+bad:'撞一圈掉两三成血，这时几乎加不上血，连着撞就倒。全队撞了四人次以上，叠一层「永夜烙印」。',
+hx:'撞一圈掉四五成血，连撞两圈基本就倒。第三圈是{红环}，快三成多。'},
+{n:'石柱',who:'全队',at:'每次哀歌唱完，四根全碎，4 秒后在新地方长出来，9 秒长好',
+see:'地上一个{金圈}，四角各一根石柱。石柱不挡路，走得过去。贴着女妖的石柱打{红叉}，没有影子。',
+act:['坦克看着{金圈}走，把女妖放进去。','其他人不用管，跟着站就行。'],
+bad:'女妖没进{金圈}，贴着她的那两根就没有影子，只剩两根能躲，挡得住八个人。'},
+{n:'无声祷词',who:'输出、坦克',at:'每轮声浪过后几秒，修女站到石柱旁边。女妖半血以后来两个',
+see:'{粉线}连着修女和石柱，她头上读条 2.9 秒，石柱脚下的{粉圈}跟着涨满。',
+act:['用打断、眩晕断掉。','赶在下一次开唱前杀掉她。'],
+bad:'念完一次碎一根石柱。开唱时她还活着，也会带走她守着的那根。剩两根只挡得住八个人。'},
+{n:'断弦',who:'坦克、治疗',at:'开打 10 秒以后第一次，之后每 25 秒左右，血越少来得越勤，唱歌时不来',
 see:'当前坦克脚下{橙圈}，写着「断弦」，倒数 2.7 秒。',
 act:['坦克在数到零之前开减伤。','治疗提前把他抬满。'],
 bad:'没开减伤一下掉七成血左右。'},
-{n:'断音',only:'hero',who:'坦克、治疗',at:'血量到 81%、52%、24% 时各一次',
+{n:'断音',only:'hero',who:'坦克、治疗',at:'血量到 81%、52%、24% 时各一次，唱歌时不来',
 see:'原坦脚下{红圈}，头上写着「原坦抬过半血」，4.7 秒后重击。',
 act:['重击前给原坦上盾、抬满，他自己开减伤。重击前后治疗只有一半效果。','重击过去 3 秒内，把他抬到一半血以上。','没抬到就继续抬，七成血以上才停。'],
 bad:'前后几下全队一共掉一管多血。没抬上来还会连震三次，全队每次掉四到六成。三次都没抬上来，算一次关键失误。'},
-{n:'英雄落雷',only:'hero',who:'你',at:'开打 15 秒第一次，之后每 30 秒左右一次',
+{n:'英雄落雷',only:'hero',who:'你',at:'开打 15 秒以后，唱歌的空档里来，每次隔 22 秒以上',
 see:'你脚下出现{红圈}，提示「英雄落雷」。圈不会跟着你走。',
 act:['2.6 秒内走出{红圈}。'],bad:'一下掉六成左右血。'}
 ]
@@ -100476,7 +101009,7 @@ kui:['流波雷兽','夔牛'],daxie:['巨蟹','大螃蟹'],kun:['归墟巨鲲','
 t_fei:['疫主'],t_lei:['双首齐啄'],t_hundun:['混沌'],t_yong:['大旱之颙'],
 tq_chen:['三祝','潮祝','腥祝','沉祝'],tq_ge:['烬甲叔戈'],
 nt_gargoyle:['石像鬼','双生石翼'],nt_wolf:['狼王'],nt_count:['伯爵','血蝠'],
-nt_witch:['女巫','银镜化身'],nt_rider:['守墓亡兵','骑士之首'],nt_siren:['女妖','缄默修女'],nt_king:['伪王','窃星影卫'],nt_dragon:['黑龙']
+nt_witch:['女巫','银镜化身'],nt_rider:['守墓亡兵','骑士之首','断首'],nt_siren:['女妖','缄默修女'],nt_king:['伪王','窃星影卫'],nt_dragon:['黑龙']
 };
 const byName=[],one=[],byDungeon=[];
 for(const dg of DG_LIST){
@@ -100502,7 +101035,7 @@ const mechanics=[
 [/天倾.*滑|触柱|水涡|换边浪|洪荒/,'tq_gonggong'],[/指南车|五兵|夺兵|喝断|捅背|铜头铁额/,'tq_chiyou'],
 [/裂岩翼|石化冲撞|双翼共鸣|碎岩余震/,'nt_gargoyle'],[/血痕|猎索|金索|幼狼/,'nt_wolf'],
 [/血蔷薇|鲜血沸腾|鲜血虹吸|撕裂之爪|血月盛宴|血池|越线排池/,'nt_count'],[/碎镜|贯镜光|万镜回响|银镜|金镜|镜盾|拾镜|倒影|影线|没影子|镜影/,'nt_witch'],
-[/破门疾驰|亡者锁魂|幽骑/,'nt_rider'],[/静音区|祷词|修女|合唱/,'nt_siren'],
+[/破门疾驰|亡者锁魂|幽骑|断首归身|魂线|头身合体/,'nt_rider'],[/哀歌|声浪|石柱|祷词|修女|钻缺口/,'nt_siren'],
 [/窃星令|斩星|献星|影卫|王印|回斩/,'nt_king'],[/龙心|颚鳞|守火柱|焚血咆哮|碎甲重咬|镇压龙爪|四塔缺光|折翼|第十三响|翼根|避息|断桥余震|晨光余焰|晨光守护|碎心裂隙/,'nt_dragon'],
 [/雷环|雷骨/,'kui'],[/镇龙符/,'tg_longchi'],[/九首环顾/,'tg_jiufeng'],
 [/伏听|循迹/,'tg_dashe'],[/潮印/,'kun']
@@ -104115,7 +104648,7 @@ nt_wolf:[['wolf','light','狼王没踩全猎索，嚎叫伤及全队']],
 nt_count:[['coffin','dps','血池没放远，伯爵汲血']],
 nt_witch:[['witch','light','拾镜走了回头路，被倒影追上']],
 nt_rider:[['horse','swap','未能及时避开幽骑冲锋']],
-nt_siren:[['note','light','合唱时没躲进静音区']],
+nt_siren:[['note','light','哀歌时没躲到石柱背后']],
 nt_king:[['king','light','影卫献星成功，技能继续被封锁']],
 nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };
@@ -114597,10 +115130,14 @@ g.bpWhy=why;
 ev(g,{k:'bpWipe',u:b.id,why});
 for(const u of g.party)if(u.alive)kill(g,u,b);
 }
+const NT_SOFT={nt_witch:g=>g.night.faults,nt_siren:g=>g.night.faults,nt_rider:g=>g.rideQuest?.joins};
 function bpStrikes(g){
 if(!g||g.state!=='play')return null;
-if(!g.heroic)return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null;
 const n=g.night;
+if(!g.heroic){
+if(n){const count=NT_SOFT[n.type];return count?{n:count(g)||0,cap:3}:null}
+return g.bp?.plan.cap?{n:g.bp.strikes||0,cap:g.bp.plan.cap[0]}:null
+}
 if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
 if(g.bp?.id==='t_tuo')return {n:g.bp.landPlan?.stats.drumBreaches||0,cap:2};
 return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:bpCap(true,g.bp.plan)}:null
@@ -115578,127 +116115,501 @@ if(r){label(c,r.gold,r.release?'让':g.heroic&&r.tank?(r.tank===g.player?'你接
 })
 })();
 (()=>{
-const LOUD=1.9;
-const active=(n,t)=>n.cast?.kind==='hush'&&t>=n.cast.go&&t<n.cast.until;
-const zone=(n,u)=>n.quiet.find(q=>q.left>0&&dist(u,q)<=q.r);
-function voice(g,u,n){
-const j=n.cast,p=j.parts[u.id]??={num:0,spoken:0};
-const q=zone(n,u);
-p.spoken++;
-if(q){q.left--;return LOUD}
-if(++p.num<=3)return LOUD;
-if(u.kind==='bot')j.blunders++;
-j.over++;u.ntMuteUntil=g.t+2.5;
-ntPulse(g,g.byId[n.b],.08,'破音');
-if(j.over===3)ntPlanBrand(g,g.byId[n.b],'hush');
-if(u===g.player)ntPlanFail(g,'hush','破音 · 禁声 2.5 秒');
-return 1
+const CAP=4,NEAR=125,WIDE=38,REACH=150,RISE=9;
+const TURN=PI/2,R0=42,THICK=26;
+const RULE={
+normal:{dirge:7.5,bare:1.2,echo:.5,grow:.04,wind:3.4,gap:3.1,speed:[170,170,170],half:.52,ring:.85,rest:[28,24,21],slip:2,cap:3},
+heroic:{dirge:6,bare:1.7,echo:.45,grow:.13,wind:3,gap:2.9,speed:[190,190,255],half:.45,ring:1.2,rest:[26,21,18],slip:2,cap:2}
+};
+const MEND=.35;
+const rule=g=>g.heroic?RULE.heroic:RULE.normal;
+function hurt(g,b,u,pct,name){
+if(!u.alive||g.state!=='play')return;
+const hit=v=>dealDmg(g,b,u,v,{raw:1,khEcho:1,khN:name}),pool=()=>u.hp+(u.shield||0),all=u.hpMax*pct,keep=u.hpMax*.1;
+if(u.hp<u.hpMax*.9||all<=pool()-keep)return hit(all);
+const first=Math.min(all*.4,u.hpMax*.35),had=pool();
+hit(first);
+if(!u.alive)return;
+const k=clamp((had-pool())/first*1.25,.35,1),rest=Math.min(all-first,(pool()-keep)/k);
+if(rest>0)hit(rest)
+}
+const log=(n,k,v=1)=>{const s=n.songLog;s[k]=(s[k]||0)+v};
+const CORNERS=[[-168,-118],[168,-118],[168,118],[-168,118]];
+function raise(g,b,n,at){
+const a=b.arena,way=[0,1,0,-1][n.round%4];
+let spot;
+for(const d of [170,110,55,0]){
+spot={x:a.x+way*d,y:a.y+70};
+if(CORNERS.every(([x,y])=>ntRoomHas(a,spot.x+x*1.62,spot.y+y*1.62,18)))break
+}
+n.spot=spot;
+n.posts=CORNERS.map(([x,y],i)=>({x:spot.x+x,y:spot.y+y,r:30,t:0,i,born:at,ready:at+RISE,gone:0,draw:post}));
+g.pillars=[...g.pillars.filter(p=>p.gone&&g.t-p.gone<9),...n.posts]
+}
+function crack(g,n,p){
+if(!p||p.gone)return;
+p.gone=g.t;ev(g,{k:'boom',kind:'circle',x:p.x,y:p.y,r:46,n:0})
+}
+function shade(b,p,t){
+if(p.gone||t<p.ready)return null;
+const dx=p.x-b.x,dy=p.y-b.y,l=len2(dx,dy);
+return l<NEAR?null:{p,l,ux:dx/l,uy:dy/l}
+}
+const shades=(g,b,n)=>n.posts.map(p=>shade(b,p,g.t)).filter(Boolean);
+function under(b,s,u){
+const dx=u.x-b.x,dy=u.y-b.y,al=dx*s.ux+dy*s.uy;
+return al>s.l+12&&al<s.l+REACH&&Math.abs(dy*s.ux-dx*s.uy)<=WIDE*al/s.l
+}
+function cover(b,list,u){
+let best=null,d=1e9;
+for(const s of list)if(under(b,s,u)&&dist(u,s.p)<d){best=s;d=dist(u,s.p)}
+return best
+}
+function seat(b,s,k){
+const al=s.l+(k===4?66:k<2?46:84),w=k===4?0:(k%2?1:-1)*(k<2?17:22);
+return {x:b.x+s.ux*al-s.uy*w,y:b.y+s.uy*al+s.ux*w}
+}
+function dirge(g,b,n){
+for(const q of n.nuns)if(g.byId[q.id]?.alive){crack(g,n,q.post);ntDismiss(g,q.id)}
+n.nuns=[];
+const r=rule(g),j=ntJob(g,b,'dirge',r.dirge);
+j.at=g.t+r.dirge;j.nudge=r.dirge*.55;j.come={};j.plan={};j.first=g.rnd()*TAU;
+b.swing=null;b.bc={id:'ntDirge',n:'哀歌',dur:r.dirge+.2,t:0,intr:0,hard:1};b.act='cast';b.actT=0;
+share(g,b,n,j);
+ntSay(g,'躲到石柱背后 · 每根四人',j.at);bpRound(g);
+if(n.court)n.court.stats.song++
+}
+function share(g,b,n,j){
+const list=shades(g,b,n),p=g.player,plan=j.plan;
+const team=liveP(g).filter(u=>u!==p);
+let mine=null;
+if(p.alive&&list.length){
+mine=cover(b,list,p)||list.reduce((a,s)=>dist(p,seat(b,s,4))<dist(p,seat(b,a,4))?s:a);
+plan[p.id]={s:mine,k:4}
+}
+const count=new Map(list.map(s=>[s.p,0]));
+for(const u of team){
+const v=plan[u.id],s=v&&list.find(s=>s.p===v.s.p);
+if(s){v.s=s;count.set(s.p,count.get(s.p)+1)}else delete plan[u.id]
+}
+const room=s=>(s===mine||list.length*3>=team.length?3:CAP)-count.get(s.p);
+const put=(u,s)=>{
+const used=new Set(team.filter(v=>v!==u&&plan[v.id]?.s.p===s.p).map(v=>plan[v.id].k));
+plan[u.id]={s,k:[0,1,2,3].find(k=>!used.has(k))??3};count.set(s.p,count.get(s.p)+1)
+};
+while(mine&&count.get(mine.p)>3){
+let who=null,to=null,d=1e9;
+for(const u of team)if(plan[u.id]?.s.p===mine.p)for(const s of list)if(s!==mine&&count.get(s.p)<CAP){
+const v=dist(u,seat(b,s,0));if(v<d){d=v;who=u;to=s}
+}
+if(!who)break;
+count.set(mine.p,count.get(mine.p)-1);delete plan[who.id];put(who,to)
+}
+for(;;){
+let who=null,to=null,d=1e9;
+for(const u of team)if(!plan[u.id])for(const s of list)if(room(s)>0){
+const v=dist(u,seat(b,s,0));if(v<d){d=v;who=u;to=s}
+}
+if(!who)break;
+put(who,to)
+}
+}
+function silence(g,b,n,j){
+const r=rule(g),list=shades(g,b,n),held=new Map(list.map(s=>[s.p,[]])),bare=[];
+b.bc=null;
+for(const u of liveP(g)){
+const s=cover(b,list,u);
+if(s)held.get(s.p).push(u);else bare.push(u)
+}
+for(const a of held.values()){
+a.sort((u,v)=>(v===g.player)-(u===g.player)||(j.come[u.id]?.t??g.t)-(j.come[v.id]?.t??g.t));
+bare.push(...a.splice(CAP))
+}
+log(n,'哀歌');log(n,'躲柱人次',liveP(g).length);log(n,'没躲住',bare.length);
+if(bare.includes(g.player))log(n,'玩家没躲住');
+const echo=r.echo+r.grow*n.round;
+for(const a of held.values())for(const u of a)hurt(g,b,u,echo,'哀歌余音');
+for(const u of bare){
+hurt(g,b,u,r.bare,'哀歌');
+if(g.state!=='play')return;
+if(!u.alive)continue;
+u.ntMuteUntil=g.t+3;cancelCast(g,u);
+if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,'dirge')}
+}
+for(const p of n.posts)crack(g,n,p);
+n.round++;raise(g,b,n,g.t+4);
+const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
+let warn='';
+if(bad){
+const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
+log(n,'哀歌失误');
+if(own&&bare.length<3){
+n.faults=(n.faults||0)+1;
+if(n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团')
+}else ntFaultWave(g,'dirge',why);
+if(g.state!=='play'||!liveP(g).length)return;
+warn=r.cap-n.faults===1?'再错一次团灭':'还能错一次';
+const tip=(own?'你没躲住':bare.length+' 人没躲住')+' · '+warn;
+if(own)ntPlanFail(g,'dirge',tip);else{khReviewFault(g,'dirge');ntNote(g,false,tip)}
+}
+rings(g,b,n,j.first,bad,warn)
+}
+function rings(g,b,n,first,bad,warn){
+const r=rule(g),j=ntJob(g,b,'songRing',r.wind+2*r.gap+4);
+j.x=b.x;j.y=b.y;j.half=r.half;j.bad=bad;j.hits=0;j.mine=0;j.nudge=99;j.woke={};
+j.list=r.speed.map((v,i)=>({i,v,go:g.t+r.wind+i*r.gap,a:first+i*TURN,done:{}}));
+b.swing=null;b.bc={id:'ntRing',n:'三圈声浪',dur:j.list[2].go-g.t+.35,t:0,intr:0,hard:1};b.act='cast';b.actT=0;
+ntSay(g,warn?warn+' · 快钻缺口':'钻缺口 · 顺时针转',j.list[2].go)
+}
+const reachOf=(w,t)=>R0+(t-w.go)*w.v;
+const gapOff=(j,w,u)=>angDiff(w.a,datan2(u.y-j.y,u.x-j.x));
+function sweep(g,b,n,j){
+const r=rule(g);
+let left=false;
+for(const w of j.list){
+const R=reachOf(w,g.t);
+if(R<R0){left=true;continue}
+for(const u of liveP(g)){
+if(w.done[u.id])continue;
+const d=dist(u,j);
+if(R-THICK/2>d+4){w.done[u.id]=1;log(n,'过圈人次');continue}
+if(R<750)left=true;
+if(R+THICK/2<d-4||Math.abs(gapOff(j,w,u))<=j.half)continue;
+w.done[u.id]=2;j.hits++;log(n,'过圈人次');log(n,'撞圈');
+hurt(g,b,u,r.ring,'声浪');
+ev(g,{k:'ntTerrorHit',key:'songRing',t:u.id});
+if(u===g.player){log(n,'玩家撞圈');j.mine++;ntPlanFail(g,'songRing','撞上声浪 · 从缺口钻')}
+else if(u.kind==='bot'){j.woke[u.id]=g.t+.35;skMis(g,u,'hit');khCrewLearn(g,u,'songRing')}
+if(g.state!=='play')return
+}
+}
+if(left)return;
+b.bc=null;ntDrop(g);log(n,'声浪');
+const calm=!j.bad&&!j.mine&&j.hits<=r.slip;
+if(calm){
+log(n,'失声');n.won++;n.weakK=1.25;n.weak=g.t+6;
+ntNote(g,true,'女妖失声 · 易伤');
+}else if(j.hits>=4){
+log(n,'声浪烙印');ntPlanBrand(g,b,'songRing');ntNote(g,false,'撞圈的人太多 · 永夜烙印')
+}
+n.next=g.t+r.rest[b.hp>b.hpMax*.5?0:b.hp>b.hpMax*.25?1:2];n.choir=g.t+(calm?4.5:2.5)
+}
+function choir(g,b,n){
+n.choir=Infinity;
+for(let i=0;i<n.stage;i++){
+const p=n.posts[(n.round*2+i*2+1)%4],away=datan2(p.y-n.spot.y,p.x-n.spot.x);
+const s=ntSpawn(g,b,'nt_choir',ntNear(b,p.x+44*dcos(away),p.y+44*dsin(away),30),{hpK:2});
+s.def={...s.def,ranged:2000};
+s.abil=[{a:{...s.abil[0].a,cast:2.9,cd:5.2},t:1.8+i*3.1}];
+n.nuns.push({id:s.id,post:p})
+}
+ntSay(g,'断祷词 · 杀修女保石柱',g.t+6)
+}
+function pray(g,b,n){
+for(const q of n.nuns){
+const s=g.byId[q.id];
+if(q.cast&&s?.bc!==q.cast){
+if(q.cast.t>=q.cast.dur){
+log(n,'漏断祷词');crack(g,n,q.post);ntNote(g,false,'祷词念完 · 碎了一根石柱');
+q.post=n.posts.filter(p=>!p.gone&&!n.nuns.some(v=>v!==q&&v.post===p)).sort((x,y)=>dist(x,s||b)-dist(y,s||b))[0]||null
+}
+q.cast=null
+}
+if(s?.alive&&s.bc?.intr)q.cast=s.bc
+}
+n.nuns=n.nuns.filter(q=>g.byId[q.id]?.alive)
 }
 function start(g,b,n){
-NT_CHAPEL.start(g,b,n);
-n.next=g.t+1.5;n.quiet=[];n.silence=(g.bp?.start??g.t)+16;n.pending={};
+n.title='哀歌';n.round=0;n.nuns=[];n.songLog={};
+n.choir=Infinity;n.next=g.t+15;n.look=0;
+n.was=b.def;b.def={...b.def,ranged:52};
+raise(g,b,n,g.t+1)
 }
-function tick(g,b,n,dt){
-if(n.cast?.kind==='hush'){
-const j=n.cast;
-if(g.t>=j.until){
-if(j.parts[g.player.id]?.spoken!==1)g.bp.hard=false;
-if(!j.over){
-n.weakK=1.25;n.weak=g.t+6;
-n.next=n.silence+15.5;
-ntNote(g,true,'女妖失声 · 易伤');
-}else n.next=g.t+6.5;
-const calm=!j.over;
-n.quiet=[];ntDrop(g);
-if(calm&&g.heroic){
-const L=liveP(g);let x=0,y=0;for(const u of L){x+=u.x/L.length;y+=u.y/L.length}
-n.quiet=[{...ntNear(b,x,y,125),r:115,left:10}];
-ntBacklash(g,b,.055)
+function tick(g,b,n){
+if(n.stage===1&&b.hp<=b.hpMax*.5){n.stage=2;ntNote(g,true,'双修女 · 一人守一根石柱')}
+const j=n.cast,s=n.court;
+if(s&&(j||n.next-g.t<8.5)){
+if(s.clock)s.clock.cool=Math.max(s.clock.cool,g.t+(j?3:.3));
+if(j||n.next-g.t<4)s.next=Math.max(s.next,g.t+(j?3.5:.3))
 }
-}else if(g.t>=j.go&&n.goal!=='每人三声 · 青圈免计'){
-n.goal='每人三声 · 青圈免计';n.until=j.until;
+if(j?.kind==='dirge'){
+const list=shades(g,b,n);
+for(const u of liveP(g)){
+const at=cover(b,list,u)?.p,o=j.come[u.id];
+if(!at)delete j.come[u.id];else if(o?.p!==at)j.come[u.id]={p:at,t:g.t}
+}
+if(g.t>=n.look){n.look=g.t+.2;share(g,b,n,j)}
+if(g.t>=j.at)silence(g,b,n,j);
+return
+}
+if(j?.kind==='songRing')return sweep(g,b,n,j);
+if(n.nuns.length)pray(g,b,n);
+if(g.t>=n.choir&&n.next-g.t>9)choir(g,b,n);
+if(g.t<n.next){
+if(n.next-g.t<4&&n.warned!==n.round){
+n.warned=n.round;
+ntSay(g,isTank(g,g.player)&&dist(b,n.spot)>60?'哀歌将至 · 拉进金圈':'哀歌将至 · 看好石柱',n.next)
 }
 return
 }
-if(!n.cast&&g.t>=n.silence){
-const j=ntJob(g,b,'hush',9);
-j.go=g.t+3;j.parts={};j.over=j.blunders=0;
-n.silence=g.t+30;
-ntSay(g,'安魂将至 · 留好三声',j.go);bpRound(g);
-for(const u of liveP(g))ntReacts(g,u,j);
-return
+if(s?.trial||s?.crush||b.stun>0)return;
+dirge(g,b,n)
 }
-if(!n.cast&&g.t>=n.next&&n.silence-g.t<14)return;
-NT_CHAPEL.tick(g,b,n,dt)
+function awake(g,u,j){
+if(u.kind!=='bot')return true;
+const r=ntReacts(g,u,j);
+return g.t>=(j.woke?.[u.id]??j.t0+(r.forgot?j.nudge:r.late))
+}
+function hide(g,b,n,u,j){
+if(!awake(g,u,j))return 0;
+const v=j.plan[u.id];
+if(!v)return 0;
+const to=seat(b,v.s,v.k);
+return dist(u,to)<8&&under(b,v.s,u)?dutyStand(g,u):ntWalkTo(g,u,to,6)
+}
+function slip(g,b,n,u,j){
+if(!awake(g,u,j))return 0;
+const w=j.list.find(w=>!w.done[u.id]);
+if(!w){u.target=b.id;return dutyStand(g,u)}
+const next=j.list[w.i+1],spd=Math.max(110,u.spd||150)*(hasBuff(u,'slow')?.6:1),d0=dist(u,j);
+const melee=CLS[u.cls]?.auto?.melee,now=datan2(u.y-j.y,u.x-j.x);
+let best=null,bv=1e9;
+for(const R of melee?[74,100,140,190]:[d0,90,130,175,225,280]){
+if(R<60)continue;
+const tight=Math.max(.06,j.half-Math.max(.1,15/R));
+const a=w.a+clamp(angDiff(w.a,now),-tight,tight),x=j.x+R*dcos(a),y=j.y+R*dsin(a);
+if(!ntRoomHas(b.arena,x,y,16))continue;
+const go=len2(x-u.x,y-u.y)/spd,come=w.go-g.t+(R-THICK/2-R0)/w.v;
+let v=go+(come-go<.12?30-(come-go)*4:0);
+for(const k of [.3,.6,.85]){
+const X=lerp(u.x,x,k),Y=lerp(u.y,y,k),p={x:X,y:Y};
+if(reachOf(w,g.t+go*k)+THICK/2>dist(p,j)-4&&Math.abs(gapOff(j,w,p))>j.half)v+=20
+}
+if(next){
+const turn=2*R*dsin(Math.max(0,TURN-tight*1.6)/2)/spd,slack=next.go-w.go+(R-R0)*(1/next.v-1/w.v);
+if(turn+.35>slack)v+=(turn+.35-slack)*6
+}
+if(melee)v+=Math.max(0,R-80)*.004;
+if(v<bv){bv=v;best={x,y}}
+}
+if(!best)return 0;
+return len2(best.x-u.x,best.y-u.y)<7?dutyStand(g,u):ntWalkTo(g,u,best,5)
 }
 function duty(g,b,n,u){
 const j=n.cast;
-if(j?.kind!=='hush')return NT_CHAPEL.duty(g,b,n,u);
-if((j.parts[u.id]?.num||0)>=3&&u!==g.player)return dutyStand(g,u);
-return 0
+if(j?.kind==='dirge')return hide(g,b,n,u,j);
+if(j?.kind==='songRing')return slip(g,b,n,u,j);
+if(!isTank(g,u)||b.target!==u.id||b.stun>0)return 0;
+const dx=n.spot.x-b.x,dy=n.spot.y-b.y,d=len2(dx,dy);
+if(d<24)return 0;
+u.target=b.id;
+const step=Math.min(d+60,b.r+u.r+74);
+return ntWalkTo(g,u,ntNear(b,b.x+dx/d*step,b.y+dy/d*step,24),9)
+}
+function target(g,b,n,u){
+if(n.cast||u===g.tank)return b;
+const q=n.nuns.find(q=>g.byId[q.id]?.alive);
+return q?g.byId[q.id]:b
+}
+const art={};
+function sprite(key,w,h,fn){
+const old=art[key];
+if(old&&!old.ctx.isContextLost?.())return old.cv;
+const q=khTryLayer(w*2,h*2);if(!q)return null;
+q.ctx.scale(2,2);fn(q.ctx,w,h);art[key]=q;return q.cv
+}
+const poly=(c,p,fill,edge,w=1.4)=>{
+c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();
+if(fill){c.fillStyle=fill;c.fill()}if(edge){c.lineWidth=w;c.strokeStyle=edge;c.stroke()}
+};
+function shaft(c,w,h){
+const x=w/2,y=h-14,ink='#120f1f';
+const g=c.createLinearGradient(x-22,0,x+22,0);
+for(const [k,v] of [[0,'#1d3243'],[.3,'#5f8fa3'],[.48,'#a9cfd6'],[.66,'#466f86'],[1,'#172a3a']])g.addColorStop(k,v);
+poly(c,[x-27,y,x-24,y-11,x+24,y-11,x+27,y,x+18,y+9,x-18,y+9],'#3b4d5e',ink);
+poly(c,[x-24,y-11,x-21,y-17,x+21,y-17,x+24,y-11],'#8b7244',ink,1);
+poly(c,[x-19,y-17,x-17,y-101,x+17,y-101,x+19,y-17],g,ink);
+c.lineWidth=1.2;
+for(const k of [-11,-4,4,11]){c.strokeStyle=k<0?'#e2f6f733':'#0a162455';c.beginPath();c.moveTo(x+k,y-18);c.lineTo(x+k*.9,y-100);c.stroke()}
+for(const k of [y-36,y-86]){poly(c,[x-20,k,x+20,k,x+19,k-7,x-19,k-7],'#c39a52',ink,1);c.fillStyle='#ffe6a3';c.fillRect(x-12,k-6,15,1.6)}
+poly(c,[x-24,y-101,x-27,y-112,x-15,y-118,x-5,y-113,x+6,y-122,x+17,y-114,x+27,y-117,x+23,y-101],'#6f95a5',ink);
+poly(c,[x-15,y-118,x-5,y-113,x+6,y-122,x+17,y-114,x+3,y-108],'#b7d6da','#31505f',1);
+c.strokeStyle='#9af7ee';c.lineWidth=2;c.beginPath();c.arc(x,y-61,8,0,TAU);c.moveTo(x-6,y-55);c.lineTo(x+6,y-67);c.stroke()
+}
+function rubble(c,w,h){
+const x=w/2,y=h-14,ink='#120f1f';
+for(const [dx,dy,s,col] of [[-20,1,11,'#3c5565'],[17,-2,13,'#4f7283'],[-3,-5,15,'#6f95a5'],[4,7,9,'#33495a'],[-27,9,6,'#587c8b'],[28,8,6,'#c39a52']])
+poly(c,[x+dx-s,y+dy,x+dx-s*.5,y+dy-s*.9,x+dx+s*.5,y+dy-s*.75,x+dx+s,y+dy-s*.1,x+dx+s*.3,y+dy+s*.45,x+dx-s*.6,y+dy+s*.4],col,ink,1.2)
+}
+function post(c,p,t){
+const [x,y]=W2S(p.x,p.y),z=VIEW.z,w=84*z,h=150*z;
+if(p.gone){
+const k=clamp((t-p.gone-5)/4,0,1),im=sprite('rubble',84,70,rubble);
+if(!im||k>=1)return;
+c.save();c.globalAlpha*=1-k;c.drawImage(im,x-w/2,y-56*z,w,70*z);c.restore();return
+}
+const up=clamp((t-p.born)/RISE,0,1);
+if(up<=0)return;
+const im=sprite('shaft',84,150,shaft);if(!im)return;
+const P=G.player,near=P.alive&&P.y<p.y&&p.y-P.y<150&&Math.abs(P.x-p.x)<40;
+c.save();
+c.fillStyle='rgba(6,6,20,.45)';c.beginPath();c.ellipse(x,y+2,31*z,31*z*KY*.8,0,0,TAU);c.fill();
+if(near)c.globalAlpha*=.42;
+if(up<1){
+c.beginPath();c.rect(x-w,y-160*z,w*2,160*z+7*z);c.clip();
+const shake=Math.sin(t*38+p.i*2)*.9*z;
+c.drawImage(im,x-w/2+shake,y-136*z+(1-up)*132*z,w,h)
+}else c.drawImage(im,x-w/2,y-136*z,w,h);
+c.restore()
+}
+function shadePath(c,b,s){
+const q=[[s.l+12,-1],[s.l+REACH,-1],[s.l+REACH,1],[s.l+12,1]];
+c.beginPath();
+for(const [al,k] of q){const w=WIDE*al/s.l*k,[x,y]=W2S(b.x+s.ux*al-s.uy*w,b.y+s.uy*al+s.ux*w);c.lineTo(x,y)}
+c.closePath()
 }
 function ground(c,g,n,b,t){
-if(n.cast?.kind!=='hush')NT_CHAPEL.ground(c,g,n,b,t);
-for(const q of n.quiet)if(q.left){
-ntDisk(c,q,q.r,'#6df5e5','#20b8ac42');
-ntDisk(c,q,q.r-8,'#57baa7',null,1);
-const [x,y]=W2S(q.x,q.y);
-for(let i=0;i<q.left;i++){c.fillStyle='#abfff6';c.fillRect(x-17+i*3.6,y-q.r*VIEW.z*KY-4,2.5,4)}
+const j=n.cast,z=VIEW.z,p=g.player;
+c.lineJoin='round';
+if(j?.kind==='songRing')return waves(c,g,n,b,j,t);
+const soon=n.next-t;
+if(!j&&n.spot&&soon<22){
+const ok=dist(b,n.spot)<=45,me=b.target===p.id,a=ok?.3:me?.65+.3*Math.sin(t*6):.55;
+c.save();c.globalAlpha*=a;
+ntDisk(c,n.spot,46,'#ffd873',ok?null:'#f0b43a30',me&&!ok?4:2);
+if(!ok){c.setLineDash([7,6]);ntDisk(c,n.spot,58,'#ffe9ad',null,1.5);c.setLineDash([])}
+c.restore()
 }
+for(const q of n.nuns){
+const s=g.byId[q.id];if(!s?.alive||!q.post)continue;
+const [x,y]=W2S(s.x,s.y),[X,Y]=W2S(q.post.x,q.post.y),k=q.cast?q.cast.t/q.cast.dur:0;
+c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle='#ff86df';c.lineWidth=q.cast?4:1.6;c.stroke();
+if(k){ntDisk(c,q.post,46,'#ff86df',null,2);ntDisk(c,q.post,46*k,'#ffc0ef','#e04fb455',2)}
 }
-function top(c,g,n,b){
-if(n.cast?.kind!=='hush')return;
-const j=n.cast,p=g.player,amount=j.parts[p.id]?.num||0;
-if(g===G&&typeof AC!=='undefined'&&AC&&KHS.music)khDuck(.24);
-c.fillStyle='rgba(8,7,28,.18)';c.fillRect(0,0,LW,LH);
-const [x,y]=W2S(p.x,p.y);c.translate(x,Math.max(74,y-85*VIEW.z));
-c.lineCap='round';c.lineWidth=2.2;
+if(j?.kind!=='dirge'&&!(soon<4))return;
+const list=shades(g,b,n),mine=cover(b,list,p);
+for(const s of list){
+const k=crowd(g,b,list,s),me=s===mine,full=k>=CAP&&!me;
+shadePath(c,b,s);
+c.fillStyle=j?me?'rgba(92,240,138,.42)':full?'rgba(255,88,80,.26)':'rgba(120,226,255,.26)':'rgba(120,226,255,.12)';c.fill();
+c.lineWidth=me?4:2.4;c.strokeStyle=me?'#a8ffb4':full?'#ff8a7c':'#a9f0ff';c.stroke()
+}
+for(const q of n.posts)if(!q.gone&&t>=q.ready&&!list.some(s=>s.p===q)){
+const [x,y]=W2S(q.x,q.y);ntDisk(c,q,44,'#ff7466','#e03c2c30',2.5);
+c.strokeStyle='#ff9c8c';c.lineWidth=4;c.beginPath();
+for(const k of [-1,1]){c.moveTo(x-15*z*k,y-9*z);c.lineTo(x+15*z*k,y+9*z)}c.stroke()
+}
+if(!j)return;
+const k=clamp(1-(j.at-t)/rule(g).dirge,0,1);
+c.save();ntYardClip(c,b.arena);
 for(let i=0;i<3;i++){
-c.save();c.translate((i-1)*15,0);
-c.fillStyle=c.strokeStyle=i<amount?'#5c5c72':zone(n,p)?'#75ffeb':'#ffe69f';
-c.shadowColor='#140923';c.shadowBlur=3;
-c.beginPath();c.ellipse(-2,2,4,3,-.55,0,TAU);c.fill();
-c.beginPath();c.moveTo(1,2);c.lineTo(1,-11);c.lineTo(6,-7);c.stroke();c.restore()
+const f=(t*.55+i/3)%1;
+c.globalAlpha=(1-f)*(.18+.4*k);ntDisk(c,b,50+f*430,'#f59ce0',null,3)
 }
+c.restore();
+notch(c,b,j.first,rule(g).half,t,.35+.65*k)
 }
-ntPlan('nt_siren',{
-name:'安魂',title:'哑者',hardTip:'每次安魂，自己只出一声',remove:['失声回音'],
-notes:['断祷词，三声留一次减伤','提前铺恢复，青圈施法免计','先杀修女，安魂只出三声'],
-fault:['安魂时出第四声','安魂六秒只放三招，进静音区免计'],
-area:{...NT_CHAPEL,start,tick,duty,ground,top,status(g,b,n){
-return n.cast?.kind==='hush'?'安魂 · '+Math.max(0,3-(n.cast.parts[g.player.id]?.num||0))+' 声':NT_CHAPEL.status(g,b,n)
-}},
-task:g=>g.night?.cast,
-afterChoir(g,n){n.quiet=n.hush.map(h=>({...h,left:10}));n.next=n.silence+15.5},
-block(g,u,id,loud,basic,n){
-if(!ntCanCount(id))return;
-if(u.ntMuteUntil>g.t)return 'mute';
-if(!active(n,g.t))return;
-if(basic)return 'mute';
+const crowd=(g,b,list,s)=>{let k=0;for(const u of g.party)if(u.alive&&cover(b,list,u)===s)k++;return k};
+function notch(c,b,a,half,t,al){
+const [x,y]=W2S(b.x,b.y),z=VIEW.z;
+c.save();c.globalAlpha*=al;c.translate(x,y);c.scale(z,z*KY);
+c.lineWidth=9;c.strokeStyle='#ff77cf';c.beginPath();c.arc(0,0,64,a+half,a-half+TAU);c.stroke();
+const k=4*Math.sin(t*7);
+c.rotate(a);c.lineWidth=5;c.strokeStyle='#0d2418';c.fillStyle='#8dffb6';
+for(const d of [118,150]){c.beginPath();c.moveTo(d+34+k,0);c.lineTo(d+k,-25);c.lineTo(d+9+k,0);c.lineTo(d+k,25);c.closePath();c.stroke();c.fill()}
+c.restore()
+}
+function waves(c,g,n,b,j,t){
+const z=VIEW.z,p=g.player,[x,y]=W2S(j.x,j.y);
+const w=j.list.find(w=>!w.done[p.id]),h=j.half;
+c.save();ntYardClip(c,b.arena);c.translate(x,y);c.scale(z,z*KY);
+const wedge=(q,fill,edge,lw)=>{
+c.beginPath();c.moveTo(R0*dcos(q.a-h),R0*dsin(q.a-h));
+c.lineTo(470*dcos(q.a-h),470*dsin(q.a-h));c.arc(0,0,470,q.a-h,q.a+h);c.lineTo(R0*dcos(q.a+h),R0*dsin(q.a+h));
+if(fill){c.fillStyle=fill;c.fill()}c.lineWidth=lw;c.strokeStyle=edge;c.stroke()
+};
+const next=w&&j.list[w.i+1];
+if(next){c.setLineDash([12,11]);wedge(next,'','rgba(168,236,255,.55)',2.5);c.setLineDash([])}
+if(w)wedge(w,'rgba(90,240,140,.20)','rgba(160,255,178,.9)',3);
+for(const q of j.list){
+const R=reachOf(q,t);
+if(R<R0||R>760)continue;
+const a=q.a+h,e=q.a-h+TAU;
+c.globalAlpha=R>560?clamp((760-R)/200,.15,1):1;
+for(const [lw,col] of [[THICK+8,'rgba(28,6,34,.55)'],[THICK,q.v>210?'#ff5f6e':'#e253b8'],[THICK*.4,q.v>210?'#ffc2a8':'#ffb6ec']]){
+c.lineWidth=lw;c.strokeStyle=col;c.beginPath();c.arc(0,0,R,a,e);c.stroke()
+}
+c.lineWidth=9;c.strokeStyle='#fff3a0';
+for(const k of [a,e]){
+c.beginPath();c.moveTo((R-THICK*.85)*dcos(k),(R-THICK*.85)*dsin(k));c.lineTo((R+THICK*.85)*dcos(k),(R+THICK*.85)*dsin(k));c.stroke()
+}
+c.globalAlpha=1
+}
+if(w){
+c.lineWidth=7;c.strokeStyle='#fff3a0';c.beginPath();c.arc(0,0,60,w.a+.1,w.a+1.25);c.stroke();
+const k=w.a+1.3;c.translate(60*dcos(k),60*dsin(k));c.rotate(k+PI/2);
+c.fillStyle='#fff3a0';c.beginPath();c.moveTo(15,0);c.lineTo(-6,-13);c.lineTo(-6,13);c.closePath();c.fill()
+}
+c.restore()
+}
+function top(c,g,n,b,t){
+const j=n.cast,p=g.player,z=VIEW.z;
+const say=(u,s,col,up)=>{const [x,y]=W2S(u.x,u.y);txt(c,s,x,y-up*z,'700 14px '+FONT,col,'center',3.5)};
+if(!j){
+if(n.spot&&n.next-t<22&&b.target===p.id&&dist(b,n.spot)>45){
+const [x,y]=W2S(n.spot.x,n.spot.y);txt(c,'把女妖拉到这里',x,y+5,'700 13px '+FONT,'#ffe39a','center',3.5)
+}
+return
+}
+if(j.kind==='dirge'){
+const list=shades(g,b,n),mine=cover(b,list,p);
+for(const s of list){
+const k=crowd(g,b,list,s),me=s===mine,q=seat(b,s,4);
+let [x,y]=W2S(q.x,q.y);
+if(x<288&&x>150&&y<205)x=288;
+txt(c,k+'/'+CAP,x,y+6,'800 19px '+FONT,k>=CAP?'#ff8d7c':me?'#b6ffbf':'#dcfbff','center',4.5)
+}
+if(p.alive){
+const over=mine&&crowd(g,b,list,mine)>CAP;
+say(p,mine?over?'这根挤了 · 换一根':'躲好了':'躲到石柱背后',mine&&!over?'#b6ffbf':'#ff9a86',92)
+}
+return
+}
+const w=j.list.find(w=>!w.done[p.id]);
+if(!w||!p.alive)return;
+const ok=Math.abs(gapOff(j,w,p))<=j.half;
+say(p,ok?'站稳 · 等它过去':'去绿色缺口',ok?'#b6ffbf':'#ffe39a',92)
+}
+function status(g,b,n){
 const j=n.cast;
-if(u.kind==='bot'&&(j.parts[u.id]?.num||0)>=3){
-const d=ntReacts(g,u,j);
-if(j.blunders>=2||!(d.forgot||d.late>1.1)||j.parts[u.id].num>3||zone(n,u))return 'mute'
+if(j?.kind==='dirge')return '哀歌 · 每根石柱挡四人';
+if(j?.kind==='songRing'){
+const i=j.list.findIndex(w=>!w.done[g.player.id]);
+return i<0?'三圈都过了':'第 '+(i+1)+' 圈 · 顺时针转'
 }
-},
-used(g,u,id,basic,n){
-const cast=u.cast;
-if(cast&&cast.id===id){
-delete n.pending[u.id];
-if(!basic&&ntCanCount(id)&&active(n,g.t)){
-const k=voice(g,u,n);
-if(u.alive&&u.cast===cast&&g.night===n)n.pending[u.id]={id,k,end:g.t+cast.dur+.1}
+const left=n.posts.filter(p=>!p.gone).length;
+if(n.nuns.length)return '修女 '+n.nuns.length+' · 石柱剩 '+left;
+return left<4?'石柱剩 '+left+' 根':'石柱完好'
 }
+function reset(g,b,n){
+g.pillars=[];
+if(n.was)b.def=n.was;
+if(b.bc?.id==='ntDirge'||b.bc?.id==='ntRing')b.bc=null
 }
-},
-power(g,u,id,basic,n){
-if(basic||!ntCanCount(id))return 1;
-const a=n.pending[u.id];delete n.pending[u.id];
-if(a?.id===id&&g.t<=a.end)return a.k;
-return active(n,g.t)?voice(g,u,n):1
-},
-damage:ntSpokenPower,heal:ntSpokenPower
-})
+NT_DEADLY.add('nt_siren');
+NT_HERO_FAULT.dirge=['哀歌没躲住',0];
+ntPlan('nt_siren',{
+name:'哀歌',title:'哑者',hardTip:'每轮都躲住哀歌，一圈声浪都没撞上',remove:['失声回音'],
+notes:['把女妖拉进金圈，四柱才都有影子','开唱前抬满，躲稳再刷','断祷词，杀修女保石柱，再钻缺口'],
+fault:['哀歌没躲住','躲到石柱背后，每根只挡四人'],
+area:{start,tick,duty,target,ground,top,status,reset},
+cap:[RULE.normal.cap,RULE.heroic.cap],rule:RULE,task:g=>g.night?.cast,
+heal:(g,b,s,src,tg,v)=>g.night?.cast?.kind==='songRing'?v*MEND:v,
+block(g,u,id){if(u.ntMuteUntil>g.t&&ntCanCount(id))return 'mute'}
+});
+KH_RELAY_DUTIES.nt_siren=['拉进金圈，断音前开减伤','躲稳再刷，断音后原坦抬过半血','杀修女保石柱，钻完一圈顺时针转'];
+KH_REVIEW.dirge=['哀歌没躲住','躲到石柱背后，每根只挡四人，满了换一根'];
+KH_REVIEW.songRing=['撞上声浪','从缺口钻过去，下一个缺口永远在顺时针那边'];
 })();
 const ntYardTrack=(()=>{
 const arcs=[
@@ -115838,6 +116749,7 @@ if(noJob&&n.cast?.wave&&!n.cast.wave.back)n.next=g.t+24
 function duty(g,b,n,u){
 const q=n.chase;
 if(g.rideQuest?.phase==='run'){u.target=b.id;dutyHold(u);return 2}
+if(g.rideQuest?.head)return rhDuty(g,b,n,u);
 if(!q)return NT_CHAPEL.duty(g,b,n,u);
 u.target=b.id;dutyHold(u);u.mx=u.my=0;
 if(q.blade&&g.t>=q.blade.t+ntReacts(g,u,q.blade).late)q.side[u.id]=-q.blade.side;
@@ -115860,6 +116772,7 @@ if(d>7){u.mx=(to.x-u.x)/Math.max(d,45);u.my=(to.y-u.y)/Math.max(d,45);u.togo=d}
 return 2
 }
 function ground(c,g,n,b,t){
+if(g.rideQuest?.phase==='grave')rhGround(c,g,b,t);
 const q=n.chase;if(!q)return NT_CHAPEL.ground(c,g,n,b,t);
 c.save();ntYardClip(c,b.arena);
 c.lineJoin='round';c.setLineDash([8,7]);c.beginPath();
@@ -115874,20 +116787,27 @@ c.beginPath();c.moveTo(...W2S(b.x,b.y));
 for(let i=0;i<=28;i++)c.lineTo(...W2S(b.x+230*dcos(a+k*i*PI/28),b.y+230*dsin(a+k*i*PI/28)));
 c.closePath();c.fillStyle='#f1354578';c.strokeStyle='#ff776e';c.fill();c.stroke();c.restore()
 }
-function top(c,g,n,b){
+function top(c,g,n,b,t){
+if(g.rideQuest?.phase==='grave')rhTop(c,g,b,t);
 const q=n.chase;if(!q)return;
 const [px,py]=W2S(b.x,b.y);
 c.translate(px,py);c.scale(VIEW.z,VIEW.z*KY);c.rotate(b.face);
 c.beginPath();c.moveTo(132,-16);c.lineTo(150,0);c.lineTo(132,16);
 c.lineWidth=6;c.strokeStyle='#fbe3a2';c.stroke()
 }
+NT_HERO_FAULT.join=['头身合体',.46];
+KH_RELAY_DUTIES.nt_rider=['一坦拖身子绕场，一坦嘲讽断首往外拽','先抬拖身子的坦，再抬挡线的人','先碎断首，轮流挡魂线，跪地爆发'];
 ntPlan('nt_rider',{
-name:'破门疾驰',title:'无头马',hardTip:'城门、翻车处和桥尾都在骑士330码内，躲过墓园首次锁魂',notes:['躲开亮道，墓园接住亡兵','跟骑过桥，落马时照看坦克','追过石桥，落马后转火亡兵、躲锁魂'],
-fault:['没跟上骑士','躲开亮道，松开摇杆跟骑，落马后离开脚下红圈'],
+name:'断首归身',title:'无头马',hardTip:'城门、翻车处和桥尾都在骑士330码内，躲过墓园首次锁魂，头身一次也不合体',
+notes:['一坦拖身子绕场，一坦嘲讽断首往外拽','看好拖身子的坦克，挡魂线的人先抬','断首一飞出就先打碎它，魂线连上去挡'],
+tip:'断首朝身子飘，一坦拖身子，一坦拽断首，别让头身碰面。输出限时打碎它，轮流挡魂线',
+fault:['头身合体','两个坦克把头和身子拉开，输出先打碎断首，魂线连上就轮流挡'],
 area:{...NT_CHAPEL,start,tick,duty,ground,top,
-rest(g,b,n,e){return g.rideQuest?.phase==='run'&&e===b||NT_CHAPEL.rest(g,b,n,e)},
+rest(g,b,n,e){return g.rideQuest?.phase==='run'&&e===b||e.id===g.rideQuest?.head?.id||NT_CHAPEL.rest(g,b,n,e)},
+target(g,b,n,u,tg){return rhTarget(g,u)||NT_CHAPEL.target(g,b,n,u,tg)},
+damage(g,b,n,src,tg,d,o){return g.rideQuest?rhDamage(g,b,src,tg,d,o):NT_CHAPEL.damage(g,b,n,src,tg,d,o)},
 reset(g,b,n){delete b.ntHorse;n.chase=null;NT_CHAPEL.reset(g,b,n)},
-status(g,b,n){return g.rideQuest?.phase==='run'?'追上骑士':g.rideQuest?.phase==='grave'?(g.rideQuest.danger?'离开红圈':'击败无头骑士'):n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
+status(g,b,n){return g.rideQuest?.phase==='run'?'追上骑士':g.rideQuest?.phase==='grave'?rhStatus(g,b,n)||(g.rideQuest.danger?'离开红圈':g.rideQuest.kneel?'骑士跪地 · 全力输出':'击败无头骑士'):n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
 },
 reset(g,b,s){if(!s.triple)s.hard=false},
 haste(g,b,s,u){
@@ -115897,8 +116817,9 @@ const tear=u.cls==='warrior'&&u.flags?.khBranch===2;
 if(n?.head)return tear?1.45:1;
 return q&&g.t>=q.go&&dist(u,b)<=220?tear?1.45:1.12:1
 },
-task:g=>g.night?.chase?.blade||g.night?.cast,
+task:(g,b,s,u)=>g.night?.chase?.blade||g.rideQuest?.head&&isTank(g,u)&&(g.rideQuest.lead??={})||g.night?.cast,
 damage(g,b,s,src,tg,d){
+if(src===b&&tg.team===0&&g.rideQuest?.joins)d*=1+.2*g.rideQuest.joins;
 if(!g.night?.chase||tg!==b||src?.team!==0)return d;
 return d*(dist(src,b)>220?.35:1)*(src.cls==='mage'?.90:src.cls==='rogue'?1.1:1)
 }
@@ -120066,8 +120987,8 @@ bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
 bpTune('nt_count', [3.80, 3.53, 3.39], [2.55, 4.56, 4.14]);
 bpTune('nt_witch', [4.10, 4.30, 5.10], [3.60, 5.50, 5.80]);
-bpTune('nt_rider', [3.10, 3.18, 3.17], [2.46, 3.50, 3.17]);
-bpTune('nt_siren', [3.20, 3.25, 3.26], [3.30, 3.57, 3.26]);
+bpTune('nt_rider', [2.70, 2.90, 3.17], [2.06, 3.00, 3.17]);
+bpTune('nt_siren', [3.00, 3.25, 3.26], [2.60, 5.20, 3.26]);
 bpTune('nt_king', [4.40, 2.84, 2.90], [3.45, 3.12, 2.90]);
 bpTune('nt_dragon', [1.35, 3.17, 2.84], [1.83, 3.48, 2.84]);
 const YD_HANDOFF={

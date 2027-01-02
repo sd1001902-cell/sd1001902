@@ -97,11 +97,9 @@ function run(){
     const {g,tank,b,priest,pal,cmd,offers,act,dps}=make('night');
     tank.hp=tank.hpMax*.54;
     assert.equal(offers().length,0);
-    g.night={court:{trial:{u:tank,at:g.t+2}},cast:{kind:'hush',go:g.t-1,until:g.t+5,parts:{[priest.id]:{num:3}}},quiet:[]};
+    g.night={court:{trial:{u:tank,at:g.t+2}},cast:{kind:'dirge',at:g.t+5}};
     assert.equal(offers()[0].kind,'tank');
-    assert(!khRescueCan(g,priest,'p_mend'));
-    g.night.quiet.push({x:priest.x,y:priest.y,r:80,left:3});
-    assert(khRescueCan(g,priest,'p_mend'));
+    assert(khRescueCan(g,priest,'p_mend'),'女妖唱哀歌时照样能加血');
     g.night=null;
     for(const v of dps)v.hp=v.hpMax*.4;
     priest.sk[SK_SLOTS]='p_tide';pal.sk[SK_SLOTS]='pl_beacon';
