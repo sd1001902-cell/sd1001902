@@ -495,6 +495,7 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   G.khPartyAt=socNow();
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
+  khGearRepair.mendParty(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
   // 五人本不弹说明页，只在顶上走一句话（live/engine.js 的 khLevelHint）
   if(G.tk?.lite)return twLevelTeach(G);
@@ -514,6 +515,7 @@ function metaEvents() {
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false, storeDrops = false;
   for (const e of G.ev) switch (e.k) {
     case 'khLegend': khLegendFX(G,e); break;
+    case 'khMendBot': khMendBotFloat(G,e);feed('队友用机器人修好了装备 · '+e.n+' 人 · '+num(e.cost)+' 金','#a9e2a0'); break;
     case 'khOr': khOrFX(G,e); break;      // 橙装（ui/orange.js）
     case 'khSu': khSuFX(G,e); break;      // 团本套装（ui/suits.js）
     case 'kill': {
@@ -562,6 +564,7 @@ function metaEvents() {
         khRelBattle(G,w?.id||G.stage?.boss||'',false,false,w?.left);
         dirty=true;
       }
+      if(dg){G.khMend=khGearRepair.mendParty(G);if(G.khMend)dirty=true}
       PEND = { t: 1.6, fn: showWipe }; break;
   }
   if (P.pot !== CH.pot) CH.pot = P.pot;

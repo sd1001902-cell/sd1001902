@@ -116,7 +116,7 @@ function skpSkillText(id,st) {
     case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
     case 'w_taunt': case 'pl_taunt': {
       const own=id==='w_taunt'&&f.t_throwtaunt?TAL.w19.d+'。':d;
-      return f.khBranch===1?own+'当坦克时，五人本和秘境里每 20 秒一次变成「'+KH_BIND_NAME[st.cls||CH.cls]+'」：460 码内已开打的小怪全部拽到身前，打你 6 秒。':own
+      return f.khBranch===1?own+'当坦克时，副本和团本里每 20 秒一次变成「'+KH_BIND_NAME[st.cls||CH.cls]+'」：460 码内已开打的小怪全部拽到身前，打你 6 秒。团本首领开打后不聚。':own
     }
     case 'w_quake': if(f.t_tripquake)return TAL.w39.d+'。';break;
     case 'w_rend': {

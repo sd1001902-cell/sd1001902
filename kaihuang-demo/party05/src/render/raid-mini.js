@@ -117,6 +117,7 @@ function khRaidFieldMap(c,g,m){
     unit(e,false)
   }
   for(const u of g.party)if(u.alive&&u!==p)unit(u,true);
+  khMendBotDot(c,g,o=>[X(o.x),Y(o.y)],false,inside);
   for(const e of g.bossU)if(e.alive){
     const a=X(e.x),b=Y(e.y);
     if(!inside(a,b))continue;

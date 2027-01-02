@@ -114,7 +114,8 @@
   }
   const rate=lv=>25*Math.min(4,Math.floor(lv/10));
   function tick(g){
-    if(!personal(g)||!fighting(g))return;
+    if(!personal(g))return;
+    if(!fighting(g)){if(machines.has(g)&&!(g.khMendAt>g.t)){g.khMendAt=g.t+1;crewUse(g)}return}
     if(g.player?.alive&&CH.lv>=10&&wear(equipped(CH),rate(CH.lv),0))refresh(g.player,CH);
     if(!g.party||g.party.length<2)return;
     const now=khEco.now();

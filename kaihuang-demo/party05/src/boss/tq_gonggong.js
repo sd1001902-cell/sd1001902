@@ -13,9 +13,8 @@
    const gold=pt(pole,angle(pole,b),55),blue=pt(pole,angle(pole,b)+PI,59);
    const tanks=g.tanks.filter(alive),off=tanks.find(u=>u.id!==b.target)||tanks[0];
    const stacks=u=>s.bruise[u.id]?.until>g.t?s.bruise[u.id].n:0;
-   // 英雄触柱优先把下一次交给撞伤层数较低的坦克。层数相同时仍由副坦接。
-   const tank=g.heroic?tanks.reduce((a,u)=>stacks(u)<stacks(a)?u:a,off):
-     off&&stacks(off)>=2?tanks.find(u=>!stacks(u))||off:off;
+   // 触柱优先把下一次交给撞伤层数较低的坦克。层数相同时仍由副坦接。
+   const tank=tanks.reduce((a,u)=>stacks(u)<stacks(a)?u:a,off);
    const dur=Math.max(3.6,tank?(dist(tank,gold)-35)/Math.max(65,tank.spd-s.rate)+.74:0);
    b.bc={id:'tqRam',n:'触柱',dur,t:0,hard:1};b.swing=null;b.face=angle(b,pole);
    tip(g,s,'ram','触柱 · 坦克站金圈挡，站蓝圈一秒就放它撞断');
@@ -25,7 +24,7 @@
    const {pole,gold}=r;
    // 两坦同圈时，按本轮分工而非队伍顺序接撞。漏位仍允许替挡，蓝圈放柱仍按原规则。
    const ready=u=>alive(u)&&dist(u,gold)<=61&&(!r.release||u===g.player);
-   const c=g.heroic&&r.tank&&ready(r.tank)?r.tank:g.tanks.find(ready);
+   const c=r.tank&&ready(r.tank)?r.tank:g.tanks.find(ready);
    let end=pt(pole,angle(pole,b),b.r+10);
    if(c){
      s.blocked++;s.hard=false;

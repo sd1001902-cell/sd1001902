@@ -36,6 +36,7 @@ async function run(){
   assert(khEco.tx(ch,d=>craft.changeStock(d,kit,2)&&craft.changeStock(d,bot,2)));
   const ledger={gold:8000,stock:{[bot]:1}};
   const stub={
+    resident:(j,s=SAVE)=>j===i?{gold:(s.khMarket.testing||ledger).gold}:null,
     markCombat(s,j,t){
       assert.equal(j,i);assert.equal(t,at);marks++;
       if(failMark)return false;
@@ -104,7 +105,25 @@ async function run(){
   assert(!r.repair('box'));
   const money=ch.gold;
   assert(r.open('robot',()=>back++));
+  const auto=r.quoteResident(i).cost;assert(auto>0);
   const deploy=$('#pbtns').children[0];deploy.onclick();deploy.onclick();
+  // 放下去队友就自己去修，花的是他自己的钱，不扣真人的。
+  assert.equal(r.quoteResident(i).cost,0);assert.equal(SAVE.khMarket.testing.gold,8000-auto);
+  assert.deepEqual([...G.khMendPlaced.ids],[ally.id]);assert.equal(G.khMendPlaced.cost,auto);
+  // 机器人还在，又坏了，脱战一秒内接着修。打着的时候不修。
+  p.khWear={weapon:{id:ally.gear.eq.weapon,dur:40,wearMs:0}};
+  const again=r.quoteResident(i).cost;
+  enemy.combat=true;G.khMendAt=0;r.tick(G);assert(r.quoteResident(i).cost>0,'打着不修');
+  enemy.combat=false;G.khMendAt=0;G.ev.length=0;r.tick(G);
+  assert.equal(r.quoteResident(i).cost,0);assert.equal(G.ev.find(e=>e.k==='khMendBot').n,1);
+  const left=8000-auto-SAVE.khMarket.testing.gold;assert(left>0&&Math.abs(left-again)<=1);
+  // 没钱也照样修满，不扣成负数。
+  SAVE.khMarket={...SAVE.khMarket,testing:{...SAVE.khMarket.testing,gold:3}};
+  p.khWear={weapon:{id:ally.gear.eq.weapon,dur:0,wearMs:0}};G.khMendAt=0;r.tick(G);
+  assert.equal(r.quoteResident(i).cost,0);assert.equal(SAVE.khMarket.testing.gold,0);
+  SAVE.khMarket={...SAVE.khMarket,testing:{...SAVE.khMarket.testing,gold:8000}};
+  p.khWear={weapon:{id:ally.gear.eq.weapon,dur:93,wearMs:0}};
+  const held=SAVE.khMarket;
   assert.equal(khWearTools(G).length,1);assert.equal(khWearTools(G)[0][1],'robot');
   assert.equal(r.robot().owner,'player');assert.equal(r.robot().until,at+300000);
   assert.equal(r.robot().left,300);assert.equal(count(bot),1);assert.equal(ch.gold,money);
@@ -113,8 +132,8 @@ async function run(){
   const q=r.quote('robot');assert.equal(q.cost,charge);
   saveGame=()=>false;
   assert(!r.repair('robot',q));assert.equal(ch.gold,money);assert.equal(piece.dur,80);
-  assert(!r.repairResident(i));assert.equal(r.quoteResident(i).min,93);assert.equal(SAVE.khMarket,prev);
-  saveGame=save;failMark=true;assert(!r.repairResident(i));assert.equal(SAVE.khMarket,prev);failMark=false;
+  assert(!r.repairResident(i));assert.equal(r.quoteResident(i).min,93);assert.equal(SAVE.khMarket,held);
+  saveGame=save;failMark=true;assert(!r.repairResident(i));assert.equal(SAVE.khMarket,held);failMark=false;
   const bill=r.quoteResident(i).cost;
   assert(r.repairResident(i));assert.equal(SAVE.khMarket.testing.gold,8000-bill);
   assert.equal(r.quoteResident(i).cost,0);assert(!r.repairResident(i));
@@ -135,7 +154,7 @@ async function run(){
   const last=marks;
   at=(Math.floor(at/21600000)+1)*21600000;r.tick(G);assert.equal(marks,last+1);
   enemy.combat=false;assert(!r.robot());
-  assert(r.placeRobot());assert(r.repairResident(i));
+  assert(r.placeRobot());assert(!r.repairResident(i),'放下那一刻已经自己修好');
   assert.equal(p.khWear[slot].dur,100);assert.equal(p.khWear[slot].wearMs,8);
   assert.deepEqual(ally.sec.rating,rating);assert.equal(JSON.stringify(ally.flags),roll);
   assert.equal(ally.hp,hp);assert.equal(ally.pow,pow);assert.equal(ch.gold,money-2*charge);
@@ -173,9 +192,8 @@ async function run(){
   assert(r.repair('box'));assert.equal(ch.gold,have-personal);
   assert(!count(kit));assert.equal(aidApi.restricted(ch,kit),0);
   assert(r.placeResident(i));assert(!r.placeRobot());
-  assert.equal(market.resident(i).gold,old.gold+5000);
   assert.equal(market.resident(i).stock[bot]||0,old.stock[bot]||0);
-  assert(r.repairResident(i));assert.equal(market.resident(i).gold,old.gold+5000-teamPrice);
+  assert(!r.repairResident(i));assert.equal(market.resident(i).gold,old.gold+5000-teamPrice);
   assert.equal(p.khWear.weapon.wearMs,remainder);
   armor.dur=1;
   const otherCharge=cost();
