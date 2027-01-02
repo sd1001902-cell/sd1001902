@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="d941ca2fa696">
+<meta name="kh-ver" content="82f2059b8ae4">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -122391,6 +122391,15 @@ if(!Number.isSafeInteger(cost)||cost<0||p.gold<cost)return false;
 p.gold-=cost;return true
 };
 const USAGE_PERIODS=28;
+function catchUpCooks(b,kitchen){
+const by=job=>b.people.filter(p=>p.job===job).sort((x,y)=>x.xp-y.xp),mid=a=>a[a.length>>1]?.xp||0;
+const cooks=by('cook'),peers=by('alchemy');
+if(cooks.length<8||peers.length<8||mid(peers)<40||mid(cooks)>=mid(peers)*.35)return;
+cooks.forEach((p,k)=>{
+p.xp=Math.max(p.xp,Math.round(peers[Math.floor(k*peers.length/cooks.length)].xp*.85));
+for(const r of kitchen)if(r.t>1&&r.need<=p.xp&&!p.learned.includes(r.id))p.learned.push(r.id)
+})
+}
 function currentProduct(id){
 const item=goods[id];
 return !!item&&!item.legacy&&(item.kind==='part'||item.kind==='made')
@@ -122450,6 +122459,7 @@ reprice(b,stamp,tension(b,present,committed),costs);
 b.flow=newFlow();
 survey();
 const kitchen=byJob.cook||[],intermediate=kitchen.find(r=>r.t===2)?.need;
+catchUpCooks(b,kitchen);
 const recent={},unfilled={},spare={},capacity={};
 let periods=0;
 for(const row of b.journal.slice(-USAGE_PERIODS))if(row.consumed){

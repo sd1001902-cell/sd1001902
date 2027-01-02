@@ -534,6 +534,18 @@
     p.gold-=cost;return true
   };
   const USAGE_PERIODS=28;
+  // 老存档里的厨师被旧规矩压着没练上来，熟练度只有十几，炼金师早过一百。放着慢慢练要一个多月才有大宴卖，
+  // 所以头一次结算时照炼金师的名次补齐（打八五折），够得上的菜也当他早学会了。补完差距就没了，不会再补第二回；
+  // 新开的世界从来差不到这么多。只补手艺，不送钱不送货。
+  function catchUpCooks(b,kitchen){
+    const by=job=>b.people.filter(p=>p.job===job).sort((x,y)=>x.xp-y.xp),mid=a=>a[a.length>>1]?.xp||0;
+    const cooks=by('cook'),peers=by('alchemy');
+    if(cooks.length<8||peers.length<8||mid(peers)<40||mid(cooks)>=mid(peers)*.35)return;
+    cooks.forEach((p,k)=>{
+      p.xp=Math.max(p.xp,Math.round(peers[Math.floor(k*peers.length/cooks.length)].xp*.85));
+      for(const r of kitchen)if(r.t>1&&r.need<=p.xp&&!p.learned.includes(r.id))p.learned.push(r.id)
+    })
+  }
   function currentProduct(id){
     const item=goods[id];
     return !!item&&!item.legacy&&(item.kind==='part'||item.kind==='made')
@@ -597,6 +609,7 @@
     survey();
     // 开工前统一看上一轮尚未满足的餐食及原料需求，避免排在前面的居民先写入本轮计划。
     const kitchen=byJob.cook||[],intermediate=kitchen.find(r=>r.t===2)?.need;
+    catchUpCooks(b,kitchen);
     // 仅统计实际使用和继续加工。成交、撤单、转卖和托管都不会重复制造需求。
     const recent={},unfilled={},spare={},capacity={};
     let periods=0;

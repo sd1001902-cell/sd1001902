@@ -111,6 +111,16 @@ async function run(){
   for(const job of Object.keys(c.jobs))for(let t=1;t<=4;t++)for(let d=0;d<30;d++){
     const r=c.recipes[c.order(job,t,now+d*86400000).id];assert(!['常备','背包','维修'].includes(r.slot),r.name)
   }
-  console.log('通过 · 队友红药、各吃各的、扣库存不重吃、摆席和十人药鼎、大宴不顶饭、战鼓战中可敲十分钟一次、队友接力、委托不收大件')
+  // ---- 老存档的厨师被旧规矩压着，头一次结算补齐手艺，只补一回，不送钱不送货
+  G=null;
+  const cooks=()=>SAVE.khMarket.people.filter(p=>p.job==='cook'),mid=()=>cooks().map(p=>p.xp).sort((a,b)=>a-b)[cooks().length>>1];
+  assert(mid()>40,'新开的世界厨师本来就练得上来 '+mid());
+  for(const p of cooks()){p.xp=12;p.learned=[]}
+  assert(saveGame());now+=7*3600000;assert(await market.prepare());
+  const grown=mid(),peers=SAVE.khMarket.people.filter(p=>p.job==='alchemy').map(p=>p.xp).sort((a,b)=>a-b);
+  assert(grown>peers[peers.length>>1]*.6&&grown<=peers[peers.length>>1]*1.1,'补到跟炼金师差不多 '+grown);
+  assert(cooks().filter(p=>p.learned.includes('banquet4')).length>=3,'有人会做大宴了');assert(market.validWorld(SAVE));
+  now+=6*3600000;assert(await market.prepare());assert(mid()-grown<40,'不会再补第二回');
+  console.log('通过 · 队友红药、各吃各的、扣库存不重吃、摆席和十人药鼎、大宴不顶饭、战鼓战中可敲十分钟一次、队友接力、委托不收大件、老档厨师补课')
 }
 sandbox(run).catch(e=>{console.error(e);process.exitCode=1});
