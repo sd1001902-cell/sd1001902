@@ -1,754 +1,410 @@
 {
-"title": "全面测试 pl-level-raid1",
+"title": "全面测试 pl-gear-5,pl-long-off3",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-level-raid1_me": {
+"pl-gear-5_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+},
+"pl-long-off3_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-level-raid1__y",
-"kind": "rv",
-"ver": "pl-level-raid1_me",
+"name": "pl-gear-5__lone_warrior1",
+"kind": "raw",
+"ver": "pl-gear-5_me",
 "js": [
-"raid.js",
-"q_pl-level-raid1_plreal.js",
-"rv.js"
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
 ],
-"sec": 2.4,
-"chunk": 10,
 "arg": {
-"com": {
-"master": 3,
-"crew": ""
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_fei",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"gear": "REAL",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"gear": "REAL",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"gear": "REAL",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "REAL"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"gear": "T0",
-"cls": "mage",
-"ti": 0,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"gear": "T0",
-"cls": "warrior",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"gear": "T0",
-"cls": "priest",
-"ti": 1,
-"heroic": false,
-"n": [
-0,
-6
-],
-"core": 0,
-"comt": 0,
-"tag": "T0"
-}
+"specs": [
+"warrior1"
 ]
-}
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_warrior2",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_paladin2",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_hunter0",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_hunter1",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_hunter2",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_rogue0",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_rogue1",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_rogue2",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_priest2",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"priest2"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_mage0",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"mage0"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_mage1",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"mage1"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_mage2",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"mage2"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_warlock0",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-gear-5__lone_warlock1",
+"kind": "raw",
+"ver": "pl-gear-5_me",
+"js": [
+"q_pl-gear-5_plg_load.js",
+"h.js",
+"q_pl-gear-5_plg_common.js",
+"q_pl-gear-5_plg_lone.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+]
+},
+"sec": 55
+},
+{
+"name": "pl-long-off3__youdu",
+"kind": "raw",
+"js": [
+"q_pl-long-off3_raid.js",
+"q_pl-long-off3_off3.js"
+],
+"ver": "pl-long-off3_me",
+"arg": {
+"cells": [
+[
+"youdu",
+"t_fei"
+],
+[
+"youdu",
+"t_taowu"
+],
+[
+"youdu",
+"t_tuo"
+],
+[
+"youdu",
+"t_qiongqi"
+],
+[
+"youdu",
+"t_lei"
+],
+[
+"youdu",
+"t_hundun"
+],
+[
+"youdu",
+"t_yong"
+],
+[
+"youdu",
+"t_taotie"
+]
+]
+},
+"sec": 40
+},
+{
+"name": "pl-long-off3__tianqing",
+"kind": "raw",
+"js": [
+"q_pl-long-off3_raid.js",
+"q_pl-long-off3_off3.js"
+],
+"ver": "pl-long-off3_me",
+"arg": {
+"cells": [
+[
+"tianqing",
+"tq_xiqu"
+],
+[
+"tianqing",
+"tq_kunpeng"
+],
+[
+"tianqing",
+"tq_xiangliu"
+],
+[
+"tianqing",
+"tq_chen"
+],
+[
+"tianqing",
+"tq_zhurong"
+],
+[
+"tianqing",
+"tq_ge"
+],
+[
+"tianqing",
+"tq_chiyou"
+],
+[
+"tianqing",
+"tq_gonggong"
+]
+]
+},
+"sec": 40
+},
+{
+"name": "pl-long-off3__night",
+"kind": "raw",
+"js": [
+"q_pl-long-off3_raid.js",
+"q_pl-long-off3_off3.js"
+],
+"ver": "pl-long-off3_me",
+"arg": {
+"cells": [
+[
+"night",
+"nt_gargoyle"
+],
+[
+"night",
+"nt_wolf"
+],
+[
+"night",
+"nt_count"
+],
+[
+"night",
+"nt_witch"
+],
+[
+"night",
+"nt_siren"
+],
+[
+"night",
+"nt_rider"
+],
+[
+"night",
+"nt_king"
+],
+[
+"night",
+"nt_dragon"
+]
+]
+},
+"sec": 40
 }
 ]
 }
