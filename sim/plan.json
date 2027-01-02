@@ -1,1043 +1,607 @@
 {
-"title": "全面测试 pl-ks-crab",
-"shards": 2,
+"title": "全面测试 chiyou-f1",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-ks-crab_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+"chiyou-f1_new": {
+"ref": "a4110c2603f4e6d1b5ed3396b9e2243650d531ca"
 }
 },
 "tasks": [
 {
-"name": "pl-ks-crab__k000",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
+"name": "chiyou-f1__r_new",
+"kind": "rv",
 "js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
+"raid.js",
+"q_chiyou-f1_cy.js"
 ],
+"ver": "chiyou-f1_new",
+"sec": 2.4,
+"chunk": 10,
 "arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 0
+"com": {
+"master": 6
 },
+"cells": [
 {
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 5
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 4
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 3
-},
-{
-"crew": "apply",
 "cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
+"ti": 1,
+"n": [
+0,
+8
 ],
-"n": 1,
-"from": 2
+"tag": "普T1代打",
+"gear": "T1",
+"heroic": false
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1代打",
+"gear": "T1",
+"heroic": false
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1代打",
+"gear": "T1",
+"heroic": false
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "普T1代打",
+"gear": "T1",
+"heroic": false
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1代打",
+"gear": "T1",
+"heroic": false
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "普T1人手",
+"gear": "T1",
+"heroic": false,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1人手",
+"gear": "T1",
+"heroic": false,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1人手",
+"gear": "T1",
+"heroic": false,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "普T1人手",
+"gear": "T1",
+"heroic": false,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "普T1人手",
+"gear": "T1",
+"heroic": false,
+"play": "human"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+20
+],
+"tag": "英T2橙代打",
+"gear": "T2",
+"core": 1
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+20
+],
+"tag": "英T2橙代打",
+"gear": "T2",
+"core": 1
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+20
+],
+"tag": "英T2橙代打",
+"gear": "T2",
+"core": 1
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+20
+],
+"tag": "英T2橙代打",
+"gear": "T2",
+"core": 1
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+20
+],
+"tag": "英T2橙代打",
+"gear": "T2",
+"core": 1
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"tag": "英T2橙人手",
+"gear": "T2",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+16
+],
+"tag": "英T2橙人手",
+"gear": "T2",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+16
+],
+"tag": "英T2橙人手",
+"gear": "T2",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+16
+],
+"tag": "英T2橙人手",
+"gear": "T2",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+16
+],
+"tag": "英T2橙人手",
+"gear": "T2",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "英T2无橙代打",
+"gear": "T2"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "英T2无橙代打",
+"gear": "T2"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "英T2无橙代打",
+"gear": "T2"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "英T2无橙代打",
+"gear": "T2"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "英T2无橙代打",
+"gear": "T2"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "英T3橙代打",
+"gear": "T3",
+"core": 1
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "英T3橙代打",
+"gear": "T3",
+"core": 1
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "英T3橙代打",
+"gear": "T3",
+"core": 1
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+8
+],
+"tag": "英T3橙代打",
+"gear": "T3",
+"core": 1
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"tag": "英T3橙代打",
+"gear": "T3",
+"core": 1
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "英T3橙人手",
+"gear": "T3",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "英T3橙人手",
+"gear": "T3",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "英T3橙人手",
+"gear": "T3",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+10
+],
+"tag": "英T3橙人手",
+"gear": "T3",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+10
+],
+"tag": "英T3橙人手",
+"gear": "T3",
+"core": 1,
+"play": "human"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+5
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+5
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "普T1挂机",
+"gear": "T1",
+"heroic": false,
+"play": "auto"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+5
+],
+"tag": "英T2橙站桩",
+"gear": "T2",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "英T2橙站桩",
+"gear": "T2",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "英T2橙站桩",
+"gear": "T2",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+5
+],
+"tag": "英T2橙站桩",
+"gear": "T2",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "英T2橙站桩",
+"gear": "T2",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+5
+],
+"tag": "英T3橙站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "英T3橙站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "英T3橙站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+5
+],
+"tag": "英T3橙站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
+},
+{
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+5
+],
+"tag": "英T3橙站桩",
+"gear": "T3",
+"core": 1,
+"play": "still"
 }
 ]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k001",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 1
-},
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 0
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 5
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 4
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 3
 }
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k002",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 2
-},
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 1
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 0
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 5
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 4
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k003",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 3
-},
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 2
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 1
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 0
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 5
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k004",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 4
-},
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 3
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 2
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 1
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 0
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k005",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 5
-},
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 4
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 3
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 2
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 1
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k006",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 0
-},
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 5
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 4
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 3
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 2
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k007",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 1
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 0
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 5
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 4
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 3
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k008",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 2
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 1
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 0
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 5
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 4
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k009",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 3
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 2
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 1
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 0
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 5
-}
-]
-},
-"sec": 75
-},
-{
-"name": "pl-ks-crab__k010",
-"kind": "raw",
-"ver": "pl-ks-crab_me",
-"js": [
-"q_pl-ks-crab_kx.js",
-"q_pl-ks-crab_kx2.js",
-"q_pl-ks-crab_run1.js"
-],
-"arg": {
-"runs": [
-{
-"crew": "apply",
-"cls": "warrior",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 4
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"kunhua"
-],
-"n": 1,
-"from": 3
-},
-{
-"crew": "apply",
-"cls": "rogue",
-"ti": 1,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"bifang",
-"kunhua"
-],
-"n": 1,
-"from": 2
-},
-{
-"crew": "apply",
-"cls": "mage",
-"ti": 0,
-"tag": "crab",
-"dg": "liubo",
-"lv": 18,
-"gear": "T2",
-"haul": 3,
-"aff": [
-"taotie",
-"jiuying"
-],
-"n": 1,
-"from": 1
-}
-]
-},
-"sec": 60
 }
 ]
 }
