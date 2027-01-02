@@ -1,560 +1,2023 @@
 {
-"title": "全面测试 f3-raid-d2",
+"title": "全面测试 f3-raid-q2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-raid-d2_new": {
-"ref": "3f68183172e656837f956b1da8a7041b6f824ca5"
-},
-"f3-raid-d2_old": {
-"ref": "6bbcf395f615eba5605b28f5f35b15ce477cc63b"
+"f3-raid-q2_new": {
+"ref": "79cecf319f8f9f514279ecd5da5e58fd7f3a602d"
 }
 },
 "tasks": [
 {
-"name": "f3-raid-d2__NO0_mage1",
-"kind": "raw",
+"name": "f3-raid-q2__qa",
+"kind": "rv",
 "js": [
 "raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
+"q_f3-raid-q2_npre.js",
+"rv.js"
 ],
-"ver": "f3-raid-d2_old",
-"sec": 140,
+"ver": "f3-raid-q2_new",
+"sec": 3,
+"chunk": 10,
 "arg": {
-"seed": 1,
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.012,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"heroic": true,
+"n": [
+0,
+12
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
+"core": 0,
+"comt": 0,
+"tag": "hT1"
 },
 {
-"name": "f3-raid-d2__NO0_mage2",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_old",
-"sec": 140,
-"arg": {
-"seed": 2,
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NO0_rogue3",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_old",
-"sec": 140,
-"arg": {
-"seed": 3,
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NO0_warrior1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_old",
-"sec": 140,
-"arg": {
-"seed": 1,
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
 "cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NO0_priest1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_old",
-"sec": 140,
-"arg": {
-"seed": 1,
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NO0_mage4",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_old",
-"sec": 140,
-"arg": {
-"seed": 4,
-"cls": "mage",
 "ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"heroic": true,
+"n": [
+0,
+12
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
+"core": 0,
+"comt": 0,
+"tag": "hT1"
 },
 {
-"name": "f3-raid-d2__NO0_hunter5",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
 ],
-"ver": "f3-raid-d2_old",
-"sec": 140,
-"arg": {
-"seed": 5,
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
 "cls": "hunter",
 "ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"heroic": true,
+"n": [
+0,
+12
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
+"core": 0,
+"comt": 0,
+"tag": "hT1"
 },
 {
-"name": "f3-raid-d2__NO0_warlock6",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_old",
-"sec": 140,
-"arg": {
-"seed": 6,
-"cls": "warlock",
-"ti": 0,
+"dg": "youdu",
+"boss": "t_qiongqi",
 "gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NN0_mage1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_new",
-"sec": 140,
-"arg": {
-"seed": 1,
 "cls": "mage",
 "ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"heroic": true,
+"n": [
+0,
+6
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
+"core": 0,
+"comt": 0,
+"tag": "hT2"
 },
 {
-"name": "f3-raid-d2__NN0_mage2",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_new",
-"sec": 140,
-"arg": {
-"seed": 2,
-"cls": "mage",
-"ti": 1,
+"dg": "youdu",
+"boss": "t_qiongqi",
 "gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NN0_rogue3",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_new",
-"sec": 140,
-"arg": {
-"seed": 3,
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NN0_warrior1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_new",
-"sec": 140,
-"arg": {
-"seed": 1,
 "cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NN0_priest1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_new",
-"sec": 140,
-"arg": {
-"seed": 1,
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
-],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
-},
-{
-"name": "f3-raid-d2__NN0_mage4",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
-],
-"ver": "f3-raid-d2_new",
-"sec": 140,
-"arg": {
-"seed": 4,
-"cls": "mage",
 "ti": 1,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"heroic": true,
+"n": [
+0,
+6
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
-]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
-}
+"core": 0,
+"comt": 0,
+"tag": "hT2"
 },
 {
-"name": "f3-raid-d2__NN0_hunter5",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+6
 ],
-"ver": "f3-raid-d2_new",
-"sec": 140,
-"arg": {
-"seed": 5,
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
 "cls": "hunter",
 "ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"heroic": true,
+"n": [
+0,
+6
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+}
 ]
-],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
 }
 },
 {
-"name": "f3-raid-d2__NN0_warlock6",
+"name": "f3-raid-q2__Qa_10",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_f3-raid-d2_nt2.js",
-"q_f3-raid-d2_diag.js",
-"q_f3-raid-d2_go.js"
+"q_f3-raid-q2_npre.js",
+"q_f3-raid-q2_prego.js",
+"q_f3-raid-q2_cell.js"
 ],
-"ver": "f3-raid-d2_new",
-"sec": 140,
+"ver": "f3-raid-q2_new",
+"sec": 150,
 "arg": {
-"seed": 6,
-"cls": "warlock",
-"ti": 0,
-"gear": "T2",
-"crewIl": [
-50,
-62
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.012,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+14
 ],
-"best": 1,
-"plan": [
-[
-"night",
-false
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "a_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "a_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "a_e10"
+}
 ]
+}
+},
+{
+"name": "f3-raid-q2__qb",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"rv.js"
 ],
-"maxTry": 8,
-"giveUp": "skip",
-"open": 1,
-"hours": 2.5,
-"gold": 20000
+"ver": "f3-raid-q2_new",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.0135,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__Qb_10",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"q_f3-raid-q2_prego.js",
+"q_f3-raid-q2_cell.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 150,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.0135,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "b_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "b_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "b_e10"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__qc",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.0135,
+"catch": 0.6
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__Qc_10",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"q_f3-raid-q2_prego.js",
+"q_f3-raid-q2_cell.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 150,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.0135,
+"catch": 0.6
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "c_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "c_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "c_e10"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__qd",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.015,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__Qd_10",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"q_f3-raid-q2_prego.js",
+"q_f3-raid-q2_cell.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 150,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 6,
+"chase": 0.015,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "d_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "d_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "d_e10"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__qe",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 5,
+"chase": 0.01,
+"catch": 0.55
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__Qe_10",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"q_f3-raid-q2_prego.js",
+"q_f3-raid-q2_cell.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 150,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 5,
+"chase": 0.01,
+"catch": 0.55
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "e_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "e_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "e_e10"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__qf",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"rv.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 3,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 5,
+"chase": 0.0115,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "hT1"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+6
+],
+"core": 0,
+"comt": 0,
+"tag": "hT2"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+4
+],
+"core": 0,
+"comt": 0,
+"tag": "hT3"
+}
+]
+}
+},
+{
+"name": "f3-raid-q2__Qf_10",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-raid-q2_npre.js",
+"q_f3-raid-q2_prego.js",
+"q_f3-raid-q2_cell.js"
+],
+"ver": "f3-raid-q2_new",
+"sec": 150,
+"arg": {
+"com": {
+"master": 6,
+"feast": {
+"gather": 5,
+"relay": 2.4,
+"share": 2.4,
+"early": 0.45,
+"land": 0.36,
+"pounce": 0.6,
+"pack": 1,
+"hunt": 5,
+"chase": 0.0115,
+"catch": 0.5
+}
+},
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "f_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "f_e10"
+},
+{
+"dg": "youdu",
+"boss": "t_qiongqi",
+"gear": "T1",
+"heroic": true,
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+14
+],
+"err": 0.1,
+"core": 0,
+"comt": 0,
+"tag": "f_e10"
+}
+]
 }
 }
 ]
