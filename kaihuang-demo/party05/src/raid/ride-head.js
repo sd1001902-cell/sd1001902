@@ -137,19 +137,23 @@ function rhFlow(x,y,hx,hy,s){
   const out=(ax*rx+ay*ry)*k,o=clamp((R-ro)/120,-1.3,1.1)-Math.max(0,out)*clamp((ro-R+60)/90,0,1);
   return datan2(rx*t+ry*o+ay*k,-ry*t+rx*o+ax*k)
 }
-// 顺着这个方向拖八秒，头最近能追到多近。坦克要绕着身子转向，掉头那一两秒身子走不快。
+// 顺着这个方向拖十秒，头最近能追到多近。它被拽着、连着线的那会儿先不动，松开才追，越追越快。
+// 坦克要绕着身子转向，掉头那一两秒身子走不快。
 function rhTrial(g,b,h,s){
-  const u=g.byId[h.id],cur=g.byId[b.target],w=h.link||h.grip?0:rhSpeed(g,h);
+  const u=g.byId[h.id],cur=g.byId[b.target],c=rhCfg(g),age=g.t-h.go-h.held,v0=rhSpeed(g,h),
+    rest=h.link?h.link.end+1-g.t:h.grip?h.grip.end-g.t:0;
   let x=b.x,y=b.y,hx=u.x,hy=u.y,f=cur?datan2(cur.y-b.y,cur.x-b.x):b.face,low=1e9;
-  for(let i=0;i<40;i++){
-    const d=angDiff(f,rhFlow(x,y,hx,hy,s)),v=b.spd*.2*(Math.abs(d)>.9?.15:1),c=len2(x-hx,y-hy)||1;
+  for(let i=0;i<50;i++){
+    const t=i*.2-rest,w=t<0?0:v0+Math.max(0,Math.min(t,age+t-c.ramp))*c.rush;
+    const d=angDiff(f,rhFlow(x,y,hx,hy,s)),v=b.spd*.2*(Math.abs(d)>.9?.15:1),k=len2(x-hx,y-hy)||1;
     f+=clamp(d,-.24,.24);x+=dcos(f)*v;y+=dsin(f)*v;
-    hx+=(x-hx)/c*w*.2;hy+=(y-hy)/c*w*.2;
-    low=Math.min(low,len2(x-hx,y-hy))
+    hx+=(x-hx)/k*w*.2;hy+=(y-hy)/k*w*.2;
+    const q=len2(x-hx,y-hy);low=Math.min(low,q);
+    if(q<=RH_TOUCH)return i*.2-100      // 早晚要被追上，就比谁拖得久
   }
   return low
 }
-// 两边都推一遍，挑头追不上的那边，认准了就绕到底。看着要被堵住，才趁早掉头。
+// 两边都推一遍，挑头追不上的那边，认准了就绕到底。看着要被堵住才掉头；头还在老远，掉头不吃亏，哪边好就走哪边。
 function rhWay(g,b,h){
   const w=h.way||(h.way={s:0,next:0,t:-1,a:0});
   if(w.t===g.t)return w;
@@ -157,7 +161,10 @@ function rhWay(g,b,h){
     w.next=g.t+.4;
     const l=rhTrial(g,b,h,-1),r=rhTrial(g,b,h,1);
     if(!w.s)w.s=r>=l?1:-1;
-    else if((w.s>0?r:l)<105&&(w.s>0?l-r:r-l)>45)w.s=-w.s
+    else{
+      const now=w.s>0?r:l,gain=(w.s>0?l:r)-now,far=h.gap>430;
+      if(now<105&&(gain>45||now<0&&gain>(far?.5:1.5)))w.s=-w.s
+    }
   }
   const u=g.byId[h.id];
   w.a=rhFlow(b.x,b.y,u.x,u.y,w.s);w.t=g.t;
