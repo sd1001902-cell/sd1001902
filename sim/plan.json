@@ -1,19 +1,19 @@
 {
-"title": "全面测试 witch-s1",
+"title": "全面测试 par-suite4",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"witch-s1_new": {
-"ref": "839fe06b68f35d3c2c21f6efcfd8de43a748cdc4"
+"par-suite4_me": {
+"ref": "6751e8d58e2cd10ba78b8bd332c73faa56c2878f"
 }
 },
 "tasks": [
 {
-"name": "witch-s1__all",
+"name": "par-suite4__all",
 "kind": "test",
-"ver": "witch-s1_new",
+"ver": "par-suite4_me",
 "sec": 11000
 }
 ]
