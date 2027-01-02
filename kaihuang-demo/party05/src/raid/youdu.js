@@ -290,7 +290,7 @@ const KH_DUTIES = {
   tq_chen: ['拉住沉祝，和腥祝分开', '照看两坦，逆潮避开直线', '先潮祝，再腥祝，最后沉祝'],
   tq_zhurong: ['对准熔核引炎吐，覆盖后转向下一颗', '焚心先救点名，抬到八成血', '躲炎吐，焚心分散，留打断给焚天'],
   tq_ge: ['斩将时拉住亲卫，别进决斗圈', '斩将优先保住决斗的人', '铁甲十秒内去弩车破甲，别闯决斗圈'],
-  tq_chiyou: ['雾里沿亮圈前缘拉怪，别朝向人群', '跟着指南车走，照顾掉队的人', '躲开斧矛，大雾跟着指南车走'],
+  tq_chiyou: ['绕到他背后喝断，让他转过身', '盯住被追的人，挨刀马上抬', '夺下兵器溜住他，转身就捅背'],
   tq_gonggong: ['触柱看分工，轮到你就站进金圈', '触柱保接撞的坦克，天倾往高处走', '让开触柱路线，天倾往高处走']
 };
 function khCall(G, task, text, status) {
@@ -302,7 +302,6 @@ function khCall(G, task, text, status) {
 function khDutyStart(G, e) {
   const role = roleOf(G.player), notes = khDutyNotes(e.mob,G.heroic);
   G.khDuty = { id: e.id, mob: e.mob, role, poll: 0, last: G.t };
-  if(e.mob==='tq_chiyou'&&G.heroic){const k=role==='dps'?1:.86;if((e.khMate||1)!==k){const q=e.hp/e.hpMax;e.hpMax=Math.round(e.hpMax*k/(e.khMate||1));e.hp=Math.round(e.hpMax*q);e.khMate=k}}
   if (G.heroic) {
     G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
     const cap=KH_HEROIC.enrage[e.mob];

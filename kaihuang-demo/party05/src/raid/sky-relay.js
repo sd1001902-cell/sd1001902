@@ -31,7 +31,7 @@ function tqRelayWard(g,b,s,q){
     case 'tq_chen':return s.lost.has('tq_chen')||s.dryUntil>g.t;
     case 'tq_zhurong':return (!g.m7.cores.length&&s.quenched>g.t)||s.shieldUntil>g.t;
     case 'tq_ge':return s.bannerUntil>g.t;
-    case 'tq_chiyou':return s.taken.has('yue');
+    case 'tq_chiyou':return s.taken.size>1;
     case 'tq_gonggong':return !s.pressure&&s.blocked>0||s.drained>g.t
   }
 }

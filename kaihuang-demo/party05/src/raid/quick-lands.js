@@ -172,14 +172,9 @@ function khQuickLands(g,b,id,offer){
       }else if(!s.duel)expose('弩车破甲');
       return !!s.duel;
     case 'tq_chiyou':
-      if(s.fog){
-        const v=s.fog,team=g.party.filter(outside),here=team.filter(u=>dist(u,v)<=140).length;
-        if(v.t<15&&!v.punished)fill('fog','跟紧车队',!s.taken.has('yue')?'优先夺钺':'雾中掉队',v,t+v.t,v,140,team.length-2,here,team.filter(u=>u!==v.by));
-        return true
-      }
-      if(!s.cart&&s.taken.has('yue')&&me.hp<me.hpMax*.30)
-        offer({key:'axeFinish',kind:'burst',label:'全力爆发',hint:'夺钺增伤',token:s,priority:50});
-      return !!s.cart;
+      if(s.open>0)burst('破防',t+s.open,s.rounds);
+      else if(s.bare)burst('兵器全碎',t+30,s.turns);
+      return !!(s.fog||s.cart);
     case 'tq_gonggong':
       if(s.roar>0)guard('怒潮',t+s.roar,me.bc||s.ph);
       if(!s.wave&&!s.jump&&!s.ram)expose('断柱易伤');
