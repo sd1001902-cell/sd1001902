@@ -1,20 +1,914 @@
 {
-"title": "全面测试 siren-s2",
+"title": "全面测试 pl-ks-role3",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"siren-s2_new": {
-"ref": "f2e5b7cf0205186181a7741d6d167bd910e869cb"
+"pl-ks-role3_me": {
+"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "siren-s2__all",
-"kind": "test",
-"ver": "siren-s2_new",
-"sec": 11000
+"name": "pl-ks-role3__k000",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k001",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k002",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "warrior",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k003",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k004",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k005",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "paladin",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k006",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k007",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k008",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "priest",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k009",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 0
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k010",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 1
+}
+]
+},
+"sec": 65
+},
+{
+"name": "pl-ks-role3__k011",
+"kind": "raw",
+"ver": "pl-ks-role3_me",
+"js": [
+"q_pl-ks-role3_kx.js",
+"q_pl-ks-role3_kx2.js",
+"q_pl-ks-role3_run1.js"
+],
+"arg": {
+"runs": [
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+},
+{
+"crew": "apply",
+"cls": "mage",
+"ti": 0,
+"tag": "role",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3c",
+"haul": 3,
+"n": 1,
+"from": 2
+}
+]
+},
+"sec": 65
 }
 ]
 }
