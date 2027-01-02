@@ -1,128 +1,67 @@
 {
-"title": "全面测试 f3-raid-d3",
-"shards": 1,
+"title": "全面测试 f3-eco-soc2",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-raid-d3_new": {
-"ref": "3f68183172e656837f956b1da8a7041b6f824ca5"
-},
-"f3-raid-d3_old": {
-"ref": "6bbcf395f615eba5605b28f5f35b15ce477cc63b"
+"f3-eco-soc2_new": {
+"ref": "aa3031c86ec503e0b1ce785e70ca8265accf945c"
 }
 },
 "tasks": [
 {
-"name": "f3-raid-d3__hit_old_0",
+"name": "f3-eco-soc2__new_w1_g1",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_f3-raid-d3_nt2.js",
-"q_f3-raid-d3_hit.js",
-"q_f3-raid-d3_go.js"
+"q_f3-eco-soc2_base.js",
+"q_f3-eco-soc2_life.js"
 ],
-"ver": "f3-raid-d3_old",
-"sec": 120,
+"ver": "f3-eco-soc2_new",
+"sec": 700,
 "arg": {
-"seeds": [
-1,
-2,
-3,
-4
-],
-"h": [
-0
-],
-"crewIl": [
-50,
-62
-],
-"best": 1
+"w": 1,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 1
 }
 },
 {
-"name": "f3-raid-d3__hit_old_1",
+"name": "f3-eco-soc2__new_w2_g1",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_f3-raid-d3_nt2.js",
-"q_f3-raid-d3_hit.js",
-"q_f3-raid-d3_go.js"
+"q_f3-eco-soc2_base.js",
+"q_f3-eco-soc2_life.js"
 ],
-"ver": "f3-raid-d3_old",
-"sec": 120,
+"ver": "f3-eco-soc2_new",
+"sec": 700,
 "arg": {
-"seeds": [
-1,
-2,
-3,
-4
-],
-"h": [
-1
-],
-"crewIl": [
-50,
-62
-],
-"best": 1
+"w": 2,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 1
 }
 },
 {
-"name": "f3-raid-d3__hit_new_0",
+"name": "f3-eco-soc2__new_w1_g0",
 "kind": "raw",
 "js": [
 "raid.js",
-"q_f3-raid-d3_nt2.js",
-"q_f3-raid-d3_hit.js",
-"q_f3-raid-d3_go.js"
+"q_f3-eco-soc2_base.js",
+"q_f3-eco-soc2_life.js"
 ],
-"ver": "f3-raid-d3_new",
-"sec": 120,
+"ver": "f3-eco-soc2_new",
+"sec": 700,
 "arg": {
-"seeds": [
-1,
-2,
-3,
-4
-],
-"h": [
-0
-],
-"crewIl": [
-50,
-62
-],
-"best": 1
-}
-},
-{
-"name": "f3-raid-d3__hit_new_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_f3-raid-d3_nt2.js",
-"q_f3-raid-d3_hit.js",
-"q_f3-raid-d3_go.js"
-],
-"ver": "f3-raid-d3_new",
-"sec": 120,
-"arg": {
-"seeds": [
-1,
-2,
-3,
-4
-],
-"h": [
-1
-],
-"crewIl": [
-50,
-62
-],
-"best": 1
+"w": 1,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 0
 }
 }
 ]
