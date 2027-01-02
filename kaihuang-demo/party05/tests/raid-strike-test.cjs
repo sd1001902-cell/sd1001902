@@ -308,9 +308,9 @@ function strikeTest(){
     const {g}=scene(mob);assert.equal(bpStrikes(g),null);assert.equal(bpStrike(g,'x'),false);assert(!g.bp.strikes)
   }
 
-  // —— 王庭：女巫、骑士、伪王、黑龙两次，其余三次，普通不因失误团灭 ——
+  // —— 王庭：女巫、骑士、女妖、伪王、黑龙两次，其余三次，普通不因失误团灭 ——
   const fault={nt_gargoyle:'stone',nt_wolf:'wolf',nt_count:'coffin',nt_witch:'witch',nt_rider:'horse',nt_siren:'note',nt_king:'king',nt_dragon:'scale'};
-  const two=['nt_witch','nt_rider','nt_king','nt_dragon'],heavy=[];
+  const two=['nt_witch','nt_rider','nt_siren','nt_king','nt_dragon'],heavy=[];
   for(const mob in fault)for(const heroic of [true,false]){
     const {g,b}=scene(mob,{heroic}),n=g.night,d=g.khDuty,cap=!heroic?Infinity:two.includes(mob)?2:3;
     const label=(heroic?'英雄':'普通')+MOB[mob].n,name=NT_HERO_FAULT[fault[mob]][0];

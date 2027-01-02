@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="67571a813970">
+<meta name="kh-ver" content="38e1cafa3918">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -115274,8 +115274,8 @@ if(r){label(c,r.gold,r.release?'让':g.heroic&&r.tank?(r.tank===g.player?'你接
 const CAP=4,NEAR=125,WIDE=38,REACH=150,RISE=9;
 const TURN=PI/2,R0=42,THICK=26;
 const RULE={
-normal:{dirge:7.5,bare:1.2,echo:.55,wind:3.4,gap:3.1,speed:[170,170,170],half:.52,ring:1.1,rest:[28,24,21],slip:2,cap:3},
-heroic:{dirge:6,bare:1.7,echo:.8,wind:3,gap:2.9,speed:[190,190,255],half:.45,ring:1.5,rest:[26,21,18],slip:2,cap:2}
+normal:{dirge:7.5,bare:1.2,echo:.5,grow:.03,wind:3.4,gap:3.1,speed:[170,170,170],half:.52,ring:.85,rest:[28,24,21],slip:2,cap:3},
+heroic:{dirge:6,bare:1.7,echo:.8,grow:.09,wind:3,gap:2.9,speed:[190,190,255],half:.45,ring:1.2,rest:[26,21,18],slip:2,cap:2}
 };
 const MEND=.35;
 const rule=g=>g.heroic?RULE.heroic:RULE.normal;
@@ -115286,7 +115286,7 @@ if(u.hp<u.hpMax*.9||all<=pool()-keep)return hit(all);
 const first=Math.min(all*.4,u.hpMax*.35),had=pool();
 hit(first);
 if(!u.alive)return;
-const k=clamp((had-pool())/first,.25,1),rest=Math.min(all-first,(pool()-keep)/k);
+const k=clamp((had-pool())/first*1.25,.35,1),rest=Math.min(all-first,(pool()-keep)/k);
 if(rest>0)hit(rest)
 }
 const log=(n,k,v=1)=>{const s=n.songLog;s[k]=(s[k]||0)+v};
@@ -115332,7 +115332,8 @@ const r=rule(g),j=ntJob(g,b,'dirge',r.dirge);
 j.at=g.t+r.dirge;j.nudge=r.dirge*.55;j.come={};j.plan={};j.first=g.rnd()*TAU;
 b.swing=null;b.bc={id:'ntDirge',n:'哀歌',dur:r.dirge+.2,t:0,intr:0,hard:1};b.act='cast';b.actT=0;
 share(g,b,n,j);
-ntSay(g,'躲到石柱背后 · 每根四人',j.at);bpRound(g)
+ntSay(g,'躲到石柱背后 · 每根四人',j.at);bpRound(g);
+if(n.court)n.court.stats.song++
 }
 function share(g,b,n,j){
 const list=shades(g,b,n),p=g.player,plan=j.plan;
@@ -115382,7 +115383,8 @@ bare.push(...a.splice(CAP))
 }
 log(n,'哀歌');log(n,'躲柱人次',liveP(g).length);log(n,'没躲住',bare.length);
 if(bare.includes(g.player))log(n,'玩家没躲住');
-for(const a of held.values())for(const u of a)hurt(g,b,u,r.echo,'哀歌余音');
+const echo=r.echo+r.grow*n.round;
+for(const a of held.values())for(const u of a)hurt(g,b,u,echo,'哀歌余音');
 for(const u of bare){
 hurt(g,b,u,r.bare,'哀歌');
 if(g.state!=='play')return;
@@ -115504,10 +115506,6 @@ return
 if(s?.trial||s?.crush||b.stun>0)return;
 dirge(g,b,n)
 }
-function once(g,n,crew){
-const task=n.cast||n,jobs=crew&&(crew.ntJobs??=new WeakMap());
-if(jobs&&!jobs.has(task))jobs.set(task,{on:1,task,t0:g.t,last:g.t,late:0,wrong:0,forgot:0})
-}
 function awake(g,u,j){
 if(u.kind!=='bot')return true;
 const r=ntReacts(g,u,j);
@@ -115548,9 +115546,8 @@ if(v<bv){bv=v;best={x,y}}
 if(!best)return 0;
 return len2(best.x-u.x,best.y-u.y)<7?dutyStand(g,u):ntWalkTo(g,u,best,5)
 }
-function duty(g,b,n,u,crew){
+function duty(g,b,n,u){
 const j=n.cast;
-once(g,n,crew);
 if(j?.kind==='dirge')return hide(g,b,n,u,j);
 if(j?.kind==='songRing')return slip(g,b,n,u,j);
 if(!isTank(g,u)||b.target!==u.id||b.stun>0)return 0;
@@ -115755,7 +115752,7 @@ name:'哀歌',title:'哑者',hardTip:'每轮都躲住哀歌，一圈声浪都没
 notes:['把女妖拉进金圈，四柱才都有影子','开唱前抬满，躲稳再刷','断祷词，杀修女保石柱，再钻缺口'],
 fault:['哀歌没躲住','躲到石柱背后，每根只挡四人'],
 area:{start,tick,duty,target,ground,top,status,reset},
-task:g=>g.night?.cast,
+rule:RULE,task:g=>g.night?.cast,
 heal:(g,b,s,src,tg,v)=>g.night?.cast?.kind==='songRing'?v*MEND:v,
 block(g,u,id){if(u.ntMuteUntil>g.t&&ntCanCount(id))return 'mute'}
 });
@@ -119472,7 +119469,7 @@ bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
 bpTune('nt_count', [3.80, 3.53, 3.39], [2.55, 4.56, 4.14]);
 bpTune('nt_witch', [5.35, 3.71, 4.54], [4.56, 4.08, 4.75]);
 bpTune('nt_rider', [3.10, 3.18, 3.17], [2.46, 3.50, 3.17]);
-bpTune('nt_siren', [2.90, 3.25, 3.26], [2.10, 3.57, 3.26]);
+bpTune('nt_siren', [3.00, 3.25, 3.26], [2.60, 3.57, 3.26]);
 bpTune('nt_king', [4.40, 2.84, 2.90], [3.45, 3.12, 2.90]);
 bpTune('nt_dragon', [1.35, 3.17, 2.84], [1.83, 3.48, 2.84]);
 const YD_HANDOFF={

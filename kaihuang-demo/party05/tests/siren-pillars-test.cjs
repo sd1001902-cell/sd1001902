@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(raw);
 const source=fs.readFileSync(path.join(__dirname,'../src/boss/nt_siren.js'),'utf8');
-assert.equal((source.match(/\.heroic/g)||[]).length,1,'难度只许出现在选数值表那一处，队友走法不分难度');
+assert.equal((source.match(/\bg\.heroic/g)||[]).length,1,'难度只许出现在选数值表那一处，队友走法不分难度');
 function siren(){
   function start(cls,heroic,seed){
     const ch=newChar('seal','human',cls,'躲柱检查');ch.lv=40;
@@ -67,9 +67,9 @@ function siren(){
   {
     const r=start('mage',true,45119),{g,b}=r;
     while(!g.night?.nuns?.length){step(r)}
-    const n=g.night,q=n.nuns[0],s=g.byId[q.id];assert.equal(s.mob,'nt_choir');
-    for(let i=0;i<400&&!q.post.gone&&g.night.nuns.length;i++){for(const u of g.party){u.target=0;for(const k of Object.values(INTR_SK))u.cds[k]=9;u.stun=1}s.hp=s.hpMax;step(r,true)}
-    assert(q.post===null||n.posts.filter(p=>p.gone).length===1,'祷词没有碎柱');
+    const n=g.night,q=n.nuns[0],s=g.byId[q.id],first=q.post;assert.equal(s.mob,'nt_choir');
+    for(let i=0;i<400&&!first.gone&&g.night.nuns.length;i++){for(const u of g.party){u.target=0;for(const k of Object.values(INTR_SK))u.cds[k]=9;u.stun=1}s.hp=s.hpMax;step(r,true)}
+    assert(first.gone&&n.posts.filter(p=>p.gone).length===1&&q.post!==first,'祷词没有碎柱');
     b.hp=1;dealDmg(g,g.player,b,1e9,{raw:1});for(let i=0;i<4;i++)step(r,true);
     assert(!b.alive&&!g.night&&!g.pillars.length);assert(!g.units.some(u=>u.ntOwner===b.id&&u.alive));assert(g.party.every(u=>!u.ntMuteUntil))
   }
