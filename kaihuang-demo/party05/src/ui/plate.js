@@ -44,4 +44,4 @@ const khPlateSwap=(from,to)=>khPlateOn('<i>'+from+'</i><b>'+to+'</b>','plSwap');
 const khPlateFig=(bg,inner,cap='')=>'<figure class="ktPic plPic pl-'+KhPlate.side(bg)+'"><span class="plOn plHero">'+inner+'</span>'+(cap?'<figcaption>'+esc(cap)+'</figcaption>':'')+'</figure>';
 const khPlateBeside=(p,body,cls='')=>'<div class="plBeside'+(cls?' '+cls:'')+'">'+(typeof p==='string'?p:KhPlate.pic(p))+'<div class="plMain">'+body+'</div></div>';
 // 替换效果的底图：吃的摆宴席，别的摆工台。
-const khReplaceBg=slot=>/餐|食/.test(slot)?'feast':'bench';
+const khReplaceBg=slot=>/餐|食|宴/.test(slot)?'feast':'bench';

@@ -170,6 +170,7 @@ function tickG(G) {
   if(G.bp)bpTick(G,dt);
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
+  if(typeof khCrewCare==='function')khCrewCare(G,dt);
   khOrTick(G);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
   // 与生命回复使用同一脱战阈值。离开本场一次性清除月华、风矢及其他跨技能进度。
   if(G.calm<=4)G.khSuEngaged=true;

@@ -11,6 +11,7 @@
 /* @include ui/repair.js */
 /* @include ui/repair-bot.js */
 /* @include ui/camp-goods.js */
+/* @include ui/war-drum.js */
 /* @include ui/wear-alert.js */
 /* @include ui/city-bar.js */
 let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着 */

@@ -1,7 +1,13 @@
 // 药瓶上方的三格只引用现有库存。普通红药由战斗步进结算，生活制品沿用原事务和脱战条件。
 const khQuickUse=(()=>{
-  const choices=['banquet4','sun4','cold4','roast3','soup4','steam3','sashimi2','edge1','guard4','scale4','drum4','dawn4','heal1','wake2','calm3','aid4'];
-  const defaults=['drum4','dawn4'],cdKey={drum4:'beat',dawn4:'dawn',heal1:'heal',wake2:'wake'};
+  const choices=['banquet4','sun4','cold4','roast3','steam3','sashimi2','soup4','guard4','scale4','pot4','aid4','dawn4','drum4','heal1','wake2','edge1','calm3'];
+  // 只摆这个位置用得上的：远程吃冷盘，近战吃烤鱼，治疗吃泽鲈，坦克才要护具。已经放进格子的照样留着。
+  const fits=()=>{
+    const role=roleOfChar(CH),near=!!CLS[CH.cls].auto?.melee,out={calm3:1,edge1:role==='heal'||CH.lv>=LV_CAP,sun4:role==='heal',
+      cold4:near||role!=='dps',roast3:!near||role!=='dps',steam3:role!=='heal',guard4:role!=='tank',scale4:role!=='tank'};
+    return choices.filter(id=>!out[id]||equipped().includes(id))
+  };
+  const defaults=['banquet4','sun4'],cdKey={dawn4:'dawn',heal1:'heal',wake2:'wake'};
   const valid=a=>Array.isArray(a)&&a.length===2&&a[0]!==a[1]&&choices.includes(a[0])&&choices.includes(a[1]);
   const equipped=()=>valid(CH?.khQuick)?CH.khQuick:defaults;
   const craft=()=>khEco.get('craft'),work=()=>CH?.khEco?.gather?.work;
@@ -38,12 +44,12 @@ const khQuickUse=(()=>{
     const tile=id=>{
       const r=c.recipes[id],installed=id==='drum4'&&w?.kit?.drum4;
       return '<button data-qitem="'+id+'">'+c.icon(r)+'<span>'+r.name+'</span><small>'+
-        (installed?'鼓面 '+w.kit.faces:'×'+(w?.stock?.[id]||0))+'</small></button>'
+        (installed?'已装':'×'+(w?.stock?.[id]||0))+'</small></button>'
     };
     modal('随身快捷栏','<div class="khQuickEdit"><div class="kqSlots"><span>① 红药 · 固定</span>'+
       '<button data-qslot="0"></button><button data-qslot="1"></button></div>'+
-      '<div class="kqGoods">'+choices.map(tile).join('')+'</div>'+
-      '<div class="kqNote">先选第 ② 或 ③ 格，再点要放的东西。除了红药，都要脱战才能用。</div></div>',
+      '<div class="kqGoods">'+fits().map(tile).join('')+'</div>'+
+      '<div class="kqNote">先选第 ② 或 ③ 格，再点要放的东西。除了红药和战鼓，都要脱战才能用。</div></div>',
       [{t:'取消'},{t:'保存',big:1,fn:()=>{
         if(khGearLocked(CH)||!valid(slots))return;
         const prev=CH.khQuick;CH.khQuick=slots;
@@ -83,17 +89,14 @@ const khQuickUse=(()=>{
       G.input.pot=1;return
     }
     const c=craft(),w=work(),k=w?.kit;
+    if(id==='drum4'&&k?.drum4&&c.drumSkins(CH))return khDrumTap();
     if(khGearLocked(CH))return notify('脱战后才能使用'+c.recipes[id].name);
-    if(id==='drum4'&&k?.drum4&&k.faces){
-      if(k.beat>khEco.now())return notify('战鼓还在冷却');
-      return notify(c.configure(CH,w.seq,'beat')?'战鼓擂响 · 全队急速提升 12 秒':'未敲鼓，请检查战斗状态或存档')
-    }
     const refill=id==='drum4'&&k?.drum4;
     if(refill)id='membrane4';
     const q=c.inspect(CH,id);
     if(!q.canUse)return notify(!q.count?(refill?'鼓面用尽，需要战鼓蒙皮':q.name+'已用完'):q.useReason);
     const apply=()=>notify(c.act(CH,{kind:'use',id,seq:q.seq,replace:q.replace})?'已使用'+q.name:'使用失败，请核对库存与冷却');
-    const ask=refill?'消耗一份'+q.name+'，补充一面。':id==='drum4'?'安装夔牛战鼓，附一面鼓面。安装后再次点战鼓即可敲响。':
+    const ask=refill?'消耗一份'+q.name+'，补充一面。':id==='drum4'?'安装夔牛战鼓，附一面鼓面。装好以后红药左边多一个鼓键，打着的时候点一下就响。':
       q.replace?'使用'+q.name+'会替换现有的'+c.recipes[q.replace].name+'效果。':'';
     if(!ask)return apply();
     modal(q.name,'<div class="note">'+ask+'</div>',[{t:'取消'},{t:refill?'补鼓面':id==='drum4'?'安装':'确认替换',big:1,fn:apply}])
@@ -158,11 +161,11 @@ const khQuickUse=(()=>{
     txt(c,'调整',79,21,'bold 13px '+FONT,'#ffdf9d','center');
     rows.forEach((r,i)=>{
       const id=panel.ids[i],red=id==='red',drum=id==='drum4',mounted=drum&&k?.drum4;
-      const count=red?p.pot:mounted?k.faces:w?.stock?.[id]||0;
-      const cd=Math.ceil(red?p.potCd:((k?.[cdKey[id]]||0)-at)/1000);
+      const count=red?p.pot:mounted?craft().drumSkins(CH):w?.stock?.[id]||0;
+      const cd=Math.ceil(red?p.potCd:mounted?craft().drumWait(CH)/1000:((k?.[cdKey[id]]||0)-at)/1000);
       const live=w?.buffs?.[craft().recipes[id]?.slot]?.id===id&&craft().badges(G,p).some(e=>e.id===id);
-      const state=cd>0?cd+'秒':!count?(mounted?'补鼓面':'用尽'):red?p.hp>=p.hpMax?'满血':'恢复':live?'生效中':locked?'脱战':drum?mounted?'敲鼓':'安装':'使用';
-      const y=(r.y-edit.y)/s,dim=cd>0||!count||(!red&&locked);
+      const state=cd>0?cd>99?Math.ceil(cd/60)+'分':cd+'秒':!count?(mounted?'补鼓面':'用尽'):red?p.hp>=p.hpMax?'满血':'恢复':mounted?'敲鼓':live?'生效中':locked?'脱战':drum?'安装':'使用';
+      const y=(r.y-edit.y)/s,dim=cd>0||!count||(!red&&!mounted&&locked);
       rr(c,0,y,109,44,4);c.fillStyle=dim?'#24211f':red?'#512620':'#1d3934';c.fill();c.strokeStyle=dim?'#585043':red?'#af6841':'#668c76';c.stroke();
       c.globalAlpha=dim?.6:1;glyph(c,id,18,y+22);c.globalAlpha=1;
       txt(c,red?'治疗药水':craft().recipes[id].name,37,y+18,'bold 14px '+FONTS,dim?'#cec1af':'#fff0c7');
@@ -176,7 +179,7 @@ const khQuickUse=(()=>{
     c.beginPath();c.moveTo(b.x-5,y);c.lineTo(b.x,y+(open?4:-4));c.lineTo(b.x+5,y);
     c.lineWidth=4;c.strokeStyle='#241608';c.stroke();c.lineWidth=2;c.strokeStyle='#f6d89a';c.stroke()
   }
-  return {begin,down,move,up,close,isOpen,layout,paint,arrow,valid}
+  return {begin,down,move,up,close,isOpen,layout,paint,arrow,valid,glyph}
 })();
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
 .khQuickEdit{display:grid;gap:7px;width:min(640px,100%);margin:auto}

@@ -11,7 +11,7 @@ const khWalk=(()=>{
   function nearKeys(p){
     if(khTownField(G))return false;
     const by=(b,r)=>!!b&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+r;
-    return HUD.btn.some(b=>by(b,16))||[HUD.cyc,HUD.pot,HUD.buff,HUD.menu].some(b=>by(b,14))
+    return HUD.btn.some(b=>by(b,16))||[HUD.cyc,HUD.pot,HUD.drum,HUD.buff,HUD.menu].some(b=>by(b,14))
   }
   // 各章地面自带路网，别的场地没有，每一拍照着场地里现成的绕路走。
   function land(g){

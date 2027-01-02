@@ -26,6 +26,7 @@ function hudLayout() {
   HUD.btn = SK_WHEEL.map(q => at(...q));
   HUD.cyc = at(-132, 24, 19);
   HUD.pot = at(-183, 8, 19);
+  khDrumPlace(at(-226, 22, 17));
   HUD.buff = at(SK_BOON.x, SK_BOON.y, SK_BOON.r);
   HUD.menu = { x:R - 22, y:22, r:16 };
   HUD.wear = { x:R - 22, y:57, r:14 };
@@ -34,7 +35,7 @@ function hudLayout() {
   HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
   HUD.joyPad = 64 * s;      // 圈外往右往上再宽一指半，平板上跟技能盘一起收，不跟着画面放大
   // 血条、状态、读条和开怪键共享中间的可用空间，避让两侧触控区和底部手势条。
-  const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
+  const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.drum ? HUD.drum.x - HUD.drum.r - 8 : HUD.pot.x - HUD.pot.r - 12;
   // 核心增益那一条和血条一样宽，三格要排得开。居中放得下就到 240，放不下照旧 216
   const w = Math.min(Math.max(216, Math.min(240, LW - 2 * lo, 2 * hi - LW)), hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
   HUD.vitals = { x, y:floor - 46, w };
@@ -634,6 +635,8 @@ function drawHud(c, G) {
   if(P.wl)khWlTop(c);
   { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
   { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
+  if(!!HUD.drum!==khDrumShown())hudLayout();
+  khDrumKey(c,t,bodies?.has(HUD.drum));
   if(G.kind==='field'||G.kind==='dungeon')khQuickUse.arrow(c,HUD.pot);
   khBasicChip(c,G);
   }

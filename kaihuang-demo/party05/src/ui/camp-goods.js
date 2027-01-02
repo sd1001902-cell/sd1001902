@@ -90,4 +90,4 @@ function khCampDots(c,g,at,big,inside){
     c.beginPath();c.arc(x,y,r*.34,0,TAU);c.fillStyle='#fff3d6';c.fill();c.restore()
   }
 }
-const khCampLayer={draw:khCampDraw};
+const khCampLayer={draw(c,g){khCampDraw(c,g);khDrumGlow(c,g)}};
