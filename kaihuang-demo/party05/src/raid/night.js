@@ -363,15 +363,10 @@ function ntBuddy(g,skip,side=0){
   return pool.find(u=>roleOf(u)==='dps'&&!CLS[u.cls]?.auto?.melee) || pool.find(u=>roleOf(u)==='dps') || pool[0];
 }
 
-function ntDuty(g,u,crew){
+function ntDuty(g,u){
   const n=g.night,b=g.byId[n.b];
   if(!b?.alive||!u.alive)return 0;
-  if(crew)crew.ntTask=n.cast||n;
-  else{
-    const dodge=NT_TERROR.duty(g,b,n,u);
-    if(dodge)return dodge;
-  }
-  const duty=ntArea(n.type).duty?.(g,b,n,u,crew);
+  const duty=NT_TERROR.duty(g,b,n,u)||ntArea(n.type).duty?.(g,b,n,u);
   if(duty)return duty;
   const m=n.cast?.orders?.[u.id];
   if(m&&!m.done){
@@ -383,7 +378,6 @@ function ntDuty(g,u,crew){
     if(d>=z.r+8)continue;
     const dx=d?(u.x-z.x)/d:1,dy=d?(u.y-z.y)/d:0;
     const pos=ntNear(b,z.x+dx*(z.r+36),z.y+dy*(z.r+36),18);
-    if(crew)crew.ntTask=z;
     dutyHold(u);return moveTo(u,pos.x,pos.y,6)?2:1;
   }
   return 0;
@@ -427,9 +421,6 @@ function ntTick(g,dt){
   }
   if(g.night?.b!==b.id)ntStart(g,b);
   const n=g.night;
-  if(!g.heroic&&b.enr&&g.t-b.combatT>b.def.enrage+8){
-    ntWipe(g,'狂暴 · 永夜吞没全团');return;
-  }
   if(n.until>0&&g.t>=n.until){n.until=0;n.goal=''}
   if(n.zones.length)ntZones(g,b,n);
   if(g.state!=='play')return;

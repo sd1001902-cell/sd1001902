@@ -160,7 +160,7 @@ const khRaidDiary = (() => {
       case 'm7coreBoom': text = '未用炎吐烧掉熔核，爆炸波及全团'; break;
       case 'm7duelEnd': if (e.lost) text = who(g,e.t)+'没撑过斩将，叔戈的伤害提高'; break;
       case 'm7ramBreak': text = '残柱被撞断，场地倾斜加剧'; break;
-      case 'enrage': line(f,t,'战斗超时，首领狂暴',g.heroic?11:7); return;
+      case 'enrage': line(f,t,'战斗超时，首领狂暴',11); return;
       case 'bpWipe': line(f,t,e.why,14); return;
       case 'khHeroTimeout': line(f,t,'狂暴后 '+KH_HEROIC.grace+' 秒未击败首领，全团覆灭',14); return;
     }
@@ -339,7 +339,7 @@ const khRaidDiary = (() => {
       (r ? '<div class="kr-title"><span>挑战 '+esc(r.tries)+' 次　团灭 '+esc(r.wipes)+' 次'+(r.retreats?'　撤退 '+esc(r.retreats)+' 次':'')+'</span></div><small>首次挑战　'+day(r.first)+'</small>' :
         '<small>战斗开始后，自动记下本次开荒。</small>')+'</div></div>';
     const limit=KH_HEROIC.enrage[id];
-    const rage=id==='nt_dragon'?'<div class="kr-note">'+(heroic?'英雄不设全程狂暴。接光破甲限时 51 秒。':'开战满 270 秒（4 分 30 秒）黑龙狂暴，直接灭团。')+'龙心最多暴露 23 秒。</div>':heroic?'<div class="kr-note">'+(limit?'输出考核 · '+point(limit)+' 后狂暴，伤害 ×2.5。再过 '+KH_HEROIC.grace+' 秒未击败，全团覆灭。'+(id==='nt_rider'?'骑乘追逐暂停计时。':''):'不设全程狂暴。按场上预警处理机制。')+'</div>':'';
+    const rage=id==='nt_dragon'?'<div class="kr-note">'+'没有全程狂暴。接光破甲限时 51 秒，龙心最多暴露 23 秒。</div>':heroic?'<div class="kr-note">'+(limit?'输出考核 · '+point(limit)+' 后狂暴，伤害 ×2.5。再过 '+KH_HEROIC.grace+' 秒未击败，全团覆灭。'+(id==='nt_rider'?'骑乘追逐暂停计时。':''):'不设全程狂暴。按场上预警处理机制。')+'</div>':'';
     const note = rage+(tip ? '<div class="kr-note">你的职责　'+esc(tip)+'</div>' : '');
     if (!r) return top+note+'<div class="kr-note">周一重置团本进度，开荒册会一直留在这个角色的存档里。</div>';
     const tabs = '<div class="kr-sum">'+[['best','战绩',true],['last','上次团灭',r.last],['first','首杀阵容',r.roster]].map(([key,name,on])=>'<button data-view="'+key+'" aria-pressed="'+(key===mode)+'"'+(on?'':' disabled')+'>'+name+'</button>').join('')+'</div>';

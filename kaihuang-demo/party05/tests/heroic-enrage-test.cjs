@@ -144,70 +144,37 @@ function run(){
     off.alive=false;assert.equal(ntCourtHeal(g,b,u,100),27);
     g.t+=2;assert.equal(ntCourtHeal(g,b,u,100),100);
   }
-  // 正式入口的黑龙在普通难度仍按原来 270 秒灭团，英雄只校验阶段时间。
+  // 黑龙没有全程时限，普通和英雄都只校验阶段时间。
   for(const heroic of [false,true]){
     const {g,b}=scene('night','nt_dragon',heroic);
     assert(g.crown&&g.night?.drake&&!g.khDuty.rage);
-    const started=b.combatT;
-    g.t=started+270-2*TICK;g.khDuty.last=g.t;
-    tickG(g);assert.equal(g.state,'play');
-    assert(!b.enr&&g.party.every(p=>p.alive));
-    g.player.shield=1e9;addBuff(g.player,'immune',12);
-    tickG(g);
-    assert.equal(count(g,'khRageWarn'),0);
-    if(heroic){
-      assert.equal(g.state,'play');assert(!khDragonDeadline(g,b));
-      const n=g.night;n.pillars=null;n.stage=4;n.final=g.t-23;
-      ntDawnTick(g,b,n,TICK);
-      assert.equal(g.state,'wipe');assert(g.night.reason.includes('龙心'));
-    }else{
-      assert.equal(g.state,'wipe');
-      assert.equal(g.night.reason,'永夜降临 · 黑龙狂暴');
-      assert.equal(khEnrageNote(g,false,b),'全团立即倒下');
-      const icons=[];
-      stCollectFoe(g,{...b,enr:1},x=>icons.push(x));
-      assert.equal(icons.find(x=>x.k==='enr').d,'黑龙狂暴，全团立即倒下');
-    }
+    g.t=b.combatT+270-2*TICK;g.khDuty.last=g.t;
+    for(let k=0;k<4;k++)tickG(g);
+    assert.equal(g.state,'play');assert(!b.enr&&!count(g,'khRageWarn')&&!count(g,'enrage'));
+    const n=g.night;n.pillars=null;n.stage=4;n.final=g.t-23;
+    ntDawnTick(g,b,n,TICK);
+    assert.equal(g.state,'wipe');assert(g.night.reason.includes('龙心'));
     assert(g.party.every(p=>!p.alive)&&b.alive&&!g.khRetreat);
-    tickG(g);
-    assert.equal(count(g,'wipe'),1);assert.equal(count(g,'clear'),0);assert.equal(count(g,'khHeroTimeout'),0);
-    retryStage(g);assert(!g.khDuty&&!g.seal&&!b.enr);
-    assert.equal(g.crownClimb.phase,'waiting');
-    pull(g,b);assert(b.combatT>started+270);assert(!g.khDuty.rage);
   }
-  // 普通首领保留自身狂暴秒数，不提前触发英雄倒计时。
-  {
-    const {g,b}=scene('youdu','t_fei',false);
-    for(const t of [1,b.def.enrage-TICK,b.def.enrage]){
-      g.t=b.combatT+t;
-      mobAI(g,b,TICK);
-      assert.equal(!!b.enr,t===b.def.enrage);
-    }
-    assert.equal(count(g,'enrage'),1);
-    assert.equal(count(g,'khRageWarn'),0);
+  // 用户 2027-01-02：普通团本不该有狂暴。二十四个首领打到天荒地老也不狂暴、不判负。
+  for(const dg of ['youdu','tianqing','night'])for(const id of raidBosses(dg)){
+    if(id==='nt_dragon')continue;
+    const {g,b}=scene(dg,id,false),was=b.dmgK;
+    g.t=b.combatT+900;g.khDuty.last=g.t;
+    mobAI(g,b,TICK);khDutyTick(g);
+    if(dg==='night')ntTick(g,TICK);
+    assert(!b.enr&&b.dmgK===was&&!count(g,'enrage')&&!count(g,'khRageWarn')&&!count(g,'khHeroTimeout'),id);
+    assert.equal(g.state,'play',id);checks++
   }
-  // 普通难度狂暴以后怎么灭团，状态图标和屏幕中间的大字都写明，写的数和规则一致
+  // 五人本的首领照旧狂暴。
   {
-    const {g,b}=scene('night','nt_gargoyle',false),shown=[];
-    const icon=G=>{const L=[];stCollectFoe(G,{...b,enr:1},x=>L.push(x));return L.find(x=>x.k==='enr').d};
-    b.enr=1;ntStart(g,b);
-    g.t=b.combatT+b.def.enrage+8;ntTick(g,TICK);assert.equal(g.state,'play');
-    g.t+=TICK;ntTick(g,TICK);assert.equal(g.state,'wipe','普通王庭狂暴 8 秒后全团倒下');
-    const sky=scene('tianqing','tq_xiqu',false),u=sky.g.player;
-    sky.b.enr=1;sky.b.m7t=[];for(const p of sky.g.party){p.hp=p.hpMax;p.shield=0}
-    for(let t=0;t<1.5+TICK;t+=TICK)mech7Tick(sky.g,TICK);
-    // 三成是账面数，跟着这个首领自己的机制倍率走。
-    const rageHit=.3*khRaidBalance('tq_xiqu',false)[2];
-    assert(Math.abs(u.hp/u.hpMax-(1-rageHit))<.05,'普通天倾墟每 1.5 秒全团掉三成血 '+u.hp/u.hpMax);
-    const real=banner;banner=s=>shown.push(s);
-    for(const [id,words] of [['night',['8 秒','全团倒下']],['tianqing',['每 1.5 秒','三成血','半分钟后全团倒下']],['youdu',['每两秒','递增']]]){
-      const G2={dgId:id,heroic:false,byId:{},ev:[{k:'enrage',u:b.id}],party:g.party,player:g.player,units:[],zones:[]};
-      const note=khEnrageNote(G2);assert(words.every(w=>note.includes(w)),id+' '+note);
-      assert(icon(G2).includes('×2.5。'+note));drainEvents(G2);const big=shown.pop();assert.equal(big,'首领狂暴！'+khEnrageNote(G2,true));assert(note.endsWith(big.slice(5))&&big.length<=22,'大字要一行写得下 '+big);
-    }
-    banner=real;
-    assert(khEnrageNote({heroic:true,dgId:'youdu'}).startsWith(KH_HEROIC.grace+' 秒'));
-    assert.equal(khEnrageNote({dgId:'ruins'}),'');assert(!icon({dgId:'ruins',units:[]}).includes('。'));
+    const icon=(G,b)=>{const L=[];stCollectFoe(G,{...b,enr:1},x=>L.push(x));return L.find(x=>x.k==='enr').d};
+    const one=newChar('seal','human','mage','时限');one.lv=20;
+    const g=newDungeon(charStats(one),'ruins',7,{}),b=mkMob(g,'golem',20,g.player.x+80,g.player.y,{});
+    b.combat=true;b.combatT=g.t;
+    for(const t of [b.def.enrage-TICK,b.def.enrage]){g.t=b.combatT+t;mobAI(g,b,TICK);assert.equal(!!b.enr,t===b.def.enrage)}
+    assert.equal(khEnrageNote(g),'');assert(!icon(g,b).includes('。'));
+    assert(khEnrageNote({raid:1,heroic:true,dgId:'youdu'}).startsWith(KH_HEROIC.grace+' 秒'));
   }
   // 允许在硬截止前最后一拍击杀。时间到时不能再伤害队伍或重发掉落。
   {

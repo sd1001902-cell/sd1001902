@@ -192,6 +192,7 @@ function ydAtlasDraw(c,g,m,big,t){
     c.beginPath();c.moveTo(x-(v?0:size),y-(v?size*KY:0));c.lineTo(x+(v?0:size),y+(v?size*KY:0));c.stroke()
   }
   if(near)for(const u of g.party)if(u!==p&&u.alive)mark(...pt(u.x,u.y),2.8,'#8dd8c9');
+  khMendBotDot(c,g,o=>pt(o.x,o.y),big);
   if(!all)for(const u of g.units){
     if(big&&!near&&u.pk?.mobs&&u!==g.units.find(v=>v.alive&&v.pk===u.pk&&!v.m7dd))continue;
     if(u.team!==1||!u.alive||u.arena||u.m7dd||(!near&&ydRegion(u.x,u.y)!==reg)||!open(ydRegion(u.x,u.y)))continue;

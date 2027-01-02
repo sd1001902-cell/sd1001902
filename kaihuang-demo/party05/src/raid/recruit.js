@@ -530,8 +530,8 @@ const MEET = (() => {
     if(q.D.raid&&(q.heroic||q.id==='night')){
       const next=q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss;
       const t=KH_HEROIC.enrage[next];
-      if(next==='nt_dragon')note=q.heroic?'黑龙 · 阶段限时，龙心 23 秒':'黑龙 4 分 30 秒狂暴 · 直接灭团';
-      else if(q.heroic)note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':'下个首领 · 无全程狂暴，留意机制';
+      if(next==='nt_dragon')note='黑龙 · 阶段限时，龙心 23 秒';
+      else note=q.heroic&&t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':'下个首领 · 无全程狂暴，留意机制';
     }
     const hint=esc(q.hint||note);
     q.el.innerHTML='<div class="ms-frame ktFrame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+

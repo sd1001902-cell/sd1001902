@@ -219,6 +219,7 @@ function tgAtlas(c,g,x,y,w,h,big){
     }
   }
   for(const u of g.party)if(u.alive&&u!==g.player)twDisc(c,...point(plane(u)),big?3:2,'#b7f5ef','#112c38',1);
+  khMendBotDot(c,g,o=>point(plane(o)),big);
   const [px,py]=point(p);twDisc(c,px,py,big?7:5,'#123142','#fff7df',1.4);
   twDisc(c,px,py,big?4.5:3,'#59eae4');
   c.restore();rr(c,x,y,w,h,6);c.strokeStyle='#c8af7f';c.lineWidth=1.25;c.stroke()

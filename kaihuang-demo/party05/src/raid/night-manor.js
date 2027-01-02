@@ -259,19 +259,18 @@ const NT_MANOR=(()=>{
     const m=n.manor;
     return (g.heroic&&m.beam&&m.adds.find(a=>!a.gold&&a.u.alive)?.u)||m.adds.find(a=>a.u.alive)?.u||b;
   }
-  function duty(g,b,n,u,crew){
+  function duty(g,b,n,u){
     const m=n.manor;
     // 追刺锁定的原坦不能因旧撕裂规则把仇恨立即抢回来。
     if(m.count&&n.court?.trial?.u!==u&&isTank(g,u)&&b.target!==u.id&&m.bleeds[b.target]?.level>=2&&!m.bleeds[u.id]){
       u.target=b.id;castSk(g,u,TANK_TAUNT[u.cls]);
     }
     const burn=m.burn.find(a=>a.u===u);
-    if(burn){if(crew)crew.ntTask=burn;dutyHold(u);return moveTo(u,burn.x,burn.y,14)?2:1}
+    if(burn){dutyHold(u);return moveTo(u,burn.x,burn.y,14)?2:1}
     const z=m.beam;
     if(z&&z.u===u&&!z.fixed){
       const v=m.adds.find(a=>a.u.alive)?.u;
       if(v){
-        if(crew)crew.ntTask=z;
         u.target=v.id;
         const pt=g.heroic?ntNear(b,v.x,v.y):ntNear(b,(b.x+v.x)*.5,(b.y+v.y)*.5);
         dutyHold(u);return moveTo(u,pt.x,pt.y,9)?2:1;
@@ -281,7 +280,6 @@ const NT_MANOR=(()=>{
       if(dist(u,p)>p.r+12&&!(b.target===u.id&&dist(b,p)<p.r+b.r+16))continue;
       const a=datan2(b.arena.y-p.y,b.arena.x-p.x),r=b.target===u.id?168:94;
       const pt=ntNear(b,p.x+dcos(a)*r,p.y+dsin(a)*r);
-      if(crew)crew.ntTask=p;
       dutyHold(u);return moveTo(u,pt.x,pt.y,7)?2:1;
     }
     return 0;
