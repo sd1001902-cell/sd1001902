@@ -1,20 +1,237 @@
 {
-"title": "全面测试 f3-gear-s2",
+"title": "全面测试 f3-gear-g1",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-gear-s2_me": {
+"f3-gear-g1_old": {
+"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
+},
+"f3-gear-g1_me": {
 "ref": "e95af25517ee713f464fa9ce87741c4e0a4b6949"
 }
 },
 "tasks": [
 {
-"name": "f3-gear-s2__all",
-"kind": "test",
-"ver": "f3-gear-s2_me",
-"sec": 11000
+"name": "f3-gear-g1__o_posts-south",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-south.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-south",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-qing",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-qing.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-qing",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-qing.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-ridge",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-ridge",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-ridge-trips",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-ridge-trips.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-ridge-trips",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-ridge-trips.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-beast",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-beast.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-beast",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-beast.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-budget",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-budget.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-budget",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-budget.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-ridge-corner",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-ridge-corner.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-ridge-corner",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-ridge-corner.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-ridge-ui",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-ridge-ui.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-ridge-ui",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-ridge-ui.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_posts-ridge-paths",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "posts-ridge-paths.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_posts-ridge-paths",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "posts-ridge-paths.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_leveling-sim",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_leveling-sim",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__o_zhuolu-ride",
+"kind": "cmd",
+"ver": "f3-gear-g1_old",
+"file": "zhuolu-ride.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g1__n_zhuolu-ride",
+"kind": "cmd",
+"ver": "f3-gear-g1_me",
+"file": "zhuolu-ride.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
 }
 ]
 }
