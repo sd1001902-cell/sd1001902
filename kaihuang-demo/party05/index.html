@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ae303e6dbb82">
+<meta name="kh-ver" content="c87c766aa8e2">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1613,9 +1613,10 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .ra-row i{font:600 11px var(--num);color:#ffde99;border-radius:50%;display:grid;place-items:center;border:1px solid #aa8858aa;width:19px;height:19px;flex:none}
 .ra-skull svg{width:13px;height:13px;fill:#fff0cf}
 #s-region .ra-skull{background:#6d1713;border-color:#ffcf58}
+#s-region .ra-skull.ra-down{background:#3b3733;border-color:#8d8678;opacity:.8}
 .ra-elite{display:inline-flex;align-items:center;gap:4px}
 .ra-elite i{display:grid;place-items:center;width:16px;height:16px;border:1px solid;border-radius:50%}
-.ra-row small{font-size:11px;max-width:38%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+.ra-row small{font-size:11px;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 #s-region .ra-row [data-fast]{padding:4px;font-size:12px;color:#e6c48d;min-width:38px;min-height:31px;background:#302619;border:1px solid #80623d;border-radius:3px}
 .ra-task{color:#fbd886;background:#392d1b}
 .ra-task i{border:none;color:#ffcc57}
@@ -142998,7 +142999,7 @@ const QL=(()=>{
    const u=G.units.find(e=>e.spawnI===i&&e.alive),left=u?0:Math.max(0,G.respawn.find(r=>r.i===i)?.t||0);
    return [{mob:s.mob,lv:s.lv,x:u?.x??s.x,y:u?.y??s.y,left,u}]
  });
- return {save,elites,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,elites,mateRide,mateName:k=>heroNames[k]}
 })();
 
 ;
@@ -143529,7 +143530,7 @@ const KhElites=(()=>{
  const SKULL='M12 2.5C6.9 2.5 3.5 6 3.5 10.4C3.5 13.2 4.9 15.2 7 16.3V20.5H9.6V18.4H11V20.5H13V18.4H14.4V20.5H17V16.3C19.1 15.2 20.5 13.2 20.5 10.4C20.5 6 17.1 2.5 12 2.5ZM8.6 8.9A2.1 2.1 0 1 1 8.6 13.1A2.1 2.1 0 1 1 8.6 8.9ZM15.4 8.9A2.1 2.1 0 1 1 15.4 13.1A2.1 2.1 0 1 1 15.4 8.9Z';
  // 每只：{mob,n,lv,x,y 本章地图坐标, left 还有几秒再来，在场的是 0, u 眼下站在场上的那只}
  const list=g=>((g?.pine?g.pine.fight?.elites?.():g?.ql?QL.elites():g?.ridge?Ridge.QL.elites():null)||[]).map(a=>({...a,n:MOB[a.mob].n.split(' · ').pop(),elite:1,stop:70}));
- const wait=s=>s<60?'不到 1 分钟再来':Math.ceil(s/60)+' 分钟后再来';
+ const wait=s=>s<60?'1 分钟内':Math.ceil(s/60)+' 分钟后';
  const label=a=>a.n+(a.left>0?' '+wait(a.left):' '+a.lv);
  let path=null;
  // 金边骷髅。倒下的灰掉
@@ -143785,7 +143786,7 @@ const RegionAtlas=(()=>{
      if(a.service)return personRow(a,i);
      const name=esc(a.n),status=a.current?'当前':a.caption||(!a.fast&&a.lv?a.lv+'级':'');
      return '<div class="ra-row'+(a.task?' ra-task':a.current?' ra-here':'')+'">'+
-       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i'+(a.elite?' class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg>':'>'+esc(a.icon||a.num))+'</i><b>'+name+'</b>'+
+       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i'+(a.elite?' class="ra-skull'+(a.left>0?' ra-down':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg>':'>'+esc(a.icon||a.num))+'</i><b>'+name+'</b>'+
        (status?'<small>'+esc(status)+'</small>':'')+'</button>'+
        (a.fast?'<button data-fast="'+i+'" aria-label="'+a.fastName+' · '+name+'">'+a.fastName+'</button>':'')+'</div>'
    }
@@ -143806,7 +143807,7 @@ const RegionAtlas=(()=>{
      '<div class="ra-tools"><button aria-label="缩小地图">−</button><button aria-label="放大地图">＋</button><button>复位</button><button aria-pressed="false">纯图</button></div></aside></div>'+
      '<footer><span class="ra-me">自己</span><span class="ra-quest">任务</span>'+
        (m.town?'<div class="ra-key"></div><small>点图标或右栏寻路　·　推摇杆取消</small>':
-         '<span class="ra-foe">敌方</span>'+(m.elites.length?'<span class="ra-elite"><i class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg></i>精英</span>':'')+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
+         '<span class="ra-foe">敌方</span>'+(m.elites.length?'<div class="ra-elite"><i class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg></i>精英</div>':'')+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
      '</footer>'+filterMenu()+'</section>';
    PAUSED=true;HUD.mapBig=false;uiShow('region');khKeepRolling(close);
    const frame=el.querySelector('.ra-frame'),canvas=frame.querySelector('canvas'),c=canvas.getContext('2d');
@@ -143986,10 +143987,12 @@ const RegionAtlas=(()=>{
          const name=elite?KhElites.label(p.a):enemy?p.a.n+(p.a.lv?' '+p.a.lv:''):p.a.n;
          const width=Math.ceil(c.measureText(name).width)+12;
          if(width>w-10)continue;
-         for(const [sx,sy] of [[0,-21],[0,21],[width/2+12,0],[-width/2-12,0]]){
+         // 精英的名字一定要看得见，压住采集点也写
+         const side=width/2+12,near=elite?blocks.filter(o=>!dots.includes(o)):blocks;
+         for(const [sx,sy] of [[0,-21],[0,21],[side,0],[-side,0],...(elite?[[side-8,-18],[8-side,-18],[side-8,18],[8-side,18]]:[])]){
            const x=bound(p.x+sx,3+width/2,w-3-width/2),y=p.y+sy;
-           if(y<11||y>h-11||blocks.some(o=>Math.abs(x-o.x)<width/2+10&&Math.abs(y-o.y)<20))continue;
-           if(tags.some(o=>Math.abs(x-o.x)<(width+o.w)/2+(sparse?26:4)&&Math.abs(y-o.y)<(sparse?42:22)))continue;
+           if(y<11||y>h-11||near.some(o=>o!==p&&Math.abs(x-o.x)<width/2+10&&Math.abs(y-o.y)<20))continue;
+           if(tags.some(o=>Math.abs(x-o.x)<(width+o.w)/2+(sparse&&!elite?26:4)&&Math.abs(y-o.y)<(sparse&&!elite?42:22)))continue;
            p.tag={x,y,w:width};tags.push(p.tag);
            rr(c,x-width/2,y-9,width,18,3);c.fillStyle=enemy||elite?'#321716ed':'#181714e0';c.fill();
            const down=elite&&p.a.left>0;

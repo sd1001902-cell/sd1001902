@@ -49,6 +49,7 @@ function run(){
     check.equal(equipBest(ch,log),4);check.deepEqual([khSetCount(ch,3),khSetCount(ch,2)],[4,2]);
     check.ok(!ch.khStash&&!log.sold&&!log.left);check.deepEqual(inventory(ch),stock);check.equal(equipBest(ch),0);
     // 余下两件齐了再补上，六件一件不落
+    for(const p of [...ch.khGear.bag,...Object.values(ch.khGear.eq)])p.roll=[90,90];      // 领出来的绿字是随机的，这里定死
     ch.bag.push(t[4]);check.equal(equipBest(ch),0);check.equal(khSetWait(ch,ITEM[t[4]]),1);
     check.match(roll(t[5]),/可凑齐 T3 六件/);ch.bag.push(t[5]);check.ok(isUp(ch,t[4])&&isUp(ch,t[5]));
     check.equal(equipBest(ch),2);check.equal(khSetCount(ch,3),6);

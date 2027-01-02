@@ -237,7 +237,7 @@ const RegionAtlas=(()=>{
      if(a.service)return personRow(a,i);
      const name=esc(a.n),status=a.current?'当前':a.caption||(!a.fast&&a.lv?a.lv+'级':'');
      return '<div class="ra-row'+(a.task?' ra-task':a.current?' ra-here':'')+'">'+
-       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i'+(a.elite?' class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg>':'>'+esc(a.icon||a.num))+'</i><b>'+name+'</b>'+
+       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i'+(a.elite?' class="ra-skull'+(a.left>0?' ra-down':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg>':'>'+esc(a.icon||a.num))+'</i><b>'+name+'</b>'+
        (status?'<small>'+esc(status)+'</small>':'')+'</button>'+
        (a.fast?'<button data-fast="'+i+'" aria-label="'+a.fastName+' · '+name+'">'+a.fastName+'</button>':'')+'</div>'
    }
@@ -258,7 +258,7 @@ const RegionAtlas=(()=>{
      '<div class="ra-tools"><button aria-label="缩小地图">−</button><button aria-label="放大地图">＋</button><button>复位</button><button aria-pressed="false">纯图</button></div></aside></div>'+
      '<footer><span class="ra-me">自己</span><span class="ra-quest">任务</span>'+
        (m.town?'<div class="ra-key"></div><small>点图标或右栏寻路　·　推摇杆取消</small>':
-         '<span class="ra-foe">敌方</span>'+(m.elites.length?'<span class="ra-elite"><i class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg></i>精英</span>':'')+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
+         '<span class="ra-foe">敌方</span>'+(m.elites.length?'<div class="ra-elite"><i class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg></i>精英</div>':'')+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
      '</footer>'+filterMenu()+'</section>';
    PAUSED=true;HUD.mapBig=false;uiShow('region');khKeepRolling(close);
    const frame=el.querySelector('.ra-frame'),canvas=frame.querySelector('canvas'),c=canvas.getContext('2d');
@@ -438,10 +438,12 @@ const RegionAtlas=(()=>{
          const name=elite?KhElites.label(p.a):enemy?p.a.n+(p.a.lv?' '+p.a.lv:''):p.a.n;
          const width=Math.ceil(c.measureText(name).width)+12;
          if(width>w-10)continue;
-         for(const [sx,sy] of [[0,-21],[0,21],[width/2+12,0],[-width/2-12,0]]){
+         // 精英的名字一定要看得见，压住采集点也写
+         const side=width/2+12,near=elite?blocks.filter(o=>!dots.includes(o)):blocks;
+         for(const [sx,sy] of [[0,-21],[0,21],[side,0],[-side,0],...(elite?[[side-8,-18],[8-side,-18],[side-8,18],[8-side,18]]:[])]){
            const x=bound(p.x+sx,3+width/2,w-3-width/2),y=p.y+sy;
-           if(y<11||y>h-11||blocks.some(o=>Math.abs(x-o.x)<width/2+10&&Math.abs(y-o.y)<20))continue;
-           if(tags.some(o=>Math.abs(x-o.x)<(width+o.w)/2+(sparse?26:4)&&Math.abs(y-o.y)<(sparse?42:22)))continue;
+           if(y<11||y>h-11||near.some(o=>o!==p&&Math.abs(x-o.x)<width/2+10&&Math.abs(y-o.y)<20))continue;
+           if(tags.some(o=>Math.abs(x-o.x)<(width+o.w)/2+(sparse&&!elite?26:4)&&Math.abs(y-o.y)<(sparse&&!elite?42:22)))continue;
            p.tag={x,y,w:width};tags.push(p.tag);
            rr(c,x-width/2,y-9,width,18,3);c.fillStyle=enemy||elite?'#321716ed':'#181714e0';c.fill();
            const down=elite&&p.a.left>0;

@@ -121,13 +121,13 @@ async function play(data,what){
       else{const area={greymane:'wolves',hook:'pit',shardmom:'crystal'}[mob];G.pine.state.eliteNext={[area]:(G.pine.state.seconds??G.pine.t)+150};for(const u of G.units)if(u.mob===mob)u.alive=false}
       if(!G.pine){
         for(const u of G.units)if(u.mob===mob)u.alive=false;
-        const a=KhElites.list(G).find(a=>a.mob===mob);assert(a.left>200);assert.match(KhElites.label(a),G.ridge?/ 25 分钟后再来$/:/ 4 分钟后再来$/)
+        const a=KhElites.list(G).find(a=>a.mob===mob);assert(a.left>200);assert.match(KhElites.label(a),G.ridge?/ 25 分钟后$/:/ 4 分钟后$/)
       }
       RegionAtlas.open();assert.equal(SCREEN,'region');const html=document.querySelector('#s-region').innerHTML;
       for(const a of L)assert(html.includes('data-site="elite-'+a.mob+'"'),chap+' 右栏没有 '+a.n);assert(html.includes('ra-elite'));
       RegionAtlas.close()
     }
-    assert.equal(KhElites.wait(59),'不到 1 分钟再来');assert.equal(KhElites.wait(61),'2 分钟后再来');
+    assert.equal(KhElites.wait(59),'1 分钟内');assert.equal(KhElites.wait(61),'2 分钟后');
     // 赤鬃狼：第 60 只必给，只给一次
     delete ch.mounts;ch.khEliteKills={greymane:30,hook:28};G=null;MRND=()=>.9999;
     onKill(ch,{mob:'greymane',lv:5,elite:1},false);assert(!khMountOwned(ch,'wolf'));assert.equal(khEliteTotal(ch),59);

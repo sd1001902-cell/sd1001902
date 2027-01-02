@@ -4,7 +4,7 @@ const KhElites=(()=>{
  const SKULL='M12 2.5C6.9 2.5 3.5 6 3.5 10.4C3.5 13.2 4.9 15.2 7 16.3V20.5H9.6V18.4H11V20.5H13V18.4H14.4V20.5H17V16.3C19.1 15.2 20.5 13.2 20.5 10.4C20.5 6 17.1 2.5 12 2.5ZM8.6 8.9A2.1 2.1 0 1 1 8.6 13.1A2.1 2.1 0 1 1 8.6 8.9ZM15.4 8.9A2.1 2.1 0 1 1 15.4 13.1A2.1 2.1 0 1 1 15.4 8.9Z';
  // 每只：{mob,n,lv,x,y 本章地图坐标, left 还有几秒再来，在场的是 0, u 眼下站在场上的那只}
  const list=g=>((g?.pine?g.pine.fight?.elites?.():g?.ql?QL.elites():g?.ridge?Ridge.QL.elites():null)||[]).map(a=>({...a,n:MOB[a.mob].n.split(' · ').pop(),elite:1,stop:70}));
- const wait=s=>s<60?'不到 1 分钟再来':Math.ceil(s/60)+' 分钟后再来';
+ const wait=s=>s<60?'1 分钟内':Math.ceil(s/60)+' 分钟后';
  const label=a=>a.n+(a.left>0?' '+wait(a.left):' '+a.lv);
  let path=null;
  // 金边骷髅。倒下的灰掉
