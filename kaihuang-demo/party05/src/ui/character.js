@@ -589,9 +589,11 @@ function raidResultRows(G) {
 function showRaidWipe() {
   PAUSED = true; sfx('lose');
   const rage=G.khDuty?.rage;
-  const reason=rage?.expired?'狂暴超时 · 提升装备、减少倒地，留好爆发技能。':G.bpWhy||G.night?.reason||G.night?.failure;
+  let reason=rage?.expired?'狂暴超时 · 提升装备、减少倒地，留好爆发技能。':G.bpWhy||G.night?.reason||G.night?.failure;
   // 统计表会把正文挤到下面，炸团的那一招写进标题。
   const slip=!rage?.expired&&/次失误/.test(reason||'')?reason.split(' · ')[0]:'';
+  // 坦克开打一分钟内就被普攻打倒，别的都先不说。
+  if(!rage?.expired&&!slip)reason=crewTankLine(G,raidCrewId(G.khTankFall?.id))||reason;
   const shot=Tale.view(G);
   popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'团灭', '<div class="pbWin pbFall">'+KhPlate.pic({cap:G.khWipe?.region||G.region?.n||G.dg.n})+KhPlate.seal(G.khRetreat?'撤退':'败退')+(reason && !G.khRetreat ? '<div class="pbWhy">'+esc(reason)+'</div>' : '')+khMendLine(G)+khWipeHTML(G)+'</div>', [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose');
   Tale.hang($('#pbody'),shot) }

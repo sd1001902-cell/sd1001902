@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="946069a7d9ba">
+<meta name="kh-ver" content="e7982fed0952">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -91415,8 +91415,9 @@ return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' 
 function showRaidWipe() {
 PAUSED = true; sfx('lose');
 const rage=G.khDuty?.rage;
-const reason=rage?.expired?'狂暴超时 · 提升装备、减少倒地，留好爆发技能。':G.bpWhy||G.night?.reason||G.night?.failure;
+let reason=rage?.expired?'狂暴超时 · 提升装备、减少倒地，留好爆发技能。':G.bpWhy||G.night?.reason||G.night?.failure;
 const slip=!rage?.expired&&/次失误/.test(reason||'')?reason.split(' · ')[0]:'';
+if(!rage?.expired&&!slip)reason=crewTankLine(G,raidCrewId(G.khTankFall?.id))||reason;
 const shot=Tale.view(G);
 popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'团灭', '<div class="pbWin pbFall">'+KhPlate.pic({cap:G.khWipe?.region||G.region?.n||G.dg.n})+KhPlate.seal(G.khRetreat?'撤退':'败退')+(reason && !G.khRetreat ? '<div class="pbWhy">'+esc(reason)+'</div>' : '')+khMendLine(G)+khWipeHTML(G)+'</div>', [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose');
 Tale.hang($('#pbody'),shot) }
@@ -94231,7 +94232,8 @@ function crewWipeNote(G) {
   if (G.state === 'wipe' && r.target) crewRaidFinish(G, false);
   if (!r.tip) return '';
   const tired = r.ask && G.byId[r.ask];
-  return '<div class="zcraid">' + esc(r.tip) +
+  const line = crewTankLine(G, raidCrewId(G.khTankFall?.id));      // 顶上那一格已经说过坦克，这里不重复
+  return '<div class="zcraid">' + (line && r.tip.includes(line) ? '' : esc(r.tip)) +
     (r.progress ? '<small>' + esc(r.progress) + '</small>' : '') +
     (tired && tired.khBreak ? '<div>' + esc(tired.name) + '「我想歇一场。」复活后点我的队伍头像，可以换人或留队。</div>' : '') + '</div>';
 }

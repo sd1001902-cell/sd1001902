@@ -200,7 +200,8 @@ function crewWipeNote(G) {
   if (G.state === 'wipe' && r.target) crewRaidFinish(G, false);
   if (!r.tip) return '';
   const tired = r.ask && G.byId[r.ask];
-  return '<div class="zcraid">' + esc(r.tip) +
+  const line = crewTankLine(G, raidCrewId(G.khTankFall?.id));      // 顶上那一格已经说过坦克，这里不重复
+  return '<div class="zcraid">' + (line && r.tip.includes(line) ? '' : esc(r.tip)) +
     (r.progress ? '<small>' + esc(r.progress) + '</small>' : '') +
     (tired && tired.khBreak ? '<div>' + esc(tired.name) + '「我想歇一场。」复活后点我的队伍头像，可以换人或留队。</div>' : '') + '</div>';
 }
