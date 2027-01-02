@@ -1,20 +1,565 @@
 {
-"title": "全面测试 f3-gear-s4",
+"title": "全面测试 f3-gear-g2",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-gear-s4_me": {
+"f3-gear-g2_me": {
 "ref": "4f25e6b607ee874f923f068354b31e4dac065a5b"
 }
 },
 "tasks": [
 {
-"name": "f3-gear-s4__all",
-"kind": "test",
-"ver": "f3-gear-s4_me",
-"sec": 11000
+"name": "f3-gear-g2__n_posts-qing",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-qing.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_posts-ridge",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_posts-ridge-trips",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-ridge-trips.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_posts-beast",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-beast.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_posts-budget",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-budget.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_posts-ridge-corner",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-ridge-corner.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_posts-ridge-ui",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-ridge-ui.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_posts-ridge-paths",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-ridge-paths.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_leveling-sim",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_zhuolu-ride",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "zhuolu-ride.cjs",
+"args": [
+"index.html"
+],
+"sec": 200
+},
+{
+"name": "f3-gear-g2__n_south_map",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"map"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_old",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"old"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_revive",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"revive"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_quiet",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"quiet"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_well",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"well"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_seal",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"seal"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_star",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"star"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_walk",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"walk"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__n_south_deep",
+"kind": "cmd",
+"ver": "f3-gear-g2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep"
+],
+"sec": 60
+},
+{
+"name": "f3-gear-g2__lv_warrior_N",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"warrior",
+"seal",
+"7008",
+"N"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_mage_N",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"mage",
+"star",
+"7005",
+"N"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_hunter_N",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"hunter",
+"seal",
+"7007",
+"N"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_paladin_N",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"paladin",
+"seal",
+"7008",
+"N"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_priest_N",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"priest",
+"seal",
+"7007",
+"N"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_rogue_N",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"rogue",
+"star",
+"7006",
+"N"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_warlock_N",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"warlock",
+"star",
+"7008",
+"N"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_warrior_E",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"warrior",
+"seal",
+"7008",
+"E"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_mage_E",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"mage",
+"star",
+"7005",
+"E"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__lv_hunter_E",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/lv3.py",
+"args": [
+"hunter",
+"seal",
+"7007",
+"E"
+],
+"sec": 150,
+"limit": 1200,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_south_w",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"fac\": \"seal\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_south_m",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"fac\": \"seal\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_peach_w",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"fac\": \"star\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_peach_m",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"fac\": \"star\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_qing_m",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"qing\", \"cls\": \"mage\", \"src\": \"mage_star_10.json\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_qing_w",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"qing\", \"cls\": \"warrior\", \"src\": \"warrior_seal_10.json\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_you_m",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"youshan\", \"cls\": \"mage\", \"src\": \"mage_star_20.json\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_you_w",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"youshan\", \"cls\": \"warrior\", \"src\": \"warrior_seal_20.json\"}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_zhuo_m",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"zhuolu\", \"cls\": \"mage\", \"lv\": 30}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_zhuo_w",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"zhuolu\", \"cls\": \"warrior\", \"lv\": 30}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_youstick",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"youshan\", \"cls\": \"mage\", \"src\": \"mage_star_20.json\", \"tap\": 1, \"stick\": 120}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_zhuostick",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"zhuolu\", \"cls\": \"mage\", \"lv\": 30, \"tap\": 1, \"stick\": 120}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_qingstick",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"qing\", \"cls\": \"mage\", \"src\": \"mage_star_10.json\", \"tap\": 1, \"stick\": 120}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
+},
+{
+"name": "f3-gear-g2__hang_southstick",
+"kind": "py",
+"ver": "f3-gear-g2_me",
+"file": "f3-gear-g2/hx2.py",
+"args": [
+"{\"secs\": 3600, \"touch\": 1, \"idleStop\": 5000, \"accept\": 1, \"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"fac\": \"seal\", \"tap\": 1, \"stick\": 120}"
+],
+"sec": 45,
+"env": {
+"KH_JOB": "f3-gear-g2"
+}
 }
 ]
 }
