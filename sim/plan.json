@@ -1,19 +1,19 @@
 {
-"title": "全面测试 f3-orange-s2",
+"title": "全面测试 f3-gear-s4",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-orange-s2_me": {
-"ref": "a5ff1ff3c553fef98af9cbea2bf8d6388d3616dd"
+"f3-gear-s4_me": {
+"ref": "4f25e6b607ee874f923f068354b31e4dac065a5b"
 }
 },
 "tasks": [
 {
-"name": "f3-orange-s2__all",
+"name": "f3-gear-s4__all",
 "kind": "test",
-"ver": "f3-orange-s2_me",
+"ver": "f3-gear-s4_me",
 "sec": 11000
 }
 ]
