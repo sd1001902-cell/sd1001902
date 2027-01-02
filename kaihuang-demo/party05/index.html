@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5c71ee3a322f">
+<meta name="kh-ver" content="f072a797e87e">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -68997,7 +68997,7 @@ case 'region': if(G.rideQuest?.phase==='run')return true;banner(G.dg.n + ' · ' 
 case 'seal': sfx('alarm', .8); return true;
 case 'sealClose':
 case 'unseal': return true;
-case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
+case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : G.dg.n + '打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
 case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;
 case 'respawn3': banner('在「' + e.n + '」的复活点站起来了——再来', '#f0e6d0', 3); sfx('quest', .6); return true;
 case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——离开人群，等驱散' : P.cls === 'priest' ? '疫潮——等人站到位再净化' : khLightCures(P) ? '疫潮——等人站到位再用圣疗解' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
@@ -90902,7 +90902,7 @@ const C = CLS[CH.cls], rows = kind==='night' ? [
 ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
 ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
 ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与主修。固定队可以保存，下次换人不用重新排全队。'],
-['dice','掷点','需求优先于贪婪','职业不符的自动贪婪，别的逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
+['dice','掷点','先摸尸体再掷点','首领倒下后走到金光边摸一下尸体，掷点窗才打开。没摸就离开，回城会补给你。需求优先于贪婪，职业不符的自动贪婪，同档点数最高者获得，平点加掷。'],
 ['arm','职业套装','幽都 T1 · 天倾 T2 · 王庭 T3','头、肩、胸、手、腿、脚可跨阶混穿，2、4、6 件按各自门槛激活。队友也可触发。主城点副本里的职业套装查看每件来源。'],
 ['skull','开荒册','团灭复盘再试','复盘先看哪一招倒的人最多、没完成的职责和首领剩余血量。进度按周保存，团灭后可在复活点重整。']
 ] : kind === 'dg' ? [
@@ -126301,10 +126301,10 @@ if(!a)return null;
 const [x,y]=W2S(a.v.x,a.v.y);
 return {skill:'search',x,y,elapsed:a.t,total:SEARCH}
 }
-function draw(c,g){
-const s=at(g);
+function draw(c,g){if(!g.crownFallen)beams(c,g)}
+function beams(c,g){
+const s=at(g),z=VIEW.z,t=NOW;
 if(!s||staged(g))return;
-const z=VIEW.z,t=NOW;
 for(const v of s.spots){
 if(!v.ready)continue;
 const [x,y]=W2S(v.x,v.y),r=34*z,h=128*z,k=clamp((g.t-v.ready)/.7,0,1),breath=.86+.14*Math.sin(t*2.4);
@@ -126345,6 +126345,7 @@ function note(c,g){
 const s=at(g);
 if(!s||staged(g)||HUD.mapBig)return;
 const z=VIEW.z;
+if(g.crownFallen)beams(c,g);
 for(const v of s.spots){
 if(!v.ready||s.job?.v===v||PEND?.corpse===v)continue;
 const [x,y]=W2S(v.x,v.y),top=y-136*z+Math.sin(NOW*2.4)*2;

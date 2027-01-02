@@ -145,11 +145,11 @@ khEco.add('corpse',(()=>{
     const [x,y]=W2S(a.v.x,a.v.y);
     return {skill:'search',x,y,elapsed:a.t,total:SEARCH}
   }
-  // 光柱铺在人物脚下，字和进度条画在人物上面。颜色和界面的旧金一致。
-  function draw(c,g){
-    const s=at(g);
+  // 光柱铺在人物脚下，字和进度条画在人物上面。黑龙的身子会盖住地面，那一道光也放到上面。
+  function draw(c,g){if(!g.crownFallen)beams(c,g)}
+  function beams(c,g){
+    const s=at(g),z=VIEW.z,t=NOW;
     if(!s||staged(g))return;
-    const z=VIEW.z,t=NOW;
     for(const v of s.spots){
       if(!v.ready)continue;
       const [x,y]=W2S(v.x,v.y),r=34*z,h=128*z,k=clamp((g.t-v.ready)/.7,0,1),breath=.86+.14*Math.sin(t*2.4);
@@ -191,6 +191,7 @@ khEco.add('corpse',(()=>{
     const s=at(g);
     if(!s||staged(g)||HUD.mapBig)return;
     const z=VIEW.z;
+    if(g.crownFallen)beams(c,g);
     for(const v of s.spots){
       if(!v.ready||s.job?.v===v||PEND?.corpse===v)continue;
       const [x,y]=W2S(v.x,v.y),top=y-136*z+Math.sin(NOW*2.4)*2;
