@@ -3,16 +3,16 @@ MOB.t_qiongqi.abil=[];
 /* 普通、英雄的窗口和后果，只有这张表分两档。
    gather 噬义从亮圈到结算几秒，relay 第几秒叫两人换圈，share 一圈的总伤害（按几管血算，圈里的人平分），
    hunt 缺人以后追来的狡几秒内要杀掉，catch 没杀掉全团掉几成，early/land 腾空那两只没杀掉各掉几成，pounce 扑食没接住掉几成，
-   chase、wing 这两种狡的血是穷奇的几成。 */
+   chase、wing 这两种狡的血是穷奇的几成。pack 每轮分摊完固定追来几只，缺人再多一只。 */
 const KH_FEAST={
-  normal:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009},
-  heroic:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009}
+  normal:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009,pack:0},
+  heroic:{gather:6,relay:2.85,share:1.6,hunt:8,catch:.32,early:.30,land:.24,pounce:.45,chase:.008,wing:.009,pack:0}
 };
 const khFeast=g=>KH_FEAST[g.heroic?'heroic':'normal'];
 // 漏分摊的追兵和腾空的伏兵均可选中、嘲讽、击杀。只结算仍然存活的敌人。
-function ydMeatHunt(g,b,s,prey,fly){
+function ydMeatHunt(g,b,s,prey,fly,many=1,short=true){
   const team=[],off=g.rnd()*TAU;
-  for(let i=0;i<(fly?2:1);i++){
+  for(let i=0;i<(fly?2:many);i++){
     const p=ydPolar(b,off+PI*i,207);
     const u=mkMob(g,'t_jiao',b.lv,p.x,p.y,{sumBy:b.id,dmgK:b.pow/lvK(b.lv)});
     clampB(g,u);u.px=u.x;u.py=u.y;u.hx=b.hx;u.hy=b.hy;
@@ -24,7 +24,7 @@ function ydMeatHunt(g,b,s,prey,fly){
   }
   g.addsT=g.t;s.chase={team,end:g.t+(fly?12:khFeast(g).hunt),fly};
   s.front.summoned+=team.length;
-  if(!fly)khCall(g,'hunt','噬义缺人 · '+Math.ceil(khFeast(g).hunt)+' 秒内击杀追来的狡')
+  if(!fly)khCall(g,'hunt',(short?'噬义缺人 · ':'狡追来了 · ')+Math.ceil(khFeast(g).hunt)+' 秒内杀掉'+(many>1?many+' 只狡':short?'追来的狡':'它'))
 }
 function ydMeatCheck(g,b,s){
   const h=s.chase;if(!h)return;
@@ -165,7 +165,11 @@ function ydMeatEnd(g,b,s,w){
     if(w.short){
       s.front.short++;
       // 少一名同伴仍可补救。需本人进圈却缺席或两人缺席，才使用首领的两次失误规则。
-      if(!bpMissed(g,away)||!bpStrike(g,'噬义缺人'))ydMeatHunt(g,b,s,away[0]||g.tank,false)
+      if(!bpMissed(g,away)||!bpStrike(g,'噬义缺人'))ydMeatHunt(g,b,s,away[0]||g.tank,false,1+khFeast(g).pack)
+    }else if(khFeast(g).pack){
+      // 分摊做齐了也有狡追来，盯着一个不是坦克的人。副坦接住，输出转火。
+      const list=liveP(g).filter(u=>!isTank(g,u));
+      ydMeatHunt(g,b,s,list[(g.rnd()*list.length)|0]||g.tank,false,khFeast(g).pack,false)
     }
   }else if(bpMissed(g,away))bpStrike(g,'噬义缺人')
 }
