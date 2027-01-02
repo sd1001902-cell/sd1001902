@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="702b41961804">
+<meta name="kh-ver" content="d941ca2fa696">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -108362,7 +108362,8 @@ return '<div class="kp-empty"><div class="kp-post plPic pl-'+KhPlate.side('arch'
 function bond(p){
 const {r,rank}=khRelProfile(p,ch);
 if(!r?.teams)return '';
-const past=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k)).slice(0,3);
+const big=m=>['first','carry','gift','yield'].includes(m.k),rest=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k));
+const past=[...rest.filter(big),...rest.filter(m=>!big(m))].slice(0,3);
 return '<div class="kp-bond"><b>同队 '+r.teams+' 次'+(r.wins?' · 赢 '+r.wins+' 个首领':'')+(r.first?' · 首杀 '+r.first+' 个':'')+'</b>'+
 past.map(m=>'<span><time>'+socClock(m.t)+'</time>'+esc(m.x)+'</span>').join('')+
 (rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'

@@ -103,7 +103,9 @@ function khBondsOpen(i=null,tab='',back=null){
   function bond(p){
     const {r,rank}=khRelProfile(p,ch);
     if(!r?.teams)return '';
-    const past=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k)).slice(0,3);
+    // 首杀、带过、送过、让过的先说，不够三件再拿平常的补
+    const big=m=>['first','carry','gift','yield'].includes(m.k),rest=r.mem.filter(m=>!['meet','stage','event','home'].includes(m.k));
+    const past=[...rest.filter(big),...rest.filter(m=>!big(m))].slice(0,3);
     return '<div class="kp-bond"><b>同队 '+r.teams+' 次'+(r.wins?' · 赢 '+r.wins+' 个首领':'')+(r.first?' · 首杀 '+r.first+' 个':'')+'</b>'+
       past.map(m=>'<span><time>'+socClock(m.t)+'</time>'+esc(m.x)+'</span>').join('')+
       (rank>=5?'<span class="kp-vow">掉了你心愿单里的散件，会让给你，一天一件。'+button(ch.khWish?.length?'看心愿单':'填心愿单',()=>khCollectionPage(returnTo,'wish'),'','book')+'</span>':'')+'</div>'
