@@ -1,20 +1,864 @@
 {
-"title": "全面测试 b2-suite3",
+"title": "全面测试 b2-g13,f3-gear-n1",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"b2-suite3_me": {
-"ref": "2ae7ec8c07d60e350abb46ff621d9191e4411291"
+"b2-g13_b": {
+"ref": "943071f3c19d8d41e996b9cb83e12140000f0a97"
+},
+"f3-gear-n1_me": {
+"ref": "eeb2c5aa519e7ef2c7d90378c63dae9c9acc9663"
 }
 },
 "tasks": [
 {
-"name": "b2-suite3__all",
-"kind": "test",
-"ver": "b2-suite3_me",
-"sec": 11000
+"name": "b2-g13__new",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_b2-g13_sr.js"
+],
+"ver": "b2-g13_b",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"dg": "night",
+"boss": "nt_siren",
+"master": 6
+},
+"cells": [
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+20
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2"
+}
+]
+}
+},
+{
+"name": "b2-g13__hum",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_b2-g13_sr.js"
+],
+"ver": "b2-g13_b",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"dg": "night",
+"boss": "nt_siren",
+"master": 6
+},
+"cells": [
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"tag": "英T3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "H3",
+"cls": "rogue",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"tag": "英H3",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2",
+"play": "human"
+},
+{
+"boss": "nt_siren",
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"tag": "普T2",
+"play": "human"
+}
+]
+}
+},
+{
+"name": "f3-gear-n1__btn_warrior1",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"warrior1"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_warrior2",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"warrior2"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_paladin2",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"paladin2"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_hunter0",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"hunter0"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_hunter1",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"hunter1"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_hunter2",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"hunter2"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_rogue0",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"rogue0"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_rogue1",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"rogue1"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_rogue2",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"rogue2"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_priest2",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"priest2"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_mage0",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"mage0"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_mage1",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"mage1"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_mage2",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"mage2"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_warlock0",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"warlock0"
+],
+"seeds": 8
+},
+"sec": 60
+},
+{
+"name": "f3-gear-n1__btn_warlock1",
+"kind": "raw",
+"ver": "f3-gear-n1_me",
+"js": [
+"q_f3-gear-n1_plg_load.js",
+"h.js",
+"q_f3-gear-n1_plg_common.js",
+"q_f3-gear-n1_old.js",
+"q_f3-gear-n1_btn3.js"
+],
+"arg": {
+"specs": [
+"warlock1"
+],
+"seeds": 8
+},
+"sec": 60
 }
 ]
 }
