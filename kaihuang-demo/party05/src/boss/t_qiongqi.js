@@ -31,6 +31,7 @@ function ydMeatCheck(g,b,s){
   for(const u of h.team)if(u.alive&&g.t>=u.huntAt){
     const early=u.huntAt<h.end;
     kill(g,u,null);u.huntScored=true;s.front.missed++;
+    s.rest=g.t+2;      // 全团刚掉一截血，等两秒再起「猎群长啸」，不叠成一下（raid/cadence.js 看这个）
     const n=early?'狡群先扑':h.fly?'落地扑杀':'狡群追击';
     for(const p of liveP(g))raidHit(g,b,p,khFeast(g)[early?'early':h.fly?'land':'catch']/(b.khRaidTune?.[2]||1),n);
     if(early&&h.team.some(a=>a.alive))khCall(g,'hunt','先扑未阻止 · 立即转另一只狡',-1)

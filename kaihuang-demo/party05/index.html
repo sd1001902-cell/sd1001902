@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="f78bc5bef778">
+<meta name="kh-ver" content="457c22a9854c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -117217,6 +117217,7 @@ const h=s.chase;if(!h)return;
 for(const u of h.team)if(u.alive&&g.t>=u.huntAt){
 const early=u.huntAt<h.end;
 kill(g,u,null);u.huntScored=true;s.front.missed++;
+s.rest=g.t+2;
 const n=early?'狡群先扑':h.fly?'落地扑杀':'狡群追击';
 for(const p of liveP(g))raidHit(g,b,p,khFeast(g)[early?'early':h.fly?'land':'catch']/(b.khRaidTune?.[2]||1),n);
 if(early&&h.team.some(a=>a.alive))khCall(g,'hunt','先扑未阻止 · 立即转另一只狡',-1)
@@ -121083,7 +121084,7 @@ return c.queue.length>0&&g.t>=c.notBefore&&g.t>=c.cool;
 function khYdBusy(g,b,s) {
 if(!s||!b)return false;
 return !!(g.yd?.twin||g.yd?.sludge||g.yd?.gaze||s.drum||s.wind||s.dig||s.go||s.belly?.hold||s.scorch||s.purge||s.resonance||s.belly?.acid||
-s.id==='t_qiongqi'&&s.wave||g.r3?.spread||g.r3?.splits?.length||g.r3?.inhale||
+s.id==='t_qiongqi'&&(s.wave||s.chase||s.rest>g.t)||g.r3?.spread||g.r3?.splits?.length||g.r3?.inhale||
 g.khDuty?.wave||b.fly||b.bc?.id==='gnaw'||s.post&&s.id==='t_taowu'&&!s.link);
 }
 function khYdOrderBlock(g){

@@ -24,7 +24,7 @@ function khRaidSequenceDue(g,c,fraction){
 function khYdBusy(g,b,s) {
   if(!s||!b)return false;
   return !!(g.yd?.twin||g.yd?.sludge||g.yd?.gaze||s.drum||s.wind||s.dig||s.go||s.belly?.hold||s.scorch||s.purge||s.resonance||s.belly?.acid||
-    s.id==='t_qiongqi'&&s.wave||g.r3?.spread||g.r3?.splits?.length||g.r3?.inhale||
+    s.id==='t_qiongqi'&&(s.wave||s.chase||s.rest>g.t)||g.r3?.spread||g.r3?.splits?.length||g.r3?.inhale||
     g.khDuty?.wave||b.fly||b.bc?.id==='gnaw'||s.post&&s.id==='t_taowu'&&!s.link);
 }
 function khYdOrderBlock(g){

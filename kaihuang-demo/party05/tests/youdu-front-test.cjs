@@ -125,6 +125,7 @@ function verify(){
     g.t+=30;skip();assert(!g.bpWhy&&g.party.every(u=>u.alive));
     g.t=s.chase.end;ydMeatCheck(g,b,s);
     assert.equal(s.front.missed,2);
+    assert(!s.chase&&khYdBusy(g,b,s),'刚漏了狡，猎群长啸等一等');g.t=s.rest+.01;g.r3.spread=null;s.wave=null;assert(!khYdBusy(g,b,s));
     assert(g.ev.some(e=>e.n==='狡群追击'&&e.k==='dmg'));
     assert(!g.ev.some(e=>e.k==='bpWipe'))
   }
