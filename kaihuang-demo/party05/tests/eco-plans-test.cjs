@@ -185,7 +185,7 @@ async function reservation(){
   const before=CH.gold;assert(!khEco.tx(CH,d=>p.change(d,id,1)));
   const buy=m.trade(CH,{kind:'buy',id:lot.id});assert(!buy.ok);assert(buy.error.includes('空间'),buy.error);assert.equal(CH.gold,before);
   assert(!m.trade(CH,{kind:'cancel',id:-1}).ok);assert.equal(stock(id),9996);
-  time+=30*60000;refresh();assert(state().orders.some(o=>o.id===-1));assert.equal(stock(id),9996);
+  time+=12*3600000;refresh();assert(state().orders.some(o=>o.id===-1));assert.equal(stock(id),9996); // 新单挂 12 小时
   assert(loot.recover(CH));assert.equal(p.pending(CH,id),1);assert.equal(stock(id),9998);
   khRunLoot(()=>{},'badger');assert.equal(p.pending(CH,id),0);assert.equal(stock(id),9999);assert(!CH.khLoot);
   refresh();assert(state().orders.some(o=>o.id===-1));

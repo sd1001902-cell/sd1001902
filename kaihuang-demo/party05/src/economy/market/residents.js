@@ -164,10 +164,11 @@
     return points
   }
   // 一口价的上限只约束本人。先保留必需支出，再比较实际穿戴提升和可替代的洗练开销。
-  function offerGear(person,p,piece,worth,seed,lv){
+  // look 供一个人连看多件时复用他身上的装备和属性合计。
+  function offerGear(person,p,piece,worth,seed,lv,look={}){
     const it=ITEM[piece.id],pref=taste(person,seed),free=p.gold-p.reserve;
     if(free<=0||!mayEquip({cls:person.c,lv},it))return null;
-    const eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=fullStats(person,p,eq,pref);
+    const eq=look.eq??=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=look.totals??=fullStats(person,p,eq,pref);
     const current=scoreFor(it,piece,pref,person.c,totals);
     const name=khSlotBase(it.slot);
     let best=null;
@@ -448,18 +449,18 @@
     return {mood,friends}
   }
   // 熟人只在同一最低价中优先，不能抢更早的竞价、突破最高价或改变税费。
-  function preferPeer(asks,j,peers){
-    if(!peers||peers.has(asks[j].i))return;
-    for(let i=j+1;i<asks.length&&asks[i].price===asks[j].price;i++){
-      if(!peers.has(asks[i].i))continue;
-      [asks[i],asks[j]]=[asks[j],asks[i]];
+  function preferPeer(rows,j,peers){
+    if(!peers||peers.has(rows[j].owner))return;
+    for(let i=j+1;i<rows.length&&unitOf(rows[i])===unitOf(rows[j]);i++){
+      if(!peers.has(rows[i].owner))continue;
+      rows.splice(j,0,...rows.splice(i,1));
       return
     }
   }
   // 被托管的存货不能挪作生产，同时为未卖出的退货保留位置。
   function consigned(b){
     const holds=new Map();
-    for(const o of b.orders){
+    for(const o of lots(b)){
       if(o.gear||hero(o.owner))continue;
       if(!holds.has(o.owner))holds.set(o.owner,{});
       const row=holds.get(o.owner);
@@ -501,7 +502,8 @@
     return true
   }
   function makeBook(w,now){
-    const b={v:1,seed:w.seed,at:0,slot:-1,tick:Math.max(0,Math.floor(now/PERIOD)-120),seq:0,orders:[],people:[],
+    const tick=Math.max(0,Math.floor(now/PERIOD)-120);
+    const b={v:1,seed:w.seed,at:0,slot:tick*24,tick,seq:0,orders:[],shelf:[],flow:newFlow(),people:[],
       prices:{},sales:{},gearSales:[],journal:[],turn:0,tax:0,volume:0};
     ensurePeople(b,w);
     return b
@@ -565,16 +567,34 @@
       const row=committed.get(o.leader);
       row[o.mat]=(row[o.mat]||0)+o.qty
     }
-    const crew=[],active=[],needs=new Map(),offers=new Map(),pressure=new Map();
-    // 同一期只在尾部调价。居民共用当期只读报价，避免反复逐笔扫描同一目录。
-    const rates=Object.create(null);
-    for(const row of items)rates[row.id]=reference(row.id,b);
-    const recipes=khEco.get('craft')?.modern||[],costs=new Map(),byJob={};
-    const report={at:stamp,active:0,earned:0,repair:0,wash:0,kit:0,other:0,turn:0,tax:0,trades:0,consumed:{}};
-    for(const r of recipes){
-      (byJob[r.job]??=[]).push(r);
-      costs.set(r.id,r.input.reduce((n,[k,q])=>n+rates[k]*q,0))
+    // 先认定这六小时谁上过线。供需只算来逛过的人，生活和生产也只轮到这些人。
+    const present=new Map();
+    for(const person of w.P){
+      if(person.j>day||b.people[person.i].who!==person.n)continue;
+      let hours=0,duration=0;
+      // 同一居民一天至多计算一次作息，凌晨仍按昨天的出勤认定夜班。
+      for(const [shift,wins,len] of hoursFor(w,person,day)){
+        const to=hour+shift;
+        let h=0;
+        for(const [a,e] of wins)h+=Math.max(0,Math.min(to,e)-Math.max(to-6,a));
+        if(h){hours+=h;duration+=len}
+      }
+      if(hours)present.set(person.i,[hours,duration])
     }
+    const crew=[],rates=Object.create(null);
+    const recipes=khEco.get('craft')?.modern||[],costs=new Map(),byJob={};
+    const report={at:stamp,active:0,earned:0,repair:0,wash:0,kit:0,other:0,
+      turn:b.flow.turn,tax:b.flow.tax,trades:b.flow.trades,consumed:{}};
+    for(const r of recipes)(byJob[r.job]??=[]).push(r);
+    // 上一时段的成交和剩货先定价，居民再按新行情安排下一时段。同一时段内共用一份只读报价。
+    function survey(){
+      for(const row of items)rates[row.id]=reference(row.id,b);
+      for(const r of recipes)costs.set(r.id,r.input.reduce((n,[k,q])=>n+rates[k]*q,0))
+    }
+    survey();
+    reprice(b,stamp,tension(b,present,committed),costs);
+    b.flow=newFlow();
+    survey();
     // 开工前统一看上一轮尚未满足的餐食及原料需求，避免排在前面的居民先写入本轮计划。
     const kitchen=byJob.cook||[],intermediate=kitchen.find(r=>r.t===2)?.need;
     // 仅统计实际使用和继续加工。成交、撤单、转卖和托管都不会重复制造需求。
@@ -614,26 +634,50 @@
         else if(free>=target)capacity[id]=Math.max(1,Math.ceil(open/4))
       }
     }
-    const place=(map,id,row)=>{
-      if(!map.has(id))map.set(id,[]);
-      map.get(id).push(row)
-    };
+    // 只在本时段实际用掉库存时记账。托管、赠送、转售和外部草稿减库存都不走这里。
+    function consume(p,id,n){
+      const basis=takeStock(p,id,n);
+      if(!basis)throw Error('耗用库存不足');
+      if(currentProduct(id))report.consumed[id]=(report.consumed[id]||0)+n;
+      return basis
+    }
+    // 上次定下的活，用这几小时从货架买到的料做完，备好的消耗品也在这时用掉。
+    function finish(p,i){
+      const {m:make=[],u:uses={}}=p.plan||{};
+      delete p.plan;
+      for(const [id,n] of make){
+        const r=recipes.find(v=>v.id===id),extra=fixedTools.has(id)?base(id)/2:0;
+        if(!r)continue;
+        const batch=Math.min(n,Math.floor(room(i,r.id)/r.out),extra?Math.floor(p.gold/extra):n,
+          ...r.input.map(([id,q])=>Math.floor(countStock(p,id)/q)));
+        if(!batch)continue;
+        let cost=extra*batch,known=true;
+        for(const [id,q] of r.input){
+          const [count,paid]=consume(p,id,q*batch);
+          cost+=paid;if(count!==q*batch)known=false
+        }
+        payNpc(p,extra*batch);report.kit+=extra*batch;
+        const out=r.out*batch;
+        if(!alter(p,r.id,out,known?[out,cost]:[0,0]))throw Error('生产成本超出上限');
+        p.xp=Math.min(1000,p.xp+batch*r.xp)
+      }
+      for(const [id,n] of Object.entries(uses)){
+        const used=Math.min(n,countStock(p,id));
+        if(used)consume(p,id,used)
+      }
+      for(const id of fixedTools)if(countStock(p,id)&&!p.kits.includes(id)){
+        consume(p,id,1);p.kits.push(id)
+      }
+    }
     for(const person of w.P){
       if(person.j>day)continue;
       const i=person.i,p=b.people[i];
       if(p.who!==person.n)continue;
       if(p.recent?.length&&stamp-p.recent.at(-1)[0]>=28*PERIOD)p.recent=p.recent.filter(r=>stamp-r[0]<28*PERIOD);
-      // 同一居民一天至多计算一次作息，凌晨仍按昨天的出勤认定夜班。
-      const plan=hoursFor(w,person,day);
-      let hours=0,duration=0;
-      for(const [shift,wins,len] of plan){
-        const to=hour+shift;
-        let h=0;
-        for(const [a,e] of wins)h+=Math.max(0,Math.min(to,e)-Math.max(to-6,a));
-        if(h){hours+=h;duration+=len}
-      }
+      const [hours,duration]=present.get(i)||[0,0];
       if(p.intent?p.washDay<day:hours)beginDay(p,day);
       if(!hours||p.actual?.includes(b.tick))continue;
+      finish(p,i);
       const R=socR(b.seed,i,b.tick,8804);
       const lv=Math.max(p.out.lv,outfitLevel(w,person,day,p.out.days));
       const tier=Math.min(4,1+Math.floor(lv/10));
@@ -671,11 +715,14 @@
       kitCache.delete(p);
       // 各采集方向使用同一段可支配时间，不接入地图节点。
       for(const skill of p.lanes){
-        const count=Math.round(gather*(skill==='fish'?.67:1.1));
         const weights=Array.from({length:tier},(_,x)=>{
           const id=skill+(x+1);return (1+.18*x)*bounded(rates[id]/base(id),.6,2.5)
         });
+        // 哪一档手里堆多了，哪一档就少采。堆得再多也留一成半的工，不会断供；缺的那档照旧采。
+        const planned=weights.reduce((x,y)=>x+y,0);
+        for(let x=0;x<tier;x++)weights[x]*=bounded(240/(120+countStock(p,skill+(x+1))),.15,1);
         const all=weights.reduce((x,y)=>x+y,0);
+        const count=Math.round(gather*(skill==='fish'?.67:1.1)*all/planned);
         for(let j=0;j<count;j++){
           let n=R()*all;
           for(let l=0;l<tier;l++)if((n-=weights[l])<=0){const id=skill+(l+1);if(room(i,id))alter(p,id,1);break}
@@ -799,6 +846,8 @@
       const reserve=Math.floor(p.reserve*.25);
       const budget={left:Math.max(0,p.gold-reserve)},pending=committed.get(i)||{};
       const means=bounded(Math.log((p.gold+1000)/(p.reserve+1000)),-1,2);
+      // 缺的东西记下最多肯出的单价，接下来几小时上线时去货架上买。
+      const caps={};
       p.wish={};
       for(const id in want){
         const q=want[id];
@@ -809,89 +858,18 @@
         const bid=Math.max(1,Math.round(rates[id]*(rate+(raid&&uses[id]?.06:0)+bounded(experience*.0005,0,.04))));
         const cap=Math.min(bid,resale.get(id)??bid);
         const n=budgetOrder(budget,cap,available,room(i,id)-held);
-        if(n)place(needs,id,{i,p,n,cap,reserve});
+        if(n)caps[id]=cap;
         if(have+held+n)p.wish[id]=have+held+n
       }
-      for(const id in p.stock){
-        if(p.stock[id]<=(want[id]||0)||goods[id].legacy)continue;
-        const n=p.stock[id]-(want[id]||0);
-        const price=Math.max(1,Math.round(rates[id]*(.84+R()*.30+(role===4?.06:0)-(poor?.07:0))));
-        place(offers,id,{p,i,price,n})
-      }
-      active.push({p,i,make,uses})
-    }
-    const stalled=new Map();
-    // 按同一时段撮合全部居民。对手方的真实可用钱货始终是成交上限。
-    for(const id of new Set([...offers.keys(),...needs.keys()])){
-      const asks=offers.get(id)||[],bids=needs.get(id)||[];
-      const sum=rows=>rows.reduce((s,x)=>s+x.n,0);
-      pressure.set(id,[sum(bids),sum(asks)]);
-      if(!asks.length)continue;
-      asks.sort((x,y)=>x.price-y.price);
-      let j=0;
-      for(const buyer of bids.sort((x,y)=>y.cap-x.cap)){
-        while(buyer.n&&j<asks.length){
-          preferPeer(asks,j,friends.get(buyer.i));
-          const seller=asks[j],unit=seller.price;
-          if(unit>buyer.cap||seller.i===buyer.i)break;
-          const n=Math.min(buyer.n,seller.n,room(buyer.i,id),Math.floor((buyer.p.gold-buyer.reserve)/unit));
-          if(n<=0)break;
-          const total=n*unit,tax=fee(total);
-          const basis=takeStock(seller.p,id,n);
-          if(!basis||!alter(buyer.p,id,n,[n,total]))throw Error('市场交割库存异常');
-          seller.p.gold+=total-tax;buyer.p.gold-=total;
-          soldStock(seller.p,stamp,id,n,total-tax,basis);
-          remember(buyer.p,stamp,id,-n,total);
-          seller.n-=n;buyer.n-=n;if(!seller.n)j++;
-          fill(b,id,total,n,buyer.i,seller.i,stamp);
-          report.tax+=tax;report.turn+=total;report.trades++
-        }
-      }
-      // 每时段最多记一次未售出风险，优先记录占用本钱最多的商品，避免逐笔写入所有滞销库存。
-      for(const seller of asks)if(seller.n>0){
-        const p=seller.p,[held,paid]=p.basis?.[id]||[0,0];
-        const qty=Math.max(0,seller.n-(countStock(p,id)-held));
-        const value=qty?splitCost(paid,qty,held):0;
-        if(value>(stalled.get(p)?.value||0))stalled.set(p,{id,value})
-      }
-    }
-    for(const [p,{id}] of stalled)remember(p,stamp,id,0,0);
-    // 只在本时段实际用掉库存时记账。托管、赠送、转售和外部草稿减库存都不走这里。
-    function consume(p,id,n){
-      const basis=takeStock(p,id,n);
-      if(!basis)throw Error('耗用库存不足');
-      if(currentProduct(id))report.consumed[id]=(report.consumed[id]||0)+n;
-      return basis
-    }
-    for(const {p,i,make,uses} of active){
-      for(const [r,extra,n] of make){
-        const batch=Math.min(n,Math.floor(room(i,r.id)/r.out),extra?Math.floor(p.gold/extra):n,
-          ...r.input.map(([id,q])=>Math.floor(countStock(p,id)/q)));
-        if(!batch)continue;
-        let cost=extra*batch,known=true;
-        for(const [id,q] of r.input){
-          const [count,paid]=consume(p,id,q*batch);
-          cost+=paid;if(count!==q*batch)known=false
-        }
-        payNpc(p,extra*batch);report.kit+=extra*batch;
-        const out=r.out*batch;
-        if(!alter(p,r.id,out,known?[out,cost]:[0,0]))throw Error('生产成本超出上限');
-        p.xp=Math.min(1000,p.xp+batch*r.xp)
-      }
-      for(const [id,n] of Object.entries(uses)){
-        const used=Math.min(n,countStock(p,id));
-        if(used)consume(p,id,used)
-      }
-      for(const id of fixedTools)if(countStock(p,id)&&!p.kits.includes(id)){
-        consume(p,id,1);p.kits.push(id)
-      }
+      const plan={};
+      if(make.length)plan.m=make.map(([r,,n])=>[r.id,n]);
+      if(Object.keys(uses).length)plan.u=uses;
+      if(Object.keys(caps).length)plan.c=caps;
+      if(Object.keys(plan).length)p.plan=plan;
+      report.active++
     }
     groupRuns(w,b,crew);
     for(const r of crew)fieldFinds(r);
-    gearExchange(b,w,crew,chars,stamp,report);
-    report.active=active.length;
-    b.turn+=report.turn;b.tax+=report.tax;b.volume+=report.trades;
     b.journal.push(report);if(b.journal.length>120)b.journal.shift();
-    if(b.journal.length>USAGE_PERIODS)delete b.journal.at(-USAGE_PERIODS-1).consumed;
-    reprice(b,stamp,pressure,costs)
+    if(b.journal.length>USAGE_PERIODS)delete b.journal.at(-USAGE_PERIODS-1).consumed
   }

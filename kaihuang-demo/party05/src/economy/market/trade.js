@@ -20,7 +20,7 @@
     delete m.legacyAt;
     m.at=now;
     m.orders=m.orders.filter(o=>{
-      const q=quote(o,now),end=o.from+LIFE,instant=q.top===o.buy;
+      const q=quote(o,now),end=o.from+OLD_LIFE,instant=q.top===o.buy;
       if(o.hold&&q.by!==''){
         const over=o.bids.find(b=>b.at>o.placed&&b.cap>o.hold);
         w.gold+=o.hold;
@@ -51,7 +51,7 @@
   }
 
   // advance 已先尝试退回。此时仍在账上的无人出价自有过期单，实物仍由原单保管。
-  const canRelist=(o,t)=>o?.id<0&&!o.seller&&!(o.shared?o.top:o.bids.length)&&!o.hold&&o.from+LIFE<=t;
+  const canRelist=(o,t)=>o?.id<0&&!o.seller&&!(o.shared?o.top:o.bids.length)&&!o.hold&&endOf(o)<=t;
   function operate(x,a){
     const {me:c,now,b,events}=x,d=c.khEco,m=d.market;
     if(a.kind==='refresh')return '';
@@ -60,7 +60,7 @@
     if(o?.gear)return '请在装备交易中操作';
     if(a.kind==='sell'||a.kind==='relist'){
       const again=a.kind==='relist',source=again&&(o||old);
-      if(again&&!(o?o.owner===c.id&&o.from+LIFE<=now&&o.leader===null:canRelist(old,now)))
+      if(again&&!(o?o.owner===c.id&&endOf(o)<=now&&o.leader===null:canRelist(old,now)))
         return '只能按原数量重新上架尚未退回的流拍商品';
       if((!again||a.seq!==undefined)&&m.seq!==a.seq)return '挂单已更新，请重新核对';
       if(!int(a.start,1,MAX_PRICE-1)||!int(a.buy,a.start+1,MAX_PRICE))return '请填写有效的整组报价';
@@ -78,8 +78,8 @@
       startOrder(x,c.id,++m.seq,now,mat,qty,a.start,a.buy);
       events.push('bid');return ''
     }
-    if(!o)return old?operateOld(c,a,now,events,x):'这笔拍卖已结束，请核对记录';
-    if(o.from+LIFE<=now)return '拍卖已结束，腾出空间后再试';
+    if(!o)return old?operateOld(c,a,now,events,x):'这组货刚被买走或拆卖了，请看最新货架';
+    if(endOf(o)<=now)return '拍卖已结束，腾出空间后再试';
     if(a.kind==='cancel'){
       if(o.owner!==c.id||o.leader!==null)return '只有无人出价的自有挂单可撤回';
       if(!receive(x,o,c.id))return '存放空间不足，订单仍为你保留';
@@ -93,7 +93,7 @@
   function operateOld(c,a,now,events,x){
     const d=c.khEco,w=c,m=d.market;
     const o=m.orders.find(x=>x.id===a.id);
-    if(!o||o.from+LIFE<=now)return '这笔拍卖已结束，请核对挂单和记录';
+    if(!o||o.from+OLD_LIFE<=now)return '这笔拍卖已结束，请核对挂单和记录';
     const q=quote(o,now);
     const remove=()=>m.orders.splice(m.orders.indexOf(o),1);
     if(a.kind==='cancel'){

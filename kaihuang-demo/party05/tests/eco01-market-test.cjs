@@ -30,7 +30,8 @@ async function checkMarket(result){
   result.initMs=Math.round(performance.now()-tic)
   result.size=JSON.stringify(SAVE.khMarket).length
   const per=21600000,copy=x=>JSON.parse(JSON.stringify(x)),sum=(a,fn)=>a.reduce((n,x)=>n+fn(x),0)
-  const balance=()=>sum(SAVE.khMarket.people,p=>p.gold+p.held)
+  // 手续费随成交当场扣掉，满六小时才记进流水。核对时把本时段还没入账的补回来。
+  const balance=()=>sum(SAVE.khMarket.people,p=>p.gold+p.held)+SAVE.khMarket.flow.tax
   const report=()=>{
     const b=SAVE.khMarket,rows=b.journal
     assert.equal(rows.length,120)
@@ -48,7 +49,8 @@ async function checkMarket(result){
   result.first30=report();assert.equal(balance(),result.first30.net);assert(b.volume>0&&b.tax>0&&result.first30.updated>0)
   const clean=copy(SAVE)
   for(const mutate of [b=>b.tick--,b=>b.people[0].held++,b=>b.people[1].gold=-1,b=>b.people[2].stock.mine1=10000,
-    b=>b.orders.push(b.orders[0]),b=>b.journal.pop(),b=>b.prices.mine1=-1,b=>b.orders[0].qty++]){
+    b=>b.shelf.push(b.shelf[0]),b=>b.journal.pop(),b=>b.prices.mine1=-1,b=>b.shelf[0][3]=100,b=>b.shelf[0][1]=999,
+    b=>b.shelf[0][5]=Math.floor(b.at/900000)+1,b=>b.shelf[0].push(1),b=>b.flow.tax=-1,b=>b.people[3].plan={c:{bad:1}},b=>delete b.flow]){
     const tmp=copy(clean);mutate(tmp.khMarket);assert(!m.validWorld(tmp))
   }
   const sample=m.resident(0);sample.stock.mine4=10001;assert.notEqual(m.resident(0).stock.mine4,10001)

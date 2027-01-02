@@ -1,7 +1,8 @@
 // 同档一个市场，角色与居民单独记账。行情只通过实际交割更新。
 khEco.add('market',(()=>{
   const goods=Object.create(null);
-  const STEP=15*60000, LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
+  // 新单挂 12 小时。旧版已经在途的单、个人旧凭据，以及有人出价后的落槌时间仍按 30 分钟。
+  const STEP=15*60000, LIFE=48*STEP, OLD_LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
 /* @include economy/market/prices.js */
   const gathering={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
   // 三个原目录中 skill 和 job 的含义不同。统一只读筛选字段，保留原字段和库存接口。
@@ -61,6 +62,7 @@ khEco.add('market',(()=>{
   const int=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
   const good=id=>typeof id==='string'&&Object.hasOwn(goods,id);
 /* @include economy/market/validate.js */
+/* @include economy/market/shelf.js */
 /* @include economy/market/residents.js */
 /* @include economy/market/equipment.js */
 /* @include economy/market/expeditions.js */
@@ -73,5 +75,5 @@ khEco.add('market',(()=>{
 /* @include economy/market/gear-market.js */
 /* @include economy/market/view.js */
   return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-    resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
+    resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());

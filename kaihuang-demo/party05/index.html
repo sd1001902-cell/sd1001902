@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5704a77f268f">
+<meta name="kh-ver" content="1b89513f5fb4">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -120509,7 +120509,7 @@ khEco.add('repair',khGearRepair);
 if(typeof khAid!=='undefined'&&khAid)khEco.add('aid',khAid);
 khEco.add('market',(()=>{
 const goods=Object.create(null);
-const STEP=15*60000, LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
+const STEP=15*60000, LIFE=48*STEP, OLD_LIFE=2*STEP, SLOTS=8, BATCH=12, HISTORY=48;
 const opening=Object.freeze({
 'mine1':2,'mine2':5,'mine3':11,'mine4':32,'herb1':3,
 'herb2':6,'herb3':14,'herb4':40,'skin1':2,'skin2':6,
@@ -120550,15 +120550,36 @@ function fill(b,mat,value,qty,buyer,seller,stamp){
 const item=goods[mat];
 if(!item||item.legacy)return;
 const hist=b.sales[mat]??=[];
-hist.push([stamp,buyer,seller,value/qty]);
-if(hist.length>48)hist.shift()
+hist.push([stamp,buyer,seller,Math.round(value/qty*100)/100]);
+if(hist.length>32)hist.shift()
+}
+const WAITING=.35;
+function tension(b,present,committed){
+const map=new Map();
+const at=id=>{if(!map.has(id))map.set(id,[0,0,0,0]);return map.get(id)};
+for(const [id,[n,heroBuy,heroSell]] of Object.entries(b.flow.sold)){
+const r=at(id);r[0]+=n;r[1]+=n;r[2]+=heroBuy;r[3]+=heroSell
+}
+for(const i of present.keys()){
+const p=b.people[i];
+for(const id in p.plan?.c){
+const gap=(p.wish[id]||0)-countStock(p,id)-(committed.get(i)?.[id]||0);
+if(gap>0)at(id)[0]+=gap
+}
+}
+for(const o of b.orders)if(!o.gear){
+const r=at(o.mat),own=hero(o.owner);
+r[1]+=o.qty*(own?1:WAITING);
+if(own)r[3]+=o.qty
+}
+return map
 }
 function reprice(b,stamp,pressure,costs){
-for(const [id,hist] of Object.entries(b.sales)){
-const item=goods[id],plan=isPlan(item),min=plan?3:6;
-const rows=hist.filter(x=>stamp-x[0]<(plan?28:4)*PERIOD);
-if(!rows.length){delete b.sales[id];continue}
-b.sales[id]=rows;
+for(const item of items){
+if(item.legacy){delete b.sales[item.id];continue}
+const id=item.id,plan=isPlan(item),min=plan?3:6;
+const rows=(b.sales[id]||[]).filter(x=>stamp-x[0]<(plan?28:4)*PERIOD);
+if(rows.length)b.sales[id]=rows;else delete b.sales[id];
 const bids=new Set(),asks=new Set(),pairs=new Map();
 for(const [,x,y,v] of rows){
 bids.add(x);asks.add(y);
@@ -120566,18 +120587,24 @@ const k=x+':'+y;
 if(!pairs.has(k))pairs.set(k,[]);
 pairs.get(k).push(v)
 }
-if(pairs.size<min||bids.size<3||asks.size<3)continue;
-const ref=median(Array.from(pairs.values(),median)),prev=reference(id,b);
-const raw=item.kind==='raw',part=item.kind==='part';
+const prev=reference(id,b),raw=item.kind==='raw',part=item.kind==='part';
 const limit=plan?.25:raw?.06:.15;
+const [want,offer,heroBuy,heroSell]=pressure.get(id)||[0,0,0,0];
+let next;
+if(pairs.size<min||bids.size<3||asks.size<3){
+const back=prev>base(id)||want>offer?(base(id)-prev)*.05:0;
+if(!back&&!heroBuy&&!heroSell)continue;
+const pile=rackOf(item)[1];
+next=(prev+back)*((pile+heroBuy)/(pile+heroSell))**.12
+}else{
+const ref=median(Array.from(pairs.values(),median));
 const extra=fixedTools.has(id)?base(id)/2:0;
 const replacement=costs.has(id)?(costs.get(id)/item.out+extra)/.9:base(id);
 const estimate=plan?.15*base(id)+.85*ref:raw?.55*base(id)+.45*ref:
 part?.2*base(id)+.45*replacement+.35*ref:.25*base(id)+.25*replacement+.5*ref;
-const [want,offer]=pressure.get(id)||[0,0];
-const adjustment=bounded(((5+want)/(5+offer))**.12,.87,1.16);
-const next=bounded(estimate*adjustment,prev*(1-limit),prev*(1+limit));
-b.prices[id]=bounded(Math.round(next*100)/100,1,MAX_PRICE-1)
+next=estimate*bounded(((5+want)/(5+offer))**.12,.8,1.16)
+}
+b.prices[id]=bounded(Math.round(bounded(next,prev*(1-limit),prev*(1+limit))*100)/100,1,MAX_PRICE-1)
 }
 }
 const gathering={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
@@ -120645,7 +120672,7 @@ if(isPlan(item))return Math.floor((id-PLAN_OFFSET-1)/PLAN_BATCH);
 return item.job?Math.floor((id-OFFSET-1)/CRAFT_BATCH):Math.floor((id-1)/BATCH);
 }
 function validOrder(o,t){
-const end=o.from+LIFE;
+const end=o.from+OLD_LIFE;
 if(!int(o.from,0,t)||!int(o.start,1,MAX_PRICE-1)||!int(o.buy,o.start+1,MAX_PRICE)||
 !list(o.bids,3)||!int(o.hold,0,o.buy-1))return false;
 if(o.id>0){
@@ -120675,7 +120702,7 @@ if(!Object.keys(m).length)return true;
 const archived=Object.hasOwn(m,'legacyAt');
 if(archived&&!int(m.legacyAt,0,m.at-1))return false;
 if(!keys(m,archived?['seq','at','orders','log','legacyAt']:['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
-!int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH+PLAN_BATCH)*4+SLOTS*20)||!list(m.log,HISTORY))return false;
+!int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,SHELF+SLOTS*40)||!list(m.log,HISTORY))return false;
 const ids=new Set();
 function base(row){
 if(!good(row.mat)||!int(row.qty,1,MAX_QTY)||!Number.isSafeInteger(row.id))return false;
@@ -120717,6 +120744,97 @@ ids.add(id);
 last=row.at;
 }
 return true;
+}
+const SHELF=600,RACK={raw:[9,20],part:[6,10],made:[5,5],daily:[6,10],tool:[3,1],plan:[2,1]},GEAR_LOTS=100,GREEN_LOTS=50;
+const gearKey='@gear';
+const newFlow=()=>({turn:0,tax:0,trades:0,sold:{}});
+const endOf=o=>o.end??o.from+(o.shared||o.id>FIRST_SHARED?LIFE:OLD_LIFE);
+const unitOf=o=>o.buy/o.qty;
+function rackOf(item){
+if(item.kind!=='made')return RACK[item.kind];
+return base(item.id)>=1000?RACK.tool:base(item.id)<=20?RACK.daily:RACK.made
+}
+const openingBid=buy=>bounded(Math.floor(buy*.86),1,buy-1);
+function rowOf(o){
+if(hero(o.owner)||o.leader!==null||o.end!==undefined||o.second||o.checked||o.seq||o.from%STEP||!o.basis||
+o.start!==(o.gear?o.buy:openingBid(o.buy)))return null;
+const row=[o.id-FIRST_SHARED,o.owner,o.mat,o.qty,o.buy,o.from/STEP];
+if(o.gear)row.push(...o.basis,o.gear);
+else if(o.basis[0])row.push(...o.basis);
+return row
+}
+const fromRow=([id,owner,mat,qty,buy,slot,known=0,cost=0,gear=null])=>({id:FIRST_SHARED+id,seq:0,mat,qty,start:gear?buy:openingBid(buy),buy,
+from:slot*STEP,owner,leader:null,top:0,second:0,checked:0,gear,basis:[known,cost]});
+const unpacked=new WeakMap();
+function lots(b){
+if(!b?.orders)return [];
+if(!b.shelf)return b.orders.map(o=>({...o,end:o.end??o.from+OLD_LIFE}));
+if(!b.shelf.length)return b.orders;
+let rows=unpacked.get(b.shelf);
+if(!rows||rows.length!==b.shelf.length)unpacked.set(b.shelf,rows=b.shelf.map(fromRow));
+return rows.concat(b.orders)
+}
+function openBook(old){
+const {shelf,...rest}=old,b=copy(rest),fresh=!shelf;
+b.orders=copy(shelf||[]).map(fromRow).concat(b.orders);
+b.shelf=[];
+if(fresh){
+b.flow=newFlow();
+for(const o of b.orders)o.end=o.from+OLD_LIFE;
+b.slot=Math.max(0,Math.floor(b.at/STEP)-24);
+for(const [i,p] of b.people.entries()){
+const R=socR(b.seed,i,b.tick,8813),caps={};
+for(const id in p.wish)if(p.wish[id]>countStock(p,id)&&!goods[id].legacy)
+caps[id]=Math.max(1,Math.round(reference(id,b)*(.79+.29*R())));
+if(Object.keys(caps).length)p.plan={c:caps}
+}
+}
+return b
+}
+function closeBook(b){
+const rows=[],rest=[];
+for(const o of b.orders){const row=rowOf(o);if(row)rows.push(row);else rest.push(o)}
+b.shelf=rows;b.orders=rest;
+return b
+}
+const racks=new WeakMap();
+function rackFor(b){
+let r=racks.get(b);
+if(!r){
+racks.set(b,r={goods:new Map(),own:new Map(),ends:new Map(),count:0});
+for(const o of b.orders)shelve(r,o)
+}
+return r
+}
+function shelve(r,o){
+let list=r.goods.get(o.mat);
+if(!list)r.goods.set(o.mat,list=[]);
+let j=list.length;
+while(j&&(unitOf(list[j-1])-unitOf(o)||list[j-1].id-o.id)>0)j--;
+list.splice(j,0,o);
+if(!r.own.has(o.owner))r.own.set(o.owner,[]);
+r.own.get(o.owner).push(o);
+expect(r,o);
+if(!hero(o.owner))r.count++
+}
+function expect(r,o){
+const key=Math.ceil(endOf(o)/STEP);
+if(!r.ends.has(key))r.ends.set(key,[]);
+r.ends.get(key).push(o)
+}
+function unshelve(r,o){
+for(const list of [r.goods.get(o.mat),r.own.get(o.owner)]){
+const j=list?.indexOf(o)??-1;
+if(j>=0)list.splice(j,1)
+}
+if(!hero(o.owner))r.count--
+}
+const ownLots=(r,i)=>r.own.get(i)||[];
+const incoming=(r,i,id)=>(r.goods.get(id)||[]).reduce((n,o)=>n+(o.leader===i?o.qty:0),0);
+const isPersonal=o=>!o.shared||!o.seller||!!o.hold;
+function showShelf(m,rows){
+Object.defineProperty(rows,'toJSON',{value(){return this.filter(isPersonal)},enumerable:false});
+m.orders=rows
 }
 const tastes=new WeakMap(),naturalSets=new WeakMap();
 const temper=[[85,93],[86,94],[92,98],[75,85],[90,97],[82,95],[78,90],[83,94],[72,86]];
@@ -120878,10 +120996,10 @@ for(const k in green)points[k]=(points[k]||0)+green[k]
 }
 return points
 }
-function offerGear(person,p,piece,worth,seed,lv){
+function offerGear(person,p,piece,worth,seed,lv,look={}){
 const it=ITEM[piece.id],pref=taste(person,seed),free=p.gold-p.reserve;
 if(free<=0||!mayEquip({cls:person.c,lv},it))return null;
-const eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=fullStats(person,p,eq,pref);
+const eq=look.eq??=wearing(p,person,p.out?.eq||natural(person,lv),lv),totals=look.totals??=fullStats(person,p,eq,pref);
 const current=scoreFor(it,piece,pref,person.c,totals);
 const name=khSlotBase(it.slot);
 let best=null;
@@ -121147,17 +121265,17 @@ friends.get(i).add(j)
 }
 return {mood,friends}
 }
-function preferPeer(asks,j,peers){
-if(!peers||peers.has(asks[j].i))return;
-for(let i=j+1;i<asks.length&&asks[i].price===asks[j].price;i++){
-if(!peers.has(asks[i].i))continue;
-[asks[i],asks[j]]=[asks[j],asks[i]];
+function preferPeer(rows,j,peers){
+if(!peers||peers.has(rows[j].owner))return;
+for(let i=j+1;i<rows.length&&unitOf(rows[i])===unitOf(rows[j]);i++){
+if(!peers.has(rows[i].owner))continue;
+rows.splice(j,0,...rows.splice(i,1));
 return
 }
 }
 function consigned(b){
 const holds=new Map();
-for(const o of b.orders){
+for(const o of lots(b)){
 if(o.gear||hero(o.owner))continue;
 if(!holds.has(o.owner))holds.set(o.owner,{});
 const row=holds.get(o.owner);
@@ -121197,7 +121315,8 @@ save.khMarket={...b,people};
 return true
 }
 function makeBook(w,now){
-const b={v:1,seed:w.seed,at:0,slot:-1,tick:Math.max(0,Math.floor(now/PERIOD)-120),seq:0,orders:[],people:[],
+const tick=Math.max(0,Math.floor(now/PERIOD)-120);
+const b={v:1,seed:w.seed,at:0,slot:tick*24,tick,seq:0,orders:[],shelf:[],flow:newFlow(),people:[],
 prices:{},sales:{},gearSales:[],journal:[],turn:0,tax:0,volume:0};
 ensurePeople(b,w);
 return b
@@ -121260,15 +121379,31 @@ if(!committed.has(o.leader))committed.set(o.leader,{});
 const row=committed.get(o.leader);
 row[o.mat]=(row[o.mat]||0)+o.qty
 }
-const crew=[],active=[],needs=new Map(),offers=new Map(),pressure=new Map();
-const rates=Object.create(null);
-for(const row of items)rates[row.id]=reference(row.id,b);
-const recipes=khEco.get('craft')?.modern||[],costs=new Map(),byJob={};
-const report={at:stamp,active:0,earned:0,repair:0,wash:0,kit:0,other:0,turn:0,tax:0,trades:0,consumed:{}};
-for(const r of recipes){
-(byJob[r.job]??=[]).push(r);
-costs.set(r.id,r.input.reduce((n,[k,q])=>n+rates[k]*q,0))
+const present=new Map();
+for(const person of w.P){
+if(person.j>day||b.people[person.i].who!==person.n)continue;
+let hours=0,duration=0;
+for(const [shift,wins,len] of hoursFor(w,person,day)){
+const to=hour+shift;
+let h=0;
+for(const [a,e] of wins)h+=Math.max(0,Math.min(to,e)-Math.max(to-6,a));
+if(h){hours+=h;duration+=len}
 }
+if(hours)present.set(person.i,[hours,duration])
+}
+const crew=[],rates=Object.create(null);
+const recipes=khEco.get('craft')?.modern||[],costs=new Map(),byJob={};
+const report={at:stamp,active:0,earned:0,repair:0,wash:0,kit:0,other:0,
+turn:b.flow.turn,tax:b.flow.tax,trades:b.flow.trades,consumed:{}};
+for(const r of recipes)(byJob[r.job]??=[]).push(r);
+function survey(){
+for(const row of items)rates[row.id]=reference(row.id,b);
+for(const r of recipes)costs.set(r.id,r.input.reduce((n,[k,q])=>n+rates[k]*q,0))
+}
+survey();
+reprice(b,stamp,tension(b,present,committed),costs);
+b.flow=newFlow();
+survey();
 const kitchen=byJob.cook||[],intermediate=kitchen.find(r=>r.t===2)?.need;
 const recent={},unfilled={},spare={},capacity={};
 let periods=0;
@@ -121303,25 +121438,48 @@ if(free>=target*2)capacity[id]=0;
 else if(free>=target)capacity[id]=Math.max(1,Math.ceil(open/4))
 }
 }
-const place=(map,id,row)=>{
-if(!map.has(id))map.set(id,[]);
-map.get(id).push(row)
-};
+function consume(p,id,n){
+const basis=takeStock(p,id,n);
+if(!basis)throw Error('耗用库存不足');
+if(currentProduct(id))report.consumed[id]=(report.consumed[id]||0)+n;
+return basis
+}
+function finish(p,i){
+const {m:make=[],u:uses={}}=p.plan||{};
+delete p.plan;
+for(const [id,n] of make){
+const r=recipes.find(v=>v.id===id),extra=fixedTools.has(id)?base(id)/2:0;
+if(!r)continue;
+const batch=Math.min(n,Math.floor(room(i,r.id)/r.out),extra?Math.floor(p.gold/extra):n,
+...r.input.map(([id,q])=>Math.floor(countStock(p,id)/q)));
+if(!batch)continue;
+let cost=extra*batch,known=true;
+for(const [id,q] of r.input){
+const [count,paid]=consume(p,id,q*batch);
+cost+=paid;if(count!==q*batch)known=false
+}
+payNpc(p,extra*batch);report.kit+=extra*batch;
+const out=r.out*batch;
+if(!alter(p,r.id,out,known?[out,cost]:[0,0]))throw Error('生产成本超出上限');
+p.xp=Math.min(1000,p.xp+batch*r.xp)
+}
+for(const [id,n] of Object.entries(uses)){
+const used=Math.min(n,countStock(p,id));
+if(used)consume(p,id,used)
+}
+for(const id of fixedTools)if(countStock(p,id)&&!p.kits.includes(id)){
+consume(p,id,1);p.kits.push(id)
+}
+}
 for(const person of w.P){
 if(person.j>day)continue;
 const i=person.i,p=b.people[i];
 if(p.who!==person.n)continue;
 if(p.recent?.length&&stamp-p.recent.at(-1)[0]>=28*PERIOD)p.recent=p.recent.filter(r=>stamp-r[0]<28*PERIOD);
-const plan=hoursFor(w,person,day);
-let hours=0,duration=0;
-for(const [shift,wins,len] of plan){
-const to=hour+shift;
-let h=0;
-for(const [a,e] of wins)h+=Math.max(0,Math.min(to,e)-Math.max(to-6,a));
-if(h){hours+=h;duration+=len}
-}
+const [hours,duration]=present.get(i)||[0,0];
 if(p.intent?p.washDay<day:hours)beginDay(p,day);
 if(!hours||p.actual?.includes(b.tick))continue;
+finish(p,i);
 const R=socR(b.seed,i,b.tick,8804);
 const lv=Math.max(p.out.lv,outfitLevel(w,person,day,p.out.days));
 const tier=Math.min(4,1+Math.floor(lv/10));
@@ -121356,11 +121514,13 @@ reviewGoal(p,person,b,w,day,raid,friends.get(i),feeling);
 tuneResident(p,person,lv,b,day,raid,feeling,report);
 kitCache.delete(p);
 for(const skill of p.lanes){
-const count=Math.round(gather*(skill==='fish'?.67:1.1));
 const weights=Array.from({length:tier},(_,x)=>{
 const id=skill+(x+1);return (1+.18*x)*bounded(rates[id]/base(id),.6,2.5)
 });
+const planned=weights.reduce((x,y)=>x+y,0);
+for(let x=0;x<tier;x++)weights[x]*=bounded(240/(120+countStock(p,skill+(x+1))),.15,1);
 const all=weights.reduce((x,y)=>x+y,0);
+const count=Math.round(gather*(skill==='fish'?.67:1.1)*all/planned);
 for(let j=0;j<count;j++){
 let n=R()*all;
 for(let l=0;l<tier;l++)if((n-=weights[l])<=0){const id=skill+(l+1);if(room(i,id))alter(p,id,1);break}
@@ -121478,6 +121638,7 @@ need(id,target);resale.set(id,cap)
 const reserve=Math.floor(p.reserve*.25);
 const budget={left:Math.max(0,p.gold-reserve)},pending=committed.get(i)||{};
 const means=bounded(Math.log((p.gold+1000)/(p.reserve+1000)),-1,2);
+const caps={};
 p.wish={};
 for(const id in want){
 const q=want[id];
@@ -121488,88 +121649,20 @@ const rate=.79+.29*R()+.1*means+(uses[id]?.07:0)+bounded(p.profit/100000,-.07,.0
 const bid=Math.max(1,Math.round(rates[id]*(rate+(raid&&uses[id]?.06:0)+bounded(experience*.0005,0,.04))));
 const cap=Math.min(bid,resale.get(id)??bid);
 const n=budgetOrder(budget,cap,available,room(i,id)-held);
-if(n)place(needs,id,{i,p,n,cap,reserve});
+if(n)caps[id]=cap;
 if(have+held+n)p.wish[id]=have+held+n
 }
-for(const id in p.stock){
-if(p.stock[id]<=(want[id]||0)||goods[id].legacy)continue;
-const n=p.stock[id]-(want[id]||0);
-const price=Math.max(1,Math.round(rates[id]*(.84+R()*.30+(role===4?.06:0)-(poor?.07:0))));
-place(offers,id,{p,i,price,n})
-}
-active.push({p,i,make,uses})
-}
-const stalled=new Map();
-for(const id of new Set([...offers.keys(),...needs.keys()])){
-const asks=offers.get(id)||[],bids=needs.get(id)||[];
-const sum=rows=>rows.reduce((s,x)=>s+x.n,0);
-pressure.set(id,[sum(bids),sum(asks)]);
-if(!asks.length)continue;
-asks.sort((x,y)=>x.price-y.price);
-let j=0;
-for(const buyer of bids.sort((x,y)=>y.cap-x.cap)){
-while(buyer.n&&j<asks.length){
-preferPeer(asks,j,friends.get(buyer.i));
-const seller=asks[j],unit=seller.price;
-if(unit>buyer.cap||seller.i===buyer.i)break;
-const n=Math.min(buyer.n,seller.n,room(buyer.i,id),Math.floor((buyer.p.gold-buyer.reserve)/unit));
-if(n<=0)break;
-const total=n*unit,tax=fee(total);
-const basis=takeStock(seller.p,id,n);
-if(!basis||!alter(buyer.p,id,n,[n,total]))throw Error('市场交割库存异常');
-seller.p.gold+=total-tax;buyer.p.gold-=total;
-soldStock(seller.p,stamp,id,n,total-tax,basis);
-remember(buyer.p,stamp,id,-n,total);
-seller.n-=n;buyer.n-=n;if(!seller.n)j++;
-fill(b,id,total,n,buyer.i,seller.i,stamp);
-report.tax+=tax;report.turn+=total;report.trades++
-}
-}
-for(const seller of asks)if(seller.n>0){
-const p=seller.p,[held,paid]=p.basis?.[id]||[0,0];
-const qty=Math.max(0,seller.n-(countStock(p,id)-held));
-const value=qty?splitCost(paid,qty,held):0;
-if(value>(stalled.get(p)?.value||0))stalled.set(p,{id,value})
-}
-}
-for(const [p,{id}] of stalled)remember(p,stamp,id,0,0);
-function consume(p,id,n){
-const basis=takeStock(p,id,n);
-if(!basis)throw Error('耗用库存不足');
-if(currentProduct(id))report.consumed[id]=(report.consumed[id]||0)+n;
-return basis
-}
-for(const {p,i,make,uses} of active){
-for(const [r,extra,n] of make){
-const batch=Math.min(n,Math.floor(room(i,r.id)/r.out),extra?Math.floor(p.gold/extra):n,
-...r.input.map(([id,q])=>Math.floor(countStock(p,id)/q)));
-if(!batch)continue;
-let cost=extra*batch,known=true;
-for(const [id,q] of r.input){
-const [count,paid]=consume(p,id,q*batch);
-cost+=paid;if(count!==q*batch)known=false
-}
-payNpc(p,extra*batch);report.kit+=extra*batch;
-const out=r.out*batch;
-if(!alter(p,r.id,out,known?[out,cost]:[0,0]))throw Error('生产成本超出上限');
-p.xp=Math.min(1000,p.xp+batch*r.xp)
-}
-for(const [id,n] of Object.entries(uses)){
-const used=Math.min(n,countStock(p,id));
-if(used)consume(p,id,used)
-}
-for(const id of fixedTools)if(countStock(p,id)&&!p.kits.includes(id)){
-consume(p,id,1);p.kits.push(id)
-}
+const plan={};
+if(make.length)plan.m=make.map(([r,,n])=>[r.id,n]);
+if(Object.keys(uses).length)plan.u=uses;
+if(Object.keys(caps).length)plan.c=caps;
+if(Object.keys(plan).length)p.plan=plan;
+report.active++
 }
 groupRuns(w,b,crew);
 for(const r of crew)fieldFinds(r);
-gearExchange(b,w,crew,chars,stamp,report);
-report.active=active.length;
-b.turn+=report.turn;b.tax+=report.tax;b.volume+=report.trades;
 b.journal.push(report);if(b.journal.length>120)b.journal.shift();
-if(b.journal.length>USAGE_PERIODS)delete b.journal.at(-USAGE_PERIODS-1).consumed;
-reprice(b,stamp,pressure,costs)
+if(b.journal.length>USAGE_PERIODS)delete b.journal.at(-USAGE_PERIODS-1).consumed
 }
 const kitSlots=['weapon','head','shoulder','chest','hands','legs','feet','neck','back','wrist','ring','ring2','trinket','trinket2']
 const kitCache=new WeakMap()
@@ -121954,63 +122047,176 @@ if(raid||lowest===40)for(const r of team)progressRun(r,{boss,heroic:false,passed
 }
 arrange(true);arrange(false)
 }
-function postTime(r){
-let n=r.R()*r.spans.reduce((sum,[s,e])=>sum+e-s,0);
-for(const [s,e] of r.spans){
-if(n<=e-s)return s+n;
-n-=e-s
+const calls=new WeakMap();
+function callersFor(b,w,tick){
+const known=calls.get(w);
+if(known&&known.tick===tick&&known.seed===b.seed&&known.n===b.people.length&&known.d===w.d)return known.slots;
+const stamp=(tick+1)*PERIOD,day=socDayN(stamp-1),hour=socHour(stamp-1)+1/3600;
+const slots=Array.from({length:24},()=>[]);
+for(const person of w.P){
+const p=b.people[person.i];
+if(person.j>day||p?.who!==person.n)continue;
+const plan=hoursFor(w,person,day);
+if(!plan.length)continue;
+const R=socR(b.seed,person.i,tick,8811),open=[];
+for(let n=0;n<24;n++){
+const at=hour-6+n/4;
+if(plan.some(([shift,wins])=>wins.some(([a,e])=>at+shift>=a&&at+shift<e)))open.push(n)
 }
-return r.spans.at(-1)[0]
+if(!open.length)continue;
+const times=open.filter(()=>R()<.4);
+if(!times.length)times.push(socPick(open,R));
+const look=times[Math.floor(R()*times.length)];
+for(const n of times)slots[n].push({i:person.i,gear:n===look,sell:n===times[0]||R()<.5,order:R()})
 }
-function gearExchange(b,w,crew,chars,stamp,report){
-if(!gearService()||!crew.length)return;
-const book={people:b.people,at:stamp,gearSales:b.gearSales,seq:0,orders:[],tax:0,turn:0,volume:0};
-const x={b:book,w,chars,now:stamp,events:[]};
-const R=socR(b.seed,b.tick,19003),count=new Map(),posted=[];
-const selling=new Set(b.orders.filter(o=>o.gear).map(o=>o.owner));
-for(const {r:s} of crew.map(r=>({r,key:R()})).sort((a,c)=>a.key-c.key)){
-const {p}=s;
-if(!p.pieces.length||p.pieces.length>5||selling.has(s.i)||!s.spans.length)continue;
-const time=postTime(s),segment=Math.floor(time*2);
-if((count.get(segment)||0)>=6)continue;
-count.set(segment,(count.get(segment)||0)+1);
-const at=Math.floor(stamp-PERIOD+time*3600000);
+for(const row of slots)row.sort((x,y)=>x.order-y.order);
+calls.set(w,{tick,seed:b.seed,n:b.people.length,d:w.d,slots});
+return slots
+}
+function marketStep(x,s){
+const {b,w}=x,T=s*STEP;
+closeDue(x,T,T%PERIOD===0);
+if(T%PERIOD===0&&b.tick<T/PERIOD){workPeriod(b,w,T,x.chars);b.tick++}
+const R=socR(b.seed,s,8812),row=callersFor(b,w,Math.floor(s/24))[s%24];
+for(const {i,gear} of row){
+shop(x,i,T);
+if(gear||!x.quiet&&b.orders.some(o=>o.gear&&hero(o.owner)))tryGear(x,i,T,!gear)
+}
+for(const {i,sell} of row)if(sell)offerGoods(x,i,T,R);
+b.slot=s
+}
+function friendsOf(w,day,i){
+const set=new Set();
+for(const e of w.life?.kin?.edges||[])if(e.d<=day&&['friend','school','grad'].includes(e.k)){
+if(e.a===i)set.add(e.b);else if(e.b===i)set.add(e.a)
+}
+return set
+}
+function shop(x,i,T){
+const {b}=x,p=b.people[i],caps=p.plan?.c;
+if(!caps)return;
+const r=rackFor(b);
+let peers;
+for(const id in caps){
+const cap=caps[id],list=r.goods.get(id);
+const room=9999-countStock(p,id)-ownLots(r,i).reduce((n,o)=>n+(o.mat===id?o.qty:0),0);
+let need=(p.wish[id]||0)-countStock(p,id);
+if(need<=0){delete caps[id];continue}
+need-=incoming(r,i,id);
+if(!list?.length||need<=0)continue;
+const spare=()=>p.gold-Math.floor(p.reserve*.25);
+const real=x.quiet?[]:list.filter(o=>hero(o.owner)||hero(o.leader));
+const haggle=(top,sale)=>{
+for(const o of real){
+if(need<=0)return;
+if(o.owner===i||o.leader===i||!b.orders.includes(o)||endOf(o)<=T||o.qty>need*2||sale&&unitOf(o)<=top)continue;
+const value=Math.min(o.buy-1,Math.floor(top*o.qty),spare());
+if(value<minimum(o))continue;
+placeBid(x,o,i,value,T);
+if(o.leader===i)need-=o.qty
+}
+};
+const rival=real.length&&list.find(o=>!real.includes(o)&&o.owner!==i);
+if(rival)haggle(Math.min(cap,unitOf(rival)),true);
+for(let j=0;need>0&&j<list.length;){
+if(unitOf(list[j])>cap)break;
+if(j+1<list.length&&unitOf(list[j+1])===unitOf(list[j]))preferPeer(list,j,peers??=friendsOf(x.w,socDayN(T),i));
+const o=list[j],money=spare();
+if(o.owner===i||o.leader===i||endOf(o)<=T){j++;continue}
+const whole=hero(o.owner)||o.leader!==null;
+const n=whole?o.qty:Math.min(need,o.qty,Math.floor(money/unitOf(o)),room);
+if(n<1)break;
+if(whole&&(n>need*2||o.buy>money||n>room)){j++;continue}
+if(n===o.qty?settle(x,o,T,i,true):takePart(x,o,n,i,T)){j++;continue}
+need-=n
+}
+haggle(cap,false);
+if(p.wish[id]<=countStock(p,id))delete caps[id]
+}
+if(!Object.keys(caps).length){delete p.plan.c;if(!Object.keys(p.plan).length)delete p.plan}
+}
+function takePart(x,o,n,i,T){
+const {b}=x,r=rackFor(b),total=bounded(Math.round(unitOf(o)*n),1,o.buy-1),left=o.qty-n;
+const [known,cost]=o.basis,used=Math.max(0,n-(o.qty-known)),paid=used?splitCost(cost,used,known):0;
+const error=settle(x,{...o,id:FIRST_SHARED+(++b.seq),qty:n,start:total,buy:total,basis:[used,paid]},T,i,true);
+if(error)return error;
+unshelve(r,o);
+const rest=Math.max(2,o.buy-total);
+o.qty=left;o.buy=rest;o.start=openingBid(rest);o.basis=[known-used,cost-paid];
+o.id=FIRST_SHARED+(++b.seq);
+shelve(r,o);
+return ''
+}
+function offerGoods(x,i,T,R){
+const {b}=x,p=b.people[i],r=rackFor(b);
+offerPiece(x,i,T,R);
+const own=ownLots(r,i);
+let free=SLOTS-own.length;
+if(free<=0)return;
+const rows=[],listed=new Set(own.map(o=>o.mat));
+for(const id in p.stock){
+const n=p.stock[id]-(p.wish[id]||0);
+if(n<=0||listed.has(id)||goods[id].legacy)continue;
+const [count,size]=rackOf(goods[id]);
+rows.push({id,n:Math.min(n,size),count,fill:(r.goods.get(id)?.length||0)/count})
+}
+rows.sort((a,c)=>a.fill-c.fill);
+for(const {id,n,count} of rows){
+const unit=reference(id,b)*(.84+R()*.30+(p.role===4?.06:0)-(p.gold<p.reserve?.07:0));
+const buy=bounded(Math.round(unit*n),2,MAX_PRICE);
+let shown=0,dear=null;
+for(const o of r.goods.get(id)||[])if(!hero(o.owner)){shown++;if(o.leader===null)dear=o}
+if(shown>=count||r.count>=SHELF){
+if(!dear||unitOf(dear)<=buy/n*1.03||!receive(x,dear,dear.owner))continue;
+popOrder(b,dear)
+}
+startOrder(x,i,0,T,id,n,openingBid(buy),buy);
+if(--free<=0)break
+}
+}
+const pieceRank=v=>ITEM[v.id].q*1000+(ITEM[v.id].il||0);
+function offerPiece(x,i,T,R){
+const {b}=x,p=b.people[i],r=rackFor(b);
+if(!p.pieces.length||!gearService()||ownLots(r,i).length>=SLOTS||ownLots(r,i).some(o=>o.gear))return;
 let j=0;
-for(let k=1;k<p.pieces.length;k++)if(p.pieces[k].q>p.pieces[j].q)j=k;
-const gear=p.pieces.splice(j,1)[0],worth=piecePrice(gear,book);
-const ask=bounded(Math.ceil(worth*(1.15+.5*R())),1,MAX_PRICE);
-const o=startOrder(x,s.i,0,at,gearKey,1,ask,ask,gear);
-s.ownOnMarket=gear.id;
-posted.push({o,s,time,worth,seen:new Set()})
+for(let k=1;k<p.pieces.length;k++)if(pieceRank(p.pieces[k])>pieceRank(p.pieces[j]))j=k;
+const gear=p.pieces[j],rare=ITEM[gear.id].q>1,list=(r.goods.get(gearKey)||[]).filter(o=>!hero(o.owner));
+const green=list.filter(o=>ITEM[o.gear.id].q<2);
+if(!rare&&green.length>=GREEN_LOTS||list.length>=GEAR_LOTS||r.count>=SHELF){
+const o=green.sort((a,c)=>pieceRank(a.gear)-pieceRank(c.gear))[0];
+if(!o||pieceRank(o.gear)>=pieceRank(gear)||!receive(x,o,o.owner))return;
+popOrder(b,o)
 }
-const visitors=crew.filter(r=>{
-const {lv,p}=r,gap=khGuildIl(r.eq)<(lv===40?46:lv+1);
-return p.gold>p.reserve&&r.R()<bounded((gap?.52:.25)+[.07,0,.04,.02,.19][p.role]+.03*r.pref.style,.05,.91)
-});
-const rounds=[];
-for(const lot of posted)for(const minute of [3,13,26]){
-const t=lot.time+minute/60;
-if(t<6)rounds.push({lot,t,minute})
+p.pieces.splice(p.pieces.indexOf(gear),1);
+const ask=bounded(Math.ceil(piecePrice(gear,b)*(1.15+.5*R())),1,MAX_PRICE);
+startOrder(x,i,0,T,gearKey,1,ask,ask,gear)
 }
-for(const {lot,t,minute} of rounds.sort((a,c)=>a.t-c.t)){
-if(lot.sold)continue;
-const {o,s,seen,worth}=lot,gear=o.gear,it=ITEM[gear.id];
-const from=Math.floor(R()*visitors.length);
-for(let k=0;k<visitors.length;k++){
-const r=visitors[(k+from)%visitors.length],{p,z,lv}=r;
-if(s===r||seen.has(r.i)||!presentAt(r,t,0)||p.pieces.length>=6||it.il>lv+8||
-p.gold-p.reserve<o.buy||!mayEquip({cls:z.c,lv},it))continue;
-seen.add(r.i);
-if(r.ownOnMarket===it.id||p.pieces.some(g=>g.id===it.id)||!betterSlot(r,it,gear.roll))continue;
-const offer=offerGear(z,p,gear,worth,b.seed,lv);
-if(!offer||offer.cap<o.buy||settle(x,o,o.from+minute*60000,r.i,true))continue;
-bindPurchase(p,gear,offer.slot);
-if(offer.lasting)p.fresh=gear.uid;
-lot.sold=true;s.ownOnMarket=null;break
+function tryGear(x,i,T,only=false){
+const {b,w}=x,p=b.people[i],person=w.P[i],list=rackFor(b).goods.get(gearKey)?.filter(o=>!only||hero(o.owner));
+if(!list?.length||!gearService()||p.pieces.length>=6||p.gold<=p.reserve)return;
+const R=socR(b.seed,i,b.tick,8814),pref=taste(person,b.seed),lv=Math.max(p.out?.lv||1,outfitLevel(w,person,socDayN(T),p.out?.days||0)),look={};
+const eager=khGuildIl(p.out?.eq||natural(person,lv))<(lv===LV_CAP?46:lv+1)?.52:.25;
+const eq=look.eq=wearing(p,person,p.out?.eq||natural(person,lv),lv),free=p.gold-p.reserve;
+const keen=R()<bounded(eager+[.07,0,.04,.02,.19][p.role]+.03*pref.style,.05,.91);
+const selling=ownLots(rackFor(b),i).find(o=>o.gear)?.gear.id;
+let best=null;
+for(const o of list){
+const it=ITEM[o.gear.id];
+if(free<o.buy||o.owner===i||!keen&&p.role!==4&&!hero(o.owner)||endOf(o)<=T||it.il>lv+8||!mayEquip({cls:person.c,lv},it)||
+selling===it.id||p.pieces.some(g=>g.id===it.id))continue;
+const worth=piecePrice(o.gear,b);
+if(o.buy>worth*5)continue;
+const deal=p.pieces.length<5&&p.role===4&&o.buy<worth-fee(worth)&&o.buy<=.15*free&&experienceOf(p,gearKey,T).risk<=0;
+const poor=o.buy>free*.72||keySlot(khSlotBase(it.slot)).every(s=>{const old=ITEM[eq[s]];return old&&old.il>it.il+8&&it.q<=old.q});
+const offer=deal||poor||!keen&&!hero(o.owner)?null:offerGear(person,p,o.gear,worth,b.seed,lv,look);
+if(!deal&&(!offer||offer.cap<o.buy))continue;
+const gain=deal?0:offer.gain*(offer.lasting?1.5:1);
+if(!best||gain>best.gain)best={o,offer,gain}
 }
-}
-for(const {o,sold} of posted)if(!sold&&settle(x,o,Math.min(stamp,o.from+LIFE)))throw Error('寄售装备退回失败');
-report.tax+=book.tax;report.turn+=book.turn;report.trades+=book.volume
+if(!best||settle(x,best.o,T,i,true)||!best.offer)return;
+bindPurchase(p,best.o.gear,best.offer.slot);
+outfitCache.delete(p);
+if(best.offer.lasting)p.fresh=best.o.gear.uid
 }
 const visitorRanges={3:[50,54],4:[54,58],5:[57,59],6:[46,49]};
 const visitorPool=new Map();
@@ -122135,10 +122341,9 @@ if(!good(id))return 0;
 const held=khEco.get('aid')?.restricted?.(ch,id,d)??d.aidBound?.[id]??0;
 return int(held,0,999999)?Math.max(0,quantity(d,id)-held):0
 }
-const gearKey='@gear';
 const viewFields=['id','shared','from','mat','qty','start','buy','seller','by','top','second','hold'];
 function viewValid(o,m){
-return keys(o,viewFields)&&int(o.shared,FIRST_SHARED+1,Number.MAX_SAFE_INTEGER)&&
+return (keys(o,viewFields)||keys(o,viewFields.concat('end'))&&int(o.end,o.from+1,o.from+LIFE))&&int(o.shared,FIRST_SHARED+1,Number.MAX_SAFE_INTEGER)&&
 (o.seller?name(o.seller)&&o.id===o.shared:int(o.id,-m.seq,-1))&&
 good(o.mat)&&int(o.qty,1,MAX_QTY)&&int(o.from,0,m.at)&&
 int(o.start,1,MAX_PRICE-1)&&int(o.buy,o.start+1,MAX_PRICE)&&
@@ -122156,11 +122361,18 @@ function project(o,ch,chars,w,b){
 const mine=o.owner===ch.id;
 return {id:mine?-o.seq:o.id,shared:o.id,from:o.from,mat:o.mat,qty:o.qty,start:o.start,buy:o.buy,
 seller:mine?'':actorName(w,chars,o.owner,b),by:o.leader===null?null:actorName(w,chars,o.leader,b),
-top:o.top,second:o.second,hold:o.leader===ch.id?o.top:0}
+top:o.top,second:o.second,hold:o.leader===ch.id?o.top:0,end:endOf(o)}
 }
-function snapshot(ch){
-const m=khEco.read(ch).market;
-return copy(m.at===undefined?{seq:0,at:0,orders:[],log:[]}:m)
+function snapshot(ch,save=SAVE){
+const m=khEco.read(ch).market,b=save?.khMarket;
+if(m.at===undefined)return {seq:0,at:0,orders:[],log:[]};
+const rows=b?shelfView(ch,save.chars,save.soc,b):m.orders.filter(o=>o.shared);
+return {...copy({...m,orders:m.orders.filter(o=>!o.shared)}),orders:copy(m.orders.filter(o=>!o.shared)).concat(rows)}
+}
+function shelfView(ch,chars,w,b){
+const rows=[];
+for(const o of lots(b))if(!o.gear)rows.push(project(o,ch,chars,w,b));
+return rows
 }
 function restoreView(ch,save){
 try{
@@ -122170,7 +122382,7 @@ const b=save.khMarket,m=ch.khEco?.market;
 if(ch.khEco!==undefined&&!valid(m))return false;
 if(!m?.orders)return true;
 const chars=save.chars.includes(ch)?save.chars:save.chars.concat(ch);
-const publicRows=b?b.orders.filter(o=>!o.gear).map(o=>project(o,ch,chars,save.soc,b)):[];
+const publicRows=b?shelfView(ch,chars,save.soc,b):[];
 const personal=o=>o.shared&&(!o.seller||o.hold);
 const owned=m.orders.filter(personal),current=publicRows.filter(personal);
 if(owned.length!==current.length||owned.some(o=>!current.some(v=>v.shared===o.shared&&
@@ -122180,6 +122392,7 @@ const next={...m,at:b?.at??m.at,orders:legacy.concat(publicRows)};
 if(legacy.some(o=>!validOrder(o,next.at)))next.legacyAt=m.legacyAt??m.at;
 else delete next.legacyAt;
 if(!valid(next))return false;
+showShelf(next,next.orders);
 const candidate={...ch,khEco:{...ch.khEco,market:next}};
 if(!validWorld({...save,chars:chars.map(c=>c===ch?candidate:c)}))return false;
 ch.khEco=candidate.khEco;
@@ -122187,10 +122400,10 @@ return true
 }catch{return false}
 }
 function protectedResidents(save=SAVE){
-return [...new Set((save?.khMarket?.orders||[]).flatMap(o=>[o.owner,o.leader]).filter(Number.isInteger))]
+return [...new Set(lots(save?.khMarket).filter(o=>hero(o.owner)||o.leader!==null).flatMap(o=>[o.owner,o.leader]).filter(Number.isInteger))]
 }
 function canDelete(ch,save=SAVE){
-return !ch.khGearMarket?.orders?.length&&!save?.khMarket?.orders?.some(o=>o.owner===ch.id||o.leader===ch.id)&&
+return !ch.khGearMarket?.orders?.length&&!lots(save?.khMarket).some(o=>o.owner===ch.id||o.leader===ch.id)&&
 !khEco.read(ch).market.orders?.some(o=>!o.shared&&(!o.seller||o.hold))
 }
 const funds=n=>int(n,0,Number.MAX_SAFE_INTEGER);
@@ -122206,10 +122419,25 @@ return p.recent===undefined||list(p.recent,MAX_RECENT)&&p.recent.every(r=>
 list(r,5)&&r.length===5&&int(r[0],0,at)&&(good(r[1])||r[1]===gearKey)&&int(r[2],-9999,9999)&&
 funds(r[3])&&(r[2]?r[3]>0:r[3]===0)&&(r[4]===null||r[2]>0&&int(r[4],-Number.MAX_SAFE_INTEGER,r[3])))
 }
+function planValid(p){
+if(p===undefined)return true;
+const fields=Object.keys(p??{});
+return recordLike(p)&&fields.length>0&&fields.every(k=>['m','u','c'].includes(k))&&
+(p.m===undefined||list(p.m,4)&&p.m.length>0&&p.m.every(r=>list(r,2)&&r.length===2&&currentProduct(r[0])&&int(r[1],1,99)))&&
+[[p.u,9999],[p.c,MAX_PRICE*10]].every(([v,max])=>v===undefined||recordLike(v)&&Object.entries(v).every(([id,n])=>good(id)&&int(n,1,max)))
+}
+function flowValid(f){
+return keys(f,['turn','tax','trades','sold'])&&funds(f.turn)&&funds(f.tax)&&funds(f.trades)&&recordLike(f.sold)&&
+Object.entries(f.sold).every(([id,r])=>good(id)&&list(r,3)&&r.length===3&&r.every(funds)&&r[1]<=r[0]&&r[2]<=r[0])
+}
+function rowValid(r,b){
+return Array.isArray(r)&&[6,8,9].includes(r.length)&&r.slice(0,2).concat(r.slice(3,8)).every(n=>int(n,0,Number.MAX_SAFE_INTEGER))&&
+r[0]>0&&typeof r[2]==='string'&&int(r[5],0,Math.floor(b.at/STEP))&&(r.length===9)===(r[2]===gearKey)&&(r.length<9||recordLike(r[8]))
+}
 function memberValid(p,at){
 const stock=x=>recordLike(x)&&Object.entries(x).every(([id,n])=>good(id)&&int(n,1,9999));
 return recordLike(p)&&name(p.who)&&list(p.pieces,6)&&(p.actual===undefined||list(p.actual,16)&&p.actual.every(funds))&&funds(p.gold)&&funds(p.held)&&funds(p.gold+p.held)&&stock(p.stock)&&stock(p.wish)&&
-booksValid(p,at)&&int(p.origin,0,4)&&int(p.role,0,4)&&typeof p.quest==='boolean'&&jobs31.includes(p.job)&&list(p.lanes,2)&&p.lanes.length===2&&p.lanes.every(v=>family.includes(v))&&
+booksValid(p,at)&&planValid(p.plan)&&int(p.origin,0,4)&&int(p.role,0,4)&&typeof p.quest==='boolean'&&jobs31.includes(p.job)&&list(p.lanes,2)&&p.lanes.length===2&&p.lanes.every(v=>family.includes(v))&&
 int(p.goal,60,100)&&int(p.reserve,0,100000)&&int(p.upgrades,0,2)&&int(p.dye,0,1)&&int(p.wear,0,12000)&&
 int(p.xp,0,1000)&&list(p.learned,120)&&p.learned.every(id=>good(id)&&!!goods[id].job)&&
 list(p.kits,5)&&p.kits.every(id=>fixedTools.has(id))&&int(p.profit,-100000,100000)&&
@@ -122231,12 +122459,13 @@ try{
 const b=save?.khMarket,w=save?.soc,chars=save?.chars;
 if(!Array.isArray(chars)||!validOutfits(save))return false;
 if(b===undefined)return chars.every(c=>!(c.khEco?.market?.orders||[]).some(o=>o.shared));
-if(!keys(b,['v','seed','at','tick','seq','orders','people','prices','sales','gearSales','journal','turn','tax','volume','slot'])||
+const modern=b?.shelf!==undefined,fields=['v','seed','at','tick','seq','orders','people','prices','sales','gearSales','journal','turn','tax','volume','slot'];
+if(!keys(b,modern?fields.concat('shelf','flow'):fields)||modern&&(!list(b.shelf,SHELF)||!b.shelf.every(r=>rowValid(r,b))||!flowValid(b.flow))||
 b.v!==1||!Array.isArray(w?.P)||w.seed!==b.seed||!int(b.at,0,MAX_TIME-LIFE)||
 b.tick!==Math.floor(b.at/PERIOD)||!int(b.slot,-1,Math.floor(b.at/STEP))||
 !list(b.people,w.P.length)||!b.people.length||!b.people.every((p,i)=>w.P[i].i===i&&memberValid(p,b.at)&&outfitValid(p,w.P[i])&&kitValid(p,w.P[i],w.P.length))||
 !funds(b.turn)||!funds(b.tax)||b.tax>b.turn||!funds(b.volume)||!int(b.seq,0,Number.MAX_SAFE_INTEGER-FIRST_SHARED)||
-!list(b.orders,2*(BATCH+CRAFT_BATCH+PLAN_BATCH)+6+SLOTS*2*chars.length)||
+!list(b.orders,modern?SLOTS*3*chars.length+SHELF:2*(BATCH+CRAFT_BATCH+PLAN_BATCH)+6+SLOTS*2*chars.length)||
 !recordLike(b.prices)||!recordLike(b.sales)||!list(b.journal,120)||b.journal.length!==Math.min(b.tick,120))return false;
 for(const [id,v] of Object.entries(b.prices))if(!good(id)||!Number.isFinite(v)||v<1||v>=MAX_PRICE)return false;
 const idOk=k=>hero(k)?chars.some(c=>c.id===k):int(k,0,b.people.length-1);
@@ -122248,12 +122477,16 @@ if(!good(id)||!list(s,48)||!s.every(q=>list(q,4)&&q.length===4&&int(q[0],0,b.at)
 [q[1],q[2]].every(n=>int(n,-1,b.people.length-1))&&q[1]!==q[2]&&Number.isFinite(q[3])&&q[3]>=0&&q[3]<=MAX_PRICE))return false
 }
 if(!b.journal.every((r,i)=>validPeriod(b,r,i)))return false;
-const held=new Map(),ids=new Set(),sold=new Map(),bids=new Map();
-for(const o of b.orders){
+const held=new Map(),ids=new Set(),sold=new Map(),bids=new Map(),all=modern?lots(b):b.orders;
+for(const o of all){
 const fields=['id','seq','mat','qty','start','buy','from','owner','leader','top','second','checked','gear'];
 if(Object.hasOwn(o,'basis')){
 if(hero(o.owner)||!basisValid(o.basis,o.qty))return false;
 fields.push('basis')
+}
+if(modern&&Object.hasOwn(o,'end')){
+if(!int(o.end,o.from+1,o.from+LIFE))return false;
+fields.push('end')
 }
 if(!keys(o,fields)||
 !int(o.id,FIRST_SHARED+1,FIRST_SHARED+b.seq)||ids.has(o.id)||!int(o.from,0,b.at)||
@@ -122275,21 +122508,22 @@ for(const [i,held] of consigned(b)){
 const p=b.people[i];
 for(const [id,n] of Object.entries(held))if(countStock(p,id)+n>9999)return false
 }
-const publicOrders=b.orders.filter(o=>!o.gear);
+const publicOrders=all.filter(o=>!o.gear);
 for(const ch of chars){
 const m=ch.khEco?.market;
 if(!m?.orders){
-if(b.orders.some(o=>o.owner===ch.id||o.leader===ch.id))return false;
+if(all.some(o=>o.owner===ch.id||o.leader===ch.id))return false;
 continue
 }
 if(!valid(m)||(ch.khGearMarket?.orders.length||0)+(sold.get(ch.id)||0)+m.orders.filter(o=>!o.shared&&!o.seller).length>SLOTS)return false;
-const own=b.orders.filter(o=>o.owner===ch.id);
+const own=all.filter(o=>o.owner===ch.id);
 if(own.some(o=>o.seq>m.seq)||new Set(own.map(o=>o.seq)).size!==own.length)return false;
-const seen=m.orders.filter(o=>o.shared);
-if(seen.length!==publicOrders.length||m.at!==b.at)return false;
-for(const [i,o] of publicOrders.entries()){
+const seen=m.orders.filter(o=>o.shared&&(!modern||isPersonal(o))),
+rows=modern?publicOrders.filter(o=>o.owner===ch.id||o.leader===ch.id):publicOrders;
+if(seen.length!==rows.length||m.at!==b.at)return false;
+for(const [i,o] of rows.entries()){
 const row=project(o,ch,chars,w,b);
-if(viewFields.some(k=>seen[i][k]!==row[k]))return false
+if((modern?viewFields.concat('end'):viewFields).some(k=>seen[i][k]!==row[k]))return false
 }
 }
 return true
@@ -122320,7 +122554,7 @@ if(!int(now,0,MAX_TIME-LIFE))return {ok:false,error:'市集时间异常'};
 if(!prepared&&save.khMarket&&Math.floor(now/PERIOD)-save.khMarket.tick>120){
 return {ok:false,error:'长时间离线，正在分批核账，请稍后刷新',pending:true}
 }
-const b=prepared|| (save.khMarket?copy(save.khMarket):makeBook(w,now));
+const b=prepared||(save.khMarket?openBook(save.khMarket):makeBook(w,now));
 ensurePeople(b,w);
 if(!prepared)watchWear(b,w);
 const fields=[...(gearApi()?.fields||[]),'khGearMarket'],draft=save.chars.map(c=>{
@@ -122338,19 +122572,14 @@ m.orders=m.orders.filter(o=>!o.shared);
 settleOld(c,now,events);
 m.at=now
 }
-while(b.tick<Math.floor(now/PERIOD)){
-const stamp=(b.tick+1)*PERIOD;
-advanceBook(x,stamp);
-workPeriod(b,w,stamp,draft);b.tick++
-}
+advance(x,now);
 b.at=now;
-if(until===undefined)populate(x);
-advanceBook(x,now);
 const error=action(x);
 if(error)return {ok:false,rejected:true,error};
+closeBook(b);
 for(const c of draft)if(c.khEco.market.orders){
-const m=c.khEco.market;
-m.orders.push(...b.orders.filter(o=>!o.gear).map(o=>project(o,c,draft,w,b)))
+const m=c.khEco.market,rows=shelfView(c,draft,w,b);
+showShelf(m,m.orders.concat(c===me?rows:rows.filter(isPersonal)))
 }
 const next={...save,chars:draft,khMarket:b};
 if(!validWorld(next)||!draft.every(c=>funds(c.gold)&&khEco.valid(c.khEco)&&(!c.khGear||gearApi()?.validChar(c)))){
@@ -122394,10 +122623,10 @@ return o.gear?receiver.pieces.length<6:countStock(receiver,o.mat)+o.qty<=9999
 }
 function oldDue(c,now){
 const m=c.khEco?.market,g=c.khGearMarket;
-if(g?.orders.some(o=>o.deal&&o.deal<=now||o.at+LIFE<=now&&(o.at+LIFE>g.at||hasRoom(c,gearKey,1))))return true;
+if(g?.orders.some(o=>o.deal&&o.deal<=now||o.at+OLD_LIFE<=now&&(o.at+OLD_LIFE>g.at||hasRoom(c,gearKey,1))))return true;
 if(m?.legacyAt!==undefined)return true;
-return m?.orders?.some(o=>!o.shared&&o.from+LIFE<=now&&
-(o.from+LIFE>m.at||(!o.seller||o.hold&&funds(c.gold+(o.hold-price(quote(o,now)))))&&hasRoom(c,o.mat,o.qty)))
+return m?.orders?.some(o=>!o.shared&&o.from+OLD_LIFE<=now&&
+(o.from+OLD_LIFE>m.at||(!o.seller||o.hold&&funds(c.gold+(o.hold-price(quote(o,now)))))&&hasRoom(c,o.mat,o.qty)))
 }
 function preparing(save=SAVE,ch=CH){
 return !!job&&job.save===save&&job.old===save.khMarket&&job.ch===ch
@@ -122407,14 +122636,15 @@ const save=SAVE,w=save?.soc,ch=CH,old=save?.khMarket;
 if(!w?.P?.length||!ch||writing||!save.chars.includes(ch))return Promise.resolve(false);
 if(preparing(save,ch))return job.ready;
 const now=Math.max(khEco.now(),old?.at||0,...save.chars.map(c=>Math.max(c.khEco?.market?.at||0,c.khGearMarket?.at||0)));
-const target=Math.floor(now/PERIOD);
-const due=old?.orders.some(o=>o.from+LIFE<=now&&(o.from+LIFE>old.at||canRetry(save,o))||
-hero(o.owner)&&o.checked<3&&o.from+[3,13,26][o.checked]*60000<=now);
+const target=Math.floor(now/PERIOD),last=Math.floor(now/STEP);
+const rows=lots(old),due=rows.some(o=>(hero(o.owner)||hero(o.leader))&&
+(endOf(o)>old.at?endOf(o)<=now||last-old.slot>=4:canRetry(save,o)));
+const leaving=i=>rows.some(o=>o.owner===i||o.leader===i);
 const legacy=save.chars.some(c=>oldDue(c,now));
 if(old&&old.tick>=target&&old.people?.length===w.P.length&&!due&&!legacy&&
-old.people.every((p,i)=>p.out&&p.who===w.P[i].n))return Promise.resolve(true);
+old.people.every((p,i)=>p.out&&(p.who===w.P[i].n||leaving(i))))return Promise.resolve(true);
 if(!validWorld(save))return Promise.resolve(false);
-let b=old?copy(old):makeBook(w,now);
+let b=old?openBook(old):makeBook(w,now);
 ensurePeople(b,w);
 watchWear(b,w);
 const task=job={save,old,ch};
@@ -122422,21 +122652,23 @@ task.ready=new Promise(done=>{
 const finish=v=>{if(job===task)job=null;done(v)};
 const checkpoint=at=>{
 if(!transact(ch,()=>'',b,at).ok)return false;
-task.old=save.khMarket;b=copy(task.old);watchWear(b,w);return true
+task.old=save.khMarket;b=openBook(task.old);watchWear(b,w);return true
 };
 const step=()=>{
 if(job!==task||save!==SAVE||CH!==ch||save.khMarket!==task.old||w!==save.soc)return finish(false);
 try{
-if(b.tick<target&&b.orders.some(o=>o.from+LIFE>b.at)){
-if(b.tick+2>=target)return finish(transact(ch,()=>'',b).ok);
-if(!checkpoint((b.tick+2)*PERIOD))return finish(false);
+const live=Math.max(0,...b.orders.filter(o=>hero(o.owner)||hero(o.leader)).map(endOf));
+if(live>b.slot*STEP&&b.slot<last){
+const to=Math.ceil(live/STEP)*STEP;
+if(to>=now)return finish(transact(ch,()=>'',b).ok);
+if(!checkpoint(to))return finish(false);
 return setTimeout(step,0)
 }
-const stop=performance.now()+4;
-while(b.tick<target){
-workPeriod(b,w,(b.tick+1)*PERIOD,save.chars);b.tick++;
+const stop=performance.now()+4,x={b,w,chars:save.chars,me:ch,now,events:[],quiet:true};
+while(b.slot<last){
+marketStep(x,b.slot+1);
 if(task.old&&b.tick-task.old.tick>=28&&b.tick<target){
-if(!checkpoint(b.tick*PERIOD))return finish(false);
+if(!checkpoint(b.slot*STEP))return finish(false);
 return setTimeout(step,0)
 }
 if(performance.now()>=stop)return setTimeout(step,0)
@@ -122456,10 +122688,14 @@ const p=b.people[owner];
 o.basis=gear?takePieceCost(p,gear):takeStock(p,mat,qty);
 if(!o.basis)throw Error('寄售库存不足')
 }
-b.orders.push(o);
+b.orders.push(o);shelve(rackFor(b),o);
 return o
 }
-function popOrder(b,o){b.orders.splice(b.orders.indexOf(o),1)}
+function popOrder(b,o){
+const j=b.orders.indexOf(o);
+if(j<0)return;
+unshelve(rackFor(b),o);b.orders.splice(j,1)
+}
 function nameFor(x,key){return actorName(x.w,x.chars,key,x.b)}
 function wallet(x,key){return account(x.b,x.w,x.chars,key)}
 function entry(x,o,k,kind,at,by,amount=0,refund=0){
@@ -122501,7 +122737,7 @@ entry(x,o,k,'out',t,nameFor(x,o.owner),0,o.top)
 }
 function slots(x,k,bidding){
 const old=hero(k)?wallet(x,k).khEco.market.orders.filter(v=>bidding?v.hold:!v.seller).length:0;
-return old+(hero(k)&&!bidding?wallet(x,k).khGearMarket?.orders.length||0:0)+x.b.orders.filter(v=>(bidding?v.leader:v.owner)===k).length
+return old+(hero(k)&&!bidding?wallet(x,k).khGearMarket?.orders.length||0:0)+(bidding?x.b.orders.filter(v=>v.leader===k):ownLots(rackFor(x.b),k)).length
 }
 function placeBid(x,o,k,value,t){
 const buyer=wallet(x,k);
@@ -122515,6 +122751,7 @@ return ''
 }
 refund(x,o,t);
 o.second=o.top;o.top=value;o.leader=k;
+if(o.second===0&&endOf(o)>t+OLD_LIFE){o.end=t+OLD_LIFE;expect(rackFor(x.b),o)}
 frozen(x,k,value);
 if(k===x.me.id)x.events.push('bid');
 return ''
@@ -122523,7 +122760,7 @@ function settle(x,o,t,k=o.leader,instant=false){
 const {b}=x,owner=o.owner,seller=wallet(x,owner);
 if(k===null){
 if(!receive(x,o,owner))return '存放空间不足，原单仍然保留';
-if(!hero(owner))remember(seller,t,o.mat,0,0);
+if(!hero(owner)&&o.basis?.[1])remember(seller,t,o.mat,0,0);
 entry(x,o,owner,'expire',t,'');
 }else{
 const total=instant?o.buy:price(o),cost=fee(total),paid=o.leader===k?o.top:0;
@@ -122539,7 +122776,11 @@ entry(x,o,owner,'sold',t,nameFor(x,k),total);
 entry(x,o,k,instant?'buy':'won',t,nameFor(x,owner),total,Math.max(0,paid-total));
 b.tax+=cost;b.turn+=total;
 if(!hero(k)||!hero(owner)){
-b.volume++;
+b.volume++;b.flow.trades++;b.flow.turn+=total;b.flow.tax+=cost;
+if(!o.gear){
+const r=b.flow.sold[o.mat]??=[0,0,0];
+r[0]+=o.qty;if(hero(k))r[1]+=o.qty;if(hero(owner))r[2]+=o.qty
+}
 if(o.gear){
 b.gearSales.push([t,o.gear.id,hero(k)?owner:k,total/pieceValue(o.gear)]);
 if(b.gearSales.length>HISTORY)b.gearSales.shift()
@@ -122549,96 +122790,16 @@ if(b.gearSales.length>HISTORY)b.gearSales.shift()
 popOrder(b,o);
 return ''
 }
-function populate(x){
-const {b,w,now}=x,slot=Math.floor(now/STEP);
-for(let s=Math.max(slot-1,b.slot+1,0);s<=slot;s++){
-const from=s*STEP;
-advanceBook(x,from);
-const people=w.P.filter(p=>socOnline(w,p,from)).map(p=>p.i);
-if(!people.length)continue;
-const R=socR(b.seed,s,8808);
-const stock=new Map();
-for(const i of people){
-const p=b.people[i];
-for(const id of Object.keys(p.stock)){
-if(goods[id].legacy||p.stock[id]<=(p.wish[id]||0))continue;
-if(!stock.has(id))stock.set(id,[]);
-stock.get(id).push(i)
+function closeDue(x,T,all=false){
+const {b}=x,r=rackFor(b),key=Math.floor(T/STEP);
+const due=(all?b.orders:r.ends.get(key)||[]).filter(o=>endOf(o)<=T&&!(x.quiet&&(hero(o.owner)||hero(o.leader))));
+r.ends.delete(key);
+for(const o of due.sort((p,q)=>endOf(p)-endOf(q)||p.id-q.id))if(all||ownLots(r,o.owner).includes(o))settle(x,o,endOf(o))
 }
-}
-function group(list,max){
-const rows=list.filter(g=>stock.has(g.id)).map(g=>[g,R()]).sort((x,y)=>x[1]-y[1]);
-for(const [item] of rows){
-if(!max)break;
-const id=item.id,candidates=stock.get(id),i=socPick(candidates,R);
-if(slots(x,i,false)>=SLOTS)continue;
-const p=b.people[i],isMat=item.kind==='raw';
-const qty=Math.min(isMat?1+Math.floor(R()*7):1,countStock(p,id)-(p.wish[id]||0));
-if(qty<1)continue;
-const ref=reference(id,b)*qty;
-const start=bounded(Math.floor(ref*(.81+.16*R())),1,MAX_PRICE-1);
-const buy=bounded(Math.ceil(ref*(1.11+.25*R())),start+1,MAX_PRICE);
-startOrder(x,i,0,from,id,qty,start,buy);max--
-}
-}
-gearStalls(x,s,people,R);
-group(materials,BATCH);group(supplyGoods,CRAFT_BATCH);group(supplySheets,PLAN_BATCH)
-}
-b.slot=slot
-}
-function outfitDemand(x,o,t,phase){
-const it=ITEM[o.gear.id],worth=piecePrice(o.gear,x.b);
-if(o.buy>worth*5)return;
-const R=socR(x.b.seed,Math.floor(o.from/LIFE),phase,740),start=Math.floor(R()*x.b.people.length);
-for(let k=0;k<x.b.people.length;k++){
-const i=(start+k)%x.b.people.length,p=x.b.people[i],person=x.w.P[i];
-if(!canUse(person.c,it)||p.gold-p.reserve<o.buy||!socOnline(x.w,person,t)||
-p.pieces.length>=6||p.pieces.some(g=>g.id===o.gear.id)||x.b.orders.some(v=>v.owner===i&&v.gear?.id===o.gear.id))continue;
-const deal=p.pieces.length<5&&p.role===4&&o.buy<worth-fee(worth)&&o.buy<=.15*(p.gold-p.reserve)&&experienceOf(p,gearKey,t).risk<=0;
-const offer=deal?null:offerGear(person,p,o.gear,worth,x.b.seed,socLv(x.w,person,t));
-if(!deal&&(!offer||offer.cap<o.buy))continue;
-if(!settle(x,o,t,i,true)){
-if(offer){
-bindPurchase(p,o.gear,offer.slot);
-outfitCache.delete(p);
-if(offer.lasting)p.fresh=o.gear.uid
-}
-return
-}
-}
-}
-function solicit(x,o,t,phase){
-const {b,w}=x;
-if(!hero(o.owner)&&!hero(o.leader))return;
-if(o.gear)return outfitDemand(x,o,t,phase);
-const item=goods[o.mat],slot=Math.floor(o.from/STEP),ref=reference(o.mat,b);
-const R=socR(b.seed,slot,items.indexOf(item),phase,8809),start=Math.floor(R()*b.people.length);
-for(let z=0;z<b.people.length;z++){
-const i=(z+start)%b.people.length,p=b.people[i];
-const n=(p.wish[o.mat]||0)-countStock(p,o.mat);
-if(o.owner===i||n<o.qty||!socOnline(w,w.P[i],t)||o.leader===i)continue;
-const onOrder=b.orders.reduce((sum,v)=>sum+(v.leader===i&&v.mat===o.mat?v.qty:0),0);
-if(n-onOrder<o.qty)continue;
-const value=Math.min(o.buy,p.gold-Math.floor(p.reserve*.22),
-Math.round(ref*o.qty*(.78+.35*R()+(p.gold>3*p.reserve?.12:0))));
-if(value<minimum(o))continue;
-if(value===o.buy)settle(x,o,t,i,true);
-else placeBid(x,o,i,value,t);
-return
-}
-}
-function advanceBook(x,now){
-const b=x.b;
-for(const o of b.orders.slice()){
-if(o.from>now)continue;
-const end=o.from+LIFE;
-while(o.checked<3&&b.orders.includes(o)){
-const t=o.from+[3,13,26][o.checked]*60000;
-if(t>now)break;
-solicit(x,o,t,o.checked++)
-}
-if(now>=end&&b.orders.includes(o))settle(x,o,end)
-}
+function advance(x,to){
+const {b}=x,last=Math.floor(to/STEP);
+while(b.slot<last)marketStep(x,b.slot+1);
+closeDue(x,to,true)
 }
 function quote(o,t){
 if(o.shared)return o;
@@ -122658,7 +122819,7 @@ const d=c.khEco,m=d.market,w=c;
 delete m.legacyAt;
 m.at=now;
 m.orders=m.orders.filter(o=>{
-const q=quote(o,now),end=o.from+LIFE,instant=q.top===o.buy;
+const q=quote(o,now),end=o.from+OLD_LIFE,instant=q.top===o.buy;
 if(o.hold&&q.by!==''){
 const over=o.bids.find(b=>b.at>o.placed&&b.cap>o.hold);
 w.gold+=o.hold;
@@ -122686,7 +122847,7 @@ events.push('return');
 return false;
 });
 }
-const canRelist=(o,t)=>o?.id<0&&!o.seller&&!(o.shared?o.top:o.bids.length)&&!o.hold&&o.from+LIFE<=t;
+const canRelist=(o,t)=>o?.id<0&&!o.seller&&!(o.shared?o.top:o.bids.length)&&!o.hold&&endOf(o)<=t;
 function operate(x,a){
 const {me:c,now,b,events}=x,d=c.khEco,m=d.market;
 if(a.kind==='refresh')return '';
@@ -122695,7 +122856,7 @@ const o=b.orders.find(v=>(v.owner===c.id?-v.seq:v.id)===a.id);
 if(o?.gear)return '请在装备交易中操作';
 if(a.kind==='sell'||a.kind==='relist'){
 const again=a.kind==='relist',source=again&&(o||old);
-if(again&&!(o?o.owner===c.id&&o.from+LIFE<=now&&o.leader===null:canRelist(old,now)))
+if(again&&!(o?o.owner===c.id&&endOf(o)<=now&&o.leader===null:canRelist(old,now)))
 return '只能按原数量重新上架尚未退回的流拍商品';
 if((!again||a.seq!==undefined)&&m.seq!==a.seq)return '挂单已更新，请重新核对';
 if(!int(a.start,1,MAX_PRICE-1)||!int(a.buy,a.start+1,MAX_PRICE))return '请填写有效的整组报价';
@@ -122713,8 +122874,8 @@ if(available(c,mat)<qty||!change(d,mat,-qty,c))return '持有或可交易数量�
 startOrder(x,c.id,++m.seq,now,mat,qty,a.start,a.buy);
 events.push('bid');return ''
 }
-if(!o)return old?operateOld(c,a,now,events,x):'这笔拍卖已结束，请核对记录';
-if(o.from+LIFE<=now)return '拍卖已结束，腾出空间后再试';
+if(!o)return old?operateOld(c,a,now,events,x):'这组货刚被买走或拆卖了，请看最新货架';
+if(endOf(o)<=now)return '拍卖已结束，腾出空间后再试';
 if(a.kind==='cancel'){
 if(o.owner!==c.id||o.leader!==null)return '只有无人出价的自有挂单可撤回';
 if(!receive(x,o,c.id))return '存放空间不足，订单仍为你保留';
@@ -122728,7 +122889,7 @@ return '请选择交易方式'
 function operateOld(c,a,now,events,x){
 const d=c.khEco,w=c,m=d.market;
 const o=m.orders.find(x=>x.id===a.id);
-if(!o||o.from+LIFE<=now)return '这笔拍卖已结束，请核对挂单和记录';
+if(!o||o.from+OLD_LIFE<=now)return '这笔拍卖已结束，请核对挂单和记录';
 const q=quote(o,now);
 const remove=()=>m.orders.splice(m.orders.indexOf(o),1);
 if(a.kind==='cancel'){
@@ -122958,8 +123119,8 @@ for(const group of [m.offers,m.orders])for(const o of group){
 if(!keys(o,gearFields)||!int(o.at,0,m.at)||!int(o.price,1,MAX_PRICE)||!api.valid(o.piece)||seen.has(o.piece.uid))return false;
 seen.add(o.piece.uid);
 if(group===m.offers){
-if(!name(o.who)||o.deal!==0||o.at!==Math.floor(m.at/LIFE)*LIFE||o.piece.source!=='wild')return false
-}else if(o.deal===0?o.who!=='':!name(o.who)||!int(o.deal,m.at+1,o.at+LIFE-1))return false
+if(!name(o.who)||o.deal!==0||o.at!==Math.floor(m.at/OLD_LIFE)*OLD_LIFE||o.piece.source!=='wild')return false
+}else if(o.deal===0?o.who!=='':!name(o.who)||!int(o.deal,m.at+1,o.at+OLD_LIFE-1))return false
 }
 let last=m.at;
 for(const r of m.log){
@@ -122985,7 +123146,7 @@ const check=p=>{
 if(!gearService()?.valid(p)||uids.has(p.uid))return false;
 uids.add(p.uid);return true
 };
-return !b||b.people.every(p=>p.pieces.every(check))&&b.orders.every(o=>!o.gear||check(o.gear))
+return !b||b.people.every(p=>p.pieces.every(check))&&lots(b).every(o=>!o.gear||check(o.gear))
 }
 function gearBook(c,at){
 const m=c.khGearMarket??={v:1,at,seq:0,offers:[],orders:[],log:[]};
@@ -122996,15 +123157,15 @@ function settleLegacyGear(c,now){
 const m=c.khGearMarket;
 if(!m)return;
 m.at=now;
-m.offers=m.offers.filter(o=>o.at+LIFE>now);
+m.offers=m.offers.filter(o=>o.at+OLD_LIFE>now);
 m.orders=m.orders.filter(o=>{
 if(o.deal&&o.deal<=now){
 c.gold+=o.price-fee(o.price,o);
 gearLog(m,o,'sold',o.deal);
 return false
 }
-if(now>=o.at+LIFE&&gearService().put(c,o.piece)){
-gearLog(m,o,'expire',o.at+LIFE);
+if(now>=o.at+OLD_LIFE&&gearService().put(c,o.piece)){
+gearLog(m,o,'expire',o.at+OLD_LIFE);
 return false
 }
 return true
@@ -123015,10 +123176,10 @@ const b=save.khMarket,m=copy(ch.khGearMarket||{seq:0,at:0,orders:[],offers:[],lo
 if(!b)return m;
 m.at=b.at;
 m.seq+=b.seq;
-for(const o of b.orders)if(o.gear){
+for(const o of lots(b))if(o.gear){
 const mine=o.owner===ch.id;
-if(!mine&&o.from+LIFE<=b.at)continue;
-(mine?m.orders:m.offers).push({piece:copy(o.gear),price:o.buy,at:o.from,
+if(!mine&&endOf(o)<=b.at)continue;
+(mine?m.orders:m.offers).push({piece:copy(o.gear),price:o.buy,at:o.from,end:endOf(o),
 who:mine?'':actorName(save.soc,save.chars,o.owner,b),shared:o.id,tax:10})
 }
 return m
@@ -123032,39 +123193,20 @@ if(!Object.hasOwn(ITEM,id))return;
 const piece=api.create(null,id,{gearSource:'wild'});
 if(piece&&api.valid(piece))p.pieces.push(piece)
 }
+const worths=new WeakMap();
 function pieceValue(p){
-return Math.max(1,gearService().info(p).price*(.75+.25*p.dur/100))
+const key=p.id+p.roll.join()+','+p.dur;
+let known=worths.get(p);
+if(known?.key!==key)worths.set(p,known={key,value:Math.max(1,gearService().info(p).price*(.75+.25*p.dur/100))});
+return known.value
 }
 function piecePrice(p,b=SAVE?.khMarket){
-const sample=new Map();
+let sample=null;
 for(const [at,id,i,rate] of b?.gearSales||[]){
-if(p.id===id&&b.at-at<28*PERIOD)sample.set(i,rate)
+if(p.id===id&&b.at-at<28*PERIOD)(sample??=new Map()).set(i,rate)
 }
-const factor=sample.size<3?1:.6+.4*bounded(median([...sample.values()]),.5,2);
+const factor=!sample||sample.size<3?1:.6+.4*bounded(median([...sample.values()]),.5,2);
 return bounded(Math.round(pieceValue(p)*factor),1,MAX_PRICE)
-}
-function gearStalls(x,s,people,R){
-if(s%2||!gearService())return;
-let n=0;
-for(const [i] of people.map(i=>[i,R()]).sort((a,b)=>a[1]-b[1])){
-const p=x.b.people[i];
-if(!p.pieces.length||slots(x,i,false)>=SLOTS||x.b.orders.some(o=>o.owner===i&&o.gear))continue;
-const gear=p.pieces.shift(),value=piecePrice(gear,x.b);
-const ask=bounded(Math.ceil(value*(1.15+.5*R())),1,MAX_PRICE);
-startOrder(x,i,0,s*STEP,gearKey,1,ask,ask,gear);
-if(++n===6)break
-}
-}
-function gearDemand(x,o,t,phase){
-const it=ITEM[o.gear.id],worth=piecePrice(o.gear,x.b);
-const R=socR(x.b.seed,Math.floor(o.from/LIFE),phase,740),start=Math.floor(R()*x.b.people.length);
-for(let k=0;k<x.b.people.length;k++){
-const i=(start+k)%x.b.people.length,p=x.b.people[i],person=x.w.P[i];
-if(!socOnline(x.w,person,t)||!canUse(person.c,it)||p.gold-o.buy<p.reserve*.3||
-p.pieces.length>=5||p.pieces.some(g=>g.id===o.gear.id)||x.b.orders.some(v=>v.owner===i&&v.gear?.id===o.gear.id))continue;
-if(o.buy>Math.ceil(worth*(.76+.5*R())*bounded((it.il+6)/person.L,.55,1.1)))continue;
-if(!settle(x,o,t,i,true))return
-}
 }
 function gearTrade(ch,a={kind:'refresh'}){
 const api=gearService();
@@ -123086,13 +123228,13 @@ if(!buy&&a.kind!=='cancel')return '无效交易';
 const idx=arr.findIndex(o=>o.piece.uid===a.uid);
 if(idx>=0){
 const o=arr[idx];
-if(x.now>=o.at+LIFE||buy&&c.gold<o.price)return '订单已结束或金币不足';
+if(x.now>=o.at+OLD_LIFE||buy&&c.gold<o.price)return '订单已结束或金币不足';
 if(!api.put(c,o.piece))return '背包已满或无法接收，装备仍保留';
 if(buy)c.gold-=o.price;
 arr.splice(idx,1);gearLog(m,o,a.kind,x.now)
 }else{
 const o=x.b.orders.find(v=>v.gear?.uid===a.uid);
-if(!o||x.now>=o.from+LIFE||buy===(o.owner===c.id))return '订单已结束或归属已变，请刷新';
+if(!o||x.now>=endOf(o)||buy===(o.owner===c.id))return '订单已结束或归属已变，请刷新';
 if(buy){
 const error=settle(x,o,x.now,c.id,true);
 if(error)return error
@@ -123641,7 +123783,7 @@ update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0});
 update();
 }
 return {valid,open,trade,gearTrade,gearSnapshot,validGear,validGearSave:validOutfits,openGear,protectedResidents,addCraft,addPlans,base,fee,reference,available,snapshot,validWorld,canDelete,restoreView,
-resident,adjustResident,markCombat,aid,prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
+resident,adjustResident,markCombat,aid,orders:(save=SAVE)=>copy(lots(save?.khMarket)),prepare,preparing,transfer,dress,worldGear,instantParty,arrive,travelerKit,get items(){return items}};
 })());
 function khCraftBonus(g,u,k){
 return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
