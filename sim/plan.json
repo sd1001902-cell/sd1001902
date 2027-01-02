@@ -1,27 +1,1470 @@
 {
-"title": "全面测试 pl-long-mem",
-"shards": 1,
+"title": "全面测试 witch-a2",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-long-mem_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
+"witch-a2_old": {
+"ref": "a799b05f8a20e6bbf673770d26298f76354980b7"
+},
+"witch-a2_new": {
+"ref": "0b7fb87edbc3f5e6dfaa22e53ab438abfb237366"
 }
 },
 "tasks": [
 {
-"name": "pl-long-mem__m1",
-"kind": "py",
-"file": "pl-long-mem/mem.py",
-"args": [
-"a",
-"12"
+"name": "witch-a2__p_base",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_witch-a2_wr.js"
 ],
-"ver": "pl-long-mem_me",
-"sec": 800,
-"env": {
-"KH_JOB": "pl-long-mem"
+"ver": "witch-a2_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3"
+}
+]
+}
+},
+{
+"name": "witch-a2__p_c",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_witch-a2_wr.js"
+],
+"ver": "witch-a2_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "普T3",
+"tune": [
+3.9,
+4.3,
+4.9
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "priest",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "bot",
+"tag": "英H3",
+"tune": [
+3.4,
+5.15,
+5.4
+]
+}
+]
+}
+},
+{
+"name": "witch-a2__naive",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_witch-a2_wr.js"
+],
+"ver": "witch-a2_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "naive",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "naive",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "naive",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "naive",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "naive",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "naive",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "naive",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "naive",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "naive",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "naive",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "naive",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "naive",
+"tag": "英H3"
+}
+]
+}
+},
+{
+"name": "witch-a2__learned",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_witch-a2_wr.js"
+],
+"ver": "witch-a2_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "learned",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "learned",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "learned",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+12
+],
+"core": 0,
+"comt": 0,
+"play": "learned",
+"tag": "普T2"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "learned",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "learned",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "learned",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 1,
+"comt": 0,
+"play": "learned",
+"tag": "英T3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "learned",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 2,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "learned",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "learned",
+"tag": "英H3"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "H3",
+"cls": "warrior",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+12
+],
+"core": 3,
+"comt": 1,
+"play": "learned",
+"tag": "英H3"
+}
+]
+}
+},
+{
+"name": "witch-a2__s_mirror",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_witch-a2_wr.js"
+],
+"ver": "witch-a2_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"spoil": "mirror"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"spoil": "mirror"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"spoil": "mirror"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"spoil": "mirror"
+}
+]
+}
+},
+{
+"name": "witch-a2__s_pull",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_witch-a2_wr.js"
+],
+"ver": "witch-a2_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"spoil": "pull"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"spoil": "pull"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"spoil": "pull"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"spoil": "pull"
+}
+]
+}
+},
+{
+"name": "witch-a2__s_veil",
+"kind": "rv",
+"js": [
+"raid.js",
+"q_witch-a2_wr.js"
+],
+"ver": "witch-a2_new",
+"sec": 3.2,
+"chunk": 10,
+"arg": {
+"com": {
+"master": 6
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"spoil": "veil"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"heroic": false,
+"n": [
+0,
+8
+],
+"core": 0,
+"comt": 0,
+"play": "bot",
+"tag": "普T2",
+"spoil": "veil"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"heroic": true,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"spoil": "veil"
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"heroic": true,
+"n": [
+0,
+8
+],
+"core": 1,
+"comt": 0,
+"play": "bot",
+"tag": "英T3",
+"spoil": "veil"
+}
+]
 }
 }
 ]
