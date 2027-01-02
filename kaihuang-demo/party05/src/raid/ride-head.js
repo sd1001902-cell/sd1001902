@@ -9,8 +9,8 @@ const RH_YARD={x:4770,y:985,r:470,out:600};
 const RH_CFG={
   // join 是合体当下和两秒半后的重击各多少。
   // first 首次、gap 头碎后到下一颗；v0→v1 在 ramp 秒内加速，再往后每秒快 rush；solo 只剩一个坦克时的速度折扣。
-  normal:{first:15,gap:17,hp:.070,v0:90,v1:124,ramp:10,rush:20,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.74,heal:.006,burn:[.022,.013],join:[.50,.60],bump:.38},
-  heroic:{first:13,gap:15,hp:.075,v0:96,v1:132,ramp:10,rush:32,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.76,heal:.0078,burn:[.030,.018],join:[.56,.46],bump:.50}
+  normal:{first:15,gap:17,hp:.070,v0:90,v1:124,ramp:10,rush:20,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.78,heal:.006,burn:[.022,.013],join:[.50,.60],bump:.38},
+  heroic:{first:13,gap:15,hp:.075,v0:96,v1:132,ramp:10,rush:32,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.82,heal:.0078,burn:[.030,.018],join:[.56,.46],bump:.50}
 };
 const RH_TOUCH=66,RH_NEAR=190,RH_LINK={warn:1.6,on:5,first:4.2,again:15,w:22};
 const rhCfg=g=>g.heroic?RH_CFG.heroic:RH_CFG.normal;
@@ -52,7 +52,7 @@ function rhFlash(g,k,u){
 }
 const rhSolo=g=>g.tanks.filter(u=>u.alive).length<2;
 function rhSpeed(g,h){
-  const c=rhCfg(g),one=rhSolo(g),t=g.t-h.go-h.held,late=Math.max(0,t-c.ramp-(one?5:0));
+  const c=rhCfg(g),one=rhSolo(g),t=g.t-h.go-h.held,late=Math.max(0,t-c.ramp-(one?4:0));
   return lerp(c.v0,c.v1,clamp(t/c.ramp,0,1))*(one?c.solo:1)+late*c.rush
 }
 function rhStart(g,b,n){

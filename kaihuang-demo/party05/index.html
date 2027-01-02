@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3450bb0cc7f1">
+<meta name="kh-ver" content="b5e150073b35">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -16136,8 +16136,8 @@ return null;
 }
 const RH_YARD={x:4770,y:985,r:470,out:600};
 const RH_CFG={
-normal:{first:15,gap:17,hp:.070,v0:90,v1:124,ramp:10,rush:20,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.74,heal:.006,burn:[.022,.013],join:[.50,.60],bump:.38},
-heroic:{first:13,gap:15,hp:.075,v0:96,v1:132,ramp:10,rush:32,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.76,heal:.0078,burn:[.030,.018],join:[.56,.46],bump:.50}
+normal:{first:15,gap:17,hp:.070,v0:90,v1:124,ramp:10,rush:20,kneel:7,weak:1.4,pull:112,grip:[4,3,2,1.2],solo:.78,heal:.006,burn:[.022,.013],join:[.50,.60],bump:.38},
+heroic:{first:13,gap:15,hp:.075,v0:96,v1:132,ramp:10,rush:32,kneel:6,weak:1.45,pull:112,grip:[4,3,2,1.2],solo:.82,heal:.0078,burn:[.030,.018],join:[.56,.46],bump:.50}
 };
 const RH_TOUCH=66,RH_NEAR=190,RH_LINK={warn:1.6,on:5,first:4.2,again:15,w:22};
 const rhCfg=g=>g.heroic?RH_CFG.heroic:RH_CFG.normal;
@@ -16173,7 +16173,7 @@ f.push({k,t:g.t,x:u.x,y:u.y});if(f.length>6)f.shift()
 }
 const rhSolo=g=>g.tanks.filter(u=>u.alive).length<2;
 function rhSpeed(g,h){
-const c=rhCfg(g),one=rhSolo(g),t=g.t-h.go-h.held,late=Math.max(0,t-c.ramp-(one?5:0));
+const c=rhCfg(g),one=rhSolo(g),t=g.t-h.go-h.held,late=Math.max(0,t-c.ramp-(one?4:0));
 return lerp(c.v0,c.v1,clamp(t/c.ramp,0,1))*(one?c.solo:1)+late*c.rush
 }
 function rhStart(g,b,n){
@@ -119750,7 +119750,7 @@ bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [2.95, 3.32, 3.04]);
 bpTune('nt_wolf', [4.02, 2.75, 2.70], [3.58, 3.03, 2.70]);
 bpTune('nt_count', [3.80, 3.53, 3.39], [2.55, 4.56, 4.14]);
 bpTune('nt_witch', [5.35, 3.71, 4.54], [4.56, 4.08, 4.75]);
-bpTune('nt_rider', [2.70, 3.18, 3.17], [2.06, 2.98, 3.17]);
+bpTune('nt_rider', [2.70, 2.90, 3.17], [2.06, 3.00, 3.17]);
 bpTune('nt_siren', [3.20, 3.25, 3.26], [3.30, 3.57, 3.26]);
 bpTune('nt_king', [4.40, 2.84, 2.90], [3.45, 3.12, 2.90]);
 bpTune('nt_dragon', [1.35, 3.17, 2.84], [1.83, 3.48, 2.84]);
