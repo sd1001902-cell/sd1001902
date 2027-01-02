@@ -79,12 +79,40 @@ function khSaveFor(G,u,ids,id){
 const khBasicId=u=>u.cls==='warlock'?(u.wl?u.wl.ti:khWlTi(u))?'wl_bolt':'wl_drain':CLS[u.cls].sk[0];
 // 自动寻路开怪的起手：职业第一招。召唤术士不会蚀骨咒，用摄魂弹
 const khOpenId=u=>u.wl?.ti===1?'wl_bolt':CLS[u.cls].sk[0];
-// 只补职业基础技。换槽不改变选择，卸下后停用，满印和连击点留给玩家。
-function khBasicReady(G, u, id, tid) {
+// 这会儿能不能替玩家出手。打怪和奶人共用同一套条件。
+function khBasicFree(G,u){
   // 点「坦克开怪」后的短途跟随不能因自动读条而掉队。手动输入已在 khFiveInput 交还控制权。
   if(G.tw?.chain?.follow&&ksPullGathering(G))return false;
-  if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || ((u.mx || u.my)&&!khOrSkate(G,u))) return false;
-  if (G.yd?.gaze || G.yd?.scream || id !== khBasicId(u) || !u.sk.includes(id) || tid !== u.target) return false;
+  return G.khBasic===true && khPlayerControl(G) && G.state==='play' && u===G.player && u.alive && !(u.stun>0) && !u.dash && !u.kb &&
+    !(u.swal>0) && !u.chase && (!(u.mx||u.my)||khOrSkate(G,u)) && !G.yd?.gaze && !G.yd?.scream
+}
+/* 治疗主修的基础自动（用户 2027-01-02）：交战时有人低于七成血，先补血最少的那个，没人掉血才打怪。
+   玩家自己锁定的队友低于七成，就先补他。只用一招读条治疗，不换玩家选中的目标，不打断正在读的条。 */
+const KH_BASIC_LOW=.7;
+const khBasicHealId=u=>roleOf(u)!=='heal'?'':u.cls==='priest'?'p_mend':u.cls==='paladin'?'pl_light':'';
+function khBasicPatient(G,u){
+  const id=khBasicHealId(u);
+  if(!id||!u.sk.includes(id)||u.cds[id]>0||!khBasicFree(G,u)||!G.units.some(e=>e.team!==u.team&&e.alive&&e.combat&&!e.reset))return null;
+  const ok=p=>p.hp<p.hpMax*KH_BASIC_LOW&&khRescueNear(G,u,p)&&dist(u,p)<=HEAL_RANGE&&!khRescueMarked(G,p);
+  const mine=G.byId[u.ftarget];
+  if(mine?.team===0&&ok(mine))return mine;
+  let best=null;
+  for(const p of G.party)if(ok(p)&&(!best||p.hp/p.hpMax<best.hp/best.hpMax))best=p;
+  return best
+}
+function khBasicHeal(G,u,p){
+  const old=u.ftarget;
+  u.ftarget=p.id;
+  const r=castSk(G,u,khBasicHealId(u),false,true);
+  u.ftarget=old;
+  return r
+}
+// 只补职业基础技。换槽不改变选择，卸下后停用，满印和连击点留给玩家。
+function khBasicReady(G, u, id, tid) {
+  if (!khBasicFree(G,u) || !u.sk.includes(id)) return false;
+  // 治疗读到一半，那人已经被别人抬满、倒下或跑远，就收手。
+  if (id === khBasicHealId(u)) { const p = G.byId[tid]; return !!p?.alive && p.team === u.team && p.hp < p.hpMax * .95 && dist(u,p) <= HEAL_RANGE + 40 }
+  if (id !== khBasicId(u) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   // 咒系亮着的强化、刺客攒满的处决：资源不够时先攒着，别让基础技抢走
   if(u.role==='dps' && u.cls==='priest' && khSaveFor(G,u,['p_drain','p_prayer','p_soulburn'].filter(k=>khReady(G,k)),id))return false;
@@ -243,6 +271,8 @@ function castSk(G, u, id, loud, basic = false) {
     const target = G.byId[u.target];
     if (!t2ok(u,target) || target.fly || target.down > 0 || target.m7down || target.def?.sunk) return fail('notarget');
   }
+  // 自动正在给这个人读同一招，这时自己按下去就算自己的，不从头再读。
+  if(loud && !basic && u===G.player && u.cast?.khBasic && u.cast.id===id && sk.tg==='ally' && pickAlly(G,u,id)?.id===u.cast.tid){u.cast.khBasic=false;return 'ok'}
   // 治疗主修按救人的键，正在自动读的那发让路。只剩最后一口气的照样放完
   if(loud && !basic && u===G.player && u.role==='heal' && u.cast?.khBasic && sk.tg!=='enemy' && !hex && (sk.gcd||sk.cast>0) &&
      u.cast.dur-u.cast.t>KH_LET_FINISH && u.res>=khSkillCost(G,u,id) && (sk.tg!=='ally'||pickAlly(G,u,id)))cancelCast(G,u);

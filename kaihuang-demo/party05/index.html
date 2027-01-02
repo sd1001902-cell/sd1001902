@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="46d9256ef68c">
+<meta name="kh-ver" content="1d0ee357f459">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4785,10 +4785,34 @@ return u.res<cost+khSkillCost(G,u,id)&&u.res+u.resRegen*1.1*Math.max(0,left)>=co
 }
 const khBasicId=u=>u.cls==='warlock'?(u.wl?u.wl.ti:khWlTi(u))?'wl_bolt':'wl_drain':CLS[u.cls].sk[0];
 const khOpenId=u=>u.wl?.ti===1?'wl_bolt':CLS[u.cls].sk[0];
-function khBasicReady(G, u, id, tid) {
+function khBasicFree(G,u){
 if(G.tw?.chain?.follow&&ksPullGathering(G))return false;
-if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || ((u.mx || u.my)&&!khOrSkate(G,u))) return false;
-if (G.yd?.gaze || G.yd?.scream || id !== khBasicId(u) || !u.sk.includes(id) || tid !== u.target) return false;
+return G.khBasic===true && khPlayerControl(G) && G.state==='play' && u===G.player && u.alive && !(u.stun>0) && !u.dash && !u.kb &&
+!(u.swal>0) && !u.chase && (!(u.mx||u.my)||khOrSkate(G,u)) && !G.yd?.gaze && !G.yd?.scream
+}
+const KH_BASIC_LOW=.7;
+const khBasicHealId=u=>roleOf(u)!=='heal'?'':u.cls==='priest'?'p_mend':u.cls==='paladin'?'pl_light':'';
+function khBasicPatient(G,u){
+const id=khBasicHealId(u);
+if(!id||!u.sk.includes(id)||u.cds[id]>0||!khBasicFree(G,u)||!G.units.some(e=>e.team!==u.team&&e.alive&&e.combat&&!e.reset))return null;
+const ok=p=>p.hp<p.hpMax*KH_BASIC_LOW&&khRescueNear(G,u,p)&&dist(u,p)<=HEAL_RANGE&&!khRescueMarked(G,p);
+const mine=G.byId[u.ftarget];
+if(mine?.team===0&&ok(mine))return mine;
+let best=null;
+for(const p of G.party)if(ok(p)&&(!best||p.hp/p.hpMax<best.hp/best.hpMax))best=p;
+return best
+}
+function khBasicHeal(G,u,p){
+const old=u.ftarget;
+u.ftarget=p.id;
+const r=castSk(G,u,khBasicHealId(u),false,true);
+u.ftarget=old;
+return r
+}
+function khBasicReady(G, u, id, tid) {
+if (!khBasicFree(G,u) || !u.sk.includes(id)) return false;
+if (id === khBasicHealId(u)) { const p = G.byId[tid]; return !!p?.alive && p.team === u.team && p.hp < p.hpMax * .95 && dist(u,p) <= HEAL_RANGE + 40 }
+if (id !== khBasicId(u) || tid !== u.target) return false;
 if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
 if(u.role==='dps' && u.cls==='priest' && khSaveFor(G,u,['p_drain','p_prayer','p_soulburn'].filter(k=>khReady(G,k)),id))return false;
 if(u.cls==='rogue'){
@@ -4938,6 +4962,7 @@ if (hex || fireLock) {
 const target = G.byId[u.target];
 if (!t2ok(u,target) || target.fly || target.down > 0 || target.m7down || target.def?.sunk) return fail('notarget');
 }
+if(loud && !basic && u===G.player && u.cast?.khBasic && u.cast.id===id && sk.tg==='ally' && pickAlly(G,u,id)?.id===u.cast.tid){u.cast.khBasic=false;return 'ok'}
 if(loud && !basic && u===G.player && u.role==='heal' && u.cast?.khBasic && sk.tg!=='enemy' && !hex && (sk.gcd||sk.cast>0) &&
 u.cast.dur-u.cast.t>KH_LET_FINISH && u.res>=khSkillCost(G,u,id) && (sk.tg!=='ally'||pickAlly(G,u,id)))cancelCast(G,u);
 const takeBasic=use && u.cast?.khBasic && !(u.gcd>0) && u.cast.dur-u.cast.t>KH_LET_FINISH;
@@ -6351,8 +6376,9 @@ meleeCast(G, P, P.sk[i], true);
 I.press.length = 0;
 if (controlled) {
 if (G.khBasic === true && !requested && !P.queue && !P.cast && !(P.gcd > 0)) {
-const id = khBasicId(P);
-if (khBasicReady(G, P, id, P.target)) castSk(G, P, id, false, true);
+const id = khBasicId(P), low = khBasicPatient(G, P);
+if (low) khBasicHeal(G, P, low);
+else if (khBasicReady(G, P, id, P.target)) castSk(G, P, id, false, true);
 }
 return;
 }
@@ -13569,24 +13595,6 @@ const Y = G.yd; if (!Y) return;
 if (u.kind === 'boss') { for (const k of ['sludge', 'drum', 'twin', 'shel', 'flap', 'gaze', 'scream', 'ph']) if (Y[k] && Y[k].s === u.id) Y[k] = null; Y.mud = Y.mud.filter(m => m.s !== u.id); if (Y.dr && Y.dr.s === u.id) { Y.dr = null; Y.springs.length = 0; for (const p of G.party) p.thirst = 0 } }
 if (u.team === 0) { u.kb = null; u.thirst = 0 }
 }
-const KH_DUTIES = {
-t_fei: ['背对人群拉住蜚，别把疫角扫进队里', '疫潮点名先抬血，留意脚下疫云', '留在侧后方，疫潮点你就离队'],
-t_taowu: ['碎骨三层换坦，等提示再嘲讽', '碎骨叠高先护坦，震狱留群疗', '凶顽先离开原地，再与队友散开'],
-t_tuo: ['把鼍拖出泥潭，别让它回血', '喷泥进线分摊，鼍鼓留群疗', '听到鼍鼓就转火小鼍，别让它爬回去'],
-t_qiongqi: ['稳住朝向，腾空后接住小怪', '噬义分两组，分摊后抬血', '噬义分两组，腾空后转火小怪'],
-t_lei: ['双首齐啄靠拢副坦，焚风找羽毛', '双首齐啄保双坦，焚风躲进羽圈', '让开双坦，焚风找最近的羽圈'],
-t_hundun: ['噬心留减伤，乱舞跟安全区转', '噬心集中治疗主坦，坍缩再群疗', '坍缩全队分摊，乱舞跟安全区转'],
-t_yong: ['背对人群拉怪，四目时自己也要背身', '自号前停读条，焦渴踩泉水', '四目背身，自号停读条，焦渴找泉水'],
-t_taotie: ['吞噬往外跑，吞坦和碎骨要换坦', '吞坦提前保护，留意疫潮和喷泥', '吞噬往外跑，喷泥进线分摊'],
-tq_xiqu: ['抵角让副坦接，撼林躲树影，命中会伤全团', '抵角保接冲的坦克，躲开树影', '抵角别站最远，躲开冲锋路线'],
-tq_kunpeng: ['把鲲鹏带回岸上，留出连线空间', '连线先走位，断线后补血', '金线靠近，青线远离，留打断给覆海长鸣'],
-tq_xiangliu: ['稳住本体，巨口朝外，亮红就侧移', '齐啸前抬血，照顾封颈的人', '先斩蛇首，断颈点你就去封'],
-tq_chen: ['拉住沉祝，和腥祝分开', '照看两坦，逆潮避开直线', '先潮祝，再腥祝，最后沉祝'],
-tq_zhurong: ['对准熔核引炎吐，覆盖后转向下一颗', '焚心先救点名，抬到八成血', '躲炎吐，焚心分散，留打断给焚天'],
-tq_ge: ['斩将时拉住亲卫，别进决斗圈', '斩将优先保住决斗的人', '铁甲十秒内去弩车破甲，别闯决斗圈'],
-tq_chiyou: ['绕到他背后喝断，让他转过身', '盯住被追的人，挨刀马上抬', '夺下兵器溜住他，转身就捅背'],
-tq_gonggong: ['触柱看分工，轮到你就站进金圈', '触柱保接撞的坦克，天倾往高处走', '让开触柱路线，天倾往高处走']
-};
 function khCall(G, task, text, status) {
 const D = G.khDuty; if (!D) return;
 const o = { k: 'khDuty', task, boss: D.mob, u: G.player.id, text };
@@ -13702,10 +13710,15 @@ txt(c,label,a,b,'700 12px '+FONT,color,'center',2);break
 }
 c.restore()
 }
+const KH_IDLE = { out: 40, warn: 10 };
 function khRaidActive(G) {
 const D = G.khDuty;
-D.last = G.t;
-if (D.warned) { D.warned = 0; if (G.khNotice && G.khNotice.task === 'idle') G.khNotice = null }
+D.last = G.t; D.warned = 0;
+}
+const khHeavySay = (g, u, word) => u === g.player ? '打你 · 开减伤' : ' · ' + word + u.name;
+function khHeavyOn(g, u) {
+const t = a => a && a.u === u && a.at > g.t;
+return !!(t(g.bp?.landPlan?.heavy) || t(g.night?.court?.crush) || khRescueHeavy(g, u));
 }
 function khHeroRageTick(g) {
 const d=g.khDuty, r=d?.rage;
@@ -13785,12 +13798,12 @@ if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
 if (khLostCause(G,D)) return;
 if (!P.alive) khRaidActive(G);
 else if (P.swal > 0 || P.stun > 0 || P.kb || (P.cast && !P.cast.khBasic) || P.dash) D.last += TICK;
-if (G.t - D.last >= 18) {
+if (G.t - D.last >= KH_IDLE.out) {
 G.khRetreat = 1; G.state = 'wipe'; ev(G, { k: 'wipe', retreat: 1 });
 return;
 }
-if (!D.warned && G.t - D.last >= 10) {
-D.warned = 1; khCall(G, 'idle', '再过8秒全队撤退，移动或放技能继续');
+if (!D.warned && G.t - D.last >= KH_IDLE.out - KH_IDLE.warn) {
+D.warned = 1; ev(G, { k: 'khIdle' });
 }
 if (G.t < D.poll) return;
 D.poll = G.t + .12;
@@ -13833,7 +13846,6 @@ const sk = P.sk.find(id => id === 'w_taunt' || id === 'pl_taunt');
 if (!sk) { khCall(G, 'taunt', '首领换目标了，靠近抢回仇恨'); break }
 const hit = G.byId[G.byId[D.id]?.target], loose = hit?.alive && !isTank(G, hit);
 D.taunt = G.t + (loose ? 2 : Math.max(5, (P.cds[sk] || 0) + 2));
-khCall(G, 'taunt', (o.why === 'swap' ? (o.relay?o.relay+'换坦':G.night?.drake?'碎甲换坦':'碎骨换坦') : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
 break;
 }
 case 'plague': {
@@ -13997,46 +14009,46 @@ if(g.state!=='play')break;
 if(!w.beats)d.wave=null;
 }
 const KH_REVIEW={
-bolt:['落雷中招','看到落雷立即出圈'],
-front:['没躲开正面','下次提前侧移躲开正面'],
-interrupt:['漏断','轮到我们就提前打断，你盯好自己的读条'],
-cloud:['踩到疫云','净化后立刻出圈'],
-purify:['疫气传开了','治疗先解队友，分给你的那个仍留给你'],
-spread:['凶顽没散开','点名就分散，先离开原地'],
-split:['噬义没站够人','两组提前到位，每圈至少四人'],
-gather:['坍缩没凑齐七人','点名就往圈里靠'],
-sludge:['喷泥分摊少人','提前进线，一起分摊'],
-brood:['小鼍回巢','先集火最快到首领身边的小鼍'],
-twin:['双首齐啄漏接','两坦提前靠拢，大团让开'],
-shelter:['焚风漏人','见羽就走，每圈至多四人'],
-gaze:['四目有人被定住','提前背对首领'],
-scream:['自号断了读条','提前收手，等自号结束'],
-flap:['振翅撞墙','振翅时提前靠拢'],
-dance:['没跟上乱舞','提早跟着安全区走'],
-inhale:['被吸到嘴边','吸气就往外跑'],
-heart:['噬心没奶满','治疗优先帮坦克破盾'],
-lanes:['被直线扫中','看到长条就提前侧移'],
-gore:['冲撞伤到队友','接冲的提前跑远，其他人让路'],
-fog:['没跟上指南车','起雾就跟车走'],
-ram:['触柱没挡住','接撞的坦克提前进金圈'],
-core:['熔核炸了','主坦提前站到熔核后'],
-neck:['断颈再生','负责封颈的人提前踩圈'],
-ball:['铁甲没破','轮到我们就提前上弩车'],
-near:['金线没靠拢','金线一出就向中间靠'],
-far:['青线没拉开','青线一出就分开跑'],
-sea:['有人坠海','地面一裂就往岸上走'],
-kindle:['焚心炸了','治疗先救焚心点名'],
-stone:['双翼没能破甲','两坦分拉，瞄准线穿过石躯后横移，撞偏就转火石甲'],
-wolf:['狼群追上了','穿过金索后继续拉远，先杀幼狼，血痕抬到八成'],
-coffin:['伯爵吸到了鲜血','血池排在外圈，拦下回巢血蝠，留打断给鲜血虹吸'],
-witch:['镜甲还在','转火银镜化身，引光穿过化身，锁定后横移'],
-horse:['幽骑冲锋命中','躲开亮道，松开摇杆跟骑过桥，落马后躲锁魂'],
-note:['合唱压垮了团队','打断祷词，杀修女留青圈，进圈扛合唱，抬血过半'],
-king:['影卫献星成功','英雄先亲自选中影卫，再打断、眩晕、定身或击杀'],
-scale:['颚鳞未破','转火亮起的颚鳞，破鳞后找掩体避龙息'],
-wing:['双翼未断','先打本侧翼根，先折翼的一队去后廊拉住锁链'],
-bell:['漏接晨光','被点名就跟住晨光蓄满进度，队友接光时也要选用途'],
-breath:['有人吃到龙息','把龙爪引离守火柱，破鳞后躲到完好的柱后']
+bolt:'落雷中招',
+front:'没躲开正面',
+interrupt:'漏断',
+cloud:'踩到疫云',
+purify:'疫气传开了',
+spread:'凶顽没散开',
+split:'噬义没站够人',
+gather:'坍缩没凑齐七人',
+sludge:'喷泥分摊少人',
+brood:'小鼍回巢',
+twin:'双首齐啄漏接',
+shelter:'焚风漏人',
+gaze:'四目有人被定住',
+scream:'自号断了读条',
+flap:'振翅撞墙',
+dance:'没跟上乱舞',
+inhale:'被吸到嘴边',
+heart:'噬心没奶满',
+lanes:'被直线扫中',
+gore:'冲撞伤到队友',
+fog:'没跟上指南车',
+ram:'触柱没挡住',
+core:'熔核炸了',
+neck:'断颈再生',
+ball:'铁甲没破',
+near:'金线没靠拢',
+far:'青线没拉开',
+sea:'有人坠海',
+kindle:'焚心炸了',
+stone:'双翼没能破甲',
+wolf:'狼群追上了',
+coffin:'伯爵吸到了鲜血',
+witch:'镜甲还在',
+horse:'幽骑冲锋命中',
+note:'合唱压垮了团队',
+king:'影卫献星成功',
+scale:'颚鳞未破',
+wing:'双翼未断',
+bell:'漏接晨光',
+breath:'有人吃到龙息'
 };
 function khReviewFault(g,key) {
 if(g.khDuty?.review && Object.hasOwn(KH_REVIEW,key))g.khDuty.review[key]=g.t;
@@ -16432,46 +16444,6 @@ u.mx=(x-u.x)*k;u.my=(y+dy-u.y)*k;
 u.togo=d;
 }
 const NT_HERO_GUIDE='10',NT_GUIDE='9';
-const NT_HERO_DUTIES={
-t_fei:['稳住朝向，给队友留下清障通道','瘟风前进绿地，预留群疗','带疫云清枯地，瘟风回绿地'],
-t_taowu:['换坦接碎骨，调整距离轮换蓝金桩','凶顽四人脱印，碎骨护坦','拉红后转火铁链，蓝护坦金护团'],
-t_tuo:['守场心跟拍，回巢时拉开小鼍','红鼓保坦，三叠前铺盾','跟鼓点踩扇区，回巢先打最快的小鼍'],
-t_qiongqi:['被扑时嘲讽，腾空接住狡','没吃肉就分摊，缺员先补血','腾空杀狡，分摊缺人补杀追兵'],
-t_lei:['交剪双坦合接，齐啄别走散','风切前预铺，落地救岛外队友','看落点人数，压金羽后躲羽烬'],
-t_hundun:['开眼前副坦贴近，开眼后嘲讽','嗅血抬过七成，连窍留群疗','选边配对眼耳、鼻口，异窍连躲两招'],
-t_yong:['烈日引离水泉，锁定后横移','优先高焦渴，主坦缺水先送','每轮凑够七份水，自号停读条'],
-t_taotie:['强吞后副坦接手，踩金印撑颚','内外隔绝，入腹前抬血','腹内破胃结，外场断蚀骨涌酸'],
-nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，半血后躲碎岩余震','锁线侧闪再躲余震，撞偏速拆甲'],
-nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
-nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
-nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
-nt_rider:['躲开亮道，跟骑过桥，落马后接住亡兵','过桥时跟紧骑士，墓园里躲锁魂、照看坦克','横移躲冲锋，松开摇杆跟骑，落马后先清亡兵'],
-nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
-nt_king:['把伪王拖离影卫，拖近会加快献星','治疗技能被偷会让伪王回血，盯紧影卫','先亲自选中影卫，再打断、控制或击杀它'],
-nt_dragon:['引爪护柱，两层换坦，重咬前开减伤','焚血前开减伤，留群疗应对咆哮余震','转火龙爪救人，跟光 1.5 秒再躲余焰，留爆发打龙心']
-};
-const KH_RELAY_DUTIES={
-tq_xiqu:["拉正朝向，挑角后副坦接手","主震前铺盾，保住原坦","引冲锋撞树，锁线再侧移"],
-tq_kunpeng:["冰潮时两坦拉开145码","换翼后补两坦，留群疗给冰潮","金线同翼，青线分翼，先处理连线"],
-tq_xiangliu:["巨口朝外，齐发前开减伤","主坦守四成，失守补到七成","转火金色蛇头，再踩断颈"],
-tq_chen:["双坦145码，分拉两祝300码","分开照顾两坦，染血改群疗","先潮祝再腥祝，回流离坛"],
-tq_zhurong:["炎吐对熔核，沸腾前开盾","焚心到八成，坦克失守补到七成","借火铸兵，及时打断焚天"],
-tq_ge:["圈外护旗，双坦靠拢接斩","先保决斗者，合接前稳住双坦","上弩车破甲，决斗圈外护旗"],
-tq_chiyou:["绕到背后喝断，归阵换坦","盯住被追的人，归阵前护住原坦","夺兵溜住他，喝断就捅背"],
-tq_gonggong:["少层接柱，双坦贴近分伤","护住接柱坦，倒灌进圈","四人倒灌，先躲涡再补位"],
-nt_gargoyle:["双坦分拉，夹击时拉开110码","分开照顾双坦，碎岩前抬团血","侧闪后集合，撞偏先拆甲"],
-nt_wolf:["接住幼狼，反扑时换坦","追猎目标抬过八成，换坦保原坦","月痕离群避旧印，优先打幼狼"],
-nt_count:["两层换坦，远离血池","接两滴者抬至八成止血","血池排到金线外，接住自己那两滴血"],
-nt_witch:["镜子出来就拉远女巫，两坦合接反刺","盯住反伤，双坦合接前预铺","踩齐地上三片镜片，另两人守镜心"],
-nt_rider:["落马接兵，回斩换坦","先避封路，再保两坦","跟骑过桥，落马清兵，连躲两道"],
-nt_siren:["打断祷词，断音前开减伤","原坦抬过半血，留群疗给接唱","先杀修女，四人跟住领唱"],
-nt_king:["远离影卫，截星换坦","先稳原坦，留意被偷的治疗","选中影卫再打断，漏截星火进圈补位"],
-nt_dragon:["引爪护柱，两层换坦，分桥各守一边","保原坦，接光可选守护缓解咆哮","破爪救人，单坦三人合挡，留爆发打龙心"],
-};
-function khDutyNotes(id,heroic){
-if(heroic&&KH_RELAY_DUTIES[id])return KH_RELAY_DUTIES[id];
-return (heroic&&NT_HERO_DUTIES[id])||KH_DUTIES[id];
-}
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 const NT_HEART={dps:1.34,tank:1.60,heal:1.49};
@@ -16494,21 +16466,11 @@ area.start=(g,b,n)=>{
 if(o.remove)b.abil=b.abil.filter(ab=>!o.remove.includes(ab.a.n));
 start(g,b,n);
 };
-NT_HERO_DUTIES[id]=o.notes;
 const review={nt_siren:"hush",nt_rider:"chase",nt_wolf:"ring",nt_witch:"mirror",nt_count:"sip",nt_king:"king"}[id];
-if(review)KH_REVIEW[review]=o.fault;
+if(review)KH_REVIEW[review]=khFaultName(o.fault);
 NT_TERROR.MOVES[id]=o.terror?.slice()||[];
 if(id==='nt_rider')NT_TERROR.MOVES[id].push('rideVolley','rideCross','rideBack');
 khPlan(id,o);
-const guide=SOC_MECH[id];
-for(const key of NT_TERROR.MOVES[id]){
-const name=NT_TERROR.NAME[key];
-guide.qa.unshift([name+'怎么躲',name+'，'+NT_TERROR.REVIEW[key][1]+'。',name])
-}
-guide.moves=guide.qa.slice(0,NT_TERROR.MOVES[id].length);
-const signature=guide.qa[guide.moves.length];signature[2]=o.name+(o.ask?'|'+o.ask:'');
-guide.moves.push(signature);
-CREW_RAID_TIPS[id]=guide.qa.map(q=>q[1]);
 }
 function ntWalkTo(g,u,p,r=9){
 dutyHold(u);u.mx=u.my=0;
@@ -17493,6 +17455,7 @@ c.translate(10,0);
 }
 c.restore();
 }
+const NT_FEAST_GAP={normal:4.5,heroic:0};
 const NT_MANOR=(()=>{
 function start(g,b,n){
 const t=g.t;
@@ -17638,7 +17601,8 @@ ntSay(g,g.heroic?'盛宴加深 · 抬起全团':'血月盛宴 · 抬起全团',t
 }else{
 feed(b,m,dt*(g.heroic?[0,2.2,2.65,4.35]:[0,1.75,2.1,3.5])[n.stage]);
 if(m.energy>=100){
-m.moon=t+3.5;
+const back=n.court?.event,gap=NT_FEAST_GAP[g.heroic?'heroic':'normal'];
+m.moon=Math.max(t+3.5,gap&&back?.k==='blood'?back.at+gap:0);
 ntSay(g,g.heroic?'盛宴 '+(m.feasts+1)+' · '+(m.read?'打断虹吸':m.adds.length?'速杀血蝠':'交团队减伤'):'血月盛宴 · 交团队减伤',m.moon);
 }
 }
@@ -19571,32 +19535,32 @@ nt_dragon:[['dragonSweep','wingStorm'],['dragonSweep','wingStorm','dragonStar']]
 const MOVES=Object.fromEntries(Object.entries(PLAN).map(([id,phases])=>[id,[...new Set(phases.flat())]]));
 MOVES.nt_rider.push('rideVolley','rideCross','rideBack');
 const REVIEW={
-rideVolley:['被铁骑踩中','先躲亮起的单数道，冲过去马上进刚踩过的道'],
-rideCross:['交叉骑阵没躲开','找横竖都不亮的格子，第一波过去再挪'],
-rideBack:['折返骑阵没躲开','幽骑会掉头再冲一次，先让开红道再打头'],
-ghostFire:['被幽火践踏踩中','点到你就往人少处跑，留下的幽火会烧八秒，别站回去'],
-skullScream:['尖啸圈叠在一起','点名就散开，离别人一个圈远'],
-stoneRain:['被石雨砸中','看到落石圈立刻出圈，点名的人别站人堆'],
-stoneCross:['被裂地十字扫中','十字亮起就往斜角走'],
-stoneGale:['没跟上石翼风暴','看清先炸内圈还是外圈，炸完马上换边'],
-wolfRun:['被狼群冲中','狼群分两波，先躲亮的道再回刚冲过的道'],
-wolfPounce:['被扑杀扇面扫中','扇面对着谁，谁往侧面跑，大家散开'],
-wolfHowl:['血月嚎圈叠在一起','点名就散开'],
-bloodTide:['血潮没躲开','看清先炸内圈还是外圈，炸完马上换边'],
-batDive:['被蝠群俯冲撞到','斜线分两波，先躲亮的再回去'],
-bloodRose:['蔷薇血宴人数不够','分开进金圈分担，每朵蔷薇都要站够人，别挤在一朵里'],
-mirrorHalf:['镜裂半场没换边','先躲先亮的半场，碎完马上跑回去'],
-prism:['被棱光扫中','站在两道光中间，第二轮会转过来再挪半格'],
-shardRain:['裂镜齐落圈叠在一起','点名就散开，别站人堆'],
-soundWave:['没跟上音浪','音浪一圈一圈往外推，跟着已经炸过的那圈走'],
-wail:['哀嚎圈人不够','大家进金圈一起分担'],
-hymnLane:['被圣歌长廊扫中','长廊分两波，先躲亮的道'],
-starFall:['被群星砸中','落星分两批，先躲先亮的圈'],
-starTrail:['被星轨斩中','斜线分两波，先躲亮的再回去'],
-starTower:['星陨人数不够','每个星陨至少站两个人'],
-dragonSweep:['被龙息横扫','看龙头朝哪边，往另一边跑，第二口会扫回来'],
-wingStorm:['被龙翼风暴扫中','风道分两波，先躲亮的道'],
-dragonStar:['坠星圈叠在一起','点名就散开']
+rideVolley:'被铁骑踩中',
+rideCross:'交叉骑阵没躲开',
+rideBack:'折返骑阵没躲开',
+ghostFire:'被幽火践踏踩中',
+skullScream:'尖啸圈叠在一起',
+stoneRain:'被石雨砸中',
+stoneCross:'被裂地十字扫中',
+stoneGale:'没跟上石翼风暴',
+wolfRun:'被狼群冲中',
+wolfPounce:'被扑杀扇面扫中',
+wolfHowl:'血月嚎圈叠在一起',
+bloodTide:'血潮没躲开',
+batDive:'被蝠群俯冲撞到',
+bloodRose:'蔷薇血宴人数不够',
+mirrorHalf:'镜裂半场没换边',
+prism:'被棱光扫中',
+shardRain:'裂镜齐落圈叠在一起',
+soundWave:'没跟上音浪',
+wail:'哀嚎圈人不够',
+hymnLane:'被圣歌长廊扫中',
+starFall:'被群星砸中',
+starTrail:'被星轨斩中',
+starTower:'星陨人数不够',
+dragonSweep:'被龙息横扫',
+wingStorm:'被龙翼风暴扫中',
+dragonStar:'坠星圈叠在一起'
 };
 const TERROR_HARD=1.8;
 const rule=g=>g.heroic?RULE.heroic:RULE.normal;
@@ -31098,17 +31062,17 @@ gRunGot: ['拿到【{item}】了 谢谢大家', '【{item}】 终于有了', '�
 gRunMech: ['{boss}那下我的锅', '刚才红圈没躲开 抱歉', '{boss}的机制还是不熟'],
 };
 const SOC_MECH = {
-badger: { qa: [['朱厌打不动怎么回事', '先把狌狌杀了 猩猩活着它只挨四成伤害', '打不动|猩猩|狌狌'], ['朱厌追人的时候咋办', '被盯的绕着跑 它这时候多挨三成 输出猛打', '追|盯']], c: ['朱厌追猎追着我跑了半天😂', '朱厌那几只猩猩先杀啊 不然打不动', '被朱厌盯上直接跑 别回头'] },
-tusk: { qa: [['诸怀冲撞怎么躲', '躲柱子后面 让它撞柱子 能晕5秒', '冲撞|撞|柱'], ['诸怀那个金圈是干嘛的', '金圈要站进去分摊 人越多越疼得少', '金圈|震地|圈']], c: ['诸怀冲撞又把我撞飞了', '震地那个金圈没人站 全队掉半血', '柱子都撞碎了还没打死'] },
-golem: { qa: [['巨像那个水晶要怎么弄', '亮的水晶每块站2秒就灭了', '水晶|充能'], ['巨像光束往哪边跑', '跟着光跑 赶在光前面', '光束|光'], ['巨像血太厚了', '裂片打完核心会露出来 那时候全力输出', '裂片|核心|血']], c: ['巨像的水晶又没人踩 炸了', '光束转的时候跑反了 直接没了', '巨像终于倒了 手都酸了'] },
-bifang: { qa: [['焚天怎么躲啊', '读条的时候躲石柱后面 柱子挡着就没事', '焚天|柱'], ['火引是啥意思', '被点了火引就带着火往没人的地方跑', '火引|点名']], c: ['焚天又没躲柱子 九成血没了', '被点火引还往人堆里跑 全炸了😅', '毕方叫得我头疼'] },
-qinpi: { qa: [['钦䲹和鼓怎么打', '两只要差不多一起死 先倒的那只10秒内另一只也得倒', '怎么打|一起|同命'], ['为啥打死了又站起来', '同命 一只倒了10秒内另一只也要倒 不然都站起来', '站起来|复活'], ['钦䲹那个护羽打不动', '打没披护羽的那只 每13秒换一次', '护羽|打不动|换羽']], c: ['钦䲹倒了鼓没倒 又站起来了 心态崩了', '披着护羽的那只打不动 别打它', '双禽崖打了四十分钟'] },
-jiuying: { qa: [['九婴的火婴怎么处理', '把火婴引到九婴旁边再打爆 能炸掉它的水幕', '火婴|水幕'], ['九首连啼要断几次', '三声都要断 漏一声全队掉血', '连啼|断'], ['水火分界站哪边', '看地上 亮的那边要烧 站另一边', '分界|站哪|烧']], c: ['九婴连啼谁没断 全队掉血', '水火分界站错边了 烧死', '火婴撞脸了 三成血没了', '九婴终于倒了 打了一晚上'] },
+badger: { c: ['朱厌追猎追着我跑了半天😂', '朱厌那几只猩猩先杀啊 不然打不动', '被朱厌盯上直接跑 别回头'] },
+tusk: { c: ['诸怀冲撞又把我撞飞了', '震地那个金圈没人站 全队掉半血', '柱子都撞碎了还没打死'] },
+golem: { c: ['巨像的水晶又没人踩 炸了', '光束转的时候跑反了 直接没了', '巨像终于倒了 手都酸了'] },
+bifang: { c: ['焚天又没躲柱子 九成血没了', '被点火引还往人堆里跑 全炸了😅', '毕方叫得我头疼'] },
+qinpi: { c: ['钦䲹倒了鼓没倒 又站起来了 心态崩了', '披着护羽的那只打不动 别打它', '双禽崖打了四十分钟'] },
+jiuying: { c: ['九婴连啼谁没断 全队掉血', '水火分界站错边了 烧死', '火婴撞脸了 三成血没了', '九婴终于倒了 打了一晚上'] },
 };
 SOC_MECH.gu = SOC_MECH.qinpi;
-SOC_MECH.gudiao = { h: '叫起来跟小孩哭一样 还会把人叼走', qa: [['蛊雕叼人怎么办', '全队一起打它 打够血它就松口', '叼|掠食|抓'], ['蛊雕满地的羽刺咋躲', '看地上插的羽毛 别踩 绕着走', '羽|刺|角羽']], c: ['被蛊雕叼走了 队友半天打不下来😭', '角羽插了一地 根本没地方站', '蛊雕叫起来跟小孩哭似的'] };
-SOC_MECH.jiuweihu = { h: '会分出四只 只有脚下带九点狐火的是真的', qa: [['九尾狐分身哪个是真的', '脚下有九点狐火的是真身 别打幻象', '分身|幻|真'], ['九尾狐媚眼怎么办', '它读条就断 没断掉就去把被迷的人拉住', '媚|迷|魅']], c: ['九尾狐分出四只 打了半天打的是幻象', '媚眼没断 治疗被迷了 全倒', '狐火看不清啊'] };
-SOC_MECH.yayu = { h: '有巫像给它灌不死药 要站药光里挡着', qa: [['猰貐一直回血怎么回事', '巫像在给它灌不死药 站到药光里挡住', '回血|不死药|药'], ['桎梏锁住了咋办', '两个人赶紧往反方向拉开', '桎梏|锁|链'], ['猰貐钻水里了', '会从某个人脚下冒出来 看到水花就躲', '潜|钻|水']], c: ['猰貐的不死药没人挡 又满血了', '被桎梏锁一起 队友往我这边跑😅', '潜渊从我脚下冒出来 直接没了'] };
+SOC_MECH.gudiao = { h: '叫起来跟小孩哭一样 还会把人叼走', c: ['被蛊雕叼走了 队友半天打不下来😭', '角羽插了一地 根本没地方站', '蛊雕叫起来跟小孩哭似的'] };
+SOC_MECH.jiuweihu = { h: '会分出四只 只有脚下带九点狐火的是真的', c: ['九尾狐分出四只 打了半天打的是幻象', '媚眼没断 治疗被迷了 全倒', '狐火看不清啊'] };
+SOC_MECH.yayu = { h: '有巫像给它灌不死药 要站药光里挡着', c: ['猰貐的不死药没人挡 又满血了', '被桎梏锁一起 队友往我这边跑😅', '潜渊从我脚下冒出来 直接没了'] };
 const SOC_MECH0 = { qa: [['{boss}有啥技巧吗', '看屏幕中间的大字 让你干嘛就干嘛', ''], ['{boss}怎么打', '别站红圈里 打断别漏', '']], c: ['{boss}好难', '{boss}那几下根本躲不开', '{boss}打了一晚上'] };
 const socNamedMove = (M,x) => M?.moves?.find(q=>new RegExp(q[2]).test(x));
 const socMechA = (M, x, strict) => { const hit = x && (socNamedMove(M,x)||M.qa.find(q => q[2] && new RegExp(q[2]).test(x))); return hit ? [hit[1]] : strict ? null : [socPick(M.qa)[1]] };
@@ -56371,16 +56335,6 @@ HUD.ctxOn=null;if(!g.crownTransfer){CAM.x=g.player.x;CAM.y=g.player.y-80}sfx('op
 }};
 }
 }
-Object.assign(KH_DUTIES,{
-nt_gargoyle:['双坦分拉，别让两只靠近共鸣','照看双坦，躲开脚下的崩石','被盯上就绕到石像背后，锁线侧闪'],
-nt_wolf:['主坦拉狼王，副坦接住幼狼','把血痕目标抬到八成血止血','先杀幼狼，被追时依次穿索跑远'],
-nt_count:['撕裂两层换坦，拉离血池','血池往外放，盛宴前抬满全团','外排血池，打断虹吸，先杀血蝠'],
-nt_witch:['镜子一出就把女巫拖出紫圈','盯住拾镜的人，镜裂前补满全团','拾镜别走回头路，没影子的才是真身'],
-nt_rider:['躲开亮道，跟骑过桥，落马后接住亡兵','跟骑过桥，落马时照看坦克，躲开锁魂','松开摇杆跟骑，落马后清亡兵、躲锁魂'],
-nt_siren:['拉住修女，打断祷词，合唱进青圈','合唱前抬过半血，进青圈群疗','打断祷词，先杀修女，合唱进青圈'],
-nt_king:['拉开伪王和影卫，靠近会加快献星','治疗技能被偷时，及时打断献星','被偷技能就打影卫，打断或控住它也能破招'],
-nt_dragon:['引爪护柱，两层换坦，重咬前开减伤','柱后避息，焚血前开减伤，余震时群疗','破鳞折翼，打龙爪救人，留爆发打龙心']
-});
 const ntCourt=(()=>{
 const ink='#0c111b', stone='#394761', bronze='#b68a48', gold='#ead498', red='#813148', cold='#9adbf0';
 const TA=Math.PI*2;
@@ -68953,7 +68907,7 @@ for (let i = 0; i < 6; i++) { const h = i * 17 * Z, rw = (10 + i * 7) * Z, sx = 
 c.strokeStyle = 'rgba(240,250,248,.8)'; c.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const a = ph * 1.3 + i * 2.1, h = (20 + i * 26) * Z; c.beginPath(); c.ellipse(X, Y - h, (16 + i * 12) * Z, (5 + i * 3) * Z, 0, a, a + 1.6); c.stroke() }
 }
 for (const u of G.tanks || []) { const b = hasBuff(u, 'gnaw'); if (b && u.alive && !(u.swal > 0)) { const [X, Y] = W2S(u.x, u.y); txt(c, (b.drake?'碎甲 ×':'碎骨 ×') + b.n, X, Y + 18 * Z, '700 12px ' + FONT, b.n >= (b.drake?2:3) ? '#ff7050' : '#f0b060', 'center', 3) } }
-if (R.tauntMe && P.alive) mark(P, '该你嘲讽了！', '#ffd766', 1);
+if (R.tauntMe && P.alive && !(G.t - G.khSwapSaid < 3)) mark(P, '该你嘲讽了！', '#ffd766', 1);
 for (const m of R.splits) { const u = G.byId[m.id]; if (u && u.alive) mark(u, u === P ? '噬义 · 等人过来 ' + Math.ceil(m.t) : '噬义 ' + Math.ceil(m.t), '#ffd766', u === P) }
 if (R.gather) { const u = G.byId[R.gather.id]; if (u && u.alive) mark(u, u === P ? '坍缩 · 去首领背后 ' + Math.ceil(R.gather.t) : '坍缩 · 都过去 ' + Math.ceil(R.gather.t), '#ffd766', 1) }
 if (R.spread && P.alive && !(P.swal > 0)) { const bad = G.party.some(v => v !== P && v.alive && !(v.swal > 0) && len2(v.x - P.x, v.y - P.y) <= R.spread.r); mark(P, bad ? '凶顽 · 离开别人 ' + Math.ceil(R.spread.t) : '凶顽 · 站好了', bad ? '#ff5a48' : '#9fe08a', bad) }
@@ -68974,6 +68928,7 @@ switch (e.k) {
 case 'gnaw': sfx('growl', .5); return true;
 case 'gnawHit': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = Math.max(FX.shake, u === P ? 5 : 2.5); if (u) { burst(u.x, u.y, 20, 12, 'rgba(130,120,104,.75)', 120, 4.5, .45, 80); ftext(u.x, u.y, 96, (G.night?.drake?'碎甲 ×':'碎骨 ×') + e.n, e.n >= (G.night?.drake?2:3) ? '#ff7050' : '#f0b060', 14, { vx: 0 }) } } return true;
 case 'swapNeed':
+if(e.u===P.id)G.khSwapSaid=G.t;
 if(e.relay){
 if(e.u===P.id)banner(e.relay+' · 该你嘲讽了！','#ffd766',3);
 else if(e.from===P.id)banner(e.relay+' · 等副坦接手','#ffb040',2.6);
@@ -68988,7 +68943,7 @@ sfx('warn',.7);return true;
 }
 if (e.u === P.id) banner('碎骨 ' + e.n + ' 层——该你嘲讽了！', '#ffd766', 3); else if (e.from === P.id) banner('你身上 ' + e.n + ' 层碎骨——等副坦嘲讽接手', '#ffb040', 2.6); else toast('主坦 ' + e.n + ' 层碎骨，副坦接手', 'swap'); sfx('warn', .7); return true;
 case 'swapped': sfx('taunt', .8); if (e.o === P.id) banner('副坦接手了——你先站在旁边', '#9fe08a', 2.2); else if (e.u === P.id) toast('接住了，现在它打你', 'swap'); return true;
-case 'tauntMe': banner(e.why === 'swal' ? '它吞了主坦——快嘲讽！' : e.why === 'swap' ? '该你嘲讽了！' : '首领在打别人——嘲讽！', '#ffd766', 3); sfx('alarm', .8); return true;
+case 'tauntMe': if(e.why==='swap'&&G.t-G.khSwapSaid<3){sfx('alarm',.8);return true}G.khSwapSaid=G.t;banner(e.why === 'swal' ? '它吞了主坦——快嘲讽！' : e.why === 'swap' ? '该你嘲讽了！' : '首领在打别人——嘲讽！', '#ffd766', 3); sfx('alarm', .8); return true;
 case 'taunt3': return true;
 case 'spread3': banner('凶顽——所有人散开，别挨着别人！', '#ff5a48', 3.4); sfx('alarm', 1); return true;
 case 'spreadBoom': sfx('boom', .9); FX.shake = Math.max(FX.shake, 5); for (const u of G.party) if (u.alive && !(u.swal > 0)) { burst(u.x, u.y, 6, 10, 'fire', 150, 6, .5, 80); ring(u.x, u.y, 10, R.spread ? R.spread.r : 75, .35, '255,150,70', 4) } if (e.bad) banner('有人挤在一起，炸到别人了', '#ff5a48', 2.2); return true;
@@ -84638,7 +84593,7 @@ c.restore()
 }
 function active(g){
 const n=g.night,b=g.boss;
-return !!(n&&b?.alive&&b.combat&&b.id===n.b&&g.state==='play'&&!g.khDuty?.warned&&!g.khDuty?.wave);
+return !!(n&&b?.alive&&b.combat&&b.id===n.b&&g.state==='play'&&!g.khDuty?.wave);
 }
 function actor(c,g,n){
 let u=n.lightId||0;
@@ -86531,7 +86486,7 @@ if(swap)khOrKeyMark(c,b.x,b.y,b.r);
 if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
 if(P.wl&&!dead)khWlKey(c,G,P,id,x,y,r,t,ready,ink);
 else if(!dead&&!lock)khDotKey(c,G,P,id,x,y,r,t,cd,ink);
-if (G.khBasic && !G.auto && id===khBasicId(P)) {
+if (G.khBasic && !G.auto && (id===khBasicId(P) || id===khBasicHealId(P))) {
 const ax=x-r*.67, ay=y-r*.67;
 c.beginPath(); c.arc(ax,ay,8,0,TAU); c.fillStyle='#102d24'; c.fill();
 c.lineWidth=1; c.strokeStyle='#82c8a6'; c.stroke(); drawUiIcon(c,'auto',ax,ay,.54,'#b7f1cf');
@@ -86632,6 +86587,13 @@ const w=Math.min(c.measureText(s).width+22,khRaidNoteWidth());
 rr(c,LW/2-w/2,y,w,17,4); c.fillStyle='rgba(14,13,12,.85)'; c.fill(); c.strokeStyle='rgba(120,100,70,.8)'; c.lineWidth=1; c.stroke();
 c.textAlign='center'; c.fillStyle=col; c.fillText(s,LW/2,y+12.5,w-10);
 }
+function khBondPull(g){
+const p=g.player,M=g.m7,hold=isTank(g,p)&&M?.us.find(u=>u.alive&&!u.m7down&&u.m7link&&u.target===p.id),o=hold&&g.byId[hold.m7link];
+if(!o?.alive){if(M)M.khBond=0;return ''}
+M.khBond||=g.t;
+if(g.t-M.khBond<5)return '';
+return '把'+hold.name.split(' · ').pop()+'往'+khDir(o,hold)+'拉 · 现在伤害只算 '+Math.round(hold.m7k*100)+'%'
+}
 function khSkyHint(c,G){
 const B=G.boss,M=G.m7,main=B&&(B.m7c?B:B.m7main?G.byId[B.m7main]:null);
 if (!B || !B.alive || !B.combat || !B.def.m7) return; let s = '', col = '#ffd766';
@@ -86647,6 +86609,7 @@ if(phase.back)cues.push('回流离坛');
 if(phase.red)cues.push('染血用群疗');
 if(phase.deep)cues.push('沉水走动');
 s=cues.join(' · ')||(phase.lost.size?'留意承咒':'分开拉 · 选目标集火');
+const pull=khBondPull(G);if(pull){s=pull;col='#ffa68b'}
 } else if (phase?.id==='tq_ge') {
 if(B.m7arm)s='铁甲 · 装弩破甲 '+Math.ceil(B.m7arm.t)+'秒';
 else if(phase.duel)s=phase.duel.id===G.player.id?'横扫退 · 直刺闪 · 后撤追':'保护单挑者 · 坦克接亲卫';
@@ -86668,9 +86631,17 @@ if (B && B.alive && B.combat && !B.bc) {
 const s = B.fly ? (B.fly.land ? '要落下来了！' : '腾空 · 打不到 · 先打小怪 ' + Math.max(0, Math.ceil(B.fly.t))) : R.swal && R.swal.s === B.id ? '肚子里：' + (G.byId[R.swal.id] === P ? '你' : (G.byId[R.swal.id] || {}).name || '') + ' ' + Math.ceil(R.swal.t) : R.hunger && R.hunger.s === B.id ? '饥饿 · 全团越来越疼' : '';
 if (s) txt(c, s, LW / 2, 40 + (HUD.stH || 0), '700 12px ' + FONT, B.fly ? '#9fd8ff' : '#ff9a80', 'center', 3);
 }
-if (!P.alive || !R.tauntMe) return;
-const i = G.bar.findIndex(id => id === 'w_taunt' || id === 'pl_taunt'); if (i < 0 || !HUD.btn[i]) return; const b = HUD.btn[i], pu = .5 + .5 * Math.sin(t * 12);
-c.beginPath(); c.arc(b.x, b.y, b.r + 6 + pu * 5, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3.5; c.stroke(); rr(c,b.x-16,b.y+b.r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,'嘲讽',b.x,b.y+b.r+.4,'700 11px '+FONT,'#ffe093','center',2);
+if (!P.alive) return;
+const press = (i, label, rgb, ink) => {
+const b = HUD.btn[i], pu = .5 + .5 * Math.sin(t * 12); if (i < 0 || !b) return;
+c.beginPath(); c.arc(b.x, b.y, b.r + 6 + pu * 5, 0, TAU); c.strokeStyle = 'rgba(' + rgb + ',' + (.6 + pu * .4) + ')'; c.lineWidth = 3.5; c.stroke(); rr(c,b.x-16,b.y+b.r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,label,b.x,b.y+b.r+.4,'700 11px '+FONT,ink,'center',2);
+};
+if (R.tauntMe) press(G.bar.findIndex(id => id === 'w_taunt' || id === 'pl_taunt'), '嘲讽', '255,215,102', '#ffe093');
+else press(khBraceKey(G, P), '减伤', '140,214,255', '#d8f2ff');
+}
+function khBraceKey(g, p) {
+if (!isTank(g, p) || p.shield > 0 || hasBuff(p,'wall') || hasBuff(p,'reflect') || hasBuff(p,'immune') || !khHeavyOn(g, p)) return -1;
+return g.bar.findIndex(id => (id === 'w_wall' || id === 'pl_ward' || id === 'pl_shield') && !(p.cds[id] > .4));
 }
 function khMountBadge(c,g){
 const b=HUD.mount,on=khRider(g,g.player),blocked=khMountHalt(g);
@@ -90922,7 +90893,9 @@ function khBasicHint() {
 const s=charStats(CH), id=khBasicId(CH);
 const when=s.cls==='rogue'?'满星时':s.cls==='paladin'?'三印时':s.cls==='warrior'?'怒气达到 80 点时':'';
 const note=khBasicBonus(s)?'野外和副本连续攻击同一目标，第 4 次起'+when+'提高主目标直伤。手动出招、换目标或停手超过 3 秒后重计。':'';
-return '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。'+note+'其他技能、强化和走位由你控制。';
+const heal=khBasicHealId(s);
+return (heal?'基础自动在交战后先看队友，有人低于七成血就放「'+khBarName(heal,SK[heal],s.flags)+'」补血最少的那个，没人掉血才放「'+khBarName(id,SK[id],s.flags)+'」。你锁定的队友优先。':
+'基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。')+note+'其他技能、强化和走位由你控制。';
 }
 function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; KH_TAL_BACK = SKP.undo = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
@@ -94096,22 +94069,12 @@ function crewRaidBind(G) {
   for (const u of G.party) crewRaidAttach(G, u);
   G.khCrew = { target: '', start: 0, focus: '', streak: 0, tip: '', gain: 0, progress: '', nextAsk: 3, ask: 0, checked: -1 };
 }
-/* 先针对上次漏掉的分工出主意。分工做对了，就聊聊这个首领的其他打法。 */
-// 只留现在还会出的招。换了打法的首领，主意由 khPlan 写进 CREW_RAID_TIPS。
-const CREW_FIX = {
-  interrupt: '轮到咱们断法时，留住打断，别把它交在上一轮。',
-  spread: '凶顽先走出脚下的锁印，再散开，别叠圈。',
-  twin: '双首齐啄让两坦站在一起，其他人散开。',
-  purify: '疫潮点的人站到位了再净化，先解分给你的那个。',
-  taunt: '换坦前先留好嘲讽，站近一点，接住后再调朝向。',
-  gaze: '四目快读完时往外走，背对着它别回头。',
-  scream: '自号快结束时停读条，留个瞬发接上。',
-  core: '坦克绕到熔核后面，让炎吐正好扫过去。',
-  kindle: '焚心要抬到八成血，点名的别跑出治疗范围。',
-  ball: '铁甲一亮就找最近的弩车，站满两秒半再走。'
-};
-/* 二十三个新机制首领注册方案时各写一份（boss/common.js 的 khPlan），这里不再留旧招。 */
-const CREW_RAID_TIPS = {};
+// 主坦一分钟内就被普攻打倒，别的都不用说，先把他保住。
+function crewTankLine(G,id){
+  const f=G.khTankFall;if(!f||raidCrewId(f.id)!==id)return '';
+  return f.me?'你开打 '+f.t+' 秒就被普攻打倒。开打先让治疗给你上盾，掉到一半血马上开「'+(f.cls==='paladin'?'圣佑':'铁壁')+'」。':
+    '坦克开打 '+f.t+' 秒就被普攻打倒。开打先给他上盾，铁壁留到半血'+(f.cls==='paladin'?'，还顶不住就换战士当主坦':'')+'。'
+}
 function crewRaidLearn(G, r, bots, id, points) {
   for (const u of bots) {
     if (!u.khCrewXP) crewRaidAttach(G, u);
@@ -94142,8 +94105,8 @@ function crewRaidFinish(G, win, mob) {
     }
     r.target = ''; return;
   }
-  const tips = CREW_RAID_TIPS[id];
-  if (!tips) return;
+  const tips = khDutyNotes(id,G.heroic) && khBookLose(id,G.heroic);      // 首领介绍里的「总是打不过，先查这几条」
+  if (!tips?.length) return;
   if (r.focus !== id) { r.focus = id; r.streak = 0; r.nextAsk = 3 }
   const bots = G.party.filter(u => u.kind === 'bot');
   if (!bots.length) return;
@@ -94169,7 +94132,10 @@ function crewRaidFinish(G, win, mob) {
     const R = mkRng(skHash([G.seed, id, r.streak, 'crew'].join('|')));
     const advisor = bots[Math.floor(R() * bots.length)];
     const top = G.khWorst?.id && raidCrewId(G.khWorst.id) === id ? G.khWorst : null;
-    const plan = (top ? top.n + '一下倒了 ' + top.count + ' 人。' : '') + (lesson || CREW_FIX[r.issue] || tips[(r.streak - 1) % tips.length]);
+    // 先说最要命的：坦克开场就倒、刚犯的错、没守住的职责。都没有就把介绍里那几条轮着说。
+    const row = tips[(r.streak - 1) % tips.length];
+    const plan = crewTankLine(G,id) || (top ? top.n + '一下倒了 ' + top.count + ' 人。' : '') +
+      (lesson || (r.issue && KH_FAULT_FIND[r.issue] && khBookFix(id,r.issue,G.heroic)) || row.why + '：' + row.fix);
     r.tip = advisor.name + '「' + plan + '」';
     if (r.streak >= r.nextAsk && R() < .3) {
       let tired = bots.filter(u => u !== advisor && crewVerdict(u, G).k === 'bad');
@@ -94199,7 +94165,7 @@ function crewRaidCard(G, u) {
   if (!G.raid) return '';
   const x = u.khCrewXP || {}, top = crewBossFocus(G);
   const boss = crewBossName(top), xp = khCrewLevel(x[top]);
-  const note = khCrewFocusText(G,u) || (khReviewKnows(G,u) ? '这次调整 · ' + KH_REVIEW[G.khDuty.plan.key][1] : '');
+  const note = khCrewFocusText(G,u) || (khReviewKnows(G,u) ? '这次调整 · ' + khBookFixShort(G.khDuty.mob,G.khDuty.plan.key,G.heroic) : '');
   return '<div class="zrow" style="color:#dec68e">' + esc(crewRaidProfile(u)) + '</div>' +
     (boss ? '<div class="zrow"><span>' + esc(boss) + ' · 熟练 ' + crewMasterLabel(xp) + '</span><span>' +
       (xp ? '机制失误倾向降低 ' + khCrewReduction(xp) + '%' : '击杀 +2，满 12 秒团灭 +1') + '</span></div>' : '') +
@@ -94514,7 +94480,7 @@ function crewEvents(G) {
         r.ask = 0; r.tip = ''; r.issue = ''; r.progress = ''; r.gain = 0;
         khReviewStart(G,r.target);
         for (const u of G.party) if (u.kind === 'bot') { u.khBreak = false; if (u.ai) u.ai.sk = null }
-      } else if (e.k === 'khDuty' && e.bad && e.boss === r.target && CREW_FIX[e.task]) r.issue = e.task;
+      } else if (e.k === 'khDuty' && e.bad && e.boss === r.target && KH_FAULT_FIND[e.task]) r.issue = e.task;
       else if (e.k === 'unseal') r.target = '';
       else if (e.k === 'clear' && e.boss) crewRaidFinish(G, true, e.boss);
       else if (e.k === 'wipe') { crewRaidFinish(G, false); r.awake = !G.khRetreat }
@@ -94549,9 +94515,9 @@ return Array.isArray(keys) ? keys.filter(k=>typeof k==='string' && Object.hasOwn
 function khCrewFocusText(g,u) {
 const last=CH?.khReview, id=crewBossFocus(g);
 const keys=khCrewNotes(g,u) || khSavedPractice(last,id,u);
-if (keys.length) return '重点练习 · '+KH_REVIEW[keys[keys.length-1]][1];
+if (keys.length) return '重点练习 · '+khBookFixShort(id,keys[keys.length-1],g.heroic);
 if (id && last?.boss===id && Object.hasOwn(KH_REVIEW,last.key) && last.ready?.includes(khReviewId(u)))
-return '这次调整 · '+KH_REVIEW[last.key][1];
+return '这次调整 · '+khBookFixShort(id,last.key,g.heroic);
 return '';
 }
 function khReviewStart(g,id) {
@@ -94565,7 +94531,7 @@ if(last?.boss!==id||!Object.hasOwn(KH_REVIEW,last.key)||!Array.isArray(last.read
 const team=g.party.filter(u=>u.kind==='bot'&&last.ready.includes(khReviewId(u)));
 if(!team.length)return;
 d.plan={key:last.key,by:Object.fromEntries(team.map(u=>[u.id,{name:u.name,soc:u.soc,cls:u.cls}]))};
-if(typeof feed==='function')feed('复盘 · '+KH_REVIEW[last.key][1],'#a8d4b4');
+if(typeof feed==='function')feed('复盘 · '+khBookFixShort(id,last.key,g.heroic),'#a8d4b4');
 }
 function khReviewFinish(g,bots,id,win){
 const d=g.khDuty, last=CH.khReview;
@@ -94583,13 +94549,13 @@ const ids=bots.map(khReviewId);
 const ready=last?.boss===id&&Array.isArray(last.ids)?ids.filter(x=>last.ids.includes(x)):[];
 const key=ready.length&&Array.isArray(last.keys)?keys.find(k=>last.keys.includes(k)):'';
 CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[],practice};
-if(!key)return worst.length?'下把'+KH_REVIEW[worst[0]][1]+'。':'';
-const [cause,action]=KH_REVIEW[key];
+if(!key)return worst.length?'下把：'+khBookFix(id,worst[0],g.heroic):'';
+const cause=KH_REVIEW[key];
 if(CH.guild&&typeof khLifeLog==='function'){
 const members=bots.filter(u=>ready.includes(khReviewId(u))&&khGuildOwn(CH,khGuildPerson(u.soc,u.name,u.cls)));
-if(members.length)khLifeLog(CH.guild,khTalkName(id)+' · 连续两次'+cause+'。下把'+action+'。',members.map(u=>u.soc));
+if(members.length)khLifeLog(CH.guild,khTalkName(id)+' · 连续两次'+cause+'。下把'+khBookFixShort(id,key,g.heroic)+'。',members.map(u=>u.soc));
 }
-return '连续两次'+cause+'。下把'+action+'。';
+return '连续两次'+cause+'。下把：'+khBookFix(id,key,g.heroic);
 }
 const MET = { g: null, open: false, combat: false, selected: 0, byFight: false, det: 0, page: 0, snap: {}, segment: null, hits: [] };
 const MET_TAB = ['本场', '全程', '治疗', '失误'];
@@ -97150,7 +97116,7 @@ const khRaidDiary = (() => {
       missed:0, stopped:0, hit:0, bad:0, ok:0, dead:0, got:0, dealt:0, healed:0,
       shots:{}, rows:[], repeats:{}, falls:{}, worst:null, lastActive:g.t
     };
-    g.khWipe = g.khWorst = null;
+    g.khWipe = g.khWorst = g.khTankFall = null;
     if (!b) return f;
     const key = bookKey(g.heroic);
     const book = ch[key] || (ch[key] = {});
@@ -97186,7 +97152,7 @@ const khRaidDiary = (() => {
   function extract(f) {
     const keep = f.rows.slice().sort((a,b)=>b.weight-a.weight || b.time-a.time).slice(0,5);
     // 同拍的命中和倒地也要保留原先的先后次序。一下倒人最多的那一行提到最前面，输多半输在那里。
-    const top = f.worst?.row;
+    const top = f.first || f.worst?.row;
     return f.rows.filter(x=>keep.includes(x)).sort((a,b)=>(b===top)-(a===top)).map(x=>[Math.floor(x.time),String(x.text).slice(0,90)]);
   }
   const zoneName = {cone:'正面扇形',line:'直线攻击',circle:'地面圆圈'};
@@ -97231,7 +97197,10 @@ const khRaidDiary = (() => {
       const src = g.byId[s.from], by = src?.name ? src.name.split(' · ').pop() : '';
       msg += move && move!=='普攻' ? '，死于「'+move+'」 '+num(s.v)+' 伤害' : '，'+(by ? by+(move||'')+'造成 ' : '最后一击 ')+num(s.v)+' 伤害';
     }
-    const row = line(f,t,msg,me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    // 最先倒的是坦克、又是开打一分钟内被普攻打倒的：这一行提到最前面，队友的主意也从它说起。
+    const tank = f.dead===1 && f.rec && t<=60 && isTank(g,u) && s && (!move || move==='普攻') && g.byId[s.from]?.kind==='boss';
+    const row = line(f,t,msg,tank?40:me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    if (tank) { f.first = row; g.khTankFall = { id:f.id, me, cls:u.cls, t:Math.max(1,Math.round(t)) } }
     if (move && move!=='普攻') fall(f,g,u,t,move,row);
   }
   // 同一招一秒内倒下两人以上合成一行。记住倒人最多的那一下，复盘也从它说起。
@@ -97307,7 +97276,7 @@ const khRaidDiary = (() => {
       const retreat = result==='retreat';
       if (r && !r.wins && !retreat && f.low>0) r.low = Math.min(r.low ?? 100, f.low);
       if (result==='wipe' || retreat) {
-        if (retreat) line(f,t,g.khRetreat==='manual'?'主动放弃本次战斗，全队撤退。':'连续 18 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
+        if (retreat) line(f,t,g.khRetreat==='manual'?'主动放弃本次战斗，全队撤退。':'连续 '+KH_IDLE.out+' 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
         const last = {
           id:f.id, region:place(g), left:r?life(f):null, low:f.low, seconds:t, count:r?r.tries:0, retreat,
           missed:f.missed, stopped:f.stopped, hit:f.hit, bad:f.bad, ok:f.ok, dead:f.dead,
@@ -97433,7 +97402,7 @@ const khRaidDiary = (() => {
   </style>`;
   const bar = n => '<div class="kr-track"><i style="width:'+Math.min(100,Math.max(0,Number(n)||0))+'%"></i></div>';
   const portrait = (id,w=70,h=54) => cvs('data-mob="'+id+'"',w,h);
-  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s],i)=>'<div'+(!i && /一下倒了 \d+ 人/.test(s)?' class="kr-top"':'')+'><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
+  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s],i)=>'<div'+(!i && /一下倒了 \d+ 人|（坦克）最先倒下/.test(s)?' class="kr-top"':'')+'><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
   const label = (s,n,icon) => '<span>'+(icon?cvs(icon,19):'')+esc(s)+'<b>'+esc(n)+'</b></span>';
   const rank = (s,n) => '<div><span>'+s+'</span><strong>'+n+'</strong></div>';
   const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';
@@ -98845,7 +98814,7 @@ if(e.k==='bpHonor')bpHonor(CH,e.boss);
 if(e.k==='khDuty'){
 const color=e.bad?'#ffa68b':e.ok?'#99deb2':'#ffe095';
 if(!e.ok || !g.khNotice || g.khNotice.task===e.task || g.t>=g.khNotice.until)
-g.khNotice={s:e.text,task:e.task,color,until:g.t+(e.dur>0?e.dur:e.ok?1.95:e.task==='open'?4.5:e.task==='idle'?8:3.5),bad:e.bad,ok:e.ok};
+g.khNotice={s:e.text,task:e.task,color,until:g.t+(e.dur>0?e.dur:e.ok?1.95:e.task==='open'?4.5:3.5),bad:e.bad,ok:e.ok};
 else feed(e.text,color);
 if(audible)khChime(e.bad?'miss':e.ok?'held':'duty');
 }
@@ -98856,6 +98825,7 @@ if(audible)sfx('quake',.55);
 }
 if(e.k==='khShockWarning'&&audible)khChime('miss');
 if(!audible)continue;
+if(e.k==='khIdle'){khChime('duty');continue}
 if(e.k==='khProc'&&!e.refresh&&g.t>=(g.khChimeAt||0)){
 const hz=({mage:660,hunter:494,warrior:220,priest:784,paladin:587,rogue:370,warlock:311})[P.cls];
 const f=hz*[1,1.125,1.25][g.khPathState?.ti||0];
@@ -98893,12 +98863,12 @@ return [mid+spot.side*Math.max(0,(limit-w)/2),y]
 function khObjective(c,g){
 const D=g.khDuty;
 const wv=D?.wave;
-const m=wv&&!D.warned?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':(wv.beats>1?wv.beats+' 次冲击，开减伤':'重击落下')),color:'#ffb490',until:g.t+1}:D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
-if(!m||(m.task==='idle'&&!g.khDuty?.warned)||HUD.mapBig||g.t>=m.until||g.state!=='play')return;
+const m=wv?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':(wv.beats>1?wv.beats+' 次冲击，开减伤':'重击落下')),color:'#ffb490',until:g.t+1}:g.khNotice;
+if(!m||HUD.mapBig||g.t>=m.until||g.state!=='play')return;
 c.save();
 c.globalAlpha=Math.min(1,(m.until-g.t)*4);
 c.font='bold 13px '+FONT;
-const high=m.task==='wave'?'预警':m.task==='idle'?'待命':m.ok?'已完成':m.bad?'失误':'你的任务',msg=high+'  ·  '+m.s;
+const high=m.task==='wave'?'预警':m.ok?'已完成':m.bad?'失误':'你的任务',msg=high+'  ·  '+m.s;
 const panel=HUD.meterBox, start=panel ? panel.x+panel.w+6 : 0, edge=LW-SAFE.r-7;
 const limit=panel ? Math.min(365,edge-start) : khRaidNoteWidth();
 let cx=panel ? Math.max(LW*.5,start+limit/2) : LW*.5;
@@ -98908,19 +98878,29 @@ let y=g.boss?.m7c?137:panel?104:FX.banner?.tall?116:FX.banner||g.boss?.def?.m7||
 if(g.courtMarch&&!g.seal&&!g.night&&!FX.banner)y=Math.max(y,ntCourtStripY()+22);
 if(!panel&&g.raid&&g.boss?.combat&&!g.boss.m7c){
 const width=m.task==='wave'&&g.khNotice?.until>g.t?limit:w;
-[cx,y]=khDutyPlace(g,m.task==='wave'?wv:m.task==='idle'?D:m,width,limit,y)
+[cx,y]=khDutyPlace(g,m.task==='wave'?wv:m,width,limit,y)
 }
 c.fillStyle='rgba(15,14,13,.88)';rr(c,cx-w/2,y,w,24,4);c.fill();
 c.fillStyle=m.color;c.fillRect(cx-w/2,y+3,2,18);c.fillRect(cx+w/2-2,y+3,2,18);
 c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,y+12,w-17);
 const task=g.khNotice;
-if(m.task==='wave' && task && task.until>g.t && !task.bad && !task.ok && !['idle','open','wave'].includes(task.task)){
+if(m.task==='wave' && task && task.until>g.t && !task.bad && !task.ok && !['open','wave'].includes(task.task)){
 c.font='bold 12px '+FONT;
 const tw=Math.min(limit,c.measureText(task.s).width+22);
 c.fillStyle='rgba(15,14,13,.9)';rr(c,cx-tw/2,y+26,tw,20,4);c.fill();
 c.fillStyle=task.color;c.fillText(task.s,cx,y+36,tw-12);
 }
 c.restore();
+}
+function khIdleNote(c,g){
+const D=g.khDuty;
+if(!D?.warned||HUD.mapBig||g.state!=='play')return;
+const left=Math.max(1,Math.ceil(KH_IDLE.out-(g.t-D.last))),s='动一下 · '+left+' 秒后全队撤退';
+c.save();c.font='bold 12px '+FONT;
+const w=c.measureText(s).width+14,x=LW-SAFE.r-4,y=LH-19;
+c.fillStyle='rgba(15,14,13,.86)';rr(c,x-w,y,w,17,4);c.fill();
+c.textAlign='right';c.textBaseline='middle';c.fillStyle=left<=5?'#ff9a7c':'#ffd08c';c.fillText(s,x-7,y+9);
+c.restore()
 }
 function khDropCard(rolls,before){
 const won=rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold');
@@ -100289,54 +100269,6 @@ function khInviteMeet(q,rerender){
 }
 
 const khAskBoss = (() => {
-const add = (id, chat, qa) => {
-const moves=(NT_TERROR.MOVES[id]||[]).map(key=>{
-const name=NT_TERROR.NAME[key];
-return [name+'怎么躲',name+'，'+NT_TERROR.REVIEW[key][1]+'。',name+(key==='stoneRain'?'|石雨':'')];
-});
-qa.push(...moves);
-SOC_MECH[id] = { qa, c: chat, moves };
-if (id.startsWith('nt_')) CREW_RAID_TIPS[id] = qa.map(row => row[1]);
-};
-add('kui',['夔的雷环缺口还会转啊','拿着雷骨找不到人传，差点炸了'],[
-['夔的雷环怎么躲','每圈都找缺口，三圈的缺口会转，别站着等第二圈。','雷环|缺口|雷圈|顿地'],
-['夔的雷骨传给谁','拿够一秒就碰没发麻的队友，坦克不接，六秒不传就炸。','雷骨|发麻|传球|传给|炸']
-]);
-add('daxie',['大蟹缩壳那下把我弹残了','大蟹又吐泡泡追我了'],[
-['大蟹缩壳还能打吗','缩壳七秒会反伤，先停手，等它出来再打六秒软壳。','缩壳|反弹|反伤|软壳|掉血|停手'],
-['大蟹吐泡泡怎么救人','泡泡追来的路上就能打破，困住人了也先转火泡泡。','泡|困|救|吐沫']
-]);
-add('kun',['鲲的潮印我又找错颜色了','鲲到最后怎么不退潮了'],[
-['鲲的潮印怎么站','金印找金印，青印找青印。两组隔开，别让同色的队友落单。','潮印|金印|青印|同色|异色|配对'],
-['鲲的水怎么不退了','涨潮就往中间收，剩 35% 血进归墟，外圈的水不再退。','水|涨潮|退潮|归墟|缩圈'],
-['鲲的摆尾怎么躲','从尾巴后面绕到侧面，别留在它身后的扇形里。','尾巴|摆尾|身后']
-]);
-add('tg_dashe',['巴蛇伏听时我多走一步就被咬了','巴蛇循迹那条线别往人堆带'],[
-['巴蛇伏听怎么办','伏听读条结束前站稳，等它听完再走，挪一步都会被咬。','伏听|咬|站住|不能动'],
-['巴蛇循迹要往哪跑','被循迹点名就往空地跑，它会沿着你刚走过的路冲，队友让开红线。','循迹|追踪|路线|红线|点名|追我']
-]);
-add('tg_longchi',['龙螭一翻鳞我就打不动了','龙螭踩上镇龙符再开爆发啊'],[
-['龙螭打不动怎么办','开场先打背后的鳞缝，翻鳞后看指示，绕到新露出的那面。','鳞|打不动|伤害低|刮痧|背后'],
-['龙螭的镇龙符谁踩','坦克走到符的另一边，把龙螭引上去。它会晕六秒，留爆发打。','镇龙符|镇住|符|晕|坦克'],
-['龙螭的龙吟能断吗','龙吟能断，读条一出留心交打断，别让全队一起掉血。','龙吟|打断|读条']
-]);
-add('tg_jiufeng',['九凤化火茧了快打','九凤的火迹越铺越多了'],[
-['九凤怎么又活了','给涅槃留爆发，十五秒内打碎火茧，拖久了它会复活。','活|复生|涅槃|火茧|打不死|重生|打不完'],
-['九凤环顾时能动吗','环顾前先走出脚下的火，等九个头看完再动。','环顾|盯|能动|不动'],
-['九凤的火迹怎么处理','坦克别一直原地拉，脚下起火就把它牵到干净的地方。','火迹|火圈|满地|坦克']
-]);
-add('nt_dragon',['把爪击引开，去守火柱后躲吐息！','龙心最多暴露 23 秒，留好爆发'],[
-['永夜黑龙流程是什么','先护住守火柱，打掉颚鳞。七成血时分队折翼，落地后躲裂隙、打龙爪救人。最后接齐四束晨光，打穿胸甲，再开爆发击碎龙心。','流程|顺序|开荒|注意什么'],
-['永夜黑龙怎么破鳞','看哪一侧的颚鳞亮起，马上转火打碎。别光顾着打本体，颚鳞没破，躲在柱后也会吃到伤害。','颚鳞|破鳞|龙鳞|一阶段|第一阶段'],
-['黑龙吐息怎么躲','爪击引到两柱之间，锁定就撤。吐息时躲在完好的守火柱后，柱子受损就提前开减伤。','龙息|吐息|喷火|吐火|避息|落鳞|守火柱|护柱|爪击'],
-['黑龙碎甲怎么换坦','碎甲叠到两层就让另一名坦克嘲讽。重咬前开减伤，叠到三层会严重流血。','坦克|碎甲|换坦|换T|重咬|流血'],
-['黑龙断桥后怎么折翼','七成血时每边一坦一治疗三输出，躲风刃，打本侧翼根。第一翼折断后另一队只有 8 秒，去后廊拉住锁链 1 秒能多争取 4 秒。','折翼|龙翼|翅膀|翼根|分队|风刃|断桥(?!余震)|二阶段|第二阶段|锁链|七成|70%'],
-['黑龙落地后怎么救人','黑焰点名去外侧放火，两道裂隙先后出现，都躲开再回来。队友被抓时集火镇压龙爪，及时救人还能打断第三声咆哮的余震。','断桥余震|救人|镇压|龙爪|黑焰|裂缝|熔岩裂隙|三阶段|第三阶段'],
-['黑龙焚血咆哮怎么奶','焚血能穿透普通护盾。咆哮前开减伤，第一波伤害后补血，给后面的余震留一次群疗。','焚血|咆哮|治疗|奶|余震'],
-['黑龙晨光怎么接','35% 血起，51 秒内接齐四束晨光并打到一成血。点到你就跟光圈走，不要冲刺。英雄要跟满 1.5 秒，接完马上离开余焰。漏接会重来，倒计时照走。','四塔|四钟|接光|引光|晨光(?!守护)|余焰|蓄满|胸甲|10%|35%|一成血|第十三响|四阶段'],
-['黑龙晨光守护和龙心破甲怎么选','队友接光时也由你选。团血不稳选守护，全团回血加盾。血线安全就选破甲，每层让龙心多受 12% 伤害，两种都能破盾。','守护|破甲|用途|怎么选|护盾'],
-['黑龙的龙心怎么打','等龙心暴露再开爆发，边躲裂隙边输出。最多只有 23 秒。没有全程狂暴，只考阶段限时。','龙心|心脏|爆发|碎心裂隙|末阶段|狂暴|收尾|最后|15秒|十五秒|23秒|270秒']
-]);
 const short = {
 golem:['碎星巨象','巨像'],qinpi:['双禽','钦丕','鵕鸟'],jiuweihu:['九尾狐','青丘妖狐'],
 kui:['流波雷兽','夔牛'],daxie:['巨蟹','大螃蟹'],kun:['归墟巨鲲','巨鲲'],
@@ -100384,14 +100316,15 @@ const next=x.slice(at+n.length),match=next.match(/^(?:的)?(?:老([一二三四�
 if(/^(?:的)?(?:尾王|尾领|最后(?:一个|一只|的|个)?(?:王|首领|boss))/i.test(next))return ids.at(-1)||'';
 if(match){const a=match[1]||match[2];return ids[(Number(a)||'一二三四五六七八'.indexOf(a)+1)-1]||''}
 }
-for(const id of Object.keys(NT_TERROR.MOVES))if(socNamedMove(SOC_MECH[id],x))return id;
+const asks=/[?？]|怎么|如何|打法|攻略|为啥|为什么|咋|哪|几秒|几层|几人|几次|谁接|怎样|啥意思/.test(x);
+if(asks){const id=khBookMoveBoss(x);if(id)return id}
 for(const [n,id] of one){
 const at=x.indexOf(n);if(at<0)continue;
 const tail=x.slice(at+1);
 if(!tail||/^(?:的|[?？,，。！!吗啊呢呀]|怎么|咋|如何|为啥|为什么|打不|能打|要|会|好难|第|几级|打法|攻略|卡住)/.test(tail) ||
 SOC_MECH[id]?.qa.some(q=>q[2]&&new RegExp(q[2]).test(tail)))return id;
 }
-if(/[?？]|怎么|如何|打法|攻略|为啥|为什么|咋|哪|几秒|几层|几人|几次|谁接|怎样|啥意思/.test(x)){
+if(asks){
 for(const [pattern,id] of mechanics)if(pattern.test(x))return id;
 }
 return '';
@@ -100685,8 +100618,8 @@ const follow=last?.boss&&(!asked||asked===last.boss)&&(!dg||socDgOfBoss(last.bos
 (/^(那|然后|还要|还有|再讲|接着|第二|下一|接下来)|怎么办|怎么躲|怎么走|打断|怎么站|怎么处理/.test(x)||SOC_MECH[last.boss]?.qa.some(a=>a[2]&&new RegExp(a[2]).test(x)));
 const boss=asked||(follow?last.boss:'');
 if(!boss||!SOC_MECH[boss]||/一起打过|上次|还记得|装备|装等|熟练|缺个|组队|来人|掉落|几级能进|缺奶|缺治疗|缺坦|求组|找人|来个|来位/.test(x))return false;
-if(!follow&&!/[?？]|怎么|咋|打法|如何|机制|攻略|卡住|总灭|打不过|过不了|为啥|为什么|哪|教教|求教|谁接|几层|要不要|怎么办|吗|呢|啥|几秒|几次|几人|多久|多长|多少|第几|几束|谁来|能不能|站位/.test(x))return false;
-const id=raidCrewId(boss),qa=SOC_MECH[boss].qa;
+if(!follow&&!/[?？]|怎么|咋|打法|如何|机制|攻略|卡住|总灭|打不过|过不了|为啥|为什么|哪|教教|求教|注意什么|做什么|干什么|谁接|几层|要不要|怎么办|吗|呢|啥|几秒|几次|几人|多久|多长|多少|第几|几束|谁来|能不能|站位/.test(x))return false;
+const hero=!!(G?.raid&&G.heroic),id=raidCrewId(boss),qa=khBookQa(boss,hero)?.qa;
 if(!qa?.length)return false;
 let p=target||(follow&&pool.includes(last.p)?last.p:null);
 if(!p){
@@ -100697,11 +100630,8 @@ if(v>score){p=candidate;score=v}
 }
 }
 if(!p)return khChatNotice(chn,'目前没有在线的伙伴可以答疑。');
-const specific=x.replace(/怎么打|怎么过|如何打|怎么躲|怎么办|打不动|怎么处理|打法|机制|攻略/g,'');
-let j=qa.indexOf(socNamedMove(SOC_MECH[boss],x));
-if(j<0)j=qa.findIndex(a=>a[2]&&new RegExp(a[2]).test(specific));
-if(j<0)j=qa.findIndex(a=>a[2]&&new RegExp(a[2]).test(x));
-if(j<0)j=follow?(last.j+1)%qa.length:0;
+let j=khBookPick(boss,x,hero);
+if(!j&&follow)j=(last.j+1)%qa.length;
 const xp=crewRaidXP(p,id),name=khTalkName(boss);
 const extra=khShared(CH,p),experienced=xp>0||extra?.last?.id===id;
 let prefix=follow?'':experienced?'咱们一起打过'+name+'。':SOC_PERS[p.p].k==='help'?'我说个关键点。':'';
@@ -101218,11 +101148,10 @@ function khLifeReply({target:p,x,chn,W}){
     const last=CH.khReview,id=khReviewId({soc:p.i,name:p.n,cls:p.c});
     if(!last?.ids?.includes(id))return say('最近那场团灭我没记到，问我具体首领的打法吧。');
     if(last.ready?.includes(id)&&KH_REVIEW[last.key]){
-      const [why,action]=KH_REVIEW[last.key];
-      return say('打'+khTalkName(last.boss)+'时，连续两次'+why+'。下把'+action+'。');
+      return say('打'+khTalkName(last.boss)+'时，连续两次'+KH_REVIEW[last.key]+'。下把'+khBookFixShort(last.boss,last.key)+'。');
     }
     const issue=KH_REVIEW[last.keys[0]];
-    return say(issue?'上次打'+khTalkName(last.boss)+'，最后'+issue[0]+'。':'没看清最后哪步出了问题。');
+    return say(issue?'上次打'+khTalkName(last.boss)+'，最后'+issue+'。':'没看清最后哪步出了问题。');
   }
   if(/性格|什么脾气|喜欢怎么玩|喜欢干嘛|什么打算/.test(x))return say(KH_LIFE_STYLE[khLifeTrait(p)][1]);
   if(!mine)return false;
@@ -114430,21 +114359,11 @@ c.restore()
 const KH_PLANS=Object.create(null);
 const BP_HOLD=3;
 const bpName=id=>MOB[id].n.split('·').pop().trim();
+const khFaultName=f=>Array.isArray(f)?f[0]:f;
 function khPlan(id,plan){
 if(id==='nt_dragon'||!MOB[id]||KH_PLANS[id])throw Error('首领方案重复或未知 '+id);
 KH_PLANS[id]=plan;
-if(plan.notes){
-KH_DUTIES[id]=plan.notes;
-if(id.startsWith('nt_'))NT_HERO_DUTIES[id]=plan.heroNotes||plan.notes;
-const label=plan.name, n=plan.notes, boss=bpName(id);
-const qa=[[boss+'的'+label+'怎么打',plan.tip||n[2],label+'|机制|走位'],
-['坦克要做什么',n[0],'坦克|主坦|副坦|拉怪|换坦'],
-['治疗怎么看',n[1],'奶|治疗|加血'],['没做好怎么办',plan.fault?.[1]||n[2],'躲|失误|失败']];
-if(plan.hardTip&&!id.startsWith('nt_'))qa.push([boss+'的「'+plan.title+'」怎么拿',plan.hardTip,plan.title+'|称号|挑战']);
-SOC_MECH[id]={qa,moves:qa,c:[boss+'那场，'+n[2],boss+'的坦克听好，'+n[0],boss+'的治疗注意，'+n[1]]};
-CREW_RAID_TIPS[id]=[...new Set([plan.fault?.[1]||n[2],n[2],'坦克'+n[0],'治疗'+n[1]])];
-}
-if(plan.fault)KH_REVIEW[id]=plan.fault;
+if(plan.fault)KH_REVIEW[id]=khFaultName(plan.fault);
 }
 function bpLeader(g){
 const p=g.player;
@@ -114665,7 +114584,7 @@ const id=ch?.khBossWear;
 return id&&ch.khBossHonors?.[id]===1&&Object.hasOwn(BP_TRIM,id)?id:''
 }
 const BP_WEAR={nt_count:'披风',nt_king:'头饰',nt_rider:'坐骑外观'};
-const bpHonorTip=id=>KH_PLANS[id].hardTip||KH_PLANS[id].notes?.[2]||KH_PLANS[id].name;
+const bpHonorTip=id=>KH_PLANS[id].hardTip||KH_PLANS[id].name;
 function bpHonorBook(back,keep=0){
 const all=Object.keys(KH_PLANS).filter(id=>KH_PLANS[id].title),got=id=>CH.khBossHonors?.[id]===1;
 const card=id=>{
@@ -114907,8 +114826,8 @@ ydSign(c,g.player,show?'记 '+(index+1)+'/'+d.seq.length:'第 '+(d.beat+1)+'/'+d
 c.restore()
 }
 khPlan('t_tuo',{
-name:'记鼓点',notes:['拉回场心，红鼓前开减伤','红鼓前一拍护住主坦','跟鼓点走，连错加重，半血后倒序'],
-fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
+name:'记鼓点',
+fault:'错拍',title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
 init(g,b,s){s.next=s.start+14;if(g.heroic)s.front={spawned:0,stopped:0,fed:0}},
 tick(g,b,s){
 if(g.t>=s.next&&!s.drum&&!b.bc){
@@ -115092,8 +115011,8 @@ ydGuideMarks(c,w.islands,'羽','#ffd675');
 c.restore()
 }
 khPlan('t_lei',{
-name:'乘风',notes:['两坦合接齐啄，乘风看落点','落地先救岛外队友','赤翅外推，黑翅内吸，瞄准金羽'],
-title:'御风',hardTip:'每次乘风，自己都落在岛心金圈里',fault:['落在岛外','按预落人数分岛，金圈压羽，落稳清灼伤'],
+name:'乘风',
+title:'御风',hardTip:'每次乘风，自己都落在岛心金圈里',fault:'落在岛外',
 init(g,b,s){s.next=s.start+9;s.feather={};s.depthStats={wind:0,inner:0,miss:0,over:0,core:0}},
 tick(g,b,s){
 if(!s.wind&&g.t>=s.next&&!b.bc&&!g.yd.twin){
@@ -115155,8 +115074,8 @@ r.from={x:b.x,y:b.y};r.end=caught?pt(p,r.a+PI,b.r+p.r):pt(r.to,r.a+PI,b.r+5);
 r.time=.34;b.act='charge';b.actT=0;
 }
 khPlan(id,{
-name:'斗牛',notes:['副坦站远接角，白线再闪','看住引牛的人，躲倒树','站最远引牛，线白再侧闪'],
-fault:['被犀渠撞倒','等线变白再横移，避开倒树'],title:'斗牛士',hardTip:'亲自引牛，连闪五次不断',reward:'红绸角饰',
+name:'斗牛',
+fault:'被犀渠撞倒',title:'斗牛士',hardTip:'亲自引牛，连闪五次不断',reward:'红绸角饰',
 init(g,b,s){Object.assign(s,{cd:12,trapped:{},bare:[],streak:0,combo:0,best:0,hard:false})},
 task(g,b,s,u){return s.fall||s.ram},
 tick(g,b,s,dt){
@@ -115327,8 +115246,8 @@ return s.count&&(dist(u,b.arena)>b.arena.r-50*s.count||
 s.dir&&height(s.dir,u)-height(s.dir,b.arena)>b.arena.r-100)
 }
 khPlan(id,{
-name:'天倾',deadly:1,notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒往里靠'],
-fault:['陷入洪水','往上坡和内圈走，别踩外圈的水'],title:'补天石',hardTip:'一次不挡，四根天柱全撞断',
+name:'天倾',deadly:1,
+fault:'陷入洪水',title:'补天石',hardTip:'一次不挡，四根天柱全撞断',
 init(g,b,s){
 Object.assign(s,{cd:12,ph:1,bruise:{},count:0,blocked:0,dir:null,rate:0,slope:0,tilt:0,destTilt:0,water:1,ramp:5,pressure:0});
 const a=b.arena;
@@ -115991,8 +115910,8 @@ c.fillStyle='#a2ff89';c.globalAlpha=.78-a*.68;c.fill()
 c.restore()
 }
 khPlan('t_fei',{
-name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
-fault:['久站枯地','离开疫云，久站枯地伤害会加重'],
+name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',
+fault:'久站枯地',
 init(g,b,s){
 s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={};s.burst={};
 if(g.heroic){s.clean=[];s.windAt=g.t+18;s.front={cleared:0,winds:0,protected:0,struck:0}}
@@ -116041,7 +115960,7 @@ if(!j){
 if(!t?.alive||!isTank(g,t)||!(hasBuff(t,'gnaw')?.n>=3))return;
 const seconds=s.bones>g.t?5:3.5;
 s.pass={from:t,at:g.t+seconds,pulses:0};
-khCall(g,'lockPass','碎骨三层 · '+seconds+'秒内换坦，中断锁喉');
+if(!isTank(g,g.player))khCall(g,'lockPass','碎骨三层 · '+seconds+'秒内换坦，中断锁喉');
 return
 }
 if(!j.from.alive||!(hasBuff(j.from,'gnaw')?.n>=3)){s.pass=null;return}
@@ -116172,8 +116091,8 @@ if(s.link){ydDisc(c,s.link,31,'#ffbd51','#dc391b55');ydSign(c,s.link,g.heroic?'�
 c.restore()
 }
 khPlan('t_taowu',{
-name:'断链',title:'脱缰',hardTip:'四根铁链都亲手打过，五十秒内全断',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','早点转火红链，易伤更高'],
-fault:['铁链挣断','每掉两成血前断链，凶顽时走开再散'],
+name:'断链',title:'脱缰',hardTip:'四根铁链都亲手打过，五十秒内全断',
+fault:'铁链挣断',
 init(g,b,s){
 s.times=[];s.next=g.t+12;s.scars={};s.hard=false;
 s.posts=Array.from({length:4},(_,i)=>ydPolar(b.arena,PI/4+i*PI/2,b.arena.r-38));
@@ -116512,8 +116431,7 @@ c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.res
 const ydMeatFull=(g,s,q)=>liveP(g).filter(p=>ydMeatInside(g,s.wave,q,p)&&!(s.fed[p.id]>g.t)).length;
 khPlan('t_qiongqi',{
 name:'恶赏',deadly:1,title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
-notes:['它扑人时三秒内嘲讽，副坦不吃肉去分摊','肉增疗35%，盯住被扑的人','吃肉增伤35%会被扑，没吃去分摊，别连续缺席'],
-fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
+fault:'噬义错位',
 init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.ate={};if(g.heroic)s.front={summoned:0,killed:0,missed:0,shares:0,short:0,relays:0}},
 tick(g,b,s,dt){
 ydMeatCheck(g,b,s);
@@ -116804,8 +116722,8 @@ if(seat&&seat.left&&g.t-a.at<20)return ydAim(g,u,seat,20,b);
 return 0
 }
 khPlan('t_yong',{
-name:'端水',title:'滴水不漏',hardTip:'每轮亲手送到一捧水不洒，主坦护住泉眼',notes:['远离泉眼，烈日引离泉水后横移','自号停读条，四目转身，十层后治疗变弱','踩泉喝水，站稳一秒二端水，喂人或泼颙'],
-fault:['焦渴或洒水','四目背身，自号停手，高层焦渴及时踩泉'],
+name:'端水',title:'滴水不漏',hardTip:'每轮亲手送到一捧水不洒，主坦护住泉眼',
+fault:'焦渴或洒水',
 init(g,b,s){
 Object.assign(s,{depthStats:{fire:0,dried:0,saved:0,restored:0,served:0},next:g.t+12,nextThirst:g.t+6,pulse:g.t+1,carry:{},wells:[],seat:g.t});
 for(const u of g.party)u.thirst=0
@@ -116962,8 +116880,7 @@ return 4
 }
 khPlan(id,{
 name:'养头封颈',title:'九首颈环',
-notes:['副坦挡咬首，踩毒血封颈','看金色领唱，齐啸前抬血','先杀金头，养到五头再封或直接踩颈'],
-fault:['领唱未断','金色蛇头先杀，踩颈能阻止再生'],hardTip:'养到六个头，十秒内全部斩光',
+fault:'领唱未断',hardTip:'养到六个头，十秒内全部斩光',
 init(g,b,s){
 Object.assign(s,{hard:false,serial:0,spits:[],poison:{},heads:[],necks:[],cd:6,grow:40,six:null});
 b.m7h={a:head,slots:Array.from({length:9},(_,i)=>{
@@ -117146,8 +117063,8 @@ s.deep={t:8,from:q,miss:[],mark:new Map(g.party.filter(alive).map(u=>[u.id,{x:u.
 }
 }
 khPlan(id,{
-name:'三水承咒',notes:['两坦分开拉祝，回流先离坛','染血改群疗，别点名加血','先打要的水色，沉水时走两步'],
-fault:['没顶或回流入坛','沉水每次移动四十码，回流前先去外圈留影'],title:'三水环',hardTip:'后两个祝八秒内一起放倒',
+name:'三水承咒',
+fault:'没顶或回流入坛',title:'三水环',hardTip:'后两个祝八秒内一起放倒',
 init(g,b,s){
 if(!g.m7)m7Init(g);
 Object.assign(s,{all:m7Council(g,b),lost:new Set(),clocks:{tq_chao:7,tq_chen:10,tq_xing:14},
@@ -117294,8 +117211,8 @@ if(++q.hot===2){q.hot=0;q.ready=12;q.cd=30;q.held=0;q.by=null}
 }
 const tint=q=>q.ready>0?'#ffe177':q.cd>0?'#838ea0':q.hot?'#ff9a46':'#ffcf97';
 khPlan(id,{
-name:'借火铸兵',notes:['引炎吐烧核，兼顾砧台','焚心抬到八成，鼎能灭火','站砧台选兵器，亮起后踩半秒'],
-fault:['熔核爆炸','将熔核置于炎吐扇面，站亮砧取武器'],title:'赤帝火鞍',hardTip:'站砧台旁，一口火烧核又锻兵五次',
+name:'借火铸兵',
+fault:'熔核爆炸',title:'赤帝火鞍',hardTip:'站砧台旁，一口火烧核又锻兵五次',
 init(g,b,s){
 if(!g.m7)m7Init(g);
 Object.assign(s,{cd:4,core:10,fire:15,used:0,dual:0,hard:false});
@@ -117425,8 +117342,7 @@ else b.hp=Math.max(1,b.hp-Math.round(.008*b.hpMax))
 }
 khPlan(id,{
 name:'退闪追',deadly:1,title:'断戟旗',hardTip:'至少单挑三轮，招招都拆对',
-notes:['横扫退，直刺侧闪，后撤追','单挑者仍能加血，留意亲卫','看刀、枪、后仰，结束后装弩'],
-fault:['单挑拆招失败','横刀退出半圆，枪尖侧闪，后仰贴近'],
+fault:'单挑拆招失败',
 init(g,b,s){
 if(!g.m7)m7Init(g);Object.assign(s,{cd:16,moves:0,armor:0,last:[-1,-1]})},
 reset(g,b,s){s.hard=s.hard&&s.moves>=15;g.m7.duel=null},
@@ -117784,8 +117700,7 @@ return q.fog?seat(g,b,s,u):0
 }
 khPlan(id,{
 name:'夺兵捅背',deadly:1,cap:[3,2],pct:[.6,.68],title:'指南车',hardTip:'亲手捅碎三件，全场零失手',
-notes:['绕到他背后喝断，让他转过身','盯住被追的人，挨刀马上抬','夺下兵器溜住他，转身就捅背'],
-fault:['兵器没捅出去','溜在他前面一百多码，坦克一喝断就掉头捅背后'],
+fault:'兵器没捅出去',
 init(g,b,s){
 const base=g.rnd()*TAU,ids=Object.keys(names);
 for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
@@ -118086,8 +118001,8 @@ c.restore()
 }
 }
 ntPlan('nt_gargoyle',{
-name:'拆石翼',title:'石墩挂件',hardTip:'半血前拆三块（普通两块），自己引撞不失手',notes:['副坦控石翼方向，主坦控石躯朝向','照看双坦共鸣，被点也要引撞','让石躯挡在中间，锁线后横移'],
-fault:['俯冲撞偏','对准三色弧，锁线后侧闪，撞空先拆石甲'],
+name:'拆石翼',title:'石墩挂件',hardTip:'半血前拆三块（普通两块），自己引撞不失手',
+fault:'俯冲撞偏',
 area:{...NT_BRIDGE,start,tick,duty,ground,reset(g,b,n){delete b.ntBroken}},
 begin,end,terror:['stoneGale'],pause:(g,b,n)=>n.broken.wing,
 task:g=>g.night?.cast||g.night?.plan,
@@ -118095,7 +118010,6 @@ speed(g,b,s,u){return g.night?.broken?.leg&&(u===b||u.id===g.night.twin)?.7:1},
 reset(g,b){delete b.ntBroken}
 })
 })();
-const NT_SIP={drops:[5,7]};
 (()=>{
 function start(g,b,n){
 NT_MANOR.start(g,b,n);
@@ -118111,7 +118025,7 @@ if(wait){m.returnAt=wait.end+.3;return}
 bpRound(g);
 m.warn=g.t;m.returnAt=g.t+(n.stage===3?17:22);
 m.batch={};m.taken={};m.failed=0;
-const reserved=bpLeader(g),count=NT_SIP.drops[g.heroic?1:0];
+const reserved=bpLeader(g),count=g.heroic?7:5;
 const seats={};
 for(let i=0;i<count;i++){
 const a=prey[i%prey.length],d=dist(a,b)||1;
@@ -118230,9 +118144,7 @@ c.restore()
 }
 ntPlan('nt_count',{
 name:'拦血',title:'血月披风',hardTip:'每轮亲手接两滴血，自己的血池排到外圈',remove:['血蔷薇'],
-notes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，盛宴读条时抬满血','外圈排池，接两滴且全队不漏能压血能'],
-heroNotes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，满五层会吃撕咬','越过金线排血池，走到亮血滴上拦血'],
-fault:['鲜血失守','接血滴压住血能，血池要排外圈'],
+fault:'鲜血失守',
 task:g=>g.night?.manor?.batch,damage:boost,heal:boost,
 area:{...NT_MANOR,start,tick,duty,top,reset(g,b,n){if(n.manor.starved)b.def=n.manor.starved},
 status(g,b,n){
@@ -118370,9 +118282,7 @@ c.restore()
 }
 ntPlan('nt_king',{
 name:'偷招',title:'碎冠',hardTip:'每次亲手打影卫夺回，并献出过一次大招',
-notes:['把伪王拖离影卫，拖近会加快献星','治疗技能被窃会让伪王回血，迅速打断影卫','躲两次脚下圈，打断或击杀影卫抢回技能'],
-heroNotes:['把伪王拉离影卫，靠近会加快献星','技能被偷后先亲自选中影卫，别让献星读完','躲两次脚下圈，选中影卫后打断、控制或击杀它'],
-fault:['影卫献星','先选中影卫，再打断、眩晕、定身或击杀它'],
+fault:'影卫献星',
 used,power,damage,heal:ntSpokenPower,task:g=>g.night?.cast,
 block(g,u,id,loud,basic,n){if(u===g.player&&n.lock?.id===key(id)&&n.lock.until>g.t)return 'cd'},
 reset(g,b,s){if(!s.claimed)s.hard=false},
@@ -118572,8 +118482,7 @@ if(!j.attack?.cells.includes(j.main))ntDisk(c,j.main,OWN,'#e4fff9',null,3)
 }
 ntPlan('nt_wolf',{
 name:'结阵',title:'驯狼人',hardTip:'自己格的红爪全守住，金爪引来再躲开',remove:['追迹'],
-notes:['结阵各守一格，挡红爪能震晕幼狼','血痕抬过八成，红爪按治疗也算','守住自己的格，红爪按技能，金狼头引来再让开'],
-fault:['狼群破阵','红爪按任意技能。金狼头先站着引，落下前让开'],
+fault:'狼群破阵',
 task:g=>g.night?.cast?.attack||g.night?.cast,
 block(g,u,id,loud,basic,n){if(loud&&!basic&&u===g.player)defend(g,u,n)},
 used(g,u,id,basic,n){if(!basic&&u===g.player&&khPlayerControl(g))defend(g,u,n)},
@@ -119077,13 +118986,11 @@ c.beginPath();c.moveTo(-8,-4);c.lineTo(5,-13);c.lineTo(9,1);c.lineTo(-4,13);c.cl
 }
 c.restore()
 }
-KH_RELAY_DUTIES.nt_witch=['镜子一出就把女巫拖出紫圈，两坦合接反刺','盯住拾镜的人，双坦合接前预铺','拾镜别走回头路，没影子的才是真身'];
-KH_REVIEW.witch=['没打破真身','没影子的是真身，认出来全队马上转火；万镜回响一读就断'];
+KH_REVIEW.witch='没打破真身';
 ntPlan('nt_witch',{
 rule:RULE,name:'拾镜',ask:'倒影(?!反刺)|影子|镜片|照镜|真身|真假',title:'镜外人',hardTip:'每次拾镜都不碰倒影，并亲手点中一次真身',remove:['碎镜'],terror:['prism'],
 pause:(g,b,n)=>n.stage>=2||n.court?.event?.k==='mirror'||n.manor.cast<=g.t+.1||n.next-g.t<4.5,
-notes:['镜子一出就把女巫拖出紫圈','盯住拾镜的人，打断万镜回响','拾镜别走回头路。半血后没影子的才是真身'],
-fault:['照镜没做好','先想好路再走，走过的线别再踩；三个女巫里没影子的是真身'],
+fault:'照镜没做好',
 task:g=>g.night?.cast,reset(g,b,s){if(!s.spotted)s.hard=false},
 area:{...NT_MANOR,start(g,b,n){
 NT_MANOR.start(g,b,n);n.tally={};n.turns=0;n.next=g.t+14;n.veilAt=Infinity;n.manor.cast=g.t+32;n.manor.spawn=Infinity
@@ -119238,8 +119145,8 @@ if(v?.k==='nose'&&v.mark){ydPathInk(c,[b,v.mark],'#9ef5ac',3);ydSign(c,v.mark,'�
 c.restore()
 }
 khPlan('t_hundun',{
-name:'凿窍',deadly:1,title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站一侧凿窍，英雄眼耳、鼻口配对可延长易伤'],
-fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
+name:'凿窍',deadly:1,title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',
+fault:'凿窍或躲避失误',
 init(g,b,s){Object.assign(s,{depthStats:{opened:0,burst:0,pair:0,chain:0,comboHit:0},hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
 tick(g,b,s,dt){
 if(g.t>=s.sample){
@@ -119428,8 +119335,7 @@ return m7InSea(g.m7,p.x,p.y,18)?pt(a,angle(a,u),45):p
 };
 khPlan(id,{
 name:'乘浪比翼',title:'北冥回响',hardTip:'每次坠海都亲自乘浪，至少三次',
-notes:['把影子引到外冰，裂冰锁定再让开','抬坠海和断线的人，抖翅换边','裂冰外贴边乘浪，金线同翼，青线分翼'],
-fault:['掉进裂冰或断羽','坠海后离开碎冰，乘浪清霜，金同翼青分翼'],
+fault:'掉进裂冰或断羽',
 init(g,b,s){
 if(!g.m7)m7Init(g);
 Object.assign(s,{cd:10,leaps:0,waves:0,ride:{},frost:{},drift:{},linkCd:5,shakeCd:16});
@@ -119851,8 +119757,8 @@ c.beginPath();c.moveTo(0,-22);c.bezierCurveTo(34,-51,46,1,0,24);c.bezierCurveTo(
 c.restore()
 }
 khPlan('t_taotie',{
-name:'入腹',deadly:1,title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['避开吸入，英雄末段吞坦后副坦踩金印','内外隔绝，外场破结前减疗','进嘴破结，外场打断涌酸，出腹爆发'],
-fault:['胃结未破','靠嘴八十内入腹，十六秒内集火胃结'],
+name:'入腹',deadly:1,title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',
+fault:'胃结未破',
 init(g,b,s){
 s.echo=ydTaoHeads.map(a=>a[0]).filter(id=>!g.ydPots?.some(p=>p.id===id&&p.burn));
 Object.assign(s,{depthStats:{enters:0,swallowed:0,interrupts:0,acid:0,broken:0,failure:0,relief:0},hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},full:{},fields:[],green:[]})
@@ -120697,7 +120603,7 @@ if(g.t<a.swing||a.heavy||b.stun>0||s.go||s.ram||s.duel||s.jump||s.drum||s.wind||
 const u=g.tanks.find(p=>valid(p)&&p.id===b.target)||g.tanks.find(valid);
 if(!u)return;
 a.heavy={u,at:g.t+2.85};a.swing=g.t+[0,25,22,18][a.phase];
-if(!a.event)khCall(g,'landHeavy',KH_LAND_BEATS[s.id][2]+' · 护住'+u.name)
+if(!a.event)khCall(g,'landHeavy',KH_LAND_BEATS[s.id][2]+khHeavySay(g,u,'护住'))
 }
 function duty(g,b,s,u,q){
 if(!q||!valid(u)||u.id===q.skip||u===g.tank||s.id==='tq_kunpeng'&&s.flying)return 0;
@@ -121109,7 +121015,8 @@ if(m.batch&&m.batch!==s.batch&&!m.drops.length){
 s.batch=m.batch;
 const ids=Object.keys(m.taken).filter(id=>m.taken[id]>=2);
 if(s.clock)for(const id of ids)hit(g,b,g.byId[id],.59,'逆流穿刺');
-mark(g,s,'blood',ids.length?(g.heroic?'逆流 · 标记者抬到八成':'逆流 · 标记者抬到七成'):'逆流 · 准备团疗',3.6,{ids,miss:m.failed});
+mark(g,s,'blood',ids.length?(g.heroic?'逆流 · 标记者抬到八成':'逆流 · 标记者抬到七成'):'逆流 · 准备团疗',
+!g.heroic&&m.moon>g.t?Math.max(3.6,m.moon-g.t+NT_FEAST_GAP.normal):3.6,{ids,miss:m.failed});
 }break
 }
 case 'nt_witch':
@@ -121244,7 +121151,7 @@ const u=g.byId[b.target],tank=u?.alive&&isTank(g,u)?u:g.tanks.find(p=>p.alive);
 if(!tank)return;
 s.crush={u:tank,at:g.t+2.7};
 s.next=g.t+(s.phase===1?25:s.phase===2?21:17);
-if(n.hero!=='dps')khCall(g,'night'+n.b,rules[b.mob][0]+' · 照看'+tank.name);
+if(n.hero!=='dps')khCall(g,'night'+n.b,rules[b.mob][0]+khHeavySay(g,tank,'照看'));
 }
 if(s.crush&&g.t>=s.crush.at){
 hit(g,b,s.crush.u,.69+.055*s.phase+(g.heroic?.045:0),rules[b.mob][0]);
@@ -121317,11 +121224,125 @@ if(s?.support)return s.support.text+' '+Math.max(0,s.support.at-g.t).toFixed(1)+
 if(s?.trial)return s.trial.name+' · '+s.trial.hint;
 if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
 if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
-if(s?.crush)return rules[id][0]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
+if(s?.crush)return rules[id][0]+(s.crush.u===g.player?'打你 · 开减伤 ':' · '+s.crush.u.name+' ')+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
 return base.status?.(g,b,n)||n.title
 }
 }
 })();
+const khBookOf=id=>KH_BOSS_BOOK[id==='gu'?'qinpi':raidCrewId(id)]||null;
+const khBookPlain=s=>String(s||'').replace(/\{([^{}]*)\}/g,'$1');
+const khBookSents=(s,hero)=>(khBookPlain(s).match(/[^。！？]+[。！？]?/g)||[]).filter(x=>hero?!/普通/.test(x):!/英雄/.test(x));
+function khBookLines(s,hero,max){
+const L=khBookSents(s,hero);let out=L[0]||'';
+for(const x of L.slice(1)){if(out.length+x.length>max)break;out+=x}
+return out
+}
+const khBookRole=(q,role,hero)=>khBookPlain(q[role])+(hero&&q[role+'H']?khBookPlain(q[role+'H']):'');
+function khBookLose(id,hero){
+const q=khBookOf(id);if(!q)return null;
+return q.lose.map(khBookPlain).filter(s=>hero||!s.startsWith('英雄')).map(s=>{
+const k=s.indexOf('：'),fix=khBookSents(s.slice(k+1),hero).join('');
+return {why:s.slice(0,k),fix}
+}).filter(x=>x.fix)
+}
+const khBookMoveSay=(m,hero,max=80)=>m.n+'：'+khBookLines(m.act.join(''),hero,max);
+const khBookTokens=n=>n.replace(/[（(].*$/,'').split(/[、和]/).filter(Boolean);
+const khBookRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const KH_ASK_WORDS={
+badger:{啸聚:'打不动|猩猩|狌狌',追猎:'追|盯'},tusk:{冲撞:'撞|柱',震地:'金圈'},golem:{充能:'水晶|石台',扫场光束:'光',崩解:'裂片|核心'},
+bifang:{焚天:'柱',火引:'点名'},qinpi:{同命:'一起|站起来|复活',换羽:'护羽|打不动'},jiuying:{水幕:'火婴',九首连啼:'连啼|断',水火分界:'分界|站哪|烧'},
+gudiao:{掠食:'叼|抓',角羽:'羽|刺'},jiuweihu:{九尾幻身:'分身|幻|真',媚眼:'媚|迷|魅'},yayu:{不死药:'回血|药',桎梏:'锁|链',潜渊:'潜|钻|水'},
+kui:{雷环:'缺口|雷圈|顿地',雷骨:'发麻|传'},daxie:{缩壳:'反弹|反伤|软壳|停手',吐沫:'泡|困|救'},
+kun:{潮印:'金印|青印|同色|配对',涨潮:'水|退潮',归墟:'缩圈',摆尾:'尾巴|身后'},tg_dashe:{伏听:'咬|站住|不能动',循迹:'追踪|红线|点名|追我'},
+tg_longchi:{翻鳞:'鳞|打不动|伤害低|刮痧',镇龙符:'符|镇住'},tg_jiufeng:{涅槃:'活|复生|火茧|打不死|重生',九首环顾:'环顾|盯|能动',火迹:'火圈|满地'},
+nt_witch:{拾镜:'倒影(?!反刺)|影子|镜片|照镜',认真身:'真身|真假|哪个是真'},nt_count:{拦血:'血滴|接血|飞血'},
+nt_gargoyle:{俯冲:'对准|撞空|引撞|石化冲撞|拆石翼'},t_taowu:{铁链绷紧:'断链|铁链|红链'},t_tuo:{记鼓点:'鼓点|错拍'},tq_kunpeng:{坠海:'乘浪|掉海'},
+nt_dragon:{'颚鳞、龙息':'破鳞|吐息|喷火|避息|守火柱',折翼:'翅膀|翼根|断桥|分队',晨光:'接光|四塔|胸甲|破甲','碎甲撕咬':'碎甲|重咬|换坦','灭世咆哮、焚血咆哮':'焚血|咆哮',龙心:'心脏|最后|收尾',镇压龙爪:'救人|龙爪','碎城重击、熔岩裂隙':'裂隙|裂缝'}
+};
+const KH_ASK_ROLE=[
+['tank','坦克怎么站','坦克|主坦|副坦|拉怪|拉开|换坦|换T|要不要拉|怎么拉|朝向'],
+['heal','治疗怎么看','奶|治疗|加血|抬血'],
+['dps','输出注意什么','输出|爆发|打多少|伤害']
+];
+const KH_ADVICE_QA=new Map();
+function khBookQa(id,hero=false){
+const q=khBookOf(id);if(!q)return null;
+const key=id+(hero?'H':'');
+if(KH_ADVICE_QA.has(key))return KH_ADVICE_QA.get(key);
+const words=KH_ASK_WORDS[id==='gu'?'qinpi':raidCrewId(id)]||{},lose=khBookLose(id,hero);
+const moves=q.moves.map(m=>[m.n+'怎么应对',(m.only==='hero'&&!hero?'英雄才有。':'')+khBookMoveSay(m,hero||m.only==='hero'),
+[...khBookTokens(m.n).map(khBookRe),...(words[m.n]?[words[m.n]]:[])].join('|'),m]);
+const qa=[['{boss}怎么打',khBookSents(q.key,hero).join(''),''],
+...KH_ASK_ROLE.map(([r,ask,re])=>['{boss}'+ask,khBookLines(khBookRole(q,r,hero),hero,hero?130:90),re]),
+...lose.map(x=>['{boss}'+x.why+'怎么办',x.why+'：'+x.fix,'']),...moves];
+const plan=KH_PLANS[id];
+if(plan?.hardTip)qa.push(['{boss}的「'+plan.title+'」怎么拿',plan.hardTip,khBookRe(plan.title)+'|称号|挑战条件']);
+const out={qa,moves};
+KH_ADVICE_QA.set(key,out);
+return out
+}
+function khBookPick(id,x,hero=false){
+const M=khBookQa(id,hero);if(!M)return -1;
+const {qa,moves}=M,hit=(rows,f)=>{let best=null,n=0;for(const r of rows){const k=f(r);if(k>n){n=k;best=r}}return best};
+const name=hit(moves,r=>Math.max(0,...khBookTokens(r[3].n).filter(t=>x.includes(t)).map(t=>t.length)));
+if(name)return qa.indexOf(name);
+const rows=qa.slice(1),by=rows.find(r=>r[2]&&!r[3]&&new RegExp(r[2],'i').test(x))||moves.find(r=>r[2]&&new RegExp(r[2],'i').test(x));
+if(by)return qa.indexOf(by);
+const text=x.replace(new RegExp(['怎么打','怎么过','怎么办','怎么躲','怎么','如何','为什么','为啥','老是','总是','我们','有没有','机制','打法','攻略','[?？！!，,。 ]'].join('|'),'g'),' ');
+const grams=[];for(let i=0;i+1<text.length;i++){const g=text.slice(i,i+2);if(!/ /.test(g)&&!MOB[id].n.includes(g))grams.push(g)}
+const like=hit([...rows.filter(r=>!r[2]),...moves,...rows],r=>{const t=r[0]+r[1]+(r[3]?khBookPlain(r[3].see):'');return grams.filter(g=>t.includes(g)).length});
+return like?qa.indexOf(like):0
+}
+const khBookMoveBoss=(()=>{
+let table=null;
+return x=>{
+if(!table){
+const seen=new Map();
+for(const id in KH_BOSS_BOOK)for(const m of KH_BOSS_BOOK[id].moves)for(const t of khBookTokens(m.n))if(t.length>1)seen.set(t,seen.has(t)&&seen.get(t)!==id?'':id);
+table=[...seen].filter(([,id])=>id).sort((a,b)=>b[0].length-a[0].length)
+}
+return table.find(([t])=>x.includes(t))?.[1]||''
+}
+})();
+const KH_FAULT_FIND={
+bolt:['英雄落雷'],interrupt:['没断|漏断'],purify:['疫潮','^疫潮$'],cloud:['疫云','疫云'],spread:['凶顽','凶顽'],split:['分摊','噬义'],gather:['坍缩'],brood:['小鼍','小鼍'],
+twin:['齐啄','齐啄'],shelter:['焚风','羽阵'],gaze:['四目','四目'],scream:['自号','自号'],ram:['触柱','触柱'],core:['熔核','^熔核$'],kindle:['焚心','焚心'],ball:['铁甲','铁甲'],
+neck:['断颈','断颈'],near:['连线','连线'],far:['连线','连线'],sea:['裂冰','坠海'],front:['正面','横扫|疫角'],gore:['抵角','抵角'],taunt:['碎骨','碎骨|碎甲撕咬'],
+stone:['撞空','俯冲'],ring:['漏守','结阵'],wolf:['群嚎','幼狼'],sip:['','拦血'],coffin:['血池','血池'],mirror:['拾镜','拾镜'],witch:['打错女巫','认真身'],
+chase:['骑道','骑阵|围猎|疾驰'],horse:['骑道','骑阵|围猎'],hush:['安魂|哀歌','安魂|哀歌'],note:['合唱|哀歌','合唱|哀歌'],king:['影卫','献星'],scale:['龙息','颚鳞'],breath:['龙息','颚鳞'],
+wing:['断桥','折翼'],bell:['','晨光'],prism:['','棱光'],rideVolley:['骑道','围猎|骑阵'],rideCross:['骑道','围猎|骑阵'],rideBack:['骑道','围猎|骑阵'],
+t_fei:['黑地','枯地'],t_taowu:['铁链','铁链'],t_tuo:['踩错拍子','记鼓点'],t_qiongqi:['分摊','噬义'],t_lei:['没落在羽岛','赤翅'],t_hundun:['凿窍','^凿窍'],t_yong:['焦渴','踩泉'],t_taotie:['胃结','入腹'],
+tq_xiqu:['抵角','抵角'],tq_kunpeng:['裂冰','坠海'],tq_xiangliu:['齐啸','齐啸'],tq_chen:['回流','回流'],tq_zhurong:['熔核','^熔核$'],tq_ge:['单挑','斩将'],tq_chiyou:['没捅出去','捅背'],tq_gonggong:['洪水','断柱'],
+nt_gargoyle:['撞空','俯冲'],nt_wolf:['漏守','结阵'],nt_count:['','拦血'],nt_witch:['拾镜','拾镜'],nt_rider:['骑道','围猎|骑阵|疾驰'],nt_siren:['合唱|哀歌','合唱|哀歌'],nt_king:['影卫','献星']
+};
+function khBookFind(id,key,hero){
+const L=khBookLose(id,hero),q=khBookOf(id);if(!L?.length)return {};
+const [why,name]=KH_FAULT_FIND[key]||[khBookRe(NT_TERROR.NAME[key]||'#')];
+const row=why?L.find(x=>new RegExp(why).test(x.why)):null;
+const move=q.moves.find(m=>(hero||m.only!=='hero')&&new RegExp(name||why).test(m.n));
+return {row,move,first:L[0]}
+}
+function khBookFix(id,key,hero){
+const {row,move,first}=khBookFind(id,key,hero);
+return row?row.fix:move?khBookMoveSay(move,hero):first?first.fix:''
+}
+function khBookFixShort(id,key,hero){
+const {row,move,first}=khBookFind(id,key,hero),say=s=>khBookSents(s,hero)[0]?.replace(/。$/,'')||'';
+return move?say(move.act[0]):say((row||first||{}).fix)
+}
+function khDutyNotes(id,hero){
+const q=khBookOf(id);if(!q||!DUNGEON[socDgOfBoss(raidCrewId(id))]?.raid)return null;
+return ['tank','heal','dps'].map(r=>{
+const more=hero&&khBookLines(q[r+'H'],true,34);
+return (more&&!/狂暴/.test(more)?more:khBookLines(q[r],hero,34)).replace(/。$/,'')
+})
+}
+for(const id in KH_BOSS_BOOK){
+const M=khBookQa(id),old=SOC_MECH[id]||{},raid=DUNGEON[socDgOfBoss(id)]?.raid,n=khTalkName(id);
+const qa=M.qa.map(r=>[r[0].replace('{boss}',n),r[1],r[2]]),moves=M.moves.map(r=>qa[M.qa.indexOf(r)]);
+SOC_MECH[id]={...old,qa,moves,c:raid||!old.c?khBookLose(id).map(x=>'打'+n+'那把，'+x.why):old.c}
+}
+SOC_MECH.gu=SOC_MECH.qinpi;
 const khEco=(()=>{
 const api=Object.create(null),catalog=Object.create(null);
 const sizes=[2,5,11,23];
@@ -132881,7 +132902,8 @@ khEco.get('corpse').note(ui,G);
 drawHud(ui, G);
 khEco.get('loot')?.drawSwitch?.(ui,G);
 if(!(khHasAtlas(G)&&HUD.mapBig)){
-if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
+if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
+if(G.khDuty?.warned && SCREEN==='play')khIdleNote(ui,G);
 if(G.ydRaid&&!G.crownTransfer)ydInfo(ui,G);
 if(SCREEN==='play'&&(G.raid||G.ks))khDrawOrders(ui,G);
 if(!khTownField(G))drawChatHud(ui, G);

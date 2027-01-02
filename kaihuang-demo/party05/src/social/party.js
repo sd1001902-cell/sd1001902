@@ -112,22 +112,12 @@ function crewRaidBind(G) {
   for (const u of G.party) crewRaidAttach(G, u);
   G.khCrew = { target: '', start: 0, focus: '', streak: 0, tip: '', gain: 0, progress: '', nextAsk: 3, ask: 0, checked: -1 };
 }
-/* 先针对上次漏掉的分工出主意。分工做对了，就聊聊这个首领的其他打法。 */
-// 只留现在还会出的招。换了打法的首领，主意由 khPlan 写进 CREW_RAID_TIPS。
-const CREW_FIX = {
-  interrupt: '轮到咱们断法时，留住打断，别把它交在上一轮。',
-  spread: '凶顽先走出脚下的锁印，再散开，别叠圈。',
-  twin: '双首齐啄让两坦站在一起，其他人散开。',
-  purify: '疫潮点的人站到位了再净化，先解分给你的那个。',
-  taunt: '换坦前先留好嘲讽，站近一点，接住后再调朝向。',
-  gaze: '四目快读完时往外走，背对着它别回头。',
-  scream: '自号快结束时停读条，留个瞬发接上。',
-  core: '坦克绕到熔核后面，让炎吐正好扫过去。',
-  kindle: '焚心要抬到八成血，点名的别跑出治疗范围。',
-  ball: '铁甲一亮就找最近的弩车，站满两秒半再走。'
-};
-/* 二十三个新机制首领注册方案时各写一份（boss/common.js 的 khPlan），这里不再留旧招。 */
-const CREW_RAID_TIPS = {};
+// 主坦一分钟内就被普攻打倒，别的都不用说，先把他保住。
+function crewTankLine(G,id){
+  const f=G.khTankFall;if(!f||raidCrewId(f.id)!==id)return '';
+  return f.me?'你开打 '+f.t+' 秒就被普攻打倒。开打先让治疗给你上盾，掉到一半血马上开「'+(f.cls==='paladin'?'圣佑':'铁壁')+'」。':
+    '坦克开打 '+f.t+' 秒就被普攻打倒。开打先给他上盾，铁壁留到半血'+(f.cls==='paladin'?'，还顶不住就换战士当主坦':'')+'。'
+}
 function crewRaidLearn(G, r, bots, id, points) {
   for (const u of bots) {
     if (!u.khCrewXP) crewRaidAttach(G, u);
@@ -158,8 +148,8 @@ function crewRaidFinish(G, win, mob) {
     }
     r.target = ''; return;
   }
-  const tips = CREW_RAID_TIPS[id];
-  if (!tips) return;
+  const tips = khDutyNotes(id,G.heroic) && khBookLose(id,G.heroic);      // 首领介绍里的「总是打不过，先查这几条」
+  if (!tips?.length) return;
   if (r.focus !== id) { r.focus = id; r.streak = 0; r.nextAsk = 3 }
   const bots = G.party.filter(u => u.kind === 'bot');
   if (!bots.length) return;
@@ -185,7 +175,10 @@ function crewRaidFinish(G, win, mob) {
     const R = mkRng(skHash([G.seed, id, r.streak, 'crew'].join('|')));
     const advisor = bots[Math.floor(R() * bots.length)];
     const top = G.khWorst?.id && raidCrewId(G.khWorst.id) === id ? G.khWorst : null;
-    const plan = (top ? top.n + '一下倒了 ' + top.count + ' 人。' : '') + (lesson || CREW_FIX[r.issue] || tips[(r.streak - 1) % tips.length]);
+    // 先说最要命的：坦克开场就倒、刚犯的错、没守住的职责。都没有就把介绍里那几条轮着说。
+    const row = tips[(r.streak - 1) % tips.length];
+    const plan = crewTankLine(G,id) || (top ? top.n + '一下倒了 ' + top.count + ' 人。' : '') +
+      (lesson || (r.issue && KH_FAULT_FIND[r.issue] && khBookFix(id,r.issue,G.heroic)) || row.why + '：' + row.fix);
     r.tip = advisor.name + '「' + plan + '」';
     if (r.streak >= r.nextAsk && R() < .3) {
       let tired = bots.filter(u => u !== advisor && crewVerdict(u, G).k === 'bad');
@@ -215,7 +208,7 @@ function crewRaidCard(G, u) {
   if (!G.raid) return '';
   const x = u.khCrewXP || {}, top = crewBossFocus(G);
   const boss = crewBossName(top), xp = khCrewLevel(x[top]);
-  const note = khCrewFocusText(G,u) || (khReviewKnows(G,u) ? '这次调整 · ' + KH_REVIEW[G.khDuty.plan.key][1] : '');
+  const note = khCrewFocusText(G,u) || (khReviewKnows(G,u) ? '这次调整 · ' + khBookFixShort(G.khDuty.mob,G.khDuty.plan.key,G.heroic) : '');
   return '<div class="zrow" style="color:#dec68e">' + esc(crewRaidProfile(u)) + '</div>' +
     (boss ? '<div class="zrow"><span>' + esc(boss) + ' · 熟练 ' + crewMasterLabel(xp) + '</span><span>' +
       (xp ? '机制失误倾向降低 ' + khCrewReduction(xp) + '%' : '击杀 +2，满 12 秒团灭 +1') + '</span></div>' : '') +
@@ -530,7 +523,7 @@ function crewEvents(G) {
         r.ask = 0; r.tip = ''; r.issue = ''; r.progress = ''; r.gain = 0;
         khReviewStart(G,r.target);
         for (const u of G.party) if (u.kind === 'bot') { u.khBreak = false; if (u.ai) u.ai.sk = null }
-      } else if (e.k === 'khDuty' && e.bad && e.boss === r.target && CREW_FIX[e.task]) r.issue = e.task;
+      } else if (e.k === 'khDuty' && e.bad && e.boss === r.target && KH_FAULT_FIND[e.task]) r.issue = e.task;
       else if (e.k === 'unseal') r.target = '';
       else if (e.k === 'clear' && e.boss) crewRaidFinish(G, true, e.boss);
       else if (e.k === 'wipe') { crewRaidFinish(G, false); r.awake = !G.khRetreat }

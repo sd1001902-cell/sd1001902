@@ -283,7 +283,9 @@ function khBasicHint() {
   const s=charStats(CH), id=khBasicId(CH);
   const when=s.cls==='rogue'?'满星时':s.cls==='paladin'?'三印时':s.cls==='warrior'?'怒气达到 80 点时':'';
   const note=khBasicBonus(s)?'野外和副本连续攻击同一目标，第 4 次起'+when+'提高主目标直伤。手动出招、换目标或停手超过 3 秒后重计。':'';
-  return '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。'+note+'其他技能、强化和走位由你控制。';
+  const heal=khBasicHealId(s);
+  return (heal?'基础自动在交战后先看队友，有人低于七成血就放「'+khBarName(heal,SK[heal],s.flags)+'」补血最少的那个，没人掉血才放「'+khBarName(id,SK[id],s.flags)+'」。你锁定的队友优先。':
+    '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。')+note+'其他技能、强化和走位由你控制。';
 }
 function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; KH_TAL_BACK = SKP.undo = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }

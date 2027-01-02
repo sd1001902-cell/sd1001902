@@ -9,8 +9,8 @@ function bpTrim(ch){
   return id&&ch.khBossHonors?.[id]===1&&Object.hasOwn(BP_TRIM,id)?id:''
 }
 const BP_WEAR={nt_count:'披风',nt_king:'头饰',nt_rider:'坐骑外观'};
-// 条件优先用方案里写明的 hardTip，还没写的先用输出那条打法。
-const bpHonorTip=id=>KH_PLANS[id].hardTip||KH_PLANS[id].notes?.[2]||KH_PLANS[id].name;
+// 条件优先用方案里写明的 hardTip。
+const bpHonorTip=id=>KH_PLANS[id].hardTip||KH_PLANS[id].name;
 function bpHonorBook(back,keep=0){
   const all=Object.keys(KH_PLANS).filter(id=>KH_PLANS[id].title),got=id=>CH.khBossHonors?.[id]===1;
   const card=id=>{

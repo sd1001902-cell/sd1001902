@@ -1,5 +1,4 @@
 /* 猩红伯爵。飞血走真实坐标，只做接触判定，不占目标列表。 */
-const NT_SIP={drops:[5,7]};      // 每轮飞几滴血：普通、英雄
 (()=>{
   function start(g,b,n){
     NT_MANOR.start(g,b,n);
@@ -16,7 +15,7 @@ const NT_SIP={drops:[5,7]};      // 每轮飞几滴血：普通、英雄
     bpRound(g);
     m.warn=g.t;m.returnAt=g.t+(n.stage===3?17:22);
     m.batch={};m.taken={};m.failed=0;
-    const reserved=bpLeader(g),count=NT_SIP.drops[g.heroic?1:0];
+    const reserved=bpLeader(g),count=g.heroic?7:5;
     const seats={};
     for(let i=0;i<count;i++){
       const a=prey[i%prey.length],d=dist(a,b)||1;
@@ -143,9 +142,7 @@ const NT_SIP={drops:[5,7]};      // 每轮飞几滴血：普通、英雄
   }
   ntPlan('nt_count',{
     name:'拦血',title:'血月披风',hardTip:'每轮亲手接两滴血，自己的血池排到外圈',remove:['血蔷薇'],
-    notes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，盛宴读条时抬满血','外圈排池，接两滴且全队不漏能压血能'],
-    heroNotes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，满五层会吃撕咬','越过金线排血池，走到亮血滴上拦血'],
-    fault:['鲜血失守','接血滴压住血能，血池要排外圈'],
+    fault:'鲜血失守',
     task:g=>g.night?.manor?.batch,damage:boost,heal:boost,
     area:{...NT_MANOR,start,tick,duty,top,reset(g,b,n){if(n.manor.starved)b.def=n.manor.starved},
       status(g,b,n){

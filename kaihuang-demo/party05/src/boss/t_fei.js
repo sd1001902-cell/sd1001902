@@ -166,8 +166,8 @@ function ydFeiDraw(c,g,b,s,t){
   c.restore()
 }
 khPlan('t_fei',{
-  name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
-  fault:['久站枯地','离开疫云，久站枯地伤害会加重'],
+  name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',
+  fault:'久站枯地',
   init(g,b,s){
     s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={};s.burst={};
     if(g.heroic){s.clean=[];s.windAt=g.t+18;s.front={cleared:0,winds:0,protected:0,struck:0}}

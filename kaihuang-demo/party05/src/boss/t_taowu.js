@@ -16,7 +16,8 @@ function ydLockPass(g,b,s){
     if(!t?.alive||!isTank(g,t)||!(hasBuff(t,'gnaw')?.n>=3))return;
     const seconds=s.bones>g.t?5:3.5;
     s.pass={from:t,at:g.t+seconds,pulses:0};
-    khCall(g,'lockPass','碎骨三层 · '+seconds+'秒内换坦，中断锁喉');
+    // 坦克自己有「该你嘲讽了」「等副坦接手」的大字，不再多说一条。
+    if(!isTank(g,g.player))khCall(g,'lockPass','碎骨三层 · '+seconds+'秒内换坦，中断锁喉');
     return
   }
   if(!j.from.alive||!(hasBuff(j.from,'gnaw')?.n>=3)){s.pass=null;return}
@@ -153,8 +154,8 @@ function ydLockDraw(c,g,b,s){
   c.restore()
 }
 khPlan('t_taowu',{
-  name:'断链',title:'脱缰',hardTip:'四根铁链都亲手打过，五十秒内全断',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','早点转火红链，易伤更高'],
-  fault:['铁链挣断','每掉两成血前断链，凶顽时走开再散'],
+  name:'断链',title:'脱缰',hardTip:'四根铁链都亲手打过，五十秒内全断',
+  fault:'铁链挣断',
   init(g,b,s){
     s.times=[];s.next=g.t+12;s.scars={};s.hard=false;
     s.posts=Array.from({length:4},(_,i)=>ydPolar(b.arena,PI/4+i*PI/2,b.arena.r-38));

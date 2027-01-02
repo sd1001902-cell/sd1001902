@@ -33,8 +33,8 @@
  }
  const tint=q=>q.ready>0?'#ffe177':q.cd>0?'#838ea0':q.hot?'#ff9a46':'#ffcf97';
  khPlan(id,{
-   name:'借火铸兵',notes:['引炎吐烧核，兼顾砧台','焚心抬到八成，鼎能灭火','站砧台选兵器，亮起后踩半秒'],
-   fault:['熔核爆炸','将熔核置于炎吐扇面，站亮砧取武器'],title:'赤帝火鞍',hardTip:'站砧台旁，一口火烧核又锻兵五次',
+   name:'借火铸兵',
+   fault:'熔核爆炸',title:'赤帝火鞍',hardTip:'站砧台旁，一口火烧核又锻兵五次',
    init(g,b,s){
      if(!g.m7)m7Init(g);
      Object.assign(s,{cd:4,core:10,fire:15,used:0,dual:0,hard:false});

@@ -32,8 +32,8 @@
    }
  }
  khPlan(id,{
-   name:'三水承咒',notes:['两坦分开拉祝，回流先离坛','染血改群疗，别点名加血','先打要的水色，沉水时走两步'],
-   fault:['没顶或回流入坛','沉水每次移动四十码，回流前先去外圈留影'],title:'三水环',hardTip:'后两个祝八秒内一起放倒',
+   name:'三水承咒',
+   fault:'没顶或回流入坛',title:'三水环',hardTip:'后两个祝八秒内一起放倒',
    init(g,b,s){
      if(!g.m7)m7Init(g);
      Object.assign(s,{all:m7Council(g,b),lost:new Set(),clocks:{tq_chao:7,tq_chen:10,tq_xing:14},

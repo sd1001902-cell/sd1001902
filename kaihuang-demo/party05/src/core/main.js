@@ -752,7 +752,8 @@ function khFrame(now) {
       drawHud(ui, G);
       khEco.get('loot')?.drawSwitch?.(ui,G);
       if(!(khHasAtlas(G)&&HUD.mapBig)){
-        if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
+        if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
+        if(G.khDuty?.warned && SCREEN==='play')khIdleNote(ui,G);
         if(G.ydRaid&&!G.crownTransfer)ydInfo(ui,G);
         if(SCREEN==='play'&&(G.raid||G.ks))khDrawOrders(ui,G);
         if(!khTownField(G))drawChatHud(ui, G);      /* 左边一条很淡的最新消息（66_social.js） */

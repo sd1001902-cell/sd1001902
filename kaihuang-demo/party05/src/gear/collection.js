@@ -71,7 +71,7 @@ function khHeldState(ch,id) {
   return ch.khFinds?.[id]?'曾获得':'';
 }
 /* 五人本首领的一句打法，山海志的首领页用。照 abil、m4、m5、m6 里的真实机制写，最要命的一招放前面。
-   「」里是招名，数字和那一招的数据对得上（tests/leveling-test.cjs 逐句核对），改机制时一起改。团本首领按职责写在 KH_DUTIES。 */
+   「」里是招名，数字和那一招的数据对得上（tests/leveling-test.cjs 逐句核对），改机制时一起改。团本首领的职责取自 data/book。 */
 const KH_FIVE_TIPS={
   badger:'「追猎」盯上你就绕着场子跑，停下来两三下就倒。',
   tusk:'「冲撞」瞄你就躲到柱子后；「震地」亮金圈，全队一起站进去。',

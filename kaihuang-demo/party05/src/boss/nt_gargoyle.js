@@ -114,8 +114,8 @@
     }
   }
   ntPlan('nt_gargoyle',{
-    name:'拆石翼',title:'石墩挂件',hardTip:'半血前拆三块（普通两块），自己引撞不失手',notes:['副坦控石翼方向，主坦控石躯朝向','照看双坦共鸣，被点也要引撞','让石躯挡在中间，锁线后横移'],
-    fault:['俯冲撞偏','对准三色弧，锁线后侧闪，撞空先拆石甲'],
+    name:'拆石翼',title:'石墩挂件',hardTip:'半血前拆三块（普通两块），自己引撞不失手',
+    fault:'俯冲撞偏',
     area:{...NT_BRIDGE,start,tick,duty,ground,reset(g,b,n){delete b.ntBroken}},
     begin,end,terror:['stoneGale'],pause:(g,b,n)=>n.broken.wing,
     task:g=>g.night?.cast||g.night?.plan,

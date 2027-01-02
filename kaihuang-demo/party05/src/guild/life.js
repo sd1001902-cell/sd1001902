@@ -169,11 +169,10 @@ function khLifeReply({target:p,x,chn,W}){
     const last=CH.khReview,id=khReviewId({soc:p.i,name:p.n,cls:p.c});
     if(!last?.ids?.includes(id))return say('最近那场团灭我没记到，问我具体首领的打法吧。');
     if(last.ready?.includes(id)&&KH_REVIEW[last.key]){
-      const [why,action]=KH_REVIEW[last.key];
-      return say('打'+khTalkName(last.boss)+'时，连续两次'+why+'。下把'+action+'。');
+      return say('打'+khTalkName(last.boss)+'时，连续两次'+KH_REVIEW[last.key]+'。下把'+khBookFixShort(last.boss,last.key)+'。');
     }
     const issue=KH_REVIEW[last.keys[0]];
-    return say(issue?'上次打'+khTalkName(last.boss)+'，最后'+issue[0]+'。':'没看清最后哪步出了问题。');
+    return say(issue?'上次打'+khTalkName(last.boss)+'，最后'+issue+'。':'没看清最后哪步出了问题。');
   }
   if(/性格|什么脾气|喜欢怎么玩|喜欢干嘛|什么打算/.test(x))return say(KH_LIFE_STYLE[khLifeTrait(p)][1]);
   if(!mine)return false;

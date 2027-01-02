@@ -170,8 +170,8 @@ function ydWindDraw(c,g,b,s){
   c.restore()
 }
 khPlan('t_lei',{
-  name:'乘风',notes:['两坦合接齐啄，乘风看落点','落地先救岛外队友','赤翅外推，黑翅内吸，瞄准金羽'],
-  title:'御风',hardTip:'每次乘风，自己都落在岛心金圈里',fault:['落在岛外','按预落人数分岛，金圈压羽，落稳清灼伤'],
+  name:'乘风',
+  title:'御风',hardTip:'每次乘风，自己都落在岛心金圈里',fault:'落在岛外',
   init(g,b,s){s.next=s.start+9;s.feather={};s.depthStats={wind:0,inner:0,miss:0,over:0,core:0}},
   tick(g,b,s){
     if(!s.wind&&g.t>=s.next&&!b.bc&&!g.yd.twin){

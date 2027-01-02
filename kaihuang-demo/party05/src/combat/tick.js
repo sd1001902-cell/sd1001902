@@ -27,8 +27,9 @@ function applyInput(G, P, I) {
   if (controlled) {
     // 只补空档。绝不向输入队列塞按键，不抢手动预按，不走按住连放和近战追击。
     if (G.khBasic === true && !requested && !P.queue && !P.cast && !(P.gcd > 0)) {
-      const id = khBasicId(P);
-      if (khBasicReady(G, P, id, P.target)) castSk(G, P, id, false, true);
+      const id = khBasicId(P), low = khBasicPatient(G, P);
+      if (low) khBasicHeal(G, P, low);
+      else if (khBasicReady(G, P, id, P.target)) castSk(G, P, id, false, true);
     }
     return;
   }

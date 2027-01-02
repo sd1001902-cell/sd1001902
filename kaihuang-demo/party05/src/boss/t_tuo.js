@@ -158,8 +158,8 @@ function ydDrumDraw(c,g,b,s){
   c.restore()
 }
 khPlan('t_tuo',{
-  name:'记鼓点',notes:['拉回场心，红鼓前开减伤','红鼓前一拍护住主坦','跟鼓点走，连错加重，半血后倒序'],
-  fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
+  name:'记鼓点',
+  fault:'错拍',title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
   init(g,b,s){s.next=s.start+14;if(g.heroic)s.front={spawned:0,stopped:0,fed:0}},
   tick(g,b,s){
     if(g.t>=s.next&&!s.drum&&!b.bc){

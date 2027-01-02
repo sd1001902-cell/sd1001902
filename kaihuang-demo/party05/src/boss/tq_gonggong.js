@@ -58,8 +58,8 @@
      s.dir&&height(s.dir,u)-height(s.dir,b.arena)>b.arena.r-100)
  }
  khPlan(id,{
-   name:'天倾',deadly:1,notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒往里靠'],
-   fault:['陷入洪水','往上坡和内圈走，别踩外圈的水'],title:'补天石',hardTip:'一次不挡，四根天柱全撞断',
+   name:'天倾',deadly:1,
+   fault:'陷入洪水',title:'补天石',hardTip:'一次不挡，四根天柱全撞断',
    init(g,b,s){
      Object.assign(s,{cd:12,ph:1,bruise:{},count:0,blocked:0,dir:null,rate:0,slope:0,tilt:0,destTilt:0,water:1,ramp:5,pressure:0});
      const a=b.arena;

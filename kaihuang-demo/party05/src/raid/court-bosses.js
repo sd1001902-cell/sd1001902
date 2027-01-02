@@ -55,7 +55,8 @@
           s.batch=m.batch;
           const ids=Object.keys(m.taken).filter(id=>m.taken[id]>=2);
           if(s.clock)for(const id of ids)hit(g,b,g.byId[id],.59,'逆流穿刺');
-          mark(g,s,'blood',ids.length?(g.heroic?'逆流 · 标记者抬到八成':'逆流 · 标记者抬到七成'):'逆流 · 准备团疗',3.6,{ids,miss:m.failed});
+          mark(g,s,'blood',ids.length?(g.heroic?'逆流 · 标记者抬到八成':'逆流 · 标记者抬到七成'):'逆流 · 准备团疗',
+            !g.heroic&&m.moon>g.t?Math.max(3.6,m.moon-g.t+NT_FEAST_GAP.normal):3.6,{ids,miss:m.failed});
         }break
       }
       case 'nt_witch':
@@ -195,7 +196,7 @@
       if(!tank)return;
       s.crush={u:tank,at:g.t+2.7};
       s.next=g.t+(s.phase===1?25:s.phase===2?21:17);
-      if(n.hero!=='dps')khCall(g,'night'+n.b,rules[b.mob][0]+' · 照看'+tank.name);
+      if(n.hero!=='dps')khCall(g,'night'+n.b,rules[b.mob][0]+khHeavySay(g,tank,'照看'));
     }
     if(s.crush&&g.t>=s.crush.at){
       hit(g,b,s.crush.u,.69+.055*s.phase+(g.heroic?.045:0),rules[b.mob][0]);
@@ -268,7 +269,7 @@
       if(s?.trial)return s.trial.name+' · '+s.trial.hint;
       if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
       if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
-      if(s?.crush)return rules[id][0]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
+      if(s?.crush)return rules[id][0]+(s.crush.u===g.player?'打你 · 开减伤 ':' · '+s.crush.u.name+' ')+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
       return base.status?.(g,b,n)||n.title
     }
   }

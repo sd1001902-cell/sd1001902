@@ -255,8 +255,7 @@ function ydMeatIcon(c,p,h,a,x,y){
 const ydMeatFull=(g,s,q)=>liveP(g).filter(p=>ydMeatInside(g,s.wave,q,p)&&!(s.fed[p.id]>g.t)).length;
 khPlan('t_qiongqi',{
   name:'恶赏',deadly:1,title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
-  notes:['它扑人时三秒内嘲讽，副坦不吃肉去分摊','肉增疗35%，盯住被扑的人','吃肉增伤35%会被扑，没吃去分摊，别连续缺席'],
-  fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
+  fault:'噬义错位',
   init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.ate={};if(g.heroic)s.front={summoned:0,killed:0,missed:0,shares:0,short:0,relays:0}},
   tick(g,b,s,dt){
     ydMeatCheck(g,b,s);

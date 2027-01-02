@@ -147,8 +147,8 @@ function ydFaceDraw(c,g,b,s,t){
   c.restore()
 }
 khPlan('t_hundun',{
-  name:'凿窍',deadly:1,title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站一侧凿窍，英雄眼耳、鼻口配对可延长易伤'],
-  fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
+  name:'凿窍',deadly:1,title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',
+  fault:'凿窍或躲避失误',
   init(g,b,s){Object.assign(s,{depthStats:{opened:0,burst:0,pair:0,chain:0,comboHit:0},hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
   tick(g,b,s,dt){
     if(g.t>=s.sample){

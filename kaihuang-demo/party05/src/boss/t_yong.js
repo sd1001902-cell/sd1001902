@@ -188,8 +188,8 @@ function ydWaterDuty(g,b,s,u){
   return 0
 }
 khPlan('t_yong',{
-  name:'端水',title:'滴水不漏',hardTip:'每轮亲手送到一捧水不洒，主坦护住泉眼',notes:['远离泉眼，烈日引离泉水后横移','自号停读条，四目转身，十层后治疗变弱','踩泉喝水，站稳一秒二端水，喂人或泼颙'],
-  fault:['焦渴或洒水','四目背身，自号停手，高层焦渴及时踩泉'],
+  name:'端水',title:'滴水不漏',hardTip:'每轮亲手送到一捧水不洒，主坦护住泉眼',
+  fault:'焦渴或洒水',
   init(g,b,s){
     Object.assign(s,{depthStats:{fire:0,dried:0,saved:0,restored:0,served:0},next:g.t+12,nextThirst:g.t+6,pulse:g.t+1,carry:{},wells:[],seat:g.t});
     for(const u of g.party)u.thirst=0

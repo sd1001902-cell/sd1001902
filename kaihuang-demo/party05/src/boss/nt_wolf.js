@@ -172,8 +172,7 @@
   }
   ntPlan('nt_wolf',{
     name:'结阵',title:'驯狼人',hardTip:'自己格的红爪全守住，金爪引来再躲开',remove:['追迹'],
-    notes:['结阵各守一格，挡红爪能震晕幼狼','血痕抬过八成，红爪按治疗也算','守住自己的格，红爪按技能，金狼头引来再让开'],
-    fault:['狼群破阵','红爪按任意技能。金狼头先站着引，落下前让开'],
+    fault:'狼群破阵',
     task:g=>g.night?.cast?.attack||g.night?.cast,
     block(g,u,id,loud,basic,n){if(loud&&!basic&&u===g.player)defend(g,u,n)},
     used(g,u,id,basic,n){if(!basic&&u===g.player&&khPlayerControl(g))defend(g,u,n)},

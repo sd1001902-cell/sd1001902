@@ -42,8 +42,7 @@
  }
  khPlan(id,{
    name:'养头封颈',title:'九首颈环',
-   notes:['副坦挡咬首，踩毒血封颈','看金色领唱，齐啸前抬血','先杀金头，养到五头再封或直接踩颈'],
-   fault:['领唱未断','金色蛇头先杀，踩颈能阻止再生'],hardTip:'养到六个头，十秒内全部斩光',
+   fault:'领唱未断',hardTip:'养到六个头，十秒内全部斩光',
    init(g,b,s){
      Object.assign(s,{hard:false,serial:0,spits:[],poison:{},heads:[],necks:[],cd:6,grow:40,six:null});
      b.m7h={a:head,slots:Array.from({length:9},(_,i)=>{

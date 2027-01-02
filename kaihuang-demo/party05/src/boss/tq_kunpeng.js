@@ -127,8 +127,7 @@
  };
  khPlan(id,{
    name:'乘浪比翼',title:'北冥回响',hardTip:'每次坠海都亲自乘浪，至少三次',
-   notes:['把影子引到外冰，裂冰锁定再让开','抬坠海和断线的人，抖翅换边','裂冰外贴边乘浪，金线同翼，青线分翼'],
-   fault:['掉进裂冰或断羽','坠海后离开碎冰，乘浪清霜，金同翼青分翼'],
+   fault:'掉进裂冰或断羽',
    init(g,b,s){
      if(!g.m7)m7Init(g);
      Object.assign(s,{cd:10,leaps:0,waves:0,ride:{},frost:{},drift:{},linkCd:5,shakeCd:16});

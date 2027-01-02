@@ -2,23 +2,12 @@
 const KH_PLANS=Object.create(null);
 const BP_HOLD=3;      // 真人选满三秒，队友才跟着转火
 const bpName=id=>MOB[id].n.split('·').pop().trim();
+const khFaultName=f=>Array.isArray(f)?f[0]:f;
 function khPlan(id,plan){
   if(id==='nt_dragon'||!MOB[id]||KH_PLANS[id])throw Error('首领方案重复或未知 '+id);
   KH_PLANS[id]=plan;
-  if(plan.notes){
-    KH_DUTIES[id]=plan.notes;
-    if(id.startsWith('nt_'))NT_HERO_DUTIES[id]=plan.heroNotes||plan.notes;
-    const label=plan.name, n=plan.notes, boss=bpName(id);
-    const qa=[[boss+'的'+label+'怎么打',plan.tip||n[2],label+'|机制|走位'],
-      ['坦克要做什么',n[0],'坦克|主坦|副坦|拉怪|换坦'],
-      ['治疗怎么看',n[1],'奶|治疗|加血'],['没做好怎么办',plan.fault?.[1]||n[2],'躲|失误|失败']];
-    // 王庭的队友支招直接取自问答，挑战条件不能混进去。
-    if(plan.hardTip&&!id.startsWith('nt_'))qa.push([boss+'的「'+plan.title+'」怎么拿',plan.hardTip,plan.title+'|称号|挑战']);
-    SOC_MECH[id]={qa,moves:qa,c:[boss+'那场，'+n[2],boss+'的坦克听好，'+n[0],boss+'的治疗注意，'+n[1]]};
-    // 团灭后队友出的主意跟着方案走，招式改了不会再教旧打法。
-    CREW_RAID_TIPS[id]=[...new Set([plan.fault?.[1]||n[2],n[2],'坦克'+n[0],'治疗'+n[1]])];
-  }
-  if(plan.fault)KH_REVIEW[id]=plan.fault;
+  // 打法只写在 data/book，问答和支招由 guild/boss-advice.js 去取。这里只留失误叫什么。
+  if(plan.fault)KH_REVIEW[id]=khFaultName(plan.fault);
 }
 function bpLeader(g){
   const p=g.player;

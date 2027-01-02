@@ -135,9 +135,7 @@
   }
   ntPlan('nt_king',{
     name:'偷招',title:'碎冠',hardTip:'每次亲手打影卫夺回，并献出过一次大招',
-    notes:['把伪王拖离影卫，拖近会加快献星','治疗技能被窃会让伪王回血，迅速打断影卫','躲两次脚下圈，打断或击杀影卫抢回技能'],
-    heroNotes:['把伪王拉离影卫，靠近会加快献星','技能被偷后先亲自选中影卫，别让献星读完','躲两次脚下圈，选中影卫后打断、控制或击杀它'],
-    fault:['影卫献星','先选中影卫，再打断、眩晕、定身或击杀它'],
+    fault:'影卫献星',
     used,power,damage,heal:ntSpokenPower,task:g=>g.night?.cast,
     block(g,u,id,loud,basic,n){if(u===g.player&&n.lock?.id===key(id)&&n.lock.until>g.t)return 'cd'},
     reset(g,b,s){if(!s.claimed)s.hard=false},

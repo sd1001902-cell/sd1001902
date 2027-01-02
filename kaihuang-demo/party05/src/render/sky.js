@@ -350,7 +350,7 @@ const nightOverlay = (()=>{
   }
   function active(g){
     const n=g.night,b=g.boss;
-    return !!(n&&b?.alive&&b.combat&&b.id===n.b&&g.state==='play'&&!g.khDuty?.warned&&!g.khDuty?.wave);
+    return !!(n&&b?.alive&&b.combat&&b.id===n.b&&g.state==='play'&&!g.khDuty?.wave);
   }
   function actor(c,g,n){
     let u=n.lightId||0;

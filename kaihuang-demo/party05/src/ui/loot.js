@@ -9,7 +9,7 @@ function khStageEvents(g){
     if(e.k==='khDuty'){
       const color=e.bad?'#ffa68b':e.ok?'#99deb2':'#ffe095';
       if(!e.ok || !g.khNotice || g.khNotice.task===e.task || g.t>=g.khNotice.until)
-        g.khNotice={s:e.text,task:e.task,color,until:g.t+(e.dur>0?e.dur:e.ok?1.95:e.task==='open'?4.5:e.task==='idle'?8:3.5),bad:e.bad,ok:e.ok};
+        g.khNotice={s:e.text,task:e.task,color,until:g.t+(e.dur>0?e.dur:e.ok?1.95:e.task==='open'?4.5:3.5),bad:e.bad,ok:e.ok};
       else feed(e.text,color);
       if(audible)khChime(e.bad?'miss':e.ok?'held':'duty');
     }
@@ -20,6 +20,7 @@ function khStageEvents(g){
     }
     if(e.k==='khShockWarning'&&audible)khChime('miss');
     if(!audible)continue;
+    if(e.k==='khIdle'){khChime('duty');continue}
     if(e.k==='khProc'&&!e.refresh&&g.t>=(g.khChimeAt||0)){
       const hz=({mage:660,hunter:494,warrior:220,priest:784,paladin:587,rogue:370,warlock:311})[P.cls];
       const f=hz*[1,1.125,1.25][g.khPathState?.ti||0];
@@ -58,12 +59,12 @@ function khDutyPlace(g,key,w,limit,y){
 function khObjective(c,g){
   const D=g.khDuty;
   const wv=D?.wave;
-  const m=wv&&!D.warned?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':(wv.beats>1?wv.beats+' 次冲击，开减伤':'重击落下')),color:'#ffb490',until:g.t+1}:D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
-  if(!m||(m.task==='idle'&&!g.khDuty?.warned)||HUD.mapBig||g.t>=m.until||g.state!=='play')return;
+  const m=wv?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':(wv.beats>1?wv.beats+' 次冲击，开减伤':'重击落下')),color:'#ffb490',until:g.t+1}:g.khNotice;
+  if(!m||HUD.mapBig||g.t>=m.until||g.state!=='play')return;
   c.save();
   c.globalAlpha=Math.min(1,(m.until-g.t)*4);
   c.font='bold 13px '+FONT;
-  const high=m.task==='wave'?'预警':m.task==='idle'?'待命':m.ok?'已完成':m.bad?'失误':'你的任务',msg=high+'  ·  '+m.s;
+  const high=m.task==='wave'?'预警':m.ok?'已完成':m.bad?'失误':'你的任务',msg=high+'  ·  '+m.s;
   // 统计展开时，通知使用表格右侧的空白，避开上方地图和下方技能区。
   const panel=HUD.meterBox, start=panel ? panel.x+panel.w+6 : 0, edge=LW-SAFE.r-7;
   const limit=panel ? Math.min(365,edge-start) : khRaidNoteWidth();
@@ -76,20 +77,31 @@ function khObjective(c,g){
   if(!panel&&g.raid&&g.boss?.combat&&!g.boss.m7c){
     // 双行预警仍在原中央栏，避免左右错位遮挡小地图或头像。
     const width=m.task==='wave'&&g.khNotice?.until>g.t?limit:w;
-    [cx,y]=khDutyPlace(g,m.task==='wave'?wv:m.task==='idle'?D:m,width,limit,y)
+    [cx,y]=khDutyPlace(g,m.task==='wave'?wv:m,width,limit,y)
   }
   c.fillStyle='rgba(15,14,13,.88)';rr(c,cx-w/2,y,w,24,4);c.fill();
   c.fillStyle=m.color;c.fillRect(cx-w/2,y+3,2,18);c.fillRect(cx+w/2-2,y+3,2,18);
   c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,y+12,w-17);
   // 不用冲击倒数覆盖仍待处理的走位或打断任务。
   const task=g.khNotice;
-  if(m.task==='wave' && task && task.until>g.t && !task.bad && !task.ok && !['idle','open','wave'].includes(task.task)){
+  if(m.task==='wave' && task && task.until>g.t && !task.bad && !task.ok && !['open','wave'].includes(task.task)){
     c.font='bold 12px '+FONT;
     const tw=Math.min(limit,c.measureText(task.s).width+22);
     c.fillStyle='rgba(15,14,13,.9)';rr(c,cx-tw/2,y+26,tw,20,4);c.fill();
     c.fillStyle=task.color;c.fillText(task.s,cx,y+36,tw-12);
   }
   c.restore();
+}
+// 久没操作要撤退的倒数。写在右下角技能键底下，顶上留给机制。
+function khIdleNote(c,g){
+  const D=g.khDuty;
+  if(!D?.warned||HUD.mapBig||g.state!=='play')return;
+  const left=Math.max(1,Math.ceil(KH_IDLE.out-(g.t-D.last))),s='动一下 · '+left+' 秒后全队撤退';
+  c.save();c.font='bold 12px '+FONT;
+  const w=c.measureText(s).width+14,x=LW-SAFE.r-4,y=LH-19;
+  c.fillStyle='rgba(15,14,13,.86)';rr(c,x-w,y,w,17,4);c.fill();
+  c.textAlign='right';c.textBaseline='middle';c.fillStyle=left<=5?'#ff9a7c':'#ffd08c';c.fillText(s,x-7,y+9);
+  c.restore()
 }
 /* 只展示玩家实际收下的物品，首次史诗标记在确认领取时保存。 */
 function khDropCard(rolls,before){

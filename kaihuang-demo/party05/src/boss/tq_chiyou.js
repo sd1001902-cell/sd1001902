@@ -326,8 +326,7 @@
 
  khPlan(id,{
    name:'夺兵捅背',deadly:1,cap:[3,2],pct:[.6,.68],title:'指南车',hardTip:'亲手捅碎三件，全场零失手',
-   notes:['绕到他背后喝断，让他转过身','盯住被追的人，挨刀马上抬','夺下兵器溜住他，转身就捅背'],
-   fault:['兵器没捅出去','溜在他前面一百多码，坦克一喝断就掉头捅背后'],
+   fault:'兵器没捅出去',
    init(g,b,s){
      const base=g.rnd()*TAU,ids=Object.keys(names);
      for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}

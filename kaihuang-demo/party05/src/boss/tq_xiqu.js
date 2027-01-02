@@ -47,8 +47,8 @@
    r.time=.34;b.act='charge';b.actT=0;
  }
  khPlan(id,{
-   name:'斗牛',notes:['副坦站远接角，白线再闪','看住引牛的人，躲倒树','站最远引牛，线白再侧闪'],
-   fault:['被犀渠撞倒','等线变白再横移，避开倒树'],title:'斗牛士',hardTip:'亲自引牛，连闪五次不断',reward:'红绸角饰',
+   name:'斗牛',
+   fault:'被犀渠撞倒',title:'斗牛士',hardTip:'亲自引牛，连闪五次不断',reward:'红绸角饰',
    init(g,b,s){Object.assign(s,{cd:12,trapped:{},bare:[],streak:0,combo:0,best:0,hard:false})},
    task(g,b,s,u){return s.fall||s.ram},
    tick(g,b,s,dt){

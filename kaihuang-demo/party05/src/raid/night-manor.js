@@ -1,5 +1,8 @@
 /* 蔷薇内庭。血池跟随中咒者至落地，贯镜光只在锁定前跟人。
    所有攻击、转火、换坦和打断走现有战斗管线。临时状态随当前首领清空。 */
+// 普通伯爵：漏了血滴，血能正好涨满，「血月盛宴」会和「逆流」落在同一秒，两下加起来超过一管血，没人活得下来。
+// 普通难度把两下错开这么多秒，治疗来得及抬一口。英雄照旧。
+const NT_FEAST_GAP={normal:4.5,heroic:0};
 const NT_MANOR=(()=>{
   function start(g,b,n){
     const t=g.t;
@@ -149,7 +152,8 @@ const NT_MANOR=(()=>{
     }else{
       feed(b,m,dt*(g.heroic?[0,2.2,2.65,4.35]:[0,1.75,2.1,3.5])[n.stage]);
       if(m.energy>=100){
-        m.moon=t+3.5;
+        const back=n.court?.event,gap=NT_FEAST_GAP[g.heroic?'heroic':'normal'];
+        m.moon=Math.max(t+3.5,gap&&back?.k==='blood'?back.at+gap:0);
         ntSay(g,g.heroic?'盛宴 '+(m.feasts+1)+' · '+(m.read?'打断虹吸':m.adds.length?'速杀血蝠':'交团队减伤'):'血月盛宴 · 交团队减伤',m.moon);
       }
     }

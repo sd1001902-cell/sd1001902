@@ -277,8 +277,8 @@ function ydTaoGround(c,v,t){
   c.restore()
 }
 khPlan('t_taotie',{
-  name:'入腹',deadly:1,title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['避开吸入，英雄末段吞坦后副坦踩金印','内外隔绝，外场破结前减疗','进嘴破结，外场打断涌酸，出腹爆发'],
-  fault:['胃结未破','靠嘴八十内入腹，十六秒内集火胃结'],
+  name:'入腹',deadly:1,title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',
+  fault:'胃结未破',
   init(g,b,s){
     s.echo=ydTaoHeads.map(a=>a[0]).filter(id=>!g.ydPots?.some(p=>p.id===id&&p.burn));
     Object.assign(s,{depthStats:{enters:0,swallowed:0,interrupts:0,acid:0,broken:0,failure:0,relief:0},hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},full:{},fields:[],green:[]})

@@ -227,7 +227,7 @@ function drawMechTop3(c, G, t) {
     c.strokeStyle = 'rgba(240,250,248,.8)'; c.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const a = ph * 1.3 + i * 2.1, h = (20 + i * 26) * Z; c.beginPath(); c.ellipse(X, Y - h, (16 + i * 12) * Z, (5 + i * 3) * Z, 0, a, a + 1.6); c.stroke() }
   }
   for (const u of G.tanks || []) { const b = hasBuff(u, 'gnaw'); if (b && u.alive && !(u.swal > 0)) { const [X, Y] = W2S(u.x, u.y); txt(c, (b.drake?'碎甲 ×':'碎骨 ×') + b.n, X, Y + 18 * Z, '700 12px ' + FONT, b.n >= (b.drake?2:3) ? '#ff7050' : '#f0b060', 'center', 3) } }
-  if (R.tauntMe && P.alive) mark(P, '该你嘲讽了！', '#ffd766', 1);
+  if (R.tauntMe && P.alive && !(G.t - G.khSwapSaid < 3)) mark(P, '该你嘲讽了！', '#ffd766', 1);
   for (const m of R.splits) { const u = G.byId[m.id]; if (u && u.alive) mark(u, u === P ? '噬义 · 等人过来 ' + Math.ceil(m.t) : '噬义 ' + Math.ceil(m.t), '#ffd766', u === P) }
   if (R.gather) { const u = G.byId[R.gather.id]; if (u && u.alive) mark(u, u === P ? '坍缩 · 去首领背后 ' + Math.ceil(R.gather.t) : '坍缩 · 都过去 ' + Math.ceil(R.gather.t), '#ffd766', 1) }
   if (R.spread && P.alive && !(P.swal > 0)) { const bad = G.party.some(v => v !== P && v.alive && !(v.swal > 0) && len2(v.x - P.x, v.y - P.y) <= R.spread.r); mark(P, bad ? '凶顽 · 离开别人 ' + Math.ceil(R.spread.t) : '凶顽 · 站好了', bad ? '#ff5a48' : '#9fe08a', bad) }
@@ -249,6 +249,7 @@ function mech3Events(G, e) {
     case 'gnaw': sfx('growl', .5); return true;
     case 'gnawHit': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = Math.max(FX.shake, u === P ? 5 : 2.5); if (u) { burst(u.x, u.y, 20, 12, 'rgba(130,120,104,.75)', 120, 4.5, .45, 80); ftext(u.x, u.y, 96, (G.night?.drake?'碎甲 ×':'碎骨 ×') + e.n, e.n >= (G.night?.drake?2:3) ? '#ff7050' : '#f0b060', 14, { vx: 0 }) } } return true;
     case 'swapNeed':
+      if(e.u===P.id)G.khSwapSaid=G.t;      // 这一条大字还挂着的时候，别再叠一句「该你嘲讽了」
       if(e.relay){
         if(e.u===P.id)banner(e.relay+' · 该你嘲讽了！','#ffd766',3);
         else if(e.from===P.id)banner(e.relay+' · 等副坦接手','#ffb040',2.6);
@@ -263,7 +264,7 @@ function mech3Events(G, e) {
       }
       if (e.u === P.id) banner('碎骨 ' + e.n + ' 层——该你嘲讽了！', '#ffd766', 3); else if (e.from === P.id) banner('你身上 ' + e.n + ' 层碎骨——等副坦嘲讽接手', '#ffb040', 2.6); else toast('主坦 ' + e.n + ' 层碎骨，副坦接手', 'swap'); sfx('warn', .7); return true;
     case 'swapped': sfx('taunt', .8); if (e.o === P.id) banner('副坦接手了——你先站在旁边', '#9fe08a', 2.2); else if (e.u === P.id) toast('接住了，现在它打你', 'swap'); return true;
-    case 'tauntMe': banner(e.why === 'swal' ? '它吞了主坦——快嘲讽！' : e.why === 'swap' ? '该你嘲讽了！' : '首领在打别人——嘲讽！', '#ffd766', 3); sfx('alarm', .8); return true;
+    case 'tauntMe': if(e.why==='swap'&&G.t-G.khSwapSaid<3){sfx('alarm',.8);return true}G.khSwapSaid=G.t;banner(e.why === 'swal' ? '它吞了主坦——快嘲讽！' : e.why === 'swap' ? '该你嘲讽了！' : '首领在打别人——嘲讽！', '#ffd766', 3); sfx('alarm', .8); return true;
     case 'taunt3': return true;
     case 'spread3': banner('凶顽——所有人散开，别挨着别人！', '#ff5a48', 3.4); sfx('alarm', 1); return true;
     case 'spreadBoom': sfx('boom', .9); FX.shake = Math.max(FX.shake, 5); for (const u of G.party) if (u.alive && !(u.swal > 0)) { burst(u.x, u.y, 6, 10, 'fire', 150, 6, .5, 80); ring(u.x, u.y, 10, R.spread ? R.spread.r : 75, .35, '255,150,70', 4) } if (e.bad) banner('有人挤在一起，炸到别人了', '#ff5a48', 2.2); return true;

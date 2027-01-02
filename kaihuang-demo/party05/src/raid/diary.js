@@ -25,7 +25,7 @@ const khRaidDiary = (() => {
       missed:0, stopped:0, hit:0, bad:0, ok:0, dead:0, got:0, dealt:0, healed:0,
       shots:{}, rows:[], repeats:{}, falls:{}, worst:null, lastActive:g.t
     };
-    g.khWipe = g.khWorst = null;
+    g.khWipe = g.khWorst = g.khTankFall = null;
     if (!b) return f;
     const key = bookKey(g.heroic);
     const book = ch[key] || (ch[key] = {});
@@ -61,7 +61,7 @@ const khRaidDiary = (() => {
   function extract(f) {
     const keep = f.rows.slice().sort((a,b)=>b.weight-a.weight || b.time-a.time).slice(0,5);
     // 同拍的命中和倒地也要保留原先的先后次序。一下倒人最多的那一行提到最前面，输多半输在那里。
-    const top = f.worst?.row;
+    const top = f.first || f.worst?.row;
     return f.rows.filter(x=>keep.includes(x)).sort((a,b)=>(b===top)-(a===top)).map(x=>[Math.floor(x.time),String(x.text).slice(0,90)]);
   }
   const zoneName = {cone:'正面扇形',line:'直线攻击',circle:'地面圆圈'};
@@ -106,7 +106,10 @@ const khRaidDiary = (() => {
       const src = g.byId[s.from], by = src?.name ? src.name.split(' · ').pop() : '';
       msg += move && move!=='普攻' ? '，死于「'+move+'」 '+num(s.v)+' 伤害' : '，'+(by ? by+(move||'')+'造成 ' : '最后一击 ')+num(s.v)+' 伤害';
     }
-    const row = line(f,t,msg,me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    // 最先倒的是坦克、又是开打一分钟内被普攻打倒的：这一行提到最前面，队友的主意也从它说起。
+    const tank = f.dead===1 && f.rec && t<=60 && isTank(g,u) && s && (!move || move==='普攻') && g.byId[s.from]?.kind==='boss';
+    const row = line(f,t,msg,tank?40:me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    if (tank) { f.first = row; g.khTankFall = { id:f.id, me, cls:u.cls, t:Math.max(1,Math.round(t)) } }
     if (move && move!=='普攻') fall(f,g,u,t,move,row);
   }
   // 同一招一秒内倒下两人以上合成一行。记住倒人最多的那一下，复盘也从它说起。
@@ -182,7 +185,7 @@ const khRaidDiary = (() => {
       const retreat = result==='retreat';
       if (r && !r.wins && !retreat && f.low>0) r.low = Math.min(r.low ?? 100, f.low);
       if (result==='wipe' || retreat) {
-        if (retreat) line(f,t,g.khRetreat==='manual'?'主动放弃本次战斗，全队撤退。':'连续 18 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
+        if (retreat) line(f,t,g.khRetreat==='manual'?'主动放弃本次战斗，全队撤退。':'连续 '+KH_IDLE.out+' 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
         const last = {
           id:f.id, region:place(g), left:r?life(f):null, low:f.low, seconds:t, count:r?r.tries:0, retreat,
           missed:f.missed, stopped:f.stopped, hit:f.hit, bad:f.bad, ok:f.ok, dead:f.dead,
@@ -308,7 +311,7 @@ const khRaidDiary = (() => {
   </style>`;
   const bar = n => '<div class="kr-track"><i style="width:'+Math.min(100,Math.max(0,Number(n)||0))+'%"></i></div>';
   const portrait = (id,w=70,h=54) => cvs('data-mob="'+id+'"',w,h);
-  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s],i)=>'<div'+(!i && /一下倒了 \d+ 人/.test(s)?' class="kr-top"':'')+'><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
+  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s],i)=>'<div'+(!i && /一下倒了 \d+ 人|（坦克）最先倒下/.test(s)?' class="kr-top"':'')+'><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
   const label = (s,n,icon) => '<span>'+(icon?cvs(icon,19):'')+esc(s)+'<b>'+esc(n)+'</b></span>';
   const rank = (s,n) => '<div><span>'+s+'</span><strong>'+n+'</strong></div>';
   const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';

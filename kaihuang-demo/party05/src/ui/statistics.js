@@ -10,9 +10,9 @@ function khSavedPractice(last,id,u) {
 function khCrewFocusText(g,u) {
   const last=CH?.khReview, id=crewBossFocus(g);
   const keys=khCrewNotes(g,u) || khSavedPractice(last,id,u);
-  if (keys.length) return '重点练习 · '+KH_REVIEW[keys[keys.length-1]][1];
+  if (keys.length) return '重点练习 · '+khBookFixShort(id,keys[keys.length-1],g.heroic);
   if (id && last?.boss===id && Object.hasOwn(KH_REVIEW,last.key) && last.ready?.includes(khReviewId(u)))
-    return '这次调整 · '+KH_REVIEW[last.key][1];
+    return '这次调整 · '+khBookFixShort(id,last.key,g.heroic);
   return '';
 }
 function khReviewStart(g,id) {
@@ -26,7 +26,7 @@ function khReviewStart(g,id) {
   const team=g.party.filter(u=>u.kind==='bot'&&last.ready.includes(khReviewId(u)));
   if(!team.length)return;
   d.plan={key:last.key,by:Object.fromEntries(team.map(u=>[u.id,{name:u.name,soc:u.soc,cls:u.cls}]))};
-  if(typeof feed==='function')feed('复盘 · '+KH_REVIEW[last.key][1],'#a8d4b4');
+  if(typeof feed==='function')feed('复盘 · '+khBookFixShort(id,last.key,g.heroic),'#a8d4b4');
 }
 function khReviewFinish(g,bots,id,win){
   const d=g.khDuty, last=CH.khReview;
@@ -46,13 +46,13 @@ function khReviewFinish(g,bots,id,win){
   const ready=last?.boss===id&&Array.isArray(last.ids)?ids.filter(x=>last.ids.includes(x)):[];
   const key=ready.length&&Array.isArray(last.keys)?keys.find(k=>last.keys.includes(k)):'';
   CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[],practice};
-  if(!key)return worst.length?'下把'+KH_REVIEW[worst[0]][1]+'。':'';
-  const [cause,action]=KH_REVIEW[key];
+  if(!key)return worst.length?'下把：'+khBookFix(id,worst[0],g.heroic):'';
+  const cause=KH_REVIEW[key];
   if(CH.guild&&typeof khLifeLog==='function'){
     const members=bots.filter(u=>ready.includes(khReviewId(u))&&khGuildOwn(CH,khGuildPerson(u.soc,u.name,u.cls)));
-    if(members.length)khLifeLog(CH.guild,khTalkName(id)+' · 连续两次'+cause+'。下把'+action+'。',members.map(u=>u.soc));
+    if(members.length)khLifeLog(CH.guild,khTalkName(id)+' · 连续两次'+cause+'。下把'+khBookFixShort(id,key,g.heroic)+'。',members.map(u=>u.soc));
   }
-  return '连续两次'+cause+'。下把'+action+'。';
+  return '连续两次'+cause+'。下把：'+khBookFix(id,key,g.heroic);
 }
 
 /* 副本战斗统计。默认只画队伍框下的一枚开关，名单与个人详情共用同一块区域。

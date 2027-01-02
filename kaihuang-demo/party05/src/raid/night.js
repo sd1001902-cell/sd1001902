@@ -2,47 +2,6 @@
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
 // 王庭路线和黑龙四阶段重做后，普通和英雄的远征手记各重显一次。
 const NT_HERO_GUIDE='10',NT_GUIDE='9';
-// 集合石开战、开荒册与收藏页共用同一套英雄职责提示。
-const NT_HERO_DUTIES={
-  t_fei:['稳住朝向，给队友留下清障通道','瘟风前进绿地，预留群疗','带疫云清枯地，瘟风回绿地'],
-  t_taowu:['换坦接碎骨，调整距离轮换蓝金桩','凶顽四人脱印，碎骨护坦','拉红后转火铁链，蓝护坦金护团'],
-  t_tuo:['守场心跟拍，回巢时拉开小鼍','红鼓保坦，三叠前铺盾','跟鼓点踩扇区，回巢先打最快的小鼍'],
-  t_qiongqi:['被扑时嘲讽，腾空接住狡','没吃肉就分摊，缺员先补血','腾空杀狡，分摊缺人补杀追兵'],
-  t_lei:['交剪双坦合接，齐啄别走散','风切前预铺，落地救岛外队友','看落点人数，压金羽后躲羽烬'],
-  t_hundun:['开眼前副坦贴近，开眼后嘲讽','嗅血抬过七成，连窍留群疗','选边配对眼耳、鼻口，异窍连躲两招'],
-  t_yong:['烈日引离水泉，锁定后横移','优先高焦渴，主坦缺水先送','每轮凑够七份水，自号停读条'],
-  t_taotie:['强吞后副坦接手，踩金印撑颚','内外隔绝，入腹前抬血','腹内破胃结，外场断蚀骨涌酸'],
-  nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，半血后躲碎岩余震','锁线侧闪再躲余震，撞偏速拆甲'],
-  nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
-  nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
-  nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
-  nt_rider:['躲开亮道，跟骑过桥，落马后接住亡兵','过桥时跟紧骑士，墓园里躲锁魂、照看坦克','横移躲冲锋，松开摇杆跟骑，落马后先清亡兵'],
-  nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
-  nt_king:['把伪王拖离影卫，拖近会加快献星','治疗技能被偷会让伪王回血，盯紧影卫','先亲自选中影卫，再打断、控制或击杀它'],
-  nt_dragon:['引爪护柱，两层换坦，重咬前开减伤','焚血前开减伤，留群疗应对咆哮余震','转火龙爪救人，跟光 1.5 秒再躲余焰，留爆发打龙心']
-};
-const KH_RELAY_DUTIES={
-  tq_xiqu:["拉正朝向，挑角后副坦接手","主震前铺盾，保住原坦","引冲锋撞树，锁线再侧移"],
-  tq_kunpeng:["冰潮时两坦拉开145码","换翼后补两坦，留群疗给冰潮","金线同翼，青线分翼，先处理连线"],
-  tq_xiangliu:["巨口朝外，齐发前开减伤","主坦守四成，失守补到七成","转火金色蛇头，再踩断颈"],
-  tq_chen:["双坦145码，分拉两祝300码","分开照顾两坦，染血改群疗","先潮祝再腥祝，回流离坛"],
-  tq_zhurong:["炎吐对熔核，沸腾前开盾","焚心到八成，坦克失守补到七成","借火铸兵，及时打断焚天"],
-  tq_ge:["圈外护旗，双坦靠拢接斩","先保决斗者，合接前稳住双坦","上弩车破甲，决斗圈外护旗"],
-  tq_chiyou:["绕到背后喝断，归阵换坦","盯住被追的人，归阵前护住原坦","夺兵溜住他，喝断就捅背"],
-  tq_gonggong:["少层接柱，双坦贴近分伤","护住接柱坦，倒灌进圈","四人倒灌，先躲涡再补位"],
-  nt_gargoyle:["双坦分拉，夹击时拉开110码","分开照顾双坦，碎岩前抬团血","侧闪后集合，撞偏先拆甲"],
-  nt_wolf:["接住幼狼，反扑时换坦","追猎目标抬过八成，换坦保原坦","月痕离群避旧印，优先打幼狼"],
-  nt_count:["两层换坦，远离血池","接两滴者抬至八成止血","血池排到金线外，接住自己那两滴血"],
-  nt_witch:["镜子出来就拉远女巫，两坦合接反刺","盯住反伤，双坦合接前预铺","踩齐地上三片镜片，另两人守镜心"],
-  nt_rider:["落马接兵，回斩换坦","先避封路，再保两坦","跟骑过桥，落马清兵，连躲两道"],
-  nt_siren:["打断祷词，断音前开减伤","原坦抬过半血，留群疗给接唱","先杀修女，四人跟住领唱"],
-  nt_king:["远离影卫，截星换坦","先稳原坦，留意被偷的治疗","选中影卫再打断，漏截星火进圈补位"],
-  nt_dragon:["引爪护柱，两层换坦，分桥各守一边","保原坦，接光可选守护缓解咆哮","破爪救人，单坦三人合挡，留爆发打龙心"],
-};
-function khDutyNotes(id,heroic){
-  if(heroic&&KH_RELAY_DUTIES[id])return KH_RELAY_DUTIES[id];
-  return (heroic&&NT_HERO_DUTIES[id])||KH_DUTIES[id];
-}
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 // 坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
@@ -68,22 +27,11 @@ function ntPlan(id,o){
     if(o.remove)b.abil=b.abil.filter(ab=>!o.remove.includes(ab.a.n));
     start(g,b,n);
   };
-  NT_HERO_DUTIES[id]=o.notes;
   const review={nt_siren:"hush",nt_rider:"chase",nt_wolf:"ring",nt_witch:"mirror",nt_count:"sip",nt_king:"king"}[id];
-  if(review)KH_REVIEW[review]=o.fault;
+  if(review)KH_REVIEW[review]=khFaultName(o.fault);
   NT_TERROR.MOVES[id]=o.terror?.slice()||[];
   if(id==='nt_rider')NT_TERROR.MOVES[id].push('rideVolley','rideCross','rideBack');
   khPlan(id,o);
-  const guide=SOC_MECH[id];
-  for(const key of NT_TERROR.MOVES[id]){
-    const name=NT_TERROR.NAME[key];
-    guide.qa.unshift([name+'怎么躲',name+'，'+NT_TERROR.REVIEW[key][1]+'。',name])
-  }
-  // 具名匹配会遍历八个首领。通用词「躲、坦克、治疗」不能抢走后面的首领。
-  guide.moves=guide.qa.slice(0,NT_TERROR.MOVES[id].length);
-  const signature=guide.qa[guide.moves.length];signature[2]=o.name+(o.ask?'|'+o.ask:'');
-  guide.moves.push(signature);
-  CREW_RAID_TIPS[id]=guide.qa.map(q=>q[1]);
 }
 function ntWalkTo(g,u,p,r=9){
   dutyHold(u);u.mx=u.my=0;

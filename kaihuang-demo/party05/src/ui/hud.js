@@ -624,7 +624,7 @@ function drawHud(c, G) {
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
     if(P.wl&&!dead)khWlKey(c,G,P,id,x,y,r,t,ready,ink);
     else if(!dead&&!lock)khDotKey(c,G,P,id,x,y,r,t,cd,ink);
-    if (G.khBasic && !G.auto && id===khBasicId(P)) {
+    if (G.khBasic && !G.auto && (id===khBasicId(P) || id===khBasicHealId(P))) {
       const ax=x-r*.67, ay=y-r*.67;
       c.beginPath(); c.arc(ax,ay,8,0,TAU); c.fillStyle='#102d24'; c.fill();
       c.lineWidth=1; c.strokeStyle='#82c8a6'; c.stroke(); drawUiIcon(c,'auto',ax,ay,.54,'#b7f1cf');
@@ -733,6 +733,14 @@ function khRaidNote(c,s,y,col) {
   rr(c,LW/2-w/2,y,w,17,4); c.fillStyle='rgba(14,13,12,.85)'; c.fill(); c.strokeStyle='rgba(120,100,70,.8)'; c.lineWidth=1; c.stroke();
   c.textAlign='center'; c.fillStyle=col; c.fillText(s,LW/2,y+12.5,w-10);
 }
+// 三祝「同源」连着五秒没拉开，直接告诉坦克把自己手里这只往哪边拉。
+function khBondPull(g){
+  const p=g.player,M=g.m7,hold=isTank(g,p)&&M?.us.find(u=>u.alive&&!u.m7down&&u.m7link&&u.target===p.id),o=hold&&g.byId[hold.m7link];
+  if(!o?.alive){if(M)M.khBond=0;return ''}
+  M.khBond||=g.t;
+  if(g.t-M.khBond<5)return '';
+  return '把'+hold.name.split(' · ').pop()+'往'+khDir(o,hold)+'拉 · 现在伤害只算 '+Math.round(hold.m7k*100)+'%'
+}
 function khSkyHint(c,G){
   const B=G.boss,M=G.m7,main=B&&(B.m7c?B:B.m7main?G.byId[B.m7main]:null);
   /* —— 首领血条下面一行：现在在走哪样机制（乙：有状态栏时往下让 HUD.stH） —— */
@@ -750,6 +758,7 @@ function khSkyHint(c,G){
     if(phase.red)cues.push('染血用群疗');
     if(phase.deep)cues.push('沉水走动');
     s=cues.join(' · ')||(phase.lost.size?'留意承咒':'分开拉 · 选目标集火');
+    const pull=khBondPull(G);if(pull){s=pull;col='#ffa68b'}
   } else if (phase?.id==='tq_ge') {
     if(B.m7arm)s='铁甲 · 装弩破甲 '+Math.ceil(B.m7arm.t)+'秒';
     else if(phase.duel)s=phase.duel.id===G.player.id?'横扫退 · 直刺闪 · 后撤追':'保护单挑者 · 坦克接亲卫';
@@ -771,9 +780,19 @@ function drawRaidHud(c, G, t) {
     const s = B.fly ? (B.fly.land ? '要落下来了！' : '腾空 · 打不到 · 先打小怪 ' + Math.max(0, Math.ceil(B.fly.t))) : R.swal && R.swal.s === B.id ? '肚子里：' + (G.byId[R.swal.id] === P ? '你' : (G.byId[R.swal.id] || {}).name || '') + ' ' + Math.ceil(R.swal.t) : R.hunger && R.hunger.s === B.id ? '饥饿 · 全团越来越疼' : '';
     if (s) txt(c, s, LW / 2, 40 + (HUD.stH || 0), '700 12px ' + FONT, B.fly ? '#9fd8ff' : '#ff9a80', 'center', 3);
   }
-  if (!P.alive || !R.tauntMe) return;
-  const i = G.bar.findIndex(id => id === 'w_taunt' || id === 'pl_taunt'); if (i < 0 || !HUD.btn[i]) return; const b = HUD.btn[i], pu = .5 + .5 * Math.sin(t * 12);
-  c.beginPath(); c.arc(b.x, b.y, b.r + 6 + pu * 5, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3.5; c.stroke(); rr(c,b.x-16,b.y+b.r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,'嘲讽',b.x,b.y+b.r+.4,'700 11px '+FONT,'#ffe093','center',2);
+  if (!P.alive) return;
+  // 该按的那个键套一圈闪的环，下面写一个词。嘲讽是金环，减伤是蓝环。
+  const press = (i, label, rgb, ink) => {
+    const b = HUD.btn[i], pu = .5 + .5 * Math.sin(t * 12); if (i < 0 || !b) return;
+    c.beginPath(); c.arc(b.x, b.y, b.r + 6 + pu * 5, 0, TAU); c.strokeStyle = 'rgba(' + rgb + ',' + (.6 + pu * .4) + ')'; c.lineWidth = 3.5; c.stroke(); rr(c,b.x-16,b.y+b.r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,label,b.x,b.y+b.r+.4,'700 11px '+FONT,ink,'center',2);
+  };
+  if (R.tauntMe) press(G.bar.findIndex(id => id === 'w_taunt' || id === 'pl_taunt'), '嘲讽', '255,215,102', '#ffe093');
+  else press(khBraceKey(G, P), '减伤', '140,214,255', '#d8f2ff');
+}
+// 重击正冲着自己来，身上还没有减伤和盾：铁壁、圣佑哪个好了就圈哪个。
+function khBraceKey(g, p) {
+  if (!isTank(g, p) || p.shield > 0 || hasBuff(p,'wall') || hasBuff(p,'reflect') || hasBuff(p,'immune') || !khHeavyOn(g, p)) return -1;
+  return g.bar.findIndex(id => (id === 'w_wall' || id === 'pl_ward' || id === 'pl_shield') && !(p.cds[id] > .4));
 }
 
 

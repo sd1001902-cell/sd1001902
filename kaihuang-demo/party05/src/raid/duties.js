@@ -1,8 +1,16 @@
-/* 按模拟时钟判断，暂停、切出、阵亡、被吞和失控都不占用操作窗口。 */
+/* 按模拟时钟判断，暂停、切出、阵亡、被吞和失控都不占用操作窗口。
+   坦克、治疗站着不动是正常打法，满 40 秒才撤。最后 10 秒的倒数写在右下角（ui/loot.js 的 khIdleNote），不占顶上的机制提示。 */
+const KH_IDLE = { out: 40, warn: 10 };
 function khRaidActive(G) {
   const D = G.khDuty;
-  D.last = G.t;
-  if (D.warned) { D.warned = 0; if (G.khNotice && G.khNotice.task === 'idle') G.khNotice = null }
+  D.last = G.t; D.warned = 0;
+}
+// 重击点到坦克。点的就是玩家自己，别叫他「护住」自己的名字。
+const khHeavySay = (g, u, word) => u === g.player ? '打你 · 开减伤' : ' · ' + word + u.name;
+// 重击正冲着这个人来：普通重击、王庭重击、英雄交接都算。屏幕上把他的减伤键圈起来。
+function khHeavyOn(g, u) {
+  const t = a => a && a.u === u && a.at > g.t;
+  return !!(t(g.bp?.landPlan?.heavy) || t(g.night?.court?.crush) || khRescueHeavy(g, u));
 }
 // 封场主身持有唯一时钟。三祝换目标、决斗、转阶段和控制都不会重开计时。
 function khHeroRageTick(g) {
@@ -90,12 +98,12 @@ function khDutyTick(G) {
   if (khLostCause(G,D)) return;
   if (!P.alive) khRaidActive(G);
   else if (P.swal > 0 || P.stun > 0 || P.kb || (P.cast && !P.cast.khBasic) || P.dash) D.last += TICK;
-  if (G.t - D.last >= 18) {
+  if (G.t - D.last >= KH_IDLE.out) {
     G.khRetreat = 1; G.state = 'wipe'; ev(G, { k: 'wipe', retreat: 1 });
     return;
   }
-  if (!D.warned && G.t - D.last >= 10) {
-    D.warned = 1; khCall(G, 'idle', '再过8秒全队撤退，移动或放技能继续');
+  if (!D.warned && G.t - D.last >= KH_IDLE.out - KH_IDLE.warn) {
+    D.warned = 1; ev(G, { k: 'khIdle' });
   }
   if (G.t < D.poll) return;
   D.poll = G.t + .12;
@@ -140,8 +148,8 @@ function khDutyEvent(G, o) {
       if (!sk) { khCall(G, 'taunt', '首领换目标了，靠近抢回仇恨'); break }
       // 首领已经在打输出或治疗，队友副坦只等两秒，再加反应正好三秒内接住。换坦照旧多等。
       const hit = G.byId[G.byId[D.id]?.target], loose = hit?.alive && !isTank(G, hit);
+      // 屏幕中间的大字和嘲讽键上的金圈已经在喊，任务条不再重复一遍。
       D.taunt = G.t + (loose ? 2 : Math.max(5, (P.cds[sk] || 0) + 2));
-      khCall(G, 'taunt', (o.why === 'swap' ? (o.relay?o.relay+'换坦':G.night?.drake?'碎甲换坦':'碎骨换坦') : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
       break;
     }
     case 'plague': {
@@ -310,48 +318,49 @@ function khAftershockTick(g,d) {
   if(!w.beats)d.wave=null;
 }
 
-/* 团队复盘只取机制的实际结算。UI 发给玩家的倒计时、提醒、超时交接都不单独记错。 */
+/* 团队复盘只取机制的实际结算。UI 发给玩家的倒计时、提醒、超时交接都不单独记错。
+   这里只写失误叫什么，该怎么改去首领介绍里找（guild/boss-advice.js 的 khBookFix）。 */
 const KH_REVIEW={
-  bolt:['落雷中招','看到落雷立即出圈'],
-  front:['没躲开正面','下次提前侧移躲开正面'],
-  interrupt:['漏断','轮到我们就提前打断，你盯好自己的读条'],
-  cloud:['踩到疫云','净化后立刻出圈'],
-  purify:['疫气传开了','治疗先解队友，分给你的那个仍留给你'],
-  spread:['凶顽没散开','点名就分散，先离开原地'],
-  split:['噬义没站够人','两组提前到位，每圈至少四人'],
-  gather:['坍缩没凑齐七人','点名就往圈里靠'],
-  sludge:['喷泥分摊少人','提前进线，一起分摊'],
-  brood:['小鼍回巢','先集火最快到首领身边的小鼍'],
-  twin:['双首齐啄漏接','两坦提前靠拢，大团让开'],
-  shelter:['焚风漏人','见羽就走，每圈至多四人'],
-  gaze:['四目有人被定住','提前背对首领'],
-  scream:['自号断了读条','提前收手，等自号结束'],
-  flap:['振翅撞墙','振翅时提前靠拢'],
-  dance:['没跟上乱舞','提早跟着安全区走'],
-  inhale:['被吸到嘴边','吸气就往外跑'],
-  heart:['噬心没奶满','治疗优先帮坦克破盾'],
-  lanes:['被直线扫中','看到长条就提前侧移'],
-  gore:['冲撞伤到队友','接冲的提前跑远，其他人让路'],
-  fog:['没跟上指南车','起雾就跟车走'],
-  ram:['触柱没挡住','接撞的坦克提前进金圈'],
-  core:['熔核炸了','主坦提前站到熔核后'],
-  neck:['断颈再生','负责封颈的人提前踩圈'],
-  ball:['铁甲没破','轮到我们就提前上弩车'],
-  near:['金线没靠拢','金线一出就向中间靠'],
-  far:['青线没拉开','青线一出就分开跑'],
-  sea:['有人坠海','地面一裂就往岸上走'],
-  kindle:['焚心炸了','治疗先救焚心点名'],
-  stone:['双翼没能破甲','两坦分拉，瞄准线穿过石躯后横移，撞偏就转火石甲'],
-  wolf:['狼群追上了','穿过金索后继续拉远，先杀幼狼，血痕抬到八成'],
-  coffin:['伯爵吸到了鲜血','血池排在外圈，拦下回巢血蝠，留打断给鲜血虹吸'],
-  witch:['镜甲还在','转火银镜化身，引光穿过化身，锁定后横移'],
-  horse:['幽骑冲锋命中','躲开亮道，松开摇杆跟骑过桥，落马后躲锁魂'],
-  note:['合唱压垮了团队','打断祷词，杀修女留青圈，进圈扛合唱，抬血过半'],
-  king:['影卫献星成功','英雄先亲自选中影卫，再打断、眩晕、定身或击杀'],
-  scale:['颚鳞未破','转火亮起的颚鳞，破鳞后找掩体避龙息'],
-  wing:['双翼未断','先打本侧翼根，先折翼的一队去后廊拉住锁链'],
-  bell:['漏接晨光','被点名就跟住晨光蓄满进度，队友接光时也要选用途'],
-  breath:['有人吃到龙息','把龙爪引离守火柱，破鳞后躲到完好的柱后']
+  bolt:'落雷中招',
+  front:'没躲开正面',
+  interrupt:'漏断',
+  cloud:'踩到疫云',
+  purify:'疫气传开了',
+  spread:'凶顽没散开',
+  split:'噬义没站够人',
+  gather:'坍缩没凑齐七人',
+  sludge:'喷泥分摊少人',
+  brood:'小鼍回巢',
+  twin:'双首齐啄漏接',
+  shelter:'焚风漏人',
+  gaze:'四目有人被定住',
+  scream:'自号断了读条',
+  flap:'振翅撞墙',
+  dance:'没跟上乱舞',
+  inhale:'被吸到嘴边',
+  heart:'噬心没奶满',
+  lanes:'被直线扫中',
+  gore:'冲撞伤到队友',
+  fog:'没跟上指南车',
+  ram:'触柱没挡住',
+  core:'熔核炸了',
+  neck:'断颈再生',
+  ball:'铁甲没破',
+  near:'金线没靠拢',
+  far:'青线没拉开',
+  sea:'有人坠海',
+  kindle:'焚心炸了',
+  stone:'双翼没能破甲',
+  wolf:'狼群追上了',
+  coffin:'伯爵吸到了鲜血',
+  witch:'镜甲还在',
+  horse:'幽骑冲锋命中',
+  note:'合唱压垮了团队',
+  king:'影卫献星成功',
+  scale:'颚鳞未破',
+  wing:'双翼未断',
+  bell:'漏接晨光',
+  breath:'有人吃到龙息'
 };
 function khReviewFault(g,key) {
   if(g.khDuty?.review && Object.hasOwn(KH_REVIEW,key))g.khDuty.review[key]=g.t;

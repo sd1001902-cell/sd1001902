@@ -271,6 +271,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include boss/balance.js */
 /* @include raid/land-bosses.js */
 /* @include raid/court-bosses.js */
+/* @include guild/boss-advice.js */
 /* @include economy/core.js */
 /* @include economy/market.js */
 /* @include economy/gather.js */

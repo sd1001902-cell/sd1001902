@@ -221,7 +221,7 @@ const KH_LAND_BEATS={
     const u=g.tanks.find(p=>valid(p)&&p.id===b.target)||g.tanks.find(valid);
     if(!u)return;
     a.heavy={u,at:g.t+2.85};a.swing=g.t+[0,25,22,18][a.phase];
-    if(!a.event)khCall(g,'landHeavy',KH_LAND_BEATS[s.id][2]+' · 护住'+u.name)
+    if(!a.event)khCall(g,'landHeavy',KH_LAND_BEATS[s.id][2]+khHeavySay(g,u,'护住'))
   }
   function duty(g,b,s,u,q){
     if(!q||!valid(u)||u.id===q.skip||u===g.tank||s.id==='tq_kunpeng'&&s.flying)return 0;
