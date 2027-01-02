@@ -1,6 +1,7 @@
 // 右上角的实时帧数（用户 2027-01-02 要的）。点一下展开，写清手机给多少帧、每帧花多少毫秒、为什么被限。
 // 手机发热或开低电量模式时，系统自己会把网页限到三十帧，游戏改不了，只能在这里写明。
 const khRate={t:0,raf:0,paint:0,cpu:0,draw:0,fps:0,sys:0,ms:0,dms:0,rest:0,open:false,was:false};
+const khRateClock=()=>typeof performance==='undefined'?0:performance.now();
 const khRateOn=()=>SAVE.set.fps!==0;
 // 每次刷新记一笔。切到别的页面、卡住半秒以上都从头数，不把停顿算成低帧。
 function khRateBeat(now){

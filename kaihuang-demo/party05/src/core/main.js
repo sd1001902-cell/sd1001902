@@ -688,7 +688,7 @@ function khFrame(now) {
   if (on) {
     KH_FLOWING=!!roll;
     khEcoScene.tick(G,dt);
-    ACC += dt; let n = 0;const tickAt=performance.now();
+    ACC += dt; let n = 0;const tickAt=khRateClock();
     while (ACC >= TICK && n++ < 6) { ACC -= TICK;      // 先扣时间：抛错以后不会原地重来
       if(!roll)keyInput();
       const input=G.input, slope=bpAngle(G);
@@ -701,7 +701,7 @@ function khFrame(now) {
       try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}      // 不管成不成，这一拍的事只结算一次
       if(!G||KH_FAULT.open)break;
       if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()&&!(roll&&khRollWindow())) break }
-    khRate.cpu+=performance.now()-tickAt;
+    khRate.cpu+=khRateClock()-tickAt;
     if(KH_FAULT.open)return;
     if (n >= 6) ACC = 0;
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="707ea791d4ca">
+<meta name="kh-ver" content="3a42a39a721b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -88146,6 +88146,7 @@ khWlRing(c,x,y,R,s.left/s.T,col,late,t,true);
 khWlTag(c,String(Math.ceil(s.left)),X,Y,col,ink,late)
 }
 const khRate={t:0,raf:0,paint:0,cpu:0,draw:0,fps:0,sys:0,ms:0,dms:0,rest:0,open:false,was:false};
+const khRateClock=()=>typeof performance==='undefined'?0:performance.now();
 const khRateOn=()=>SAVE.set.fps!==0;
 function khRateBeat(now){
 const r=khRate,on=SCREEN==='play'&&!!G&&!PAUSED;
@@ -88197,7 +88198,7 @@ if(khHudLayer)khPilotFree(khHudLayer.cv);
 khHudLayer=null;khHudRetry=0
 }
 function khHudPaint(c,g,paint){
-if(g?.kind!=='dungeon'||FX.low||khQuality()===2||typeof document==='undefined'||NOW<khHudRetry){
+if(g?.kind!=='dungeon'||!CV||FX.low||khQuality()===2||typeof document==='undefined'||NOW<khHudRetry){
 if(khHudLayer&&g?.kind!=='dungeon')khHudLayerDrop();
 return false
 }
@@ -133780,7 +133781,7 @@ const on = live()||!!roll;
 if (on) {
 KH_FLOWING=!!roll;
 khEcoScene.tick(G,dt);
-ACC += dt; let n = 0;const tickAt=performance.now();
+ACC += dt; let n = 0;const tickAt=khRateClock();
 while (ACC >= TICK && n++ < 6) { ACC -= TICK;
 if(!roll)keyInput();
 const input=G.input, slope=bpAngle(G);
@@ -133793,7 +133794,7 @@ try{metaEvents()}catch(e){khFault('meta',e)}
 try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}
 if(!G||KH_FAULT.open)break;
 if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()&&!(roll&&khRollWindow())) break }
-khRate.cpu+=performance.now()-tickAt;
+khRate.cpu+=khRateClock()-tickAt;
 if(KH_FAULT.open)return;
 if (n >= 6) ACC = 0;
 SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }

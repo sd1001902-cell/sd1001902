@@ -6,7 +6,7 @@ function khHudLayerDrop(){
   khHudLayer=null;khHudRetry=0
 }
 function khHudPaint(c,g,paint){
-  if(g?.kind!=='dungeon'||FX.low||khQuality()===2||typeof document==='undefined'||NOW<khHudRetry){
+  if(g?.kind!=='dungeon'||!CV||FX.low||khQuality()===2||typeof document==='undefined'||NOW<khHudRetry){
     if(khHudLayer&&g?.kind!=='dungeon')khHudLayerDrop();
     return false
   }
