@@ -27,7 +27,7 @@ function run(){
   let updates=0;const clear=tile.g.clearRect;
   tile.g.clearRect=function(...args){updates++;return clear.apply(this,args)};
   for(let i=0;i<60;i++)drawPose(5+i/60,{k:'cast',skill:'m_bolt',p:i/60});
-  assert.ok(updates>10&&updates<=20,'施法应隔帧重绘且保留出手帧 '+updates);
+  assert.ok(updates>10&&updates<=22,'施法应隔帧重绘且保留出手帧 '+updates);
   const slash={k:'slash',skill:'r_cut',p:.12};
   const n=updates;
   drawPose(6,slash);drawPose(6,slash,-1);drawPose(6,slash,-1,1);

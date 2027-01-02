@@ -127,6 +127,7 @@ function khCheckImport(save,repair=false){
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
     if(save.set.quality!==undefined)need(int(save.set.quality,0,2),'画质设置异常');
+    if(save.set.fps!==undefined)need(int(save.set.fps,0,1),'帧数显示设置异常');
     for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');
     for(const k of ['music','wind','cue','fx'])if(k in save.set)need(num(save.set[k],0,100),'音量设置异常');
   }

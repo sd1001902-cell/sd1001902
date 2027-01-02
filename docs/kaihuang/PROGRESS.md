@@ -2,6 +2,10 @@
 
 [设计](PROJECT.md) · [进度](PROGRESS.md) · [待办](TODO.md) · [变更](CHANGELOG.md)
 
+## 2027-01-02 · 帧数
+
+限帧规则在 `src/core/main.js` 的 `khCampQuiet`、`khHandsFree`，只管野外。帧数显示在 `src/ui/frame-rate.js`，队友动作张数在 `src/render/actors.js` 的 `khRaidBrush`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。
+
 ## 2027-01-02 · 第二批：王庭加难、摸尸体、单一市场、技能键倒数
 
 蚩尤在 `src/boss/tq_chiyou.js`，女巫、女妖、骑士在 `src/boss/nt_witch.js`、`nt_siren.js`、`nt_rider.js`。摸尸体在 `src/economy/corpse.js`。货架在 `src/economy/market/shelf.js`，每刻钟的买卖在 `exchange.js`，结单在 `auction.js`，定价在 `prices.js`，界面在 `view.js`，规则见 [经济档案](team/ECONOMY31.md)。技能键倒数在 `src/ui/dot-keys.js`。实测见 `team/CLAUDE-0101.md`。正式版是否已更新，以 `ver.txt` 和提交记录为准。
@@ -50,9 +54,9 @@
 ## 最近一次游戏提交
 
 <!-- kh:auto -->
-2027-01-02 · [`cd1060dd`](https://github.com/sd1001902-cell/sd1001902/commit/cd1060ddf23eed4646d273067b8057177d1efa02)　开荒 05 · 队友会自己修装备，普通和英雄一套打法，团本坦克也能聚怪
+2027-01-02 · [`6bbcf395`](https://github.com/sd1001902-cell/sd1001902/commit/6bbcf395f615eba5605b28f5f35b15ce477cc63b)　开荒 05 · 王庭三位和蚩尤加难，首领先摸尸体，拍卖行和居民同一个市场，持续伤害键倒数
 
-验证记录 · 整套自带测试两项因云端缺模块没跑，其余全过。二十四个首领新旧各打一千多场，王庭四档装备各三十六场。新增 crew-mend、crew-parity、save-spare 三项，按用户截图口径复现了零耐久时队友伤害少三四成。
+验证记录 · 云端整套 374 过，landscape、market33-touch 缺模块没跑。新旧各 48 场同种子：英雄同档 女巫 79→56，骑士 6→58，女妖 83→66，蚩尤 93→66；普通同档都在 97 以上；没改的首领逐场一致。经济三个种子各 30 天，物价和财富稳定。真浏览器 874×402 看过画面。没上真机。
 <!-- /kh:auto -->
 
 ## 2027-01-01 · 组队、居民实装与三团本统一发布

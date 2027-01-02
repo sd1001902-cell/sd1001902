@@ -1112,6 +1112,7 @@ function stRowMe(c, G, P, x, y, w) {
 }
 /* @include ui/warlock-hud.js */
 /* @include ui/dot-keys.js */
+/* @include ui/frame-rate.js */
 // 只让亮面覆盖实际血量与资源，末端空槽保持暗色。
 function hudMeterFill(c,x,y,w,h,f,color){
   const filled=w*Math.max(0,Math.min(1,f));
