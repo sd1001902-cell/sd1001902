@@ -10,7 +10,7 @@ function khSettingsPage(){
   return '<div class="set kaSettings scroll">'+
     '<section><h3>'+glyph('set')+'常用设置</h3><div class="kaPairs">'+
       toggle('ssnd','声音',SND_ON)+'<button class="btn" id="khmix">配乐与音效</button>'+
-      toggle('khAimSet','拖技能键选怪',khAimOn())+
+      toggle('khAimSet','拖技能键选怪',khAimOn())+toggle('khRateSet','显示帧数',khRateOn())+
       '<button class="btn" id="slow">画质 · '+['自动','正常','省电'][khQuality()]+'</button>'+
     '</div><div class="kaCamera">'+khSampleSelect()+'</div></section>'+
     '<section><h3>'+glyph('quest')+'冒险与帮助</h3><div class="kaPairs">'+
