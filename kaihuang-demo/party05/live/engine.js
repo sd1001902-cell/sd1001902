@@ -111,11 +111,12 @@ function khLevelContext(g){
       if(X>b.x-w&&X<b.x+b.w+w&&Y>b.y-16&&Y-uz(e)*VIEW.z*2<b.y+b.h+16)return
     }
   }
-  HUD.ctxOn={s:!lead?'自动寻路':khLeadAhead(g)?'T 去开首领':khLeadMany(g)>1?'T 去拉 '+khLeadMany(g)+' 组':'T 去开怪',fn(){
+  const who=khLeadMine(g)?'':'T ';
+  HUD.ctxOn={s:!lead?'自动寻路':khLeadAhead(g)?who+'去开首领':khLeadMany(g)>1?who+'去拉 '+khLeadMany(g)+' 组':who+'去开怪',fn(){
     HUD.ctxOn=null;
     if(khAtlas(G)!==a||g.pull||g.state!=='play')return;
     const e=lead?khLeadPick(g):a.plan(g);
-    if(e&&khLeadStart(g,e,khLeadMany(g),true))return;
+    if(e&&khLeadStart(g,e,khLeadMany(g),true)){if(lead&&g.ks&&!g.tw.chain.rush&&g.tw.chain.ids.length<g.tw.chain.want)khLeadSay(g,g.tw.chain.want);return}
     if(e)a.target(e);else toast('附近没有能打的，点小地图选个地方')
   }}
 }

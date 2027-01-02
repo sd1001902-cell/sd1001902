@@ -85,8 +85,8 @@ function seaCheckClears(g){
    if(!xiongCanPull(g,e))return true;
    // 发射时已核过出手者、目标和视线，行进中的飞弹逐帧验障碍。
    if(g.jadeOpening===e.id)return false;
-   // 两王后仍允许横穿鲲背。只有玩家指定目标出手（含全自动）才能开鲲。
-   if(e.twIdx===g.tw.bossGroups[15]&&(u!==g.player||u.target!==e.id))return true;
+   // 两王后仍允许横穿鲲背。玩家点着它出手，或者坦克奉命来开，才会惊动鲲。
+   if(e.twIdx===g.tw.bossGroups[15]&&(u!==g.player||u.target!==e.id)&&!khLeadSent(g,e,u))return true;
    return !!(u&&u.team===0&&!jadeSight(g,u,e))
  }
  ydPullBlocked=function(g,u,e){return denied(g,e,u)||blocked(g,u,e)};

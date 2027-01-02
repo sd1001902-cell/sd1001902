@@ -67,8 +67,8 @@ function palaceCheckClears(g){
    if(!jadeSightOn(g)||e?.team!==1||e.combat||e.twIdx==null)return false;
    if(!xiongCanPull(g,e))return true;
    if(g.jadeOpening===e.id)return false;
-   // 宫心始终通行。两王后也要玩家主动点选出手，队友、路过、溅射都不会唤醒猰貐。
-   if(e.twIdx===g.tw.bossGroups[15]&&(u!==g.player||u.target!==e.id))return true;
+   // 宫心始终通行。两王后要玩家点着它出手，或者坦克奉命来开，路过、溅射和别的队友都不会唤醒猰貐。
+   if(e.twIdx===g.tw.bossGroups[15]&&(u!==g.player||u.target!==e.id)&&!khLeadSent(g,e,u))return true;
    return !!(u&&u.team===0&&!jadeSight(g,u,e))
  }
  ydPullBlocked=function(g,u,e){return denied(g,e,u)||blocked(g,u,e)};

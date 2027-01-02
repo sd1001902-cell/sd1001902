@@ -1,4 +1,5 @@
 /* 猩红伯爵。飞血走真实坐标，只做接触判定，不占目标列表。 */
+const NT_SIP={drops:[5,7]};      // 每轮飞几滴血：普通、英雄
 (()=>{
   function start(g,b,n){
     NT_MANOR.start(g,b,n);
@@ -15,7 +16,7 @@
     bpRound(g);
     m.warn=g.t;m.returnAt=g.t+(n.stage===3?17:22);
     m.batch={};m.taken={};m.failed=0;
-    const reserved=bpLeader(g),count=g.heroic?7:5;
+    const reserved=bpLeader(g),count=NT_SIP.drops[g.heroic?1:0];
     const seats={};
     for(let i=0;i<count;i++){
       const a=prey[i%prey.length],d=dist(a,b)||1;

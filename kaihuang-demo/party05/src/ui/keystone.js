@@ -292,7 +292,7 @@ function ksPullCue(g,tank,stage,count){
   const q=g.tw;
   if(!q||!g.ks)return;
   if(stage==='clear'){q.pullCue=null;return}
-  if(tank!==g.tank||tank?.kind!=='bot'||!tank.alive||g.state!=='play')return;
+  if(tank!==g.tank||!tank?.alive||g.state!=='play')return;
   const prev=q.pullCue,now=g.t;
   if(stage!=='stop'&&!(count>=2))return;
   if(prev?.stage===stage&&prev.count===count&&prev.until>now)return;

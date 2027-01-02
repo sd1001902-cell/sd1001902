@@ -9,6 +9,8 @@ const KS_ORDER_KEYS=[
   ['pull1','拉一组','#ffe0a0'],['pull2','拉两组','#ffd08a'],['pull3','拉三组','#ffb877'],
   ['skip','绕行','#92d6ff'],['focus','集火','#ffad87'],['follow','跟我走','#75eed8']
 ];
+// 玩家自己当坦克，「跟我走」没有意义，换成去打首领。
+const KS_TANK_KEYS=KS_ORDER_KEYS.map(k=>k[0]==='follow'?['boss','打首领','#ff9a7c']:k);
 const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',hold:'tx_p22',burst:'m_ignite'};
 function khWheelLayout(g){
   // 指挥位置固定。减员时撤退仍使用左侧旗帜。
@@ -16,7 +18,7 @@ function khWheelLayout(g){
   const btn={x:R-48,y:122};
   const ks=!!g?.ks;
   if(ks)btn.y=ksInfoSide()?103:130;      // 贴着小地图。平板上秘境信息在中间，再往下让一格
-  const keys=(ks?KS_ORDER_KEYS:KH_ORDER_KEYS).map(([key,label,color],i)=>{
+  const keys=(ks?khLeadMine(g)?KS_TANK_KEYS:KS_ORDER_KEYS:KH_ORDER_KEYS).map(([key,label,color],i)=>{
     const a=(i-1.5)*PI/3;
     return {key,label,color,x:x+dcos(a)*84,y:y+dsin(a)*78};
   });
@@ -122,7 +124,7 @@ function khDrawOrders(c,g){
     if(!face){txt(c,label,o.x,o.y+5,'700 14px '+FONT,col,'center',2);return}
     const icon=KH_ORDER_ART[o.key],iy=y+13.5;
     const pull=/^pull(\d)/.exec(o.key)?.[1];
-    if(pull||o.key==='skip'||o.key==='follow')ksOrderArt(c,o.key,o.x,iy,+pull);
+    if(pull||o.key==='skip'||o.key==='follow'||o.key==='boss')ksOrderArt(c,o.key,o.x,iy,+pull);
     else if(icon)drawSkillTile(c,icon,o.x,iy,.86,'#e8d8ac');
     else{
       // 撤令画一个叉。
@@ -170,6 +172,12 @@ function ksOrderArt(c,key,x,y,n){
   const mob=(a,b,r)=>{c.beginPath();c.arc(a,b,r,0,TAU);c.fillStyle='#ff5a44';c.fill();c.lineWidth=.9;c.strokeStyle='#ffd2b0';c.stroke()};
   c.lineCap='round';c.lineJoin='round';
   if(n){const at=n===1?[[0,0]]:n===2?[[-4,0],[4,0]]:[[0,-3.8],[-4.2,3],[4.2,3]];for(const [a,b] of at)mob(x+a,y+b,n===1?4.2:3.2)}
+  else if(key==='boss'){
+    // 一颗带角的大头。
+    c.beginPath();c.moveTo(x-7.2,y-7);c.quadraticCurveTo(x-5.6,y-2.6,x-3.4,y-2.4);c.lineTo(x+3.4,y-2.4);c.quadraticCurveTo(x+5.6,y-2.6,x+7.2,y-7);c.quadraticCurveTo(x+6.6,y+1,x+4.8,y+3);c.quadraticCurveTo(x,y+9.4,x-4.8,y+3);c.quadraticCurveTo(x-6.6,y+1,x-7.2,y-7);c.closePath();
+    c.fillStyle='#ff5a44';c.fill();c.lineWidth=.9;c.strokeStyle='#ffd2b0';c.stroke();
+    c.fillStyle='#ffe9a8';for(const k of [-1,1]){c.beginPath();c.ellipse(x+k*2.5,y+1,1.5,.9,k*.4,0,TAU);c.fill()}
+  }
   else if(key==='skip'){
     mob(x,y+2.4,2.9);
     c.beginPath();c.moveTo(x-7,y+4);c.quadraticCurveTo(x-6,y-6.4,x+.6,y-6);c.quadraticCurveTo(x+6,y-5.4,x+6.6,y+1);c.strokeStyle='#bfe6ff';c.lineWidth=2.2;c.stroke();
@@ -180,16 +188,19 @@ function ksOrderArt(c,key,x,y,n){
   }
   c.restore()
 }
-// 命令牌左边那行字：平时写拉几组，拉怪时写进度。
+// 命令牌左边那行字：平时写拉几组，拉怪时写进度。玩家自己当坦克就换成对他说的话。
 function ksOrderNote(g){
   if(g.state!=='play')return null;
-  const a=g.tw?.pullCue,n=khLeadCount(),c=g.tw?.chain,boss=g.boss?.alive&&g.boss.combat;
+  const a=g.tw?.pullCue,n=khLeadCount(),c=g.tw?.chain,boss=g.boss?.alive&&g.boss.combat,mine=khLeadMine(g);
   if(a&&g.t<a.until&&!boss&&a.id===g.tank?.id&&g.tank.alive){
     const s=g.t<a.show?'plan':a.stage,N=a.count===3?'三':'两';
-    return s==='plan'?{s:'这波拉'+N+'组，跟上',col:'#b9e2ff'}:s==='gather'?{s:'聚怪中，先留爆发',col:'#ffdc91'}:
-      s==='stop'?{s:'不再拉了，原地打',col:'#ffbd97'}:{s:a.burst?'聚好了，开爆发':'聚好了，集火',col:'#a6f2bd'}
+    if(s==='gather'&&mine){const k=c?.ids?c.ids.length-c.count:0;return {s:k>0?'还差 '+k+' 组，接着走':'站住，等怪聚过来',col:'#ffdc91'}}
+    return s==='plan'?{s:'这波拉'+N+'组'+(mine?'':'，跟上'),col:'#b9e2ff'}:s==='gather'?{s:'聚怪中，先留爆发',col:'#ffdc91'}:
+      s==='stop'?{s:'不再拉了，原地打',col:'#ffbd97'}:{s:mine?'聚好了，原地打':a.burst?'聚好了，开爆发':'聚好了，集火',col:'#a6f2bd'}
   }
   if(!khLeadOn(g)||boss)return null;
   if(c?.wild&&c.rush&&c.phase==='plan')return {s:khLeadAhead(g)?'进度够了，绕开小怪找首领':'去开首领',col:'#b9e2ff'};
+  if(c?.wild&&c.phase==='plan'&&c.ids.length<c.want)return {s:'附近只够得着 '+c.ids.length+' 组',col:'#b9e2ff'};
+  if(g.tw?.pullNext)return {s:'打完就拉 '+g.tw.pullNext+' 组',col:'#b9e2ff'};
   return {s:(g.pull?'下波拉 ':'一次拉 ')+n+' 组',col:'#e9dcbd'}
 }

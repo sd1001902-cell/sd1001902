@@ -11,11 +11,14 @@ function khLeadCount(){
   try{const n=+localStorage.getItem('kh_party05_haul');return KH_LEAD.packs.includes(n)?n:2}catch{return 2}
 }
 function khLeadSet(n){try{localStorage.setItem('kh_party05_haul',n)}catch{}}
+// 坦克是玩家自己也一样带头：全自动替他走，基础自动里点了「拉几组」才走，推摇杆随时接手。
 function khLeadOn(g){
-  const t=g.tank;
   return !!g.ks&&!g.ks.done&&g.state==='play'&&typeof khAtlas==='function'&&!!khAtlas(g)&&
-    t?.kind==='bot'&&t!==g.player&&t.alive&&g.player.alive
+    !!g.tank?.alive&&g.player.alive
 }
+const khLeadMine=g=>g.tank===g.player;
+// 坦克正奉命去开的那一组。流波、玄宫的尾王平时只认玩家点名，这时放行。
+const khLeadSent=(g,e,u)=>{const c=g.tw?.chain;return !!u&&u===g.tank&&!!c?.wild&&c.ids[c.count]===e.twIdx};
 /* ---------- 聚怪：把身边已交战的小怪一把拽拢，全部转过来打自己 ---------- */
 // 五人本、秘境、团本一个样。只有团本首领开打以后停手，那时的小怪归首领机制管。
 const khTankFree=g=>g.kind==='dungeon'&&!(g.raid&&g.boss?.alive&&g.boss.combat&&!g.boss.reset);
@@ -242,8 +245,8 @@ function khLeadStart(g,e,n,follow){
   const q=g.tw,t=g.tank;
   if(!khLeadOn(g)||g.pull||e?.twIdx==null||!e.alive||!khAtlas(g).canPull(g,e))return false;
   const aim=khLeadNear(g,e),{ids,way}=khLeadIds(g,aim.twIdx,aim===e?n:1);
-  q.chain={wild:true,phase:'plan',tank:t.id,ids,count:0,eta:way/t.spd+2,at:g.t,best:Infinity,moved:g.t,minTank:1,minParty:1,follow:!!follow,deaths:g.ks.deaths,rush:aim.kind==='boss',spot:{x:t.x,y:t.y}};
-  q.aim=q.autoAim=null;
+  q.chain={wild:true,phase:'plan',tank:t.id,ids,want:aim===e?n:1,count:0,eta:way/t.spd+2,at:g.t,best:Infinity,moved:g.t,minTank:1,minParty:1,follow:!!follow,deaths:g.ks.deaths,rush:aim.kind==='boss',spot:{x:t.x,y:t.y}};
+  q.aim=q.autoAim=null;q.pullNext=0;
   if(ids.length>1)ksPullCue(g,t,'plan',ids.length);
   return true
 }
@@ -304,6 +307,14 @@ function khLeadTick(g){
   if(!fighting&&q.haul){if(q.haul>=(q.haulCap||9))q.haulCap=0;q.haul=0}
   const c=q.chain;
   if(!c?.wild){
+    // 打着的时候点过「拉几组」：打完、血回上来，坦克自己就去，不用再点一次。
+    if(q.pullNext&&!fighting&&!g.pull&&khLeadOn(g)&&!q.destination&&!HUD.mapBig&&g.t>=(q.leadAt||0)){
+      q.leadAt=g.t+.35;
+      if(t.hp<t.hpMax*.7||g.party.some(u=>u.hp<u.hpMax*.6))return;
+      const n=q.pullNext,e=khLeadPick(g);q.pullNext=0;
+      if(e&&khLeadStart(g,e,n,true))khLeadSay(g,n);
+      return
+    }
     // 全自动时由坦克去开下一组，玩家跟在后面。
     if(!khLeadOn(g)||fighting||g.pull||!g.auto||g.manual||q.destination||HUD.mapBig||g.t<(q.autoPause||0)||g.t<(q.leadAt||0))return;
     q.leadAt=g.t+.35;
@@ -328,20 +339,45 @@ function khLeadTick(g){
   for(const u of g.party)c.minParty=Math.min(c.minParty,u.hp/u.hpMax);
   if(!fighting)return khLeadEnd(g);
   if(c.phase!=='gather')return;
-  if(twPullRisk(g,c)||!c.joinedAt&&g.t-c.at>c.eta+5){khBindReady(t)&&khBindCast(g,t);return twPullStop(g,c)}
+  if(twPullRisk(g,c)||!c.joinedAt&&g.t-c.at>c.eta+5){khPartyAuto(g,t)&&khBindReady(t)&&khBindCast(g,t);return twPullStop(g,c)}
   if(!c.joinedAt)return;
   const mobs=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&e.kind==='mob'&&!e.sumBy);
   const far=mobs.filter(e=>dist(t,e)-e.r>95),since=g.t-c.joinedAt;
-  if(far.length&&khBindReady(t)&&since>=.35&&(since>1.8||far.every(e=>dist(t,e)-e.r<=KH_BIND.r))){khBindCast(g,t);c.bound=g.t}
+  const auto=khPartyAuto(g,t);      // 基础自动的玩家坦克自己按聚怪，这里只等他
+  if(auto&&far.length&&khBindReady(t)&&since>=.35&&(since>1.8||far.every(e=>dist(t,e)-e.r<=KH_BIND.r))){khBindCast(g,t);c.bound=g.t}
   const settled=c.bound?g.t-c.bound>=KH_BIND.slide+.1:!far.length&&since>=.35;
   if(settled){c.phase='packed';ksPullCue(g,t,'ready',c.ids.length)}
-  else if(since>KH_LEAD.wait)twPullStop(g,c)
+  else if(since>(auto?KH_LEAD.wait:KH_LEAD.wait*2))twPullStop(g,c)
+}
+// 凑不满时说清楚：够不着、镇压快满了，还是头领最多带这么多。
+function khLeadSay(g,n){
+  const c=g.tw.chain,k=c.ids.length,mine=khLeadMine(g);
+  if(c.rush)return khOrderNote(g,mine?'去开首领':'坦克去开首领');
+  if(k>=n)return khOrderNote(g,(mine?'去拉 ':'坦克去拉 ')+k+' 组');
+  let sup=g.ks.sup;for(const i of c.ids)sup+=groups[i][3]||0;
+  khOrderNote(g,sup>=KS_NEED?'镇压够了，只拉 '+k+' 组':'附近只够得着 '+k+' 组')
+}
+/* ---------- 打不动就撤 ---------- */
+// 首领战只剩两个人以下、照这一分钟的打法三分钟也磨不完：收场重整，计时照走。
+// 玩家还站着而且自己在操作时不替他撤，他有「放弃」。
+const KH_STALL={alive:2,span:60,more:3};
+function khStallTick(g){
+  const q=g.tw,b=g.boss,p=g.player;
+  const on=!!g.ks&&!g.ks.done&&g.state==='play'&&b?.alive&&b.combat&&!b.reset&&(!p.alive||g.auto&&!g.manual)&&
+    g.party.filter(u=>u.alive).length<=KH_STALL.alive;
+  if(!on){q.stall=null;return}
+  const s=q.stall;
+  if(!s||s.id!==b.id){q.stall={id:b.id,hp:b.hp,at:g.t};return}
+  if(g.t-s.at<KH_STALL.span)return;
+  if(b.hp<=(s.hp-b.hp)*KH_STALL.more){q.stall={id:b.id,hp:b.hp,at:g.t};return}
+  q.stall=null;feed('人不够，磨不动了，撤回来重整','#ffd59a');
+  g.state='wipe';ev(g,{k:'wipe'})
 }
 // 地图自己的走路、开怪和推进都还在，只在坦克带头的那几步接手。离场时随地图快照一起还原。
 function khLeadHook(g){
   if(!g.ks)return;
   const mob=twMob,march=twMarch,guide=twGuide,tick=twTick;
-  twTick=function(g,dt){tick(g,dt);if(g.state==='play')khLeadTick(g)};
+  twTick=function(g,dt){tick(g,dt);if(g.state==='play')khLeadTick(g);if(g.state==='play')khStallTick(g)};
   twMob=function(g,e){
     const c=g.tw.chain,t=g.tank;
     if(!khLeadOn(g)||!e.alive||e.combat||e.reset||e.twIdx==null||HUD.mapBig)return mob(g,e);
@@ -368,7 +404,11 @@ function khLeadHook(g){
   };
   twGuide=function(g,u){
     const c=g.tw.chain;
-    if(u===g.player&&c?.wild&&(c.phase==='plan'||c.phase==='gather'&&c.follow&&dist(u,g.tank)>210)&&!u.cast&&!u.dash&&!(u.stun>0)&&!u.kb){
+    if(u===g.player&&u===g.tank&&c?.wild&&(c.phase==='plan'||c.phase==='gather'&&!c.joinedAt&&!khPartyAuto(g,u))&&!u.cast&&!u.dash&&!(u.stun>0)&&!u.kb){
+      const I=g.input,e=khLeadAim(g,c);
+      if(e&&Math.abs(I.mx)+Math.abs(I.my)<=.05&&!g.tw.destination&&!HUD.mapBig){twMove(g,u,...plane(e),12);return}
+    }
+    if(u===g.player&&u!==g.tank&&c?.wild&&(c.phase==='plan'||c.phase==='gather'&&c.follow&&dist(u,g.tank)>210)&&!u.cast&&!u.dash&&!(u.stun>0)&&!u.kb){
       const I=g.input;
       if(Math.abs(I.mx)+Math.abs(I.my)<=.05&&!g.tw.destination&&!HUD.mapBig){twMove(g,u,...plane(g.tank),165);return}
     }

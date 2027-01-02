@@ -780,6 +780,9 @@ function ksTarget(G, u, tg, foes) {
   const K = G.ks; if (!K || u === G.tank) return null;
   // 被困的队友、真假首领与引爆火婴优先，处理完才转小鲲。
   if(G.m4?.mir||G.m5?.foam?.length||tg?.def?.orb)return null;
+  // 玩家下了集火令，词缀自己的选怪（压血线、避毒池、转小鲲）都让开。
+  const order=G.khOrder?.focus&&khOrderTarget(G,u,null,foes);
+  if(order)return order;
   if(ksExperience(G,u)>=7){
     const open=foes.find(f=>f.ksSoftUntil>G.t);
     if(open)return open;

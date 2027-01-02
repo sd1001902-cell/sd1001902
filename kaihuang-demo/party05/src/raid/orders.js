@@ -17,10 +17,9 @@ function khOrderFoe(g,e){
 function khOrderNote(g,msg){
   (g.khOrder||={}).note={msg,end:g.t+2.4};
 }
-// 秘境里电脑坦克在场就能指挥。和团本共用一个盘、一份记录，只是命令不同。
+// 秘境里谁当坦克都能指挥，玩家自己当坦克也一样。和团本共用一个盘、一份记录，只是命令不同。
 function khKsOrders(g){
-  return !!g?.ks&&!g.ks.done&&g.kind==='dungeon'&&!g.raid&&g.state==='play'&&g.player.alive&&typeof khAtlas==='function'&&!!khAtlas(g)&&
-    g.tank!==g.player&&g.tank?.kind==='bot'
+  return !!g?.ks&&!g.ks.done&&g.kind==='dungeon'&&!g.raid&&g.state==='play'&&g.player.alive&&typeof khAtlas==='function'&&!!khAtlas(g)&&!!g.tank
 }
 const khOrderOn=g=>khOrderReady(g)||khKsOrders(g);
 function khOrderTick(g){
@@ -137,23 +136,36 @@ function khOrderDefend(g,u){
 function khKsOrder(g,key,arg){
   if(!khKsOrders(g))return false;
   khOrderTick(g);
-  const q=g.tw,c=q.chain,say=m=>{khOrderNote(g,m);return true},fail=m=>{khOrderNote(g,m);return false};
+  const q=g.tw,c=q.chain,mine=khLeadMine(g),say=m=>{khOrderNote(g,m);return true},fail=m=>{khOrderNote(g,m);return false};
   const pick=g.byId[arg??(g.input.target||q.aim||g.player.target)];
   if(key==='cancel'){
-    q.skip?.clear();delete g.khOrder?.focus;
+    q.skip?.clear();q.pullNext=0;delete g.khOrder?.focus;
     if(c?.wild){if(c.phase==='gather')twPullStop(g,c);else if(c.phase==='plan')khLeadEnd(g)}
-    return say('已撤令，坦克照常')
+    return say(mine?'已撤令':'已撤令，坦克照常')
   }
   const n=+/^pull(\d)/.exec(key)?.[1];
   if(n){
     khLeadSet(n);q.haulCap=0;
     if(!g.tank.alive)return fail('坦克倒了，先等他起来');
-    if(g.pull||g.units.some(e=>e.team===1&&e.alive&&e.combat))return say('下波拉 '+n+' 组');
+    if(g.pull||g.units.some(e=>e.team===1&&e.alive&&e.combat)){
+      // 全自动每波都照这个数拉。基础自动和手动记住这一下，打完自己去。
+      q.pullNext=g.auto&&!g.manual?0:n;
+      return say(q.pullNext?'打完就拉 '+n+' 组':'下波拉 '+n+' 组')
+    }
     if(c?.wild)khLeadEnd(g);
     const own=pick?.twIdx!=null&&!pick.combat&&khAtlas(g).canPull(g,pick)?pick:null;
     if(own)q.skip?.delete(own.twIdx);
     const e=own||khLeadPick(g);
-    return e&&khLeadStart(g,e,n,true)?say(g.tw.chain.rush?'坦克去开首领':'坦克去拉 '+g.tw.chain.ids.length+' 组'):fail('附近没有能拉的')
+    if(!e||!khLeadStart(g,e,n,true))return fail('附近没有能拉的');
+    khLeadSay(g,n);return true
+  }
+  if(key==='boss'){
+    // 玩家当坦克时的第六格：绕开小怪去最近的首领。
+    if(g.pull)return fail('先打完眼前的');
+    if(c?.wild)khLeadEnd(g);
+    const e=khLeadNext(g,true);
+    if(!e||!khLeadStart(g,e,1,true))return fail('首领还开不了');
+    khLeadSay(g,1);return true
   }
   if(key==='skip'){
     // 选中了哪组就绕哪组，没选就绕离你最近的那组。再点一次取消。
@@ -176,6 +188,7 @@ function khKsOrder(g,key,arg){
     return say('集火 · '+pick.name)
   }
   if(key==='follow'){
+    q.pullNext=0;
     if(c?.wild){if(c.phase==='plan')khLeadEnd(g);else if(c.phase==='gather')twPullStop(g,c)}
     if(g.auto&&!g.manual){setAuto(false);g.khBasic=true;return say('坦克跟着你 · 已转基础自动')}
     return say('坦克跟着你，你说拉才拉')

@@ -96,7 +96,7 @@ const KH_HEROIC = {
 // 2026-12-19 压场招式上线（raid/night-terror.js）：躲招时治疗读条会断，英雄 heroic 从 2.3 降到 2.0，英雄狂暴时限各加 12–15 秒。
 // 普通天倾墟试验台阶。正式服保留当前数值，模拟器可独立试验 1.2。
 const KH_SKY_NORMAL = { boss: 1 };
-const KH_NIGHT_POW = { normal: 3.4, heroic: 2.0,
+const KH_NIGHT_POW = { normal: 2.6, heroic: 2.0,
   boss: { nt_gargoyle: 1.3, nt_wolf: 1.4, nt_count: .8, nt_witch: .8, nt_rider: 1.4, nt_siren: .8, nt_king: 1.3, nt_dragon: 1.15 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.55], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
