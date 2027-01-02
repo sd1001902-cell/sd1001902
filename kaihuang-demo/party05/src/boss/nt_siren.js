@@ -146,6 +146,7 @@
     n.round++;raise(g,b,n,g.t+4);
     // 你自己没躲住就算一次失误，只有你重伤，不给全队叠烙印。三个人以上没躲住才连累全队。
     const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
+    let warn='';
     if(bad){
       const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
       log(n,'哀歌失误');
@@ -154,19 +155,21 @@
         if(n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团')
       }else ntFaultWave(g,'dirge',why);
       if(g.state!=='play'||!liveP(g).length)return;
-      const tip=(own?'你没躲住':bare.length+' 人没躲住')+(r.cap-n.faults===1?' · 再错一次团灭':' · 还能错一次');
+      warn=r.cap-n.faults===1?'再错一次团灭':'还能错一次';
+      const tip=(own?'你没躲住':bare.length+' 人没躲住')+' · '+warn;
       if(own)ntPlanFail(g,'dirge',tip);else{khReviewFault(g,'dirge');ntNote(g,false,tip)}
     }
-    rings(g,b,n,j.first,bad)
+    rings(g,b,n,j.first,bad,warn)
   }
 
   /* ---------------- 三圈声浪 ---------------- */
-  function rings(g,b,n,first,bad){
+  function rings(g,b,n,first,bad,warn){
     const r=rule(g),j=ntJob(g,b,'songRing',r.wind+2*r.gap+4);
     j.x=b.x;j.y=b.y;j.half=r.half;j.bad=bad;j.hits=0;j.mine=0;j.nudge=99;j.woke={};
     j.list=r.speed.map((v,i)=>({i,v,go:g.t+r.wind+i*r.gap,a:first+i*TURN,done:{}}));
     b.swing=null;b.bc={id:'ntRing',n:'三圈声浪',dur:j.list[2].go-g.t+.35,t:0,intr:0,hard:1};b.act='cast';b.actT=0;
-    ntSay(g,'钻缺口 · 顺时针转',j.list[2].go)
+    // 刚错过一次的，先把还剩几次说清楚，不然马上被这句盖掉。
+    ntSay(g,warn?warn+' · 快钻缺口':'钻缺口 · 顺时针转',j.list[2].go)
   }
   const reachOf=(w,t)=>R0+(t-w.go)*w.v;
   const gapOff=(j,w,u)=>angDiff(w.a,datan2(u.y-j.y,u.x-j.x));

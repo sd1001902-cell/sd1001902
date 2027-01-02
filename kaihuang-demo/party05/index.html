@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="c3ebb19e0b82">
+<meta name="kh-ver" content="55ab2ad892d6">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -115462,6 +115462,7 @@ if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,'dirge')}
 for(const p of n.posts)crack(g,n,p);
 n.round++;raise(g,b,n,g.t+4);
 const own=bare.includes(g.player),bad=own||bare.length>=3||bare.length>0&&!liveP(g).some(u=>!bare.includes(u));
+let warn='';
 if(bad){
 const why=own&&bare.length<3?'你没躲住哀歌':'哀歌 '+bare.length+' 人没躲住';
 log(n,'哀歌失误');
@@ -115470,17 +115471,18 @@ n.faults=(n.faults||0)+1;
 if(n.faults>=r.cap)ntWipe(g,why+' · 第'+(r.cap===2?'二':'三')+'次失误，永夜吞没全团')
 }else ntFaultWave(g,'dirge',why);
 if(g.state!=='play'||!liveP(g).length)return;
-const tip=(own?'你没躲住':bare.length+' 人没躲住')+(r.cap-n.faults===1?' · 再错一次团灭':' · 还能错一次');
+warn=r.cap-n.faults===1?'再错一次团灭':'还能错一次';
+const tip=(own?'你没躲住':bare.length+' 人没躲住')+' · '+warn;
 if(own)ntPlanFail(g,'dirge',tip);else{khReviewFault(g,'dirge');ntNote(g,false,tip)}
 }
-rings(g,b,n,j.first,bad)
+rings(g,b,n,j.first,bad,warn)
 }
-function rings(g,b,n,first,bad){
+function rings(g,b,n,first,bad,warn){
 const r=rule(g),j=ntJob(g,b,'songRing',r.wind+2*r.gap+4);
 j.x=b.x;j.y=b.y;j.half=r.half;j.bad=bad;j.hits=0;j.mine=0;j.nudge=99;j.woke={};
 j.list=r.speed.map((v,i)=>({i,v,go:g.t+r.wind+i*r.gap,a:first+i*TURN,done:{}}));
 b.swing=null;b.bc={id:'ntRing',n:'三圈声浪',dur:j.list[2].go-g.t+.35,t:0,intr:0,hard:1};b.act='cast';b.actT=0;
-ntSay(g,'钻缺口 · 顺时针转',j.list[2].go)
+ntSay(g,warn?warn+' · 快钻缺口':'钻缺口 · 顺时针转',j.list[2].go)
 }
 const reachOf=(w,t)=>R0+(t-w.go)*w.v;
 const gapOff=(j,w,u)=>angDiff(w.a,datan2(u.y-j.y,u.x-j.x));
