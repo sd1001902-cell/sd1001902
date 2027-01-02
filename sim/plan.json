@@ -1,19 +1,19 @@
 {
-"title": "全面测试 cool-t1",
+"title": "全面测试 cool-t2",
 "shards": 10,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"cool-t1_me": {
-"ref": "7d80add455cbe8b612d35e5847656b2a8d3a71a2"
+"cool-t2_me": {
+"ref": "c8995e35bfc7fa060fc381b70e71e71904f24395"
 }
 },
 "tasks": [
 {
-"name": "cool-t1__all",
+"name": "cool-t2__all",
 "kind": "test",
-"ver": "cool-t1_me",
+"ver": "cool-t2_me",
 "sec": 11000
 }
 ]
