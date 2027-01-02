@@ -1,974 +1,124 @@
 {
-"title": "全面测试 f3-talent-c1",
+"title": "全面测试 f3-eco-soc1",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"f3-talent-c1_me": {
-"ref": "00535b21639f0e226035d79e318bdf42f77a7271"
+"f3-eco-soc1_old": {
+"ref": "fb33351b4e7c1c70012dc4708de4765860439dba"
+},
+"f3-eco-soc1_new": {
+"ref": "1603fca64e53c82636f8514e16d6a70692f11123"
 }
 },
 "tasks": [
 {
-"name": "f3-talent-c1__base",
-"kind": "rv",
+"name": "f3-eco-soc1__old_w1_g1",
+"kind": "raw",
 "js": [
 "raid.js",
-"q_f3-talent-c1_ft_pre.js",
-"rv.js"
+"q_f3-eco-soc1_base.js",
+"q_f3-eco-soc1_life.js"
 ],
-"ver": "f3-talent-c1_me",
-"sec": 2.4,
-"chunk": 10,
+"ver": "f3-eco-soc1_old",
+"sec": 700,
 "arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-}
-]
+"w": 1,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 1
 }
 },
 {
-"name": "f3-talent-c1__cap",
-"kind": "rv",
+"name": "f3-eco-soc1__old_w2_g1",
+"kind": "raw",
 "js": [
 "raid.js",
-"q_f3-talent-c1_ft_pre.js",
-"rv.js"
+"q_f3-eco-soc1_base.js",
+"q_f3-eco-soc1_life.js"
 ],
-"ver": "f3-talent-c1_me",
-"sec": 2.4,
-"chunk": 10,
+"ver": "f3-eco-soc1_old",
+"sec": 700,
 "arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-}
-],
-"cap": 1
+"w": 2,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 1
 }
 },
 {
-"name": "f3-talent-c1__t2",
-"kind": "rv",
+"name": "f3-eco-soc1__old_w1_g0",
+"kind": "raw",
 "js": [
 "raid.js",
-"q_f3-talent-c1_ft_pre.js",
-"rv.js"
+"q_f3-eco-soc1_base.js",
+"q_f3-eco-soc1_life.js"
 ],
-"ver": "f3-talent-c1_me",
-"sec": 2.4,
-"chunk": 10,
+"ver": "f3-eco-soc1_old",
+"sec": 700,
 "arg": {
-"com": {
-"master": 6
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "warrior",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"gear": "T2",
-"cls": "paladin",
-"ti": 1,
-"heroic": true,
-"n": [
-0,
-24
-],
-"core": 1,
-"comt": 1,
-"tag": "hero"
+"w": 1,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 0
 }
+},
+{
+"name": "f3-eco-soc1__new_w1_g1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-eco-soc1_base.js",
+"q_f3-eco-soc1_life.js"
 ],
-"t2": {
-"paladin1": 1
+"ver": "f3-eco-soc1_new",
+"sec": 700,
+"arg": {
+"w": 1,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 1
 }
+},
+{
+"name": "f3-eco-soc1__new_w2_g1",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-eco-soc1_base.js",
+"q_f3-eco-soc1_life.js"
+],
+"ver": "f3-eco-soc1_new",
+"sec": 700,
+"arg": {
+"w": 2,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 1
+}
+},
+{
+"name": "f3-eco-soc1__new_w1_g0",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_f3-eco-soc1_base.js",
+"q_f3-eco-soc1_life.js"
+],
+"ver": "f3-eco-soc1_new",
+"sec": 700,
+"arg": {
+"w": 1,
+"days": 30,
+"light": 1,
+"tries": 2,
+"guild": 0
 }
 }
 ]
