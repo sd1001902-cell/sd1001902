@@ -7,6 +7,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .kbTabs b{font:600 12px var(--num);margin-left:2px;color:#c5ad80}
 .kbTabs [aria-pressed=true],.kbJobs [aria-pressed=true],.kbTools [aria-pressed=true]{background:linear-gradient(#75502d,#382418);border-color:#d8aa60;color:#ffecb3;box-shadow:inset 0 1px #d9b87155}
 .kbTabs [aria-pressed=true] b{color:#ffdb81}
+.kbTabs .kbStash u{margin-left:3px;color:#a4ff9b;font-weight:900;text-decoration:none}
 .kbTabs .kbStash{background:linear-gradient(#733623,#4a1e12);color:#ffe09d;border-color:#bd874f}
 .kbBody{grid-template-columns:minmax(0,1.48fr) minmax(232px,1fr);grid-template-rows:minmax(0,1fr)}
 .kbLeft{min-height:0;display:flex;flex-direction:column}

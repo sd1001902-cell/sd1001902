@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="f1cf832dfe9a">
+<meta name="kh-ver" content="4de6ef75c1f9">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1611,7 +1611,12 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-x pan-y}
 .ra-row b{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:500}
 .ra-row i{font:600 11px var(--num);color:#ffde99;border-radius:50%;display:grid;place-items:center;border:1px solid #aa8858aa;width:19px;height:19px;flex:none}
-.ra-row small{font-size:11px;max-width:38%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+.ra-skull svg{width:13px;height:13px;fill:#fff0cf}
+#s-region .ra-skull{background:#6d1713;border-color:#ffcf58}
+#s-region .ra-skull.ra-down{background:#3b3733;border-color:#8d8678;opacity:.8}
+.ra-elite{display:inline-flex;align-items:center;gap:4px}
+.ra-elite i{display:grid;place-items:center;width:16px;height:16px;border:1px solid;border-radius:50%}
+.ra-row small{font-size:11px;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 #s-region .ra-row [data-fast]{padding:4px;font-size:12px;color:#e6c48d;min-width:38px;min-height:31px;background:#302619;border:1px solid #80623d;border-radius:3px}
 .ra-task{color:#fbd886;background:#392d1b}
 .ra-task i{border:none;color:#ffcc57}
@@ -6555,7 +6560,8 @@ for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;
 if (G.pb.p_pray > 0) { G.pbT += dt; if (G.pbT >= 3) { G.pbT -= 3; for (const u of G.party) if (u.alive && u.hp < u.hpMax) healU(G, null, u, u.hpMax * .01, 1) } }
 if (G.kind === 'dungeon') mechTick(G, dt);
 for (let i = G.zones.length - 1; i >= 0; i--) {
-const z = G.zones[i]; z.t -= dt; if (z.t > 0) continue;
+const z = G.zones[i]; if (!z) continue;
+z.t -= dt; if (z.t > 0) continue;
 if (z.kind === 'soak') { G.zones.splice(i, 1); soakHit(G, z); if (G.state !== 'play') break; continue }
 G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
 if(z.rqHonor&&G.crown&&G.bp?.id==='nt_rider'&&G.bp.boss===src){
@@ -25566,6 +25572,8 @@ if(!a)return s;if(!b)return alt;
 return itemScore(khWornItem(ch,s),ch)<=itemScore(khWornItem(ch,alt),ch)?s:alt
 }
 const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
+const khGearKept=it=>it.q===4||!!it.effect&&!it.khRare&&!khSealed(it);
+const khRareOld=(old,it)=>it.il>=old.il+10;
 const khSingleUp=(ch,id,bi)=>{
 const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!mayEquip(ch,it))return false;
 const slot=khEquipSlot(ch,it),old=khWornItem(ch,slot),same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
@@ -25574,11 +25582,17 @@ if(!khCanSlot(ch,it,slot)||ch.khGear?.eq?.[slot]?.pending)return false;
 if(old?.id===id)return bi!=null&&itemScore(it,ch)>itemScore(old,ch)+.001;
 if(!old)return true;
 if(old.setTier&&khSetLoss(ch,it))return false;
-if(old.q===4||old.khRare||old.effect&&!khSealed(old))return false;
+if(khGearKept(old)||old.khRare&&!khRareOld(old,it))return false;
 if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
-return itemScore(it,ch)>itemScore(old,ch)+.001
+const was=itemScore(old,ch);
+return itemScore(it,ch)>was+khGearEdge(was)+.001
 };
-const isUp=(ch,id,bi)=>khSingleUp(ch,id,bi)||khSetUp(ch,id);
+const isUp=(ch,id,bi)=>{
+if(!KH_CREW_PIECES.includes(ITEM[id]?.slot))return khSingleUp(ch,id,bi);
+if(bi!=null)return khUps(ch).bag.has(bi);
+const own=ch.bag.includes(id)||ch.khStash?.some(r=>r.id===id);
+return khOutfit(ch,own?{}:{extra:id}).pick.some(x=>x.id===id)
+};
 const isJunk=(ch,id,bi)=>{
 if(bi!=null&&ch.khGear?.bag?.[bi]?.pending)return false;
 const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
@@ -25613,26 +25627,6 @@ if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=k
 const d=khGearEnsure(ch);if(d.eq[slot].pending)return false;
 d.bag.push(d.eq[slot]);delete d.eq[slot];
 ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
-}
-function equipBest(ch){
-if(khGearLocked(ch))return 0;
-let count=0;
-const set=khFullSetUpgrade(ch,3)||khFullSetUpgrade(ch,2);
-if(set){
-const next=khGearDraft(ch);
-for(const id of set)if(!equip(next,next.bag.indexOf(id)))return 0;
-khGearAdopt(ch,next);count=set.length;
-}
-for(let pass=0;pass<SLOTS.length;pass++){
-let best=-1,score=-1;
-for(let j=0;j<ch.bag.length;j++){
-const id=ch.bag[j];if(ch.khGear?.bag?.[j]?.pending||!khSingleUp(ch,id,j))continue;
-const s=itemScore(khBagItem(ch,j),ch);if(s>score){score=s;best=j}
-}
-if(best<0||!equip(ch,best))break;
-count++
-}
-return count
 }
 function sellAt(ch,bi,confirmed=false){
 const it=ITEM[ch.bag[bi]];
@@ -27382,37 +27376,6 @@ function khSetDrop(boss,cls,heroic=false) {
   return heroic?khHeroItemId(id):id;
 }
 function khSetCount(ch,tier,cls=ch.cls) {return khSuitCounts(ch,cls)[tier]||0}
-// 换代只用身上和背包里真实可穿的同阶六个部位。掷点时可额外预览当前这件。
-// 同阶普通、英雄可以混穿，每个部位优先保留英雄件。英雄 T2 和普通 T3 可能同装等。
-function khFullSetUpgrade(ch,tier,extra){
-  if(ch.lv<40||!(tier>1))return null;
-  const parts=KH_WEAVE_PARTS.filter(Boolean),best={};
-  if(!parts.some(s=>ITEM[ch.eq[s]]?.setTier<tier))return null;
-  for(const s of parts){
-    const old=ITEM[ch.eq[s]];
-    if(old?.setTier>tier)return null;
-    if(old?.setTier===tier)best[s]=old;
-  }
-  for(const id of [...ch.bag,extra]){
-    const it=ITEM[id];
-    if(it?.setTier!==tier||!khCanSlot(ch,it,it.slot))continue;
-    if(!best[it.slot]||it.il>best[it.slot].il)best[it.slot]=it;
-  }
-  const changes=[];
-  for(const s of parts){
-    const it=best[s],old=ITEM[ch.eq[s]];
-    if(!it)return null;
-    if(it===old)continue;
-    // 散件仍按单件规则保护特殊装备。只豁免跨代换套时的单件掉档与同装等限制。
-    if(old?.setTier?it.il<old.il:!khSingleUp(ch,it.id))return null;
-    changes.push(it.id);
-  }
-  return changes.length?changes:null;
-}
-function khSetUp(ch,id){
-  const tier=ITEM[id]?.setTier;
-  return tier>1&&!!khFullSetUpgrade(ch,tier,id)?.includes(id);
-}
 // 换上 it 以后的件数
 function khSuitAfter(ch,it) {
   const c=khSuitCounts(ch),old=ITEM[ch.eq[it.slot]];
@@ -27622,6 +27585,131 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 @container (max-width:560px){.khSSpec{position:static;margin:3px 0}.khSGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#ui .khSTabs button{font-size:13px}#ui .khSTabs button[data-khsetmode]{flex-basis:52px}}
 </style>`);
 
+const KH_CREW_PIECES=['hands','feet','shoulder','legs','head','chest'];
+const KH_SUIT_WORTH={
+_:[[2.5,3.6,4.1],[4.1,5.9,5.7],[5.9,8.6,8.7]],
+warrior1:[[0,6.1,6.1],[1.6,3.9,4.3],[6.7,4.6,7.3]], warrior2:[[4.4,1.8,4.4],[.2,3.7,8.6],[4,9.6,9]],
+paladin2:[[.3,1.6,12],[4.8,3.2,4.3],[4.8,10,11]],
+hunter0:[[3.7,4.3,4.2],[2.3,7.5,7.4],[8.8,9.1,10.2]], hunter1:[[3.2,5,7],[4.7,1.6,9.2],[7,5.5,10.4]], hunter2:[[4.6,3.6,3.1],[2.3,4.7,7.4],[3.1,12.2,9.6]],
+rogue0:[[2,3.4,5.1],[10.8,2.2,6.2],[18,1.5,10.8]], rogue1:[[4,.8,6.6],[7.6,3.2,3],[7.5,8.2,6.9]], rogue2:[[3.2,3.7,2.6],[5.9,4.1,5.2],[6.7,10.9,8.3]],
+priest2:[[.4,2.1,2.8],[5,1.2,4],[5.9,14,10.1]],
+mage0:[[2.8,2.7,5.6],[7.9,2.6,7.3],[7.6,10.4,6.9]], mage1:[[3.4,5.2,1.2],[6,3.4,5],[7.6,6.7,8.9]], mage2:[[1.4,7.9,6.1],[3.7,3.6,25],[5.1,32.1,6.2]],
+warlock0:[[.3,2.9,3.1],[7,1.6,3.9],[9.6,6.2,5.4]], warlock1:[[2.9,6.8,.9],[2.9,4.9,6],[8,7.2,6.8]]
+};
+const KH_SUIT_PT=7;
+function khSuitWorth(key,counts){
+const w=KH_SUIT_WORTH[key]||KH_SUIT_WORTH._;let n=0;
+for(let t=1;t<4;t++)for(let i=0;i<(counts[t]||0)>>1;i++)n+=w[t-1][i];
+return n
+}
+const khGearEdge=v=>Math.min(3,Math.max(0,v)*.04);
+const khSuitNeed=key=>key==='paladin1'?6:4;
+function khSuitSwap(key,now,next){
+const more=[1,2,3].filter(t=>next[t]>>1>now[t]>>1),less=[1,2,3].some(t=>next[t]>>1<now[t]>>1);
+return !less||!more.length||next[3]>=khSuitNeed(key)||more.some(t=>next[t]===6)
+}
+function khSuitBest(key,rows){
+const now=[0,0,0,0];
+let states=new Map([[0,{v:0,pick:[]}]]);
+for(const row of rows){
+const next=new Map(),live=row[0];if(live.t)now[live.t]++;
+row.forEach((x,i)=>{
+const v=x.v-(i&&live.v>0&&x.t===live.t?khGearEdge(live.v):0),bit=x.t?1<<(x.t-1)*3:0;
+for(const [mask,s] of states){
+const n=mask+bit,sum=s.v+v;
+if(!next.has(n)||next.get(n).v<sum)next.set(n,{v:sum,pick:[...s.pick,x]})
+}
+});
+states=next
+}
+const live=rows.map(r=>r[0]),sum=live.reduce((n,x)=>n+x.v,0),two=c=>[1,2,3].filter(t=>c[t]>1).length>1?1:0,had=khSuitWorth(key,now)-two(now);
+let best={pick:live,counts:now,now},top=sum+KH_SUIT_PT*had+.001;
+for(const [m,s] of states){
+const c=[0,m&7,m>>3&7,m>>6&7];if(!khSuitSwap(key,now,c))continue;
+const loose=[1,2,3].some(t=>c[t]>>1<now[t]>>1)&&![1,2,3].some(t=>c[t]>>1>now[t]>>1);
+const v=s.v+KH_SUIT_PT*(khSuitWorth(key,c)-Math.max(two(c),+loose))-(s.pick.some((x,i)=>x.t!==live[i].t)?khGearEdge(sum):0);
+if(v>top){top=v;best={pick:s.pick,counts:c,now}}
+}
+return best
+}
+function khOutfit(ch,{extra='',stash=true}={}){
+const pool=[];
+ch.bag.forEach((id,bi)=>{if(KH_CREW_PIECES.includes(ITEM[id]?.slot)&&!ch.khGear?.bag?.[bi]?.pending)pool.push({id,bi,it:khBagItem(ch,bi)})});
+if(stash)for(const row of ch.khStash||[])if(KH_CREW_PIECES.includes(ITEM[row.id]?.slot))pool.push({id:row.id,row,it:khGearView(ITEM[row.id],ch)});
+if(KH_CREW_PIECES.includes(ITEM[extra]?.slot))pool.push({id:extra,it:khGearView(ITEM[extra],ch)});
+const rows=KH_CREW_PIECES.map(slot=>{
+const live=khWornItem(ch,slot),row=[{slot,v:live?itemScore(live,ch):0,t:live?.setTier||0}];
+if(ch.khGear?.eq?.[slot]?.pending||live&&khGearKept(live))return row;
+const top=[];
+for(const x of pool){
+if(x.it.slot!==slot||live?.khRare&&!khRareOld(live,x.it)||!khCanSlot(ch,x.it,slot))continue;
+const t=x.it.setTier||0,v=itemScore(x.it,ch);
+if(!top[t]||v>top[t].v)top[t]={slot,t,v,id:x.id,bi:x.bi,row:x.row}
+}
+return row.concat(top.filter(Boolean))
+});
+const best=khSuitBest(ch.cls+khSpec(ch)?.ti,rows);
+return {pick:best.pick.filter((x,i)=>x!==rows[i][0]),counts:best.counts,now:best.now}
+}
+const khUpsMemo=new WeakMap();
+function khUps(ch){
+const g=ch.khGear,p=x=>x?x.roll+(x.pending?'!':''):'';
+const key=[ch.cls,ch.lv,khSpec(ch)?.ti,...SLOTS.map(s=>(ch.eq[s]||'')+p(g?.eq?.[s])),'|',...ch.bag.map((id,i)=>id+p(g?.bag?.[i])),'|',...(ch.khStash||[]).map(r=>r.id)].join();
+const last=khUpsMemo.get(ch);if(last?.key===key)return last;
+const out={key,bag:new Set(),stash:new Set()},one=id=>!KH_CREW_PIECES.includes(ITEM[id]?.slot);
+ch.bag.forEach((id,i)=>{if(one(id)&&!g?.bag?.[i]?.pending&&khSingleUp(ch,id,i))out.bag.add(i)});
+for(const r of ch.khStash||[])if(one(r.id)&&khSingleUp(ch,r.id))out.stash.add(r);
+for(const x of khOutfit(ch).pick)if(x.row)out.stash.add(x.row);else out.bag.add(x.bi);
+khUpsMemo.set(ch,out);return out
+}
+const khAnyUp=ch=>{const u=khUps(ch);return u.bag.size+u.stash.size>0};
+function khSetUp(ch,id){
+const t=ITEM[id]?.setTier;if(!t||ch.lv<LV_CAP)return 0;
+const own=ch.bag.includes(id)||ch.khStash?.some(r=>r.id===id),p=khOutfit(ch,own?{}:{extra:id});
+return p.pick.some(x=>x.id===id)&&p.counts[t]>>1>p.now[t]>>1?p.counts[t]:0
+}
+function khSetWait(ch,it){
+const t=it?.setTier;if(!t||ch.lv<LV_CAP||it.setCls!==ch.cls||khSetUp(ch,it.id))return 0;
+const now=khSuitCounts(ch),at=khSuitNeed(ch.cls+khSpec(ch)?.ti),need=t===3&&now[3]<at?at:6;if(![1,2].some(k=>k<t&&now[k]>1))return 0;
+const have=KH_CREW_PIECES.filter(s=>[ch.eq[s],...ch.bag,...(ch.khStash||[]).map(r=>r.id)].some(id=>ITEM[id]?.setTier===t&&ITEM[id].slot===s&&ITEM[id].setCls===ch.cls)).length;
+return Math.max(0,need-have)
+}
+function equipBest(ch,log={}){
+if(khGearLocked(ch))return 0;
+Object.assign(log,{sold:0,gold:0,left:0});
+const done=new Set();
+const picks=stash=>{
+const out=khOutfit(ch,{stash}).pick.map(x=>({...x,suit:1})),top={};
+const look=(id,bi,row)=>{
+const s=khSlotBase(ITEM[id]?.slot||'');if(!s||KH_CREW_PIECES.includes(s)||!khSingleUp(ch,id,bi))return;
+const v=itemScore(bi==null?ITEM[id]:khBagItem(ch,bi),ch);if(!top[s]||v>top[s].v)top[s]={id,bi,row,v}
+};
+ch.bag.forEach((id,i)=>{if(!ch.khGear?.bag?.[i]?.pending)look(id,i)});
+if(stash)for(const r of ch.khStash||[])look(r.id,undefined,r);
+return out.concat(Object.values(top))
+};
+for(let turn=0;turn<400;turn++){
+let got=0;
+for(const {row} of picks(true)){
+if(!row)continue;
+if(ch.bag.length>=khBagCap(ch)){const g=sellOneJunk(ch);if(!g)break;log.sold++;log.gold+=g}
+if(khStashTake(ch,row))got++
+}
+if(got)continue;
+const list=picks(false),suit=list.filter(x=>x.suit);if(!list.length)break;
+if(suit.length){
+const next=khGearDraft(ch),uid=suit.map(x=>next.khGear.bag[x.bi].uid);
+if(!suit.every((x,i)=>khGearSwap(next,next.khGear.bag.findIndex(p=>p.uid===uid[i]),x.slot)))break;
+khGearAdopt(ch,next);for(const x of suit)done.add(x.slot)
+}else{
+const x=list[0],slot=khEquipSlot(ch,ITEM[x.id]);
+if(!equip(ch,x.bi))break;
+done.add(slot)
+}
+}
+log.left=khUps(ch).stash.size;
+return done.size
+}
 KH_PATTERN.warlock=[
 ['幽灯','灯油渗进布纹，夜里也看得见针脚。','2f5a61 121b25 93b3a0 5cf5b8','引魂灯杖'],
 ['沉星','从天河倒灌的水里捞上来，至今没有干透。','2b5788 0f1a33 e6d9c4 9fecff','沉星骨杖'],
@@ -27687,6 +27775,9 @@ const KH_MOUNT_PITY=25, KH_MOUNT_RAID=['t_qiongqi','t_taotie','tq_kunpeng','tq_g
 function khMountDue(ch,boss){
 return !!ch&&KH_MOUNT_RAID.includes(boss)&&ch.dg?.[boss]>=KH_MOUNT_PITY&&!khMountOwned(ch,khMountDrop(boss))
 }
+const KH_WOLF_PITY=60;
+const khEliteTotal=ch=>Object.entries(ch?.khEliteKills||{}).reduce((n,[id,k])=>n+(MOB[id]?.elite&&!MOB[id].boss&&k>0?k:0),0);
+const khWolfDue=ch=>!!ch&&khEliteTotal(ch)>=KH_WOLF_PITY&&!khMountOwned(ch,'wolf');
 function khMountChance(boss,ch){
 if(!khMountDrop(boss))return 0;
 if(KH_MOUNT_RAID.includes(boss))return khMountDue(ch,boss)?1:.02;
@@ -28494,7 +28585,7 @@ const ride=info.mount&&random()<info.mount?info.mounts[0].id:'';
 return {picks,ride};
 }
 function khExtraElite(ch,e,kills,out,random=MRND,drop=null){
-const {picks,ride}=khDrawLoot(e.mob,null,ch.cls,random);
+const {picks,ride:luck}=khDrawLoot(e.mob,null,ch.cls,random),ride=luck||(khWolfDue(ch)?'wolf':'');
 if(drop){
 if(picks[0])drop.items.push(picks[0].id);
 if(ride&&!khMountOwned(ch,ride)&&!ch.khCorpses?.rows?.some(r=>r.ride===ride))drop.ride=ride;
@@ -29742,7 +29833,7 @@ const {p,key,kit,lv}=profile,role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
 const fit=eq=>{
 const worn=khCrewDress(p,{...kit,eq:khWorldEq(p,lv,{eq},null,true)},role,ti);
 const effect=khGuildEffect(p,lv,worn,role,ti);
-return {il:khGuildIl(worn),score:effect.score+khCrewBonus(effect.counts)}
+return {il:khGuildIl(worn),score:effect.score+khCrewBonus(effect.counts,p.c+ti)}
 };
 let best=null,before;
 const pity=(kit.path?.dry||0)>=3;
@@ -86296,6 +86387,7 @@ for (const f of ['seal', 'star']) if (f !== CH.fac) { const [x, y] = mp(Z.camp[f
 if (khMiniOn('place')) { const [x, y] = mp(G.camp[0], G.camp[1]); c.fillStyle = '#e8d8ac'; c.beginPath(); c.moveTo(x - 4 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 4 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '营地', x, y + 17, '600 10.5px ' + FONT, '#f0e4c4', 'center', 2.6) }
 if (Z.gate && khMiniOn('place')) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 11px ' + FONT, '#bfeeff', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
 if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 11px ' + FONT, '#c8f0e0', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
+if (G.pine && !big && khMiniOn('foe')) KhElites.mini(c,G,a=>{const x=m.x+a.x*G.pine.K*kx,y=m.y+a.y*G.pine.KY*ky;return x>m.x+4&&x<m.x+m.w-4&&y>m.y+4&&y<m.y+m.h-12&&[x,y]});
 if (HUD.mark && khMiniOn('quest')) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5), tag = KhPosts.badge(); if (tag) KhPosts.pin(c, x, y - 5 * k, tag, 16 * k); else { c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill() } if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
 if (khMiniOn('me')) { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
 if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
@@ -91335,7 +91427,7 @@ const cls=cv.dataset.classpic;
 paintLook(cv,WEAR.look(cls,base,NEW.fac,WEAR.setEq(cls,0),NEW));
 }
 }
-function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
+function hasDot() { return CH && (talLeft(CH) > 0 || khAnyUp(CH)) }
 function dgOpen() { return !!CH && CH.lv >= 8 }
 const khMapFilters=(()=>{
 const key='kaihuang05.map.hidden.v1',keys=['me','quest','place','foe','resource'];
@@ -91410,7 +91502,7 @@ toggle('khAimSet','拖技能键选怪',khAimOn())+
 '<div class="kaRest">'+glyph('book')+'<div>怎么走路、放招、切换自动，看上面的「操作说明」。休息每小时攒本级经验的 6.25%，上限 150%。野怪和五人本首领击杀经验翻倍，任务不翻倍。</div></div></div>'
 }
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
-function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
+function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || khAnyUp(CH) : false }
 function buildCity() {
 const F = FAC[CH.fac], S = CITY_SPOT[CH.fac], cap = CH.lv >= LV_CAP;
 $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级　' + khSexLabel(CH) + ' · ' + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级</span>' : '<span class="xp"><i style="' + (khRestLeft(CH)?'background:#287cce;':'') + 'width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i><em>' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</em></span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n.split(' · ').pop() + ' · ' + F.city + '</span>';      /* 一行排开：经验数字写在条里，阵营只写「逐星 · 扶桑营」（61_city.js 的样式） */
@@ -91442,7 +91534,7 @@ const talIc = t => ICO.has('tx_'+t.id)?'tx_'+t.id:t.stat === 'pet' ? 'paw' : t.i
 function buildMenu() {
 $('#mtabs').innerHTML = TABS.map(([k, n]) => '<button class="tab' + (k === MENU_TAB ? ' on' : '') + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + khMenuArt.icon(k) + n + '</button>').join('');
 for (const b of $$('#mtabs .tab')) b.onclick = () => { sfx('click'); MENU_TAB = b.dataset.k; ITEM_SEL = null; buildMenu() };
-const B = $('#mbody'), C = CLS[CH.cls], st = charStats(CH), up = CH.bag.some(id => isUp(CH, id)); let h = '';
+const B = $('#mbody'), C = CLS[CH.cls], st = charStats(CH), up = khAnyUp(CH); let h = '';
 if (MENU_TAB === 'char') {
 h = khFitCharPage(st);
 } else if (MENU_TAB === 'bag') {
@@ -99603,10 +99695,10 @@ const ch=CH;
 function draw() {
 const list=ch.khStash||[];
 if (!list.length) {back();return}
-const room=Math.max(0,khBagCap(ch)-ch.bag.length);
+const room=Math.max(0,khBagCap(ch)-ch.bag.length),ups=khUps(ch).stash;
 const rows=list.map((r,i)=>{
 const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||ch.khFinds?.[r.id]?.source||'旧藏';
-return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+'</b><small>装等 '+it.il+' · '+khDropBindLabel(it,khStashSource(r))+'</small>'+
+return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+(ups.has(r)?' <i class="ok">↑</i>':'')+'</b><small>装等 '+it.il+' · '+khDropBindLabel(it,khStashSource(r))+'</small>'+
 '<span>'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
 '<button class="ktPlank" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
 }).join('');
@@ -99622,7 +99714,7 @@ const order=list.slice();
 if(room>0&&list.length>1)actions.push({t:'领取 '+Math.min(list.length,room)+' 件',big:1,fn:()=>take(order.slice(0,room))});
 actions.push({t:'返回背包',fn:back});
 popup('待领取 · '+list.length,khPlateBeside({bg:'stone',cap:'替你收着'},'<div class="khKeepTip">'+
-(room>0?'背包剩余 '+room+' 格，可选择领取。':'<b class="bad">请先返回背包腾出空位。</b>')+'这里的装备会一直为你保留。</div>'+rows),actions);
+(room>0?'背包剩余 '+room+' 格，可选择领取。':'<b class="bad">请先返回背包腾出空位。</b>')+'这里的装备会一直为你保留。'+(ups.size?'带 ↑ 的比身上的好，回背包点「换上更好的」会自动领出来穿上。':'')+'</div>'+rows),actions);
 for(const b of $('#pbody').querySelectorAll('[data-stash]')){
 const row=order[+b.dataset.stash];b.onclick=()=>take([row]);
 }
@@ -99693,9 +99785,9 @@ const use=khCanNeed(CH,it), type=it.setCls?clsN(it.setCls,CH.fac):it.at?AT_N[it.
 const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?'<span class="lrTry">'+cvs('data-wear="'+it.id+'"',46,52)+'<small>穿上</small></span>':'';
 const prev='<span class="lrOld">'+(view!==undefined?'原来穿':'比身上的')+(old?cvs('data-it="'+old.id+'"',18)+itName(old.id):'　空着')+'</span>';
 const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
-const plain=!it.legend&&!it.khOrange&&!it.setCls;
+const plain=!it.legend&&!it.khOrange&&!it.setCls,suit=view===undefined&&use?khSetUp(CH,it.id):0,wait=view===undefined&&use?khSetWait(CH,it):0;
 const [label,mood]=view!==undefined?['掷点时对比','']:!use?[canUse(CH.cls,it)?'等级不足':'职业不符','bad']:!mayEquip(CH,it)?[it.lv+' 级可穿戴','']:hasItem(CH,it.id)?['已拥有同款','bad']:
-khSetUp(CH,it.id)?['可凑齐 T'+it.setTier+' 六件','good']:isUp(CH,it.id)?['属性提升','good']:plain&&old?['不如身上的','bad']:['',''];
+suit?[suit===6?'可凑齐 T'+it.setTier+' 六件':'可配成 T'+it.setTier+' '+suit+' 件','good']:isUp(CH,it.id)?['属性提升','good']:wait?['攒套装，还差 '+wait+' 件','']:plain&&old?['不如身上的','bad']:['',''];
 const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
 const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
 const glow=['#d8d0c0','#8fe08a','#7fb4ff','#d79cff','#ffb45c','#8ff5e6'][it.q]||'#ffe2a0';
@@ -99882,7 +99974,8 @@ khRecheckNeeds(CH,q,r);
 const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=khBagCap(CH);
 const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend&&!khSealed(old)?'原传说装备的特效将失效。':'')||khOrangeCaution(CH,it);
 const same=it.khOrange&&khOrangeWorn(CH,it.khOrange.common);
-const gain=use&&!caution&&(same?khOrangeFits(CH,it):itemScore(it,CH)>itemScore(ITEM[old],CH));
+const gain=use&&!caution&&(same?khOrangeFits(CH,it):khSingleUp(CH,it.id));
+const want=gain||use&&!same&&!hasItem(CH,it.id)&&(isUp(CH,it.id)||khSetWait(CH,it)>0);
 if(!r.announced&&(it.legend&&!khSealed(it)||it.khOrange||r.mount)){
 r.announced=true;khChime('relic',it.q);
 }
@@ -99905,7 +99998,7 @@ if(auto)return choose(use?'need':'greed');
 if(quiet)return choose('greed');
 if(skipWeak&&khMayPass(CH,r))return choose('pass');
 for (const choice of ['need','greed','pass']) btn.push({
-t:KH_CHOICE[choice], big:choice===(gain?'need':khOtherSuit(CH,r.id)?'pass':'greed'), disabled:choice==='need' && !use,
+t:KH_CHOICE[choice], big:choice===(want?'need':khOtherSuit(CH,r.id)?'pass':'greed'), disabled:choice==='need' && !use,
 fn:()=>choose(choice)
 });
 } else if (r.won && !r.claim) {
@@ -99964,13 +100057,7 @@ const {core,common}=khCrewProgress(kit);
 if(!core&&!common||kit.path?.core===core&&kit.path.common===common)return kit;
 return {...kit,path:{...kit.path,core,common}};
 }
-const KH_CREW_PIECES=['hands','feet','shoulder','legs','head','chest'];
-const KH_CREW_VALUES=[[0],[0,.025,.061,.102],[0,.041,.10,.157],[0,.059,.145,.232]];
-function khCrewBonus(counts){
-let n=0;
-for(let i=1;i<=3;i++)n+=KH_CREW_VALUES[i][(counts[i]||0)>>1];
-return n;
-}
+const khCrewBonus=(counts,key)=>khSuitWorth(key,counts)/100;
 function khCrewKeep(p,kit,eq,id){
 const who={cls:p.c,lv:LV_CAP,eq}, pool=new Map();
 for(const k of [...Object.values(kit.eq),...(kit.reserve||[]),id]){
@@ -99988,30 +100075,14 @@ if(!(kit.reserve?.length||extra))return eq;
 ti=khGuildSpecIndex(p,role,{tree:ti});
 role=role||TREE[p.c][ti].role||'dps';
 const who={cls:p.c,lv:LV_CAP,eq,role,tree:ti,flags:{khBranch:ti+1}};
-const slots=KH_CREW_PIECES,other=[...(kit.reserve||[]),extra].map(id=>ITEM[id]).filter(Boolean);
-let states=new Map([[0,{score:0,ids:[]}]]),budget=0;
-for(const s of SLOTS)if(!slots.includes(s))budget+=Math.max(0,itemScore(ITEM[eq[s]],who));
-for(const s of slots){
-const live=ITEM[eq[s]], choices=[live];
-if(live?.q!==4)for(const it of other)if(it.slot===s&&it.id!==live?.id&&khCanSlot(who,it,s))choices.push(it);
-const next=new Map();let peak=0;
-for(const it of choices){
-const v=itemScore(it,who),bit=it?.setTier?1<<(it.setTier-1)*3:0;
-peak=Math.max(peak,v);
-for(const [mask,row] of states){
-const n=mask+bit,score=row.score+v;
-if(!next.has(n)||next.get(n).score<score)next.set(n,{score,ids:[...row.ids,it?.id]});
-}
-}
-budget+=peak;states=next;
-}
-let best=-Infinity,ids;
-for(const [m,row] of states){
-const v=row.score+budget*khCrewBonus([0,m&7,m>>3&7,m>>6&7]);
-if(v>best){ids=row.ids;best=v}
-}
+const other=[...(kit.reserve||[]),extra].map(id=>ITEM[id]).filter(Boolean);
+const rows=KH_CREW_PIECES.map(s=>{
+const live=ITEM[eq[s]],row=[live];
+if(live?.q!==4)for(const it of other)if(it.slot===s&&it.id!==live?.id&&khCanSlot(who,it,s))row.push(it);
+return row.map(it=>({id:it?.id,v:it?itemScore(it,who):0,t:it?.setTier||0}))
+});
 const out={...eq};
-for(let i=0;i<slots.length;i++)if(ids[i])out[slots[i]]=ids[i];
+khSuitBest(p.c+ti,rows).pick.forEach((x,i)=>{if(x.id)out[KH_CREW_PIECES[i]]=x.id});
 return out;
 }
 function khCrewAdvance(p,kit,{layer,timed,improved,solo,boss,heroic,t=socNow(),role,ti,passed=[]}){
@@ -100177,7 +100248,7 @@ const suit=!!(it.setTier||prev?.setTier);
 if(!it.setTier&&value<=.001)return null;
 const eq=suit?khCrewDress(p,kit,role,ti,it.id):{...start,[slot]:it.id};
 const a=khGuildEffect(p,lv,start,role,ti),b=khGuildEffect(p,lv,eq,role,ti);
-const bonus=khCrewBonus(b.counts)-khCrewBonus(a.counts),gain=b.score-a.score+bonus;
+const bonus=khCrewBonus(b.counts,p.c+ti)-khCrewBonus(a.counts,p.c+ti),gain=b.score-a.score+bonus;
 if(eq[slot]===it.id&&gain>.00001)
 return {...profile,role,slot,old,eq,a,b,gain,value:Math.max(.001,value+bonus*1200)};
 if(it.setTier&&khCrewKeep(p,kit,start,it.id).includes(it.id))
@@ -102230,7 +102301,8 @@ function khMountPage(back,selected) {
     }
     const raid=KH_MOUNT_RAID.find(b=>khMountDrop(b)===id),beat=raid&&CH.dg?.[raid]||0;
     let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+
-      (raid?'<br>已打倒 '+beat+' 次，'+(beat<KH_MOUNT_PITY?'满 '+KH_MOUNT_PITY+' 次没出，':'')+'下次必给':'')+'</span>';
+      (raid?'<br>已打倒 '+beat+' 次，'+(beat<KH_MOUNT_PITY?'满 '+KH_MOUNT_PITY+' 次没出，':'')+'下次必给':'')+
+      (id==='wolf'?'<br>野外精英累计击倒 <b class="gold">'+Math.min(KH_WOLF_PITY,khEliteTotal(CH))+' / '+KH_WOLF_PITY+'</b>，满了必给':'')+'</span>';
     if(owned)info='<span>'+esc(meta.source||M.source)+(meta.time?'　'+new Date(meta.time).toLocaleDateString('zh-CN'):'')+'</span>';
     else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=8?'「好马认主，把缰绳交给你了。」':'升到 8 级，来这里领取第一匹马。')+'</span>';
     else if(id==='deer')info='<span>踏遍四野 · '+ZONE_LIST.map(k=>(CH.khTrail?.[k]?'✓':'○')+ZONES[k].n).join('　')+'</span>';
@@ -102469,16 +102541,17 @@ page+='<section class="khFSide"><div class="scroll">'+(slot?'<div class="khFBar"
 }
 return page+'</div>'
 }
-function khFitDamage(ch,eq){
-function estimate(s){
-const v=s.sec,weights=KH_STAT_W[s.cls+khSpec(ch)?.ti]||[.5,.5,0,0,.45];
-const [crit,haste,mastery,,pen]=weights;
-return s.pow*s.dmgP*(1+v.crit*crit)*(1+v.haste*haste)*(1+v.mastery*mastery)*(1+v.pen*pen);
-}
-const before=estimate(charStats(ch)),after=estimate(charStats({...ch,eq}));
-if(!before||!after)return '';
-const delta=+(100*(after/before-1)).toFixed(1);
-return '<div title="按面板估算，未计随机特效和技能循环" class="'+(delta>0?'ok':delta<0?'bad':'dim')+'">总伤害约 '+(delta>0?'+':'')+delta+'% · 面板估算</div>'
+function khFitDamage(ch,eq,piece,slot){
+const key=ch.cls+khSpec(ch)?.ti;if(!KH_STAT_W[key])return '';
+const me={...ch,eq,...(piece&&ch.khGear?{khGear:{...ch.khGear,eq:{...ch.khGear.eq,[slot]:piece}}}:{})};
+const fx=id=>ITEM[id]?.effect&&!khSealed(ITEM[id]);
+if(SLOTS.some(s=>eq[s]!==ch.eq[s]&&(fx(eq[s])||fx(ch.eq[s]))))return '';
+const a=khSuitCounts(ch),b=khSuitCounts(me),mixed=c=>c[3]<4&&[1,2,3].filter(t=>c[t]>1).length>1;
+if([1,2,3].some(t=>a[t]>>1!==b[t]>>1)&&(mixed(a)||mixed(b)))return '';
+const sum=c=>SLOTS.reduce((n,s)=>n+(c.eq[s]?itemScore(khWornItem(c,s),c):0),0);
+const delta=(sum(me)-sum(ch))/KH_SUIT_PT+khSuitWorth(key,b)-khSuitWorth(key,a),n=Math.round(Math.abs(delta));
+if(!delta)return '';
+return '<div title="按木桩实测估算，连套装效果一起算" class="'+(!n?'dim':delta>0?'ok':'bad')+'">'+(n?'总伤害约 '+(delta>0?'+':'-')+n+'%':'总伤害差不到 1%')+'</div>'
 }
 function khFitDelta(ch,it,old){
 it=khGearView(it,ch);old=khGearView(old,ch);
@@ -102698,7 +102771,7 @@ const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.len
 const labels=Object.entries(tabs).map(([key,title])=>
 '<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+khMenuArt.icon(key)+title+' <b>'+counts[key]+'</b></button>').join('');
 return '<nav class="kbTabs">'+labels+'<i></i>'+
-(stash?'<button class="kbStash" data-khf="stash">'+khMenuArt.icon('stash')+'待领取 '+stash+'</button>':'')+
+(stash?'<button class="kbStash" data-khf="stash">'+khMenuArt.icon('stash')+'待领取 '+stash+(khUps(ch).stash.size?'<u>↑</u>':'')+'</button>':'')+
 '<span class="gold">'+cvs('data-ui="gold"',16)+num(ch.gold)+'</span><span>'+cvs('data-ui="pot"',16)+ch.pot+'</span></nav>'
 }
 function gear(ch,up){
@@ -102710,13 +102783,13 @@ btn('tidy','批卖紫装',lock)+btn('expand','去扩容 ›',lock)+
 btn('best',lock?'脱战再换装':'换上更好的',!up||lock)+btn('junk','卖掉杂物',!hasJunk)+'</div>';
 const order=ch.bag.map((_,i)=>i);
 if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
-const pieces=khGearEnsure(ch).bag;
+const pieces=khGearEnsure(ch).bag,ups=khUps(ch).bag;
 const tiles=order.map(j=>{
 const x=ch.bag[j],item=khGearView(ITEM[x],ch),p=pieces[j],protect=khFitProtected(ch,x)&&!khFitSpares(ch,x,j);
 const bind=khGearBindLabel(p,protect),title=esc(item.n+(bind?' · '+bind:''));
 const tag=p.pending?'待':protect?'藏':!p.bound?'拍':p.source==='legacy'||p.template===p.id?'绑':'拾';
 return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+title+'" title="'+title+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
-cvs('data-it="'+x+'"',46)+(bind?'<span class="kbBind" data-bind="'+tag+'">'+tag+'</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
+cvs('data-it="'+x+'"',46)+(bind?'<span class="kbBind" data-bind="'+tag+'">'+tag+'</span>':'')+(ups.has(j)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
 }).join('')+'<div class="khFItem e"></div>'.repeat(Math.max(0,khBagCap(ch)-order.length));
 return body(tools,tiles,khFitBagDetails(),'gear')
 }
@@ -102977,6 +103050,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .kbTabs b{font:600 12px var(--num);margin-left:2px;color:#c5ad80}
 .kbTabs [aria-pressed=true],.kbJobs [aria-pressed=true],.kbTools [aria-pressed=true]{background:linear-gradient(#75502d,#382418);border-color:#d8aa60;color:#ffecb3;box-shadow:inset 0 1px #d9b87155}
 .kbTabs [aria-pressed=true] b{color:#ffdb81}
+.kbTabs .kbStash u{margin-left:3px;color:#a4ff9b;font-weight:900;text-decoration:none}
 .kbTabs .kbStash{background:linear-gradient(#733623,#4a1e12);color:#ffe09d;border-color:#bd874f}
 .kbBody{grid-template-columns:minmax(0,1.48fr) minmax(232px,1fr);grid-template-rows:minmax(0,1fr)}
 .kbLeft{min-height:0;display:flex;flex-direction:column}
@@ -103064,11 +103138,12 @@ const use=mayEquip(CH,it),dupe=old?.id===id&&(!piece||piece.uid===worn?.uid),can
 const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
 const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,khBagItem(CH,i),khWornItem(CH,slot));
 const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
-const together=khSetUp(CH,id)?'<div class="ok">T'+it.setTier+' 已凑齐，点「换上更好的」可一次穿齐六件。</div>':'';
+const suit=khSetUp(CH,id),wait=suit?0:khSetWait(CH,it);
+const together=suit?'<div class="ok">T'+it.setTier+' 攒到 '+suit+' 件，点「换上更好的」一次换好。</div>':wait?'<div class="gold">T'+it.setTier+' 再攒 '+wait+' 件就整套换上，先别分解。</div>':'';
 const sealed=khSealed(it);
 const compare=use?'<div class="khFCompare">'+
 (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-(old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
+(old?'<div>对比　'+itName(old.id)+'</div><div class="khFSource">身上这件　'+khGearBindLabel(worn)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+together+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id},plan?null:piece,slot):'')+cmp+(loss?'<div class="bad">'+(suit?'只换这一件，':'')+loss+'</div>':'')+'</div>':'';
 h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare,piece})+
 (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':piece?.pending?'<div class="khFSeal">选定洗练结果后才能出售</div>':protect?'<div class="khFSeal">换装方案已保护这件装备，不能出售</div>':spare?'<div class="khFSeal">换装有同款可用，这件可卖给商人。</div>':'')+'</div>'+
 '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
@@ -103268,7 +103343,13 @@ if(current.legend&&!khSealed(current)||bonus)KhPlate.page('卸下装备',{bg:'we
 break
 }
 case 'stats':popup('详细属性',khStatSheet(CH),[{t:'返回',fn:khFitBack}]);break;
-case 'best':if(equipBest(CH))update();else sfx('fail');break;
+case 'best':{
+const log={},n=equipBest(CH,log);
+if(n||log.sold)update();else sfx('fail');
+const say=[n?'换上 '+n+' 件':'',log.sold?'卖掉 '+log.sold+' 件杂物，得 '+num(log.gold)+' 金':'',log.left?'背包满了，还有更好的在待领取':''].filter(Boolean);
+if(say.length)toast(say.join('　'));
+break
+}
 case 'junk':{
 const junk=()=>CH.bag.filter(x=>isJunk(CH,x));
 const items=junk(),total=items.reduce((sum,x)=>sum+ITEM[x].price,0);
@@ -133918,10 +133999,10 @@ const KhPosts=(()=>{
   // 按等级该在哪一章。满级停在最后一章。
   const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
   // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
-  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
+  const onward=(chap,ch)=>{const k=chapOf(ch);if(ch.lv>=LV_CAP)return {...BOOK[k].end,far:1};return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
   function leap(ch){
     const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
-    if(view(k,ch).phase==='end')return WorldAtlas.open();
+    if(view(k,ch).phase==='end')return ch.lv>=LV_CAP?enterCity():WorldAtlas.open();
     return Journey.warp(ch.khWayBack?.id===id&&Journey.previous()?'resume':id)
   }
   const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
@@ -133955,7 +134036,7 @@ const KhPosts=(()=>{
   }
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
+    // 老存档里据点和副本都交完了，等级还差一点的：指去门口再打一趟，升到了自然就走完。现在最后一轮交差会补到本章等级，见 rest。
     if(!post&&!past&&list.length){
       const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
       if(d){
@@ -134008,9 +134089,15 @@ const KhPosts=(()=>{
     const id=greenFor(ch.cls,gift.gear,gift.t??tierOf(post.lv[1]));
     return id&&ITEM[id]&&mayEquip(ch,ITEM[id])?id:''
   }
+  // 本章最后一轮交差，经验至少补到本章的等级。章末副本打完说好的两趟就够，不用再刷。
+  function rest(v,ch){
+    const list=chain(v.chap,ch),last=list.at(-1),to=BOOK[v.chap].to;
+    if(v.post!==last||v.wave!==last.waves.at(-1))return 0;
+    let n=-ch.xp;for(let i=ch.lv;i<to;i++)n+=xpNeed(i);return n
+  }
   function prize(v,ch){
     const g=v.wave.gift||{};
-    return {xp:ch.lv>=LV_CAP?0:v.jobs.reduce((n,j)=>n+j.worth,0),gold:g.gold||0,pot:g.pot||0,item:gear(ch,g,v.post)}
+    return {xp:ch.lv>=LV_CAP?0:Math.max(rest(v,ch),v.jobs.reduce((n,j)=>n+j.worth,0)),gold:g.gold||0,pot:g.pot||0,item:gear(ch,g,v.post)}
   }
   function turnin(chap,ch){
     const v=view(chap,ch);if(v.phase!=='turnin')return null;
@@ -134028,7 +134115,7 @@ const KhPosts=(()=>{
       if(!j||v.again)continue;
       if(v.phase==='offer')accept(chap,CH);
       const r=hit(chap,CH,j.id);
-      if(r)feed(j.t+'　'+r.have+' / '+r.need+(r.all?'　回去找'+v.post.npc.name:''),'#ffd766')
+      if(r)feed(j.t+(r.all?'　打够了，回去找'+v.post.npc.name:r.full?'　打完了':'　还剩 '+(r.need-r.have)+' 趟'),'#ffd766')
     }
   }
   /* —— 任务栏 —— 每项一行，一眼看清要干什么。row.id 供点按时认是哪一项 */
@@ -134038,7 +134125,7 @@ const KhPosts=(()=>{
     const head={txt:(walking?'赶路 · ':'')+P.name,id:'head',head:1};
     if(v.phase==='offer')return [head,{txt:'！找'+P.npc.name+(state(chap,ch).w?'接任务':'，接任务'),id:'npc',mark:'!'}];
     if(v.phase==='turnin')return [head,{txt:'？回去找'+P.npc.name+'交任务',id:'npc',mark:'?',done:true}];
-    return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
+    return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.ok?(j.need>1?'　'+j.have+' / '+j.need:'　已完成'):j.k==='dungeon'&&!v.again?'　还剩 '+(j.need-j.have)+' 趟':j.need>1?'　'+j.have+' / '+j.need:''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
   }
   function focus(chap,ch,id){const v=view(chap,ch),j=v.jobs.find(j=>j.id===id&&!j.ok);if(!j)return false;state(chap,ch).at=id;return true}
   /* —— 窗口 —— host 由各章给：
@@ -134067,13 +134154,16 @@ const KhPosts=(()=>{
   function shut(host,then){uiShow('');PAUSED=false;ACC=0;LAST=performance.now();host.after?.();then?.()}
   // 场上的主角自己带着药水数，不同步的话下一拍会把刚发的盖回去。
   const sip=ch=>{if(ch===CH&&G?.player&&ch.pot>G.player.pot)G.player.pot=ch.pot};
+  // 任务给的装备去了哪，交差那行字里说清楚
+  const PUT={worn:' · 已穿上',bag:' · 放进背包',full:' · 背包满了，在待领取'};
   function pay(host,ch,r){
     if(host.award){host.award(r);sip(ch);return}
     ch.gold+=r.gold;if(r.pot){ch.pot=Math.min(POT_MAX,ch.pot+r.pot);sip(ch)}
     const got=gainXp(ch,r.xp);
-    if(r.item)khQuestStore(ch,r.item,r.source);
+    const put=r.item?khQuestWear(ch,r.item,r.source):'';
+    if(put==='worn'&&G)syncHero();
     if(got.up)onLevelUp();
-    feed('任务完成'+(got.v?'　经验 +'+num(got.v):'')+(r.gold?'　金币 +'+r.gold:''),'#ffd766')
+    feed('任务完成'+(got.v?'　经验 +'+num(got.v):'')+(r.gold?'　金币 +'+r.gold:'')+(put?'　'+ITEM[r.item].n+PUT[put]:''),'#ffd766')
   }
   // 站在 NPC 面前时调用。该接就接，该交就交，交完有下一轮的顺手接上。
   function talk(host){
@@ -134154,7 +134244,7 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&(s.route===undefined||s.route===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth,PUT}
 })();
 
 ;
@@ -134542,7 +134632,7 @@ KhPosts.define('south',(()=>{
        gift:{gold:200,gear:'head',t:4,pot:3}}]},
     {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'dg-ruins',
      next:'你已经能独当一面了。过了北桥就是青岚泽，那边更热闹。',
-     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒，多打几趟就能升到十级。',done:'门里终于安静了。这件胸甲，是你该得的。',
+     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒。打两趟回来找我，就有十级了。',done:'门里终于安静了。这件胸甲，是你该得的。',
        jobs:[{id:'ruins1',k:'dungeon',dg:'ruins',n:2,t:'打通星陨遗迹',at:'ruins',lv:9}],
        gift:{gold:300,gear:'chest',t:4}}]}
   ];
@@ -134699,7 +134789,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      gift:{gold:240,gear:'wrist',pot:2}}]},
   {id:'xiong',name:'凶水泽门前',zone:'altar',lv:[18.6,20],npc:{name:'守坛祭司',cls:'priest',race:'zhong',at:['altar',330,151]},bg:'altar',
    next:'九婴倒了，水也清了。过沉龙渡就是幽都山，那边更冷，也更热闹。',
-   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，多打几趟就能升到二十级。',done:'门里终于安静了。这把家伙，是你该得的。',
+   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，打两趟再回来找我。',done:'门里终于安静了。这把家伙，是你该得的。',
      jobs:[{id:'xiong1',k:'dungeon',dg:'xiong',n:2,t:'打通凶水泽',at:['altar',432,150],lv:18}],
      gift:{gold:500,gear:'weapon',pot:3}},
     {say:'祭坛底下是北泽水闸，守闸鳗缠着闸轮不放。从祭坛中间下去打倒它，把灯芯带上来。',done:'水下六处你都走遍了！这条项链，配得上你。',
@@ -134840,7 +134930,7 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:150,gear:'g_trk_6',pot:3}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
      next:'你已经能独当一面了。东天口往外就是涿鹿之野，去吧。',
-     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它，多打几趟就能升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',
+     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它。打两趟回来找我，就有三十级了。',done:'门里静下来了。这件胸甲，是你该得的。',
        jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28,x:16}],
        gift:{gold:300,gear:'chest'}}]}
   ]}
@@ -134983,7 +135073,7 @@ KhPosts.define('zhuolu',(()=>{
     {id:'duanji',name:'断戟门',zone:'zhuolu',lv:[38.5,40],npc:{name:'石磬',title:'守门人',cls:'warrior',race:'kuafu',at:['g16',238,228]},bg:'dg-tiangui',
      next:'你满级了。回主城找集合石，和大伙去打团本吧。',
      waves:[
-      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人，多打几趟就满级。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
+      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人。两座各打一趟，回来就满级了。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
        jobs:[
         {id:'duanji1',k:'dungeon',dg:'tiangui',n:1,t:'打通北极天柜',at:['g16',432,208],lv:38,x:20},
         {id:'duanji2',k:'dungeon',dg:'liubo',n:1,t:'打通流波海墟',at:['g12',432,208],lv:38,x:20}],
@@ -135208,6 +135298,12 @@ function khQuestStore(ch,id,source){
     toast('背包已满，'+ITEM[id].n+'已放入待领取')
   }
   return result
+}
+// 交任务给的装备：比身上的好就直接穿上。方案里收着的、要成套换的不动，背包满了也不替他卖东西。
+// 返回 worn 穿上了、bag 在背包、full 在待领取
+function khQuestWear(ch,id,source){
+  const put=khQuestStore(ch,id,source),at=ch.bag.lastIndexOf(id);
+  return put==='bag'&&khSingleUp(ch,id,at)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,ITEM[id])])&&equip(ch,at)?'worn':put
 }
 
 ;// 同一张章图只按内容版本缓存。所有等待均可取消，过期请求无法切换场景。
@@ -136989,7 +137085,7 @@ const SouthPosts=d=>{
     count(r);
     if(chain===j.id&&r&&!r.full)go();else chain=''
   }
-  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完便停下，等玩家回去交。
+  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完就回去交差，该去下一个据点也自己走过去。
   // 只看有没有离开原地，不看脚下动没动，免得来回蹭两步就一直不走。
   function roam(dt,v){
     const g=d.nativeGame,u=g.player;
@@ -137000,7 +137096,7 @@ const SouthPosts=d=>{
     if(back){if((rest+=dt)>=1){back=false;rest=0;go()}return}
     // 要下井的事一路包到底：走到井口下去，打完上来，回去找人交。
     const same=v.phase==='work'&&zoneOf(v,v.at)===d.zone;
-    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
+    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():v.phase!=='work'?npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
     if((rest+=dt)<1.4)return;
     rest=0;
     const t=target(v);
@@ -137036,9 +137132,7 @@ const SouthPosts=d=>{
     if(r.gold){ch.gold+=r.gold;notes.push('金币 +'+r.gold)}
     if(r.pot){ch.pot=Math.min(POT_MAX,ch.pot+r.pot);notes.push('药水 +'+r.pot)}
     if(r.item){
-      const put=khQuestStore(ch,r.item,r.source);
-      const worn=put==='bag'&&khSingleUp(ch,r.item)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,ITEM[r.item])])&&equip(ch,ch.bag.lastIndexOf(r.item));
-      notes.push(ITEM[r.item].n+(worn?' · 已穿上':''))
+      notes.push(ITEM[r.item].n+KhPosts.PUT[khQuestWear(ch,r.item,r.source)])
     }
     d.friends?.shared(r.xp);d.fight.stats();
     feed('任务完成　'+notes.join('　'),'#ffd766')
@@ -137048,6 +137142,8 @@ const SouthPosts=d=>{
   }
   function tick(dt){
     const v=now();
+    // 包里、待领取里有比身上好的，提醒一次就够
+    if(!s.tips.gear&&d.t>=guideUntil&&ch.lv>=3&&!battle()&&khAnyUp(ch))clue('gear','有更好的装备，打开背包点「换上更好的」',7);
     idle=p.moving||d.trip?0:idle+dt;
     if(d.handPressed||battle())chain='';
     if(d.zone!=='hollow')folk.tick(dt);
@@ -139563,7 +139659,12 @@ function PineFight(d,g,K) {
     g.input.target=a.id;return true
   }
   function skill(id){const i=P.sk.indexOf(id);if(i<0)return false;g.input.press.push(i);return true}
-  return {enter,info,battle,safe,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
+  // 荒原的三只：任务做过以后才出来，倒下两分半再来
+  const elites=()=>lairs.filter(([area,at])=>at&&quest.passed(LAIRS[area][2])).map(([area,at])=>{
+    const [mob,lv]=LAIRS[area],a=roaming[area],left=a?0:Math.max(0,(d.state.eliteNext?.[area]||0)-clock());
+    return {mob,lv,x:a?a.x:at.x,y:a?a.y:at.y,left,u:a?.u}
+  });
+  return {enter,elites,info,battle,safe,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
     killer:()=>index[g.ev.filter(e=>e.k==='dmg'&&e.t===P.id).at(-1)?.s]||player.hurtBy,
     adds,duelHit,duelStart,
     habitats:()=>nests,pick,skill,potion:()=>{g.input.pot=1}};
@@ -140732,7 +140833,7 @@ function pineUI(g){
       const atCamp=d.zone!=='hollow'&&len2(p.x-g.camp[0],p.y-g.camp[1])<340;
       if(g.manual&&atCamp)o.stay=true;
       if(!atCamp)o.stay=false;
-      o.hold=atCamp&&o.stay;
+      o.hold=atCamp&&o.stay&&KhPosts.view('south',d.ch).phase!=='work';      // 手头有活就出门，不在村口守着
       autoWiden(g,p,o);
       o.mobs=g.units.filter(u=>u.team===1&&u.alive&&u.pineActor?.job).map(u=>u.mob)
     }
@@ -143141,7 +143242,7 @@ const QPosts=(()=>{
   if(QTide.active(G)){const e=QTide.target(G,QTide.active(G));if(e)G.player.pick=G.input.target=e.id;return}
   if(id&&id!=='npc')KhPosts.focus(CHAP,CH,id);
   const v=view();
-  if(v.phase==='end'&&CH.lv>=book.to)return WorldAtlas.open();
+  if(v.phase==='end'&&CH.lv>=book.to)return KhPosts.leap(CH);
   if(QL.locked()){
    // 只换目标，不碰 input.target：那算玩家自己动手，会把正在走的路线停掉。打完由 follow 接着带。
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
@@ -143185,8 +143286,8 @@ const QPosts=(()=>{
   if(!r)return;
   KhPosts.tick(r);
   if(r.full){sfx('quest');if(g.ql.chase)g.ql.next=true}else KhPosts.focus(CHAP,CH,r.job.id);
-  // 岸上的做完就停手。水下的做完了，全自动自己浮上来回去交；另外两档等他点「浮出」。
-  if(r.all)g.ql.chase=g.ql.next=!!(g.ql.sub&&g.auto);
+  // 都做完了，全自动自己回去交，在水下就先浮上来；另外两档停手，等他点「浮出」或任务栏。
+  if(r.all)g.ql.chase=g.ql.next=!!g.auto;
   QL.status();if(r.full)QL.save()
  }
  function events(g){
@@ -143235,6 +143336,7 @@ const QPosts=(()=>{
  // 摇杆推开一小段还接着带路，走远了就算玩家自己要逛。
  function follow(g,v){
   const q=g.ql,p=g.player,I=g.input,stick=Math.hypot(I.mx,I.my)>.05;
+  if(g.auto&&!q.wasAuto&&(v.phase==='turnin'||v.phase==='offer'))q.chase=q.next=true;
   if(g.auto&&!q.wasAuto&&v.phase==='work'&&v.at?.k!=='dungeon'&&(!q.sub||wet(v.at))){
    q.chase=true;
    const c=live(v,'kill').filter(j=>near(at(j.at),p)<900).sort((a,b)=>near(at(a.at),p)-near(at(b.at),p))[0];
@@ -143247,7 +143349,7 @@ const QPosts=(()=>{
   if(g.t<(q.idle||0))return;
   q.hand=null;
   if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0)||busy(g))return;
-  if(v.phase!=='work'||q.ask){if(q.next)lead(v);else q.chase=false;return}
+  if(v.phase!=='work'||q.ask){if(q.next||g.auto&&v.phase==='turnin')lead(v);else q.chase=false;return}      // 回去路上被怪打断，打完接着回
   const j=v.at,on=g.auto||q.next;
   if(!on||j.k==='dungeon'&&!q.next)return;
   if(wet(j)){if(!q.sub||j.k==='look'||fit())lead(v);return}
@@ -143750,6 +143852,7 @@ const QL=(()=>{
      const dx=(e.x-p.x)*kx,dy=(e.y-p.y)*ky;
      if(Math.abs(dx)<w/2-2&&Math.abs(dy)<h*.38){c.beginPath();c.arc(cx+dx,cy+dy,e.elite?3:1.7,0,PI*2);c.fill()}
    }
+   if(khMiniOn('foe'))KhElites.mini(c,G,a=>{const dx=(a.x-p.x)*kx,dy=(a.y-p.y)*ky;return Math.abs(dx)<w/2-4&&Math.abs(dy)<h*.38&&[cx+dx,cy+dy]});
    c.fillStyle='#071e20e8';c.fillRect(x,y+h-17,w,18);
    const tag=HUD.mark&&khMiniOn('quest')?KhPosts.badge():'';
    if(tag)KhPosts.pin(c,cx+(HUD.mark[0]-p.x)*kx,cy+(HUD.mark[1]-p.y)*ky-3,tag,16);
@@ -143812,7 +143915,13 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
+ // 岸上有名的精英：据点做过去以后留在老地方，倒下四分钟再来
+ const elites=()=>sub()?[]:G.spawns.flatMap((s,i)=>{
+   if(!MOB[s.mob].elite)return [];
+   const u=G.units.find(e=>e.spawnI===i&&e.alive),left=u?0:Math.max(0,G.respawn.find(r=>r.i===i)?.t||0);
+   return [{mob:s.mob,lv:s.lv,x:u?.x??s.x,y:u?.y??s.y,left,u}]
+ });
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,elites,mateRide,mateName:k=>heroNames[k]}
 })();
 
 ;
@@ -144337,6 +144446,29 @@ const WorldAtlas=(()=>{
   return {open,close}
 })();
 
+;/* 野外精英的地图标记。大地图、右栏、小地图都从这里取：老地方在哪、叫什么、倒下以后还有多久再来。
+   只管怎么标，刷新还是各章自己管：陨星荒原 nativeFight、青岚泽 tour、幽都山和涿鹿 ridge/core 的 patrols。 */
+const KhElites=(()=>{
+ const SKULL='M12 2.5C6.9 2.5 3.5 6 3.5 10.4C3.5 13.2 4.9 15.2 7 16.3V20.5H9.6V18.4H11V20.5H13V18.4H14.4V20.5H17V16.3C19.1 15.2 20.5 13.2 20.5 10.4C20.5 6 17.1 2.5 12 2.5ZM8.6 8.9A2.1 2.1 0 1 1 8.6 13.1A2.1 2.1 0 1 1 8.6 8.9ZM15.4 8.9A2.1 2.1 0 1 1 15.4 13.1A2.1 2.1 0 1 1 15.4 8.9Z';
+ // 每只：{mob,n,lv,x,y 本章地图坐标, left 还有几秒再来，在场的是 0, u 眼下站在场上的那只}
+ const list=g=>((g?.pine?g.pine.fight?.elites?.():g?.ql?QL.elites():g?.ridge?Ridge.QL.elites():null)||[]).map(a=>({...a,n:MOB[a.mob].n.split(' · ').pop(),elite:1,stop:70}));
+ const wait=s=>s<60?'1 分钟内':Math.ceil(s/60)+' 分钟后';
+ const label=a=>a.n+(a.left>0?' '+wait(a.left):' '+a.lv);
+ let path=null;
+ // 金边骷髅。倒下的灰掉
+ function draw(c,x,y,r,down){
+  path||=new Path2D(SKULL);
+  c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=down?'#3b3733':'#6d1713';c.fill();
+  c.lineWidth=Math.max(1.2,r*.18);c.strokeStyle=down?'#8d8678':'#ffcf58';c.stroke();
+  c.translate(x-r*.72,y-r*.72);c.scale(r*.06,r*.06);c.fillStyle=down?'#a59d8f':'#fff0cf';c.fill(path,'evenodd');c.restore()
+ }
+ // 小地图。put 把本章坐标换成小地图上的点，出了边框返回空
+ function mini(c,g,put){
+  for(const a of list(g)){const p=put(a.u?.pineActor||a.u||a);if(p)draw(c,p[0],p[1],5.2,a.left>0)}
+ }
+ return {list,wait,label,draw,mini,SKULL}
+})();
+
 ;// 主城、南境、青岚泽和原野外共用这一套地图。场景只提供坐标、地标和移动规则。
 const RegionAtlas=(()=>{
  let dispose=null;
@@ -144547,9 +144679,10 @@ const RegionAtlas=(()=>{
  }
  const read=g=>g.pine?south(g):g.ql?qRegion(g):Ridge.QL.region(g);
  function enemies(g,m){
-   const foes=[];
+   // 有名有姓的精英单独标，这里不重复画
+   const foes=[],named=new Set((m.elites=KhElites.list(g)).map(a=>a.u));
    for(const e of g.units){
-     if(e.team!==1||!e.alive||e.reset||!Number.isFinite(e.x+e.y)||g.pine&&!e.mob)continue;
+     if(e.team!==1||!e.alive||e.reset||!Number.isFinite(e.x+e.y)||g.pine&&!e.mob||named.has(e))continue;
      const pt=m.foePoint?m.foePoint(e):e;
      foes.push({x:pt.x,y:pt.y,n:e.name||e.def?.n||e.pineActor?.name||'敌方',lv:e.lv,elite:e.elite,stop:Math.min(72,(e.aggro||56)*.78)})
    }
@@ -144565,6 +144698,7 @@ const RegionAtlas=(()=>{
    const hasGoal=m.goal&&Number.isFinite(m.goal.x+m.goal.y);
    if(hasGoal)all.push({...m.goal,id:'tracked',n:m.goalName||'任务目标',icon:'◆',task:true});
    all.push(...(m.extra||[]).filter(a=>a.service),...m.sites,...(m.extra||[]).filter(a=>!a.service));
+   all.push(...m.elites.map(a=>({...a,id:'elite-'+a.mob,caption:a.left>0?KhElites.wait(a.left):'精英 '+a.lv+'级'})));
    const resources=!m.town&&typeof khResourceMap!=='undefined'?khResourceMap:null;
    const legend=resources?.legend(g);
    const group=a=>a.service||'sites';
@@ -144574,7 +144708,7 @@ const RegionAtlas=(()=>{
      if(a.service)return personRow(a,i);
      const name=esc(a.n),status=a.current?'当前':a.caption||(!a.fast&&a.lv?a.lv+'级':'');
      return '<div class="ra-row'+(a.task?' ra-task':a.current?' ra-here':'')+'">'+
-       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i>'+esc(a.icon||a.num)+'</i><b>'+name+'</b>'+
+       '<button data-site="'+esc(String(a.id))+'" data-i="'+i+'" aria-label="前往'+name+'"><i'+(a.elite?' class="ra-skull'+(a.left>0?' ra-down':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg>':'>'+esc(a.icon||a.num))+'</i><b>'+name+'</b>'+
        (status?'<small>'+esc(status)+'</small>':'')+'</button>'+
        (a.fast?'<button data-fast="'+i+'" aria-label="'+a.fastName+' · '+name+'">'+a.fastName+'</button>':'')+'</div>'
    }
@@ -144595,7 +144729,7 @@ const RegionAtlas=(()=>{
      '<div class="ra-tools"><button aria-label="缩小地图">−</button><button aria-label="放大地图">＋</button><button>复位</button><button aria-pressed="false">纯图</button></div></aside></div>'+
      '<footer><span class="ra-me">自己</span><span class="ra-quest">任务</span>'+
        (m.town?'<div class="ra-key"></div><small>点图标或右栏寻路　·　推摇杆取消</small>':
-         '<span class="ra-foe">敌方</span>'+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
+         '<span class="ra-foe">敌方</span>'+(m.elites.length?'<div class="ra-elite"><i class="ra-skull"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+KhElites.SKULL+'"/></svg></i>精英</div>':'')+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
      '</footer>'+filterMenu()+'</section>';
    PAUSED=true;HUD.mapBig=false;uiShow('region');khKeepRolling(close);
    const frame=el.querySelector('.ra-frame'),canvas=frame.querySelector('canvas'),c=canvas.getContext('2d');
@@ -144734,6 +144868,12 @@ const RegionAtlas=(()=>{
            pin(a,'place',12)
          }
        }
+       // 精英常驻，挨着地名编号就往旁边挪一点
+       if(filters.on('foe'))for(const a of m.elites){
+         const p=pixel(a);if(!inside(p))continue;
+         const [ox,oy]=[[0,0],[19,-9],[-19,-9],[0,21],[0,-21]].find(([i,j])=>pins.every(b=>gap(b,{x:p.x+i,y:p.y+j})>=19))||[0,0];
+         const q={x:p.x+ox,y:p.y+oy,a,type:'elite',r:13};pins.push(q);blocks.push(q)
+       }
        if(filters.on('foe'))for(const a of foes){
          const p=pixel(a);
          if(!inside(p)||showMe&&gap(p,player)<14||pins.some(b=>gap(p,b)<(b.type==='foe'?bound((m.tile?58:39)/scale,12,58):18)))continue;
@@ -144747,6 +144887,7 @@ const RegionAtlas=(()=>{
            c.save();c.translate(x,y);c.rotate(Math.PI/4);c.lineWidth=2;c.strokeStyle='#482f0d';c.fillStyle='#ffda60';
            c.fillRect(-6,-6,12,12);c.strokeRect(-6,-6,12,12);c.fillStyle='#57401a';c.fillRect(-2.3,-2.3,4.6,4.6);c.restore()
          }else if(type==='dest')circle(x,y,5,'#fff2b1','#674508',2);
+         else if(type==='elite')KhElites.draw(c,x,y,9,a.left>0);
          else if(type==='foe'){
            circle(x,y,a.elite?7:6,'#a32220',a.elite?'#ffda75':'#ffb596',1.4);
            c.beginPath();c.moveTo(x-2.4,y-2.4);c.lineTo(x+2.4,y+2.4);c.moveTo(x+2.4,y-2.4);c.lineTo(x-2.4,y+2.4);
@@ -144759,23 +144900,26 @@ const RegionAtlas=(()=>{
        c.font='600 12px '+FONT;
        // 初始只展开疏散的地名。所有编号始终可以直接点，放大后再显示密集地名和敌人名称。
        const sparse=m.sites.length>9&&scale<1.45;
-       const labels=pins.filter(p=>p.type==='place'||p.type==='foe');
-       labels.sort((a,b)=>(a.type==='foe')-(b.type==='foe')||Number(!!b.a.current)-Number(!!a.a.current)||gap(a,player)-gap(b,player));
+       const labels=pins.filter(p=>['place','foe','elite'].includes(p.type));
+       labels.sort((a,b)=>(b.type==='elite')-(a.type==='elite')||(a.type==='foe')-(b.type==='foe')||Number(!!b.a.current)-Number(!!a.a.current)||gap(a,player)-gap(b,player));
        for(const p of labels){
          if(sparse&&tags.length>=8)break;
-         const enemy=p.type==='foe';
-         if(enemy?scale<2.2:p.type!=='place')continue;
-         const name=enemy?p.a.n+(p.a.lv?' '+p.a.lv:''):p.a.n;
+         const enemy=p.type==='foe',elite=p.type==='elite';
+         if(enemy&&scale<2.2)continue;
+         const name=elite?KhElites.label(p.a):enemy?p.a.n+(p.a.lv?' '+p.a.lv:''):p.a.n;
          const width=Math.ceil(c.measureText(name).width)+12;
          if(width>w-10)continue;
-         for(const [sx,sy] of [[0,-21],[0,21],[width/2+12,0],[-width/2-12,0]]){
+         // 精英的名字一定要看得见，压住采集点也写
+         const side=width/2+12,near=elite?blocks.filter(o=>!dots.includes(o)):blocks;
+         for(const [sx,sy] of [[0,-21],[0,21],[side,0],[-side,0],...(elite?[[side-8,-18],[8-side,-18],[side-8,18],[8-side,18]]:[])]){
            const x=bound(p.x+sx,3+width/2,w-3-width/2),y=p.y+sy;
-           if(y<11||y>h-11||blocks.some(o=>Math.abs(x-o.x)<width/2+10&&Math.abs(y-o.y)<20))continue;
-           if(tags.some(o=>Math.abs(x-o.x)<(width+o.w)/2+(sparse?26:4)&&Math.abs(y-o.y)<(sparse?42:22)))continue;
+           if(y<11||y>h-11||near.some(o=>o!==p&&Math.abs(x-o.x)<width/2+10&&Math.abs(y-o.y)<20))continue;
+           if(tags.some(o=>Math.abs(x-o.x)<(width+o.w)/2+(sparse&&!elite?26:4)&&Math.abs(y-o.y)<(sparse&&!elite?42:22)))continue;
            p.tag={x,y,w:width};tags.push(p.tag);
-           rr(c,x-width/2,y-9,width,18,3);c.fillStyle=enemy?'#321716ed':'#181714e0';c.fill();
-           c.lineWidth=.8;c.strokeStyle=enemy?'#ad614f':'#d2ad6b9e';c.stroke();
-           c.fillStyle=enemy?'#ffdac6':'#fff2ce';c.fillText(name,x,y+.6);break
+           rr(c,x-width/2,y-9,width,18,3);c.fillStyle=enemy||elite?'#321716ed':'#181714e0';c.fill();
+           const down=elite&&p.a.left>0;
+           c.lineWidth=elite?1.2:.8;c.strokeStyle=down?'#8d8678':elite?'#ffcf58':enemy?'#ad614f':'#d2ad6b9e';c.stroke();
+           c.fillStyle=down?'#cfc6b4':elite?'#ffe7a8':enemy?'#ffdac6':'#fff2ce';c.fillText(name,x,y+.6);break
          }
        }
      }
@@ -144828,6 +144972,7 @@ const RegionAtlas=(()=>{
      Object.assign(me,{x:now.me.x,y:now.me.y});
      m.route=now.route;m.dest=now.dest;
      foes.splice(0,foes.length,...enemies(g,now));
+     m.elites=now.elites;
      foes.sort((a,b)=>(+!!b.elite- +!!a.elite)||gap(a,me)-gap(b,me));
      draw()
    },250);
@@ -147610,6 +147755,7 @@ const TerrainMap=(()=>{
    c.beginPath();c.arc(X,Y,r,0,TAU);c.fillStyle=color;c.fill();c.strokeStyle=edge;c.lineWidth=.9;c.stroke()
   };
   if(khMiniOn('foe'))for(const e of g.units)if(e.team===1&&e.alive)dot(e,e.elite?3:2.1,'#f45d43');
+  if(khMiniOn('foe')&&!a)KhElites.mini(c,g,q=>{const [X,Y]=project(q.x,q.y);return Math.abs(X-cx)<w/2-4&&Math.abs(Y-cy)<H/2-4&&[X,Y]});
   if(khMiniOn('place'))for(const n of g.npcs)dot(n,2.15,'#aafca1');
   const mark=a?Flight.data.aim:HUD.mark&&{x:HUD.mark[0],y:HUD.mark[1]};
   if(mark&&khMiniOn('quest')){
@@ -148921,9 +149067,10 @@ const Posts=(()=>{
     n.till=g.t+30;q.pick=null;sfx('click');
     tell(KhPosts.hit(chap(),CH,n.job.id))
   }
-  /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务后开始，推摇杆就停。 */
+  /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务、开全自动后开始，推摇杆就停。
+     全自动里推摇杆只是暂时接手，松手三秒接着走。autoOn 这次全自动已经带过了，held 推开前正在走，hand 几时还手。 */
   // mine 是带路替玩家锁的那只，和玩家亲手点的分开。
-  let run=false,wait=0,falls=0,mine=0;
+  let run=false,wait=0,falls=0,mine=0,held=false,hand=0,autoOn=false,lastG=null;
   const walk=(...a)=>{if(!QL.nav(...a))run=false};
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
   const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
@@ -148979,7 +149126,7 @@ const Posts=(()=>{
     if(id)KhPosts.focus(chap(),CH,id);
     if(aloft())return Ridge.QL.quest.go();
     const v=view();
-    if(v.phase==='end')return WorldAtlas.open();
+    if(v.phase==='end')return KhPosts.leap(CH);
     run=true;wait=G.t+.8;
     if(v.phase!=='work'){
       if(near())return talk();
@@ -149037,8 +149184,17 @@ const Posts=(()=>{
   const on=()=>!!CH&&!!G?.ridge;
   const talk=()=>{const h=host();return h?KhPosts.talk(h):false};
   function halt(){run=false;Ridge.QL.cancel()}
+  // 换了地图、自己在云上逛、正在滑翔的时候不拽人。
+  function resume(g){
+    if(lastG!==g){lastG=g;autoOn=g.auto;held=false}
+    if(!g.auto)autoOn=held=false;
+    if(Math.hypot(g.input.mx,g.input.my)>.05){held=held||run;run=false;hand=g.t+3;return}
+    if(!g.auto||run||autoOn&&!(held&&g.t>=hand)||aloft()||Flight.active||Ridge.QL.locked())return;
+    autoOn=true;held=false;
+    const v=view();if(v.phase==='offer'||v.phase==='turnin'||v.phase==='work'&&v.at.k!=='dungeon')go()
+  }
   function tick(g,dt){
-    if(Math.hypot(g.input.mx,g.input.my)>.05)run=false;
+    resume(g);
     for(const j of todo(view()))if(j.k==='look'&&!j.trip&&gap(at(j.at),g.player)<LOOK)tell(KhPosts.hit(chap(),CH,j.id));
     gather(g,dt);if(!aloft())Beast.serve(g);
     if(g.tick%6===0)drive(g)
@@ -149277,6 +149433,15 @@ const QL=(()=>{
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
  }
+ // 地图上标的就是它们。任务要打同名的、把它让开的时候不标
+ const elites=()=>{
+   const now=Date.now();
+   return patrols.filter(a=>a[0][0]===zone()).flatMap(([id,mob,x,y])=>{
+     const at=smooth(id,x,y),u=G.units.find(e=>e.mob===mob&&e.alive&&!e.postJob);
+     if(!u&&Posts.crowded(mob,at))return [];
+     return [{mob,lv:u?.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1)),x:u?.x??at.x,y:u?.y??at.y,left:u?0:Math.max(0,((state.eliteNext?.[mob]||0)-now)/1000),u}]
+   })
+ };
  // 名册里的人先站好，同名的和挤在一处的旧居民就不摆了。
  function spawnField(g){
   g.spawns=[];g.npcs=[];
@@ -149424,6 +149589,17 @@ const QL=(()=>{
    return true
  }
 
+ // 全自动时被撞进石缝：他够不着怪，怪也够不着他，脱不了战，带路又要等脱战，就一直僵着。僵满五秒挪到旁边接得上路的地方
+ let jam=0;
+ function unjam(g,dt){
+   const p=g.player;
+   if(!g.auto||Flight.active||QGeo.landing(p.x,p.y)){jam=0;return}
+   const foes=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+   if(!foes.length||foes.some(e=>QGeo.clear(p.x,p.y,e.x,e.y))){jam=0;return}
+   if((jam+=dt)<5)return;
+   jam=0;const out=wayOut(p,foes[0]);
+   if(out)Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0})
+ }
  function tick(g){
    state.clock+=TICK;const p=g.player,q=g.ridge;
    if(!p.alive)return;
@@ -149432,6 +149608,7 @@ const QL=(()=>{
    QWild.tick(g,TICK);Posts.tick(g,TICK);if(g!==G)return;
    if(q.ally&&!q.ally.alive&&g.calm>4){let u=q.ally;u.x=u.px=p.x;u.y=u.py=p.y;u.hp=u.hpMax;u.alive=true;u.buffs=[];u.act=''}
    if(g.tick%5)return;
+   unjam(g,5*TICK);
    for(let j=g.units.length-1;j>=0;j--){const u=g.units[j];if(!u.alive&&u.team===1&&u.deadT>8){g.units.splice(j,1);delete g.byId[u.id]}}
    const point=QNear(p.x,p.y);
    if(q.id!==point.id){q.id=point.id;status()}
@@ -149657,7 +149834,7 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
+ return {releaseArt,elites,enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,way,tick,events,hud,status,show,over,tap,point,release,mini,panel,floor,get state(){return state},locked,spawn,smooth,discover,promote,enemy,beastAction,key,launch,region,questHTML,bindQuest}
 })();
 
 ;// 十八幅地标的近景。坐标沿用 QXY 的 864 × 400 构图，山路与碰撞由原章管理。
@@ -152204,6 +152381,17 @@ async function passage(id,u,v){
    return true
  }
 
+ // 全自动时被撞进石缝：他够不着怪，怪也够不着他，脱不了战，带路又要等脱战，就一直僵着。僵满五秒挪到旁边接得上路的地方
+ let jam=0;
+ function unjam(g,dt){
+   const p=g.player;
+   if(!g.auto||Flight.active||QGeo.landing(p.x,p.y)){jam=0;return}
+   const foes=g.units.filter(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
+   if(!foes.length||foes.some(e=>QGeo.clear(p.x,p.y,e.x,e.y))){jam=0;return}
+   if((jam+=dt)<5)return;
+   jam=0;const out=wayOut(p,foes[0]);
+   if(out)Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0})
+ }
 
   function floor(c){
    if(zone()==='s')Flight.stands?.(c);      // 云上那份没有起飞台

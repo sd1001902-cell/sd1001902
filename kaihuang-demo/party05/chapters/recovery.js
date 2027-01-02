@@ -35,3 +35,9 @@ function khQuestStore(ch,id,source){
   }
   return result
 }
+// 交任务给的装备：比身上的好就直接穿上。方案里收着的、要成套换的不动，背包满了也不替他卖东西。
+// 返回 worn 穿上了、bag 在背包、full 在待领取
+function khQuestWear(ch,id,source){
+  const put=khQuestStore(ch,id,source),at=ch.bag.lastIndexOf(id);
+  return put==='bag'&&khSingleUp(ch,id,at)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,ITEM[id])])&&equip(ch,at)?'worn':put
+}

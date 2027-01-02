@@ -32,7 +32,12 @@
 #s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-x pan-y}
 .ra-row b{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:500}
 .ra-row i{font:600 11px var(--num);color:#ffde99;border-radius:50%;display:grid;place-items:center;border:1px solid #aa8858aa;width:19px;height:19px;flex:none}
-.ra-row small{font-size:11px;max-width:38%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+.ra-skull svg{width:13px;height:13px;fill:#fff0cf}
+#s-region .ra-skull{background:#6d1713;border-color:#ffcf58}
+#s-region .ra-skull.ra-down{background:#3b3733;border-color:#8d8678;opacity:.8}
+.ra-elite{display:inline-flex;align-items:center;gap:4px}
+.ra-elite i{display:grid;place-items:center;width:16px;height:16px;border:1px solid;border-radius:50%}
+.ra-row small{font-size:11px;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 #s-region .ra-row [data-fast]{padding:4px;font-size:12px;color:#e6c48d;min-width:38px;min-height:31px;background:#302619;border:1px solid #80623d;border-radius:3px}
 .ra-task{color:#fbd886;background:#392d1b}
 .ra-task i{border:none;color:#ffcc57}

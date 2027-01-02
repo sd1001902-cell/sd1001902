@@ -237,11 +237,13 @@ async function takeOver(arg){
   const cash=wealth(SAVE.khMarket),tax=SAVE.khMarket.tax,pieces=new Map()
   run();const b=SAVE.khMarket
   assert(b.shelf.length>100,'更新后第一次打开就应有货');assert.equal(b.tick,old.khMarket.tick);assert.equal(b.journal.length,old.khMarket.journal.length)
-  assert.equal(CH.gold,arg.gold);assert.equal(wealth(b)+b.tax-tax,cash,'接续时居民的钱对不上')
+  // 居民手快的时候，我竞拍的那单接续当场就被人加价，订金要原样退回
+  const lost=CH.khEco.market.log.find(r=>r.id===arg.lot.id&&r.kind==='out');if(lost)assert.equal(lost.refund,arg.lot.start)
+  assert.equal(CH.gold,arg.gold+(lost?.refund||0));assert.equal(wealth(b)+b.tax-tax,cash,'接续时居民的钱对不上')
   for(const c of JSON.parse(khReadDisk()).chars)assert(c.khEco.market.orders.every(o=>!o.seller||o.hold))
   const mine=()=>m.snapshot(CH).orders.filter(o=>!o.seller||o.hold)
   for(const o of mine())assert.equal(o.end,o.from+1800000,'旧单仍按半小时')
-  assert.equal(mine().length,2);assert.equal(m.gearSnapshot(CH).orders[0].end,arg.now+1800000)
+  assert.equal(mine().length,lost?1:2);assert.equal(m.gearSnapshot(CH).orders[0].end,arg.now+1800000)
   for(const o of m.orders()){pieces.set(o.gear?.uid,(pieces.get(o.gear?.uid)||0)+1)}
   for(const [uid,n] of pieces)if(uid)assert.equal(n,1)
   const ore=CH.khEco.mats.mine1;now+=31*60000;run()

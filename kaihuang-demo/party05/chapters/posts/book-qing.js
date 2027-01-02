@@ -108,7 +108,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      gift:{gold:240,gear:'wrist',pot:2}}]},
   {id:'xiong',name:'凶水泽门前',zone:'altar',lv:[18.6,20],npc:{name:'守坛祭司',cls:'priest',race:'zhong',at:['altar',330,151]},bg:'altar',
    next:'九婴倒了，水也清了。过沉龙渡就是幽都山，那边更冷，也更热闹。',
-   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，多打几趟就能升到二十级。',done:'门里终于安静了。这把家伙，是你该得的。',
+   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，打两趟再回来找我。',done:'门里终于安静了。这把家伙，是你该得的。',
      jobs:[{id:'xiong1',k:'dungeon',dg:'xiong',n:2,t:'打通凶水泽',at:['altar',432,150],lv:18}],
      gift:{gold:500,gear:'weapon',pot:3}},
     {say:'祭坛底下是北泽水闸，守闸鳗缠着闸轮不放。从祭坛中间下去打倒它，把灯芯带上来。',done:'水下六处你都走遍了！这条项链，配得上你。',

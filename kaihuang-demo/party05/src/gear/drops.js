@@ -214,7 +214,7 @@ function khDrawLoot(boss,party,cls,random=MRND,heroic=false,ch=null){
   return {picks,ride};
 }
 function khExtraElite(ch,e,kills,out,random=MRND,drop=null){
-  const {picks,ride}=khDrawLoot(e.mob,null,ch.cls,random);
+  const {picks,ride:luck}=khDrawLoot(e.mob,null,ch.cls,random),ride=luck||(khWolfDue(ch)?'wolf':'');
   if(drop){
     if(picks[0])drop.items.push(picks[0].id);
     if(ride&&!khMountOwned(ch,ride)&&!ch.khCorpses?.rows?.some(r=>r.ride===ride))drop.ride=ride;

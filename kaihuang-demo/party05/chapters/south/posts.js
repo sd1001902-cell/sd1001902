@@ -188,7 +188,7 @@ const SouthPosts=d=>{
     count(r);
     if(chain===j.id&&r&&!r.full)go();else chain=''
   }
-  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完便停下，等玩家回去交。
+  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完就回去交差，该去下一个据点也自己走过去。
   // 只看有没有离开原地，不看脚下动没动，免得来回蹭两步就一直不走。
   function roam(dt,v){
     const g=d.nativeGame,u=g.player;
@@ -199,7 +199,7 @@ const SouthPosts=d=>{
     if(back){if((rest+=dt)>=1){back=false;rest=0;go()}return}
     // 要下井的事一路包到底：走到井口下去，打完上来，回去找人交。
     const same=v.phase==='work'&&zoneOf(v,v.at)===d.zone;
-    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
+    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():v.phase!=='work'?npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
     if((rest+=dt)<1.4)return;
     rest=0;
     const t=target(v);
@@ -235,9 +235,7 @@ const SouthPosts=d=>{
     if(r.gold){ch.gold+=r.gold;notes.push('金币 +'+r.gold)}
     if(r.pot){ch.pot=Math.min(POT_MAX,ch.pot+r.pot);notes.push('药水 +'+r.pot)}
     if(r.item){
-      const put=khQuestStore(ch,r.item,r.source);
-      const worn=put==='bag'&&khSingleUp(ch,r.item)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,ITEM[r.item])])&&equip(ch,ch.bag.lastIndexOf(r.item));
-      notes.push(ITEM[r.item].n+(worn?' · 已穿上':''))
+      notes.push(ITEM[r.item].n+KhPosts.PUT[khQuestWear(ch,r.item,r.source)])
     }
     d.friends?.shared(r.xp);d.fight.stats();
     feed('任务完成　'+notes.join('　'),'#ffd766')
@@ -247,6 +245,8 @@ const SouthPosts=d=>{
   }
   function tick(dt){
     const v=now();
+    // 包里、待领取里有比身上好的，提醒一次就够
+    if(!s.tips.gear&&d.t>=guideUntil&&ch.lv>=3&&!battle()&&khAnyUp(ch))clue('gear','有更好的装备，打开背包点「换上更好的」',7);
     idle=p.moving||d.trip?0:idle+dt;
     if(d.handPressed||battle())chain='';
     if(d.zone!=='hollow')folk.tick(dt);

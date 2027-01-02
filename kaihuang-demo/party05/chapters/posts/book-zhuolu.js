@@ -134,7 +134,7 @@ KhPosts.define('zhuolu',(()=>{
     {id:'duanji',name:'断戟门',zone:'zhuolu',lv:[38.5,40],npc:{name:'石磬',title:'守门人',cls:'warrior',race:'kuafu',at:['g16',238,228]},bg:'dg-tiangui',
      next:'你满级了。回主城找集合石，和大伙去打团本吧。',
      waves:[
-      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人，多打几趟就满级。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
+      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人。两座各打一趟，回来就满级了。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
        jobs:[
         {id:'duanji1',k:'dungeon',dg:'tiangui',n:1,t:'打通北极天柜',at:['g16',432,208],lv:38,x:20},
         {id:'duanji2',k:'dungeon',dg:'liubo',n:1,t:'打通流波海墟',at:['g12',432,208],lv:38,x:20}],

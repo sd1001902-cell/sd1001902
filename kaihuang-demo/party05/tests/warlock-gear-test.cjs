@@ -62,7 +62,7 @@ function check(){
     c.khEssence=1000;ok(khForge(c,'set'+t+'_warlock_hands'));eq(c.khEssence,1000-t*30-30);ok(!khForge(c,'set'+t+'_mage_hands'));ok(!khForge(c,'set'+t+'_warlock_weapon'));
   }
   {const c=hero(0);CH=c;for(const s of parts){c.eq[s]='set2_warlock_'+s;c.bag.push('set3_warlock_'+s)}
-    eq(khFullSetUpgrade(c,3).length,6);ok(equipBest(c)>=6);eq(khSetCount(c,3),6);
+    eq(khOutfit(c).pick.length,6);ok(equipBest(c)>=6);eq(khSetCount(c,3),6);
     const m=newChar('seal','human','mage','旁人');m.lv=40;m.bag=['set2_warlock_head'];ok(khOtherSuit(m,'set2_warlock_head'));eq(khSpareRows(m).length,1)}
   // —— 三、秘境：每个本、每一层 ——
   for(const ti of [0,1]){const c=hero(ti);CH=c;for(const d of KS_DG)for(let L=KS_MIN;L<=KS_LOOT_TOP;L++)for(let i=0;i<6;i++){const id=ksLootPick(c,d,L);rolls++;ok(id&&ITEM[id]&&mayEquip(c,ITEM[id]),d+L)}
