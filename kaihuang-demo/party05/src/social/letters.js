@@ -304,7 +304,7 @@ function khLettersTick(W,now=socNow()){
   const sent=p=>mail.some(m=>m.i===p.i&&socDayN(m.t)===day);
   const post=(p,x,kind,dg='',topic='',ks)=>{
     const m=khPalPost(CH,p,x,kind,dg,now,topic);
-    if(!m)return dirty;
+    if(!m)return false;      // 同一句话刚说过，换个人或换件事再试
     if(ks)m.ks=ks;
     if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
     return true;
@@ -313,8 +313,8 @@ function khLettersTick(W,now=socNow()){
   if(khPalUrgent(W,now,mail))return true;
   const asked=proactive.some(m=>m.dg&&socDayN(m.t)===day);
   const retry=khLetterRetry(W,now);
-  if(retry&&!sent(retry.p)&&!proactive.some(m=>m.kind==='raid'&&m.t>=CH.guild.auto.reports[0].t))
-    return post(retry.p,retry.x,'raid',retry.dg);
+  if(retry&&!sent(retry.p)&&!proactive.some(m=>m.kind==='raid'&&m.t>=CH.guild.auto.reports[0].t)&&
+    post(retry.p,retry.x,'raid',retry.dg))return true;
   const recent=mail.slice(0,6),known=[],newcomers=[];
   for(const p of W.P){
     if(p.f!==CH.fac||p.n===CH.name||p.kd===day&&p.kick>0||!socOnline(W,p,now)||sent(p))continue;
@@ -331,7 +331,7 @@ function khLettersTick(W,now=socNow()){
     const p=newcomers.find(q=>khRelProfile(q).style==='热心')||
       newcomers.find(q=>['help','chat'].includes(khLifeTrait(q)))||newcomers[0];
     const text=dgOpen()?'你好，我是'+p.n+'，有空一起打本？':'嗨，找到遗迹入口了喊我一起！';
-    return post(p,text,'hello',khLetterTarget(p,now));
+    return post(p,text,'hello',khLetterTarget(p,now))||dirty;
   }
   known.sort((a,b)=>b.score-a.score);
   const wish=proactive.some(m=>m.kind==='wish'&&now-m.t<2*KH_MAIL_DAY)?null:khLetterWish(now);
@@ -340,12 +340,12 @@ function khLettersTick(W,now=socNow()){
     if(loss&&MOB[loss.boss]&&khLetterAllowed(loss.dg,now,loss.boss)&&
       khLetterPlan(p,loss.dg,false,now)&&!recent.some(m=>m.i===p.i&&m.kind==='raid')){
       const health=loss.left>0&&loss.left<100?'，还剩 '+loss.left+'% 血':'没过';
-      return post(p,'上回一起打'+khTalkName(loss.boss)+health+'，再试试？','raid',loss.dg);
+      if(post(p,'上回一起打'+khTalkName(loss.boss)+health+'，再试试？','raid',loss.dg))return true;
     }
     if(wish&&khLetterPlan(p,wish.dg,false,now))
-      return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
+      if(post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg))return true;
     const car=khLetterKey(W,p,now,mail);
-    if(car)return post(p,car.x,'invite',car.ks.dg,'',car.ks);
+    if(car&&post(p,car.x,'invite',car.ks.dg,'',car.ks))return true;
     const dg=khLetterTarget(p,now);
     if(dg){
       const place=DUNGEON[dg].n,help=CH.lv>=socLv(W,p,now)+3;
@@ -356,21 +356,19 @@ function khLettersTick(W,now=socNow()){
       const options=[story,placeName+'走一趟？',placeName+'，你有空吗？','来不来'+placeName+'？','想去'+placeName+'，一起？',
         '今天刷'+placeName+'吗？','组个'+placeName+'？','有空带我去'+placeName+'吗？'];
       const line=options.find(x=>khPalMaySend(CH,p,now,x));
-      if(line)return post(p,line,help?'help':'invite',dg);
+      if(line&&post(p,line,help?'help':'invite',dg))return true;
     }
   }
   if(asked)return dirty;
-  // 每天至多用一次原有发信机会分享近况。先看徒弟，再看少数在线熟人。
+  // 每天至多用一次原有发信机会分享近况，看少数在线熟人。师徒没有入口了，信里也不提。
   if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
-    const school=khRel()?.journey?.school||[];
-    const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s.i)).filter(Boolean);
-    for(const a of new Set([...students,...known.slice(0,5)])){
+    for(const a of known.slice(0,5)){
       if(!a.r||a.r.retry)continue;
       const story=khReunionStory(W,a.p,a.r,a.style,now);
-      if(story&&!['study','student'].includes(story.topic)&&!/徒弟|师父/.test(story.x)){      // 师徒没有入口了，信里也不提
-        const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
+      if(story&&!['study','student'].includes(story.topic)&&!/徒弟|师父/.test(story.x)){
+        const text=story.topic==='retry'&&story.dg?
           '上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
-        return post(a.p,text,story.kind,story.dg,story.topic);
+        if(post(a.p,text,story.kind,story.dg,story.topic))return true;
       }
     }
   }
@@ -378,9 +376,9 @@ function khLettersTick(W,now=socNow()){
   for(const {p,style,mine} of known.slice(0,5)){
     const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
     if(gear&&!khPalShared(mail,now))
-      return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
+      if(post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share'))return true;
     const text=KH_LETTER_HELLO[style]||'来了呀，今天想去哪里？';
-    if(khPalMaySend(CH,p,now,text))return post(p,text,'hello');
+    if(khPalMaySend(CH,p,now,text)&&post(p,text,'hello'))return true;
   }
   return dirty;
 }

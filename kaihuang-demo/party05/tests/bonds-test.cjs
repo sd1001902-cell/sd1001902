@@ -121,11 +121,13 @@ async function scenario(incoming){
   const lastDay=W.d;
   for(let i=1;i<=120;i++){
     now+=86400000;socDays(W,socDayN(now));
-    if(i<=5)Object.assign(p,{a:0,ya:0,lo:lastDay});
-    if(i===6)Object.assign(p,{a:1,ya:0,lo:lastDay,s:3});
+    // 同队不满七天不算久别（用户 2027-01-02：昨晚还一起打团，今天来信说好久不见）
+    if(i<=7)Object.assign(p,{a:0,ya:0,lo:lastDay});
+    if(i===8)Object.assign(p,{a:1,ya:0,lo:lastDay,s:3});
     khJourneyTick(W,now);khAffTick(W,now);khLettersTick(W,now);
-    if(i===5)assert.equal(khRelPerson(CH,p).awayDay,lastDay+1);
-    if(i===6){
+    if(i===6)assert.equal(khRelPerson(CH,p).awayDay,undefined);
+    if(i===7)assert.equal(khRelPerson(CH,p).awayDay,lastDay+1);
+    if(i===8){
       const m=CH.khRel.mail.find(m=>m.kind==='return'&&m.i===p.i);
       assert.ok(m&&m.x.includes(khTalkName(boss))&&m.x.includes('首杀'));
       khLetterAct(m,'reply',back);
