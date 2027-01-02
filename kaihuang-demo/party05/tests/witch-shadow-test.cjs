@@ -67,7 +67,7 @@ function witch(){
   // 2 倒影：站着不动被追上、走回头路被撞、撞上掉一片；摇杆往哪推就往哪走。
   for(const heroic of [true,false]){
     const r=still('mage',heroic,45119),{g,b,p}=r,j=open(r);r.keep=true;
-    assert.equal(j.owner,p.id,'头一轮是玩家');p.x=p.px=b.arena.x+200;p.y=p.py=b.arena.y;j.holes.length=0;j.extra=null;j.shards.forEach(q=>q.x+=3000);
+    assert.equal(j.owner,p.id,'头一轮是玩家');p.x=p.px=b.arena.x+200;p.y=p.py=b.arena.y;j.holes.length=0;j.check=Infinity;j.shards.forEach(q=>q.x+=3000);
     j.until=g.t+60;run(r,(heroic?1.6:2.2)+2.8);assert.equal(j.hits,0,'三秒没到不该撞');
     run(r,.5);assert.equal(j.hits,1,'站着不动三秒后要被自己的倒影追上');
     // 掉一片：手上有一片，撞了就掉回地上，落点仍然走得到。
@@ -97,7 +97,7 @@ function witch(){
     const r=still('mage',heroic,50852),{g,p,n}=r,low=[];
     for(let turn=1;turn<=3&&g.state==='play';turn++){
       for(const u of g.party)u.hp=u.hpMax;
-      const j=open(r);assert.equal(j?.kind,'mirror');j.extra=null;j.holes.length=0;j.trail=[];j.born=Infinity;j.shards.forEach(q=>q.x+=3000);
+      const j=open(r);assert.equal(j?.kind,'mirror');j.check=Infinity;j.holes.length=0;j.trail=[];j.born=Infinity;j.shards.forEach(q=>q.x+=3000);
       n.court.next=Infinity;run(r,j.until-g.t+.05);
       if(g.state!=='play')break;
       assert(!n.cast);assert.equal(n.faults,turn);for(const u of g.party)u.hp=u.hpMax;

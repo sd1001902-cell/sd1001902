@@ -68,9 +68,11 @@ function throne(){
   for(const heroic of [false,true]){
     const {g,b,n,p}=battle('nt_witch',5,heroic,'mage');
     b.khRaidTune[2]=heroic?4.75:4.54;
-    tick(g,b,n,n.next);const j=n.cast;j.found=2;j.shards=[];j.holes=[];j.check=Infinity;
-    const hp=p.hp;tick(g,b,n,j.until+.01);
-    assert(Math.abs((hp-p.hp)/p.hpMax-(heroic?.10:.07))<.01,'镜片倍率重复 '+(hp-p.hp)/p.hpMax);
+    tick(g,b,n,n.next);const j=n.cast;j.holes=[];j.check=Infinity;assert.equal(j.owner,p.id);
+    // 倒影正好走到脚下。掉的血就是表里写的那个数，机制倍率不能再乘一遍。
+    j.trail=[{t:j.t0-9,x:p.x,y:p.y,f:0,w:0,m:0}];j.born=j.t0;
+    const hp=p.hp;tick(g,b,n,j.t0+1);
+    assert(Math.abs((hp-p.hp)/p.hpMax-(heroic?.62:.38))<.01,'倒影倍率重复 '+(hp-p.hp)/p.hpMax);
   }
   {
     const {g,b,n,p}=battle('nt_dragon',24,true,'rogue');

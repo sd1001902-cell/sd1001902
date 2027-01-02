@@ -17,7 +17,7 @@
   // 镜片只落在这几处（相对场地中心），路也只在 BOX 里找。都在画面里，躲开队伍框、技能键和脚下的血条。
   const EDGE=[[-360,50],[-335,185],[-335,-130],[-225,-285],[65,-320],[235,-295],[335,-160],[350,30],[325,175],[-150,200],[150,200]];
   const BOX=[-430,410,-350,250],inBox=(a,x,y,k=0)=>x-a.x>=BOX[0]-k&&x-a.x<=BOX[1]+k&&y-a.y>=BOX[2]-k&&y-a.y<=BOX[3]+k;
-  const TRIO=[[-290,50],[0,-185],[290,50]];
+  const TRIO=[[-272,112],[0,-4],[272,112]];      // 三个女巫的站位，相对玩家镜头的中心，别钻到按键和血条底下
   const hurt=(g,b,u,pct,name)=>raidHit(g,b,u,pct/(b.khRaidTune?.[2]||1),name);
   const count=(n,k)=>{n.tally[k]=(n.tally[k]||0)+1};
 
@@ -294,8 +294,10 @@
     n.veilAt=Infinity;count(n,'veil');
     b.swing=null;b.bc=null;b.act='raise';b.actT=0;
     Object.assign(j,{unlit:b.id,fakes:[],found:0,dealt:0,need:b.hpMax*R.need,wrong:0,tries:0});
+    // 镜头在玩家和场地中心之间（render/crown.js 的 crownFocus），照着它摆。
+    const me=g.player,cx=a.x+.42*(me.x-a.x),cy=a.y+10+.27*(me.y-a.y);
     TRIO.forEach(([x,y],i)=>{
-      const p=ntNear(b,a.x+x,a.y+y,50);
+      const p=ntNear(b,cx+x,cy+y,50);
       ev(g,{k:'boom',x:p.x,y:p.y,r:60});
       if(i===real){b.x=b.px=p.x;b.y=b.py=p.y;b.face=PI/2;return}
       const f=ntMinion(g,b,'nt_veil',p,'nt_witch','镜中女巫');
@@ -493,7 +495,7 @@
         const [x,y]=W2S(e.x,e.y),z=VIEW.z;
         c.save();c.fillStyle='rgba(6,0,18,.78)';c.beginPath();c.ellipse(x,y,62*z,62*z*KY,0,0,TAU);c.fill();
         // 影子朝画面下方拖出去，不会被身子挡住。
-        if(cv){c.translate(x,y+3);c.transform(1,0,.62,-.50,0,0);c.globalAlpha=.82;c.drawImage(cv,-150*z,-218*z*.98,300*z,254*z*.98)}
+        if(cv){c.translate(x,y+3);c.transform(1,0,.36,-.46,0,0);c.globalAlpha=.82;c.drawImage(cv,-150*z,-218*z*.98,300*z,254*z*.98)}
         c.restore()
       }
       if(j.found)ntDisk(c,b,64,'#ffe07a','#ffd45a2e',4);
@@ -566,7 +568,7 @@
       rest(g,b,n,e){return n.cast?.kind==='veil'&&(e===b||e.ntOwner===b.id)},
       status(g,b,n){
         const j=n.cast,s=j?Math.max(0,Math.ceil(j.until-g.t)):0;
-        return j?.kind==='veil'?(j.found?'集火真身 · ':'找没影子的女巫 · ')+s+'秒':j?'拾镜 '+j.found+'/3 · '+s+'秒':
+        return j?.kind==='veil'?(j.found?'集火真身 · ':'有影子的是假的 · ')+s+'秒':j?'拾镜 '+j.found+'/3 · '+s+'秒':
           n.weak>g.t?'镜甲已碎 · 集火':n.manor.read?'打断万镜回响':'镜甲完好'
       }
     }
