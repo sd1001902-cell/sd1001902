@@ -10,10 +10,10 @@ const KhPosts=(()=>{
   // 按等级该在哪一章。满级停在最后一章。
   const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
   // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
-  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
+  const onward=(chap,ch)=>{const k=chapOf(ch);if(ch.lv>=LV_CAP)return {...BOOK[k].end,far:1};return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
   function leap(ch){
     const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
-    if(view(k,ch).phase==='end')return WorldAtlas.open();
+    if(view(k,ch).phase==='end')return ch.lv>=LV_CAP?enterCity():WorldAtlas.open();
     return Journey.warp(ch.khWayBack?.id===id&&Journey.previous()?'resume':id)
   }
   const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
@@ -159,13 +159,16 @@ const KhPosts=(()=>{
   function shut(host,then){uiShow('');PAUSED=false;ACC=0;LAST=performance.now();host.after?.();then?.()}
   // 场上的主角自己带着药水数，不同步的话下一拍会把刚发的盖回去。
   const sip=ch=>{if(ch===CH&&G?.player&&ch.pot>G.player.pot)G.player.pot=ch.pot};
+  // 任务给的装备去了哪，交差那行字里说清楚
+  const PUT={worn:' · 已穿上',bag:' · 放进背包',full:' · 背包满了，在待领取'};
   function pay(host,ch,r){
     if(host.award){host.award(r);sip(ch);return}
     ch.gold+=r.gold;if(r.pot){ch.pot=Math.min(POT_MAX,ch.pot+r.pot);sip(ch)}
     const got=gainXp(ch,r.xp);
-    if(r.item)khQuestStore(ch,r.item,r.source);
+    const put=r.item?khQuestWear(ch,r.item,r.source):'';
+    if(put==='worn'&&G)syncHero();
     if(got.up)onLevelUp();
-    feed('任务完成'+(got.v?'　经验 +'+num(got.v):'')+(r.gold?'　金币 +'+r.gold:''),'#ffd766')
+    feed('任务完成'+(got.v?'　经验 +'+num(got.v):'')+(r.gold?'　金币 +'+r.gold:'')+(put?'　'+ITEM[r.item].n+PUT[put]:''),'#ffd766')
   }
   // 站在 NPC 面前时调用。该接就接，该交就交，交完有下一轮的顺手接上。
   function talk(host){
@@ -246,5 +249,5 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&(s.route===undefined||s.route===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth,PUT}
 })();

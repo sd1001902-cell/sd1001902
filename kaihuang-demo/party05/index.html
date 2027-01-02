@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="0ff1cf190727">
+<meta name="kh-ver" content="4f653ed0a5d2">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -6555,7 +6555,8 @@ for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;
 if (G.pb.p_pray > 0) { G.pbT += dt; if (G.pbT >= 3) { G.pbT -= 3; for (const u of G.party) if (u.alive && u.hp < u.hpMax) healU(G, null, u, u.hpMax * .01, 1) } }
 if (G.kind === 'dungeon') mechTick(G, dt);
 for (let i = G.zones.length - 1; i >= 0; i--) {
-const z = G.zones[i]; z.t -= dt; if (z.t > 0) continue;
+const z = G.zones[i]; if (!z) continue;
+z.t -= dt; if (z.t > 0) continue;
 if (z.kind === 'soak') { G.zones.splice(i, 1); soakHit(G, z); if (G.state !== 'play') break; continue }
 G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
 if(z.rqHonor&&G.crown&&G.bp?.id==='nt_rider'&&G.bp.boss===src){
@@ -133067,10 +133068,10 @@ const KhPosts=(()=>{
   // 按等级该在哪一章。满级停在最后一章。
   const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
   // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
-  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
+  const onward=(chap,ch)=>{const k=chapOf(ch);if(ch.lv>=LV_CAP)return {...BOOK[k].end,far:1};return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
   function leap(ch){
     const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
-    if(view(k,ch).phase==='end')return WorldAtlas.open();
+    if(view(k,ch).phase==='end')return ch.lv>=LV_CAP?enterCity():WorldAtlas.open();
     return Journey.warp(ch.khWayBack?.id===id&&Journey.previous()?'resume':id)
   }
   const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
@@ -133216,13 +133217,16 @@ const KhPosts=(()=>{
   function shut(host,then){uiShow('');PAUSED=false;ACC=0;LAST=performance.now();host.after?.();then?.()}
   // 场上的主角自己带着药水数，不同步的话下一拍会把刚发的盖回去。
   const sip=ch=>{if(ch===CH&&G?.player&&ch.pot>G.player.pot)G.player.pot=ch.pot};
+  // 任务给的装备去了哪，交差那行字里说清楚
+  const PUT={worn:' · 已穿上',bag:' · 放进背包',full:' · 背包满了，在待领取'};
   function pay(host,ch,r){
     if(host.award){host.award(r);sip(ch);return}
     ch.gold+=r.gold;if(r.pot){ch.pot=Math.min(POT_MAX,ch.pot+r.pot);sip(ch)}
     const got=gainXp(ch,r.xp);
-    if(r.item)khQuestStore(ch,r.item,r.source);
+    const put=r.item?khQuestWear(ch,r.item,r.source):'';
+    if(put==='worn'&&G)syncHero();
     if(got.up)onLevelUp();
-    feed('任务完成'+(got.v?'　经验 +'+num(got.v):'')+(r.gold?'　金币 +'+r.gold:''),'#ffd766')
+    feed('任务完成'+(got.v?'　经验 +'+num(got.v):'')+(r.gold?'　金币 +'+r.gold:'')+(put?'　'+ITEM[r.item].n+PUT[put]:''),'#ffd766')
   }
   // 站在 NPC 面前时调用。该接就接，该交就交，交完有下一轮的顺手接上。
   function talk(host){
@@ -133303,7 +133307,7 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&(s.route===undefined||s.route===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth,PUT}
 })();
 
 ;
@@ -134357,6 +134361,12 @@ function khQuestStore(ch,id,source){
     toast('背包已满，'+ITEM[id].n+'已放入待领取')
   }
   return result
+}
+// 交任务给的装备：比身上的好就直接穿上。方案里收着的、要成套换的不动，背包满了也不替他卖东西。
+// 返回 worn 穿上了、bag 在背包、full 在待领取
+function khQuestWear(ch,id,source){
+  const put=khQuestStore(ch,id,source),at=ch.bag.lastIndexOf(id);
+  return put==='bag'&&khSingleUp(ch,id,at)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,ITEM[id])])&&equip(ch,at)?'worn':put
 }
 
 ;// 同一张章图只按内容版本缓存。所有等待均可取消，过期请求无法切换场景。
@@ -136138,7 +136148,7 @@ const SouthPosts=d=>{
     count(r);
     if(chain===j.id&&r&&!r.full)go();else chain=''
   }
-  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完便停下，等玩家回去交。
+  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完就回去，走到发任务的人跟前开口交差。
   // 只看有没有离开原地，不看脚下动没动，免得来回蹭两步就一直不走。
   function roam(dt,v){
     const g=d.nativeGame,u=g.player;
@@ -136149,7 +136159,7 @@ const SouthPosts=d=>{
     if(back){if((rest+=dt)>=1){back=false;rest=0;go()}return}
     // 要下井的事一路包到底：走到井口下去，打完上来，回去找人交。
     const same=v.phase==='work'&&zoneOf(v,v.at)===d.zone;
-    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
+    if(d.aside||d.t<(d.wellWait||0)||(below(v)?!['waste','hollow'].includes(d.zone)||v.phase==='turnin'&&npcNear():v.phase==='turnin'?npcNear():!same||v.at.k==='dungeon'||g.autoOpt?.hold)||(same&&u.hp<u.hpMax*.85)){rest=0;return}
     if((rest+=dt)<1.4)return;
     rest=0;
     const t=target(v);
@@ -136185,9 +136195,7 @@ const SouthPosts=d=>{
     if(r.gold){ch.gold+=r.gold;notes.push('金币 +'+r.gold)}
     if(r.pot){ch.pot=Math.min(POT_MAX,ch.pot+r.pot);notes.push('药水 +'+r.pot)}
     if(r.item){
-      const put=khQuestStore(ch,r.item,r.source);
-      const worn=put==='bag'&&khSingleUp(ch,r.item)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,ITEM[r.item])])&&equip(ch,ch.bag.lastIndexOf(r.item));
-      notes.push(ITEM[r.item].n+(worn?' · 已穿上':''))
+      notes.push(ITEM[r.item].n+KhPosts.PUT[khQuestWear(ch,r.item,r.source)])
     }
     d.friends?.shared(r.xp);d.fight.stats();
     feed('任务完成　'+notes.join('　'),'#ffd766')
@@ -139881,7 +139889,7 @@ function pineUI(g){
       const atCamp=d.zone!=='hollow'&&len2(p.x-g.camp[0],p.y-g.camp[1])<340;
       if(g.manual&&atCamp)o.stay=true;
       if(!atCamp)o.stay=false;
-      o.hold=atCamp&&o.stay;
+      o.hold=atCamp&&o.stay&&KhPosts.view('south',d.ch).phase!=='work';      // 手头有活就出门，不在村口守着
       autoWiden(g,p,o);
       o.mobs=g.units.filter(u=>u.team===1&&u.alive&&u.pineActor?.job).map(u=>u.mob)
     }
@@ -142290,7 +142298,7 @@ const QPosts=(()=>{
   if(QTide.active(G)){const e=QTide.target(G,QTide.active(G));if(e)G.player.pick=G.input.target=e.id;return}
   if(id&&id!=='npc')KhPosts.focus(CHAP,CH,id);
   const v=view();
-  if(v.phase==='end'&&CH.lv>=book.to)return WorldAtlas.open();
+  if(v.phase==='end'&&CH.lv>=book.to)return KhPosts.leap(CH);
   if(QL.locked()){
    // 只换目标，不碰 input.target：那算玩家自己动手，会把正在走的路线停掉。打完由 follow 接着带。
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
@@ -142334,8 +142342,8 @@ const QPosts=(()=>{
   if(!r)return;
   KhPosts.tick(r);
   if(r.full){sfx('quest');if(g.ql.chase)g.ql.next=true}else KhPosts.focus(CHAP,CH,r.job.id);
-  // 岸上的做完就停手。水下的做完了，全自动自己浮上来回去交；另外两档等他点「浮出」。
-  if(r.all)g.ql.chase=g.ql.next=!!(g.ql.sub&&g.auto);
+  // 都做完了，全自动自己回去交，在水下就先浮上来；另外两档停手，等他点「浮出」或任务栏。
+  if(r.all)g.ql.chase=g.ql.next=!!g.auto;
   QL.status();if(r.full)QL.save()
  }
  function events(g){
@@ -142396,7 +142404,7 @@ const QPosts=(()=>{
   if(g.t<(q.idle||0))return;
   q.hand=null;
   if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0)||busy(g))return;
-  if(v.phase!=='work'||q.ask){if(q.next)lead(v);else q.chase=false;return}
+  if(v.phase!=='work'||q.ask){if(q.next||g.auto&&v.phase==='turnin')lead(v);else q.chase=false;return}      // 回去路上被怪打断，打完接着回
   const j=v.at,on=g.auto||q.next;
   if(!on||j.k==='dungeon'&&!q.next)return;
   if(wet(j)){if(!q.sub||j.k==='look'||fit())lead(v);return}
@@ -148070,9 +148078,10 @@ const Posts=(()=>{
     n.till=g.t+30;q.pick=null;sfx('click');
     tell(KhPosts.hit(chap(),CH,n.job.id))
   }
-  /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务后开始，推摇杆就停。 */
+  /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务、开全自动后开始，推摇杆就停。
+     全自动里推摇杆只是暂时接手，松手三秒接着走。autoOn 这次全自动已经带过了，held 推开前正在走，hand 几时还手。 */
   // mine 是带路替玩家锁的那只，和玩家亲手点的分开。
-  let run=false,wait=0,falls=0,mine=0;
+  let run=false,wait=0,falls=0,mine=0,held=false,hand=0,autoOn=false,lastG=null;
   const walk=(...a)=>{if(!QL.nav(...a))run=false};
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
   const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
@@ -148128,7 +148137,7 @@ const Posts=(()=>{
     if(id)KhPosts.focus(chap(),CH,id);
     if(aloft())return Ridge.QL.quest.go();
     const v=view();
-    if(v.phase==='end')return WorldAtlas.open();
+    if(v.phase==='end')return KhPosts.leap(CH);
     run=true;wait=G.t+.8;
     if(v.phase!=='work'){
       if(near())return talk();
@@ -148186,8 +148195,17 @@ const Posts=(()=>{
   const on=()=>!!CH&&!!G?.ridge;
   const talk=()=>{const h=host();return h?KhPosts.talk(h):false};
   function halt(){run=false;Ridge.QL.cancel()}
+  // 换了地图、自己在云上逛、正在滑翔的时候不拽人。
+  function resume(g){
+    if(lastG!==g){lastG=g;autoOn=g.auto;held=false}
+    if(!g.auto)autoOn=held=false;
+    if(Math.hypot(g.input.mx,g.input.my)>.05){held=held||run;run=false;hand=g.t+3;return}
+    if(!g.auto||run||autoOn&&!(held&&g.t>=hand)||aloft()||Flight.active||Ridge.QL.locked())return;
+    autoOn=true;held=false;
+    const v=view();if(v.phase==='offer'||v.phase==='turnin'||v.phase==='work'&&v.at.k!=='dungeon')go()
+  }
   function tick(g,dt){
-    if(Math.hypot(g.input.mx,g.input.my)>.05)run=false;
+    resume(g);
     for(const j of todo(view()))if(j.k==='look'&&!j.trip&&gap(at(j.at),g.player)<LOOK)tell(KhPosts.hit(chap(),CH,j.id));
     gather(g,dt);if(!aloft())Beast.serve(g);
     if(g.tick%6===0)drive(g)

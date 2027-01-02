@@ -119,7 +119,7 @@ function pineUI(g){
       const atCamp=d.zone!=='hollow'&&len2(p.x-g.camp[0],p.y-g.camp[1])<340;
       if(g.manual&&atCamp)o.stay=true;
       if(!atCamp)o.stay=false;
-      o.hold=atCamp&&o.stay;
+      o.hold=atCamp&&o.stay&&KhPosts.view('south',d.ch).phase!=='work';      // 手头有活就出门，不在村口守着
       autoWiden(g,p,o);
       o.mobs=g.units.filter(u=>u.team===1&&u.alive&&u.pineActor?.job).map(u=>u.mob)
     }
