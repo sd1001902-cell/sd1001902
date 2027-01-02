@@ -1,237 +1,484 @@
 {
-"title": "全面测试 pl-gear-u1,pl-long-sv,pl-eco-4a,pl-eco-4b",
+"title": "全面测试 pl-level-h2,pl-level-h3",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"pl-gear-u1_me": {
+"pl-level-h2_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 },
-"pl-long-sv_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
-},
-"pl-eco-4a_me": {
-"ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
-},
-"pl-eco-4b_me": {
+"pl-level-h3_me": {
 "ref": "e2dae5f6dc63d503c27eb6aeeaaf44c185dd3297"
 }
 },
 "tasks": [
 {
-"name": "pl-gear-u1__u_mage1",
+"name": "pl-level-h2__a_south_mage_1",
 "kind": "py",
-"ver": "pl-gear-u1_me",
-"file": "pl-gear-u1/plg_ui.py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
 "args": [
-"mage",
-"1",
-"T1"
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000}"
 ],
-"sec": 90,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-u1"
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-gear-u1__u_paladin2",
+"name": "pl-level-h2__a_qing_mage_1",
 "kind": "py",
-"ver": "pl-gear-u1_me",
-"file": "pl-gear-u1/plg_ui.py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
 "args": [
-"paladin",
-"2",
-"T2"
+"{\"chap\": \"qing\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000, \"src\": \"mage_star_10.json\"}"
 ],
-"sec": 90,
+"sec": 30,
 "env": {
-"KH_JOB": "pl-gear-u1"
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-long-sv__s1",
+"name": "pl-level-h2__a_you_mage_1",
 "kind": "py",
-"file": "pl-long-sv/sv.py",
-"args": [],
-"ver": "pl-long-sv_me",
-"sec": 150,
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000, \"src\": \"mage_star_20.json\"}"
+],
+"sec": 30,
 "env": {
-"KH_JOB": "pl-long-sv"
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4a__sell_0_1",
-"kind": "raw",
-"js": [
-"q_pl-eco-4a_ecosell.js"
+"name": "pl-level-h2__a_zhuo_mage_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000}"
 ],
-"ver": "pl-eco-4a_me",
-"sec": 55,
-"arg": {
-"w": 0,
-"days": 16,
-"k": 1
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4a__sell_0_0.85",
-"kind": "raw",
-"js": [
-"q_pl-eco-4a_ecosell.js"
+"name": "pl-level-h2__a_south_warrior_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000}"
 ],
-"ver": "pl-eco-4a_me",
-"sec": 55,
-"arg": {
-"w": 0,
-"days": 16,
-"k": 0.85
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4a__sell_1_1",
-"kind": "raw",
-"js": [
-"q_pl-eco-4a_ecosell.js"
+"name": "pl-level-h2__a_qing_warrior_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_10.json\"}"
 ],
-"ver": "pl-eco-4a_me",
-"sec": 55,
-"arg": {
-"w": 1,
-"days": 16,
-"k": 1
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4a__sell_1_0.85",
-"kind": "raw",
-"js": [
-"q_pl-eco-4a_ecosell.js"
+"name": "pl-level-h2__a_you_warrior_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_20.json\"}"
 ],
-"ver": "pl-eco-4a_me",
-"sec": 55,
-"arg": {
-"w": 1,
-"days": 16,
-"k": 0.85
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4a__sell_2_1",
-"kind": "raw",
-"js": [
-"q_pl-eco-4a_ecosell.js"
+"name": "pl-level-h2__a_zhuo_warrior_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000}"
 ],
-"ver": "pl-eco-4a_me",
-"sec": 55,
-"arg": {
-"w": 2,
-"days": 16,
-"k": 1
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4a__sell_2_0.85",
-"kind": "raw",
-"js": [
-"q_pl-eco-4a_ecosell.js"
+"name": "pl-level-h2__a_south_priest_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"priest\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000}"
 ],
-"ver": "pl-eco-4a_me",
-"sec": 55,
-"arg": {
-"w": 2,
-"days": 16,
-"k": 0.85
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4b__aid_youdu_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-4b_ecoaid.js"
+"name": "pl-level-h2__a_qing_priest_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"priest\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000, \"src\": \"priest_seal_10.json\"}"
 ],
-"ver": "pl-eco-4b_me",
-"sec": 55,
-"arg": {
-"dg": "youdu",
-"from": 0,
-"to": 8
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4b__aid_youdu_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-4b_ecoaid.js"
+"name": "pl-level-h2__a_you_priest_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"priest\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000, \"src\": \"priest_seal_20.json\"}"
 ],
-"ver": "pl-eco-4b_me",
-"sec": 55,
-"arg": {
-"dg": "youdu",
-"from": 8,
-"to": 16
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4b__aid_youdu_2",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-4b_ecoaid.js"
+"name": "pl-level-h2__a_zhuo_priest_1",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"priest\", \"secs\": 3600, \"touch\": 1, \"accept\": 1, \"idleStop\": 3000}"
 ],
-"ver": "pl-eco-4b_me",
-"sec": 55,
-"arg": {
-"dg": "youdu",
-"from": 16,
-"to": 24
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4b__aid_tianqing_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-4b_ecoaid.js"
+"name": "pl-level-h2__m_south_mage",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"south\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
 ],
-"ver": "pl-eco-4b_me",
-"sec": 55,
-"arg": {
-"dg": "tianqing",
-"from": 0,
-"to": 8
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4b__aid_tianqing_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-4b_ecoaid.js"
+"name": "pl-level-h2__m_qing_mage",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
 ],
-"ver": "pl-eco-4b_me",
-"sec": 55,
-"arg": {
-"dg": "tianqing",
-"from": 8,
-"to": 16
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
 }
 },
 {
-"name": "pl-eco-4b__aid_tianqing_2",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_pl-eco-4b_ecoaid.js"
+"name": "pl-level-h2__m_youshan_mage",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
 ],
-"ver": "pl-eco-4b_me",
-"sec": 55,
-"arg": {
-"dg": "tianqing",
-"from": 16,
-"to": 24
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_zhuolu_mage",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"cls\": \"mage\", \"secs\": 10800, \"touch\": 1, \"idleStop\": 3000, \"src\": \"mage_star_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_south_warrior",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"south\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_qing_warrior",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_youshan_warrior",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_zhuolu_warrior",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"cls\": \"warrior\", \"secs\": 10800, \"touch\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_south_hunter",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"south\", \"cls\": \"hunter\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"hunter_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_qing_hunter",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"hunter\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"hunter_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_youshan_hunter",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"hunter\", \"secs\": 3600, \"touch\": 1, \"idleStop\": 3000, \"src\": \"hunter_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h2__m_zhuolu_hunter",
+"kind": "py",
+"ver": "pl-level-h2_me",
+"file": "pl-level-h2/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"cls\": \"hunter\", \"secs\": 10800, \"touch\": 1, \"idleStop\": 3000, \"src\": \"hunter_seal_40.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h2"
+}
+},
+{
+"name": "pl-level-h3__a_south_mage_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"mage\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_qing_mage_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000, \"src\": \"mage_star_10.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_you_mage_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"mage\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000, \"src\": \"mage_star_20.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_zhuo_mage_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"mage\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_south_warrior_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_qing_warrior_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_10.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_you_warrior_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000, \"src\": \"warrior_seal_20.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_zhuo_warrior_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"warrior\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_south_priest_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"south\", \"lv\": 1, \"cls\": \"priest\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_qing_priest_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"qing\", \"cls\": \"priest\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000, \"src\": \"priest_seal_10.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_you_priest_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"youshan\", \"cls\": \"priest\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000, \"src\": \"priest_seal_20.json\"}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
+}
+},
+{
+"name": "pl-level-h3__a_zhuo_priest_0",
+"kind": "py",
+"ver": "pl-level-h3_me",
+"file": "pl-level-h3/hang.py",
+"args": [
+"{\"chap\": \"zhuolu\", \"lv\": 30, \"cls\": \"priest\", \"secs\": 3600, \"touch\": 0, \"accept\": 1, \"idleStop\": 3000}"
+],
+"sec": 30,
+"env": {
+"KH_JOB": "pl-level-h3"
 }
 }
 ]
